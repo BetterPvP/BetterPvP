@@ -154,7 +154,7 @@ public class WoodcuttingHandler extends ProfessionHandler implements Reloadable 
 
         professionData.grantExperience(finalExperience, player);
         if (!chopLogEvent.isTreeFeller()) {
-            woodcuttingRepository.saveChoppedLog(player, block.getType(), player.getLocation(), chopLogEvent.getAmountChopped());
+            woodcuttingRepository.saveChoppedLog(player, chopLogEvent.getAmountChopped());
         }
 
         long logsChopped = (long) professionData.getProperties().getOrDefault("TOTAL_LOGS_CHOPPED", 0L);

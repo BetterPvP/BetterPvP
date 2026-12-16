@@ -12,26 +12,27 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.server.Realm;
 import org.jetbrains.annotations.Nullable;
-import org.jooq.Condition;
+import org.jooq.BatchBindStep;
 import org.jooq.DSLContext;
-import org.jooq.JSONB;
-import org.jooq.Query;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_PROPERTIES;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.GAMER_PROPERTIES;
-import static me.mykindos.betterpvp.core.database.jooq.tables.ClientStats.CLIENT_STATS;
+import static me.mykindos.betterpvp.core.database.jooq.Tables.PLAYER_STATES;
 
 /**
  * The property writes queued for each player and the flushes that write them, plus the flush of stat gains. A write
@@ -44,10 +45,10 @@ public final class ClientWrites {
     private final Database database;
     private final TypedConfig<ClientConfig> clientConfig;
     /** Gamer property writes, by player then property. */
-    private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> gamerProperties =
+    private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, PropertyWrite>>> gamerProperties =
             new AtomicReference<>(new ConcurrentHashMap<>());
     /** Client property writes, by player then property. */
-    private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> clientProperties =
+    private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, PropertyWrite>>> clientProperties =
             new AtomicReference<>(new ConcurrentHashMap<>());
 
     @Inject
@@ -63,16 +64,14 @@ public final class ClientWrites {
      *                once a newer owner has fenced the player, or null to write whoever owns them
      */
     void saveProperty(Client client, String property, Object value, @Nullable Long ceiling) {
-        final Query query = clientProperty(database.getDslContext(), client.getId(),
-                UUID.fromString(client.getUuid()), property, value.toString(), ceiling);
-        queue(clientProperties, client.getUuid(), property, query);
+        queue(clientProperties, client.getUuid(), property, new PropertyWrite(client.getId(),
+                UUID.fromString(client.getUuid()), null, property, value.toString(), ceiling));
     }
 
     /** Queues a gamer property write, fenced like {@link #saveProperty(Client, String, Object, Long)}. */
     void saveGamerProperty(Gamer gamer, String property, Object value, @Nullable Long ceiling) {
-        final Query query = gamerProperty(database.getDslContext(), gamer.getId(),
-                UUID.fromString(gamer.getUuid()), Core.getCurrentRealm().getId(), property, value.toString(), ceiling);
-        queue(gamerProperties, gamer.getUuid(), property, query);
+        queue(gamerProperties, gamer.getUuid(), property, new PropertyWrite(gamer.getId(),
+                UUID.fromString(gamer.getUuid()), Core.getCurrentRealm().getId(), property, value.toString(), ceiling));
     }
 
     /** Client properties of the player written on this server and not yet saved. */
@@ -85,9 +84,9 @@ public final class ClientWrites {
         return pending(gamerProperties, uuid);
     }
 
-    private static Set<String> pending(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,
+    private static Set<String> pending(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, PropertyWrite>>> queue,
                                        UUID uuid) {
-        final ConcurrentHashMap<String, Query> pending = queue.get().get(uuid.toString());
+        final ConcurrentHashMap<String, PropertyWrite> pending = queue.get().get(uuid.toString());
         return pending == null ? Set.of() : Set.copyOf(pending.keySet());
     }
 
@@ -114,20 +113,20 @@ public final class ClientWrites {
     /** Adds each client's unsaved stat gains to the stored totals, handing them back if the write fails. */
     public CompletableFuture<Void> flushStats(Set<Client> clients, Realm realm) {
         final Map<Client, Map<IStat, Long>> taken = new HashMap<>();
-        final List<Query> statementsToRun = new ArrayList<>();
+        final List<StatGain> gains = new ArrayList<>();
         for (Client client : clients) {
             final Map<IStat, Long> grown = client.getStatContainer().takeUnsaved();
             taken.put(client, grown);
-            statementsToRun.addAll(statUpdates(client, realm, grown));
+            gains.addAll(statUpdates(client, realm, grown));
         }
-        return executeAsTransaction(statementsToRun, true).whenComplete((ignored, failure) -> {
+        return executeAsTransaction(gains.size(), ctx -> addStats(ctx, gains), true).whenComplete((ignored, failure) -> {
             if (failure != null) {
                 taken.forEach((client, grown) -> client.getStatContainer().giveBack(grown));
             }
         });
     }
 
-    private List<Query> statUpdates(Client client, Realm realm, Map<IStat, Long> grown) {
+    private List<StatGain> statUpdates(Client client, Realm realm, Map<IStat, Long> grown) {
         if (!clientConfig.get().isStatsEnabled()) {
             // Stats persistence is disabled via feature flag. In-memory values are preserved for
             // display but will not be written to the database.
@@ -136,104 +135,143 @@ public final class ClientWrites {
         final long clientId = client.getStatContainer().getClient().getId();
         return grown.entrySet().stream()
                 .filter(entry -> entry.getValue() != 0)
-                .map(entry -> {
-                    log.debug("Saving {}", entry.getKey().getStatType()).submit();
-                    return addStat(database.getDslContext(), clientId, realm.getId(), entry.getKey(), entry.getValue());
-                })
+                .map(entry -> new StatGain(clientId, realm.getId(), entry.getKey(), entry.getValue()))
                 .toList();
     }
 
-    static Query clientProperty(DSLContext ctx, long client, UUID player, String property, String value,
-                                @Nullable Long ceiling) {
-        if (ceiling == null) {
-            return ctx.insertInto(CLIENT_PROPERTIES)
-                    .set(CLIENT_PROPERTIES.CLIENT, client)
-                    .set(CLIENT_PROPERTIES.PROPERTY, property)
-                    .set(CLIENT_PROPERTIES.VALUE, value)
+    /** A queued property value and the lease it was written under. The realm is null for a client property. */
+    record PropertyWrite(long client, UUID player, @Nullable Integer realm, String property, String value,
+                         @Nullable Long ceiling) {
+    }
+
+    /**
+     * Upserts {@code rows} in one bound batch per table, which the driver sends as multi-row inserts. A row written under
+     * a lease is left out once a newer owner has fenced its player. Each player's fence is read once and locked until the
+     * caller's transaction ends, so no owner can fence them between the check and the write.
+     */
+    static void writeProperties(DSLContext ctx, Collection<PropertyWrite> rows) {
+        final Map<UUID, Long> fences = fences(ctx, rows);
+        // Sorted, so concurrent flushes lock rows in the same order, and one value per row, as a multi-row upsert needs
+        final TreeMap<String, PropertyWrite> owned = new TreeMap<>();
+        for (PropertyWrite row : rows) {
+            final Long fence = fences.get(row.player());
+            if (row.ceiling() == null || fence == null || fence < row.ceiling()) {
+                owned.put(row.client() + "/" + row.realm() + "/" + row.property(), row);
+            }
+        }
+        final List<PropertyWrite> client = owned.values().stream().filter(row -> row.realm() == null).toList();
+        final List<PropertyWrite> gamer = owned.values().stream().filter(row -> row.realm() != null).toList();
+        if (!client.isEmpty()) {
+            final BatchBindStep batch = ctx.batch(ctx.insertInto(CLIENT_PROPERTIES, CLIENT_PROPERTIES.CLIENT,
+                            CLIENT_PROPERTIES.PROPERTY, CLIENT_PROPERTIES.VALUE)
+                    .values((Long) null, null, null)
                     .onConflict(CLIENT_PROPERTIES.CLIENT, CLIENT_PROPERTIES.PROPERTY)
                     .doUpdate()
-                    .set(CLIENT_PROPERTIES.VALUE, value);
+                    .set(CLIENT_PROPERTIES.VALUE, DSL.excluded(CLIENT_PROPERTIES.VALUE)));
+            client.forEach(row -> batch.bind(row.client(), row.property(), row.value()));
+            batch.execute();
         }
-        final Condition current = stillOwned(player, ceiling);
-        return ctx.insertInto(CLIENT_PROPERTIES, CLIENT_PROPERTIES.CLIENT, CLIENT_PROPERTIES.PROPERTY, CLIENT_PROPERTIES.VALUE)
-                .select(DSL.select(DSL.val(client), DSL.val(property), DSL.val(value)).where(current))
-                .onConflict(CLIENT_PROPERTIES.CLIENT, CLIENT_PROPERTIES.PROPERTY)
-                .doUpdate()
-                .set(CLIENT_PROPERTIES.VALUE, value)
-                .where(current);
-    }
-
-    static Query gamerProperty(DSLContext ctx, long client, UUID player, int realm, String property, String value,
-                               @Nullable Long ceiling) {
-        if (ceiling == null) {
-            return ctx.insertInto(GAMER_PROPERTIES)
-                    .set(GAMER_PROPERTIES.CLIENT, client)
-                    .set(GAMER_PROPERTIES.REALM, realm)
-                    .set(GAMER_PROPERTIES.PROPERTY, property)
-                    .set(GAMER_PROPERTIES.VALUE, value)
+        if (!gamer.isEmpty()) {
+            final BatchBindStep batch = ctx.batch(ctx.insertInto(GAMER_PROPERTIES, GAMER_PROPERTIES.CLIENT,
+                            GAMER_PROPERTIES.REALM, GAMER_PROPERTIES.PROPERTY, GAMER_PROPERTIES.VALUE)
+                    .values((Long) null, null, null, null)
                     .onConflict(GAMER_PROPERTIES.CLIENT, GAMER_PROPERTIES.REALM, GAMER_PROPERTIES.PROPERTY)
                     .doUpdate()
-                    .set(GAMER_PROPERTIES.VALUE, value);
+                    .set(GAMER_PROPERTIES.VALUE, DSL.excluded(GAMER_PROPERTIES.VALUE)));
+            gamer.forEach(row -> batch.bind(row.client(), row.realm(), row.property(), row.value()));
+            batch.execute();
         }
-        final Condition current = stillOwned(player, ceiling);
-        return ctx.insertInto(GAMER_PROPERTIES, GAMER_PROPERTIES.CLIENT, GAMER_PROPERTIES.REALM, GAMER_PROPERTIES.PROPERTY,
-                        GAMER_PROPERTIES.VALUE)
-                .select(DSL.select(DSL.val(client), DSL.val(realm), DSL.val(property), DSL.val(value)).where(current))
-                .onConflict(GAMER_PROPERTIES.CLIENT, GAMER_PROPERTIES.REALM, GAMER_PROPERTIES.PROPERTY)
-                .doUpdate()
-                .set(GAMER_PROPERTIES.VALUE, value)
-                .where(current);
     }
 
-    /** No server has fenced the player's saved state at or above {@code ceiling}, the mark of a newer lease. */
-    private static Condition stillOwned(UUID player, long ceiling) {
-        return DSL.notExists(DSL.selectOne()
-                .from(DSL.table(DSL.name("player_states")))
-                .where(DSL.field(DSL.name("player_states", "client"), SQLDataType.UUID).eq(player))
-                .and(DSL.field(DSL.name("player_states", "version"), SQLDataType.BIGINT).ge(ceiling)));
+    /** The saved version of each player written under a lease, locked against a newer owner's fence. */
+    private static Map<UUID, Long> fences(DSLContext ctx, Collection<PropertyWrite> rows) {
+        final UUID[] players = rows.stream()
+                .filter(row -> row.ceiling() != null)
+                .map(PropertyWrite::player)
+                .distinct()
+                .sorted()
+                .toArray(UUID[]::new);
+        if (players.length == 0) {
+            return Map.of();
+        }
+        return ctx.select(PLAYER_STATES.CLIENT, PLAYER_STATES.VERSION)
+                .from(PLAYER_STATES)
+                .where(PLAYER_STATES.CLIENT.eq(DSL.any(players)))
+                .orderBy(PLAYER_STATES.CLIENT)
+                .forShare()
+                .fetchMap(PLAYER_STATES.CLIENT, PLAYER_STATES.VERSION);
     }
 
-    // Adds to the stored total, so every server can count for a player without overwriting another's count
-    static Query addStat(DSLContext ctx, long client, int realm, IStat stat, long amount) {
-        return ctx.insertInto(CLIENT_STATS)
-                .set(CLIENT_STATS.CLIENT, client)
-                .set(CLIENT_STATS.REALM, realm)
-                .set(CLIENT_STATS.STATTYPE, stat.getStatType())
-                .set(CLIENT_STATS.STATDATA, JSONB.jsonb(stat.getJsonData() == null ? "{}" : stat.getJsonData().toString()))
-                .set(CLIENT_STATS.STAT, amount)
-                .onDuplicateKeyUpdate()
-                .set(CLIENT_STATS.STAT, CLIENT_STATS.STAT.plus(amount));
+    /** A gain to add to a player's stored total of a stat. */
+    record StatGain(long client, int realm, IStat stat, long amount) {
     }
 
-    private static void queue(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,
-                              String key, String property, Query query) {
+    /**
+     * Adds to the stored totals, so every server can count for a player without overwriting another's count. Totals are
+     * keyed on a hash Postgres derives from the stat's type and data, so equal jsonb data reaches the same total whatever
+     * order its keys were written in, as it did when the data itself was the key. The gains go in one statement, which
+     * sums those that reach the same total first, since one upsert cannot touch a row twice.
+     */
+    static void addStats(DSLContext ctx, Collection<StatGain> gains) {
+        if (gains.isEmpty()) {
+            return;
+        }
+        final Long[] clients = new Long[gains.size()];
+        final Integer[] realms = new Integer[gains.size()];
+        final String[] types = new String[gains.size()];
+        final String[] data = new String[gains.size()];
+        final Long[] amounts = new Long[gains.size()];
+        int i = 0;
+        for (StatGain gain : gains) {
+            clients[i] = gain.client();
+            realms[i] = gain.realm();
+            types[i] = gain.stat().getStatType();
+            data[i] = gain.stat().getJsonData() == null ? "{}" : gain.stat().getJsonData().toString();
+            amounts[i++] = gain.amount();
+        }
+        ctx.execute("""
+                        INSERT INTO client_stat_totals (client, realm, stat_key, stat_type, stat_data, stat)
+                        SELECT client, realm, key, min(type), (array_agg(data))[1], sum(amount)
+                        FROM (SELECT g.client, g.realm, g.type, g.data::jsonb AS data, stat_key(g.type, g.data::jsonb) AS key, g.amount
+                              FROM unnest({0}, {1}, {2}, {3}, {4}) AS g(client, realm, type, data, amount)) gains
+                        GROUP BY client, realm, key
+                        ORDER BY client, realm, key
+                        ON CONFLICT (client, realm, stat_key) DO UPDATE SET stat = client_stat_totals.stat + excluded.stat""",
+                DSL.val(clients, SQLDataType.BIGINT.array()), DSL.val(realms, SQLDataType.INTEGER.array()),
+                DSL.val(types, SQLDataType.VARCHAR.array()), DSL.val(data, SQLDataType.CLOB.array()),
+                DSL.val(amounts, SQLDataType.BIGINT.array()));
+    }
+
+    private static void queue(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, PropertyWrite>>> queue,
+                              String key, String property, PropertyWrite write) {
         queue.updateAndGet(map -> {
-            map.computeIfAbsent(key, k -> new ConcurrentHashMap<>()).put(property, query);
+            map.computeIfAbsent(key, k -> new ConcurrentHashMap<>()).put(property, write);
             return map;
         });
     }
 
-    private CompletableFuture<Void> writeAllTaken(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,
+    private CompletableFuture<Void> writeAllTaken(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, PropertyWrite>>> queue,
                                                   String kind, boolean async) {
-        final ConcurrentHashMap<String, ConcurrentHashMap<String, Query>> taken = queue.getAndSet(new ConcurrentHashMap<>());
-        final List<Query> queries = new ArrayList<>();
-        taken.forEach((key, value) -> queries.addAll(value.values()));
+        final ConcurrentHashMap<String, ConcurrentHashMap<String, PropertyWrite>> taken = queue.getAndSet(new ConcurrentHashMap<>());
+        final List<PropertyWrite> rows = new ArrayList<>();
+        taken.forEach((key, value) -> rows.addAll(value.values()));
 
-        return executeAsTransaction(queries, async).whenComplete((ignored, failure) -> {
+        return executeAsTransaction(rows.size(), ctx -> writeProperties(ctx, rows), async).whenComplete((ignored, failure) -> {
             if (failure == null) {
-                log.info("Updated {} with {} queries", kind, queries.size()).submit();
+                log.info("Updated {} with {} rows", kind, rows.size()).submit();
             } else {
                 taken.forEach((key, value) -> requeue(queue, key, value));
             }
         });
     }
 
-    private CompletableFuture<Void> writeTaken(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,
-                                               String key, @Nullable ConcurrentHashMap<String, Query> taken, boolean async) {
+    private CompletableFuture<Void> writeTaken(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, PropertyWrite>>> queue,
+                                               String key, @Nullable ConcurrentHashMap<String, PropertyWrite> taken, boolean async) {
         if (taken == null || taken.isEmpty()) {
             return CompletableFuture.completedFuture(null);
         }
-        return executeAsTransaction(new ArrayList<>(taken.values()), async).whenComplete((ignored, failure) -> {
+        final List<PropertyWrite> rows = List.copyOf(taken.values());
+        return executeAsTransaction(rows.size(), ctx -> writeProperties(ctx, rows), async).whenComplete((ignored, failure) -> {
             if (failure != null) {
                 requeue(queue, key, taken);
             }
@@ -241,41 +279,33 @@ public final class ClientWrites {
     }
 
     /** Puts changes back after a failed write. A change queued since for the same property is newer, so it is kept. */
-    private static void requeue(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,
-                                String key, Map<String, Query> taken) {
+    private static void requeue(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, PropertyWrite>>> queue,
+                                String key, Map<String, PropertyWrite> taken) {
         queue.updateAndGet(map -> {
-            final ConcurrentHashMap<String, Query> queued = map.computeIfAbsent(key, k -> new ConcurrentHashMap<>());
+            final ConcurrentHashMap<String, PropertyWrite> queued = map.computeIfAbsent(key, k -> new ConcurrentHashMap<>());
             taken.forEach(queued::putIfAbsent);
             return map;
         });
     }
 
-    /** Runs {@code queries} in one transaction. The future fails when the transaction did, so the caller keeps them. */
-    private CompletableFuture<Void> executeAsTransaction(@Nullable List<Query> queries, boolean async) {
-        if (queries == null || queries.isEmpty()) {
+    /** Runs {@code write} in one transaction. The future fails when the transaction did, so the caller keeps its rows. */
+    private CompletableFuture<Void> executeAsTransaction(int rows, Consumer<DSLContext> write, boolean async) {
+        if (rows == 0) {
             return CompletableFuture.completedFuture(null);
         }
         try {
             if (async) {
-                return database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-                    ctx.transaction(config -> {
-                        DSLContext ctxl = DSL.using(config);
-                        ctxl.batch(queries).execute();
-                    });
-                }).whenComplete((ignored, ex) -> {
-                    if (ex != null) {
-                        log.error("Error executing queries as transaction with {} queries", queries.size(), ex).submit();
-                    }
-                });
-            } else {
-                database.getDslContext().transaction(config -> {
-                    DSLContext ctxl = DSL.using(config);
-                    ctxl.batch(queries).execute();
-                });
-                return CompletableFuture.completedFuture(null);
+                return database.getAsyncDslContext().executeAsyncVoid(ctx -> ctx.transaction(config -> write.accept(DSL.using(config))))
+                        .whenComplete((ignored, ex) -> {
+                            if (ex != null) {
+                                log.error("Error writing {} rows in one transaction", rows, ex).submit();
+                            }
+                        });
             }
+            database.getDslContext().transaction(config -> write.accept(DSL.using(config)));
+            return CompletableFuture.completedFuture(null);
         } catch (Exception ex) {
-            log.error("Error executing queries as transaction with {} queries", queries.size(), ex).submit();
+            log.error("Error writing {} rows in one transaction", rows, ex).submit();
             return CompletableFuture.failedFuture(ex);
         }
     }

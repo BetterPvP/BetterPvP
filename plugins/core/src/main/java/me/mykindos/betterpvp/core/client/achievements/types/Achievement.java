@@ -233,11 +233,11 @@ public abstract class Achievement implements IAchievement, IStat {
     }
 
     @Override
-    public void complete(StatContainer container) {
+    public boolean complete(StatContainer container) {
         if (manager == null) {
             throw new IllegalStateException("Achievement " + namespacedKey + " was completed before it was registered");
         }
-        manager.saveCompletion(container, this, getPeriod());
+        return manager.saveCompletion(container, this, getPeriod());
     }
 
     @Override
@@ -275,19 +275,20 @@ public abstract class Achievement implements IAchievement, IStat {
     @Override
     public void handleComplete(StatContainer container, float newPercent) {
         if (newPercent < 1.0f) return;
-        Optional<AchievementCompletion> achievementCompletionOptional = getAchievementCompletion(container);
-        if (achievementCompletionOptional.isEmpty()) {
-            complete(container);
-            UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
-                org.bukkit.entity.Player player = Bukkit.getPlayer(container.getUniqueId());
-                if (player != null) {
-                    notifyComplete(container, player);
-                }
-                if (doRewards) {
-                    processRewards(container);
-                }
-            });
+        // A stat change on the main thread and the async periodic check can both get here, so only the one whose
+        // complete() wins tells the player and gives the rewards
+        if (getAchievementCompletion(container).isPresent() || !complete(container)) {
+            return;
         }
+        UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
+            org.bukkit.entity.Player player = Bukkit.getPlayer(container.getUniqueId());
+            if (player != null) {
+                notifyComplete(container, player);
+            }
+            if (doRewards) {
+                processRewards(container);
+            }
+        });
     }
 
     private Map<IStat, Long> constructMap(IStat stat, Long value, Map<IStat, Long> otherProperties) {

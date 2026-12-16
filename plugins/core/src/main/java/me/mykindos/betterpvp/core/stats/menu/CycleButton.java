@@ -48,13 +48,13 @@ public class CycleButton<T> extends AbstractItem implements CooldownButton {
         this(pool, item, type -> name, callback);
     }
 
-    private String getElementName(T element){
+    private Component getElementName(T element){
         if (element instanceof FilterType filterType){
-            return filterType.getName();
+            return Component.text(filterType.getName());
         } else if (element instanceof SortType sortType){
-            return sortType.getName();
+            return sortType.displayName();
         }
-        return element.toString();
+        return Component.text(element.toString());
     }
 
     public void cycle(int amount){
@@ -74,14 +74,14 @@ public class CycleButton<T> extends AbstractItem implements CooldownButton {
     public ItemProvider getItemProvider() {
         List<Component> sortTypeLore = new ArrayList<>();
         for (T type : pool) {
-            String elemName = getElementName(type);
+            Component elemName = getElementName(type);
             NamedTextColor color = NamedTextColor.GRAY;
             final boolean isSelected = pool[index] == type;
             if (isSelected) {
-                elemName += " \u00AB";
+                elemName = elemName.append(Component.text(" \u00AB"));
                 color = NamedTextColor.GREEN;
             }
-            sortTypeLore.add(Component.text(elemName, color));
+            sortTypeLore.add(elemName.color(color));
         }
 
         final ItemStack result = UtilItem.removeAttributes(UtilItem.setItemNameAndLore(

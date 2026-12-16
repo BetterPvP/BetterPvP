@@ -39,19 +39,16 @@ public class UUIDController {
 
     private final ItemFactory itemFactory;
     private final ClientManager clientManager;
-    private final UUIDManager uuidManager;
     private final Set<UUID> uuidSet = new HashSet<>();
 
     @Inject
-    UUIDController(ItemFactory itemFactory, ClientManager clientManager, UUIDManager uuidManager) {
+    UUIDController(ItemFactory itemFactory, ClientManager clientManager) {
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;
-        this.uuidManager = uuidManager;
     }
 
     /**
-     * Reads the UUID item from the stack's own data. {@link UUIDManager} only holds the items this server has seen,
-     * and an item minted on another server is recorded the first time it shows up here.
+     * Reads the UUID item from the stack's own data, so an item minted on another server is recognised too.
      */
     public Optional<UUIDItem> getUUIDItem(ItemStack itemStack) {
         if (itemStack == null || itemStack.getType().isAir()) {
@@ -63,17 +60,11 @@ public class UUIDController {
             return Optional.empty();
         }
         final UUID uuid = component.get().getUniqueId();
-        final Optional<UUIDItem> known = uuidManager.getObject(uuid);
-        if (known.isPresent()) {
-            return known;
-        }
         final NamespacedKey key = itemFactory.getItemRegistry().getKey(itemInstance.getBaseItem());
         if (key == null) {
             return Optional.empty();
         }
-        final UUIDItem uuidItem = new UUIDItem(uuid, key.getNamespace(), key.getKey());
-        uuidManager.addUuid(uuidItem);
-        return Optional.of(uuidItem);
+        return Optional.of(new UUIDItem(uuid, key.getNamespace(), key.getKey()));
     }
 
     /**

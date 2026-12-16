@@ -11,11 +11,13 @@ import java.util.List;
 import me.mykindos.betterpvp.core.database.jooq.Indexes;
 import me.mykindos.betterpvp.core.database.jooq.Keys;
 import me.mykindos.betterpvp.core.database.jooq.Public;
+import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletions.AchievementCompletionsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ChatFilter.ChatFilterPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientIps.ClientIpsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientNameHistory.ClientNameHistoryPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientProperties.ClientPropertiesPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientRewards.ClientRewardsPath;
+import me.mykindos.betterpvp.core.database.jooq.tables.ClientStatTotals.ClientStatTotalsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStats.ClientStatsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.CombatStats.CombatStatsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.FilteredWords.FilteredWordsPath;
@@ -26,7 +28,11 @@ import me.mykindos.betterpvp.core.database.jooq.tables.Ignores.IgnoresPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.KillContributions.KillContributionsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Kills.KillsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.OfflineMessages.OfflineMessagesPath;
+import me.mykindos.betterpvp.core.database.jooq.tables.PlayerCooldowns.PlayerCooldownsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Punishments.PunishmentsPath;
+import me.mykindos.betterpvp.core.database.jooq.tables.SiteResidency.SiteResidencyPath;
+import me.mykindos.betterpvp.core.database.jooq.tables.ZoneDiscoveries.ZoneDiscoveriesPath;
+import me.mykindos.betterpvp.core.database.jooq.tables.Zones.ZonesPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.ClientsRecord;
 
 import org.jooq.Condition;
@@ -175,6 +181,19 @@ public class Clients extends TableImpl<ClientsRecord> {
         return Arrays.asList(Keys.CLIENTS_UUID_KEY);
     }
 
+    private transient AchievementCompletionsPath _achievementCompletions;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.achievement_completions</code> table
+     */
+    public AchievementCompletionsPath achievementCompletions() {
+        if (_achievementCompletions == null)
+            _achievementCompletions = new AchievementCompletionsPath(this, null, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_CLIENT_FKEY.getInverseKey());
+
+        return _achievementCompletions;
+    }
+
     private transient ChatFilterPath _chatFilter;
 
     /**
@@ -279,6 +298,19 @@ public class Clients extends TableImpl<ClientsRecord> {
         return _filteredWords;
     }
 
+    private transient ClientStatTotalsPath _clientStatTotals;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.client_stat_totals</code> table
+     */
+    public ClientStatTotalsPath clientStatTotals() {
+        if (_clientStatTotals == null)
+            _clientStatTotals = new ClientStatTotalsPath(this, null, Keys.CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_CLIENT.getInverseKey());
+
+        return _clientStatTotals;
+    }
+
     private transient GameTeamsPath _gameTeams;
 
     /**
@@ -357,6 +389,19 @@ public class Clients extends TableImpl<ClientsRecord> {
         return _offlineMessages;
     }
 
+    private transient PlayerCooldownsPath _playerCooldowns;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.player_cooldowns</code> table
+     */
+    public PlayerCooldownsPath playerCooldowns() {
+        if (_playerCooldowns == null)
+            _playerCooldowns = new PlayerCooldownsPath(this, null, Keys.PLAYER_COOLDOWNS__PLAYER_COOLDOWNS_CLIENT_FKEY.getInverseKey());
+
+        return _playerCooldowns;
+    }
+
     private transient PunishmentsPath _punishments;
 
     /**
@@ -368,6 +413,32 @@ public class Clients extends TableImpl<ClientsRecord> {
             _punishments = new PunishmentsPath(this, null, Keys.PUNISHMENTS__PUNISHMENTS_CLIENT_FKEY.getInverseKey());
 
         return _punishments;
+    }
+
+    private transient SiteResidencyPath _siteResidency;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.site_residency</code> table
+     */
+    public SiteResidencyPath siteResidency() {
+        if (_siteResidency == null)
+            _siteResidency = new SiteResidencyPath(this, null, Keys.SITE_RESIDENCY__SITE_RESIDENCY_CLIENT_FKEY.getInverseKey());
+
+        return _siteResidency;
+    }
+
+    private transient ZoneDiscoveriesPath _zoneDiscoveries;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.zone_discoveries</code> table
+     */
+    public ZoneDiscoveriesPath zoneDiscoveries() {
+        if (_zoneDiscoveries == null)
+            _zoneDiscoveries = new ZoneDiscoveriesPath(this, null, Keys.ZONE_DISCOVERIES__ZONE_DISCOVERIES_CLIENT_FKEY.getInverseKey());
+
+        return _zoneDiscoveries;
     }
 
     /**
@@ -384,6 +455,14 @@ public class Clients extends TableImpl<ClientsRecord> {
      */
     public KillsPath kills() {
         return killContributions().kills();
+    }
+
+    /**
+     * Get the implicit many-to-many join path to the <code>public.zones</code>
+     * table
+     */
+    public ZonesPath zones() {
+        return zoneDiscoveries().zones();
     }
 
     @Override

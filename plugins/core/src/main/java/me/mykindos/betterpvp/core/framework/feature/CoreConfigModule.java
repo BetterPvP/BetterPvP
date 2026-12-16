@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
+import me.mykindos.betterpvp.core.database.DatabaseConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
@@ -18,6 +19,7 @@ import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
+import me.mykindos.betterpvp.core.logging.retention.RetentionConfig;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
@@ -76,6 +78,12 @@ interface CoreConfigModule {
 
     @Provides
     @Singleton
+    static TypedConfig<DatabaseConfig> databaseConfig(Core core) {
+        return TypedConfig.of(core, "config", DatabaseConfig::read);
+    }
+
+    @Provides
+    @Singleton
     static TypedConfig<DiscordConfig> discordConfig(Core core) {
         return TypedConfig.of(core, DiscordConfig::read);
     }
@@ -114,6 +122,12 @@ interface CoreConfigModule {
     @Singleton
     static TypedConfig<ResourcePackConfig> resourcePackConfig(Core core) {
         return TypedConfig.of(core, ResourcePackConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<RetentionConfig> retentionConfig(Core core) {
+        return TypedConfig.of(core, "config", RetentionConfig::read);
     }
 
     @Provides

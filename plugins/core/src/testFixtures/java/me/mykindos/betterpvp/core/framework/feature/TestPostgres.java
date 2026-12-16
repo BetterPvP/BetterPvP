@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import org.postgresql.ds.common.BaseDataSource;
 import me.mykindos.betterpvp.core.database.AsyncDSLContext;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
@@ -27,6 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class TestPostgres {
 
+    private static final String CORE_MIGRATIONS = "classpath:core-migrations/postgres/";
     private static final AtomicInteger DATABASES = new AtomicInteger();
     private static final Map<String, String> TEMPLATES = new HashMap<>();
     private static EmbeddedPostgres postgres;
@@ -44,7 +46,7 @@ public final class TestPostgres {
         final IDatabaseConnection connection = new IDatabaseConnection() {
             @Override
             public void runDatabaseMigrations(ClassLoader classLoader, String location, String table) {
-                migrate(source, classLoader, location, table);
+                migrate(source, classLoader, location, table, null);
             }
 
             @Override
@@ -80,6 +82,21 @@ public final class TestPostgres {
     }
 
     /**
+     * A new database with core's migrations applied up to and including {@code version}, or all of them when it is null,
+     * so a test can write rows the way older code did and then {@link #migrateCore} over them.
+     */
+    public static DataSource coreUpTo(@Nullable String version) {
+        if (version == null) {
+            return migrated(null, "global");
+        }
+        final String name = "harness_" + DATABASES.incrementAndGet();
+        execute("CREATE DATABASE " + name);
+        final DataSource source = pooled(name);
+        migrate(source, TestPostgres.class.getClassLoader(), CORE_MIGRATIONS, "global", version);
+        return source;
+    }
+
+    /**
      * A database with the migrations applied once, which {@link #migrated} copies. Applying them took most of a second
      * for each harness, and copying takes milliseconds. Nothing stays connected to it, since Postgres only copies a
      * database no one is using.
@@ -90,9 +107,9 @@ public final class TestPostgres {
             execute("CREATE DATABASE " + name);
             final DataSource source = server().getDatabase("postgres", name);
             final ClassLoader classLoader = TestPostgres.class.getClassLoader();
-            migrate(source, classLoader, "classpath:core-migrations/postgres/", "global");
+            migrate(source, classLoader, CORE_MIGRATIONS, "global", null);
             if (location != null) {
-                migrate(source, classLoader, location, table);
+                migrate(source, classLoader, location, table, null);
             }
             return name;
         });
@@ -107,6 +124,20 @@ public final class TestPostgres {
         }
     }
 
+    /** Applies the rest of core's migrations to a database from {@link #coreUpTo}. */
+    public static void migrateCore(@NotNull DataSource source) {
+        migrate(source, TestPostgres.class.getClassLoader(), CORE_MIGRATIONS, "global", null);
+    }
+
+    /**
+     * Applies a plugin's migrations at {@code location} up to and including {@code version}, or all of them when it is
+     * null, so a test can write rows under an older schema and then migrate over them.
+     */
+    public static void migrate(@NotNull DataSource source, @NotNull String location, @NotNull String table,
+                               @Nullable String version) {
+        migrate(source, TestPostgres.class.getClassLoader(), location, table, version);
+    }
+
     /**
      * The database behind a pool, as a server's is. Without one every query opens a connection of its own, which starts
      * a Postgres backend, and code that queries once per row, such as loading the shops, spends seconds doing that.
@@ -115,7 +146,12 @@ public final class TestPostgres {
     private static DataSource pooled(String name) {
         final HikariConfig config = new HikariConfig();
         config.setPoolName(name);
-        config.setDataSource(server().getDatabase("postgres", name));
+        final DataSource database = server().getDatabase("postgres", name);
+        if (database instanceof BaseDataSource driver) {
+            // As a server's pool does, so batch inserts reach Postgres as multi-row inserts here too
+            driver.setReWriteBatchedInserts(true);
+        }
+        config.setDataSource(database);
         config.setMaximumPoolSize(4);
         config.setMinimumIdle(0);
         config.setIdleTimeout(TimeUnit.SECONDS.toMillis(10));
@@ -129,12 +165,17 @@ public final class TestPostgres {
         }
     }
 
-    private static void migrate(DataSource source, ClassLoader classLoader, String location, String table) {
+    private static void migrate(DataSource source, ClassLoader classLoader, String location, String table,
+                                @Nullable String target) {
         Flyway.configure(classLoader)
+                .target(target == null ? "latest" : target)
                 .table(table + "_schema_history")
                 .dataSource(source)
                 .locations(location)
                 .baselineOnMigrate(true)
+                .outOfOrder(true)
+                // Flyway otherwise holds its lock in an open transaction, which CREATE INDEX CONCURRENTLY waits on forever
+                .configuration(Map.of("flyway.postgresql.transactional.lock", "false"))
                 .load()
                 .migrate();
     }

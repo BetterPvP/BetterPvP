@@ -1,8 +1,6 @@
 package me.mykindos.betterpvp.core.client.stats.impl.core;
 
 import com.google.common.base.Preconditions;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -22,12 +20,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.json.JSONObject;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Map;
 import java.util.Objects;
 
-@Builder
 @EqualsAndHashCode
-@AllArgsConstructor(access = AccessLevel.PROTECTED)
 @NoArgsConstructor
 public class DamageModifierStat implements IBuildableStat {
     public static final String STAT_TYPE = "DAMAGE_MODIFIER";
@@ -79,6 +77,31 @@ public class DamageModifierStat implements IBuildableStat {
      */
     @Nullable
     private DamageCause damageCause;
+
+    @Builder
+    protected DamageModifierStat(@NotNull Relation relation, @Nullable String name, @Nullable DamageOperator damageOperator,
+                                 @Nullable ModifierType modifierType, @Nullable Double damageOperand,
+                                 @Nullable DamageCause damageCause) {
+        this.relation = relation;
+        this.name = name;
+        this.damageOperator = damageOperator;
+        this.modifierType = modifierType;
+        this.damageOperand = roundOperand(damageOperand);
+        this.damageCause = damageCause;
+    }
+
+    /**
+     * Keeps two decimals of a modifier's number. The number is part of the stat, and skills like Overwhelm add an amount
+     * that changes with every hit, so without this nearly every hit was saved as a stat of its own. HALF_UP on the
+     * shortest decimal form rounds as Postgres {@code round(numeric, 2)} did when the stored stats were merged, so a new
+     * hit adds to the merged total. A number JSON can't hold is left for the save to reject, as before.
+     */
+    private static @Nullable Double roundOperand(@Nullable Double operand) {
+        if (operand == null || !Double.isFinite(operand)) {
+            return operand;
+        }
+        return BigDecimal.valueOf(operand).setScale(2, RoundingMode.HALF_UP).doubleValue();
+    }
 
     private boolean filterSpecificModifierUsage(Map.Entry<IStat, Long> entry) {
         DamageModifierStat other = (DamageModifierStat) entry.getKey();

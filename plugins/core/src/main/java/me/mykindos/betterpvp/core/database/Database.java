@@ -2,9 +2,11 @@ package me.mykindos.betterpvp.core.database;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import lombok.AccessLevel;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
 import me.mykindos.betterpvp.core.server.Season;
 import org.jooq.DSLContext;
@@ -15,6 +17,7 @@ import org.jooq.impl.DSL;
 import java.time.LocalDate;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static me.mykindos.betterpvp.core.database.jooq.Tables.REALMS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.SEASONS;
@@ -36,7 +39,9 @@ public class Database {
     private final Core core;
     private final IDatabaseConnection connection;
 
-    private static final Executor DB_EXECUTOR = Executors.newFixedThreadPool(20);
+    /** Runs async queries. Sized with the pool, so a query waits here for a thread rather than for a connection. */
+    @Getter(AccessLevel.NONE)
+    private final Executor executor;
 
     @Getter
     private final DSLContext dslContext;
@@ -49,9 +54,20 @@ public class Database {
      *                   database and database-related operations.
      */
     @Inject
+    public Database(Core core, IDatabaseConnection connection, TypedConfig<DatabaseConfig> config) {
+        this(core, connection, config.get().threads());
+    }
+
+    /** A database whose async queries share ten threads. */
     public Database(Core core, IDatabaseConnection connection) {
+        this(core, connection, 10);
+    }
+
+    private Database(Core core, IDatabaseConnection connection, int threads) {
         this.core = core;
         this.connection = connection;
+        final AtomicInteger count = new AtomicInteger();
+        this.executor = Executors.newFixedThreadPool(threads, task -> new Thread(task, "database-" + count.incrementAndGet()));
         this.dslContext = DSL.using(
                 connection.getDataSource(),
                 SQLDialect.POSTGRES
@@ -65,7 +81,7 @@ public class Database {
      * @return A functional interface that wraps queries with automatic async execution
      */
     public AsyncDSLContext getAsyncDslContext() {
-        return getAsyncDslContext(DB_EXECUTOR);
+        return getAsyncDslContext(executor);
     }
 
     /**

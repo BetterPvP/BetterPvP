@@ -71,8 +71,8 @@ public class Core extends BPvPPlugin {
 
         services = DaggerCoreComponent.factory().create(this);
 
+        // Building the database connection runs core's migrations
         this.database = services.database();
-        database.getConnection().runDatabaseMigrations(getClass().getClassLoader(), "classpath:core-migrations/postgres/", "global");
 
         setupServerAndSeason();
         services.serverLabel().claim();
@@ -96,9 +96,6 @@ public class Core extends BPvPPlugin {
         services.updateEventExecutor().initialize();
 
         InvUI.getInstance().setPlugin(this);
-
-        var uuidManager = services.uuidManager();
-        uuidManager.loadObjectsFromNamespace("core");
 
         try {
             scoreboardLibrary = ScoreboardLibrary.loadScoreboardLibrary(this);

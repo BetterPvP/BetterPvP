@@ -17,12 +17,16 @@ import me.mykindos.betterpvp.core.framework.feature.TestPostgres;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
+import org.json.JSONObject;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -197,6 +201,73 @@ class ClientSQLLayerTest {
     }
 
     @Test
+    @DisplayName("stat gains upsert on the hash of their type and data, one total per player and stat")
+    void statGainsUpsertOnTheNarrowKey() {
+        final Client first = created("KeyedOne");
+        final Client second = created("KeyedTwo");
+        final IStat kills = mock(IStat.class);
+        when(kills.getStatType()).thenReturn("pin_keyed_kills");
+        when(kills.getJsonData()).thenReturn(new JSONObject().put("clanName", "Red").put("clanId", 5));
+
+        writes.flushStats(Set.of(withGains(first, Map.of(kills, 2L)), withGains(second, Map.of(kills, 6L))), REALM).join();
+        writes.flushStats(Set.of(withGains(first, Map.of(kills, 1L))), REALM).join();
+
+        assertEquals(3L, storedStat(first, "pin_keyed_kills"));
+        assertEquals(6L, storedStat(second, "pin_keyed_kills"));
+        assertEquals(2, database.getDslContext().fetchCount(database.getDslContext().selectFrom("client_stat_totals")
+                .where("stat_type = 'pin_keyed_kills' AND stat_key = stat_key(stat_type, stat_data)")));
+        assertEquals(0, database.getDslContext().fetchCount(database.getDslContext().selectFrom("client_stats")));
+    }
+
+    @Test
+    @DisplayName("one flush of many players writes every queued client and gamer property, and only those")
+    void aFlushOfManyPlayersWritesEveryQueuedRow() {
+        final Map<String, String> expected = new HashMap<>();
+        final List<Client> clients = new ArrayList<>();
+        for (int i = 0; i < 30; i++) {
+            final Client client = created("Batched" + i);
+            clients.add(client);
+            writes.saveProperty(client, "TEST_FLAG", i % 2 == 0, null);
+            writes.saveProperty(client, "TEST_NOTE", "note " + i, null);
+            writes.saveGamerProperty(client.getGamer(), "TEST_COUNT", i, null);
+            expected.put(client.getId() + "/TEST_FLAG", String.valueOf(i % 2 == 0));
+            expected.put(client.getId() + "/TEST_NOTE", "note " + i);
+            expected.put(client.getId() + "/1/TEST_COUNT", String.valueOf(i));
+        }
+        // An earlier value is overwritten, not added alongside
+        writes.saveProperty(clients.getFirst(), "TEST_NOTE", "changed", null);
+        expected.put(clients.getFirst().getId() + "/TEST_NOTE", "changed");
+
+        writes.flushAll(false).join();
+
+        final List<Long> ids = clients.stream().map(Client::getId).toList();
+        final Map<String, String> stored = new HashMap<>();
+        database.getDslContext().resultQuery("SELECT client, property, value FROM client_properties WHERE client = ANY(?)",
+                        (Object) ids.toArray(Long[]::new))
+                .forEach(row -> stored.put(row.get(0) + "/" + row.get(1), row.get(2, String.class)));
+        database.getDslContext().resultQuery("SELECT client, realm, property, value FROM gamer_properties WHERE client = ANY(?)",
+                        (Object) ids.toArray(Long[]::new))
+                .forEach(row -> stored.put(row.get(0) + "/" + row.get(1) + "/" + row.get(2), row.get(3, String.class)));
+        assertEquals(expected, stored);
+    }
+
+    @Test
+    @DisplayName("two gains in one flush that reach the same total add up rather than failing the flush")
+    void gainsForTheSameTotalInOneFlushAddUp() {
+        final Client client = created("Twice");
+        final IStat first = mock(IStat.class);
+        when(first.getStatType()).thenReturn("pin_twice");
+        when(first.getJsonData()).thenReturn(new JSONObject("{\"a\": 1, \"b\": 2}"));
+        final IStat reordered = mock(IStat.class);
+        when(reordered.getStatType()).thenReturn("pin_twice");
+        when(reordered.getJsonData()).thenReturn(new JSONObject("{\"b\": 2, \"a\": 1}"));
+
+        writes.flushStats(Set.of(withGains(client, Map.of(first, 2L, reordered, 3L))), REALM).join();
+
+        assertEquals(5L, storedStat(client, "pin_twice"));
+    }
+
+    @Test
     @DisplayName("with stats switched off, gains are not written")
     void disabledStatsAreNotWritten() {
         final Client client = created("Uncounted");
@@ -206,7 +277,7 @@ class ClientSQLLayerTest {
         writes(database, false).flushStats(Set.of(withGains(client, Map.of(kills, 5L))), REALM).join();
 
         assertEquals(0, database.getDslContext().fetchCount(database.getDslContext()
-                .selectFrom("client_stats").where("client = ?", client.getId())));
+                .selectFrom("client_stat_totals").where("client = ?", client.getId())));
     }
 
     @Test
@@ -247,7 +318,7 @@ class ClientSQLLayerTest {
 
     private static long storedStat(Client client, String type) {
         return database.getDslContext().fetchValue(
-                "SELECT stat FROM client_stats WHERE client = ? AND stattype = ?", client.getId(), type) instanceof Number number
+                "SELECT stat FROM get_client_stats(?) WHERE stattype = ?", client.getId(), type) instanceof Number number
                 ? number.longValue() : -1;
     }
 }

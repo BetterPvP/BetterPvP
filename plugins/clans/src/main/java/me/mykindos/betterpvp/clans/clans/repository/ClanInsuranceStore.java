@@ -6,6 +6,7 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.insurance.Insurance;
 import me.mykindos.betterpvp.clans.clans.insurance.InsuranceType;
+import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanInsuranceRecord;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import org.bukkit.Bukkit;
@@ -15,7 +16,9 @@ import org.bukkit.World;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_INSURANCE;
 
@@ -87,22 +90,43 @@ public class ClanInsuranceStore {
                     .where(CLAN_INSURANCE.CLAN.eq(clan.getId()))
                     .orderBy(CLAN_INSURANCE.TIME.asc())
                     .fetch()
-                    .forEach(insuranceRecord -> {
-                        InsuranceType insuranceType = InsuranceType.valueOf(insuranceRecord.get(CLAN_INSURANCE.INSURANCE_TYPE));
-                        Material material = Material.valueOf(insuranceRecord.get(CLAN_INSURANCE.MATERIAL));
-                        String blockData = insuranceRecord.get(CLAN_INSURANCE.DATA);
-                        long time = insuranceRecord.get(CLAN_INSURANCE.TIME);
-                        int blockX = insuranceRecord.get(CLAN_INSURANCE.X);
-                        int blockY = insuranceRecord.get(CLAN_INSURANCE.Y);
-                        int blockZ = insuranceRecord.get(CLAN_INSURANCE.Z);
-
-                        Location blockLocation = new Location(world, blockX, blockY, blockZ);
-                        insurance.add(new Insurance(time, material, blockData, insuranceType, blockLocation));
-                    });
+                    .forEach(insuranceRecord -> insurance.add(insurance(insuranceRecord, world)));
         } catch (Exception ex) {
             log.error("Failed to load insurance for {}", clan.getId(), ex).submit();
         }
 
         return insurance;
+    }
+
+    /** The insurance of every clan in {@code realm}, keyed by clan and oldest first, read in one query. */
+    public Map<Long, List<Insurance>> getInsuranceInRealm(int realm) {
+        final World world = Bukkit.getWorld(BPvPWorld.MAIN_WORLD_NAME);
+        final Map<Long, List<Insurance>> insurance = new HashMap<>();
+        try {
+            database.getDslContext()
+                    .selectFrom(CLAN_INSURANCE)
+                    .where(CLAN_INSURANCE.CLAN.in(ClanRepository.inRealm(realm)))
+                    .orderBy(CLAN_INSURANCE.TIME.asc())
+                    .fetch()
+                    .forEach(insuranceRecord -> insurance.computeIfAbsent(insuranceRecord.getClan(),
+                                    clan -> Collections.synchronizedList(new ArrayList<>()))
+                            .add(insurance(insuranceRecord, world)));
+        } catch (Exception ex) {
+            log.error("Failed to load the clan insurance of realm {}", realm, ex).submit();
+        }
+        return insurance;
+    }
+
+    private static Insurance insurance(ClanInsuranceRecord insuranceRecord, World world) {
+        InsuranceType insuranceType = InsuranceType.valueOf(insuranceRecord.get(CLAN_INSURANCE.INSURANCE_TYPE));
+        Material material = Material.valueOf(insuranceRecord.get(CLAN_INSURANCE.MATERIAL));
+        String blockData = insuranceRecord.get(CLAN_INSURANCE.DATA);
+        long time = insuranceRecord.get(CLAN_INSURANCE.TIME);
+        int blockX = insuranceRecord.get(CLAN_INSURANCE.X);
+        int blockY = insuranceRecord.get(CLAN_INSURANCE.Y);
+        int blockZ = insuranceRecord.get(CLAN_INSURANCE.Z);
+
+        Location blockLocation = new Location(world, blockX, blockY, blockZ);
+        return new Insurance(time, material, blockData, insuranceType, blockLocation);
     }
 }

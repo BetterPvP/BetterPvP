@@ -3,10 +3,13 @@ package me.mykindos.betterpvp.core.item.component.impl.uuid;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -35,14 +38,15 @@ class DuplicateScanTest {
     private final UUID legendary = UUID.randomUUID();
     private final ItemFactory itemFactory = mock(ItemFactory.class);
     private final ClientManager clientManager = mock(ClientManager.class);
-    private final UUIDManager uuidManager = new UUIDManager(mock(UUIDRepository.class));
     private final Player player = mock(Player.class);
     private MockedStatic<Bukkit> bukkit;
 
     @BeforeEach
     @SuppressWarnings({"unchecked", "rawtypes"})
     void setUp() {
-        uuidManager.addObject(legendary.toString(), new UUIDItem(legendary, "core", "legendary"));
+        final ItemRegistry registry = mock(ItemRegistry.class);
+        when(registry.getKey(any(BaseItem.class))).thenReturn(new NamespacedKey("core", "legendary"));
+        when(itemFactory.getItemRegistry()).thenReturn(registry);
         bukkit = mockStatic(Bukkit.class);
         bukkit.when(Bukkit::getOnlinePlayers).thenReturn((List) List.of(player));
         when(player.getName()).thenReturn("Duper");
@@ -64,7 +68,7 @@ class DuplicateScanTest {
         when(inventory.iterator()).thenAnswer(invocation -> copies.listIterator());
         when(player.getInventory()).thenReturn(inventory);
 
-        new UUIDController(itemFactory, clientManager, uuidManager).checkPlayers();
+        new UUIDController(itemFactory, clientManager).checkPlayers();
 
         verify(clientManager, times(1)).sendMessageToRank(eq("Core"), any(), eq(Rank.TRIAL_MOD));
     }
@@ -81,7 +85,7 @@ class DuplicateScanTest {
         when(player.getInventory()).thenReturn(inventory);
         when(player.getEnderChest()).thenReturn(enderChest);
 
-        new UUIDController(itemFactory, clientManager, uuidManager).checkPlayers();
+        new UUIDController(itemFactory, clientManager).checkPlayers();
 
         verify(clientManager, times(1)).sendMessageToRank(eq("Core"), any(), eq(Rank.TRIAL_MOD));
     }
@@ -91,6 +95,7 @@ class DuplicateScanTest {
         when(stack.getType()).thenReturn(Material.DIAMOND_SWORD);
         final UUIDProperty property = new UUIDProperty(legendary);
         final ItemInstance instance = mock(ItemInstance.class);
+        when(instance.getBaseItem()).thenReturn(mock(BaseItem.class));
         when(instance.getComponent(UUIDProperty.class)).thenReturn(Optional.of(property));
         when(itemFactory.fromItemStack(stack)).thenReturn(Optional.of(instance));
         return stack;

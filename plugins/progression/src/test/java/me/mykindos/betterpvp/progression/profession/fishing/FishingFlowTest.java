@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.progression.ProgressionComponent;
 import me.mykindos.betterpvp.progression.ProgressionHarness;
 import me.mykindos.betterpvp.progression.profession.fishing.loot.FishLoot;
 import org.bukkit.NamespacedKey;
-import org.jooq.impl.DSL;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,9 +55,10 @@ class FishingFlowTest {
         assertEquals(20 * fishing.getConfig().get().getXpPerPound(),
                 fishing.getProfessionData(player.getUniqueId()).getExperience(), 1e-9);
 
-        // Caught fish are written in batches, the last one as the feature shuts down
+        // Caught fish are summed per player-day and written in batches, the last one as the feature shuts down
         harness.getFeatures().disable();
-        assertEquals(1, harness.getDatabase().getDslContext().fetchCount(DSL.table("progression_fishing")));
+        assertEquals(1L, harness.getDatabase().getDslContext()
+                .fetchValue("SELECT SUM(fish_count)::bigint FROM progression_fishing_daily"));
     }
 
 }

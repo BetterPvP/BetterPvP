@@ -6,6 +6,8 @@ import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import org.bukkit.entity.Player;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,6 +32,7 @@ class FortifyTest {
     private ServerMock server;
     private PlayerMock brute;
     private PlayerMock other;
+    private int fortifyLevel;
 
     @BeforeEach
     void setUp() {
@@ -64,23 +67,23 @@ class FortifyTest {
         assertEquals(HIT, hit(other, brute, fortify(0)), 1e-9);
     }
 
-    private double hit(Player damagee, Player damager, Fortify fortify) {
+    private double hit(Player damagee, Player damager, FortifyInteraction fortify) {
         final DamageEvent hit = new DamageEvent(damagee, damager, null,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.ENTITY_ATTACK), HIT, "Melee");
-        fortify.onDamage(hit);
+        // Fortify runs on the brute's own hits, both taken and dealt, so it only sees hits where the brute is a side
+        final int level = damagee == brute || damager == brute ? fortifyLevel : 0;
+        if (level > 0) {
+            fortify.weaken(level, hit);
+        }
         return hit.getModifiedDamage();
     }
 
-    private Fortify fortify(int level) {
+    private FortifyInteraction fortify(int level) {
+        fortifyLevel = level;
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final Fortify skill = new Fortify(champions, mock(ChampionsManager.class)) {
-            @Override
-            protected int getLevel(Player player) {
-                return player == brute ? level : 0;
-            }
-        };
+        final Fortify skill = new Fortify(champions, mock(ChampionsManager.class));
         skill.loadConfig();
-        return skill;
+        return new FortifyInteraction(skill, InteractionRuns.levels(level), mock(SkillCosts.class));
     }
 }

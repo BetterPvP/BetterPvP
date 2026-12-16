@@ -15,6 +15,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.core.interaction.context.InputMeta;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,12 +30,12 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -92,17 +98,15 @@ class KnightChargesTest {
     @DisplayName("Swordsmanship")
     class SwordsmanshipCharges {
 
-        private Swordsmanship swordsmanship;
+        private Swordsmanship skill;
+        private SwordsmanshipInteraction swordsmanship;
 
         @BeforeEach
         void setUp() {
-            swordsmanship = new Swordsmanship(champions(), manager) {
-                @Override
-                protected int getLevel(Player player) {
-                    return 2;
-                }
-            };
-            swordsmanship.loadConfig();
+            skill = new Swordsmanship(champions(), manager);
+            skill.loadConfig();
+            swordsmanship = new SwordsmanshipInteraction(skill, InteractionRuns.levels(2), mock(SkillCosts.class),
+                    InteractionRuns.state(), clients, cooldowns);
             knight.getInventory().setItemInMainHand(sword());
         }
 
@@ -116,8 +120,8 @@ class KnightChargesTest {
         @Test
         @DisplayName("holds one charge per level, and each adds a point of damage")
         void numbers() {
-            assertEquals(2, swordsmanship.getMaxCharges(2));
-            assertEquals(3.0, swordsmanship.getDamage(3, 2));
+            assertEquals(2, skill.getMaxCharges(2));
+            assertEquals(3.0, skill.getDamage(3, 2));
         }
 
         @Test
@@ -125,15 +129,15 @@ class KnightChargesTest {
         void chargesBuildAndAreSpent() {
             // The first pass starts tracking, then one charge a pass up to the cap
             for (int pass = 0; pass < 5; pass++) {
-                swordsmanship.addCharge();
+                swordsmanship.addCharge(knight, 2);
             }
 
             final DamageEvent hit = melee(other, knight);
-            swordsmanship.onDamage(hit);
+            swordsmanship.strike(knight, 2, hit);
             assertEquals(HIT + 2.0, hit.getModifiedDamage(), 1e-9);
 
             final DamageEvent next = melee(other, knight);
-            swordsmanship.onDamage(next);
+            swordsmanship.strike(knight, 2, next);
             assertEquals(HIT, next.getModifiedDamage(), 1e-9);
         }
 
@@ -142,11 +146,11 @@ class KnightChargesTest {
         void theCooldownGatesCharges() {
             when(cooldowns.use(any(Player.class), anyString(), anyDouble(), anyBoolean())).thenReturn(false);
             for (int pass = 0; pass < 3; pass++) {
-                swordsmanship.addCharge();
+                swordsmanship.addCharge(knight, 2);
             }
 
             final DamageEvent hit = melee(other, knight);
-            swordsmanship.onDamage(hit);
+            swordsmanship.strike(knight, 2, hit);
             assertEquals(HIT, hit.getModifiedDamage(), 1e-9);
         }
 
@@ -155,11 +159,11 @@ class KnightChargesTest {
         void outOfCombatIsInSeconds() {
             when(gamer.getLastDamaged()).thenReturn(System.currentTimeMillis() - 1000);
             for (int pass = 0; pass < 3; pass++) {
-                swordsmanship.addCharge();
+                swordsmanship.addCharge(knight, 2);
             }
 
             final DamageEvent hit = melee(other, knight);
-            swordsmanship.onDamage(hit);
+            swordsmanship.strike(knight, 2, hit);
             assertEquals(HIT, hit.getModifiedDamage(), 1e-9);
         }
 
@@ -167,36 +171,32 @@ class KnightChargesTest {
         @DisplayName("another knight's running cooldown doesn't stop this one charging (CLANS-236)")
         void anotherCooldownDoesNotBlock() {
             final PlayerMock blocked = server.addPlayer();
-            final Client blockedClient = mock(Client.class, RETURNS_DEEP_STUBS);
-            when(blockedClient.getGamer().getPlayer()).thenReturn(blocked);
-            final Client client = mock(Client.class, RETURNS_DEEP_STUBS);
-            when(client.getGamer().getPlayer()).thenReturn(knight);
-            // The blocked knight comes first, so a pass that stops at them never reaches this one
-            when(clients.getLoaded()).thenReturn(new LinkedHashSet<>(List.of(blockedClient, client)));
             when(cooldowns.use(eq(blocked), anyString(), anyDouble(), anyBoolean())).thenReturn(false);
+            // The blocked knight goes first each pass
             for (int pass = 0; pass < 3; pass++) {
-                swordsmanship.addCharge();
+                swordsmanship.addCharge(blocked, 2);
+                swordsmanship.addCharge(knight, 2);
             }
 
             final DamageEvent hit = melee(other, knight);
-            swordsmanship.onDamage(hit);
+            swordsmanship.strike(knight, 2, hit);
             assertEquals(HIT + 2.0, hit.getModifiedDamage(), 1e-9);
         }
 
         @Test
         @DisplayName("a hit without a sword keeps the charges for later")
         void onlySwordHitsSpendCharges() {
-            swordsmanship.addCharge();
-            swordsmanship.addCharge();
+            swordsmanship.addCharge(knight, 2);
+            swordsmanship.addCharge(knight, 2);
             knight.getInventory().setItemInMainHand(new ItemStack(Material.IRON_AXE));
 
             final DamageEvent axeHit = melee(other, knight);
-            swordsmanship.onDamage(axeHit);
+            swordsmanship.strike(knight, 2, axeHit);
             assertEquals(HIT, axeHit.getModifiedDamage(), 1e-9);
 
             knight.getInventory().setItemInMainHand(sword());
             final DamageEvent swordHit = melee(other, knight);
-            swordsmanship.onDamage(swordHit);
+            swordsmanship.strike(knight, 2, swordHit);
             assertEquals(HIT + 1.0, swordHit.getModifiedDamage(), 1e-9);
         }
     }
@@ -205,40 +205,40 @@ class KnightChargesTest {
     @DisplayName("Deflection")
     class DeflectionCharges {
 
-        private Deflection deflection;
+        private Deflection skill;
+        private DeflectionInteraction deflection;
 
         @BeforeEach
         void setUp() {
-            deflection = new Deflection(champions(), manager) {
-                @Override
-                protected int getLevel(Player player) {
-                    return player == knight ? 3 : 0;
-                }
-            };
-            deflection.loadConfig();
+            skill = new Deflection(champions(), manager);
+            skill.loadConfig();
+            final SkillLevelService levels = mock(SkillLevelService.class);
+            when(levels.getEffectiveLevel(eq(knight), any(Skill.class))).thenReturn(3);
+            deflection = new DeflectionInteraction(skill, levels, mock(SkillCosts.class), InteractionRuns.state(),
+                    clients, cooldowns);
         }
 
         @Test
         @DisplayName("holds one charge at level 1 and one more each level")
         void numbers() {
-            assertEquals(1, deflection.getMaxCharges(1));
-            assertEquals(3, deflection.getMaxCharges(3));
-            assertEquals(1.0, deflection.getDamageReductionPerCharge(3));
+            assertEquals(1, skill.getMaxCharges(1));
+            assertEquals(3, skill.getMaxCharges(3));
+            assertEquals(1.0, skill.getDamageReductionPerCharge(3));
         }
 
         @Test
         @DisplayName("charges build up to the cap and the next hit taken is reduced by all of them")
         void chargesReduceTheNextHit() {
             for (int pass = 0; pass < 6; pass++) {
-                deflection.addCharge();
+                deflection.addCharge(knight, 3);
             }
 
             final DamageEvent hit = melee(knight, other);
-            deflection.onDamage(hit);
+            deflection.deflect(knight, 3, hit);
             assertEquals(HIT - 3.0, hit.getModifiedDamage(), 1e-9);
 
             final DamageEvent next = melee(knight, other);
-            deflection.onDamage(next);
+            deflection.deflect(knight, 3, next);
             assertEquals(HIT, next.getModifiedDamage(), 1e-9);
         }
 
@@ -247,11 +247,11 @@ class KnightChargesTest {
         void combatStopsCharging() {
             when(gamer.getLastDamaged()).thenReturn(System.currentTimeMillis());
             for (int pass = 0; pass < 4; pass++) {
-                deflection.addCharge();
+                deflection.addCharge(knight, 3);
             }
 
             final DamageEvent hit = melee(knight, other);
-            deflection.onDamage(hit);
+            deflection.deflect(knight, 3, hit);
             assertEquals(HIT, hit.getModifiedDamage(), 1e-9);
         }
 
@@ -260,13 +260,13 @@ class KnightChargesTest {
         void reductionPerChargeIsConfigured() {
             final ExtendedYamlConfiguration config = new ExtendedYamlConfiguration();
             config.set("skills.knight.deflection.baseDamageReduction", 0.5);
-            deflection = deflection(config, 3);
+            deflection = deflection(config);
             for (int pass = 0; pass < 6; pass++) {
-                deflection.addCharge();
+                deflection.addCharge(knight, 3);
             }
 
             final DamageEvent hit = melee(knight, other);
-            deflection.onDamage(hit);
+            deflection.deflect(knight, 3, hit);
             assertEquals(HIT - 1.5, hit.getModifiedDamage(), 1e-9);
         }
 
@@ -275,61 +275,49 @@ class KnightChargesTest {
         void outOfCombatKeepsFractions() {
             final ExtendedYamlConfiguration config = new ExtendedYamlConfiguration();
             config.set("skills.knight.deflection.timeOutOfCombat", 2.5);
-            deflection = deflection(config, 3);
+            deflection = deflection(config);
             when(gamer.getLastDamaged()).thenReturn(System.currentTimeMillis() - 2200);
             for (int pass = 0; pass < 3; pass++) {
-                deflection.addCharge();
+                deflection.addCharge(knight, 3);
             }
 
             final DamageEvent hit = melee(knight, other);
-            deflection.onDamage(hit);
+            deflection.deflect(knight, 3, hit);
             assertEquals(HIT, hit.getModifiedDamage(), 1e-9);
         }
 
         @Test
         @DisplayName("another knight's running cooldown doesn't stop this one charging (CLANS-236)")
         void anotherCooldownDoesNotBlock() {
-            // Online players are visited in join order, so the knight, whose cooldown is running, comes first
-            deflection = new Deflection(champions(), manager) {
-                @Override
-                protected int getLevel(Player player) {
-                    return 3;
-                }
-            };
-            deflection.loadConfig();
             when(cooldowns.use(eq(knight), anyString(), anyDouble(), anyBoolean())).thenReturn(false);
+            // The knight, whose cooldown is running, goes first each pass
             for (int pass = 0; pass < 6; pass++) {
-                deflection.addCharge();
+                deflection.addCharge(knight, 3);
+                deflection.addCharge(other, 3);
             }
 
             final DamageEvent hit = melee(other, knight);
-            deflection.onDamage(hit);
+            deflection.deflect(other, 3, hit);
             assertEquals(HIT - 3.0, hit.getModifiedDamage(), 1e-9);
         }
 
-        private Deflection deflection(ExtendedYamlConfiguration config, int knightLevel) {
+        private DeflectionInteraction deflection(ExtendedYamlConfiguration config) {
             final Champions champions = mock(Champions.class);
             when(champions.getConfig("skills/skills")).thenReturn(config);
-            final Deflection skill = new Deflection(champions, manager) {
-                @Override
-                protected int getLevel(Player player) {
-                    return player == knight ? knightLevel : 0;
-                }
-            };
+            skill = new Deflection(champions, manager);
             skill.loadConfig();
-            return skill;
+            final SkillLevelService levels = mock(SkillLevelService.class);
+            when(levels.getEffectiveLevel(eq(knight), any(Skill.class))).thenReturn(3);
+            return new DeflectionInteraction(skill, levels, mock(SkillCosts.class), InteractionRuns.state(),
+                    clients, cooldowns);
         }
 
         @Test
         @DisplayName("a player without the skill builds nothing")
         void withoutTheSkillNothingBuilds() {
-            for (int pass = 0; pass < 4; pass++) {
-                deflection.addCharge();
-            }
-
-            final DamageEvent hit = melee(other, knight);
-            deflection.onDamage(hit);
-            assertEquals(HIT, hit.getModifiedDamage(), 1e-9);
+            final InteractionContext context = new InteractionContext();
+            context.set(InputMeta.DAMAGE_EVENT, melee(other, knight));
+            assertFalse(InteractionRuns.start(deflection, other, context).isSuccess());
         }
     }
 }

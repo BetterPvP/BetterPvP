@@ -20,6 +20,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.mage.MageSkillsMo
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerSkillsModule;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.WarlockSkillsModule;
 import me.mykindos.betterpvp.champions.champions.skills.traits.TraitSkillsModule;
+import me.mykindos.betterpvp.champions.champions.skills.SkillsModule;
 import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.champions.combat.CombatFeature;
 import me.mykindos.betterpvp.champions.commands.AdminFeature;
@@ -29,6 +30,8 @@ import me.mykindos.betterpvp.champions.item.KatanaFeature;
 import me.mykindos.betterpvp.champions.item.LegendsFeature;
 import me.mykindos.betterpvp.champions.item.SuppliesFeature;
 import me.mykindos.betterpvp.champions.item.WeaponsFeature;
+import me.mykindos.betterpvp.champions.item.augment.AugmentsFeature;
+import me.mykindos.betterpvp.champions.item.augment.AugmentsModule;
 import me.mykindos.betterpvp.champions.settings.SettingsFeature;
 import me.mykindos.betterpvp.champions.stats.StatsFeature;
 import me.mykindos.betterpvp.champions.tips.ChampionsTipsModule;
@@ -41,7 +44,7 @@ import me.mykindos.betterpvp.core.framework.feature.Feature;
  */
 @Module(includes = {AssassinSkillsModule.class, BruteSkillsModule.class, GlobalSkillsModule.class, KnightSkillsModule.class,
         MageSkillsModule.class, RangerSkillsModule.class, WarlockSkillsModule.class, TraitSkillsModule.class,
-        ArmorModule.class, ChampionsTipsModule.class})
+        ArmorModule.class, ChampionsTipsModule.class, SkillsModule.class, AugmentsModule.class})
 interface ChampionsModule {
 
     @Binds
@@ -113,6 +116,11 @@ interface ChampionsModule {
     @IntoMap
     @ClassKey(SuppliesFeature.class)
     Feature supplies(SuppliesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(AugmentsFeature.class)
+    Feature augments(AugmentsFeature feature);
 
     @Provides
     @Singleton

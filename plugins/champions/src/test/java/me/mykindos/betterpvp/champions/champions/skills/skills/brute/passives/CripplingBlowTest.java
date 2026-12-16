@@ -8,6 +8,8 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -49,7 +51,9 @@ class CripplingBlowTest {
     private MockedStatic<JavaPlugin> plugin;
     private PlayerMock brute;
     private PlayerMock target;
-    private CripplingBlow blow;
+    private CripplingBlow skill;
+    private CripplingBlowInteraction blow;
+    private int blowLevel;
 
     @BeforeEach
     void setUp() {
@@ -60,6 +64,7 @@ class CripplingBlowTest {
         when(manager.getEffects()).thenReturn(effects);
         brute = server.addPlayer();
         target = server.addPlayer();
+        skill = skill();
         blow = blow(2);
     }
 
@@ -72,8 +77,8 @@ class CripplingBlowTest {
     @Test
     @DisplayName("slows for 2 seconds at level 1 and half a second more each level")
     void defaultNumbers() {
-        assertEquals(2.0, blow.getDuration(1));
-        assertEquals(2.5, blow.getDuration(2));
+        assertEquals(2.0, skill.getDuration(1));
+        assertEquals(2.5, skill.getDuration(2));
     }
 
     @Test
@@ -82,7 +87,7 @@ class CripplingBlowTest {
         hold("standard_axe");
 
         final DamageEvent hit = hit(EntityDamageEvent.DamageCause.ENTITY_ATTACK);
-        blow.onDamage(hit);
+        deal(blow, hit);
 
         verify(effects).addEffect(eq(target), eq(brute), any(), eq(1), eq(2500L));
         assertFalse(hit.isKnockback());
@@ -93,31 +98,38 @@ class CripplingBlowTest {
     void onlyAxeMelee() {
         hold("standard_sword");
         final DamageEvent sword = hit(EntityDamageEvent.DamageCause.ENTITY_ATTACK);
-        blow.onDamage(sword);
+        deal(blow, sword);
 
         hold("standard_axe");
         final DamageEvent arrow = hit(EntityDamageEvent.DamageCause.PROJECTILE);
-        blow.onDamage(arrow);
+        deal(blow, arrow);
 
         blow = blow(0);
-        blow.onDamage(hit(EntityDamageEvent.DamageCause.ENTITY_ATTACK));
+        deal(blow, hit(EntityDamageEvent.DamageCause.ENTITY_ATTACK));
 
         verify(effects, never()).addEffect(any(), any(Player.class), any(), anyInt(), anyLong());
         assertTrue(sword.isKnockback());
         assertTrue(arrow.isKnockback());
     }
 
-    private CripplingBlow blow(int level) {
+    private CripplingBlow skill() {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final CripplingBlow skill = new CripplingBlow(champions, manager) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-        };
+        final CripplingBlow skill = new CripplingBlow(champions, manager);
         skill.loadConfig();
         return skill;
+    }
+
+    private CripplingBlowInteraction blow(int level) {
+        blowLevel = level;
+        return new CripplingBlowInteraction(skill, InteractionRuns.levels(level), mock(SkillCosts.class), effects);
+    }
+
+    /** The brute's hit reaches the skill only if they have it, as core's damage input does. */
+    private void deal(CripplingBlowInteraction interaction, DamageEvent hit) {
+        if (blowLevel > 0) {
+            interaction.cripple(brute, blowLevel, hit);
+        }
     }
 
     private void hold(String weapon) {

@@ -2,6 +2,10 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passive
 
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.core.interaction.context.InputMeta;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -46,6 +50,7 @@ class SilencingStrikesTest {
     private PlayerMock assassin;
     private PlayerMock target;
     private SilencingStrikes strikes;
+    private SilencingStrikesInteraction interaction;
 
     @BeforeEach
     void setUp() {
@@ -56,7 +61,8 @@ class SilencingStrikesTest {
         when(manager.getEffects()).thenReturn(effects);
         assassin = server.addPlayer();
         target = server.addPlayer();
-        strikes = strikes(2);
+        strikes = strikes();
+        interaction = interaction(2);
     }
 
     @AfterEach
@@ -105,12 +111,12 @@ class SilencingStrikesTest {
     @DisplayName("a pause longer than the window starts the count over")
     void theWindowRunsOut() throws InterruptedException {
         config.set("skills.assassin.silencingstrikes.timeSpan", 0.0);
-        strikes = strikes(2);
+        strikes = strikes();
+        interaction = interaction(2);
         strike(target);
         strike(target);
 
         Thread.sleep(2);
-        strikes.onUpdate();
         strike(target);
 
         verify(effects, never()).addEffect(any(LivingEntity.class), any(), anyLong());
@@ -120,31 +126,37 @@ class SilencingStrikesTest {
     @DisplayName("arrows, or an assassin without the skill, count nothing")
     void onlyMeleeWithTheSkill() {
         for (int i = 0; i < 3; i++) {
-            strikes.onDamage(new DamageEvent(target, assassin, null,
+            interaction.strike(assassin, 2, new DamageEvent(target, assassin, null,
                     new VanillaDamageCause(EntityDamageEvent.DamageCause.PROJECTILE), 4.0, "Arrow"));
         }
-        strikes = strikes(0);
+        interaction = interaction(0);
         for (int i = 0; i < 3; i++) {
-            strike(target);
+            final InteractionContext hit = new InteractionContext();
+            hit.set(InputMeta.DAMAGE_EVENT, melee(target));
+            InteractionRuns.start(interaction, assassin, hit);
         }
 
         verify(effects, never()).addEffect(any(LivingEntity.class), any(), anyLong());
     }
 
     private void strike(Player damagee) {
-        strikes.onDamage(new DamageEvent(damagee, assassin, null,
-                new VanillaDamageCause(EntityDamageEvent.DamageCause.ENTITY_ATTACK), 4.0, "Melee"));
+        interaction.strike(assassin, 2, melee(damagee));
     }
 
-    private SilencingStrikes strikes(int level) {
+    private DamageEvent melee(Player damagee) {
+        return new DamageEvent(damagee, assassin, null,
+                new VanillaDamageCause(EntityDamageEvent.DamageCause.ENTITY_ATTACK), 4.0, "Melee");
+    }
+
+    private SilencingStrikesInteraction interaction(int level) {
+        return new SilencingStrikesInteraction(strikes, InteractionRuns.levels(level), mock(SkillCosts.class),
+                effects, InteractionRuns.state());
+    }
+
+    private SilencingStrikes strikes() {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(config);
-        final SilencingStrikes skill = new SilencingStrikes(champions, manager) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-        };
+        final SilencingStrikes skill = new SilencingStrikes(champions, manager);
         skill.loadConfig();
         return skill;
     }

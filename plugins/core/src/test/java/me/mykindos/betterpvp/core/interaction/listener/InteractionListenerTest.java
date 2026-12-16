@@ -4,6 +4,9 @@ import com.destroystokyo.paper.event.entity.EntityJumpEvent;
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.PacketEventsAPI;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Consumable;
+import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import me.mykindos.betterpvp.core.Core;
@@ -18,7 +21,10 @@ import me.mykindos.betterpvp.core.interaction.actor.InteractionActor;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
 import me.mykindos.betterpvp.core.interaction.context.InputMeta;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
+import me.mykindos.betterpvp.core.interaction.chain.InteractionChain;
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
+import me.mykindos.betterpvp.core.interaction.source.ActorChainRegistry;
+import me.mykindos.betterpvp.core.interaction.source.InteractionDispatcher;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInput;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
@@ -72,6 +78,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.atLeast;
@@ -103,14 +110,16 @@ class InteractionListenerTest {
         previousPackets = PacketEvents.getAPI();
         // The listener also watches attack packets, so it signs up with PacketEvents when built
         PacketEvents.setAPI(mock(PacketEventsAPI.class, RETURNS_DEEP_STUBS));
-        listener = new InteractionListener(mock(Core.class), itemFactory, smartBlocks, states, executor, active, holds);
+        final ActorChainRegistry actorChains = new ActorChainRegistry();
+        listener = new InteractionListener(mock(Core.class), itemFactory, smartBlocks, states,
+                new InteractionDispatcher(itemFactory, executor, active, actorChains), actorChains, active, holds);
 
         wand = new ItemStack(Material.BLAZE_ROD);
         when(itemFactory.fromItemStack(any())).thenReturn(Optional.empty());
         when(itemFactory.fromItemStack(wand)).thenReturn(Optional.of(item));
         when(item.getComponent(InteractionContainerComponent.class)).thenReturn(Optional.of(
                 InteractionContainerComponent.builder().hiddenRoot(InteractionInputs.RIGHT_CLICK, new Noop()).build()));
-        when(executor.processInput(any(), any(), any(), any(), any(), any())).thenReturn(true);
+        when(executor.processInput(any(), any(), any(InteractionChain.class), any(), any(), any(), any())).thenReturn(true);
     }
 
     @AfterEach
@@ -133,6 +142,39 @@ class InteractionListenerTest {
         assertEquals(List.of(InteractionInputs.RIGHT_CLICK, InteractionInputs.SHIFT_LEFT_CLICK,
                 InteractionInputs.SHIFT_RIGHT_CLICK, InteractionInputs.LEFT_CLICK), inputs());
         assertTrue(right.isCancelled());
+    }
+
+    @Test
+    void aTakenRightClickLeavesASwordsBlockPoseUp() {
+        // A weapon sword's use is a block pose that never eats it. Denying that use on every click a channel keeps
+        // made the sword drop and rise again with each repeated click.
+        final ItemStack sword = new ItemStack(Material.IRON_SWORD);
+        sword.setData(DataComponentTypes.CONSUMABLE, Consumable.consumable()
+                .consumeSeconds(Float.MAX_VALUE)
+                .animation(ItemUseAnimation.BLOCK)
+                .build());
+        when(itemFactory.fromItemStack(argThat(stack -> stack != null && stack.getType() == Material.IRON_SWORD)))
+                .thenReturn(Optional.of(item));
+        hold(sword);
+        // An item whose use is anything else (eating, drinking, a wand with none) is still stopped
+        assertTrue(InteractionListener.keepsBlockPose(Action.RIGHT_CLICK_AIR, sword));
+        assertFalse(InteractionListener.keepsBlockPose(Action.LEFT_CLICK_AIR, sword));
+        assertFalse(InteractionListener.keepsBlockPose(Action.RIGHT_CLICK_AIR, wand));
+        assertFalse(InteractionListener.keepsBlockPose(Action.RIGHT_CLICK_AIR, new ItemStack(Material.BREAD)));
+
+        // Built with the sword itself: MockBukkit's inventory copy drops its data components
+        final PlayerInteractEvent air = new PlayerInteractEvent(player, Action.RIGHT_CLICK_AIR, sword, null,
+                BlockFace.UP, EquipmentSlot.HAND);
+        listener.onInteract(air);
+        final PlayerInteractEvent onBlock = new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, sword,
+                block(Material.STONE), BlockFace.UP, EquipmentSlot.HAND);
+        listener.onInteract(onBlock);
+
+        assertEquals(List.of(InteractionInputs.RIGHT_CLICK, InteractionInputs.RIGHT_CLICK), inputs());
+        assertEquals(Event.Result.DEFAULT, air.useItemInHand(), "the sword stays raised");
+        assertEquals(Event.Result.DEFAULT, onBlock.useItemInHand(), "the sword stays raised");
+        assertEquals(Event.Result.DENY, onBlock.useInteractedBlock(), "the block still isn't used");
+
     }
 
     @Test
@@ -339,7 +381,8 @@ class InteractionListenerTest {
     /** Every input the executor was asked to run, in order. */
     private List<InteractionInput> inputs() {
         final ArgumentCaptor<InteractionInput> inputs = ArgumentCaptor.forClass(InteractionInput.class);
-        verify(executor, atLeast(0)).processInput(any(), inputs.capture(), any(), any(), any(), any());
+        verify(executor, atLeast(0)).processInput(any(), inputs.capture(), any(InteractionChain.class), any(), any(), any(),
+                any());
         return inputs.getAllValues();
     }
 
@@ -347,7 +390,8 @@ class InteractionListenerTest {
     @SuppressWarnings("unchecked")
     private InteractionContext setUpWith(int index) {
         final ArgumentCaptor<Consumer<InteractionContext>> setUps = ArgumentCaptor.forClass(Consumer.class);
-        verify(executor, atLeast(1)).processInput(any(), any(), any(), any(), any(), setUps.capture());
+        verify(executor, atLeast(1)).processInput(any(), any(), any(InteractionChain.class), any(), any(), any(),
+                setUps.capture());
         final InteractionContext context = mock(InteractionContext.class);
         setUps.getAllValues().get(index).accept(context);
         return context;

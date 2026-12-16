@@ -44,13 +44,18 @@ import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
+import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
+import me.mykindos.betterpvp.core.interaction.source.ActorChainRegistry;
+import me.mykindos.betterpvp.core.interaction.source.InteractionDispatcher;
+import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
@@ -146,6 +151,10 @@ public interface CoreServices {
 
     ActiveInteractionTracker activeInteractionTracker();
 
+    ActorChainRegistry actorChainRegistry();
+
+    ActorStateStore actorStateStore();
+
     AgonesLifecycle agonesLifecycle();
 
     BlockBatchStore blockBatchStore();
@@ -230,7 +239,11 @@ public interface CoreServices {
 
     GuiScreens guiScreens();
 
+    ImbuementRecipeRegistry imbuementRecipeRegistry();
+
     IndicatorService indicatorService();
+
+    InteractionDispatcher interactionDispatcher();
 
     InteractionExecutor interactionExecutor();
 
@@ -370,6 +383,8 @@ public interface CoreServices {
     SmartBlockFactory smartBlockFactory();
 
     SmartBlockRegistry smartBlockRegistry();
+
+    SocketableRegistry socketableRegistry();
 
     SoundManager soundManager();
 

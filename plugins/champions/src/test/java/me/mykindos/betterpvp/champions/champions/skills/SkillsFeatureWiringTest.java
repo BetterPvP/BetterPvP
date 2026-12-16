@@ -1,11 +1,16 @@
 package me.mykindos.betterpvp.champions.champions.skills;
 
+import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCharges;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainProvider;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectiles;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.RootedSkillListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillActivationListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillChatListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillLoadoutListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillStatListener;
+import me.mykindos.betterpvp.core.interaction.source.ActorChainRegistry;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.junit.jupiter.api.DisplayName;
@@ -15,6 +20,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -34,7 +40,10 @@ class SkillsFeatureWiringTest {
         final SkillLoadoutListener loadout = mock(SkillLoadoutListener.class);
 
         final List<Listener> registered = new ArrayList<>(new SkillsFeature(skills, mock(RootedSkillListener.class),
-                mock(SkillChatListener.class), use, activation, loadout, mock(SkillStatListener.class)).listeners());
+                mock(SkillChatListener.class), use, activation, loadout, mock(SkillStatListener.class),
+                mock(SkillChainProvider.class), mock(SkillCharges.class), mock(SkillProjectiles.class), mock(PreparedArrows.class),
+                new ActorChainRegistry(),
+                Set.of()).listeners());
 
         for (Listener listener : List.of(use, activation, loadout)) {
             assertEquals(1, registered.stream().filter(listener::equals).count(),
@@ -55,7 +64,7 @@ class SkillsFeatureWiringTest {
             }
         }
         assertEquals(new HashSet<>(handlers).size(), handlers.size(), "A handler is declared twice: " + handlers);
-        // Seventeen handlers: four in SkillListener, six in SkillActivationListener and seven in SkillLoadoutListener
-        assertEquals(17, handlers.size(), "Unexpected handlers: " + handlers);
+        // Thirteen handlers: four in SkillListener, two in SkillActivationListener and seven in SkillLoadoutListener
+        assertEquals(13, handlers.size(), "Unexpected handlers: " + handlers);
     }
 }

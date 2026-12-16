@@ -142,6 +142,30 @@ class RoleBuildTest {
         assertSame(riposte, slotted.copy().getSkill());
     }
 
+    @Test
+    @DisplayName("shows a player's bonus levels on each skill, past the max level, and opens the boosted description")
+    void showsBonusLevels() {
+        final org.bukkit.entity.Player owner = org.mockito.Mockito.mock(org.bukkit.entity.Player.class);
+        final RoleBuild build = new RoleBuild(1, player, Role.KNIGHT, 1);
+        build.setSkill(SkillType.SWORD, riposte, 2);
+        build.setSkill(SkillType.AXE, charge, 4);
+        when(riposte.getBonusLevels(owner)).thenReturn(0);
+        when(charge.getBonusLevels(owner)).thenReturn(8);
+        when(riposte.getDescription(org.mockito.ArgumentMatchers.eq(owner), anyInt()))
+                .thenReturn(new Component[]{Component.text("Does a thing")});
+        when(charge.getDescription(org.mockito.ArgumentMatchers.eq(owner), anyInt()))
+                .thenReturn(new Component[]{Component.text("Does a bigger thing")});
+
+        final Component axe = build.getBuildSkillComponent(SkillType.AXE, owner);
+
+        assertEquals("Bulls Charge (12)", plain(axe));
+        assertEquals(ClickEvent.runCommand("/skilldescription Bulls_Charge 12"), axe.clickEvent());
+        assertTrue(plain(build.getBuildComponent(owner)).contains("Riposte (2)"));
+        assertTrue(plain(build.getBuildComponent(owner)).contains("Bulls Charge (12)"));
+        assertEquals("Bulls Charge (4)", plain(build.getBuildSkillComponent(SkillType.AXE)), "no player, no bonus");
+        assertEquals("Bulls Charge (12)", plain(build.getAxeSkill().getComponent(8)));
+    }
+
     /** The text a player reads, without styling. Adventure's plain serializer needs services these tests lack. */
     private static String plain(Component component) {
         final StringBuilder text = new StringBuilder();

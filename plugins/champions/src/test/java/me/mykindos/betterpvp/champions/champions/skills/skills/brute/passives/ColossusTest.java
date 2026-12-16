@@ -5,7 +5,8 @@ import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
-import org.bukkit.entity.Player;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,22 +54,17 @@ class ColossusTest {
         assertEquals(1.0, push(colossus(0), VelocityType.KNOCKBACK), 1e-9);
     }
 
-    private double push(Colossus colossus, VelocityType type) {
+    private double push(ColossusInteraction colossus, VelocityType type) {
         final CustomEntityVelocityEvent event = new CustomEntityVelocityEvent(brute, null, type, new Vector(1, 0, 0));
         colossus.onCustomVelocity(event);
         return event.getVector().getX();
     }
 
-    private static Colossus colossus(int level) {
+    private static ColossusInteraction colossus(int level) {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final Colossus skill = new Colossus(champions, mock(ChampionsManager.class)) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-        };
+        final Colossus skill = new Colossus(champions, mock(ChampionsManager.class));
         skill.loadConfig();
-        return skill;
+        return new ColossusInteraction(skill, InteractionRuns.levels(level), mock(SkillCosts.class));
     }
 }

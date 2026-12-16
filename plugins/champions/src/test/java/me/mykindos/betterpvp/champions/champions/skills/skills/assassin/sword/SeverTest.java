@@ -1,18 +1,22 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword;
 
+import jakarta.inject.Provider;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainProvider;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.effects.EffectManager;
+import me.mykindos.betterpvp.core.interaction.InteractionResult;
+import me.mykindos.betterpvp.core.interaction.context.InputMeta;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
+import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
+import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +30,7 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -43,7 +47,6 @@ import static org.mockito.Mockito.when;
 @DisplayName("Sever")
 class SeverTest {
 
-    private final ChampionsManager manager = mock(ChampionsManager.class);
     private final EffectManager effects = mock(EffectManager.class);
     private ServerMock server;
     private MockedStatic<JavaPlugin> plugin;
@@ -51,7 +54,6 @@ class SeverTest {
     private PlayerMock target;
     private Location here;
     private Sever sever;
-    private boolean blockSkills;
 
     @BeforeEach
     void setUp() {
@@ -59,16 +61,15 @@ class SeverTest {
         // The bleed effect type looks Core up when it is first loaded
         plugin = Mockito.mockStatic(JavaPlugin.class);
         plugin.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(mock(Core.class, Answers.RETURNS_DEEP_STUBS));
-        when(manager.getEffects()).thenReturn(effects);
         assassin = server.addPlayer();
         target = server.addPlayer();
         here = new Location(assassin.getWorld(), 0, 64, 0);
         assassin.teleport(here);
         target.teleport(here.clone().add(2, 0, 0));
-        server.getPluginManager().registerEvent(PlayerUseSkillEvent.class, mock(Listener.class), EventPriority.NORMAL,
-                (listener, event) -> ((PlayerUseSkillEvent) event).setCancelled(blockSkills),
-                MockBukkit.createMockPlugin());
-        sever = sever(2);
+        final Champions champions = mock(Champions.class);
+        when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
+        sever = new Sever(champions, mock(ChampionsManager.class));
+        sever.loadConfig();
     }
 
     @AfterEach
@@ -85,13 +86,11 @@ class SeverTest {
     }
 
     @Test
-    @DisplayName("right clicking an enemy in reach makes them bleed for 2 seconds at level 2")
+    @DisplayName("an enemy in reach bleeds for 2 seconds at level 2")
     void severs() {
-        final PlayerInteractEntityEvent click = new PlayerInteractEntityEvent(assassin, target);
-        sever.onEntityInteract(click);
+        interaction(2).sever(assassin, 2, target);
 
         verify(effects).addEffect(eq(target), eq(assassin), any(), eq(1), eq(2000L));
-        assertTrue(click.isCancelled());
     }
 
     @Test
@@ -99,49 +98,38 @@ class SeverTest {
     void outOfReach() {
         target.teleport(here.clone().add(6, 0, 0));
 
-        sever.onEntityInteract(new PlayerInteractEntityEvent(assassin, target));
+        interaction(2).sever(assassin, 2, target);
 
         verify(effects, never()).addEffect(any(LivingEntity.class), any(LivingEntity.class), any(), anyInt(), anyLong());
     }
 
     @Test
-    @DisplayName("an enemy in creative doesn't bleed")
-    void creative() {
+    @DisplayName("an enemy in creative doesn't bleed, and clicking nothing does nothing")
+    void creativeOrNothing() {
         target.setGameMode(GameMode.CREATIVE);
 
-        sever.onEntityInteract(new PlayerInteractEntityEvent(assassin, target));
+        interaction(2).sever(assassin, 2, target);
+        interaction(2).sever(assassin, 2, null);
 
         verify(effects, never()).addEffect(any(LivingEntity.class), any(LivingEntity.class), any(), anyInt(), anyLong());
     }
 
     @Test
-    @DisplayName("nothing happens when skills are blocked, or without the skill")
-    void blockedOrUnskilled() {
-        blockSkills = true;
-        sever.onEntityInteract(new PlayerInteractEntityEvent(assassin, target));
+    @DisplayName("an assassin without the skill can't use it")
+    void unskilled() {
+        final InteractionContext click = new InteractionContext();
+        click.set(InputMeta.TARGET, target);
 
-        blockSkills = false;
-        sever = sever(0);
-        sever.onEntityInteract(new PlayerInteractEntityEvent(assassin, target));
+        final InteractionResult result = InteractionRuns.start(interaction(0), assassin, click);
 
+        assertFalse(result.isSuccess());
         verify(effects, never()).addEffect(any(LivingEntity.class), any(LivingEntity.class), any(), anyInt(), anyLong());
     }
 
-    private Sever sever(int level) {
-        final Champions champions = mock(Champions.class);
-        when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final Sever skill = new Sever(champions, manager) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-
-            @Override
-            public boolean isHolding(Player player) {
-                return true;
-            }
-        };
-        skill.loadConfig();
-        return skill;
+    @SuppressWarnings("unchecked")
+    private SeverInteraction interaction(int level) {
+        return new SeverInteraction(sever, InteractionRuns.levels(level), mock(SkillCosts.class), effects,
+                InteractionRuns.state(), mock(InteractionExecutor.class), mock(ActiveInteractionTracker.class),
+                (Provider<SkillChainProvider>) mock(Provider.class));
     }
 }

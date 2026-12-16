@@ -192,13 +192,16 @@ public class ArrowListener implements Listener {
     }
 
     /**
-     * An arrow is spent once it lands a hit. Removing it at {@link EventPriority#MONITOR} leaves it intact
+     * An arrow is spent once it lands a hit, unless it pierces. Removing it at {@link EventPriority#MONITOR} leaves it intact
      * for every skill that reads the projectile off the damage event.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onArrowHitEntity(DamageEvent event) {
         AbstractArrow arrow = asArrow(event.getProjectile());
         if (arrow == null || !arrow.isValid()) return;
+        // A piercing arrow (the Pierce augment) flies on through its target; the game spends it once it has
+        // passed through as many as it may
+        if (arrow.getPierceLevel() > 0) return;
 
         arrow.remove();
     }

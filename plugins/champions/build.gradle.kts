@@ -31,6 +31,10 @@ dependencies {
     testImplementation(project(":core"))
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.dagger)
+    // For test components that build Champions' real graph and hand out its multibound sets. The generated
+    // component reaches types of the optional plugins through core's services.
+    testAnnotationProcessor(libs.dagger.compiler)
+    testCompileOnly(libs.packetevents)
     testImplementation("org.mockito:mockito-core:5.23.0")
     // Some skills are built with classes of the optional plugins Champions compiles against, so the real component
     // needs them to create every skill
@@ -48,6 +52,8 @@ val jooqTestRuntime: Configuration = configurations.detachedConfiguration(
 
 tasks.test {
     classpath += jooqTestRuntime
+    // AugmentsDocTest checks this overview of the catalogue, and -PupdateFeatureDocs rewrites it
+    inputs.files(rootProject.file("docs/augments.md")).withPropertyName("augmentsDoc")
 }
 
 // The server is only compiled against, as in Clans. Some skills load its game classes, but its service files would

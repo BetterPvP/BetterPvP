@@ -14,12 +14,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 list=${PLUGINS_LIST:-docker/server/plugins.json}
 jars=${JARS_DIR:-build/clans}
 skip=" compatability "
-assets_version=${ASSETS_VERSION:-v1.1.0}
+assets_version=${ASSETS_VERSION:-v1.2.0}
 
 rm -rf "$out"
 mkdir -p "$out/bpvp/plugins"
 cp "$here/Dockerfile" "$here/entrypoint.sh" "$out/"
-cp "$here/roles.json" "$out/bpvp/"
+cp "$here/roles.json" "$here/models.json" "$here/role-models.sh" "$out/bpvp/"
 
 found=0
 for jar in "$jars"/*.jar; do
@@ -78,6 +78,7 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
   chmod +x "$out/bpvp/assets"
   BUCKET=$ASSETS_BUCKET RESTIC_PASSWORD=$ASSETS_RESTIC_PASSWORD ASSETS_READ_ONLY=1 \
     "$out/bpvp/assets" release > "$out/bpvp/assets-release.json"
+  "$here/role-models.sh" --check "$here/models.json" < "$out/bpvp/assets-release.json"
 fi
 
 ls -1 "$out/bpvp/plugins"

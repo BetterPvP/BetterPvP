@@ -109,6 +109,11 @@ public class PlayerHandoff {
         }
     }
 
+    /** Leaves an arriving player where they spawn rather than at their stored position, for one placed at login. */
+    public void keepSpawn(@NotNull UUID player) {
+        arriving.computeIfPresent(player, (id, state) -> state.toBuilder().position(null).build());
+    }
+
     /**
      * Saves the player without giving them up. Captures on the calling thread, so call it on the main thread.
      *

@@ -4,6 +4,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("Reading the server role")
 class ServerRoleTest {
@@ -29,6 +31,15 @@ class ServerRoleTest {
     @DisplayName("An unknown role runs as all")
     void unknownIsAll() {
         assertEquals(ServerRole.ALL, ServerRole.parse("lobby"));
+    }
+
+    @Test
+    @DisplayName("A role covers itself and work for all roles, and a server of all roles covers everything")
+    void coverage() {
+        assertTrue(ServerRole.CAMP.covers(ServerRole.CAMP));
+        assertTrue(ServerRole.CAMP.covers(ServerRole.ALL));
+        assertTrue(ServerRole.ALL.covers(ServerRole.SPAWN));
+        assertFalse(ServerRole.CAMP.covers(ServerRole.SPAWN));
     }
 
     @Test

@@ -17,6 +17,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.server.ServerLoadEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -36,7 +37,7 @@ public class ServerMetrics implements Listener {
     private final RoleGate roleGate;
     private final TypedConfig<MetricsConfig> metricsConfig;
 
-    private MetricsExporter exporter;
+    private volatile MetricsExporter exporter;
     private volatile int players;
 
     /** The average milliseconds per tick over the last 100 ticks. */
@@ -100,6 +101,12 @@ public class ServerMetrics implements Listener {
             }
         }
         return used;
+    }
+
+    /** Where other meters go, or null while metrics are not being served. */
+    public @Nullable MeterRegistry getRegistry() {
+        final MetricsExporter serving = exporter;
+        return serving == null ? null : serving.getRegistry();
     }
 
     public void close() {

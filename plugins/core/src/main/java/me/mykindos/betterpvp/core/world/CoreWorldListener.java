@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import io.papermc.paper.configuration.GlobalConfiguration;
 import io.papermc.paper.configuration.WorldConfiguration;
 import io.papermc.paper.configuration.type.number.DoubleOr;
+import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -30,7 +31,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.event.world.WorldLoadEvent;
@@ -116,10 +116,14 @@ public class CoreWorldListener implements Listener {
         event.setRespawnLocation(worldHandler.getSpawnLocation());
     }
 
-    @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
-        if (!event.getPlayer().hasPlayedBefore()) {
-            event.getPlayer().teleport(worldHandler.getSpawnLocation());
+    /**
+     * Starts a player this server has no file for at the spawn. Every player is new to a server that just started, so
+     * this goes first and whatever places them, such as their residence or the site they were sent to, replaces it.
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onSpawnLocation(AsyncPlayerSpawnLocationEvent event) {
+        if (event.isNewPlayer()) {
+            event.setSpawnLocation(worldHandler.getSpawnLocation());
         }
     }
 

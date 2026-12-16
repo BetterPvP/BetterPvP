@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.core.world;
 
+import io.papermc.paper.connection.PlayerConfigurationConnection;
+import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.FixedConfig;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
@@ -11,6 +13,8 @@ import org.bukkit.block.BlockState;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Item;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -19,6 +23,7 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.weather.WeatherChangeEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,10 +38,12 @@ import org.mockbukkit.mockbukkit.world.WorldMock;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -169,6 +176,36 @@ class WorldRulesTest {
             assertEquals(90f, north.getYaw());
             assertEquals(2, handler.getSpawnLocations().size());
             assertTrue(handler.getSpawnLocations().containsValue(handler.getSpawnLocation()));
+        }
+
+        @Test
+        @DisplayName("a player new to the server starts at the spawn, unless something else places them")
+        void newPlayersStartAtSpawn() throws Exception {
+            when(core.getConfig()).thenReturn(new ExtendedYamlConfiguration());
+            handler.loadSpawnLocations();
+            // The listener's constructor tunes the real server, which tests don't have
+            final CoreWorldListener listener = mock(CoreWorldListener.class, CALLS_REAL_METHODS);
+            final Field worldHandler = CoreWorldListener.class.getDeclaredField("worldHandler");
+            worldHandler.setAccessible(true);
+            worldHandler.set(listener, handler);
+            final Plugin plugin = MockBukkit.createMockPlugin();
+            server.getPluginManager().registerEvents(listener, plugin);
+            final Location elsewhere = new Location(main, 1, 2, 3);
+
+            assertEquals(handler.getSpawnLocation(), login(elsewhere, true));
+            assertEquals(elsewhere, login(elsewhere, false));
+
+            final Location site = new Location(main, 0, 51, 0);
+            server.getPluginManager().registerEvent(AsyncPlayerSpawnLocationEvent.class, mock(Listener.class),
+                    EventPriority.NORMAL, (ignored, event) -> ((AsyncPlayerSpawnLocationEvent) event).setSpawnLocation(site), plugin);
+            assertEquals(site, login(elsewhere, true));
+        }
+
+        private Location login(Location stored, boolean newPlayer) {
+            final AsyncPlayerSpawnLocationEvent event = new AsyncPlayerSpawnLocationEvent(
+                    mock(PlayerConfigurationConnection.class), stored, newPlayer);
+            CompletableFuture.runAsync(event::callEvent).join();
+            return event.getSpawnLocation();
         }
 
         @Test

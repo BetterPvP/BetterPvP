@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
+import me.mykindos.betterpvp.clans.clans.writer.CampGrant;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -26,6 +27,7 @@ import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
@@ -52,16 +54,18 @@ public class Camps implements Listener, SiteOwnership {
     private final CampStore store;
     private final SiteInstances instances;
     private final CampPermissions permissions;
+    private final CampDepartures departures;
 
     @Inject
     Camps(@NotNull ClanManager clanManager, @NotNull CampStore store, @NotNull SiteInstances instances,
           @NotNull SiteOwners owners, @NotNull TypedConfig<CampServerConfig> config,
-          @NotNull CampPermissions permissions) {
+          @NotNull CampPermissions permissions, @NotNull CampDepartures departures) {
         this.config = config;
         this.clanManager = clanManager;
         this.store = store;
         this.instances = instances;
         this.permissions = permissions;
+        this.departures = departures;
 
         owners.register(SITE_ID, this);
         Admission.register("clan", (key, occupants, party) -> admits(key, party.getMembers()));
@@ -114,11 +118,17 @@ public class Camps implements Listener, SiteOwnership {
 
     /**
      * A camp world is only opened once its record is read, since everything that fills it reads that record, and the
-     * permissions stored apart from it are applied.
+     * permissions stored apart from it are applied. Both are read at once, and the permissions are applied once the
+     * record is held, so opening waits on the slower read rather than on both in turn. Either failing fails the open.
      */
     @Override
     public @NotNull CompletableFuture<Void> prepare(@NotNull SiteKey key) {
-        return store.load(key.getOwnerId()).thenCompose(camp -> permissions.applyStored(key.getOwnerId()));
+        final long clanId = key.getOwnerId();
+        final CompletableFuture<List<CampGrant>> grants = permissions.storedGrants(clanId);
+        return store.load(clanId).thenCombine(grants, (camp, stored) -> {
+            permissions.applyAll(clanId, stored);
+            return null;
+        });
     }
 
     /**
@@ -146,10 +156,13 @@ public class Camps implements Listener, SiteOwnership {
         final SiteKey key = keyFor(clan);
         store.delete(key.getOwnerId());
 
-        instances.forKey(key).forEach(instance -> instances.release(instance.getId(), true).exceptionally(ex -> {
-            log.warn("Could not release the camp world for disbanded clan {}", key.getOwnerId(), ex).submit();
-            return null;
-        }));
+        // Everyone inside leaves first, since closing a world drops whoever is left into the server's default one
+        instances.forKey(key).forEach(instance -> departures.clear(instance)
+                .thenCompose(unused -> instances.release(instance.getId(), true))
+                .exceptionally(ex -> {
+                    log.warn("Could not release the camp world for disbanded clan {}", key.getOwnerId(), ex).submit();
+                    return null;
+                }));
     }
 
     /** Writes down every camp that changed since the last pass, so a crash loses seconds of work rather than a session. */

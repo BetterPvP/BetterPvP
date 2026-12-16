@@ -23,13 +23,15 @@ final class SiteOpening {
     private final SiteWorlds worlds;
     private final SiteInstanceStore store;
     private final SiteOwners owners;
+    private final SiteOpenTimer timer;
 
     SiteOpening(@NotNull SiteInstanceIndex index, @NotNull SiteWorlds worlds, @NotNull SiteInstanceStore store,
-                @NotNull SiteOwners owners) {
+                @NotNull SiteOwners owners, @NotNull SiteOpenTimer timer) {
         this.index = index;
         this.worlds = worlds;
         this.store = store;
         this.owners = owners;
+        this.timer = timer;
     }
 
     /** The open still in progress for an instance, if it is provisioning or waking. */
@@ -82,7 +84,10 @@ final class SiteOpening {
 
     /** Opens an instance's world from whatever its owner says it should be built from, once the owner is ready. */
     private @NotNull CompletableFuture<World> open(@NotNull Site site, @NotNull SiteKey key, @NotNull String worldName) {
-        return owners.prepare(site, key).thenCompose(unused ->
-                worlds.open(site.getWorldSource(), worldName, owners.templateFor(site, key).orElse(null)));
+        final SiteOpenTimer.Open timing = timer.begin(key, worldName);
+        return owners.prepare(site, key).thenCompose(unused -> {
+            timing.prepared();
+            return worlds.open(site.getWorldSource(), worldName, owners.templateFor(site, key).orElse(null));
+        }).whenComplete((world, ex) -> timing.finished(ex == null));
     }
 }

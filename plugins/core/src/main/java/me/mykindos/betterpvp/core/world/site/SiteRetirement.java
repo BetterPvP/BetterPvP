@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
@@ -21,13 +22,15 @@ final class SiteRetirement {
     private final SiteRegistry registry;
     private final SiteWorlds worlds;
     private final SiteInstanceStore store;
+    private final ServerRole role;
 
     SiteRetirement(@NotNull SiteInstanceIndex index, @NotNull SiteRegistry registry, @NotNull SiteWorlds worlds,
-                   @NotNull SiteInstanceStore store) {
+                   @NotNull SiteInstanceStore store, @NotNull ServerRole role) {
         this.index = index;
         this.registry = registry;
         this.worlds = worlds;
         this.store = store;
+        this.role = role;
     }
 
     /** See {@link SiteInstances#sleep(UUID)}. */
@@ -131,7 +134,7 @@ final class SiteRetirement {
 
         // Never retire an instance the site is meant to be holding ready, or a warm instance would be reaped the
         // moment it was provisioned and replaced by another for the same treatment.
-        if (index.forKey(instance.getKey()).size() <= policy.getMin()) {
+        if (index.forKey(instance.getKey()).size() <= policy.readyOn(role)) {
             return false;
         }
 

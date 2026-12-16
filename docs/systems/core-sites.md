@@ -3,7 +3,9 @@
 `world/site/` is where places live. A **Site** is somewhere a player can be, and how it behaves is config, not a
 subclass. Lifecycle, admission, selection, rejoin, anchorable and dormancy are fields on `SitePolicy`, read from
 `configs/sites.yml`. Adding a place is a row in that file. Every server reads the same catalogue, whatever its role,
-and `Placement` decides which of them hosts each instance.
+and `Placement` decides which of them hosts each instance. `min` instances are kept ready only on servers of the site's
+`role` (`SitePolicy.readyOn`), which matches the role in Placement's `[sites]` map. Any other server opens the site only
+for a party sent to it. A single `all` server keeps every site ready.
 
 | Question | File |
 |---|---|
@@ -14,7 +16,7 @@ and `Placement` decides which of them hosts each instance.
 | How is a world cloned, adopted, woken, deleted? | `SiteWorlds` |
 | How is a world built in memory? | `SlimeWorlds` + `SlimeWorldLoader` (`PolarWorldLoader`) |
 | What survives a restart? | `SiteInstanceStore` (interface, `DatabaseSiteInstanceStore`) + `SiteRecovery` |
-| Where does a player appear on login? | `Residency` |
+| Where does a player appear on login? | `LoginArrivals` and `Arrivals`, then `Residency` for a player nobody sent |
 | Whose instance of an owned site is this? | `SiteOwners` + `SiteOwnership` |
 | Where is a site's record kept? | `SiteStorage`, bound to `DatabaseSiteStorage` in `SiteModule` |
 | Does this run on another server? | `Placement`, and nowhere else |
@@ -29,6 +31,11 @@ kind, via `ResidencyStore`). The *residence* is the instance they were last in a
 who leaves a released island is never stranded. Both rows are read once while the connection is being configured and
 held for the session, so `Residency.fallback` costs no query. Call it whenever a player has to be moved and there is
 nowhere obvious to send them.
+
+A player somebody sent is placed by their arrival instead, and `Residency` leaves their login alone. `LoginArrivals`
+claims the arrival during `AsyncPlayerPreLoginEvent` and opens the site there when this server holds it, so the player
+spawns at the site's landing point (`LocalPlacement.landingIn`) in a world that is already loaded. A site that does not
+open within the bound is landed after join by `Arrivals`. The order of a login is in `docs/systems/core-network.md`.
 
 `Presence` answers "who can this player perceive", and is what any list, message or sound meant for "everyone" should
 ask. Two players perceive each other when they are in the same world, which is enough because one instance holds one
@@ -82,6 +89,11 @@ another server since is never overwritten. `LocalSiteRecordImport` moves records
 into the table on the first start and renames the folder to `sites.imported`. Like every store, it is an interface
 bound in `SiteModule`, and another network swaps the binding. No registries or config keys choose stores.
 
+`SiteOpenTimer` times every provision and wake in three stages: `prepare` (the owner's `prepare`), `world` (building
+or loading the world) and `content` (the world's `WorldLoadEvent`, where world content is installed). Each open logs
+one line with the three times and records them in the `bpvp.site.open` timer, tagged `site` and `stage`, which
+Prometheus scrapes as `bpvp_site_open_seconds` once `ServerMetrics` is serving.
+
 `SiteInstanceDormantEvent` fires once an instance's world has closed, which is the last moment anything inside it
 can have changed and therefore where a record gets written down.
 
@@ -117,5 +129,5 @@ the next server opens it whole.
 
 **A host dying.** A server that dies stops advertising its instances, and its leases lapse within a minute. The next
 ask for one of its sites places it somewhere else, which opens it from Postgres. `Residency` sends a player who
-reconnects after that back to their site. It does so only when the residence was recorded on another server and the
+reconnects after that with no arrival back to their site. It does so only when the residence was recorded on another server and the
 instance is not held here, so a reconnect to the same server is unchanged.

@@ -24,6 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -49,14 +50,17 @@ public class Residency implements Listener {
     private final SiteInstances instances;
     private final Placement placement;
     private final WorldHandler worldHandler;
+    private final LoginArrivals logins;
 
     /** What each online player's rows say, keyed by player rather than client so a lookup needs no client. */
     private final Map<UUID, Map<ResidencyStore.Kind, Residence>> records = new ConcurrentHashMap<>();
+    /** Players whose rows were read while connecting, being the only ones a login can return to a site. */
+    private final Set<UUID> readAtLogin = ConcurrentHashMap.newKeySet();
 
     @Inject
     Residency(@NotNull Core core, @NotNull ClientManager clientManager, @NotNull ResidencyStore store,
               @NotNull SiteRegistry registry, @NotNull SiteInstances instances, @NotNull Placement placement,
-              @NotNull WorldHandler worldHandler) {
+              @NotNull WorldHandler worldHandler, @NotNull LoginArrivals logins) {
         this.core = core;
         this.clientManager = clientManager;
         this.store = store;
@@ -64,6 +68,7 @@ public class Residency implements Listener {
         this.instances = instances;
         this.placement = placement;
         this.worldHandler = worldHandler;
+        this.logins = logins;
     }
 
     /**
@@ -80,28 +85,36 @@ public class Residency implements Listener {
     /**
      * Chooses the login position while the connection is still being configured. Doing it here rather than after join
      * means no teleport is involved, and anything that deliberately relocates a player during join still takes
-     * precedence.
+     * precedence. A player somebody sent here is placed by {@link Arrivals} instead, so this leaves them alone.
      */
     @EventHandler
     public void onSpawnLocation(@NotNull AsyncPlayerSpawnLocationEvent event) {
         final UUID uuid = event.getConnection().getProfile().getId();
-        if (uuid != null) {
+        if (uuid != null && !logins.wasSent(uuid)) {
             loginLocation(uuid).ifPresent(event::setSpawnLocation);
         }
     }
 
     /**
-     * Handles the logins {@link #onSpawnLocation} could not, being the ones that need a world opened first. Opening
-     * one takes long enough that the player is let into the game meanwhile and moved when it is ready.
+     * Reads the rows of a player nothing read them for, which happens to anyone already online when the server
+     * finishes loading. Off the main thread, since this one is not in a hurry.
      */
     @EventHandler
     public void onJoin(@NotNull ClientJoinEvent event) {
         final Player player = event.getPlayer();
         if (!records.containsKey(player.getUniqueId())) {
-            // Nothing read the rows for this player, which happens to anyone already online when the server finishes
-            // loading. Off the main thread, since this one is not in a hurry.
             final long client = event.getClient().getId();
             UtilServer.runTaskAsync(core, () -> records.put(player.getUniqueId(), store.load(client)));
+        }
+    }
+
+    /**
+     * Handles the logins {@link #onSpawnLocation} could not, being the ones that need a world opened first. Opening
+     * one takes long enough that the player is let into the game meanwhile and moved when it is ready. Asked by
+     * {@link Arrivals} for a player nobody sent here. Main thread.
+     */
+    void rejoin(@NotNull Player player) {
+        if (!readAtLogin.remove(player.getUniqueId())) {
             return;
         }
 
@@ -119,6 +132,7 @@ public class Residency implements Listener {
         final Player player = event.getPlayer();
         final long client = event.getClient().getId();
         records.remove(player.getUniqueId());
+        readAtLogin.remove(player.getUniqueId());
 
         final Optional<SiteInstance> instance = instances.byWorld(player.getWorld().getName());
         if (instance.isEmpty()) {
@@ -177,6 +191,7 @@ public class Residency implements Listener {
         }
 
         records.put(player, store.load(client.get().getId()));
+        readAtLogin.add(player);
 
         final Optional<Residence> residence = record(player, ResidencyStore.Kind.RESIDENCE);
         if (residence.isEmpty()) {

@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.world.site;
 
 import lombok.Builder;
 import lombok.Value;
+import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,9 +51,16 @@ public class SitePolicy {
     @Builder.Default
     @NotNull Lifecycle lifecycle = Lifecycle.PERMANENT;
 
-    /** Instances provisioned ahead of demand, so a party arriving never waits on a world being made. */
+    /**
+     * Instances provisioned ahead of demand on each server of {@link #role}, so a party arriving never waits on a world
+     * being made.
+     */
     @Builder.Default
     int min = 0;
+
+    /** The role of the servers that keep {@link #min} ready. Others open an instance only for a party sent to them. */
+    @Builder.Default
+    @NotNull ServerRole role = ServerRole.ALL;
 
     /** A ceiling on live instances. Zero means no ceiling. */
     @Builder.Default
@@ -90,6 +98,11 @@ public class SitePolicy {
 
     /** The server that hosts this site, or {@code null} for whichever one is running. */
     @Nullable String server;
+
+    /** How many instances a server of {@code serverRole} keeps ready. */
+    public int readyOn(@NotNull ServerRole serverRole) {
+        return serverRole.covers(role) ? min : 0;
+    }
 
     /**
      * Whether an empty instance of this site should be destroyed outright.

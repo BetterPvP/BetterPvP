@@ -16,6 +16,8 @@ import java.io.UncheckedIOException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -26,6 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class TestPostgres {
 
     private static final AtomicInteger DATABASES = new AtomicInteger();
+    private static final Map<String, String> TEMPLATES = new HashMap<>();
     private static EmbeddedPostgres postgres;
 
     private TestPostgres() {
@@ -69,20 +72,39 @@ public final class TestPostgres {
      */
     static DataSource migrated(@Nullable String location, @NotNull String table) {
         final String name = "harness_" + DATABASES.incrementAndGet();
+        // Under the template's lock, so no copy starts while another test is still migrating it
+        synchronized (TestPostgres.class) {
+            execute("CREATE DATABASE " + name + " TEMPLATE " + template(location, table));
+        }
+        return pooled(name);
+    }
+
+    /**
+     * A database with the migrations applied once, which {@link #migrated} copies. Applying them took most of a second
+     * for each harness, and copying takes milliseconds. Nothing stays connected to it, since Postgres only copies a
+     * database no one is using.
+     */
+    private static synchronized String template(@Nullable String location, @NotNull String table) {
+        return TEMPLATES.computeIfAbsent(location == null ? "" : location + "|" + table, key -> {
+            final String name = "template_" + TEMPLATES.size();
+            execute("CREATE DATABASE " + name);
+            final DataSource source = server().getDatabase("postgres", name);
+            final ClassLoader classLoader = TestPostgres.class.getClassLoader();
+            migrate(source, classLoader, "classpath:core-migrations/postgres/", "global");
+            if (location != null) {
+                migrate(source, classLoader, location, table);
+            }
+            return name;
+        });
+    }
+
+    private static void execute(String sql) {
         try (Connection connection = server().getPostgresDatabase().getConnection();
              Statement statement = connection.createStatement()) {
-            statement.execute("CREATE DATABASE " + name);
+            statement.execute(sql);
         } catch (SQLException e) {
-            throw new IllegalStateException("Could not create " + name, e);
+            throw new IllegalStateException("Could not run " + sql, e);
         }
-
-        final DataSource source = pooled(name);
-        final ClassLoader classLoader = TestPostgres.class.getClassLoader();
-        migrate(source, classLoader, "classpath:core-migrations/postgres/", "global");
-        if (location != null) {
-            migrate(source, classLoader, location, table);
-        }
-        return source;
     }
 
     /**
@@ -121,7 +143,13 @@ public final class TestPostgres {
         if (postgres == null) {
             try {
                 // Room for the pools of tests that never close their database, until their idle connections go
-                postgres = EmbeddedPostgres.builder().setServerConfig("max_connections", "300").start();
+                // Nothing it writes has to survive a crash, so it never waits for the disk
+                postgres = EmbeddedPostgres.builder()
+                        .setServerConfig("max_connections", "300")
+                        .setServerConfig("fsync", "off")
+                        .setServerConfig("synchronous_commit", "off")
+                        .setServerConfig("full_page_writes", "off")
+                        .start();
             } catch (IOException e) {
                 throw new UncheckedIOException("Could not start the embedded Postgres", e);
             }

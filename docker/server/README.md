@@ -19,6 +19,7 @@ The image holds paid plugins, so its package stays private.
 | `/opt/bpvp/paper.jar` | The Paper jar `docker/server/plugins.json` pins |
 | `/opt/bpvp/plugins/` | The BetterPvP jars and every third-party plugin `plugins.json` pins |
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
+| `/opt/bpvp/models.json`, `role-models.sh` | The ModelEngine models each role loads, and the script that picks them out of a release |
 | `/opt/bpvp/assets`, `assets-release.json` | The `assets` tool and the build asset versions this image pins, when the build could read the build-assets bucket |
 
 ## Starting
@@ -29,8 +30,9 @@ The entrypoint prepares `/data` and starts Paper:
 2. Copies every file mounted under `/config` over `/data`. `${CFG_NAME}` in a text file becomes the value of `CFG_NAME`. A `server.properties` that runtime commands such as `whitelist off` changed is replaced on every start.
 3. Adds `white-list=false` to `server.properties` when it has no `white-list` line.
 4. Writes the database, server name and realm into `plugins/Core/config.yml`.
-5. Pulls the build assets when `ASSETS_BUCKET` is set.
-6. Starts Paper with `--world-container worlds`.
+5. Turns on ModelEngine's `Use-New-Rotation`, which the players' resource pack was generated with.
+6. Pulls the build assets when `ASSETS_BUCKET` is set: every structure and world, and the models `models.json` lists for the role.
+7. Starts Paper with `--world-container worlds`.
 
 Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health every 5 seconds while Paper runs.
 
@@ -82,6 +84,24 @@ docker/server/check.sh ghcr.io/betterpvp/server:local
 A jar that hard-depends on a dropped one goes too, or Paper refuses to load it. Store needs MCPets, which needs MythicMobs, so camp servers leave out all three.
 
 A `camp` server sets its own player limit when it starts: `core.agones.campSlots` (6) times `clans.members.max` (8) plus `clans.camp.visitors` (4), which is 72. Every other role keeps the limit in `server.properties`.
+
+## Changing which models a role loads
+
+Every model a server loads takes memory, and all of them together do not fit in a network server. `models.json` lists the model assets each role loads, and `shared` the ones every role loads. Role `all` loads the models of every role. Assets no list names are still versioned in build-assets, and playtest servers get them.
+
+To add a model:
+
+1. Put its `.bbmodel` files in a folder with the models it is used with, and publish it with the `assets` tool from [BetterPvP/build-assets](https://github.com/BetterPvP/build-assets):
+
+   ```bash
+   ./assets publish scenes/market model ./market -m "Add the fishmonger" --author <name>
+   ```
+
+2. Add the asset's name to the roles whose code or worlds use it, unless it is listed already. Code that every role runs, such as an item's effect, belongs in `shared`.
+3. Build a new image. It pins the newest models.
+4. Add the model to the resource pack, since players see it from there.
+
+The image build fails when `models.json` names a model that is not published, and prints the published models no role loads. A server logs `Unknown model: <id>` when it needs a model its role does not load.
 
 ## Setup
 

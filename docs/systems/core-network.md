@@ -402,7 +402,8 @@ The entrypoint reads `BPVP_ROLE`, `BPVP_SERVER_NAME` (falling back to `SHULKER_S
 `BPVP_DB_HOST`, `BPVP_DB_NAME`, `BPVP_DB_USER`, `BPVP_DB_PASSWORD` or `BPVP_DB_PASSWORD_FILE`, `BPVP_DB_POOL`,
 `JAVA_OPTS`, `SERVER_ARGS` and the `ASSETS_*` variables. Any other config key is set with `BPVP_CONFIG_SET`, one
 `<file> <yq path> <value>` per line. The server lives in `/data`, files in `/config` are copied over it and `${CFG_*}`
-is filled from the environment, which is Shulker's layout. Build assets are pulled before Paper starts.
+is filled from the environment, which is Shulker's layout. Build assets are pulled before Paper starts: every structure and
+world, and the ModelEngine models `docker/server/models.json` lists for the role.
 
 `.github/workflows/service-images.yml` builds `ghcr.io/betterpvp/<service>` for each service through
 `docker/service/Dockerfile`, and `ghcr.io/betterpvp/proxy`, which is Velocity with the proxy plugin. Its start script

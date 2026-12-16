@@ -78,8 +78,12 @@ while read -r file path value; do
   [[ -n $file ]] && set_yaml "$file" "$path" "$value"
 done <<<"${BPVP_CONFIG_SET:-}"
 
-# Build assets: structures into plugins/Core/schematics, each world into worlds/<name>. The image pins a release.
-# ASSETS_RELEASE=latest pulls the newest instead.
+# The players' resource pack was generated with this setting. Models look wrong on a server without it.
+set_yaml plugins/ModelEngine/config.yml '.["Model-Generator"]["Use-New-Rotation"]' true
+
+# Build assets: structures into plugins/Core/schematics, each world into worlds/<name>, and the models models.json lists
+# for the role into plugins/ModelEngine/blueprints. The image pins a release. ASSETS_RELEASE=latest pulls the newest
+# instead.
 if [[ -n ${ASSETS_BUCKET:-} ]]; then
   : "${ASSETS_AWS_ACCESS_KEY_ID:?}" "${ASSETS_AWS_SECRET_ACCESS_KEY:?}" "${ASSETS_RESTIC_PASSWORD:?}"
   region=${ASSETS_REGION:-us-east-2}
@@ -87,16 +91,19 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
   if [[ ! -x $tool ]]; then
     tool=$(mktemp)
     curl -fsS --aws-sigv4 "aws:amz:$region:s3" --user "$ASSETS_AWS_ACCESS_KEY_ID:$ASSETS_AWS_SECRET_ACCESS_KEY" \
-      -o "$tool" "https://$ASSETS_BUCKET.s3.$region.amazonaws.com/tools/assets/${ASSETS_VERSION:-v1.1.0}/assets"
+      -o "$tool" "https://$ASSETS_BUCKET.s3.$region.amazonaws.com/tools/assets/${ASSETS_VERSION:-v1.2.0}/assets"
     chmod +x "$tool"
   fi
-  release=()
-  if [[ ${ASSETS_RELEASE:-} != latest ]] && [[ -f ${ASSETS_RELEASE:-$image/assets-release.json} ]]; then
-    release=(--release "${ASSETS_RELEASE:-$image/assets-release.json}")
-  fi
-  AWS_ACCESS_KEY_ID=$ASSETS_AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$ASSETS_AWS_SECRET_ACCESS_KEY BUCKET=$ASSETS_BUCKET \
-    REGION=$region RESTIC_PASSWORD=$ASSETS_RESTIC_PASSWORD ASSETS_READ_ONLY=1 RESTIC_CACHE_DIR=/tmp/restic \
-    "$tool" pull . "${release[@]}"
+  run_assets() {
+    AWS_ACCESS_KEY_ID=$ASSETS_AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$ASSETS_AWS_SECRET_ACCESS_KEY BUCKET=$ASSETS_BUCKET \
+      REGION=$region RESTIC_PASSWORD=$ASSETS_RESTIC_PASSWORD ASSETS_READ_ONLY=1 RESTIC_CACHE_DIR=/tmp/restic "$tool" "$@"
+  }
+  pinned=${ASSETS_RELEASE:-$image/assets-release.json}
+  release=$(mktemp)
+  if [[ $pinned != latest && -f $pinned ]]; then cp "$pinned" "$release"; else run_assets release > "$release"; fi
+  role_release=$(mktemp)
+  "$image/role-models.sh" "$role" "$image/models.json" < "$release" > "$role_release"
+  run_assets pull . --release "$role_release"
 fi
 
 echo "Starting $role on build ${BPVP_REVISION:-dev} with $(wc -l < .bpvp-jars) plugin jars"

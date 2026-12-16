@@ -98,10 +98,10 @@ To add a model:
    ```
 
 2. Add the asset's name to the roles whose code or worlds use it, unless it is listed already. Code that every role runs, such as an item's effect, belongs in `shared`.
-3. Build a new image. It pins the newest models.
+3. Deploy an image with the new list. An image that pins assets pins the newest models when it is built, and one that does not pulls the newest at every start.
 4. Add the model to the resource pack, since players see it from there.
 
-The image build fails when `models.json` names a model that is not published, and prints the published models no role loads. A server logs `Unknown model: <id>` when it needs a model its role does not load.
+An image build that pins assets fails when `models.json` names a model that is not published, and prints the published models no role loads. A server names the unpublished ones in its log when it starts. A server logs `Unknown model: <id>` when it needs a model its role does not load.
 
 ## Setup
 

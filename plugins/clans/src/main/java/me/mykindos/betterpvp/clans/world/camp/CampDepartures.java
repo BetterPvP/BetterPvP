@@ -19,9 +19,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -37,6 +42,8 @@ public class CampDepartures implements Listener {
 
     private final SiteInstances instances;
     private final Placement placement;
+    /** Players a closing camp waits for, completed once they are out of its world. */
+    private final Map<UUID, CompletableFuture<Void>> leaving = new ConcurrentHashMap<>();
 
     @Inject
     CampDepartures(@NotNull SiteInstances instances, @NotNull Placement placement) {
@@ -62,7 +69,20 @@ public class CampDepartures implements Listener {
         sendOut(event.getPlayer(), event.getClan());
     }
 
-    /** Sends everyone in {@code instance} to the main spawn, completing once they are gone or have taken too long. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onChangedWorld(@NotNull PlayerChangedWorldEvent event) {
+        left(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onQuit(@NotNull PlayerQuitEvent event) {
+        left(event.getPlayer());
+    }
+
+    /**
+     * Sends everyone in {@code instance} to the main spawn, completing once they are out of its world or have taken too
+     * long. A transfer to another server is accepted well before the player goes, so being sent is not enough.
+     */
     @NotNull CompletableFuture<Void> clear(@NotNull SiteInstance instance) {
         final World world = Bukkit.getWorld(instance.getWorldName());
         if (world == null) {
@@ -70,7 +90,7 @@ public class CampDepartures implements Listener {
         }
 
         return CompletableFuture.allOf(world.getPlayers().stream()
-                        .map(this::sendToSpawn)
+                        .map(this::sendAway)
                         .toArray(CompletableFuture[]::new))
                 .completeOnTimeout(null, CLEAR_SECONDS, TimeUnit.SECONDS);
     }
@@ -79,6 +99,25 @@ public class CampDepartures implements Listener {
         instances.byWorld(player.getWorld().getName())
                 .filter(instance -> instance.getKey().equals(Camps.keyFor(clan)))
                 .ifPresent(instance -> sendToSpawn(player));
+    }
+
+    /** Completes once the player has left the world they are in, or at once when they cannot be sent. */
+    private @NotNull CompletableFuture<Void> sendAway(@NotNull Player player) {
+        final UUID id = player.getUniqueId();
+        final CompletableFuture<Void> gone = leaving.computeIfAbsent(id, unused -> new CompletableFuture<>());
+        sendToSpawn(player).thenAccept(sent -> {
+            if (!Boolean.TRUE.equals(sent)) {
+                left(player);
+            }
+        });
+        return gone;
+    }
+
+    private void left(@NotNull Player player) {
+        final CompletableFuture<Void> gone = leaving.remove(player.getUniqueId());
+        if (gone != null) {
+            gone.complete(null);
+        }
     }
 
     private @NotNull CompletableFuture<Boolean> sendToSpawn(@NotNull Player player) {

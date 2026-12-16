@@ -117,7 +117,8 @@ player to the proxy.
 arrival, which `/server` and `/send` write, leaves staff on the server and opens nothing. An arrival for an unowned
 site on this server opens it here. Any other arrival goes through `Placement.locate`, so a camp always opens on the
 server holding its lease and a stale or misdirected arrival moves the player there instead. A player who cannot be
-put where their arrival says is sent home through `placement.join`. On a camp server of a network, a player with no
+put where their arrival says is sent home through `placement.join`, and to Spawn when home is the place that failed.
+On a camp server of a network, a player with no
 arrival is sent home the same way. Everywhere else a player with no arrival is left to `Residency`.
 
 `LoginArrivals` claims the arrival while the player is still logging in, so a player sent to a site this server holds

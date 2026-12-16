@@ -32,12 +32,15 @@ import java.util.concurrent.CompletableFuture;
  *     their camp, or Spawn.</li>
  *     <li>Anywhere else, no arrival leaves them to {@link Residency}.</li>
  * </ul>
- * A player who cannot be put where their arrival says is sent home the same way. The arrival is the one
- * {@link LoginArrivals} claimed while they logged in, and a player it already spawned in their site is left there.
+ * A player who cannot be put where their arrival says is sent home the same way, and to Spawn when home is the place
+ * that failed. The arrival is the one {@link LoginArrivals} claimed while they logged in, and a player it already
+ * spawned in their site is left there.
  */
 @Singleton
 @CustomLog
 public class Arrivals implements Listener {
+
+    private static final SiteKey SPAWN = SiteKey.of("spawn");
 
     private final Core core;
     private final SiteRegistry registry;
@@ -97,7 +100,7 @@ public class Arrivals implements Listener {
 
         if (arrival.isPresent()) {
             if (!arrival.get().isDirect()) {
-                land(player, arrival.get(), true);
+                land(player, arrival.get(), () -> sendHome(player, () -> sendToSpawn(player)));
             }
             return;
         }
@@ -111,13 +114,11 @@ public class Arrivals implements Listener {
         residency.rejoin(player);
     }
 
-    private void land(@NotNull Player player, @NotNull Arrival arrival, boolean homeOnFailure) {
+    private void land(@NotNull Player player, @NotNull Arrival arrival, @NotNull Runnable onFailure) {
         final RemoteInstance instance = arrival.getInstance();
         if (registry.get(instance.getSiteId()).isEmpty()) {
             log.warn("{} arrived for site '{}', which this server does not have", player.getName(), instance.getSiteId()).submit();
-            if (homeOnFailure) {
-                sendHome(player, () -> { });
-            }
+            onFailure.run();
             return;
         }
 
@@ -137,8 +138,8 @@ public class Arrivals implements Listener {
                     return false;
                 })
                 .thenAccept(placed -> {
-                    if (!Boolean.TRUE.equals(placed) && homeOnFailure) {
-                        UtilServer.runTask(core, () -> sendHome(player, () -> { }));
+                    if (!Boolean.TRUE.equals(placed)) {
+                        UtilServer.runTask(core, onFailure);
                     }
                 });
     }
@@ -162,7 +163,8 @@ public class Arrivals implements Listener {
 
     /**
      * Sends a player where they would land joining the network, which Placement records an arrival for. When that is
-     * this server the new arrival is landed here, with no second trip home if it fails.
+     * this server the new arrival is landed here, and the player goes to Spawn if it fails, since home would only be the
+     * same place again.
      */
     private void sendHome(@NotNull Player player, @NotNull Runnable nowhere) {
         final String here = currentServer();
@@ -178,9 +180,12 @@ public class Arrivals implements Listener {
                     if (home.get().equals(here)) {
                         directory.claimArrival(player.getUniqueId()).thenAccept(arrival -> UtilServer.runTask(core, () ->
                                 arrival.filter(expected -> !expected.isDirect()).ifPresentOrElse(
-                                        expected -> land(player, expected, false),
-                                        () -> log.warn("Placement sent {} home to this server without an arrival",
-                                                player.getName()).submit())));
+                                        expected -> land(player, expected, () -> sendToSpawn(player)),
+                                        () -> {
+                                            log.warn("Placement sent {} home to this server without an arrival",
+                                                    player.getName()).submit();
+                                            sendToSpawn(player);
+                                        })));
                         return;
                     }
 
@@ -189,6 +194,27 @@ public class Arrivals implements Listener {
                             log.warn("Could not send {} home to {}", player.getName(), home.get()).submit();
                         }
                     });
+                });
+    }
+
+    /** The last resort for a player nothing else has a place for. Main thread. */
+    private void sendToSpawn(@NotNull Player player) {
+        if (!player.isOnline()) {
+            return;
+        }
+        if (registry.get(SPAWN.getSiteId()).isEmpty()) {
+            log.error("{} has nowhere to go, as this server has no spawn site", player.getName()).submit();
+            return;
+        }
+
+        placement.locate(SPAWN, Party.solo(player.getUniqueId()))
+                .thenCompose(handle -> placement.send(player, handle, null))
+                .whenComplete((placed, error) -> {
+                    if (error != null) {
+                        log.error("Could not send {} to spawn", player.getName(), error).submit();
+                    } else if (!Boolean.TRUE.equals(placed)) {
+                        log.error("Could not send {} to spawn", player.getName()).submit();
+                    }
                 });
     }
 

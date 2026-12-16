@@ -11,9 +11,12 @@ import me.mykindos.betterpvp.core.world.site.SiteHandle;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -133,19 +136,21 @@ class CampDeparturesTest {
     }
 
     @Test
-    @DisplayName("clearing a camp sends everyone inside to spawn and waits for them")
+    @DisplayName("clearing a camp sends everyone inside to spawn and waits until they are out of it")
     void clearingWaitsForEveryone() {
         final Player member = playerIn(camp);
         final Player ally = playerIn(camp);
-        final CompletableFuture<Boolean> slow = new CompletableFuture<>();
         when(camp.getPlayers()).thenReturn(List.of(member, ally));
-        doReturn(slow).when(placement).send(ally, spawn);
 
         final CompletableFuture<Void> cleared = departures.clear(campInstance);
         verify(placement).send(member, spawn);
+        verify(placement).send(ally, spawn);
+        assertFalse(cleared.isDone(), "both were accepted by the proxy, and neither has gone yet");
+
+        departures.onChangedWorld(new PlayerChangedWorldEvent(member, camp));
         assertFalse(cleared.isDone());
 
-        slow.complete(true);
+        departures.onQuit(new PlayerQuitEvent(ally, Component.empty(), PlayerQuitEvent.QuitReason.DISCONNECTED));
         assertTrue(cleared.isDone());
     }
 

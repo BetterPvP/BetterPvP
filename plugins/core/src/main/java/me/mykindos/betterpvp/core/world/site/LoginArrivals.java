@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.Arrival;
 import me.mykindos.betterpvp.core.framework.net.RemoteInstance;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
+import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerHandoff;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
@@ -50,6 +51,8 @@ public class LoginArrivals implements Listener {
 
     private static final long CLAIM_MILLIS = 2_000L;
     private static final long OPEN_MILLIS = 8_000L;
+    /** How long after its wait a login that never joined is given up, the time a session claim is given too. */
+    private static final long ABANDONED_MILLIS = 120_000L;
 
     private final Core core;
     private final SiteRegistry registry;
@@ -176,6 +179,24 @@ public class LoginArrivals implements Listener {
         forget(event.getPlayerUniqueId());
     }
 
+    /**
+     * Gives up logins that never joined. A client that disconnects during pre-login closes before Paper has anybody to
+     * report it for, so no event says so and their instance would count them as inside for good.
+     */
+    @UpdateEvent(delay = 10_000)
+    public void releaseAbandoned() {
+        releaseAbandoned(System.currentTimeMillis());
+    }
+
+    /** The arrival is not put back, since by now they may have joined somewhere else. */
+    void releaseAbandoned(long now) {
+        logins.forEach((id, login) -> {
+            if (now - login.deadline > ABANDONED_MILLIS && Bukkit.getPlayer(id) == null && logins.remove(id, login)) {
+                giveUpSeat(id, login);
+            }
+        });
+    }
+
     /** Whether a player's login claimed an arrival, meaning somebody sent them here. */
     public boolean wasSent(@NotNull UUID player) {
         final Login login = logins.get(player);
@@ -232,6 +253,10 @@ public class LoginArrivals implements Listener {
         }
 
         login.arrival.ifPresent(arrival -> directory.expect(id, arrival));
+        giveUpSeat(id, login);
+    }
+
+    private void giveUpSeat(@NotNull UUID id, @NotNull Login login) {
         final CompletableFuture<SiteHandle> found = login.found;
         if (found != null) {
             found.thenAccept(handle -> instances.find(handle.getInstanceId())

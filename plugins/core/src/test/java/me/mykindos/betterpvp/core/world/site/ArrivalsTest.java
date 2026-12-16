@@ -53,6 +53,10 @@ class ArrivalsTest {
               world:
                 own: "camps/"
               lifecycle: OWNED
+            spawn:
+              world:
+                adopt: "spawn"
+              lifecycle: PERMANENT
             """;
 
     private Realm originalRealm;
@@ -145,8 +149,10 @@ class ArrivalsTest {
     }
 
     @Test
-    @DisplayName("a home on this server lands the arrival Placement wrote, and never goes home a second time")
-    void homeHereLandsOnce() {
+    @DisplayName("a home on this server that cannot be landed in sends the player to spawn, not home a second time")
+    void failedHomeHereGoesToSpawn() {
+        final SiteHandle spawn = new SiteHandle(UUID.randomUUID(), SiteKey.of("spawn"), "spawn-1", "spawn");
+        when(placement.locate(eq(SiteKey.of("spawn")), any())).thenReturn(CompletableFuture.completedFuture(spawn));
         when(hosts.homeFor(player.getUniqueId(), HERE)).thenAnswer(call -> {
             directory.expect(player.getUniqueId(), new Arrival(instance(CAMP, HERE), null, false)).join();
             return CompletableFuture.completedFuture(Optional.of(HERE));
@@ -157,6 +163,7 @@ class ArrivalsTest {
 
         verify(placement).locate(eq(CAMP), any());
         verify(hosts).homeFor(player.getUniqueId(), HERE);
+        verify(placement).send(player, spawn, null);
         verify(transfers, never()).transfer(any(Player.class), anyString());
     }
 

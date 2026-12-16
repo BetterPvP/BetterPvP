@@ -258,4 +258,23 @@ class LoginArrivalsTest {
         verify(instances).abandon(eq(camp), any());
         verify(directory, never()).release(any(), anyInt());
     }
+
+    @Test
+    @DisplayName("a client that disconnects while its login waits gives up its seat later, and its arrival is not put back")
+    void abandonedLoginGivesUpItsSeat() {
+        when(placement.locate(eq(CAMP), any())).thenReturn(CompletableFuture.completedFuture(
+                new SiteHandle(camp.getId(), CAMP, HERE, CAMP_WORLD)));
+        directory.expect(id, sentTo(HERE, false)).join();
+        final LoginArrivals logins = logins(1_000L);
+        logIn(logins);
+
+        logins.releaseAbandoned(System.currentTimeMillis() + 60_000L);
+        verify(instances, never()).abandon(any(), any());
+
+        logins.releaseAbandoned(System.currentTimeMillis() + 180_000L);
+
+        verify(instances).abandon(eq(camp), any());
+        assertFalse(logins.wasSent(id));
+        assertFalse(directory.claimArrival(id).join().isPresent());
+    }
 }

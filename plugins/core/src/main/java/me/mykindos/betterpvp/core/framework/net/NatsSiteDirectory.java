@@ -265,6 +265,9 @@ public class NatsSiteDirectory implements SiteDirectory {
                 fields.put("landing", arrival.getLanding());
             }
             fields.put("seated", String.valueOf(arrival.isSeated()));
+            if (arrival.isDirect()) {
+                fields.put("direct", "true");
+            }
 
             try {
                 arrivals.put(player.toString(), codec.encodeFields(fields));
@@ -301,7 +304,7 @@ public class NatsSiteDirectory implements SiteDirectory {
                     fields.get("site"), Long.parseLong(fields.getOrDefault("owner", "0")), fields.get("server"),
                     fields.get("world"), true, 0), fields.get("landing"),
                     // A missing field counts as seated, the way an arrival from a server without it is treated
-                    !"false".equals(fields.get("seated"))));
+                    !"false".equals(fields.get("seated")), "true".equals(fields.get("direct"))));
         }, Optional.empty());
     }
 

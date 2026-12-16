@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.framework.net.Arrival;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.RemoteInstance;
@@ -12,11 +11,8 @@ import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -35,9 +31,8 @@ import java.util.concurrent.CompletableFuture;
  */
 @Singleton
 @CustomLog
-public class NetworkPlacement implements Placement, Listener {
+public class NetworkPlacement implements Placement {
 
-    private final Core core;
     private final SiteRegistry registry;
     private final SiteInstances instances;
     private final SiteDirectory directory;
@@ -46,10 +41,9 @@ public class NetworkPlacement implements Placement, Listener {
     private final LocalPlacement local;
 
     @Inject
-    NetworkPlacement(@NotNull Core core, @NotNull SiteRegistry registry, @NotNull SiteInstances instances,
+    NetworkPlacement(@NotNull SiteRegistry registry, @NotNull SiteInstances instances,
                      @NotNull SiteDirectory directory, @NotNull SiteHosts hosts,
                      @NotNull PlayerTransfer transfers, @NotNull LocalPlacement local) {
-        this.core = core;
         this.registry = registry;
         this.instances = instances;
         this.directory = directory;
@@ -142,49 +136,6 @@ public class NetworkPlacement implements Placement, Listener {
                         return transfers.transferEach(everyone, handle.getServer());
                     });
         });
-    }
-
-    /**
-     * Puts a player who has just arrived from another server into the instance they were sent for.
-     * <p>
-     * They land wherever this server would normally have put them, which is why this then moves them. Residency has
-     * already run by now and may have placed them somewhere of its own, so this deliberately runs afterwards and
-     * wins: being sent here for a site is a stronger claim than where they last logged out.
-     */
-    @EventHandler
-    public void onJoin(@NotNull ClientJoinEvent event) {
-        final Player player = event.getPlayer();
-
-        directory.claimArrival(player.getUniqueId()).thenAccept(arrival -> arrival.ifPresent(expected ->
-                UtilServer.runTask(core, () -> land(player, expected))));
-    }
-
-    private void land(@NotNull Player player, @NotNull Arrival arrival) {
-        final RemoteInstance instance = arrival.getInstance();
-        final Optional<Site> site = registry.get(instance.getSiteId());
-        if (site.isEmpty()) {
-            log.warn("{} arrived for site '{}', which this server does not have", player.getName(), instance.getSiteId()).submit();
-            return;
-        }
-
-        final SiteKey key = instance.getOwnerId() == SiteKey.NO_OWNER
-                ? SiteKey.of(instance.getSiteId())
-                : SiteKey.of(instance.getSiteId(), instance.getOwnerId());
-
-        instances.locate(key, Party.solo(player.getUniqueId()))
-                .thenCompose(located -> local.send(player, handleFor(key, located), arrival.getLanding()))
-                // The seat held for this player while they travelled is theirs now, counted as an occupant by the
-                // server they are standing on, so holding it in the directory as well would count them twice. A
-                // player sent without one gives none back, or it would be another party's.
-                .whenComplete((placed, error) -> {
-                    if (arrival.isSeated()) {
-                        directory.release(instance.getId(), 1);
-                    }
-                })
-                .exceptionally(error -> {
-                    log.error("Could not put {} into site {} after they arrived", player.getName(), key, error).submit();
-                    return false;
-                });
     }
 
     /** An instance this server holds, or one somewhere else that will take the party. */

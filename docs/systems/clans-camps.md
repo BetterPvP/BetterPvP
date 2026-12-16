@@ -12,6 +12,8 @@ clan id, so the site framework works in numbers throughout.
   at the version the record was read at. A write another server got in first is refused and logged. A record is read
   once, on join. When the server drains, `Camps.onHandoff` writes each camp down before it moves and then forgets it here. Anything that changes a camp calls `changed(clanId)`, `Camps` flushes changed records
   every 5 seconds, and `Clans.onDisable` waits for a final flush.
+- `Camps.prepare` runs before a camp world opens. It loads the record and reads the permission grants stored apart
+  from it at the same time, then applies the grants to the record. If either read fails, the camp does not open.
 - `CampConstruction`: the camp's `ConstructionSite`: holding, ledger, permissions, the tier gate (tier N needs a
   Great Hall at version N, versions counting from 0) and the overflow drop after a demolish.
 - `CampConfig`: `configs/camps.yml`: chest capacity, deposit values by item key, overflow items, claim layers and
@@ -42,6 +44,9 @@ clan id, so the site framework works in numbers throughout.
   `spawn`) through `Placement` when this server holds no instance of it, and respawn normally when it does.
   `CampArrivalNotices` lists structures ready to claim, needing repair or disabled when a member
   arrives. Allies get their own row in the permissions menu (actions plus container access), stored on `Camp`.
+- `CampDepartures`: a member who leaves or is kicked while in the camp is sent to the main spawn through `Placement`,
+  and so is everyone inside when the clan disbands. Its world closes once they are out of it, or after 10 seconds. A kick made on another server reaches
+  this one as `ClanMemberRemovedElsewhereEvent`, which `ClanChangeFeed` fires.
 - Structures, jobs, upgrades, item storage, the use gate, disabling and self-repair: see `core-construction.md`.
 - `upgrade/`: each effect class declares its upgrade through `CampUpgrades.declare` and checks `CampUpgrades.has`.
   Numbers are in `camps.yml` `structures.<id>.upgrades.<id>`. `structure/UpgradePieces` handles piece clicks.

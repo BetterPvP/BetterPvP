@@ -111,7 +111,33 @@ locating resolves an instance this server holds, then one another server holds w
 server `SiteHosts` picks. An owned site goes wherever `SiteHosts` says holds it. `service` asks the Placement service
 and is chosen when NATS is up. `directory` is the sticky host and the emptiest server. An empty answer means nobody
 could decide, and the party stays put. Sending across servers records the arrival in the directory and hands the
-player to the proxy, and `NetworkPlacement` meets them on the other side.
+player to the proxy.
+
+`Arrivals` decides what happens to every player who joins a server, from the arrival the sender recorded. A direct
+arrival, which `/server` and `/send` write, leaves staff on the server and opens nothing. An arrival for an unowned
+site on this server opens it here. Any other arrival goes through `Placement.locate`, so a camp always opens on the
+server holding its lease and a stale or misdirected arrival moves the player there instead. A player who cannot be
+put where their arrival says is sent home through `placement.join`, and to Spawn when home is the place that failed.
+On a camp server of a network, a player with no
+arrival is sent home the same way. Everywhere else a player with no arrival is left to `Residency`.
+
+`LoginArrivals` claims the arrival while the player is still logging in, so a player sent to a site this server holds
+spawns in it. A login goes through these steps in order:
+
+1. `AsyncPlayerPreLoginEvent` at `LOW`: the arrival is claimed. For an unowned site sent to this server, or a camp
+   whose lease `Placement.locate` says this server holds, the instance starts opening or waking.
+2. `AsyncPlayerPreLoginEvent` at `HIGHEST`: `PlayerHandoffListener` claims the session, while the world opens.
+3. `AsyncPlayerPreLoginEvent` at `MONITOR`: the login waits for the instance until 8 seconds after it began. The
+   landing point is chosen on the main thread once the instance is ready. A login that cannot wait that long is let
+   in anyway. A login turned away puts the arrival back and gives up its seat in the instance.
+4. `AsyncPlayerSpawnLocationEvent`: a player whose landing point is ready spawns there, and their stored position is
+   not applied on join. `Residency` places only a player whose login claimed no arrival. `CoreWorldListener` runs
+   first and puts a player the server has no file for at its spawn, for either of them to replace.
+5. `PlayerJoinEvent` at `LOWEST`: `PlayerHandoff.join` puts the stored state on the player.
+6. `ClientJoinEvent`: `Arrivals` takes the arrival from `LoginArrivals`. A player who spawned in their site only gives
+   back the seat held on the way. Any other player is landed, redirected or sent home as above.
+
+An arrival for another server, or a camp whose lease is held elsewhere, opens nothing during login.
 
 ## NATS wire format
 
@@ -155,7 +181,7 @@ valid answer.
 | `<prefix>-instances` | `<site>.<owner>.<instance uuid>` | id, site, owner, server, world, ready, occupants | 30s after the last heartbeat |
 | `<prefix>-servers` | `<server>` | server, players | 30s after the last heartbeat |
 | `<prefix>-reserved` | `<instance uuid>` | seats | 60s after the last change |
-| `<prefix>-arrivals` | `<player uuid>` | instance, site, owner, server, world, landing | 60s |
+| `<prefix>-arrivals` | `<player uuid>` | instance, site, owner, server, world, landing, seated, direct | 60s |
 | `<prefix>-hosts` | `<site>.<owner>` | server | never |
 | `<prefix>-leases` | `<site>.<owner>` | server, placed | see Placement |
 
@@ -212,7 +238,8 @@ A draining host releases a lease with `placement.release` once it has saved the 
 still names that server and gives that server nothing new for ten minutes, so the site opens somewhere else at once.
 
 Free slots come from the Agones counter named in `[placement.fleets.<role>]` on Allocated GameServers of that fleet,
-as `capacity - count`. Camps count `camp-slots`, hubs count `players`. `[placement.sites]` maps a site id to its role.
+as `capacity - count`. Camps count `camp-slots`, hubs count `players`. `[placement.sites]` maps a site id to its role. It
+matches each site's `role` in `sites.yml`, which is where its ready instances are kept.
 Placement needs a service account allowed to `list` `gameservers.agones.dev` and `create`
 `gameserverallocations.allocation.agones.dev` in its namespace. A site is sent to the GameServer's name, so a server's
 name (`core.info.server`) must equal its GameServer name.
@@ -323,6 +350,9 @@ environment variables.
 - A drain starts on SIGTERM or `ServerDrain.drain()`. It refuses logins, fires `ServerDrainEvent` (save here), saves,
   sends everyone left to `core.agones.drainTarget` (`hub`), then shuts down once empty or after
   `core.agones.drainSeconds` (30).
+- `DrainRoute` sends on the players no listener claimed. A spawn or resource server sends them to another server of its
+  role, and a dungeon or event server to a resource server. A camp server sends each one home through
+  `placement.join`, so they arrive with an arrival recorded.
 - A listener claims players on `ServerDrainEvent` to move them itself, and the drain leaves those out. That is how a
   camp server hands its camps and their players to another server, described in `docs/systems/core-sites.md`.
 
@@ -373,7 +403,8 @@ The entrypoint reads `BPVP_ROLE`, `BPVP_SERVER_NAME` (falling back to `SHULKER_S
 `BPVP_DB_HOST`, `BPVP_DB_NAME`, `BPVP_DB_USER`, `BPVP_DB_PASSWORD` or `BPVP_DB_PASSWORD_FILE`, `BPVP_DB_POOL`,
 `JAVA_OPTS`, `SERVER_ARGS` and the `ASSETS_*` variables. Any other config key is set with `BPVP_CONFIG_SET`, one
 `<file> <yq path> <value>` per line. The server lives in `/data`, files in `/config` are copied over it and `${CFG_*}`
-is filled from the environment, which is Shulker's layout. Build assets are pulled before Paper starts.
+is filled from the environment, which is Shulker's layout. Build assets are pulled before Paper starts: every structure and
+world, and the ModelEngine models `docker/server/models.json` lists for the role.
 
 `.github/workflows/service-images.yml` builds `ghcr.io/betterpvp/<service>` for each service through
 `docker/service/Dockerfile`, and `ghcr.io/betterpvp/proxy`, which is Velocity with the proxy plugin. Its start script

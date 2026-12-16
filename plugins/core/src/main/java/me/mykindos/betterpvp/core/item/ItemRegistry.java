@@ -36,6 +36,8 @@ public class ItemRegistry {
 
     private final Map<NamespacedKey, BaseItem> items = new ConcurrentHashMap<>();
     private final Map<Material, BaseItem> fallbackItems = new ConcurrentHashMap<>();
+    /** Old keys of items that were renamed, so items saved under them still load. */
+    private final Map<NamespacedKey, NamespacedKey> aliases = new ConcurrentHashMap<>();
     private final List<BiConsumer<NamespacedKey, BaseItem>> onRegisterCallbacks = new CopyOnWriteArrayList<>();
 
     // Sorted storage by NamespacedKey
@@ -106,8 +108,26 @@ public class ItemRegistry {
         return fallbackItems.get(material);
     }
 
+    /**
+     * Makes {@code alias}, a key items were once saved under, load as the item registered under {@code key}. The
+     * alias isn't listed with the registered items, and an item loaded through it is saved under {@code key}.
+     *
+     * @param alias the old key
+     * @param key   the key of the item it now loads as
+     */
+    public void registerAlias(@NotNull NamespacedKey alias, @NotNull NamespacedKey key) {
+        Preconditions.checkArgument(!alias.equals(key), "Item key %s can't be an alias of itself", key);
+        aliases.put(alias, key);
+        log.info("Registered item alias: {} -> {}", alias, key).submit();
+    }
+
     public BaseItem getItem(@NotNull NamespacedKey key) {
-        return items.get(key);
+        final BaseItem item = items.get(key);
+        if (item != null) {
+            return item;
+        }
+        final NamespacedKey target = aliases.get(key);
+        return target == null ? null : items.get(target);
     }
 
     public BaseItem getItem(@NotNull String namespacedKey) {

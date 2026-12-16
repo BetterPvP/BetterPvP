@@ -5,6 +5,7 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillSelector;
 import me.mykindos.betterpvp.champions.champions.skills.traits.Trait;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
@@ -62,6 +63,16 @@ public class ChampionsSkillManager extends Manager<String, Skill> {
                 .filter(skill -> skill.getType().isSelectable())
                 .filter(skill -> skill.getClassType() == role || skill.getType() == SkillType.GLOBAL)
                 .toList();
+    }
+
+    /**
+     * Every loaded skill the selector matches, for example the skills an augment can modify.
+     *
+     * @param selector which skills to keep, by tag, slot and role
+     * @return the matching skills
+     */
+    public List<Skill> getSkills(SkillSelector selector) {
+        return objects.values().stream().filter(selector).toList();
     }
 
     /**

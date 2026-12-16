@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.world.site;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.client.events.ClientQuitEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.server.Realm;
@@ -115,7 +114,7 @@ class ResidencyTest {
         placement = mock(Placement.class);
         when(placement.locate(any(), any())).thenReturn(new CompletableFuture<>());
         residency = new Residency(mock(Core.class), clientManager, store, registry, instances, placement,
-                worldHandler);
+                worldHandler, mock(LoginArrivals.class));
 
         when(client.getId()).thenReturn(CLIENT_ID);
         when(clientManager.getStoredExact(PLAYER)).thenReturn(Optional.of(client));
@@ -340,7 +339,7 @@ class ResidencyTest {
                 new ServerLocation("camp-gone", new Location(null, 1.0, 2.0, 3.0))));
 
         assertEquals(serverChoice, login(serverChoice), "nothing is chosen before the camp is found again");
-        residency.onJoin(new ClientJoinEvent(client, player));
+        residency.rejoin(player);
 
         verify(placement).locate(eq(SiteKey.of("camp", 42L)), any());
     }
@@ -354,7 +353,7 @@ class ResidencyTest {
         when(worldHandler.getSpawnLocation()).thenReturn(spawn);
 
         assertEquals(spawn, login(new Location(world("world"), 0.0, 0.0, 0.0)));
-        residency.onJoin(new ClientJoinEvent(client, player));
+        residency.rejoin(player);
 
         verify(placement, never()).locate(any(), any());
     }

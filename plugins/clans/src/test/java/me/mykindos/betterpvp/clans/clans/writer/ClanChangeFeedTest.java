@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
+import me.mykindos.betterpvp.clans.clans.events.ClanMemberRemovedElsewhereEvent;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
@@ -14,9 +15,11 @@ import me.mykindos.betterpvp.clans.protocol.ClanChange;
 import me.mykindos.betterpvp.clans.protocol.ClanDrains;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
+import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.scheduler.BukkitScheduler;
@@ -35,9 +38,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.LongStream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -46,6 +51,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.after;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -61,6 +67,7 @@ class ClanChangeFeedTest {
     private final ClanRepository repository = mock(ClanRepository.class);
     private final ClanMemberStore members = mock(ClanMemberStore.class);
     private final Clans clans = mock(Clans.class);
+    private final ClanManager clanManager = mock(ClanManager.class, RETURNS_DEEP_STUBS);
     private MockedStatic<Bukkit> bukkit;
     private Object previousServer;
     private ClanChangeFeed feed;
@@ -68,7 +75,6 @@ class ClanChangeFeedTest {
     @BeforeEach
     void setUp() {
         bukkit = mockStatic(Bukkit.class);
-        final ClanManager clanManager = mock(ClanManager.class, RETURNS_DEEP_STUBS);
         when(clanManager.getObjects()).thenReturn(held);
         when(clanManager.getClanById(any())).thenAnswer(ask -> Optional.ofNullable(held.get(ask.<Long>getArgument(0))));
         for (long id : List.of(1L, 2L, 3L)) {
@@ -241,6 +247,40 @@ class ClanChangeFeedTest {
 
             assertFalse(held.containsKey(1L));
             assertTrue(held.containsKey(2L));
+        } finally {
+            releaseScheduler();
+        }
+    }
+
+    @Test
+    @DisplayName("A member dropped on another server is announced here once they are off the clan, if they are online")
+    void aMemberRemovedElsewhereIsAnnounced() throws ReflectiveOperationException {
+        final List<Runnable> ticks = new ArrayList<>();
+        final BukkitScheduler scheduler = scheduleInto(ticks);
+        final Clan clan = held.get(1L);
+        final Player kicked = mock(Player.class);
+        final ClanMember member = mock(ClanMember.class);
+        final UUID id = UUID.randomUUID();
+        when(member.getUuid()).thenReturn(id);
+        clan.getMembers().add(member);
+        bukkit.when(() -> Bukkit.getPlayer(id)).thenReturn(kicked);
+        when(clanManager.getClanByPlayer(kicked)).thenReturn(Optional.of(clan));
+        final PluginManager plugins = Bukkit.getPluginManager();
+        final List<Boolean> announcedWhileMember = new ArrayList<>();
+        doAnswer(call -> {
+            if (call.getArgument(0) instanceof ClanMemberRemovedElsewhereEvent event && event.getPlayer() == kicked) {
+                announcedWhileMember.add(clan.getMembers().contains(member));
+            }
+            return null;
+        }).when(plugins).callEvent(any());
+
+        try {
+            feed.refresh(List.of(1L), EnumSet.of(ClanChangeFeed.Part.CLAN));
+            verify(scheduler, timeout(2_000)).runTask(any(Plugin.class), any(Runnable.class));
+            ticks.removeFirst().run();
+
+            assertEquals(List.of(false), announcedWhileMember);
+            verify(kicked).removeMetadata("clan", clans);
         } finally {
             releaseScheduler();
         }

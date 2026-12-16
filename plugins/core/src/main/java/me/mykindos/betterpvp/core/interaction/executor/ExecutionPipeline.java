@@ -75,7 +75,9 @@ public class ExecutionPipeline {
         // If this is a root node and we're starting a new chain, reset chain data
         if (request.isNewChain() && request.node().isRoot()) {
             context.resetChain();
-            context.set(InteractionContext.HELD_ITEM, request.itemInstance());
+            if (request.itemInstance() != null) {
+                context.set(InteractionContext.HELD_ITEM, request.itemInstance());
+            }
         }
 
         // Start a new execution - clears execution-scoped data and sets INTERACTION_START_TIME

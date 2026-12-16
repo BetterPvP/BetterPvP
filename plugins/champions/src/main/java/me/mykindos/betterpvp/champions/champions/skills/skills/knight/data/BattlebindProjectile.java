@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.data;
 
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.Battlebind;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.BattlebindInteraction;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
@@ -27,14 +28,17 @@ import java.util.Collection;
 public class BattlebindProjectile extends LinkProjectile {
 
     private final Battlebind skill;
+    private final BattlebindInteraction binder;
     private final int level;
     private final ItemStack swordItem;
     private final DamageEventProcessor damageEventProcessor;
 
     public BattlebindProjectile(Player caster, double hitboxSize, Location location, long aliveTime, ItemStack item,
-                                Battlebind skill, int level, DamageEventProcessor damageEventProcessor) {
+                                Battlebind skill, BattlebindInteraction binder, int level,
+                                DamageEventProcessor damageEventProcessor) {
         super(caster, hitboxSize, location, aliveTime);
         this.skill = skill;
+        this.binder = binder;
         this.level = level;
         this.swordItem = item;
         this.damageEventProcessor = damageEventProcessor;
@@ -139,7 +143,7 @@ public class BattlebindProjectile extends LinkProjectile {
         event.setDamageDelay(0);
         damageEventProcessor.processDamageEvent(event);
 
-        skill.bind(caster, hit, level);
+        binder.bind(caster, hit, level);
 
         UtilMessage.message(hit, skill.getClassType().getDisplayName(), "champions.skill.hit-by", Component.text(caster.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
         UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.hit-target", Component.text(hit.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));

@@ -12,6 +12,9 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientIn
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Consumable;
+import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import lombok.CustomLog;
@@ -23,9 +26,10 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.interaction.context.InputMeta;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.interaction.context.InteractionItemContext;
-import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInput;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
+import me.mykindos.betterpvp.core.interaction.source.ActorChainRegistry;
+import me.mykindos.betterpvp.core.interaction.source.InteractionDispatcher;
 import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
 import me.mykindos.betterpvp.core.interaction.tracker.HoldTracker;
@@ -43,6 +47,7 @@ import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
@@ -52,6 +57,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
+import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -59,7 +65,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -68,7 +73,8 @@ import java.util.function.Consumer;
 
 /**
  * Listener that captures inputs and routes them to the interaction system.
- * Delegates execution logic to {@link InteractionExecutor},
+ * Delegates routing to {@link InteractionDispatcher}, which offers each input to the held item's chain and the
+ * actor's own chains,
  * running interactions to {@link ActiveInteractionTracker},
  * and hold management to {@link HoldTracker}.
  */
@@ -82,20 +88,23 @@ public class InteractionListener implements Listener, PacketListener {
     private final ItemFactory itemFactory;
     private final SmartBlockFactory smartBlockFactory;
     private final InteractionStateManager stateManager;
-    private final InteractionExecutor executor;
+    private final InteractionDispatcher dispatcher;
+    private final ActorChainRegistry actorChains;
     private final ActiveInteractionTracker activeInteractionTracker;
     private final HoldTracker holdTracker;
     private final Map<UUID, Long> lastAttackTime = new ConcurrentHashMap<>();
 
     @Inject
     InteractionListener(Core plugin, ItemFactory itemFactory, SmartBlockFactory smartBlockFactory,
-                        InteractionStateManager stateManager, InteractionExecutor executor,
-                        ActiveInteractionTracker activeInteractionTracker, HoldTracker holdTracker) {
+                        InteractionStateManager stateManager, InteractionDispatcher dispatcher,
+                        ActorChainRegistry actorChains, ActiveInteractionTracker activeInteractionTracker,
+                        HoldTracker holdTracker) {
         this.plugin = plugin;
         this.itemFactory = itemFactory;
         this.smartBlockFactory = smartBlockFactory;
         this.stateManager = stateManager;
-        this.executor = executor;
+        this.dispatcher = dispatcher;
+        this.actorChains = actorChains;
         this.activeInteractionTracker = activeInteractionTracker;
         this.holdTracker = holdTracker;
         PacketEvents.getAPI().getEventManager().registerListener(this, PacketListenerPriority.LOW);
@@ -138,12 +147,6 @@ public class InteractionListener implements Listener, PacketListener {
         }
 
         ItemStack itemStack = damager.getEquipment().getItemInMainHand();
-        Optional<InteractionItemContext> contextOpt = InteractionItemContext.from(itemStack, itemFactory);
-        if (contextOpt.isEmpty()) {
-            return;
-        }
-
-        InteractionItemContext ctx = contextOpt.get();
         InteractionInput input = damager.isSneaking() ? InteractionInputs.SHIFT_LEFT_CLICK : InteractionInputs.LEFT_CLICK;
 
         // Set up execution data callback for TARGET
@@ -151,11 +154,21 @@ public class InteractionListener implements Listener, PacketListener {
                 ? c -> c.set(InputMeta.TARGET, living)
                 : null;
 
-        // We have to stall this thread to wait for this processInput
+        if (InteractionItemContext.from(itemStack, itemFactory).isEmpty()) {
+            if (actorChains.isEmpty()) {
+                return;
+            }
+            // Only the actor's own chains can take this click. Run them on the main thread without holding up the
+            // packet, so an ordinary hit is never delayed or cancelled by them.
+            Bukkit.getScheduler().runTask(plugin, () -> dispatcher.dispatch(damager, input, itemStack, dataSetup));
+            return;
+        }
+
+        // We have to stall this thread to wait for the dispatch
         // It doesn't matter if we stall, because we otherwise would be running
         // it on this thread anyway, which would be blocking too.
         CompletableFuture.runAsync(() -> {
-            if (processInput(damager, input, ctx.itemInstance(), ctx.itemStack(), dataSetup)) {
+            if (dispatcher.dispatch(damager, input, itemStack, dataSetup)) {
                 event.setCancelled(true);
             }
         }, Bukkit.getScheduler().getMainThreadExecutor(plugin))
@@ -178,7 +191,7 @@ public class InteractionListener implements Listener, PacketListener {
         }
 
         ItemStack itemStack = event.getPlayer().getEquipment().getItem(event.getHand());
-        if (itemStack.getType().isAir()) {
+        if (itemStack.getType().isAir() && actorChains.isEmpty()) {
             return;
         }
 
@@ -187,12 +200,6 @@ public class InteractionListener implements Listener, PacketListener {
             return;
         }
 
-        Optional<InteractionItemContext> contextOpt = InteractionItemContext.from(itemStack, itemFactory);
-        if (contextOpt.isEmpty()) {
-            return;
-        }
-
-        InteractionItemContext ctx = contextOpt.get();
         Player player = event.getPlayer();
 
         InteractionInput input = switch (event.getAction()) {
@@ -203,9 +210,30 @@ public class InteractionListener implements Listener, PacketListener {
             default -> null;
         };
 
-        if (input != null && processInput(player, input, ctx.itemInstance(), ctx.itemStack(), null)) {
-            event.setCancelled(true);
+        final Consumer<InteractionContext> dataSetup = block == null ? null : c -> c.set(InputMeta.CLICKED_BLOCK, block);
+        if (input != null && dispatcher.dispatch(player, input, itemStack, dataSetup)) {
+            if (keepsBlockPose(event.getAction(), Objects.requireNonNullElse(event.getItem(), itemStack))) {
+                // Only the block is denied. Denying the item use too would make Paper stop the use and resync the
+                // inventory, so a sword held up through a channel drops and rises again on every repeated click.
+                event.setUseInteractedBlock(Event.Result.DENY);
+            } else {
+                event.setCancelled(true);
+            }
         }
+    }
+
+    /**
+     * @return whether a right click an interaction took should still raise the held item: its use is only the
+     * cosmetic block pose (a {@link DataComponentTypes#CONSUMABLE} with the {@link ItemUseAnimation#BLOCK}
+     * animation, as weapon swords have), which never consumes the item and which channels read as the click being
+     * held ({@code isHandRaised})
+     */
+    static boolean keepsBlockPose(@NotNull Action action, @NotNull ItemStack itemStack) {
+        if (!action.isRightClick() || itemStack.getType().isAir()) {
+            return false;
+        }
+        final Consumable consumable = itemStack.getData(DataComponentTypes.CONSUMABLE);
+        return consumable != null && consumable.animation() == ItemUseAnimation.BLOCK;
     }
 
     // MARK: Hold Handlers (delegated to HoldTracker)
@@ -246,12 +274,7 @@ public class InteractionListener implements Listener, PacketListener {
             return;
         }
 
-        Optional<InteractionItemContext> contextOpt = InteractionItemContext.fromMainHand(damager, itemFactory);
-        if (contextOpt.isEmpty()) {
-            return;
-        }
-
-        InteractionItemContext ctx = contextOpt.get();
+        ItemStack mainHand = mainHand(damager);
 
         // Set up execution data callback for damage info
         Consumer<InteractionContext> dataSetup = c -> {
@@ -264,7 +287,7 @@ public class InteractionListener implements Listener, PacketListener {
             }
         };
 
-        processInput(damager, InteractionInputs.DAMAGE_DEALT, ctx.itemInstance(), ctx.itemStack(), dataSetup);
+        dispatcher.dispatch(damager, InteractionInputs.DAMAGE_DEALT, mainHand, dataSetup);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -274,12 +297,7 @@ public class InteractionListener implements Listener, PacketListener {
         }
 
         final LivingEntity damagee = event.getLivingDamagee();
-        Optional<InteractionItemContext> contextOpt = InteractionItemContext.fromMainHand(damagee, itemFactory);
-        if (contextOpt.isEmpty()) {
-            return;
-        }
-
-        InteractionItemContext ctx = contextOpt.get();
+        ItemStack mainHand = mainHand(damagee);
 
         // Set up execution data callback for damage taken info
         Consumer<InteractionContext> dataSetup = c -> {
@@ -292,18 +310,13 @@ public class InteractionListener implements Listener, PacketListener {
             }
         };
 
-        processInput(damagee, InteractionInputs.DAMAGE_TAKEN, ctx.itemInstance(), ctx.itemStack(), dataSetup);
+        dispatcher.dispatch(damagee, InteractionInputs.DAMAGE_TAKEN, mainHand, dataSetup);
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        Optional<InteractionItemContext> contextOpt = InteractionItemContext.fromMainHand(player, itemFactory);
-        if (contextOpt.isEmpty()) {
-            return;
-        }
-
-        InteractionItemContext ctx = contextOpt.get();
+        ItemStack mainHand = mainHand(player);
         Block block = event.getBlock();
 
         // Pass the block and the event itself — interactions that handle BLOCK_BREAK
@@ -313,7 +326,7 @@ public class InteractionListener implements Listener, PacketListener {
             c.set(InputMeta.BLOCK_BREAK_EVENT, event);
         };
 
-        processInput(player, InteractionInputs.BLOCK_BREAK, ctx.itemInstance(), ctx.itemStack(), dataSetup);
+        dispatcher.dispatch(player, InteractionInputs.BLOCK_BREAK, mainHand, dataSetup);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -323,12 +336,7 @@ public class InteractionListener implements Listener, PacketListener {
             return;
         }
 
-        Optional<InteractionItemContext> contextOpt = InteractionItemContext.fromMainHand(killer, itemFactory);
-        if (contextOpt.isEmpty()) {
-            return;
-        }
-
-        InteractionItemContext ctx = contextOpt.get();
+        ItemStack mainHand = mainHand(killer);
 
         // Set up execution data callback for kill info
         Consumer<InteractionContext> dataSetup = c -> {
@@ -336,7 +344,7 @@ public class InteractionListener implements Listener, PacketListener {
             c.set(InputMeta.KILLER, killer);
         };
 
-        processInput(killer, InteractionInputs.KILL, ctx.itemInstance(), ctx.itemStack(), dataSetup);
+        dispatcher.dispatch(killer, InteractionInputs.KILL, mainHand, dataSetup);
     }
 
     @EventHandler
@@ -347,58 +355,36 @@ public class InteractionListener implements Listener, PacketListener {
     public boolean onSwapHand(@NotNull Client client, @Nullable ItemInstance itemInstance) {
         Player player = Objects.requireNonNull(client.getGamer().getPlayer());
         ItemStack itemStack = player.getInventory().getItemInMainHand();
-        if (itemStack.getType() == Material.AIR) {
+        if (itemStack.getType() == Material.AIR && actorChains.isEmpty()) {
             return false;
         }
-
-        Optional<InteractionItemContext> contextOpt = InteractionItemContext.from(itemStack, itemFactory);
-        if (contextOpt.isEmpty()) {
-            return false;
-        }
-
-        InteractionItemContext ctx = contextOpt.get();
-        return processInput(player, InteractionInputs.SWAP_HAND, ctx.itemInstance(), ctx.itemStack(), null);
+        return dispatcher.dispatch(player, InteractionInputs.SWAP_HAND, itemStack, null);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSneakToggle(PlayerToggleSneakEvent event) {
         Player player = event.getPlayer();
-        Optional<InteractionItemContext> contextOpt = InteractionItemContext.fromMainHand(player, itemFactory);
-        if (contextOpt.isEmpty()) {
-            return;
-        }
-
-        InteractionItemContext ctx = contextOpt.get();
+        ItemStack mainHand = mainHand(player);
         InteractionInput input = event.isSneaking() ? InteractionInputs.SNEAK_START : InteractionInputs.SNEAK_END;
 
         // Set up execution data callback for sneak state
         Consumer<InteractionContext> dataSetup = c -> c.set(InputMeta.IS_SNEAKING, event.isSneaking());
 
-        processInput(player, input, ctx.itemInstance(), ctx.itemStack(), dataSetup);
+        dispatcher.dispatch(player, input, mainHand, dataSetup);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityJump(EntityJumpEvent event) {
         final LivingEntity entity = event.getEntity();
-        Optional<InteractionItemContext> contextOpt = InteractionItemContext.fromMainHand(entity, itemFactory);
-        if (contextOpt.isEmpty()) {
-            return;
-        }
-
-        InteractionItemContext ctx = contextOpt.get();
-        processInput(entity, InteractionInputs.JUMP, ctx.itemInstance(), ctx.itemStack(), null);
+        ItemStack mainHand = mainHand(entity);
+        dispatcher.dispatch(entity, InteractionInputs.JUMP, mainHand, null);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerJump(PlayerJumpEvent event) {
         final Player player = event.getPlayer();
-        Optional<InteractionItemContext> contextOpt = InteractionItemContext.fromMainHand(player, itemFactory);
-        if (contextOpt.isEmpty()) {
-            return;
-        }
-
-        InteractionItemContext ctx = contextOpt.get();
-        processInput(player, InteractionInputs.JUMP, ctx.itemInstance(), ctx.itemStack(), null);
+        ItemStack mainHand = mainHand(player);
+        dispatcher.dispatch(player, InteractionInputs.JUMP, mainHand, null);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -410,14 +396,13 @@ public class InteractionListener implements Listener, PacketListener {
             return;
         }
 
+        // Only a trident with its own interactions is taken over, so the throw stays an item input
         ItemStack itemStack = trident.getItemStack();
-        Optional<InteractionItemContext> contextOpt = InteractionItemContext.from(itemStack, itemFactory);
-        if (contextOpt.isEmpty()) {
+        if (InteractionItemContext.from(itemStack, itemFactory).isEmpty()) {
             return;
         }
 
-        InteractionItemContext ctx = contextOpt.get();
-        processInput(player, InteractionInputs.THROW, ctx.itemInstance(), ctx.itemStack(), null);
+        dispatcher.dispatch(player, InteractionInputs.THROW, itemStack, null);
         event.setCancelled(true);
     }
 
@@ -429,14 +414,13 @@ public class InteractionListener implements Listener, PacketListener {
         ItemStack clicked = event.getCurrentItem();
         if (clicked == null || clicked.getType().isAir()) return;
 
-        Optional<InteractionItemContext> contextOpt = InteractionItemContext.from(clicked, itemFactory);
-        if (contextOpt.isEmpty()) return;
+        // A click on an item in a menu belongs to that item, not to whoever clicked it
+        if (InteractionItemContext.from(clicked, itemFactory).isEmpty()) return;
 
-        InteractionItemContext ctx = contextOpt.get();
         InteractionInput input = (event.getClick() == ClickType.LEFT || event.getClick() == ClickType.SHIFT_LEFT)
                 ? InteractionInputs.INVENTORY_LEFT_CLICK : InteractionInputs.INVENTORY_RIGHT_CLICK;
 
-        if (processInput(player, input, ctx.itemInstance(), ctx.itemStack(), null)) {
+        if (dispatcher.dispatch(player, input, clicked, null)) {
             event.setCancelled(true);
         }
     }
@@ -447,16 +431,12 @@ public class InteractionListener implements Listener, PacketListener {
         holdTracker.removeActor(playerId);
         stateManager.removeActor(playerId);
         activeInteractionTracker.removeActor(playerId);
+        actorChains.forget(playerId);
         lastAttackTime.remove(playerId);
     }
 
-    /**
-     * Process an input, delegating to InteractionExecutor.
-     */
-    private boolean processInput(@NotNull LivingEntity entity, @NotNull InteractionInput input,
-                                 @NotNull ItemInstance itemInstance, @NotNull ItemStack itemStack,
-                                 Consumer<InteractionContext> executionDataSetup) {
-        return executor.processInput(entity, input, itemInstance, itemStack,
-                activeInteractionTracker.getActiveInteractions(), executionDataSetup);
+    private static @NotNull ItemStack mainHand(@NotNull LivingEntity entity) {
+        final EntityEquipment equipment = entity.getEquipment();
+        return equipment == null ? ItemStack.empty() : equipment.getItemInMainHand();
     }
 }

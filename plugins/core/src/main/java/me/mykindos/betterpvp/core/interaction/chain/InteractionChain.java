@@ -1,16 +1,22 @@
 package me.mykindos.betterpvp.core.interaction.chain;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.interaction.Interaction;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInput;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Represents a complete interaction chain with one or more root entry points.
@@ -23,6 +29,11 @@ public class InteractionChain {
 
     private final long id = ++chainIdCounter;
     private final Map<@NotNull InteractionInput, @NotNull List<@NotNull InteractionChainNode>> roots; // for O(1) lookup
+    /** Every input a node of this chain starts on, as of {@link #boundVersion}. */
+    @Getter(AccessLevel.NONE)
+    private volatile @Nullable Set<InteractionInput> boundInputs;
+    @Getter(AccessLevel.NONE)
+    private volatile long boundVersion = -1;
 
     public InteractionChain() {
         this.roots = new HashMap<>();
@@ -47,6 +58,49 @@ public class InteractionChain {
         }
 
         roots.computeIfAbsent(input, k -> new ArrayList<>()).add(root);
+        InteractionChainNode.structureChanged();
+    }
+
+    /**
+     * Whether a root of this chain, or a node anywhere below one, starts on the input, with the same SHIFT fallback as
+     * {@link #findRoots} and {@link InteractionChainNode#findChild}. Inputs are dispatched to every actor chain many
+     * times a tick (each damage event at several priorities), so the answer is kept until a chain anywhere changes
+     * shape, instead of walking the tree each time.
+     *
+     * @param input the input
+     * @return whether the input can start or advance this chain
+     */
+    public boolean binds(@NotNull InteractionInput input) {
+        Set<InteractionInput> inputs = boundInputs;
+        if (inputs == null || boundVersion != InteractionChainNode.structureVersion()) {
+            final long version = InteractionChainNode.structureVersion();
+            inputs = collectInputs();
+            boundInputs = inputs;
+            boundVersion = version;
+        }
+        if (inputs.contains(input)) {
+            return true;
+        }
+        if (input == InteractionInputs.SHIFT_LEFT_CLICK) {
+            return inputs.contains(InteractionInputs.LEFT_CLICK);
+        }
+        if (input == InteractionInputs.SHIFT_RIGHT_CLICK) {
+            return inputs.contains(InteractionInputs.RIGHT_CLICK);
+        }
+        return false;
+    }
+
+    private @NotNull Set<InteractionInput> collectInputs() {
+        final Set<InteractionInput> inputs = new HashSet<>(roots.keySet());
+        final Deque<InteractionChainNode> pending = new ArrayDeque<>();
+        roots.values().forEach(pending::addAll);
+        while (!pending.isEmpty()) {
+            for (InteractionChainNode child : pending.pop().getChildren()) {
+                inputs.add(child.getTriggerInput());
+                pending.add(child);
+            }
+        }
+        return Set.copyOf(inputs);
     }
 
     /**

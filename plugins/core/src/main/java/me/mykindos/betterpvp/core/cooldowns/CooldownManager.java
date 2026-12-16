@@ -206,7 +206,7 @@ public class CooldownManager extends Manager<String, ConcurrentHashMap<String, C
 
     /**
      * Takes {@code reductionSeconds} off what is left of the cooldown on {@code ability}. A negative reduction never
-     * adds time, and an ability with no cooldown is left alone.
+     * adds time, an ability with no cooldown is left alone, and the cooldown keeps its expiry.
      */
     public void reduceCooldown(Player player, String ability, double reductionSeconds) {
         getObject(player.getUniqueId().toString()).ifPresent(cooldowns -> {
@@ -218,7 +218,7 @@ public class CooldownManager extends Manager<String, ConcurrentHashMap<String, C
             final long reductionMillis = (long) (reductionSeconds * 1000);
             final long newSystemTime = Math.min(cooldown.getSystemTime() - reductionMillis, cooldown.getSystemTime());
             cooldowns.put(ability, new Cooldown(ability, cooldown.getSeconds() / 1000.0, newSystemTime,
-                    cooldown.isRemoveOnDeath(), cooldown.isInform(), cooldown.isCancellable()));
+                    cooldown.isRemoveOnDeath(), cooldown.isInform(), cooldown.isCancellable(), cooldown.getOnExpire()));
         });
     }
 

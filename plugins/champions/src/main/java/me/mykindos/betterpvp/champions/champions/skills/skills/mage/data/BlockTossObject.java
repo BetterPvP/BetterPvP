@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.mage.data;
 
 import com.google.common.base.Preconditions;
 import lombok.Getter;
+import lombok.Setter;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -38,12 +39,18 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.Set;
+import java.util.UUID;
 
 import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
 
+/**
+ * One Block Toss boulder: held beside its caster while it charges, then thrown, bursting on what it meets and
+ * crumbling away.
+ */
 public final class BlockTossObject {
 
     @Getter
@@ -69,6 +76,9 @@ public final class BlockTossObject {
     private final List<ArmorStand> vehicles;
     private List<Display> displayBlocks;
     private final DamageEventProcessor damageEventProcessor;
+    /** Who the boulders of its throw have already hurt; a boulder hurts each enemy once. */
+    @Setter
+    private Set<UUID> hits = new HashSet<>();
 
     public BlockTossObject(List<BlockData> blockPool, Skill skill, Player caster,
                            DamageEventProcessor damageEventProcessor) {
@@ -138,6 +148,13 @@ public final class BlockTossObject {
     }
 
     public void throwBoulder(double speed, double radius, double damage) {
+        throwBoulder(speed, radius, damage, caster.getLocation().getDirection());
+    }
+
+    /**
+     * Throws the boulder in {@code direction} rather than where the caster looks.
+     */
+    public void throwBoulder(double speed, double radius, double damage, Vector direction) {
         Preconditions.checkState(!thrown, "Boulder has already been thrown");
         this.radius = radius;
         this.damage = damage;
@@ -169,7 +186,7 @@ public final class BlockTossObject {
         }
 
         // Apply velocity to our reference entity
-        referenceEntity.setVelocity(caster.getLocation().getDirection()
+        referenceEntity.setVelocity(direction.clone()
                 .multiply(new Vector(1.2, 1.4, 1.2))
                 .multiply(speed));
     }
@@ -278,10 +295,14 @@ public final class BlockTossObject {
         Particle.CLOUD.builder().speed(0).location(location).receivers(60, true).spawn();
     }
 
-    // can be run out of main thread
-    public void impact(Player caster) {
+    /**
+     * The boulder bursts where it is, hurting and knocking back the enemies around it that can see it.
+     *
+     * @return the enemies it hurt; empty if it had already burst
+     */
+    public List<LivingEntity> impact(Player caster) {
         if (impacted) {
-            return;
+            return List.of();
         }
 
         this.impacted = true;
@@ -319,7 +340,7 @@ public final class BlockTossObject {
             final EntityProperty relation = nearbyEntry.getValue();
 
             if (relation != EntityProperty.FRIENDLY) {
-                if (!ent.hasLineOfSight(impactLocation)) continue;
+                if (!ent.hasLineOfSight(impactLocation) || !hits.add(ent.getUniqueId())) continue;
                 // Damage anybody who is not friendly
                 damaged.add(ent);
                 Vector knockback = ent.getLocation().toVector().subtract(impactLocation.toVector());
@@ -344,6 +365,14 @@ public final class BlockTossObject {
         }
 
         impactLocation.getWorld().playSound(impactLocation, Sound.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, 0.3f, 1.5f);
+        return damaged;
+    }
+
+    /**
+     * @return the damage the boulder was thrown with
+     */
+    public double getDamage() {
+        return damage;
     }
 
     private int getRandomNegative() {

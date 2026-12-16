@@ -1,8 +1,10 @@
 package me.mykindos.betterpvp.champions.champions.skills.data;
 
+import me.mykindos.betterpvp.champions.champions.skills.interaction.RunningSkills;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -112,7 +114,7 @@ public class ChargeData {
     }
 
     /**
-     * Get the action bar display for a {@link ChannelSkill}. Only displays if the player is holding skill item
+     * Get the action bar display for a {@link ChannelledSkill}. Only displays if the player is holding skill item
      * and the player is in the charge map.
      *
      * @param skill         The skill to get the action bar for
@@ -128,7 +130,7 @@ public class ChargeData {
     }
 
     /**
-     * Get the action bar display for a {@link ChannelSkill}. Only displays if the player is holding skill item
+     * Get the action bar display for a {@link ChannelledSkill}. Only displays if the player is holding skill item
      * and the player is in the charge map.
      *
      * @param skill                   The skill to get the action bar for
@@ -142,6 +144,20 @@ public class ChargeData {
         return getActionBar(
                 gmr -> gmr.isOnline() && chargeDataMap.containsKey(gmr.getPlayer()) && skill.isHolding(gmr.getPlayer()) && additionalShowCondition.test(gmr),
                 gmr -> chargeDataMap.get(gmr.getPlayer())
+        );
+    }
+
+    /**
+     * Get the action bar display for a skill on interactions: shown while the player holds the skill's weapon and
+     * its interaction is running with a {@link SkillInteraction#CHARGE}.
+     *
+     * @param skill   The skill to get the action bar for
+     * @param running Where the running skills are read from
+     */
+    public static DisplayObject<Component> getActionBar(IChampionsSkill skill, RunningSkills running) {
+        return getActionBar(
+                gmr -> gmr.isOnline() && skill.isHolding(gmr.getPlayer()) && running.charge(gmr.getPlayer(), skill) != null,
+                gmr -> running.charge(gmr.getPlayer(), skill)
         );
     }
 }

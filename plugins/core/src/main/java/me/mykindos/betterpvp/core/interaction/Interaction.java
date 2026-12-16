@@ -45,6 +45,32 @@ public interface Interaction {
     List<InteractionCondition> getConditions();
 
     /**
+     * Get the conditions checked only on the first run of an execution, the one its input started.
+     * If one fails, the interaction does not start. They are not checked again on later ticks of a
+     * {@link InteractionResult.Running} interaction, so a gate such as firing a use event or taking a
+     * cooldown runs once per use.
+     *
+     * @return the start conditions, empty by default
+     */
+    @NotNull
+    default List<InteractionCondition> getStartConditions() {
+        return List.of();
+    }
+
+    /**
+     * Get the conditions that must keep holding while the interaction runs. They are checked on every
+     * run after the first (each tick of a {@link InteractionResult.Running} or held interaction). If one
+     * fails, the interaction ends with {@link InteractionResult.FailReason#INTERRUPTED} and its chain is
+     * released.
+     *
+     * @return the sustain conditions, empty by default
+     */
+    @NotNull
+    default List<InteractionCondition> getSustainConditions() {
+        return List.of();
+    }
+
+    /**
      * Execute this interaction.
      *
      * @param actor        the actor performing the interaction

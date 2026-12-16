@@ -37,7 +37,14 @@ public class SkillWeapons {
         }
 
         final String namespacedKey = Objects.requireNonNull(pdc.get(CoreNamespaceKeys.CUSTOM_ITEM_KEY, PersistentDataType.STRING));
-        final String key = namespacedKey.toLowerCase().split(":")[1];
+        return getTypeFromKey(namespacedKey.toLowerCase().split(":")[1]);
+    }
+
+    /**
+     * @param key the key of a custom item, without its namespace, such as {@code booster_axe}
+     * @return the skill type that item uses, or null if it uses none
+     */
+    public static SkillType getTypeFromKey(String key) {
         return switch (key) {
             case "ancient_sword", "power_sword", "booster_sword", "standard_sword", "crude_sword", "rustic_sword" -> SkillType.SWORD;
             case "ancient_axe", "power_axe", "booster_axe", "standard_axe", "crude_axe", "rustic_axe" -> SkillType.AXE;

@@ -5,6 +5,8 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.Fissure;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import org.bukkit.entity.Player;
 
+import java.util.function.BiConsumer;
+
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -16,6 +18,8 @@ public class FissureCast {
     private final Player player;
     private final int level;
     private final int distance;
+    /** What raising one block of the path does: the cast's interaction places it and hits who stands there. */
+    private final BiConsumer<FissureCast, FissureBlock> raise;
 
     private Set<UUID> entitiesHit = new HashSet<>();
     private FissurePath fissurePath;
@@ -31,7 +35,7 @@ public class FissureCast {
         }
 
         FissureBlock block = fissurePath.getFissureBlocks().get(index);
-        fissure.doBlockUpdate(this, block);
+        raise.accept(this, block);
 
         index++;
     }

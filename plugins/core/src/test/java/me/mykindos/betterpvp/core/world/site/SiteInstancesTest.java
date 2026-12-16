@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.core.world.site;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
+import me.mykindos.betterpvp.core.framework.role.RoleGate;
+import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.Bukkit;
@@ -68,6 +70,7 @@ class SiteInstancesTest {
               world:
                 clone: "templates/isle"
               lifecycle: ON_DEMAND
+              role: resource
               min: 1
               admission: party
               dormancy-grace-seconds: 0
@@ -111,7 +114,8 @@ class SiteInstancesTest {
 
         registry = new SiteRegistry(mock(Core.class));
         registry.load(YamlConfiguration.loadConfiguration(new StringReader(CATALOGUE)));
-        instances = new SiteInstances(registry, worlds, store, mock(SiteRecovery.class), new SiteOwners());
+        instances = new SiteInstances(registry, worlds, store, mock(SiteRecovery.class), new SiteOwners(),
+                new SiteOpenTimer(() -> null, System::nanoTime), new RoleGate(ServerRole.ALL));
         worldCounter = new AtomicInteger();
 
         when(worlds.worldNameFor(any(), any(), any())).thenAnswer(call -> {
@@ -254,6 +258,34 @@ class SiteInstancesTest {
     }
 
     @Test
+    @DisplayName("only servers of a site's own role keep it ready, and others still open it for a party")
+    void onlyTheSitesRoleKeepsItReady() {
+        final SiteKey isle = SiteKey.of("isle");
+        final SiteInstances campServer = onRole(ServerRole.CAMP);
+        final SiteInstances resourceServer = onRole(ServerRole.RESOURCE);
+
+        campServer.refill();
+        resourceServer.refill();
+
+        assertTrue(campServer.forKey(isle).isEmpty());
+        assertEquals(1, resourceServer.forKey(isle).size());
+
+        final UUID visitor = UUID.randomUUID();
+        final SiteInstance opened = campServer.locate(isle, Party.solo(visitor)).join();
+        campServer.exit(opened, visitor);
+        campServer.retireEmptyInstances();
+        resourceServer.retireEmptyInstances();
+
+        assertTrue(campServer.forKey(isle).isEmpty(), "nothing holds it ready here once it is empty");
+        assertEquals(1, resourceServer.forKey(isle).size());
+    }
+
+    private SiteInstances onRole(ServerRole role) {
+        return new SiteInstances(registry, worlds, store, mock(SiteRecovery.class), new SiteOwners(),
+                new SiteOpenTimer(() -> null, System::nanoTime), new RoleGate(role));
+    }
+
+    @Test
     @DisplayName("a party claims the warm instance instead of waiting on a new world")
     void warmInstanceIsClaimedFirst() {
         instances.refill();
@@ -339,7 +371,8 @@ class SiteInstancesTest {
         final SiteInstance survivor = new SiteInstance(UUID.randomUUID(), SiteKey.of("camp", 9L), "worlds/camp/old",
                 SiteInstance.State.DORMANT);
         when(recovery.recover()).thenReturn(CompletableFuture.completedFuture(List.of(survivor)));
-        final SiteInstances recovering = new SiteInstances(registry, worlds, store, recovery, new SiteOwners());
+        final SiteInstances recovering = new SiteInstances(registry, worlds, store, recovery, new SiteOwners(),
+                new SiteOpenTimer(() -> null, System::nanoTime), new RoleGate(ServerRole.ALL));
         assertFalse(recovering.whenRecovered().isDone());
 
         recovering.onServerStart(new ServerStartEvent());
@@ -354,7 +387,8 @@ class SiteInstancesTest {
     void failedRecoveryStillCompletes() {
         final SiteRecovery recovery = mock(SiteRecovery.class);
         when(recovery.recover()).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("no database")));
-        final SiteInstances recovering = new SiteInstances(registry, worlds, store, recovery, new SiteOwners());
+        final SiteInstances recovering = new SiteInstances(registry, worlds, store, recovery, new SiteOwners(),
+                new SiteOpenTimer(() -> null, System::nanoTime), new RoleGate(ServerRole.ALL));
 
         recovering.onServerStart(new ServerStartEvent());
 

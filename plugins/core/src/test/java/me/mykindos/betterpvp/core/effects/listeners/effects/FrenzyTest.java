@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.EffectContext;
@@ -202,6 +203,18 @@ class FrenzyTest {
         listener.onItemHeld(new PlayerItemHeldEvent(caster, 0, 1));
 
         assertFalse(effects.hasEffect(target, EffectTypes.FRENZY));
+    }
+
+    @Test
+    void movementSkillsAreBlockedWhileFrenzied() {
+        frenzy(3);
+
+        final IChampionsSkill movement = mock(IChampionsSkill.class);
+        when(movement.hasSkillTag(SkillTag.MOVEMENT)).thenReturn(true);
+        final PlayerUseSkillEvent use = new PlayerUseSkillEvent(caster, movement, 1);
+        listener.onSkillUse(use);
+
+        assertTrue(use.isCancelled());
     }
 
     @Test

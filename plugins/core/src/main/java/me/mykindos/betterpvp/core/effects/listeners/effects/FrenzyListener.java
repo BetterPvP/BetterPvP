@@ -6,7 +6,7 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.EffectManager;
@@ -72,7 +72,7 @@ public class FrenzyListener implements Listener {
     // Stop skill use
     @EventHandler
     public void onSkillUse(PlayerUseSkillEvent event) {
-        if (FrenzyEffect.isFrenzy(event.getPlayer()) && isMovementSkill(event.getSkill())) {
+        if (FrenzyEffect.isFrenzy(event.getPlayer()) && event.getSkill().hasSkillTag(SkillTag.MOVEMENT)) {
             event.setCancelled(true);
             event.setCancelReason("Frenzy");
         }
@@ -252,16 +252,6 @@ public class FrenzyListener implements Listener {
                     .receivers(60)
                     .spawn();
         }
-    }
-
-    private boolean isMovementSkill(IChampionsSkill skill) {
-        final Class<? extends IChampionsSkill> clazz = skill.getClass();
-        for (Class<?> superClass : clazz.getInterfaces()) {
-            if (superClass.getName().equals("me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill")) {
-                return true;
-            }
-        }
-        return false;
     }
 
 }

@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.champions.champions.skills.listeners;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -14,7 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 /**
- * Denies {@link MovementSkill}s to players under {@link EffectTypes#ROOTED}. The effect itself lives in
+ * Denies {@link SkillTag#MOVEMENT} skills to players under {@link EffectTypes#ROOTED}. The effect itself lives in
  * core and knows nothing about champions, so the skill half of "rooted players cannot reposition" is
  * enforced here.
  */
@@ -33,7 +33,7 @@ public class RootedSkillListener implements Listener {
         if (event.isCancelled()) return;
 
         final IChampionsSkill skill = event.getSkill();
-        if (!(skill instanceof MovementSkill)) return;
+        if (!skill.hasSkillTag(SkillTag.MOVEMENT)) return;
         if (skill.ignoreNegativeEffects()) return;
 
         final Player player = event.getPlayer();

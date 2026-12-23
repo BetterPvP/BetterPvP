@@ -44,6 +44,7 @@ Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, 
 | | `service-lease` | The lease a service holds so only one instance does the work |
 | | `hotswap-agent` | The Java agent that swaps changed classes into a test box server for `deploy/dev.sh` |
 | `tests/` | `smoke-test` | Bots join a real server and play through the basics, and its startup is checked against `startup-baseline.properties` |
+| | `client-view` | A real client that plays a scene on the smoke server and takes screenshots. A Gradle build of its own |
 | `deploy/` | | Helm charts, Argo CD apps and scripts for the cluster. Read `deploy/README.md` and `deploy/NODES.md` before changing anything there |
 | `docker/` | | The server and proxy images |
 | `private/` | | Paid and private modules (dungeons, events, store). Only present when that repository is checked out there |
@@ -128,6 +129,7 @@ Writing:
 - Don't run `kubectl`, `deploy/up.sh`, `deploy/down.sh` or the rollout action against a shared cluster unless you were asked to.
 - To try local plugin changes on one role of the test box without a CI image, run `deploy/dev.sh push <role>`, then `deploy/dev.sh swap <role>` for small edits, when you were asked to test there. See `deploy/README.md`.
 - To check a commit on a box, pin the full SHA with `deploy/pin.sh <commit>`, never `BPVP_TAG` alone. `deploy/README.md` explains why, and `deploy/pin.sh ci` puts the box back.
+- To see what a menu, item or model looks like in a real client, start the `Smoke test` workflow on your branch with a scene and download its screenshots. It joins a server of its own, and it does not replace a playtest. See `tests/client-view/README.md`.
 - Playtesting is done by people, on the test box, from the pull request's own branch before it merges. CI builds no images for a pull request, so run the `Server image` and `Service images` workflows on the branch, then pin that commit. Agents don't join a server or run in-game tests.
 - Never move an Itsaplan issue to the Playtest column. It starts a paid server.
 

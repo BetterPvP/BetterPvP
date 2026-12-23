@@ -25,5 +25,5 @@ runs:
           ~/.gradle/wrapper/dists
           ~/.gradle/caches/*/kotlin-dsl
           ~/.gradle/caches/*/generated-gradle-jars
-        key: gradle-dependencies-${{ hashFiles('settings.gradle.kts', '**/*.gradle.kts', 'buildSrc/src/**', 'gradle/wrapper/gradle-wrapper.properties') }}
+        key: gradle-dependencies-${{ hashFiles('settings.gradle.kts', '**/*.gradle.kts', '!tests/client-view/**', 'buildSrc/src/**', 'gradle/wrapper/gradle-wrapper.properties') }}
         restore-keys: gradle-dependencies-

@@ -4,7 +4,7 @@ name: Code review
 # the action's app login only works for a workflow that is also on the default branch.
 on:
   pull_request:
-    types: [ opened, synchronize, reopened, ready_for_review ]
+    types: [ opened, reopened, ready_for_review ]
 
 permissions:
   contents: read
@@ -18,11 +18,11 @@ concurrency:
 jobs:
   review:
     name: Code review
-    # Forks and Dependabot get no secrets
+    # Forks get no secrets, and the action refuses to run for bots
     if: >-
       !github.event.pull_request.draft
       && github.event.pull_request.head.repo.full_name == github.repository
-      && github.actor != 'dependabot[bot]'
+      && !endsWith(github.actor, '[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

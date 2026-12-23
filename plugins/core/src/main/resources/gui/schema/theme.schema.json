@@ -16,7 +16,6 @@
             "armoury_primary",
             "armoury_step",
             "armoury_step_chosen",
-            "build_rename_wall",
             "disabled",
             "fill",
             "fill_open",
@@ -50,6 +49,7 @@
           "enum": [
             "armoury_ember",
             "armoury_light",
+            "cabinet_shelf",
             "class_arch",
             "light",
             "rim",

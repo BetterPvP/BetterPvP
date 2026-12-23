@@ -80,12 +80,12 @@ class SkillScreenFilesTest {
             fits(problems, texts, language, "champions.menu.class." + role + ".tag.2", Resources.Font.UI, 70, 1);
         }
         for (String slot : List.of("sword", "axe", "bow", "passive_a", "passive_b", "global")) {
-            fits(problems, texts, language, "champions.menu.pick." + slot, Resources.Font.UI_LARGE, 340, 1);
+            fits(problems, texts, language, "champions.menu.pick." + slot, Resources.Font.UI_LARGE, 316, 1);
             fits(problems, texts, language, "champions.menu.editor.slot." + slot, Resources.Font.UI, 120, 1);
         }
         fits(problems, texts, language, "champions.menu.classes.choose", Resources.Font.UI_LARGE, 340, 1);
-        fits(problems, texts, language, "champions.menu.classes.title", Resources.Font.UI, 50, 1);
-        fits(problems, texts, language, "champions.menu.screen.back", Resources.Font.UI, 38, 1);
+        fits(problems, texts, language, "champions.menu.classes.title", Resources.Font.UI, 60, 1);
+        fits(problems, texts, language, "champions.menu.screen.back", Resources.Font.UI, 48, 1);
         fits(problems, texts, language, "champions.menu.pick.step", Resources.Font.UI, 46, 1);
         fits(problems, texts, language, "champions.menu.editor.rename", Resources.Font.UI, 46, 1);
         fits(problems, texts, language, "champions.menu.editor.slot.empty", Resources.Font.UI, 78, 1);

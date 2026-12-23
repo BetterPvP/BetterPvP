@@ -1,16 +1,15 @@
 {
-  "canvas": { "width": 460, "height": 74 },
+  "canvas": { "width": 460, "height": 63 },
   "name": { "key": "champions.menu.rename.title" },
   "state": { "name": "", "error": null },
   "actions": ["save", "cancel"],
-  "backdrop": [ { "box": "build_rename_wall", "y": -44, "width": 460, "height": 256 } ],
+  "backdrop": [ { "box": "armoury_popup", "x": 80, "y": 0, "width": 300, "height": 150 } ],
   "elements": [
-    { "box": "armoury_popup", "x": 80, "y": 0, "width": 300, "height": 74 },
-    { "text": { "key": "champions.menu.rename.title" }, "x": 90, "y": 9, "width": 280, "align": "center", "style": "armoury_title" },
+    { "text": { "key": "champions.menu.rename.title" }, "x": 90, "y": 8, "width": 280, "align": "center", "style": "armoury_title" },
     {
       "when": "{error}",
-      "then": [ { "text": "{error}", "x": 96, "y": 39, "width": 268, "align": "center", "wrap": true, "max_lines": 3, "style": "armoury_error" } ],
-      "else": [ { "text": { "key": "champions.menu.rename.hint" }, "x": 96, "y": 39, "width": 268, "align": "center", "wrap": true, "max_lines": 3, "style": "armoury_text" } ]
+      "then": [ { "text": "{error}", "x": 96, "y": 36, "width": 268, "align": "center", "wrap": true, "max_lines": 3, "style": "armoury_error" } ],
+      "else": [ { "text": { "key": "champions.menu.rename.hint" }, "x": 96, "y": 40, "width": 268, "align": "center", "wrap": true, "max_lines": 2, "style": "armoury_text" } ]
     }
   ],
   "fields": [
@@ -20,5 +19,5 @@
     { "label": { "key": "champions.menu.rename.save" }, "width": 100, "on_click": "save" },
     { "label": { "key": "champions.menu.screen.back" }, "width": 80, "on_click": "cancel" }
   ],
-  "columns": 1
+  "columns": 2
 }

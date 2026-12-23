@@ -11,20 +11,20 @@
     "shelf": {
       "params": ["slot"],
       "elements": [
-        { "button": "armoury_clear", "width": 128, "height": 53, "hover": "armoury_light", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } },
-        { "icon": "{slot.icon}", "x": 9, "y": 9, "width": 32, "height": 32, "tooltip": "{slot.tip}", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } },
+        { "button": "armoury_clear", "width": 132, "height": 56, "hover": "cabinet_shelf", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } },
+        { "icon": "{slot.icon}", "x": 11, "y": 9, "width": 32, "height": 32, "tooltip": "{slot.tip}", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } },
         {
           "when": "{slot.filled}",
           "then": [
             {
               "when": "{slot.long}",
-              "then": [ { "text": "{slot.name}", "x": 46, "y": 17, "width": 78, "wrap": true, "max_lines": 2, "style": "armoury_name", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } } ],
-              "else": [ { "text": "{slot.name}", "x": 46, "y": 21, "width": 78, "style": "armoury_name", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } } ]
+              "then": [ { "text": "{slot.name}", "x": 48, "y": 17, "width": 78, "wrap": true, "max_lines": 2, "style": "armoury_name", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } } ],
+              "else": [ { "text": "{slot.name}", "x": 48, "y": 21, "width": 78, "style": "armoury_name", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } } ]
             }
           ],
-          "else": [ { "text": { "key": "champions.menu.editor.slot.empty" }, "x": 46, "y": 21, "width": 78, "style": "armoury_empty", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } } ]
+          "else": [ { "text": { "key": "champions.menu.editor.slot.empty" }, "x": 48, "y": 21, "width": 78, "style": "armoury_empty", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } } ]
         },
-        { "text": "{slot.label}", "x": 4, "y": 45, "width": 120, "align": "center", "style": "armoury_muted", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } }
+        { "text": "{slot.label}", "x": 6, "y": 45, "width": 120, "align": "center", "style": "armoury_muted", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } }
       ]
     }
   },
@@ -32,7 +32,7 @@
     { "icon": "builds/build_bg_{role}", "width": 460, "height": 256 },
     {
       "when": "{tabs}",
-      "then": [ { "button": "armoury_button", "x": 12, "y": 9, "width": 54, "height": 16, "label": { "key": "champions.menu.classes.title" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "classes" } ]
+      "then": [ { "button": "armoury_button", "x": 12, "y": 9, "width": 64, "height": 16, "label": { "key": "champions.menu.classes.title" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "classes" } ]
     },
     { "text": "{name}", "x": 100, "y": 9, "width": 260, "align": "center", "style": "armoury_title" },
     { "button": "armoury_button", "x": 398, "y": 9, "width": 50, "height": 16, "label": { "key": "champions.menu.editor.rename" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "rename" },
@@ -47,13 +47,13 @@
     },
     {
       "when": "{bow}",
-      "then": [ { "repeat": "weapons", "as": "entry", "max": 3, "layout": { "column": { "x": 38, "y": 35, "cell": [128, 54] } }, "children": [ { "use": "shelf", "with": { "slot": "{entry}" } } ] } ],
+      "then": [ { "repeat": "weapons", "as": "entry", "max": 3, "layout": { "column": { "x": 36, "y": 35, "cell": [132, 54] } }, "children": [ { "use": "shelf", "with": { "slot": "{entry}" } } ] } ],
       "else": [
         { "icon": "builds/shelf_props", "x": 64, "y": 51, "width": 65, "height": 25 },
-        { "repeat": "weapons", "as": "entry", "max": 2, "layout": { "column": { "x": 38, "y": 89, "cell": [128, 54] } }, "children": [ { "use": "shelf", "with": { "slot": "{entry}" } } ] }
+        { "repeat": "weapons", "as": "entry", "max": 2, "layout": { "column": { "x": 36, "y": 89, "cell": [132, 54] } }, "children": [ { "use": "shelf", "with": { "slot": "{entry}" } } ] }
       ]
     },
-    { "repeat": "passives", "as": "entry", "max": 3, "layout": { "column": { "x": 294, "y": 35, "cell": [128, 54] } }, "children": [ { "use": "shelf", "with": { "slot": "{entry}" } } ] },
+    { "repeat": "passives", "as": "entry", "max": 3, "layout": { "column": { "x": 292, "y": 35, "cell": [132, 54] } }, "children": [ { "use": "shelf", "with": { "slot": "{entry}" } } ] },
     { "when": "{extra}", "then": [ { "icon": "{extraIcon}", "x": 122, "y": 222, "width": 18, "height": 18, "tooltip": "{extraTip}", "on_click": "extra" } ] },
     {
       "repeat": "coins", "as": "coin", "max": 4,

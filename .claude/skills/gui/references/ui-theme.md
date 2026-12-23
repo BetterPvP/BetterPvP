@@ -35,7 +35,9 @@ nothing else on the screen takes that tint.
 | Main action, one per screen | `armoury_primary`, label `armoury_primary` | pressed, hover `armoury_ember` |
 | Card with a riveted top bar | `armoury_card` | `armoury_card_chosen`, hover `armoury_light` |
 | Progress step | `armoury_step` | `armoury_step_chosen`, hover `armoury_light` |
-| Popup | `armoury_popup` | |
+| Popup, 26 px header with the title at y 8 | `armoury_popup`, in `backdrop` when fields and buttons sit inside it | |
+| Shelf of a cabinet, 132x56 | `armoury_clear` | hover `cabinet_shelf`, lights the opening and the name on the edge |
+| Button to the previous page | `armoury_button`, its text starts with `←` (`→` in Arabic) | same as button |
 | Click area over drawn art | `armoury_clear` | hover `armoury_light` |
 | Numbered switch, up to four | sprites `armoury/coin_<n>_on`, `_set`, `_empty` | `armoury/coin_ring` around the one being looked at |
 

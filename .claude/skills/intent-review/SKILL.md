@@ -2,8 +2,8 @@
 name: intent-review
 description: >
   Makes a short private slide deck that explains a big pull request by its intent: what changes, why, the decisions and
-  what they cost. Use when a pull request is big as AGENTS.md defines it, or when asked to explain a pull request, a
-  branch or an initiative without reading its code.
+  what they cost. Use when your own pull request is big as AGENTS.md defines it, or when asked to explain a pull
+  request, a branch or an initiative without reading its code.
 ---
 
 # /intent-review

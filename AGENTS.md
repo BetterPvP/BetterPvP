@@ -15,9 +15,9 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 - Start the pull request title with the ticket key when there is one (`CLANS-123 Short summary`), then describe the outcome in plain words, not a list of files.
 - Fill in `.github/pull_request_template.md`. Map each acceptance criterion to the test that checks it, or say it needs a playtest.
 - List the decisions and assumptions you made in the pull request, so a reviewer can question them.
-- Before opening a pull request, have the branch reviewed against this file, in a fresh context. In Claude Code run `/code-review origin/camps/main...HEAD` (without a target it compares with `master`), then the `slop-reviewer` agent.
+- Before opening a pull request, have the branch reviewed against this file, in a fresh context. In Claude Code run `/code-review medium origin/camps/main...HEAD`. Without the target it compares with `master`, and `low` doesn't check these rules.
 - Keep a pull request under 400 changed lines outside tests. Split bigger work into slices that each work end to end (see `.github/ISSUE_TEMPLATE/slice.md`).
-- A big pull request also gets a short private deck that explains its intent and decisions instead of its code, made with the `intent-review` skill. Big means over that limit, a whole initiative landing at once, or a change of any size that alters how money or player placement works, drops or rewrites stored data, or changes how the network is deployed. Hand the deck over in the conversation, and never link it in the repository, a pull request or a ticket.
+- A big pull request of your own also gets a short private deck that explains its intent and decisions instead of its code, made with the `intent-review` skill. Big means over that limit, a whole initiative landing at once, or a change of any size that alters how money or player placement works, drops or rewrites stored data, or changes how the network is deployed. Never make one for a pull request someone else opened, unless you were asked to. Hand the deck over in the conversation, and never link it in the repository, a pull request or a ticket.
 - Squash-merge, and write the commit message yourself so GitHub doesn't copy co-author trailers from the branch.
 - Don't merge, push to `camps/main` directly, or roll anything out unless you were asked to.
 

@@ -20,6 +20,8 @@ tasks.jar {
 }
 
 tasks.test {
+    // JarSyncTest runs it
+    inputs.file(rootDir.resolve("deploy/dev/JarSync.java"))
     // The tests take their Instrumentation from an agent attached to their own JVM
     jvmArgs("-Djdk.attach.allowAttachSelf=true", "-XX:+EnableDynamicAgentLoading")
     // JaCoCo adds a method to a class as it loads but not as it is redefined, so the JVM would refuse every swap

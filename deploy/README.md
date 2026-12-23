@@ -126,6 +126,27 @@ The manifests still come from git. To try a change to them, push the branch and 
 
 To run a box on one commit as a whole, use `deploy/pin.sh <commit>`. It resolves the full SHA, pins the images and the charts to it, and adds a worktree of that commit beside the checkout (`pin-<sha>`), so its own `deploy/check.sh` checks it while the shared checkout stays where it is. `deploy/pin.sh ci` goes back to CI's images and the revision the box followed before, and removes those worktrees. The commit has to be pushed and built by CI.
 
+### One role from your checkout
+
+`deploy/dev.sh` tries uncommitted plugin changes on one role of a k3d box. It runs on your machine and reaches the box over SSH, as `testbox` unless `BPVP_BOX` names another host.
+
+```bash
+deploy/dev.sh push camp     # a new server with your plugins, about 90 seconds
+deploy/dev.sh swap camp     # changed classes into that running server, about 15 seconds
+deploy/dev.sh status        # what each role runs
+deploy/dev.sh reset camp    # back to the jars of the image
+```
+
+`push` builds the plugin jars, where Gradle skips every module that did not change, and sends only the files that differ from what the role's server runs. It mounts the new jars over the image's in the role's fleet, so that role gets a new server the way a roll-out does and the other servers keep running. Later pushes add to earlier ones until `reset`. When a plugin fails to start, the role goes back to what it ran before, also when the push was interrupted.
+
+`swap` changes every server of the role that runs the last push, without a restart or anyone disconnected. Every push loads the agent in `libs/hotswap-agent`, which redefines the changed classes. The JVM only takes new method bodies and new classes in packages that are already loaded. An added or removed method, field, lambda, or nested or anonymous class is refused with the class's name and changes nothing, and needs a `push`. So does code that already ran, such as a constructor or `enable()`, and any file that is not a class, such as a translation.
+
+- Needs Java 25 on both machines and `private/` checked out for the private jars.
+- It leaves out services, the proxy, third-party plugins and `docker/server`. Those still need an image.
+- A new migration is refused, because every role shares the database and `reset` does not take it back. `ALLOW_MIGRATIONS=1` pushes it anyway.
+- Any sync of the `network` app, such as a pin or a roll-out, also puts the role back on its image.
+- It refuses to run on anything but a k3d cluster. Merges still go through CI.
+
 ### Managed Postgres
 
 `POSTGRES=managed` points every service and server at a managed Postgres, and the cluster runs no Postgres of its own. On DigitalOcean:

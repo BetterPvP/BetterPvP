@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans.clans.writer;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.clans.clans.repository.ClanEventStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;

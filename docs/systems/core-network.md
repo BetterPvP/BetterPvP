@@ -309,6 +309,10 @@ applies them one at a time in the order they arrive, then publishes `clans.chang
   refresh.
 - Camp permissions are kept in `clan_camp_permissions`. The server hosting the camp copies each change into the camp
   record.
+- The service records a change a clan's log shows in `clan_events`, in the same transaction and with the player who made
+  it. Invites, requests and destroyed cores change nothing the service stores, so the server they happen on records
+  them through `ClanEventStore`. The clans plugin's migrations create the table, so a server has to start with them
+  before the service can write to it.
 
 The clans plugin picks its `ClanWriter` from `RoleGate`. Role `all` writes on the server, every other role writes
 through the service. Run one copy of `clans-service`, since a second would lose the ordering. It is configured by
@@ -323,6 +327,7 @@ auction house, camp spending and wages, clan banks, pillage and auction proceeds
   balances on the server and journals every movement. Every other role uses `ServiceLedger`, which posts to the
   ledger service with `ledger.post` and asks for one answer.
 - A reference posts at most once, so an auction listing is bought once even from two servers, and a sale pays out once.
+- A shop trade's entry also holds the item's key and the quantity.
 - `ServiceLedger.post` opens each held account (a player's or a clan's) the first time this server moves it, with the
   balance this server has for it. Coins that reach an account before it opens are added to that balance, never counted
   in its place. A player's account is also opened when they join, and a clan's when it loads.

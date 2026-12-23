@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
-import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageTrackedEvent;
 import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;

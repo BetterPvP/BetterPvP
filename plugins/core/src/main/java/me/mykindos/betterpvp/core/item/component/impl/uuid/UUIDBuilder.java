@@ -5,8 +5,8 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 
 /**
- * Gives every important single-stack item its own id when it is made. The id lives on the item; its history is in the
- * item logs, where {@code /search item} finds it.
+ * Gives every important single-stack item its own id when it is made. The id lives on the item; its history is in
+ * {@code item_events}, where {@code /search item} finds it.
  */
 @Singleton
 public class UUIDBuilder {

@@ -13,6 +13,7 @@ How to check a change before it goes in a pull request, and what CI checks after
 | A migration | The tests of the module that owns it, which run it against Postgres | Docker for the services |
 | Constructors, modules or plugin lookups | `./gradlew diAllowlist` | |
 | What a server registers at startup | The `Smoke test` workflow on the pull request | CI secrets |
+| What a menu, item or model looks like | The `Smoke test` workflow with a scene, see [client view](../tests/client-view/README.md) | CI secrets |
 | How something looks, feels or plays | A person, on the test box | |
 
 Without Docker, some of these tests fail and others are skipped while the build still passes. Read the skipped count in

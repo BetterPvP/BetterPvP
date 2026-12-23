@@ -9,6 +9,10 @@ on:
   merge_group:
     branches: [ "camps/main" ]
   workflow_dispatch:
+    inputs:
+      scene:
+        description: "Take screenshots instead: the path of a scene, or its steps separated by semicolons. See tests/client-view/README.md"
+        required: false
 
 permissions:
   contents: read
@@ -18,9 +22,9 @@ jobs:
     name: Bots on a real server
     # An edit runs the suite only when it changed the base, not the title or description
     if: github.event.action != 'edited' || github.event.changes.base != null
-    # On the job, so a skipped run from an edit never cancels one in progress
+    # On the job, so a skipped run from an edit never cancels one in progress. Each scene is a run of its own.
     concurrency:
-      group: smoke-test-${{ github.ref }}
+      group: smoke-test-${{ github.ref }}${{ inputs.scene && github.run_id }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -81,8 +85,34 @@ jobs:
         if: steps.store.outputs.ready == 'true'
         run: docker build -q -t bpvp-server:smoke --build-arg "REVISION=$GITHUB_SHA" "$RUNNER_TEMP/image"
 
+      - name: Install a screen and a software renderer
+        if: steps.store.outputs.ready == 'true' && inputs.scene
+        run: sudo apt-get update -qq && sudo apt-get install -yqq xvfb mesa-vulkan-drivers libgl1-mesa-dri
+
+      - name: Take screenshots
+        if: steps.store.outputs.ready == 'true' && inputs.scene
+        env:
+          SMOKE_IMAGE: bpvp-server:smoke
+          SCENE: ${{ inputs.scene }}
+        run: |
+          if [[ $SCENE == *.txt && $SCENE != *[[:space:]]* ]]; then
+            [[ -f $SCENE ]] || { echo "::error::There is no scene $SCENE on this branch"; exit 1; }
+          else
+            echo "${SCENE//;/$'\n'}" > "$RUNNER_TEMP/scene.txt"
+            SCENE=$RUNNER_TEMP/scene.txt
+          fi
+          ./gradlew :smoke-test:clientView "-Pscene=$SCENE" --console=plain
+
+      - name: Upload the screenshots
+        if: always() && steps.store.outputs.ready == 'true' && inputs.scene
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-view
+          path: tests/client-view/build/screens/
+          retention-days: 14
+
       - name: Run the bots
-        if: steps.store.outputs.ready == 'true'
+        if: steps.store.outputs.ready == 'true' && !inputs.scene
         env:
           SMOKE_IMAGE: bpvp-server:smoke
         run: ./gradlew :smoke-test:smokeTest --console=plain

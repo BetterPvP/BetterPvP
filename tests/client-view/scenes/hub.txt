@@ -1,0 +1,20 @@
+# What a new player sees after joining, the class menu, and an inventory with an item picked up
+shot joined
+key escape
+wait 1
+command build
+wait 2
+shot build-menu
+press Close
+wait 1
+command execute in minecraft:overworld run minecraft:teleport @s 8 -60 8 0 20
+wait 5
+shot world
+command minecraft:give @s minecraft:diamond 3
+key e
+wait 1
+click 36
+rightclick 38
+hover 38
+wait 6
+shot inventory

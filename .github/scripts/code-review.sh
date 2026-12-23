@@ -28,7 +28,7 @@ plan() {
     comment=${BASH_REMATCH[1]} rounds=${BASH_REMATCH[2]} sha=${BASH_REMATCH[3]}
   fi
 
-  if (( rounds >= MAX_ROUNDS )); then
+  if (( rounds > MAX_ROUNDS )); then
     skip "This pull request already had $MAX_ROUNDS review rounds"
     return
   fi

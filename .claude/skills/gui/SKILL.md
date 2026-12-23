@@ -140,7 +140,9 @@ Before committing to a dialog technique not yet proven in game, run the spike in
 
 ## 7. Playtest
 
-Ask: Move the issue to Playtest (it gets its own playtest server) · I will test it myself · Not yet. Never test in game yourself. Ask the user for a
+Ask: Put this branch on the test box · I will test it myself · Not yet. For the box, run the
+`Server image` and `Service images` workflows on the pushed branch, then `deploy/pin.sh <full commit>` on it. It holds
+one build at a time, so never replace one that is still being tested. Never move the issue to the Playtest column, which starts a paid server. Never test in game yourself. Ask the user for a
 screenshot at GUI scale 2 and 3 and compare it with the approved mockup. List every visible difference, fix the ones
 the user picks, repeat.
 

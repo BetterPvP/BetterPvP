@@ -2,7 +2,7 @@
 
 Production runs on k3s across several machines, see [NODES.md](NODES.md).
 
-One command sets up a box: a k3d cluster, its secrets and Argo CD. Argo CD then installs everything below from `camps/main` and keeps it in sync, so a merge there rolls out by itself.
+One command sets up a box: a k3d cluster, its secrets and Argo CD. Argo CD then installs everything below from `camps/main` and keeps it in sync, so a change to `deploy/` alone applies once merged there. New images wait for the `Roll out the network` action. `camps/main` stands in for `master` until the camps update merges into it. `BPVP_REVISION` and the workflow triggers move to `master` then.
 
 | Piece | Version |
 |---|---|

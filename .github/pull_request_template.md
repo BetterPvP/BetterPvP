@@ -10,6 +10,12 @@ Closes #
 |---|---|
 | AC1 | |
 
+## Decisions and assumptions
+
+<!-- Choices the ticket didn't settle: defaults, what was left out, anything read two ways -->
+
+-
+
 ## Checklist
 
 - [ ] Player-facing text translated in all 12 locales

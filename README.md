@@ -17,6 +17,7 @@ Repository containing all of BetterPvP's plugins and services. [AGENTS.md](AGENT
     ```bash
     git clone https://github.com/Mykindos/BetterPvP.git
     ```
+    Then run `git switch camps/main`. Work happens there until the camps update merges into `master`, the branch a clone starts on.
 2. Create your Postgres server. If you have Docker installed, you can use the bundled `docker-compose.yml` file to create both servers by running the `setup.sh` script in the `docker` folder
 3. Compile the project using the Gradle task `assemble` to properly shade all project dependencies:
     ```bash

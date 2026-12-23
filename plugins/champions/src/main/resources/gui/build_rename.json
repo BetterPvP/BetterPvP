@@ -1,23 +1,23 @@
 {
-  "canvas": { "width": 300, "height": 70 },
+  "canvas": { "width": 460, "height": 63 },
   "name": { "key": "champions.menu.rename.title" },
-  "state": {"name": "", "error": null},
+  "state": { "name": "", "error": null },
   "actions": ["save", "cancel"],
+  "backdrop": [ { "box": "armoury_popup", "x": 80, "y": 0, "width": 300, "height": 150 } ],
   "elements": [
-    { "box": "panel_header_tall", "x": 0, "y": 8, "width": 300, "height": 62 },
-    { "text": { "key": "champions.menu.rename.title" }, "x": 9, "y": 18, "style": "title" },
+    { "text": { "key": "champions.menu.rename.title" }, "x": 90, "y": 8, "width": 280, "align": "center", "style": "armoury_title" },
     {
       "when": "{error}",
-      "then": [ { "text": "{error}", "x": 9, "y": 44, "width": 282, "wrap": true, "max_lines": 2, "style": "error" } ],
-      "else": [ { "text": { "key": "champions.menu.rename.hint" }, "x": 9, "y": 44, "width": 282, "wrap": true, "max_lines": 2, "style": "muted" } ]
+      "then": [ { "text": "{error}", "x": 96, "y": 36, "width": 268, "align": "center", "wrap": true, "max_lines": 3, "style": "armoury_error" } ],
+      "else": [ { "text": { "key": "champions.menu.rename.hint" }, "x": 96, "y": 40, "width": 268, "align": "center", "wrap": true, "max_lines": 2, "style": "armoury_text" } ]
     }
   ],
   "fields": [
-    { "text_field": "name", "label": { "key": "champions.menu.rename.field" }, "width": 200, "max_length": 15 }
+    { "text_field": "name", "label": { "key": "champions.menu.rename.field" }, "label_style": "armoury_muted", "width": 200, "max_length": 15 }
   ],
   "buttons": [
-    { "label": { "key": "champions.menu.rename.save" }, "width": 100, "on_click": "save" }
+    { "label": { "key": "champions.menu.rename.save" }, "width": 100, "on_click": "save" },
+    { "label": { "key": "champions.menu.screen.back" }, "width": 80, "on_click": "cancel" }
   ],
-  "columns": 1,
-  "exit": { "label": { "key": "champions.menu.screen.back" }, "width": 80, "on_click": "cancel" }
+  "columns": 2
 }

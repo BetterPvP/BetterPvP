@@ -180,9 +180,18 @@ public abstract class Skill implements IChampionsSkill {
      * @return the translatable display name component
      */
     public Component getDisplayName() {
+        return Translations.component(translationKey("name"));
+    }
+
+    /** What the skill does in one short sentence without numbers, for the menu a skill is picked from. */
+    public Component getSummary() {
+        return Translations.component(translationKey("summary"));
+    }
+
+    private String translationKey(String part) {
         final String classPart = getClassType() != null ? getClassType().name().toLowerCase() : "global";
         final String skillPart = getName().toLowerCase().replace(" ", "-");
-        return Translations.component("champions.skill." + classPart + "." + skillPart + ".name");
+        return "champions.skill." + classPart + "." + skillPart + "." + part;
     }
 
     /**

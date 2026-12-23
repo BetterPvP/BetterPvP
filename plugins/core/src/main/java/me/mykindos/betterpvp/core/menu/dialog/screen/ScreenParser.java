@@ -231,6 +231,7 @@ public final class ScreenParser {
         try {
             final ScreenDefinition.Field.FieldBuilder builder = ScreenDefinition.Field.builder()
                     .label(text(json.get("label")))
+                    .labelStyle(string(json, "label_style", "body"))
                     .width(json.has("width") ? json.get("width").getAsInt() : 200);
             if (json.has("text_field")) {
                 return builder.kind(ScreenDefinition.Field.Kind.TEXT).bind(json.get("text_field").getAsString())

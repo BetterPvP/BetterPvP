@@ -118,7 +118,7 @@ public class RenderContext {
         });
         // Text past the canvas edge, such as a long translation, is cut to fit rather than failing the whole screen.
         final int room = canvas.getWidth() - left - 1;
-        final Component shown = drawn > room ? TextWrap.lines(text, room, 1).getFirst() : text;
+        final Component shown = drawn > room ? TextWrap.lines(text, room, 1, player.locale()).getFirst() : text;
         return canvas.text(left, originY + y, shown);
     }
 

@@ -17,8 +17,8 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * A trait is an ability every player of a role has, all the time. Unlike a skill it is never chosen: it
- * occupies no build slot, costs no skill points, and does not appear in the skill menu. Traits are shown as
- * icons beneath the skill points in the build editor, and summarised under the health in the role selector.
+ * occupies no build slot, costs no skill points, and is not offered in the build menus. They show it as a badge at the
+ * feet of the role's fighter, with its description on hover.
  * <p>
  * A trait is still a {@link Skill}, so it keeps skill config loading, description rendering and tags. It only
  * differs in where its level comes from: a fixed, configured level held for as long as the role is equipped,
@@ -46,11 +46,11 @@ public abstract class Trait extends Skill {
     public abstract @NotNull Role getClassType();
 
     /**
-     * A single short line describing this trait, shown under the role's health in the role selector. Keep it
-     * to a handful of words; the full description belongs in {@link #getDescription(int)}.
+     * A single short line describing this trait. Keep it to a handful of words; the full description belongs in {@link #getDescription(int)}.
      *
      * @return the translatable summary component
      */
+    @Override
     public Component getSummary() {
         return Translations.component(traitKey("summary"));
     }

@@ -93,7 +93,7 @@ final class ScreenRenderer {
             case Node.Text text -> {
                 final Component styled = context.styled(text.getText(), text.getStyle());
                 final List<Component> lines = text.isWrap() && text.getWidth() > 0
-                        ? TextWrap.lines(styled, text.getWidth(), text.getMaxLines()) : List.of(styled);
+                        ? TextWrap.lines(styled, text.getWidth(), text.getMaxLines(), context.getPlayer().locale()) : List.of(styled);
                 for (int line = 0; line < lines.size(); line++) {
                     final CanvasElement element = context.text(text.getX(), text.getY() + line * TextWrap.lineHeight(styled),
                             lines.get(line), text.getAlign(), text.getWidth());
@@ -105,10 +105,15 @@ final class ScreenRenderer {
             case Node.Icon icon -> {
                 final String sprite = Expressions.text(context.evaluate(icon.getSprite()));
                 final String asset = ScreenAssets.sprite(sprite, icon.getWidth(), icon.getHeight(), icon.getFrames(), icon.getFps());
+                if (icon.getFrames() <= 1) {
+                    // Art wider than one glyph takes several, side by side.
+                    context.art(asset, icon.getX(), icon.getY())
+                            .forEach(part -> interact(part, context, icon.getTooltip(), icon.getOnClick(), null, null));
+                    return;
+                }
                 // No shadow: its darkened colour loses the signature and would draw the whole strip.
                 final Component glyph = ScreenAssets.isFrames(asset) ? frames(context, asset, icon.getWidth())
-                        : icon.getFrames() > 1 ? context.glyph(asset).color(ANIMATION_SIGNATURE).shadowColor(ShadowColor.none())
-                        : context.glyph(asset);
+                        : context.glyph(asset).color(ANIMATION_SIGNATURE).shadowColor(ShadowColor.none());
                 final CanvasElement element = context.getCanvas().place(context.getOriginX() + icon.getX(),
                         context.getOriginY() + icon.getY(), glyph, icon.getWidth() + 1, icon.getHeight());
                 interact(element, context, icon.getTooltip(), icon.getOnClick(), null, null);
@@ -208,7 +213,7 @@ final class ScreenRenderer {
     }
 
     private static DialogField field(ScreenDefinition.Field field, ScreenState state, RenderContext context) {
-        final Component label = context.styled(field.getLabel(), "body");
+        final Component label = context.styled(field.getLabel(), field.getLabelStyle());
         final Object value = state.get(field.getBind());
         return switch (field.getKind()) {
             case TEXT -> DialogField.Text.builder().key(field.getBind()).label(label).width(field.getWidth())

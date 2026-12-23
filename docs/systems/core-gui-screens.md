@@ -55,7 +55,7 @@ Core loads `core`. On `ServerLoadEvent` every screen is checked and problems are
 Positions are GUI pixels from the canvas top-left, or from the cell a layout gives the element. A canvas of up to
 460 x 290 fits a 640 x 360 screen (GUI scale 3 at 1080p, the design target) without scrolling, and 460 x 189 fits a
 480 x 270 screen (GUI scale 4), with its art drawn as `box` elements, which
-move with the canvas. Taller canvases scroll on small screens, and hover art cannot follow a scrolled body. A screen with a
+move with the canvas. Taller canvases scroll on small screens, where hover art stays hidden. A screen with a
 `backdrop` stays within 174 px tall, since backdrop art only lines up while the body starts 63 px down.
 
 A button's `"width": "auto"` is its label's width in the menu font plus `padding` on each side (6 by default) and the
@@ -67,10 +67,10 @@ player sees buttons sized to their own language, and the pack holds the art of e
 
 | Key | Draws | Notes |
 | --- | --- | --- |
-| `text` | text in a text style | `align` and `width` centre or right-align it. `"wrap": true` breaks it onto further lines within `width` (18 px apart for the `heading` style, 9 otherwise), `max_lines` caps them |
+| `text` | text in a text style | `align` and `width` centre or right-align it. `"wrap": true` breaks it onto further lines within `width` (18 px apart for the large font, 9 otherwise), `max_lines` caps them. Lines end where the player's language allows it, so Japanese and Chinese wrap without spaces |
 | `box` | style art at a size | in `backdrop` it draws in the title, behind the canvas |
 | `button` | style art with a centred label | `selected`, `selected_style`, `label_style`, `selected_label_style`, `hover`, `selected_hover`, `pressed`, `tooltip`, `on_click` |
-| `icon` | a sprite | `frames` and `fps` loop it on the client |
+| `icon` | a sprite, of any width | `frames` and `fps` loop it on the client, up to 254 px wide |
 | `row`, `column`, `grid` | children in cells | `cell`, `gap`, `columns` |
 | `repeat` | children once per list entry | `max` copies at most, entry bound as `as` (default `item`) and `index` |
 | `switch` | the case a binding names | `default` when none matches |
@@ -79,7 +79,7 @@ player sees buttons sized to their own language, and the pack holds the art of e
 | `custom` | a Java element type | `assets` declares the art it may draw |
 
 Fields (`text_field`, `toggle`, `slider`, `choice`) sit below the canvas and write their value into the state key they
-name. `buttons` adds vanilla buttons in a grid, and `exit` is the footer button.
+name. `label_style` gives a field's label a text style. `buttons` adds vanilla buttons in a grid, and `exit` is the footer button.
 
 ## Bindings
 
@@ -191,6 +191,10 @@ The plugin and the generator assign glyph codes by the same rule (`ScreenAssets`
   row draw in no fixed order. Lower rows draw over higher ones. Anything drawn over a box starts on a later row than
   the box, and backdrop boxes (one run) never overlap. `build_gui.py` fails the pack build on a layout that breaks this.
 - Art glyphs draw without the text shadow, so styles look the same in game as in the Design System.
-- The body is always as tall as the canvas, so hover art knows where the body sits. The pack's text shader places it
-  the way the client lays the dialog out: centred on whole pixels, 63 px down or higher when the body would not fit
-  above the footer. Hover spots on screens with inputs or a button grid below the canvas sit too low on small screens.
+- The body is always as tall as the canvas, so hover art knows where the body sits. The pack's text shader works out the
+  client's layout from the window size, the canvas width and the body height, all written in the hover glyph: centred, or
+  against the left edge when the window is narrower than the canvas, and 63 px down or as low as fits above the footer.
+  A body that scrolls hides its hover art, since the shader cannot know how far it scrolled. Hover spots on screens with
+  inputs or a button grid below the canvas sit too low on small screens.
+- The client starts each GUI draw at any vertex of one shared buffer, so a shader cannot tell a glyph's corners apart by
+  `gl_VertexIndex`. `text.vsh` reads the corner from the texture coordinates.

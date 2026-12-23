@@ -8,6 +8,14 @@
       "anyOf": [
         {
           "enum": [
+            "armoury_button",
+            "armoury_card",
+            "armoury_card_chosen",
+            "armoury_clear",
+            "armoury_popup",
+            "armoury_primary",
+            "armoury_step",
+            "armoury_step_chosen",
             "disabled",
             "fill",
             "fill_open",
@@ -19,6 +27,10 @@
             "primary",
             "raised",
             "selected",
+            "skill_banner",
+            "skill_banner_chosen",
+            "skill_banner_narrow",
+            "skill_banner_narrow_chosen",
             "tab",
             "tab_selected",
             "track",
@@ -35,8 +47,14 @@
       "anyOf": [
         {
           "enum": [
+            "armoury_ember",
+            "armoury_light",
+            "cabinet_shelf",
+            "class_arch",
             "light",
-            "rim"
+            "rim",
+            "skill_banner",
+            "skill_banner_narrow"
           ]
         },
         {

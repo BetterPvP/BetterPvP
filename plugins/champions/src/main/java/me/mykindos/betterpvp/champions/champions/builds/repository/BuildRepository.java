@@ -234,8 +234,8 @@ public class BuildRepository implements IRepository<RoleBuild> {
     }
 
     /**
-     * Gives the player the default builds of every role they have no builds for, such as a role added since they
-     * last played.
+     * Gives the player the builds of every role they have none for, such as a role added since they last played: a
+     * starter build and three empty ones.
      */
     public void loadDefaultBuilds(GamerBuilds gamerBuilds) {
         final Set<Role> withBuilds = EnumSet.noneOf(Role.class);
@@ -245,47 +245,48 @@ public class BuildRepository implements IRepository<RoleBuild> {
         UUID uuid = UUID.fromString(gamerBuilds.getClient().getUuid());
 
         List<RoleBuild> builds = new ArrayList<>();
-        for (int d = 1; d < 5; d++) {
+        RoleBuild assassin = new RoleBuild(clientId, uuid, Role.valueOf("ASSASSIN"), 1);
+        setSkill(assassin, SkillType.SWORD, "Sever", 3);
+        setSkill(assassin, SkillType.AXE, "Leap", 5);
+        setSkill(assassin, SkillType.PASSIVE_A, "Smoke Bomb", 1);
+        setSkill(assassin, SkillType.PASSIVE_B, "Backstab", 3);
 
-            RoleBuild assassin = new RoleBuild(clientId, uuid, Role.valueOf("ASSASSIN"), d);
-            setSkill(assassin, SkillType.SWORD, "Sever", 3);
-            setSkill(assassin, SkillType.AXE, "Leap", 5);
-            setSkill(assassin, SkillType.PASSIVE_A, "Smoke Bomb", 1);
-            setSkill(assassin, SkillType.PASSIVE_B, "Backstab", 3);
+        RoleBuild brute = new RoleBuild(clientId, uuid, Role.valueOf("BRUTE"), 1);
+        setSkill(brute, SkillType.SWORD, "Flesh Hook", 3);
+        setSkill(brute, SkillType.AXE, "Seismic Slam", 5);
+        setSkill(brute, SkillType.PASSIVE_A, "Stampede", 3);
+        setSkill(brute, SkillType.PASSIVE_B, "Colossus", 1);
 
-            RoleBuild brute = new RoleBuild(clientId, uuid, Role.valueOf("BRUTE"), d);
-            setSkill(brute, SkillType.SWORD, "Flesh Hook", 3);
-            setSkill(brute, SkillType.AXE, "Seismic Slam", 5);
-            setSkill(brute, SkillType.PASSIVE_A, "Stampede", 3);
-            setSkill(brute, SkillType.PASSIVE_B, "Colossus", 1);
+        RoleBuild ranger = new RoleBuild(clientId, uuid, Role.valueOf("RANGER"), 1);
+        setSkill(ranger, SkillType.SWORD, "Disengage", 3);
+        setSkill(ranger, SkillType.AXE, "Wind Burst", 1);
+        setSkill(ranger, SkillType.BOW, "Napalm Arrow", 4);
+        setSkill(ranger, SkillType.PASSIVE_B, "Sharpshooter", 3);
+        setSkill(ranger, SkillType.PASSIVE_A, "Hunters Thrill", 1);
 
-            RoleBuild ranger = new RoleBuild(clientId, uuid, Role.valueOf("RANGER"), d);
-            setSkill(ranger, SkillType.SWORD, "Disengage", 3);
-            setSkill(ranger, SkillType.AXE, "Wind Burst", 1);
-            setSkill(ranger, SkillType.BOW, "Napalm Arrow", 4);
-            setSkill(ranger, SkillType.PASSIVE_B, "Sharpshooter", 3);
-            setSkill(ranger, SkillType.PASSIVE_A, "Hunters Thrill", 1);
+        RoleBuild mage = new RoleBuild(clientId, uuid, Role.valueOf("MAGE"), 1);
+        setSkill(mage, SkillType.SWORD, "Inferno", 5);
+        setSkill(mage, SkillType.AXE, "Fire Blast", 3);
+        setSkill(mage, SkillType.PASSIVE_A, "Immolate", 2);
+        setSkill(mage, SkillType.PASSIVE_B, "Holy Light", 2);
 
-            RoleBuild mage = new RoleBuild(clientId, uuid, Role.valueOf("MAGE"), d);
-            setSkill(mage, SkillType.SWORD, "Inferno", 5);
-            setSkill(mage, SkillType.AXE, "Fire Blast", 3);
-            setSkill(mage, SkillType.PASSIVE_A, "Immolate", 2);
-            setSkill(mage, SkillType.PASSIVE_B, "Holy Light", 2);
+        RoleBuild knight = new RoleBuild(clientId, uuid, Role.valueOf("KNIGHT"), 1);
+        setSkill(knight, SkillType.SWORD, "Riposte", 3);
+        setSkill(knight, SkillType.AXE, "Bulls Charge", 5);
+        setSkill(knight, SkillType.PASSIVE_A, "Swordsmanship", 1);
+        setSkill(knight, SkillType.PASSIVE_B, "Vengeance", 3);
 
-            RoleBuild knight = new RoleBuild(clientId, uuid, Role.valueOf("KNIGHT"), d);
-            setSkill(knight, SkillType.SWORD, "Riposte", 3);
-            setSkill(knight, SkillType.AXE, "Bulls Charge", 5);
-            setSkill(knight, SkillType.PASSIVE_A, "Swordsmanship", 1);
-            setSkill(knight, SkillType.PASSIVE_B, "Vengeance", 3);
+        RoleBuild warlock = new RoleBuild(clientId, uuid, Role.valueOf("WARLOCK"), 1);
+        setSkill(warlock, SkillType.SWORD, "Leech", 4);
+        setSkill(warlock, SkillType.AXE, "Bloodshed", 5);
+        setSkill(warlock, SkillType.PASSIVE_A, "Frailty", 1);
+        setSkill(warlock, SkillType.PASSIVE_B, "Siphon", 2);
 
-            RoleBuild warlock = new RoleBuild(clientId, uuid, Role.valueOf("WARLOCK"), d);
-            setSkill(warlock, SkillType.SWORD, "Leech", 4);
-            setSkill(warlock, SkillType.AXE, "Bloodshed", 5);
-            setSkill(warlock, SkillType.PASSIVE_A, "Frailty", 1);
-            setSkill(warlock, SkillType.PASSIVE_B, "Siphon", 2);
-
-            builds.addAll(List.of(knight, ranger, brute, mage, assassin, warlock));
-
+        builds.addAll(List.of(knight, ranger, brute, mage, assassin, warlock));
+        for (Role role : Role.values()) {
+            for (int id = 2; id <= 4; id++) {
+                builds.add(new RoleBuild(clientId, uuid, role, id));
+            }
         }
 
         builds.removeIf(build -> withBuilds.contains(build.getRole()));

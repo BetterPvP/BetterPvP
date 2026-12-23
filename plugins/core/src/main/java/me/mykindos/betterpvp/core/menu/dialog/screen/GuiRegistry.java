@@ -39,6 +39,15 @@ public class GuiRegistry {
         textStyle("core", "heading", text -> text.font(Resources.Font.UI_LARGE).color(TextColor.color(0x2A2C30)).shadowColor(ShadowColor.none()));
         textStyle("core", "error", text -> text.color(TextColor.color(0xA61B1B)).shadowColor(ShadowColor.none()));
         textStyle("core", "on_primary", text -> text.color(TextColor.color(0xFFFFFF)).shadowColor(ShadowColor.none()));
+        textStyle("core", "armoury_title", text -> shaded(text.font(Resources.Font.UI_LARGE), 0xFAE2B8));
+        armoury("armoury_text", 0xF0E2CC);
+        armoury("armoury_muted", 0xB8A28C);
+        armoury("armoury_name", 0xFAB854);
+        armoury("armoury_ribbon", 0xFFE8B8);
+        armoury("armoury_quiet", 0x968270);
+        armoury("armoury_empty", 0x806E5E);
+        armoury("armoury_error", 0xF08060);
+        textStyle("core", "armoury_primary", text -> text.color(TextColor.color(0x281206)).shadowColor(ShadowColor.none()));
         elementType("core", "text_icons", new TextIconsElement());
 
         sound("core", "click", "minecraft:ui.button.click");
@@ -50,6 +59,15 @@ public class GuiRegistry {
         formatters.put("lower", (value, args) -> Expressions.text(value).toLowerCase(Locale.ROOT));
         formatters.put("default", (value, args) -> Expressions.truthy(value) || args.isEmpty() ? value : args.getFirst());
         formatters.put("short", (value, args) -> shortNumber(value));
+    }
+
+    /** A text style of the Armoury theme, whose light text on dark art carries a shadow. */
+    private void armoury(String name, int colour) {
+        textStyle("core", name, text -> shaded(text, colour));
+    }
+
+    private static Component shaded(Component text, int colour) {
+        return text.color(TextColor.color(colour)).shadowColor(ShadowColor.shadowColor(14, 13, 20, 255));
     }
 
     public void action(String namespace, String name, ActionHandler handler) {

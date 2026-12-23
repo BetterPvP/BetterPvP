@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.Player;
 
+import java.util.Comparator;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
@@ -46,7 +47,8 @@ public class BuildEdits {
     }
 
     /**
-     * Puts a skill into its slot at level 1, or raises it a level, replacing whatever other skill held the slot.
+     * Puts a skill into its slot at level 1, or raises it a level, replacing whatever other skill held the slot. A build
+     * that spent all its points still fills an empty slot: its highest skill gives up a level for it.
      *
      * @return false if the skill is disabled, already at its max level, or the build has no points left
      */
@@ -64,6 +66,9 @@ public class BuildEdits {
             UtilServer.callEvent(new SkillDequipEvent(player, current, build, previous));
             current = null;
         }
+        if (build.getPoints() <= 0 && current == null) {
+            freePoint(player, build);
+        }
         if (build.getPoints() <= 0 || current != null && current.getLevel() >= skill.getMaxLevel()) {
             return false;
         }
@@ -77,6 +82,20 @@ public class BuildEdits {
             UtilServer.callEvent(new SkillUpdateEvent(player, current, build, previous));
         }
         return true;
+    }
+
+    /** Takes one level off the build's highest skill, unless every skill is at level 1. */
+    private static void freePoint(Player player, RoleBuild build) {
+        build.getActiveSkills().stream()
+                .filter(slotted -> slotted.getLevel() > 1)
+                .max(Comparator.comparingInt(BuildSkill::getLevel))
+                .ifPresent(highest -> {
+                    final RoleBuild previous = build.copy();
+                    final Skill skill = highest.getSkill();
+                    build.setSkill(skill.getType(), skill, highest.getLevel() - 1);
+                    build.setPoints(build.getPoints() + 1);
+                    UtilServer.callEvent(new SkillUpdateEvent(player, build.getBuildSkill(skill.getType()), build, previous));
+                });
     }
 
     public static boolean isValidName(String name) {

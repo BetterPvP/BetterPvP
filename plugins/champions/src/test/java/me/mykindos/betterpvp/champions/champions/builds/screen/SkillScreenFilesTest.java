@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -47,16 +49,19 @@ class SkillScreenFilesTest {
     }
 
     @Test
-    @DisplayName("bound badges and skill icons are declared")
+    @DisplayName("bound badges are declared, and every skill icon in each size a page draws")
     void boundSpritesDeclared() throws IOException {
         final GuiScreens screens = screens();
 
         assertTrue(screens.hasSprite("champions", "builds/trait_blur", 22, 22));
         assertTrue(screens.hasSprite("champions", "builds/trait_small_blur", 16, 16));
-        for (int size : new int[]{16, 32, 48}) {
-            assertTrue(screens.hasSprite("champions", "menu/gui/classes/skills/sword_placeholder", size, size));
-            assertTrue(screens.hasSprite("champions", "menu/gui/classes/skills/global_passive_placeholder", size, size));
-        }
+        final Matcher icons = Pattern.compile("\"icon\": \"(menu/gui/classes/skills/[a-z_]+)\"")
+                .matcher(Files.readString(RESOURCES.resolve("gui/assets/skill_icons.json")));
+        final List<String> missing = icons.results().map(match -> match.group(1))
+                .filter(icon -> !screens.hasSprite("champions", icon, 16, 16) || !screens.hasSprite("champions", icon, 32, 32)
+                        || !screens.hasSprite("champions", icon, 48, 48))
+                .toList();
+        assertEquals(List.of(), missing);
     }
 
     @ParameterizedTest

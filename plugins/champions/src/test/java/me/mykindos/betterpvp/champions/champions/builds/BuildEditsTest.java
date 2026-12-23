@@ -80,6 +80,22 @@ class BuildEditsTest {
     }
 
     @Test
+    @DisplayName("a build with every point spent fills an empty slot with a level of its highest skill")
+    void aSpentBuildStillFillsAnEmptySlot() {
+        build.setSkill(SkillType.SWORD, skill("Riposte", SkillType.SWORD, 5), 3);
+        build.setSkill(SkillType.AXE, skill("Upheaval", SkillType.AXE, 5), 5);
+        build.setPoints(0);
+
+        assertTrue(BuildEdits.raise(player, build, skill("Swim", SkillType.GLOBAL, 1)));
+
+        assertEquals(1, build.getBuildSkill(SkillType.GLOBAL).getLevel());
+        assertEquals(4, build.getAxeSkill().getLevel());
+        assertEquals(3, build.getSwordSkill().getLevel());
+        assertEquals(0, build.getPoints());
+        assertEquals(List.of(SkillUpdateEvent.class, SkillEquipEvent.class), types());
+    }
+
+    @Test
     @DisplayName("a disabled skill cannot be raised")
     void aDisabledSkillCannotBeRaised() {
         final Skill disabled = skill("Riposte", SkillType.SWORD, 5);

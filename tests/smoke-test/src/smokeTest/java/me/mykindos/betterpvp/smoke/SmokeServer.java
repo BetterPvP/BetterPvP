@@ -14,11 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -63,9 +58,9 @@ public final class SmokeServer {
                 .withEnv("BPVP_DB_NAME", "betterpvp")
                 .withEnv("BPVP_DB_USER", DB_USER)
                 .withEnv("BPVP_DB_PASSWORD", DB_PASSWORD)
-                .withEnv("JAVA_OPTS", "-Xmx3G -XX:+UseG1GC")
-                // Bots join back to back from one address
+                // The screenshot client may join again right after it leaves
                 .withEnv("BPVP_CONFIG_SET", "bukkit.yml .settings.connection-throttle -1")
+                .withEnv("JAVA_OPTS", "-Xmx3G -XX:+UseG1GC")
                 .withCopyToContainer(Transferable.of(serverProperties()), "/config/server.properties")
                 .withLogConsumer(logTo(log))
                 .withLogConsumer(waiting)
@@ -81,7 +76,7 @@ public final class SmokeServer {
         return instance;
     }
 
-    // Bots join directly in offline mode, so they need no accounts
+    // The screenshot client joins directly in offline mode, so it needs no account
     private static String serverProperties() {
         return String.join("\n",
                 "online-mode=false",
@@ -143,33 +138,5 @@ public final class SmokeServer {
             return;
         }
         waiting.waitUntil(frame -> frame.getUtf8String().contains(text), (int) timeout.toSeconds(), TimeUnit.SECONDS);
-    }
-
-    public Connection database() throws SQLException {
-        return DriverManager.getConnection(postgres.getJdbcUrl(), DB_USER, DB_PASSWORD);
-    }
-
-    /**
-     * Waits until {@code sql} returns a row and gives its first column. Plugins write in the background, so a row
-     * can land a moment after the chat message that announced it.
-     */
-    public String awaitRow(String sql, Duration timeout, Object... params) throws Exception {
-        final long deadline = System.nanoTime() + timeout.toNanos();
-        while (true) {
-            try (Connection connection = database(); PreparedStatement query = connection.prepareStatement(sql)) {
-                for (int i = 0; i < params.length; i++) {
-                    query.setObject(i + 1, params[i]);
-                }
-                try (ResultSet result = query.executeQuery()) {
-                    if (result.next()) {
-                        return result.getString(1);
-                    }
-                }
-            }
-            if (System.nanoTime() > deadline) {
-                throw new TimeoutException("No row for " + sql);
-            }
-            Thread.sleep(250);
-        }
     }
 }

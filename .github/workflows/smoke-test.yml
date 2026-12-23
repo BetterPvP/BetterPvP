@@ -5,7 +5,7 @@ on:
     branches: [ "camps/main" ]
     # edited covers a stacked pull request that GitHub moves onto one of those branches when its base merges
     types: [ opened, synchronize, reopened, edited ]
-  # The merge queue runs the bots on each queued group before it lands on camps/main
+  # The merge queue starts the server on each queued group before it lands on camps/main
   merge_group:
     branches: [ "camps/main" ]
   workflow_dispatch:
@@ -19,7 +19,9 @@ permissions:
 
 jobs:
   smoke:
-    name: Bots on a real server
+    # A branch rule can require "Server starts". A skipped job counts as passed, so an edit that skips this one reports
+    # under another name and can't cover a failed start.
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Edit without a server start' || 'Server starts' }}
     # An edit runs the suite only when it changed the base, not the title or description
     if: github.event.action != 'edited' || github.event.changes.base != null
     # On the job, so a skipped run from an edit never cancels one in progress. Each scene is a run of its own.
@@ -29,11 +31,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # A pull request is checked out merged into its base, so the commit before is what it changes
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      # A pull request that changes nothing a server runs skips the steps below and passes, so a branch rule can
+      # require this check
+      - name: Check what changed
+        id: changes
+        if: github.event_name == 'pull_request'
+        run: |
+          skip='^(docs|deploy|\.claude|tests/client-view|\.github/ISSUE_TEMPLATE|\.github/scripts)/|\.md$'
+          skip+='|^\.github/workflows/(?!smoke-test\.yml$)|/src/(test|networkTest|testFixtures)/'
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          if grep -vP "$skip" <<<"$files"; then
+            echo "server=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Nothing here changes how a server starts, so none was started"
+            echo "server=false" >> "$GITHUB_OUTPUT"
+          fi
 
       # The image needs the paid jars in the plugin store. Pull requests from forks get no secrets.
       - name: Check the plugin store
         id: store
+        if: steps.changes.outputs.server != 'false'
         env:
           KEY: ${{ secrets.PLUGIN_STORE_AWS_ACCESS_KEY_ID }}
         run: |
@@ -111,7 +133,7 @@ jobs:
           path: tests/client-view/build/screens/
           retention-days: 14
 
-      - name: Run the bots
+      - name: Start the server
         if: steps.store.outputs.ready == 'true' && !inputs.scene
         env:
           SMOKE_IMAGE: bpvp-server:smoke

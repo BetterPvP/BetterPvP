@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.smoke;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -17,10 +19,11 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * What the server registers at startup, against {@code startup-baseline.properties}.
+ * Every plugin enables, and what the server registers at startup is held against {@code startup-baseline.properties}.
  * <p>
  * Each BetterPvP plugin's features, listeners and commands, and the items and recipes of each registry, may not drop
  * below the baseline. Dependency-injection errors, reads of tables that are not migrated yet and "already registered"
@@ -49,8 +52,28 @@ class StartupTest {
     }
 
     @Test
+    void everyPluginEnables() {
+        final String failure = server.log().stream()
+                .filter(line -> line.contains("Error occurred while enabling") || line.contains("Could not load plugin"))
+                .findFirst()
+                .orElse(null);
+        if (failure != null) {
+            fail("A plugin failed to start: " + failure.strip());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Core", "Clans", "Champions", "Shops", "Progression"})
+    void pluginEnabled(String plugin) {
+        assertTrue(server.log().stream().anyMatch(line -> line.contains("Enabling " + plugin + " v")),
+                plugin + " never enabled");
+    }
+
+    @Test
     void startupRegistersNoLessThanTheBaselineAndNoNewErrors() throws Exception {
         server.awaitLog(SUMMARY + " items=", Duration.ofSeconds(60));
+        // Tasks scheduled during startup get time to run and log their errors
+        Thread.sleep(Duration.ofSeconds(10));
         final List<String> log = server.log();
         final Map<String, Integer> actual = measure(log);
         write(actual);

@@ -14,13 +14,14 @@ code. The deck takes two to three minutes to read.
 1. Read the ticket, the pull request, the pull requests merged into its branch, its checks and the parts of the diff
    that carry a decision. Look up every number and claim. When the reason for a decision isn't written anywhere, say so
    on the slide instead of guessing one.
-2. Make the deck, eight slides at most. Leave out a slide that has nothing to say.
+2. Make the deck, eight slides at most, titled `Intent review: <ticket or pull request number> <subject>`. Look for one
+   with that number first, and update it if it exists. Leave out a slide that has nothing to say.
 
    | Slide | What it answers |
    |---|---|
    | Outcome | What is different afterwards, the risk level, and whether it is ready to merge |
    | Why | The problem, with one number if there is one |
-   | How it works now | The flow or the before and after, drawn |
+   | Before and after | The flow as it was and as it becomes, drawn |
    | Decisions | At most four: what was chosen, instead of what, why, and the price |
    | What cannot be undone | Dropped data, migrations, money, anything players lose |
    | Rollout | The order, and what breaks when it is wrong. Only when the order matters |
@@ -31,7 +32,9 @@ code. The deck takes two to three minutes to read.
 4. Animate only what explains something: a flow that moves, steps that arrive in order, an amount that shrinks. It plays
    by itself within about a second, and the still slide has to make sense too.
 5. Look at every slide once, and fix text that is cut off, tiny or overlapping.
-6. Hand the link to the person who asked for it, in the conversation. When the pull request changes what a slide says,
+6. When you wrote the pull request, add any decision or open question the deck turned up to its "Decisions and
+   assumptions", without mentioning the deck.
+7. Hand the link to the person who asked for it, in the conversation. When the pull request changes what a slide says,
    update the same deck.
 
 Build it as a private artifact with the Slides type. Without that, write one self-contained HTML file outside the

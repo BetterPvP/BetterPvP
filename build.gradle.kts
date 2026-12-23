@@ -227,6 +227,27 @@ tasks.register("coverageFloors") {
     }
 }
 
+tasks.register("newCodeCoverage") {
+    description = "Fails when tests run too few of the lines added since -PcoverageBase (default: origin/camps/main)."
+    group = "verification"
+    val modules = subprojects.filter { it.name != "private" }
+    dependsOn(modules.map { "${it.path}:jacocoTestReport" })
+    val reports = modules.associate {
+        it.projectDir to it.layout.buildDirectory.file("reports/jacoco/jacocoTestReport.xml").get().asFile
+    }
+    val root = rootDir
+    val base = providers.gradleProperty("coverageBase").getOrElse("origin/camps/main")
+    val summaryFile = layout.buildDirectory.file("reports/coverage/new-code.md").get().asFile
+    doLast {
+        val result = NewCodeCoverage.check(root, reports, base, summaryFile)
+        logger.lifecycle(summaryFile.readText())
+        if (result.failed) {
+            throw GradleException("Tests run ${result.covered} of the ${result.total} new lines, below " +
+                    "${NewCodeCoverage.MINIMUM}%. Boot the plugin with its harness and test the new code's flow.")
+        }
+    }
+}
+
 tasks.register("diAllowlist") {
     description = "Fails when a main source outside di-allowlist imports Guice or Reflections, calls getInjector(), " +
             "or looks services up through getPlugin(...).getServices() or a static field, and when one outside " +

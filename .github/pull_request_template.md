@@ -13,5 +13,6 @@ Closes #
 ## Checklist
 
 - [ ] Player-facing text translated in all 12 locales
+- [ ] New features have a test that boots the plugin and plays their flow
 - [ ] Docs updated, or not needed
 - [ ] Under 400 changed lines outside tests

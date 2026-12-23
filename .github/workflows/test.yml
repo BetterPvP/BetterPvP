@@ -286,8 +286,9 @@ jobs:
           retention-days: 3
           overwrite: true
 
-  # Line coverage from both test runs, checked against each module's coverage-floor file. It starts with the tests
-  # rather than after them, so Gradle has started and configured the build by the time their data arrives.
+  # Line coverage from both test runs, checked against each module's coverage-floor file, and of the lines a pull request
+  # adds. It starts with the tests rather than after them, so Gradle has started and configured the build by the time
+  # their data arrives.
   coverage:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -295,6 +296,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # A pull request is checked out merged into its base, so the commit before is what it changes
+          fetch-depth: 2
 
       - name: Set up JDK 25
         uses: actions/setup-java@v4
@@ -352,10 +356,17 @@ jobs:
           pattern: coverage-*
           merge-multiple: true
 
-      - name: Check coverage floors
+      - name: Check coverage floors and new code
         id: floors
-        # The test jobs' classes came with the coverage data, so nothing is compiled here
-        run: ./gradlew coverageFloors -x compileJava
+        # The test jobs' classes came with the coverage data, so nothing is compiled here. A push has nothing to compare
+        # with, since each change was checked in its pull request.
+        env:
+          NEW_CODE: ${{ github.event_name == 'pull_request' && 'newCodeCoverage -PcoverageBase=HEAD^1' || '' }}
+        run: ./gradlew coverageFloors $NEW_CODE --continue -x compileJava
+
+      - name: Join the coverage summaries
+        if: always() && steps.floors.outcome != 'skipped' && github.event_name == 'pull_request'
+        run: cat build/reports/coverage/new-code.md >> build/reports/coverage/summary.md
 
       - name: Publish coverage summary
         if: always() && steps.floors.outcome != 'skipped'

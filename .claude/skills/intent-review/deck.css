@@ -17,8 +17,8 @@ h3 + p, .big + p { margin-top: 12px }
 .box.strong { background: #2360a8; color: #f8fbff }
 .hot, .box.hot { background: #ffd343; color: #102038 }
 
-/* Three or four boxes side by side, or stacked with .stack. */
-.cards { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 32px; margin-top: 64px }
+/* Three boxes side by side, or stacked with .stack. For two or four, set grid-template-columns in the slide. */
+.cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; margin-top: 64px }
 .stack { display: flex; flex-direction: column; gap: 24px; margin-top: 56px }
 
 /* One number beside its reasons. */

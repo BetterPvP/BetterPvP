@@ -5,13 +5,13 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: files-service
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: files-service
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 rules:
   - apiGroups: [""]
     resources: [pods]
@@ -28,7 +28,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: files-service
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -36,13 +36,13 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: files-service
-    namespace: bpvp
+    namespace: {{ include "network.namespace" $ }}
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: files-service
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 spec:
   replicas: 1
   selector:
@@ -67,7 +67,7 @@ spec:
               containerPort: 8080
           env:
             - name: FILES_NAMESPACE
-              value: bpvp
+              value: {{ include "network.namespace" . }}
           resources:
             requests:
               memory: 96Mi
@@ -79,7 +79,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: files-service
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 spec:
   selector:
     app: files-service

@@ -7,6 +7,15 @@ image:
 
 # cluster runs CloudNativePG's Postgres. managed reads the postgres-managed secret (deploy/README.md).
 postgres: cluster
+# A lane is a second copy of the network beside the main one, for a branch on a test box. Its name gives it the
+# namespace and NATS prefix bpvp-<name> and the databases betterpvp_<name> and ledger_<name>. The namespace needs the
+# secrets ghcr, assets and postgres-app, the last with a host that resolves from there, and both databases have to
+# exist. Empty is the main network.
+lane:
+  name: ""
+  # The port players join it on
+  port: 0
+
 # approved gives players a 2 minute countdown before an outdated server moves them, instant moves them at once.
 rollout: instant
 

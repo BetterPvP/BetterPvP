@@ -5,13 +5,13 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: fleet-sync
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: fleet-sync
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 rules:
   - apiGroups: ["agones.dev"]
     resources: ["fleets"]
@@ -27,7 +27,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: fleet-sync
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -35,16 +35,16 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: fleet-sync
-    namespace: bpvp
+    namespace: {{ include "network.namespace" $ }}
 ---
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: fleet-sync
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 data:
   fleet-sync.sh: |
-{{ .Files.Get "files/fleet-sync.sh" | indent 4 }}
+{{ tpl (.Files.Get "files/fleet-sync.sh") . | indent 4 }}
   fleets.json: {{ .Values.fleets | toJson | quote }}
 ---
 # Runs on every sync, next to the manifests, so a new image or fleet setting reaches the role Fleets.
@@ -52,7 +52,7 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: fleet-sync
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
   annotations:
     argocd.argoproj.io/hook: Sync
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation

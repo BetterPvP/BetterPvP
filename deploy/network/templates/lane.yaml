@@ -1,0 +1,18 @@
+{{- if .Values.lane.name }}
+{{- if .Values.monitoring }}{{ fail "a lane runs with monitoring false, since the main network's monitoring has the same names" }}{{ end }}
+# Shulker's own proxy Service always listens on 25565, which the main network has.
+apiVersion: v1
+kind: Service
+metadata:
+  name: lane
+  namespace: {{ include "network.namespace" . }}
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/component: proxy
+    proxyfleet.shulkermc.io/name: proxy
+  ports:
+    - name: minecraft
+      port: {{ required "a lane needs lane.port" (.Values.lane.port | int | default nil) }}
+      targetPort: minecraft
+{{- end }}

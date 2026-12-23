@@ -6,7 +6,7 @@ apiVersion: autoscaling.agones.dev/v1
 kind: FleetAutoscaler
 metadata:
   name: {{ $role }}
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 spec:
   fleetName: {{ $role }}
   policy:

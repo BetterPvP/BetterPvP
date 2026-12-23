@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: clans-service
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
   annotations:
     # Argo applies server-side, which can't drop the rollingUpdate block the API server filled in while these ran
     # as RollingUpdate, so the switch to Recreate is rejected. Replacing the object writes the whole spec instead.
@@ -35,9 +35,9 @@ spec:
               containerPort: 9464
           env:
             - name: NATS_URL
-              value: nats://nats:4222
+              value: {{ include "network.natsUrl" . }}
             - name: NATS_PREFIX
-              value: bpvp
+              value: {{ include "network.namespace" . }}
             - name: DB_HOST
               valueFrom:
                 secretKeyRef:
@@ -49,7 +49,7 @@ spec:
                   name: {{ include "network.dbSecret" . }}
                   key: port
             - name: DATABASE_URL
-              value: jdbc:postgresql://$(DB_HOST):$(DB_PORT)/betterpvp?{{ include "network.dbParams" . }}
+              value: jdbc:postgresql://$(DB_HOST):$(DB_PORT)/{{ include "network.database" (list . "betterpvp") }}?{{ include "network.dbParams" . }}
             - name: DATABASE_USER
               valueFrom:
                 secretKeyRef:

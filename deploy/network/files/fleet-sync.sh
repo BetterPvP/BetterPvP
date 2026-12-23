@@ -2,7 +2,7 @@
 # Copies each <role>-template Fleet that Shulker builds into the role's own Fleet, and deletes the Fleets of roles
 # that are no longer in ROLES. Shulker resets the replicas of its own Fleets, so the servers run in the copies.
 set -euo pipefail
-ns=bpvp
+ns={{ include "network.namespace" . }}
 fleets=/etc/fleet-sync/fleets.json
 
 for role in $ROLES; do

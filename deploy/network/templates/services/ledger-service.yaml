@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ledger-service
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 spec:
   replicas: 1
   selector:
@@ -28,9 +28,9 @@ spec:
               containerPort: 9464
           env:
             - name: LEDGER_NATS_URL
-              value: nats://nats:4222
+              value: {{ include "network.natsUrl" . }}
             - name: LEDGER_NATS_PREFIX
-              value: bpvp
+              value: {{ include "network.namespace" . }}
             - name: DB_HOST
               valueFrom:
                 secretKeyRef:
@@ -42,7 +42,7 @@ spec:
                   name: {{ include "network.dbSecret" . }}
                   key: port
             - name: LEDGER_DB_URL
-              value: jdbc:postgresql://$(DB_HOST):$(DB_PORT)/ledger?{{ include "network.dbParams" . }}
+              value: jdbc:postgresql://$(DB_HOST):$(DB_PORT)/{{ include "network.database" (list . "ledger") }}?{{ include "network.dbParams" . }}
             - name: LEDGER_DB_USER
               valueFrom:
                 secretKeyRef:

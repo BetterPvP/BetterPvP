@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: shulker-redis
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 spec:
   replicas: 1
   selector:
@@ -33,7 +33,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: shulker-redis
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 spec:
   selector:
     app: shulker-redis

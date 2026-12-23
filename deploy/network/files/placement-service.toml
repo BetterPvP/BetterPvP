@@ -1,7 +1,7 @@
 # Placement decides which server hosts each player, camp and instance, over NATS and Agones.
-nats_url = "nats://nats:4222"
+nats_url = "{{ include "network.natsUrl" . }}"
 nats_token = ""
-prefix = "bpvp"
+prefix = "{{ include "network.namespace" . }}"
 # One copy of each bucket on every NATS node, so a node restart does not stop placement
 replicas = 3
 lease_ttl_seconds = 60

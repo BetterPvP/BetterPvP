@@ -3,22 +3,22 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: placement-service
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 data:
   config.toml: |
-{{ .Files.Get "files/placement-service.toml" | indent 4 }}
+{{ tpl (.Files.Get "files/placement-service.toml") . | indent 4 }}
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: placement-service
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: placement-service
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 rules:
   - apiGroups: ["agones.dev"]
     resources: ["gameservers"]
@@ -43,7 +43,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: placement-service
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -51,13 +51,13 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: placement-service
-    namespace: bpvp
+    namespace: {{ include "network.namespace" $ }}
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: placement-service
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
   annotations:
     # Argo applies server-side, which can't drop the rollingUpdate block the API server filled in while these ran
     # as RollingUpdate, so the switch to Recreate is rejected. Replacing the object writes the whole spec instead.
@@ -77,7 +77,7 @@ spec:
         app: placement-service
         betterpvp.net/metrics: "true"
       annotations:
-        checksum/config: {{ .Files.Get "files/placement-service.toml" | sha256sum }}
+        checksum/config: {{ tpl (.Files.Get "files/placement-service.toml") . | sha256sum }}
     spec:
       serviceAccountName: placement-service
       imagePullSecrets:

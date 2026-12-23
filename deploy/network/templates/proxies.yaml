@@ -2,7 +2,7 @@ apiVersion: shulkermc.io/v1alpha1
 kind: MinecraftCluster
 metadata:
   name: bpvp
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 spec:
   redis:
     type: Provided
@@ -14,17 +14,18 @@ apiVersion: shulkermc.io/v1alpha1
 kind: ProxyFleet
 metadata:
   name: proxy
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 spec:
   clusterRef:
     name: bpvp
   replicas: {{ .Values.proxyReplicas }}
   service:
-    type: LoadBalancer
+    {{- /* A lane is reached through lane.yaml's Service, since 25565 is the main network's */}}
+    type: {{ if .Values.lane.name }}ClusterIP{{ else }}LoadBalancer{{ end }}
     {{- with .Values.publicAddress }}
     # Where an outdated proxy sends its players with a transfer packet. Shulker passes it to the proxy as
     # SHULKER_PROXY_PREFERRED_RECONNECT_ADDRESS, since the Service's own address may not be reachable by players.
-    preferredReconnectionAddress: {{ . | quote }}
+    preferredReconnectionAddress: {{ if $.Values.lane.name }}{{ printf "%s:%d" (regexReplaceAll ":.*" . "") (int $.Values.lane.port) | quote }}{{ else }}{{ . | quote }}{{ end }}
     {{- end }}
   template:
     spec:
@@ -46,6 +47,12 @@ spec:
           # k3d's load balancer hides the player's address, so Mojang's IP check would reject every join.
           - name: BPVP_PREVENT_CLIENT_PROXY_CONNECTIONS
             value: "false"
+          {{- if .Values.lane.name }}
+          - name: BPVP_NATS_URL
+            value: {{ include "network.natsUrl" . }}
+          - name: BPVP_NATS_PREFIX
+            value: {{ include "network.namespace" . }}
+          {{- end }}
           - name: BPVP_NATS_REPLICAS
             value: "3"
           # Players on an outdated proxy are warned this long before it disconnects them, see deploy/README.md.
@@ -70,7 +77,7 @@ spec:
                 name: {{ include "network.dbSecret" . }}
                 key: port
           - name: BPVP_DB_NAME
-            value: betterpvp
+            value: {{ include "network.database" (list . "betterpvp") }}
           - name: BPVP_DB_USER
             valueFrom:
               secretKeyRef:

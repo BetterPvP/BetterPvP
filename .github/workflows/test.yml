@@ -243,6 +243,10 @@ jobs:
       - name: Pull the test images
         uses: ./.github/actions/test-images
 
+      # helm comes with the runner
+      - name: Check that a lane stays apart from the main network
+        run: deploy/network/check-lane.sh
+
       - name: Run cross-service tests
         id: gradle
         env:

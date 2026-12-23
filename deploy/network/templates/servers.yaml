@@ -4,7 +4,7 @@ apiVersion: shulkermc.io/v1alpha1
 kind: MinecraftServerFleet
 metadata:
   name: {{ $role }}-template
-  namespace: bpvp
+  namespace: {{ include "network.namespace" $ }}
 spec:
   clusterRef:
     name: bpvp
@@ -44,7 +44,7 @@ spec:
                 name: {{ include "network.dbSecret" $ }}
                 key: port
           - name: BPVP_DB_NAME
-            value: betterpvp
+            value: {{ include "network.database" (list $ "betterpvp") }}
           - name: BPVP_DB_USER
             valueFrom:
               secretKeyRef:
@@ -62,7 +62,10 @@ spec:
           - name: BPVP_CONFIG_SET
             value: |
               plugins/Core/config.yml .core.nats.enabled true
-              plugins/Core/config.yml .core.nats.url nats://nats:4222
+              plugins/Core/config.yml .core.nats.url {{ include "network.natsUrl" $ }}
+              {{- if $.Values.lane.name }}
+              plugins/Core/config.yml .core.nats.prefix {{ include "network.namespace" $ }}
+              {{- end }}
               plugins/Core/config.yml .core.nats.replicas 3
               plugins/Core/config.yml .core.network.sessions nats
               plugins/Core/config.yml .core.metrics.enabled true

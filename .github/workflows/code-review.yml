@@ -39,8 +39,11 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # The merge commit with both its parents, so the pull request's changes are the diff to the first one
       - uses: actions/checkout@v4
         if: steps.token.outputs.ready == 'true'
+        with:
+          fetch-depth: 2
 
       - name: Plan the round
         id: plan
@@ -61,11 +64,8 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
-          plugin_marketplaces: https://github.com/anthropics/claude-plugins-official.git
-          plugins: code-review@claude-plugins-official
           prompt: ${{ steps.plan.outputs.prompt }}
-          # Sonnet runs the review to save usage, and the plugin picks the models of the agents it starts. The inline
-          # comment tool only starts when it is named here.
+          # Sonnet, to save usage. The review needs no permission to read files, and may only write inline comments.
           claude_args: >-
             --max-turns 20
             --model sonnet

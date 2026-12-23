@@ -51,7 +51,9 @@ jobs:
           plugin_marketplaces: https://github.com/anthropics/claude-plugins-official.git
           plugins: code-review@claude-plugins-official
           prompt: /code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}
-          # The inline comment tool only starts when it is named here
+          # Sonnet runs the review to save usage, and the plugin picks the models of the agents it starts. The inline
+          # comment tool only starts when it is named here.
           claude_args: >-
-            --max-turns 3
+            --max-turns 20
+            --model sonnet
             --allowedTools mcp__github_inline_comment__create_inline_comment

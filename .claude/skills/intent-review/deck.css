@@ -1,0 +1,47 @@
+body { font-family: "Inter", sans-serif; color: #102038 }
+section { padding: 112px 128px 96px; background: #e8f0f8; color: #102038; display: flex; flex-direction: column }
+section.blue { background: #2360a8; color: #f8fbff }
+h1, h2, h3 { font-family: "Space Grotesk", sans-serif; font-weight: 600 }
+h1 { font-size: 128px; line-height: 1.05 }
+h2 { font-size: 64px; line-height: 1.1 }
+h3 { font-size: 44px; line-height: 1.2 }
+p { font-size: 32px; line-height: 1.4 }
+h2 + p { margin-top: 24px }
+h3 + p, .big + p { margin-top: 12px }
+.lede { font-size: 44px; line-height: 1.35; margin-top: 40px; width: 1400px }
+.spacer { flex: 1 }
+
+/* A white box, and the one colour that asks for attention. */
+.box { background: #fbfdff; color: #102038; border-radius: 12px; padding: 40px }
+.box p + p { margin-top: 20px }
+.box.strong { background: #2360a8; color: #f8fbff }
+.hot, .box.hot { background: #ffd343; color: #102038 }
+
+/* Three or four boxes side by side, or stacked with .stack. */
+.cards { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 32px; margin-top: 64px }
+.stack { display: flex; flex-direction: column; gap: 24px; margin-top: 56px }
+
+/* One number beside its reasons. */
+.why { display: grid; grid-template-columns: 640px 1fr; gap: 96px; margin-top: 88px; align-items: center }
+.why .stack { margin-top: 0 }
+.num { font-family: "Space Grotesk", sans-serif; font-size: 200px; line-height: 1; font-weight: 600; color: #2360a8 }
+
+/* Before, arrow, after. */
+.row { display: grid; grid-template-columns: 480px 112px 1fr; gap: 32px; align-items: center }
+.row .box { padding: 24px 36px }
+.arrow { width: 112px; height: 48px; background: #102038 }
+
+/* A share of a whole. Set each part's width in the slide: the parts add up to 1664px. */
+.bar { display: flex; margin-top: 80px; height: 280px }
+.kept { height: 280px; background: #2360a8 }
+.lost { height: 280px; background: #ffd343 }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 48px }
+.big { font-family: "Space Grotesk", sans-serif; font-size: 96px; line-height: 1.1; font-weight: 600 }
+
+/* A question and its recommendation. */
+.ask { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: translateY(0) } }
+@keyframes wipe { from { opacity: 0; transform: scaleX(0) } to { opacity: 1; transform: scaleX(1) } }
+.in { animation: rise 400ms ease-out both; animation-delay: calc(var(--i) * 150ms) }
+.grow { transform-origin: left center; animation: wipe 800ms ease-out both }

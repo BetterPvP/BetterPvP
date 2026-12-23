@@ -37,8 +37,13 @@ code. The deck takes two to three minutes to read.
 7. Hand the link to the person who asked for it, in the conversation. When the pull request changes what a slide says,
    update the same deck.
 
-Build it as a private artifact with the Slides type. Without that, write one self-contained HTML file outside the
-repository.
+Build it as a private artifact with the Slides type. Copy `deck.css` from this folder as it is, copy the slides you need
+from `slides.html`, and replace the capitals. The look is light: pale blue pages, a blue first and last slide, and yellow
+for the one thing that needs attention. The faces are Space Grotesk and Inter. Without the Slides type, write one
+self-contained HTML file outside the repository, with the same styles.
+
+Keep it cheap. One session makes the deck, without helper agents, in one pass and one look. Don't design new layouts,
+and read only the parts of the diff that a decision rests on.
 
 The deck stays private. Never put its link in the repository, a pull request, a ticket or a comment, and never widen who
 can open it.

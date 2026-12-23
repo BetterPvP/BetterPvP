@@ -13,6 +13,10 @@ import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
+import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemEvent;
+import me.mykindos.betterpvp.core.logging.item.RecordedItemTrail;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterAll;
@@ -29,6 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -194,8 +199,8 @@ class SkillAugmentRegistryTest {
     void commandGivesEveryTier() {
         final PlayerMock admin = harness.join("AugmentAdmin");
         final PlayerMock target = harness.join("AugmentTarget");
-        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemRegistry(),
-                harness.getServices().itemFactory());
+        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemFactory(),
+                new RecordedItemTrail(harness.getServices().itemRegistry()).trail());
 
         command.execute(admin, harness.client(admin), target.getName(), "swiftness");
 
@@ -208,12 +213,38 @@ class SkillAugmentRegistryTest {
     }
 
     @Test
+    @DisplayName("records who spawned each crystal that has an id, and for whom")
+    void commandRecordsTheSpawn() {
+        final PlayerMock admin = harness.join("AugmentAdmin4");
+        final PlayerMock target = harness.join("AugmentTarget4");
+        final RecordedItemTrail trail = new RecordedItemTrail(harness.getServices().itemRegistry());
+        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemFactory(),
+                trail.trail());
+
+        command.execute(admin, harness.client(admin), target.getName(), "swiftness");
+
+        final List<UUID> given = Arrays.stream(target.getInventory().getContents())
+                .filter(Objects::nonNull)
+                .flatMap(stack -> harness.getServices().itemFactory().fromItemStack(stack).stream())
+                .flatMap(item -> item.getComponent(UUIDProperty.class).stream())
+                .map(UUIDProperty::getUniqueId)
+                .toList();
+        assertFalse(given.isEmpty(), "no crystal of this augment has an id");
+        assertEquals(given, trail.steps().stream().map(ItemEvent::item).toList());
+        for (ItemEvent step : trail.steps()) {
+            assertEquals(ItemAction.SPAWN, step.action());
+            assertEquals(admin.getUniqueId(), step.player());
+            assertEquals(target.getUniqueId(), step.otherPlayer());
+        }
+    }
+
+    @Test
     @DisplayName("gives nothing for an augment it doesn't know")
     void commandRejectsUnknownAugment() {
         final PlayerMock admin = harness.join("AugmentAdmin2");
         final PlayerMock target = harness.join("AugmentTarget2");
-        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemRegistry(),
-                harness.getServices().itemFactory());
+        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemFactory(),
+                new RecordedItemTrail(harness.getServices().itemRegistry()).trail());
 
         command.execute(admin, harness.client(admin), target.getName(), "not-an-augment");
 
@@ -242,8 +273,8 @@ class SkillAugmentRegistryTest {
     void commandStillGivesUnimplemented() {
         final PlayerMock admin = harness.join("AugmentAdmin3");
         final PlayerMock target = harness.join("AugmentTarget3");
-        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemRegistry(),
-                harness.getServices().itemFactory());
+        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemFactory(),
+                new RecordedItemTrail(harness.getServices().itemRegistry()).trail());
 
         command.execute(admin, harness.client(admin), target.getName(), "cluster-bomb");
 

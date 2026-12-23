@@ -72,6 +72,8 @@ class StartupTest {
     @Test
     void startupRegistersNoLessThanTheBaselineAndNoNewErrors() throws Exception {
         server.awaitLog(SUMMARY + " items=", Duration.ofSeconds(60));
+        // Tasks scheduled during startup get time to run and log their errors
+        Thread.sleep(Duration.ofSeconds(10));
         final List<String> log = server.log();
         final Map<String, Integer> actual = measure(log);
         write(actual);

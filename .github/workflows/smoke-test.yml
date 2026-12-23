@@ -19,8 +19,9 @@ permissions:
 
 jobs:
   smoke:
-    # The name a branch rule requires
-    name: Server starts
+    # A branch rule can require "Server starts". A skipped job counts as passed, so an edit that skips this one reports
+    # under another name and can't cover a failed start.
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'Edit without a server start' || 'Server starts' }}
     # An edit runs the suite only when it changed the base, not the title or description
     if: github.event.action != 'edited' || github.event.changes.base != null
     # On the job, so a skipped run from an edit never cancels one in progress. Each scene is a run of its own.

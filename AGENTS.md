@@ -44,7 +44,7 @@ Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, 
 | | `metrics` | Prometheus exporter and NATS metrics |
 | | `service-lease` | The lease a service holds so only one instance does the work |
 | | `hotswap-agent` | The Java agent that swaps changed classes into a test box server for `deploy/dev.sh` |
-| `tests/` | `smoke-test` | Bots join a real server and play through the basics, and its startup is checked against `startup-baseline.properties` |
+| `tests/` | `smoke-test` | Starts a real server with every public plugin and checks its startup against `startup-baseline.properties` |
 | | `client-view` | A real client that plays a scene on the smoke server and takes screenshots. A Gradle build of its own |
 | `deploy/` | | Helm charts, Argo CD apps and scripts for the cluster. Read `deploy/README.md` and `deploy/NODES.md` before changing anything there |
 | `docker/` | | The server and proxy images |

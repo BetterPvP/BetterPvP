@@ -17,7 +17,7 @@ The run builds the server image from the branch and uploads the screenshots as `
 gh workflow run smoke-test.yml --ref <branch> -f scene="command build; wait 2; shot build-menu"
 ```
 
-Such a run takes about 8 minutes and skips the bots, so a green one says nothing about the smoke tests.
+Such a run takes about 8 minutes and skips the smoke tests, so a green one says nothing about them.
 
 ## On your machine
 

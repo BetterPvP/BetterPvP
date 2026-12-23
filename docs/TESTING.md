@@ -29,7 +29,8 @@ A change in `core` or a shared library also runs the tests of the modules that u
   Docker. `ShopsHarness` and `ProgressionHarness` show the setup.
 - Cross-service tests run real NATS, Postgres and the services in Docker. They live in the `networkTest` source set, not
   `test`.
-- The bots in [tests/smoke-test](../tests/smoke-test/README.md) join a real server. `./gradlew test` never runs them.
+- [tests/smoke-test](../tests/smoke-test/README.md) starts a real server and checks that every plugin enables.
+  `./gradlew test` never runs it.
 
 ## Coverage
 
@@ -52,7 +53,8 @@ A change in `core` or a shared library also runs the tests of the modules that u
 ## What CI runs
 
 - `test.yml` runs the unit tests, the cross-service tests, coverage and `diAllowlist` on every pull request.
-- The `Smoke test` workflow runs the bots on every pull request into `camps/main`.
+- The `Smoke test` workflow starts a real server on pull requests into `camps/main`. A pull request that changes only
+  docs, tests or other files the server never loads passes the check without starting one.
 - The public build has no `private/`. On pull requests into `camps/main`, the `Private modules` check checks out
   BetterPvP-Private (the same-named branch, or `camps/main`), compiles its modules and runs `NoGuiceTest` with them. Its
   log shows only what failed, never private source.

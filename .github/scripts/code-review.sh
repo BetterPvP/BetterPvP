@@ -108,6 +108,13 @@ record() {
   fi
 
   if [[ -f $EXECUTION_FILE ]]; then
+    # The action hides the review's output, so this lists what it called and what was refused
+    echo "::group::Tool calls"
+    jq -r '.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
+      | "\(.name) \(.input | (.command // .file_path // .description // .skill // "") | gsub("\n"; " ") | .[:200])"' "$EXECUTION_FILE"
+    jq -r '.[] | select(.type == "result") | .permission_denials[]?
+      | "Refused: \(.tool_name) \(.tool_input | (.command // .file_path // .description // "") | gsub("\n"; " ") | .[:200])"' "$EXECUTION_FILE"
+    echo "::endgroup::"
     # modelUsage counts the helper agents too, which num_turns leaves out
     usage=$(jq -r '[.[] | select(.type == "result")] | last
       | "\(.num_turns) turns, $\(.total_cost_usd * 100 | round / 100) at API prices. "

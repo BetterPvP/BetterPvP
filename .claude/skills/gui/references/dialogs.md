@@ -120,7 +120,7 @@ server needs time (it shows "Waiting for Server").
 
 ## Spike checklist
 
-Prove these on a playtest server with a throwaway staff command before a design depends on them, and move each answer into
+Prove these on the test box with a throwaway staff command before a design depends on them, and move each answer into
 the sections above:
 
 1. Title backdrop from split strips at GUI scale 2, 3 and 4.

@@ -7,13 +7,15 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 ## Branches, commits and pull requests
 
 - Work is tracked on [plan.brauw.dev](https://plan.brauw.dev/betterpvp). Pick up the ticket you were given, or create one for new work, and follow its acceptance criteria.
-- Branch off `camps/main` and open the pull request back into `camps/main`, unless the ticket says otherwise.
+- `camps/main` is the source of truth. Branch off it and open the pull request back into it, unless the ticket says otherwise.
+- GitHub's default branch is still `master`, so name `camps/main` yourself wherever a tool would assume the default. When the camps update merges into `master`, `master` becomes the main branch again. `git grep camps/main` finds what has to change then.
 - Name branches with Itsaplan's template: `camps/CLANS-123-short-description`. Work without a ticket uses `camps/short-description`.
 - Never put an agent or tool name such as `claude`, `codex` or `junie` in a branch name.
 - Never attribute a commit or pull request to an AI. Leave out `Co-Authored-By` trailers that name an agent, and never add "Generated with Claude Code" or a similar line. Commits use the git identity configured on the machine.
 - Start the pull request title with the ticket key when there is one (`CLANS-123 Short summary`), then describe the outcome in plain words, not a list of files.
 - Fill in `.github/pull_request_template.md`. Map each acceptance criterion to the test that checks it, or say it needs a playtest.
-- Before opening a pull request, have the branch reviewed against these rules. Claude Code has the `slop-reviewer` agent for it in `.claude/agents/`.
+- List the decisions and assumptions you made in the pull request, so a reviewer can question them.
+- Before opening a pull request, have the branch reviewed against this file, in a fresh context. In Claude Code run `/code-review origin/camps/main...HEAD` (without a target it compares with `master`), then the `slop-reviewer` agent.
 - Keep a pull request under 400 changed lines outside tests. Split bigger work into slices that each work end to end (see `.github/ISSUE_TEMPLATE/slice.md`).
 - Squash-merge, and write the commit message yourself so GitHub doesn't copy co-author trailers from the branch.
 - Don't merge, push to `camps/main` directly, or roll anything out unless you were asked to.
@@ -52,43 +54,28 @@ Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, 
 
 ## Build and test
 
+[docs/TESTING.md](docs/TESTING.md) has the detail: which tests a change needs, coverage floors and what CI runs. In Claude Code, the `verify` skill walks through it.
+
 - Java 25 toolchain, Gradle wrapper. The Paper API version and every library are in `settings.gradle.kts`.
 - Build everything: `./gradlew build`. Plugin jars: `./gradlew shadowJar`.
-- Unit tests: `./gradlew test`, or one module with `./gradlew :clans:test`. They use JUnit 5 and MockBukkit.
-- To test a flow through a plugin, boot its real Dagger component with `PluginHarness` from core's test fixtures, fire a Bukkit event and assert on the service it reaches. It runs in MockBukkit over an embedded Postgres, so it needs no Docker. `ShopsHarness` and `ProgressionHarness` show the setup.
-- Cross-service tests run real NATS, Postgres and the services in Docker: `./gradlew :core:networkTest :clans:networkTest`. They live in the `networkTest` source set, not `test`.
-- CI runs both on every pull request (`.github/workflows/test.yml`), and both have to pass.
-- Public CI builds without `private/`. The `Private modules` check checks out BetterPvP-Private (the same-named branch, or camps/main) on pull requests into camps/main, compiles its modules and runs `NoGuiceTest` with them. Its log shows only what failed, never private source.
-- Run the tests for the modules you touched before opening a pull request. Add a unit test for each `[auto]` acceptance criterion.
-- Check line coverage with `./gradlew test coverageFloors`. It prints each module's coverage and fails if one is below its floor in `<module>/coverage-floor`. CI counts the cross-service tests too, so with Docker running use `./gradlew test :core:networkTest :clans:networkTest coverageFloors` to see the same numbers. Generated jOOQ and Lombok code don't count.
-- `<module>/coverage-target` holds where the module's floor is heading, shown in the table's Target column. Money and player placement aim above the 80% services bar, game modules at 40%. A key like `core.framework.economy` is a package of a module, with its own floor and target, kept in that module's files.
-- Each module keeps its floor and target in files of its own, so pull requests for different modules don't conflict. A file may only name its own module's keys.
-- New code is held to more than its module's average: once a pull request adds or edits 100 counted lines, tests have to run 60% of them, or the `coverage` job fails. Give a new feature a test that boots its plugin with the harness and plays its flow. Check it locally with `./gradlew test newCodeCoverage`, which compares with `origin/camps/main` and lists the files with the most untested new lines. Lines moved from elsewhere in the same change don't count, and a module without tests counts as untested. The minimum is in `NewCodeCoverage`. Changing it needs a reason in the pull request description, like a floor.
-- Floors only rise. When the table says a floor can rise, raise it in the same pull request. Lowering a floor needs a reason in the pull request description.
-- `./gradlew diAllowlist` fails when a main source imports `com.google.inject` or `org.reflections`, calls `getInjector()`, or looks services up as a locator (`getPlugin(X.class).getServices()`, a static field set from `getServices()`, or a plugin's Dagger component read outside its main class, such as `getPlugin(X.class).getComponent()`), and isn't listed in `di-allowlist` at the repository root. Pass services through constructors instead. A plugin uses another plugin through its `<Plugin>Services` interface, which the main class passes into its component's factory. The list holds only the proxy's Velocity entry point: never add to it. It also fails when a main source other than a plugin's main class looks a plugin up with `getPlugin(X.class)` or `JavaPlugin.getPlugin(...)` and isn't listed in `plugin-lookup-allowlist`. Take the plugin through the constructor. That list only shrinks. CI runs it on every pull request.
-- On Windows, git needs `core.longpaths` set to check out the whole tree.
-- In a new git worktree, run `bash scripts/setup-worktree.sh` once. It copies the main checkout's `.claude/settings.local.json` and checks out `private/` when the main checkout has it. Tools that create worktrees can run it as their setup command.
-- For Claude Code, `.claude/settings.json` adds a Stop hook that compiles the source sets you changed. It needs only bash, which Git for Windows provides.
+- Unit tests: `./gradlew test`, or one module with `./gradlew :clans:test`. Cross-service tests need Docker: `./gradlew :core:networkTest :clans:networkTest`.
+- Run the tests for the modules you touched before opening a pull request. Add a unit test for each `[auto]` acceptance criterion, and give a new feature a test that boots its plugin with `PluginHarness` and plays its flow.
+- Coverage floors only rise. Lowering one, or the minimum for new code, needs a reason in the pull request description.
+- Never add to `di-allowlist` or `plugin-lookup-allowlist`. `./gradlew diAllowlist` checks both.
+- In a new git worktree, run `bash scripts/setup-worktree.sh` once. On Windows, git needs `core.longpaths` set.
 
 ## Code conventions
 
-- **Dependency injection is Dagger.** Core and every plugin build their services with it, and Guice is not on the classpath (`NoGuiceTest`). Classes are jakarta `@Singleton` and take dependencies through an `@Inject` constructor. Don't reach for static singletons or look services up.
-- **Assisted injection** is for a class that needs services and also values only known when it is built, such as a skill override built for an augment tier from the behaviour it rewrites. Mark its constructor `@AssistedInject` and those values `@Assisted` (`@Assisted("name")` when two share a type), give it a nested `@AssistedFactory interface Factory`, and inject the factory instead of the services. A class built only from such values keeps a plain constructor. Tests can pass a lambda as the factory.
-- **A plugin** has:
-  - a `<Plugin>Component` that depends on `CoreServices`. It can only use the core services listed there. To offer one more, add it to `CoreServices`, in alphabetical order.
-  - a `<Plugin>Module` that puts each feature into the feature map with `@Binds @IntoMap @ClassKey(SomeFeature.class)`.
-  - one class per feature that extends `BaseFeature`. Its injected constructor takes everything the feature registers and hands it over with `listen(...)`, `command(...)`, `tick(...)`, `reload(...)` and `provide()` (items, leaderboards, tips, achievements), so the constructor is the feature's manifest. `enable()` and `disable()` handle anything else. `FeatureRegistry` builds a feature only when its `@RunsOn` and `@PluginAdapter` allow it on this server. A feature that runs everywhere has no `@RunsOn` at all. `@RunsOn(ServerRole.ALL)` only widens a class inside a narrower package, and the roles tests reject a list of every role. `onAll = false` keeps a feature off the all-in-one `all` server, and `@RunsOn({})` puts it only there. [docs/features-by-role.md](docs/features-by-role.md) lists where each feature runs. After changing either annotation, rewrite it with `./gradlew test -PupdateFeatureDocs`.
-  - no classpath scanning. Write injected constructors out and keep them package-private, not Lombok-generated.
-  - sub-commands wired explicitly. A small, fixed set is constructor parameters of the parent command. A large or open-ended set, such as `/clan`'s, goes in a module with one `@Binds @IntoSet` per sub-command. The parent sorts the set by name once in its constructor, because set order is not guaranteed. A test then asserts that every sub-command class is bound exactly once.
-  - two tests built on core's test fixtures (`testImplementation(testFixtures(project(":core")))`). A binding test asserts `FeatureChecks.unboundHandlers("<package>")` is empty. A roles test compares `featuresPerRole(featuresIn(<Plugin>Module.class))` with a table of which features run on each role. See Shops' tests.
-- **Core** is built the same way. `CoreComponent` is the `CoreServices` plugins get, and core's own features sit in `Core{Item,World,System}Features`.
-- **Config** for new code is a typed class per feature: a Lombok `@Value` class with a static `read(ExtendedYamlConfiguration)` that reads each value with a `getOrSave` method, so missing defaults get written to the file. Provide it as a `@Singleton` `TypedConfig<X>` from `TypedConfig.of(plugin, X::read)`, which reads `config.yml`. Callers hold the `TypedConfig` and call `get()` each time they need a value, and the plugin's reload re-reads it. `FishingConfig` in Progression is the example.
+- **Dependency injection is Dagger**, in core and every plugin. Classes are jakarta `@Singleton` and take dependencies through an `@Inject` constructor that is written out and package-private, not Lombok-generated. No static singletons, service lookups or classpath scanning. A plugin uses another plugin through its `<Plugin>Services` interface.
+- **A feature** is one class that extends `BaseFeature`, bound in its plugin's module. Its constructor hands over everything the feature registers. `@RunsOn` and `@PluginAdapter` decide which servers build it.
+- Read [docs/systems/core-dependency-injection.md](docs/systems/core-dependency-injection.md) before adding a plugin, feature, sub-command, config class or assisted injection. Every core service a plugin injects has to be listed in `CoreServices`, or Dagger silently builds a second copy.
+- **Config** for new code is a typed class per feature behind a `TypedConfig<X>`. Call `get()` each time a value is needed, so a reload takes effect. `FishingConfig` in Progression is the example.
 - **Logging** uses Lombok's `@CustomLog`. Lombok is used throughout (`@Getter`, `@Builder`, and so on).
 - **Database** access is Postgres through jOOQ. Schema changes are Flyway migrations under `<module>/src/main/resources/<module>-migrations/postgres/<area>/`, named `V<yyyyMMdd>_<n>__<Description>.sql`. Never edit a migration that has shipped. Add a new one.
 - **Don't block the main thread** with database or network calls. Do them async and come back to the main thread to touch the world or a player.
-- **Talking between servers** goes through `MessageBus` in `plugins/core/.../framework/net`: `publish` to tell every server something, `request` or `ask` when an answer has to come back. Handlers run off the main thread. Payloads are flat string maps. Put the topic and message keys in the matching protocol module so plugins and services share them. Tests use `LocalMessageBus` or `RecordingMessageBus`, not NATS.
+- **Talking between servers** goes through `MessageBus` in `plugins/core/.../framework/net`: `publish` to tell every server something, `request` or `ask` when an answer has to come back. Handlers run off the main thread. Payloads are flat string maps. Put the topic and message keys in the matching protocol module. Tests use `LocalMessageBus` or `RecordingMessageBus`, not NATS.
 - **Anything a player could trigger repeatedly**, such as tab completion or chat, must not make a network call each time. Answer from a cache kept warm in the background, and cap the results.
-- Comments explain why, in plain sentences. Keep them short, and don't narrate what the code already says.
+- Comments explain why, in plain sentences. Keep them short, and don't narrate what the code already says. No banners or dividers.
 
 ## Player-facing text
 
@@ -118,11 +105,20 @@ Code:
 - In-world features are managed in-world, through an NPC or prop with nested menus. Commands are for staff.
 - Boss bars track their viewers in a `Set<Player>` of their own. Never iterate `BossBar.viewers()` to remove them.
 
+Slop, which is code that compiles but shouldn't exist. If you can't say in one sentence why a class exists, remove it:
+
+- Code nothing calls, or that only tests call.
+- Interfaces, factories, registries or config keys nobody asked for, and classes that only forward calls.
+- Null checks, `Optional` wrapping and try/catch for cases that can't happen, or a `catch (Exception e)` that logs and carries on.
+- Helpers that duplicate an existing util.
+- Magic numbers that should be config, or config that should be a literal.
+- Tests that assert nothing real, or only that a mock was called.
+
 Writing:
 
-- Javadocs describe the end state in the present tense, never what a class replaced. Not every type needs one.
+- Comments and Javadocs describe the end state in the present tense, never what the code replaced or used to do. Not every type needs a Javadoc.
 - Describe the mechanism, not the game fiction, log messages included.
-- Docs use no em-dashes or semicolons, and don't explain a design decision unless asked.
+- Docs describe the code as it is. They use no em-dashes or semicolons, and don't explain a design decision unless asked.
 
 ## Network and deployment
 
@@ -130,10 +126,10 @@ Writing:
 - A merge only builds images. Nothing reaches the cluster until someone runs the "Roll out the network" action. The exception is a change to `deploy/` on its own, which applies as soon as it's merged.
 - Server roles are `spawn`, `resource`, `camp`, `dungeon` and `event`, set in `deploy/network/values.yaml`. Every server shares the `network` realm and the NATS prefix `bpvp`.
 - Don't run `kubectl`, `deploy/up.sh`, `deploy/down.sh` or the rollout action against a shared cluster unless you were asked to.
-- To check a commit on a box, pin the whole commit with `deploy/pin.sh <commit>`, never `BPVP_TAG` alone from another checkout: the images, the charts Argo CD renders and the check scripts then all come from that commit. Pins take the full SHA (`git rev-parse <commit>`), since short ones are refused. `deploy/pin.sh ci` puts the box back.
-- Staging is the `STAGING` server of the playtest service (BetterPvP/playtest). Each Itsaplan issue gets its own playtest server when it moves to the Playtest column. ClansTest-1 is retired.
-- Playtesting is done by people. Agents don't join a server or run in-game tests.
+- To check a commit on a box, pin the full SHA with `deploy/pin.sh <commit>`, never `BPVP_TAG` alone. `deploy/README.md` explains why, and `deploy/pin.sh ci` puts the box back.
+- Playtesting is done by people, on the test box, from the pull request's own branch before it merges. CI builds no images for a pull request, so run the `Server image` and `Service images` workflows on the branch, then pin that commit. Agents don't join a server or run in-game tests.
+- Never move an Itsaplan issue to the Playtest column. It starts a paid server.
 
 ## Secrets
 
-Nothing secret goes in the repository: no tokens, passwords, database credentials or private keys. `deploy/up.sh` turns logins into Kubernetes secrets at install time, and `.claude/settings.local.json` stays local.
+This repository is public. No code from `private/` goes in it, its pull requests or its comments. Nothing secret does either: no tokens, passwords, database credentials or private keys. `deploy/up.sh` turns logins into Kubernetes secrets at install time, and `.claude/settings.local.json` stays local.

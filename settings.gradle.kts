@@ -16,7 +16,7 @@ listOf("network-protocol", "clans-protocol", "sessions", "ledger").forEach {
     include(":$it")
     project(":$it").projectDir = file("protocol/$it")
 }
-listOf("structure-format", "metrics", "service-lease").forEach {
+listOf("structure-format", "metrics", "service-lease", "hotswap-agent").forEach {
     include(":$it")
     project(":$it").projectDir = file("libs/$it")
 }

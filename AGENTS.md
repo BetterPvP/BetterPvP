@@ -40,6 +40,7 @@ Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, 
 | `libs/` | `structure-format` | Schematic capture and loading |
 | | `metrics` | Prometheus exporter and NATS metrics |
 | | `service-lease` | The lease a service holds so only one instance does the work |
+| | `hotswap-agent` | The Java agent that swaps changed classes into a test box server for `deploy/dev.sh` |
 | `tests/` | `smoke-test` | Bots join a real server and play through the basics, and its startup is checked against `startup-baseline.properties` |
 | `deploy/` | | Helm charts, Argo CD apps and scripts for the cluster. Read `deploy/README.md` and `deploy/NODES.md` before changing anything there |
 | `docker/` | | The server and proxy images |

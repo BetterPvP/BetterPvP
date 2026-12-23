@@ -14,7 +14,7 @@ gh run download <run id> -n client-view
 The run builds the server image from the branch and uploads the screenshots as `client-view`. `scene` is the path of a scene in the branch, or the steps themselves with semicolons between them, so trying one out needs no commit:
 
 ```bash
-gh workflow run smoke-test.yml --ref <branch> -f scene="command clan; wait 2; shot clan-menu"
+gh workflow run smoke-test.yml --ref <branch> -f scene="command build; wait 2; shot build-menu"
 ```
 
 Such a run takes about 8 minutes and skips the bots, so a green one says nothing about the smoke tests.

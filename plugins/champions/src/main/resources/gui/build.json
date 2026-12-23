@@ -12,17 +12,17 @@
       "params": ["slot"],
       "elements": [
         { "button": "armoury_clear", "width": 132, "height": 56, "hover": "cabinet_shelf", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } },
-        { "icon": "{slot.icon}", "x": 11, "y": 9, "width": 32, "height": 32, "tooltip": "{slot.tip}", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } },
+        { "icon": "{slot.icon}", "x": 11, "y": 6, "width": 32, "height": 32, "tooltip": "{slot.tip}", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } },
         {
           "when": "{slot.filled}",
           "then": [
             {
               "when": "{slot.long}",
-              "then": [ { "text": "{slot.name}", "x": 48, "y": 17, "width": 78, "wrap": true, "max_lines": 2, "style": "armoury_name", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } } ],
-              "else": [ { "text": "{slot.name}", "x": 48, "y": 21, "width": 78, "style": "armoury_name", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } } ]
+              "then": [ { "text": "{slot.name}", "x": 48, "y": 14, "width": 78, "wrap": true, "max_lines": 2, "style": "armoury_name", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } } ],
+              "else": [ { "text": "{slot.name}", "x": 48, "y": 18, "width": 78, "style": "armoury_name", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } } ]
             }
           ],
-          "else": [ { "text": { "key": "champions.menu.editor.slot.empty" }, "x": 48, "y": 21, "width": 78, "style": "armoury_empty", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } } ]
+          "else": [ { "text": { "key": "champions.menu.editor.slot.empty" }, "x": 48, "y": 18, "width": 78, "style": "armoury_empty", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } } ]
         },
         { "text": "{slot.label}", "x": 6, "y": 45, "width": 120, "align": "center", "style": "armoury_muted", "on_click": { "call": "change", "args": { "slot": "{slot.type}" } } }
       ]

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.io.CleanupMode;
 import org.junit.jupiter.api.io.TempDir;
 
 import javax.tools.ToolProvider;
+import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -15,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -23,6 +25,7 @@ import java.util.jar.JarOutputStream;
 import java.util.zip.ZipEntry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -169,22 +172,149 @@ class ClassSwapperTest {
         final Path jar = build(Map.of("Greeter", GREETER.formatted("\"new\""), "Idle", IDLE.formatted("old")));
 
         Files.move(jar.getParent(), root.resolve("request"));
-        final Path result = root.resolve("result");
-        for (int i = 0; i < 100 && !Files.exists(result); i++) {
-            Thread.sleep(100);
-        }
 
-        assertEquals("ok: 1 classes changed, 0 added\n", Files.readString(result));
+        assertEquals("ok: 1 classes changed, 0 added\n", answer(root));
         assertEquals("new", greeter.get());
+    }
+
+    @Test
+    void newClassExtendsANewClassOfAnotherPlugin() throws Exception {
+        final Path library = build("library.jar", Map.of("lib/Base", "package plugin.lib; public class Base { }"), "");
+        final String runner = "package plugin.addon; public class Runner implements java.util.function.Supplier<String> "
+                + "{ public String get() { return %s; } }";
+        final Path addon = build("addon.jar", Map.of("addon/Runner", runner.formatted("\"old\"")), "");
+        try (URLClassLoader libraryLoader = new URLClassLoader(new URL[]{library.toUri().toURL()}, null);
+             URLClassLoader addonLoader = new URLClassLoader(new URL[]{addon.toUri().toURL()}, libraryLoader)) {
+            libraryLoader.loadClass("plugin.lib.Base");
+            final Supplier<String> running = supplier(addonLoader, "plugin.addon.Runner");
+
+            final Path newLibrary = build("library.jar", Map.of("lib/Base", "package plugin.lib; public class Base { }",
+                    "lib/Zulu", "package plugin.lib; public class Zulu { public String word() { return \"added\"; } }"), "");
+            final Path newAddon = build("addon.jar", Map.of("addon/Runner", runner.formatted("new Alpha().word()"),
+                    "addon/Alpha", "package plugin.addon; class Alpha extends plugin.lib.Zulu { }"), "", newLibrary);
+
+            assertEquals("1 classes changed, 2 added", swapper.swap(List.of(newAddon, newLibrary)));
+            assertEquals("added", running.get());
+        }
+    }
+
+    @Test
+    void reorderedFieldsAreRefusedByNameAndNothingChanges() throws Exception {
+        final String two = GREETER.replace("private int calls;", "private int calls; private int other;");
+        loadAnotherPlugin(two.formatted("\"old\""));
+
+        final SwapException refused = assertThrows(SwapException.class, () -> swap(Map.of(
+                "Greeter", GREETER.replace("private int calls;", "private int other; private int calls;")
+                        .formatted("new Alpha().toString()"),
+                "Alpha", "package plugin; class Alpha { }")));
+
+        assertTrue(refused.getMessage().endsWith("changed more: plugin.Greeter"), refused.getMessage());
+        assertThrows(ClassNotFoundException.class, () -> loader.loadClass("plugin.Alpha"));
+    }
+
+    @Test
+    void reorderedInterfacesAreRefusedByName() throws Exception {
+        final String supplier = "java.util.function.Supplier<String>";
+        loadAnotherPlugin(GREETER.replace(supplier, supplier + ", java.io.Serializable").formatted("\"old\""));
+
+        final SwapException refused = assertThrows(SwapException.class, () -> swap(Map.of(
+                "Greeter", GREETER.replace(supplier, "java.io.Serializable, " + supplier).formatted("\"new\""))));
+
+        assertTrue(refused.getMessage().endsWith("changed more: plugin.Greeter"), refused.getMessage());
+    }
+
+    @Test
+    void reorderedMethodsAndNestedClassesAreSwapped() throws Exception {
+        final String members = "private int calls;";
+        final String first = "static class One { } static class Two { } void one() { } void two() { } ";
+        final String second = "static class Two { } static class One { } void two() { } void one() { } ";
+        loadAnotherPlugin(GREETER.replace(members, first + members).formatted("\"old\""));
+
+        swap(Map.of("Greeter", GREETER.replace(members, second + members).formatted("\"new\"")));
+
+        assertEquals("new", greeter.get());
+    }
+
+    @Test
+    void changedStaticInitializerIsReportedUntilItMatchesWhatRan() throws Exception {
+        final String text = "private int calls; static String text = \"%s\".trim();";
+        final String source = GREETER.formatted("text + \" %s\"").replace("private int calls;", text);
+        loadAnotherPlugin(source.formatted("one", "first"));
+        final String stale = ". Static values these classes already set stay until a push: plugin.Greeter";
+
+        assertEquals("1 classes changed, 0 added" + stale, swap(Map.of("Greeter", source.formatted("two", "second"))));
+        assertEquals("one second", greeter.get());
+        assertEquals("1 classes changed, 0 added" + stale, swap(Map.of("Greeter", source.formatted("two", "third"))));
+        assertEquals("1 classes changed, 0 added", swap(Map.of("Greeter", source.formatted("one", "fourth"))));
+    }
+
+    @Test
+    void classLeftOutOfOneSwapIsStillCheckedInTheNext() throws Exception {
+        swap(Map.of("Idle", IDLE.formatted("old")));
+
+        final SwapException refused = assertThrows(SwapException.class, () -> swap(Map.of(
+                "Greeter", GREETER.formatted("\"new\"").replace("private int calls;", "private int calls; int extra;"))));
+
+        assertTrue(refused.getMessage().endsWith("changed more: plugin.Greeter"), refused.getMessage());
+    }
+
+    @Test
+    void initializerThatOnlyMovedIsNotReported() throws Exception {
+        final String source = GREETER.replace("private int calls;",
+                "%s static java.util.List<String> words = java.util.List.of(\"a\", \"b\"); static { for (String w : words) w.trim(); }");
+        loadAnotherPlugin(source.formatted("", "\"old\""));
+
+        assertEquals("1 classes changed, 0 added",
+                swap(Map.of("Greeter", source.formatted("\n\n", "\"new constant\".trim()"))));
+    }
+
+    @Test
+    void agentRecoversFromAFolderLeftBehind() throws Exception {
+        final Path root = folder.resolve("agent");
+        Files.createDirectories(root.resolve("working/half"));
+        Files.writeString(root.resolve("working/half/left.txt"), "");
+        HotSwapAgent.premain(root.toString(), ByteBuddyAgent.install());
+        for (String word : List.of("one", "two")) {
+            final Path jar = build(Map.of("Greeter", GREETER.formatted("\"" + word + "\""), "Idle", IDLE.formatted("old")));
+            Files.writeString(jar.resolveSibling("notes.txt"), "");
+            Files.deleteIfExists(root.resolve("result"));
+
+            Files.move(jar.getParent(), root.resolve("request"));
+
+            assertEquals("ok: 1 classes changed, 0 added\n", answer(root));
+            assertEquals(word, greeter.get());
+            assertFalse(Files.exists(root.resolve("working")));
+        }
     }
 
     private String swap(Map<String, String> sources) throws Exception {
         return swapper.swap(List.of(build(sources)));
     }
 
-    @SuppressWarnings("unchecked")
+    private static String answer(Path root) throws Exception {
+        final Path result = root.resolve("result");
+        for (int i = 0; i < 100 && !Files.exists(result); i++) {
+            Thread.sleep(100);
+        }
+        return Files.readString(result);
+    }
+
+    // Loads the plugin again, from a build with this Greeter
+    private void loadAnotherPlugin(String source) throws Exception {
+        loader.close();
+        jarName = "again-" + jarName;
+        loader = new URLClassLoader(new URL[]{build(Map.of("Greeter", source)).toUri().toURL()}, null);
+        greeter = greeter();
+        greeter.get();
+    }
+
     private Supplier<String> greeter() throws Exception {
-        return (Supplier<String>) loader.loadClass("plugin.Greeter").getConstructor().newInstance();
+        return supplier(loader, "plugin.Greeter");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Supplier<String> supplier(ClassLoader loader, String type) throws Exception {
+        return (Supplier<String>) loader.loadClass(type).getConstructor().newInstance();
     }
 
     private Path build(Map<String, String> sources) throws IOException {
@@ -192,9 +322,14 @@ class ClassSwapperTest {
     }
 
     private Path build(Map<String, String> sources, String properties) throws IOException {
+        return build(jarName, sources, properties);
+    }
+
+    private Path build(String jarName, Map<String, String> sources, String properties, Path... classPath) throws IOException {
         final Path work = Files.createDirectories(folder.resolve("build" + builds.incrementAndGet()));
         final Path classes = Files.createDirectories(folder.resolve(work.getFileName() + "-classes"));
-        final List<String> arguments = new ArrayList<>(List.of("-d", classes.toString()));
+        final List<String> arguments = new ArrayList<>(List.of("-d", classes.toString(), "-cp",
+                String.join(File.pathSeparator, Arrays.stream(classPath).map(Path::toString).toList())));
         for (Map.Entry<String, String> source : sources.entrySet()) {
             final Path file = classes.resolve("src/" + source.getKey() + ".java");
             Files.createDirectories(file.getParent());

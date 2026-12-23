@@ -16,6 +16,8 @@ final class PluginJar {
 
     final Map<String, byte[]> classes = new HashMap<>();
     final Map<String, String> files = new HashMap<>();
+    /** The bytes a swapped class had when its static initializer ran, which a swap doesn't run again. */
+    final Map<String, byte[]> initialized = new HashMap<>();
 
     static PluginJar read(Path jar) throws IOException {
         final PluginJar read = new PluginJar();

@@ -5,6 +5,7 @@ import java.lang.instrument.Instrumentation;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -20,6 +21,8 @@ public final class HotSwapAgent {
     public static void premain(String folder, Instrumentation instrumentation) throws IOException {
         final Path root = Path.of(folder);
         Files.createDirectories(root);
+        // deploy/dev/box.sh sends nothing while this is there, and the server can have stopped during a swap
+        delete(root.resolve("working"));
         final ClassSwapper swapper = new ClassSwapper(instrumentation);
         Thread.ofPlatform().daemon().name("hotswap").start(() -> watch(root, swapper));
     }
@@ -56,11 +59,21 @@ public final class HotSwapAgent {
         } catch (Exception | LinkageError e) {
             answer = "FAIL: " + e;
         }
-        for (Path jar : jars) {
-            Files.delete(jar);
-        }
-        Files.delete(request);
+        delete(request);
         return answer;
+    }
+
+    private static void delete(Path folder) throws IOException {
+        if (!Files.exists(folder)) {
+            return;
+        }
+        final List<Path> inside;
+        try (Stream<Path> files = Files.walk(folder)) {
+            inside = files.sorted(Comparator.reverseOrder()).toList();
+        }
+        for (Path file : inside) {
+            Files.delete(file);
+        }
     }
 
     private static void answer(Path root, String text) throws IOException {

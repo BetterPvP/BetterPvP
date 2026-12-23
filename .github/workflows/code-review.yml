@@ -63,7 +63,8 @@ jobs:
           github_token: ${{ github.token }}
           plugin_marketplaces: https://github.com/anthropics/claude-plugins-official.git
           plugins: code-review@claude-plugins-official
-          prompt: ${{ steps.plan.outputs.prompt }}
+          # Temporary, to reproduce a refused call
+          prompt: /code-review:code-review ${{ github.repository }}/pull/3123
           # Sonnet runs the review to save usage, and the plugin picks the models of the agents it starts. The inline
           # comment tool only starts when it is named here.
           claude_args: >-

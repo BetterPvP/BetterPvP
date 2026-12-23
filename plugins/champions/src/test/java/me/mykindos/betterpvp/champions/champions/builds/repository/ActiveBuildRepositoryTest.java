@@ -55,7 +55,7 @@ class ActiveBuildRepositoryTest {
     }
 
     @Test
-    @DisplayName("a role the player has no builds for gets its default builds")
+    @DisplayName("a role the player has no builds for gets a starter build and three empty ones")
     void aRoleThePlayerHasNoBuildsForGetsItsDefaultBuilds() {
         final GamerBuilds builds = database.row("Knight", 2, true, null).load();
 
@@ -65,6 +65,9 @@ class ActiveBuildRepositoryTest {
             final long count = builds.getBuilds().stream().filter(build -> build.getRole() == role).count();
             assertEquals(role == Role.KNIGHT ? 1 : 4, count, role::name);
             assertEquals(role == Role.KNIGHT ? 2 : 1, builds.getActiveBuild(role).getId(), role::name);
+            for (int id = 2; role != Role.KNIGHT && id <= 4; id++) {
+                assertTrue(builds.getBuild(role, id).orElseThrow().getActiveSkills().isEmpty(), role.name() + id);
+            }
         }
     }
 

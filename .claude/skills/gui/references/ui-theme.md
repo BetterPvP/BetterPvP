@@ -1,5 +1,72 @@
 # UI theme
 
+New menus use Armoury. Limestone, further down, describes the menus drawn before it, which keep their look until each is
+redesigned.
+
+# Armoury
+
+Status: Approved
+Reference: https://claude.ai/artifact/L8jQYGfsbtt9s58NAkspd9 (the `/build` menus)
+
+Black iron frames on a timber wall, lit by a forge. The theme is the look only. Every menu gets a layout of its own,
+worked out from what players do there.
+
+`tools/gui/armoury.py` in the Resourcepack holds the palette and draws every piece. For a screen's background call
+`background()` with the light aimed at what players look at first, add scenery (`footer`, `cabinet`, `alcove`, `bar`,
+`ribbon`), then call `rim()` last. `build_menu_art.py` beside it does this for `/build`. Everything players click is a
+style on top.
+
+## Palette
+
+| Family | Dark to light | Use |
+| --- | --- | --- |
+| Iron | `0C0A0A` `171313` `231D1B` `352C28` `4A3E37` `6B5A4E` | Outlines, frame, header band, panels, buttons |
+| Timber | `1B120D` `241811` `2E1F16` `3A281C`, lit edges `4E382A` `5E4530` `6A4E38` | The wall, shelves, popup header |
+| Ember | `4A1A0C` `8A3510` `C8601C` `F0A040` `FFD98A`, deepest `35120A` | What is chosen, the main action, names |
+
+Ember is the only accent. Skill and item icons keep their own colours. A class may tint the light behind its fighter, and
+nothing else on the screen takes that tint.
+
+## Pieces
+
+| Piece | Style | States |
+| --- | --- | --- |
+| Button | `armoury_button`, label `armoury_text` | pressed, hover `armoury_light` |
+| Main action, one per screen | `armoury_primary`, label `armoury_primary` | pressed, hover `armoury_ember` |
+| Card with a riveted top bar | `armoury_card` | `armoury_card_chosen`, hover `armoury_light` |
+| Progress step | `armoury_step` | `armoury_step_chosen`, hover `armoury_light` |
+| Popup | `armoury_popup` | |
+| Click area over drawn art | `armoury_clear` | hover `armoury_light` |
+| Numbered switch, up to four | sprites `armoury/coin_<n>_on`, `_set`, `_empty` | `armoury/coin_ring` around the one being looked at |
+
+## Text styles
+
+| Style | Use |
+| --- | --- |
+| `armoury_title` | The screen's title, large |
+| `armoury_text` | Descriptions and button labels |
+| `armoury_name` | The name of a skill or item |
+| `armoury_ribbon` | A name on the ember ribbon |
+| `armoury_muted` | Labels, slot types, counters |
+| `armoury_quiet` | Tags under a name |
+| `armoury_empty` | Empty slots |
+| `armoury_error` | Refusals |
+
+## Rules
+
+- The iron frame is 5 px. The header band runs from y 4 to 27 with the title centred and large at y 9, Back on the left
+  and one secondary button or a counter on the right. Content starts at y 35 or lower.
+- Light comes from the top left, in flat steps. No smooth gradients, blur or noise.
+- One art pixel is one GUI pixel. Icons scale by whole steps.
+- Pieces stand on or hang from something, such as a shelf, a plate or a bar. Nothing floats on the wall.
+- No flavour text. An input shows only its limits. Tags are one or two plain words, shared between things that are alike.
+- Descriptions are one short sentence, on the screen where the player chooses. The full text is on hover.
+- An element has hover art or a tooltip, not both. Overlapping elements start on different 9 px rows (`y // 9`), the one
+  on top on the later row. `build_gui.py` reports breaks.
+- Not used: square tabs, icons floating on the wall, long descriptions on an overview, coloured backgrounds behind tags.
+
+# Limestone
+
 Status: Approved
 Design System: https://claude.ai/artifact/UQNMB1NX9DdJz5DRxdqjdb
 Directions canvas: https://claude.ai/artifact/3qMGQDvkzRP1s6VARyzoR2 (the Limestone kit and layouts are the last row)
@@ -135,4 +202,4 @@ Hand-placed `betterpvp:ui` glyphs `U+E000` to `U+E008` are retired.
 
 | Screen | Canvas | Status |
 | --- | --- | --- |
-| Skill menus (`/build`: class screen, class viewer, skill editor) | https://claude.ai/artifact/PoyEr6ChP8xi4nH2PHf2PP | Built (`champions:classes`, `build_editor`, `build_rename`), playtested |
+| Skill menus (`/build`: class page, skill pages, build page, rename) | https://claude.ai/artifact/L8jQYGfsbtt9s58NAkspd9 | Built in Armoury (`champions:classes`, `build_pick`, `build`, `build_rename`) |

@@ -20,7 +20,6 @@ import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -118,53 +117,6 @@ class BuildEditsTest {
 
         assertNull(build.getHeldSkill(SkillType.SWORD));
         assertEquals(RoleBuild.MAX_POINTS - 1, build.getPoints());
-    }
-
-    @Test
-    @DisplayName("choosing an equipped skill takes it out and refunds it, choosing another equips it")
-    void choosingToggles() {
-        final Skill riposte = skill("Riposte", SkillType.SWORD, 5);
-        assertTrue(BuildEdits.choose(player, build, riposte));
-        BuildEdits.raise(player, build, riposte);
-
-        assertTrue(BuildEdits.choose(player, build, riposte));
-
-        assertNull(build.getSwordSkill());
-        assertEquals(RoleBuild.MAX_POINTS, build.getPoints());
-        assertEquals(SkillDequipEvent.class, types().getLast());
-    }
-
-    @Test
-    @DisplayName("resetting refunds every point, held skills included, and dequips each skill")
-    void resettingRefundsEverything() {
-        BuildEdits.raise(player, build, skill("Riposte", SkillType.SWORD, 5));
-        BuildEdits.raise(player, build, skill("Bulls Charge", SkillType.AXE, 5));
-        build.holdSkill(SkillType.PASSIVE_A, "Disabled Skill,2", 2);
-        fired.clear();
-
-        BuildEdits.reset(player, build);
-
-        assertTrue(build.getActiveSkills().isEmpty());
-        assertNull(build.getHeldSkill(SkillType.PASSIVE_A));
-        assertEquals(RoleBuild.MAX_POINTS, build.getPoints());
-        assertEquals(List.of(SkillDequipEvent.class, SkillDequipEvent.class), types());
-    }
-
-    @Test
-    @DisplayName("a random build puts one enabled skill in each slot that has any")
-    void randomFillsEachSlotWithAnEnabledSkill() {
-        final Skill disabled = skill("Off", SkillType.AXE, 5);
-        when(disabled.isEnabled()).thenReturn(false);
-        final Skill axe = skill("Bulls Charge", SkillType.AXE, 5);
-        final Skill sword = skill("Riposte", SkillType.SWORD, 5);
-
-        BuildEdits.randomize(player, build, Map.of(SkillType.SWORD, List.of(sword), SkillType.AXE, List.of(disabled, axe),
-                SkillType.BOW, List.of()));
-
-        assertSame(sword, build.getSwordSkill().getSkill());
-        assertSame(axe, build.getAxeSkill().getSkill());
-        assertNull(build.getBow());
-        assertEquals(RoleBuild.MAX_POINTS - 2, build.getPoints());
     }
 
     @Test

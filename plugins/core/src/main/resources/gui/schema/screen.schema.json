@@ -264,13 +264,13 @@
     "field": {
       "oneOf": [
         { "type": "object", "required": ["text_field", "label"], "additionalProperties": false,
-          "properties": { "text_field": { "type": "string", "description": "State key it writes." }, "label": { "$ref": "#/definitions/text" }, "width": { "type": "integer" }, "max_length": { "type": "integer" } } },
+          "properties": { "text_field": { "type": "string", "description": "State key it writes." }, "label": { "$ref": "#/definitions/text" }, "label_style": { "$ref": "#/definitions/textStyle" }, "width": { "type": "integer" }, "max_length": { "type": "integer" } } },
         { "type": "object", "required": ["toggle", "label"], "additionalProperties": false,
-          "properties": { "toggle": { "type": "string" }, "label": { "$ref": "#/definitions/text" }, "width": { "type": "integer" } } },
+          "properties": { "toggle": { "type": "string" }, "label": { "$ref": "#/definitions/text" }, "label_style": { "$ref": "#/definitions/textStyle" }, "width": { "type": "integer" } } },
         { "type": "object", "required": ["slider", "label", "start", "end"], "additionalProperties": false,
-          "properties": { "slider": { "type": "string" }, "label": { "$ref": "#/definitions/text" }, "width": { "type": "integer" }, "start": { "type": "number" }, "end": { "type": "number" }, "step": { "type": "number" } } },
+          "properties": { "slider": { "type": "string" }, "label": { "$ref": "#/definitions/text" }, "label_style": { "$ref": "#/definitions/textStyle" }, "width": { "type": "integer" }, "start": { "type": "number" }, "end": { "type": "number" }, "step": { "type": "number" } } },
         { "type": "object", "required": ["choice", "label", "options"], "additionalProperties": false,
-          "properties": { "choice": { "type": "string" }, "label": { "$ref": "#/definitions/text" }, "width": { "type": "integer" },
+          "properties": { "choice": { "type": "string" }, "label": { "$ref": "#/definitions/text" }, "label_style": { "$ref": "#/definitions/textStyle" }, "width": { "type": "integer" },
             "options": { "type": "array", "items": { "type": "object", "required": ["id", "label"], "additionalProperties": false, "properties": { "id": { "type": "string" }, "label": { "$ref": "#/definitions/text" } } } } } }
       ]
     },

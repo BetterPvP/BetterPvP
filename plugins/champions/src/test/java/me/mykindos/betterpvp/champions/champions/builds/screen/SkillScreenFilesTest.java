@@ -3,15 +3,26 @@ package me.mykindos.betterpvp.champions.champions.builds.screen;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiRegistry;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
+import me.mykindos.betterpvp.core.menu.dialog.screen.TextWrap;
+import me.mykindos.betterpvp.core.utilities.Resources;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
+import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.MessageFormat;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,26 +35,85 @@ class SkillScreenFilesTest {
     private static final Path RESOURCES = Path.of("src/main/resources");
 
     @Test
-    @DisplayName("the class, editor and rename screens load and validate")
+    @DisplayName("the class, skill, build and rename screens load and validate")
     void screensValidate() throws IOException {
         final GuiScreens screens = screens();
 
         assertNotNull(screens.definition("champions:classes"));
-        assertNotNull(screens.definition("champions:build_editor"));
+        assertNotNull(screens.definition("champions:build_pick"));
+        assertNotNull(screens.definition("champions:build"));
         assertNotNull(screens.definition("champions:build_rename"));
         assertEquals(List.of(), screens.validate());
     }
 
     @Test
-    @DisplayName("bound portraits and skill icons are declared")
+    @DisplayName("bound badges and skill icons are declared")
     void boundSpritesDeclared() throws IOException {
         final GuiScreens screens = screens();
 
-        assertTrue(screens.hasSprite("champions", "menu/gui/classes/skills/sword_placeholder", 16, 16));
-        assertTrue(screens.hasSprite("champions", "menu/gui/classes/skills/global_passive_placeholder", 16, 16));
+        assertTrue(screens.hasSprite("champions", "builds/trait_blur", 22, 22));
+        assertTrue(screens.hasSprite("champions", "builds/trait_small_blur", 16, 16));
+        for (int size : new int[]{16, 32, 48}) {
+            assertTrue(screens.hasSprite("champions", "menu/gui/classes/skills/sword_placeholder", size, size));
+            assertTrue(screens.hasSprite("champions", "menu/gui/classes/skills/global_passive_placeholder", size, size));
+        }
     }
 
-    /** Core loads first, as on the server, since the class tabs size to core's role names. */
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "es", "ar", "fr", "nl", "de", "pl", "ru", "zh", "ja", "ko", "ms"})
+    @DisplayName("every skill has a short description, and it and the labels fit their places")
+    void textsFit(String language) throws IOException {
+        final Properties texts = texts(language);
+        final List<String> problems = new ArrayList<>();
+        texts("en").stringPropertyNames().stream().filter(key -> key.startsWith("champions.skill.") && key.endsWith(".summary"))
+                .forEach(key -> {
+                    fits(problems, texts, language, key, Resources.Font.UI, 130, 3);
+                    fits(problems, texts, language, key, Resources.Font.UI, 91, 8);
+                });
+        for (String role : List.of("knight", "brute", "assassin", "ranger", "mage", "warlock")) {
+            fits(problems, texts, language, "champions.menu.class." + role + ".tag.1", Resources.Font.UI, 70, 1);
+            fits(problems, texts, language, "champions.menu.class." + role + ".tag.2", Resources.Font.UI, 70, 1);
+        }
+        for (String slot : List.of("sword", "axe", "bow", "passive_a", "passive_b", "global")) {
+            fits(problems, texts, language, "champions.menu.pick." + slot, Resources.Font.UI_LARGE, 340, 1);
+            fits(problems, texts, language, "champions.menu.editor.slot." + slot, Resources.Font.UI, 120, 1);
+        }
+        fits(problems, texts, language, "champions.menu.classes.choose", Resources.Font.UI_LARGE, 340, 1);
+        fits(problems, texts, language, "champions.menu.classes.title", Resources.Font.UI, 50, 1);
+        fits(problems, texts, language, "champions.menu.screen.back", Resources.Font.UI, 38, 1);
+        fits(problems, texts, language, "champions.menu.pick.step", Resources.Font.UI, 46, 1);
+        fits(problems, texts, language, "champions.menu.editor.rename", Resources.Font.UI, 46, 1);
+        fits(problems, texts, language, "champions.menu.editor.slot.empty", Resources.Font.UI, 78, 1);
+        fits(problems, texts, language, "champions.menu.class.equip", Resources.Font.UI, 80, 1);
+        fits(problems, texts, language, "champions.menu.rename.title", Resources.Font.UI_LARGE, 280, 1);
+        fits(problems, texts, language, "champions.menu.rename.hint", Resources.Font.UI, 268, 2);
+        fits(problems, texts, language, "champions.menu.rename.error", Resources.Font.UI, 268, 3);
+
+        assertEquals(List.of(), problems);
+    }
+
+    private static void fits(List<String> problems, Properties texts, String language, String key, Key font, int width, int lines) {
+        final String text = texts.getProperty(key);
+        if (text == null || text.isBlank()) {
+            problems.add(key + " is missing");
+            return;
+        }
+        final Component shown = Component.text(MessageFormat.format(text, 6, 6)).font(font);
+        final List<Component> wrapped = TextWrap.lines(shown, width, 0, Locale.of(language));
+        // A single word wider than the place is cut, which leaves an ellipsis.
+        if (wrapped.size() > lines || wrapped.toString().contains("...")) {
+            problems.add(key + " takes " + wrapped.size() + " lines of " + width + " px: " + text);
+        }
+    }
+
+    private static Properties texts(String language) throws IOException {
+        final Properties texts = new Properties();
+        try (Reader reader = Files.newBufferedReader(RESOURCES.resolve("translations/champions_" + language + ".properties"))) {
+            texts.load(reader);
+        }
+        return texts;
+    }
+
     private static GuiScreens screens() throws IOException {
         final GuiScreens screens = new GuiScreens(new GuiRegistry(), new DialogSessions(null, null, null));
         screens.load("core", GuiScreens.class);

@@ -5,11 +5,13 @@ import me.mykindos.betterpvp.core.utilities.UtilFont;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
+import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Breaks styled text into lines that fit a width, between words. Each line takes the text's own style, so colours set
+ * Breaks styled text into lines that fit a width. Each line takes the text's own style, so colours set
  * on parts of the text are not kept.
  */
 public final class TextWrap {
@@ -21,28 +23,36 @@ public final class TextWrap {
 
     /**
      * @param maxLines the most lines to return, the last one cut with an ellipsis when the text runs on; 0 for no limit
+     * @param locale   the language's own rules say where a line may end, since not every script puts spaces between words
      */
-    public static List<Component> lines(Component text, int width, int maxLines) {
+    public static List<Component> lines(Component text, int width, int maxLines, Locale locale) {
+        final String content = PlainTextComponentSerializer.plainText().serialize(text);
+        final BreakIterator breaks = BreakIterator.getLineInstance(locale);
+        breaks.setText(content);
         final List<Component> lines = new ArrayList<>();
-        StringBuilder line = new StringBuilder();
-        final String[] words = PlainTextComponentSerializer.plainText().serialize(text).split(" ");
-        for (int index = 0; index < words.length; index++) {
-            final String candidate = line.isEmpty() ? words[index] : line + " " + words[index];
-            if (line.isEmpty() || fits(text, candidate, width)) {
-                line = new StringBuilder(candidate);
-                continue;
+        int start = 0;
+        int end = 0;
+        for (int next = breaks.following(0); next != BreakIterator.DONE; next = breaks.next()) {
+            final boolean ended = end > start && content.charAt(end - 1) == '\n';
+            if (end > start && (ended || !fits(text, content.substring(start, next).strip(), width))) {
+                if (maxLines > 0 && lines.size() == maxLines - 1) {
+                    lines.add(cut(text, content.substring(start).strip(), width));
+                    return lines;
+                }
+                lines.add(line(text, content.substring(start, end).strip(), width));
+                start = end;
             }
-            if (maxLines > 0 && lines.size() == maxLines - 1) {
-                lines.add(cut(text, line + " " + String.join(" ", List.of(words).subList(index, words.length)), width));
-                return lines;
-            }
-            lines.add(styled(text, line.toString()));
-            line = new StringBuilder(words[index]);
+            end = next;
         }
-        if (!line.isEmpty()) {
-            lines.add(fits(text, line.toString(), width) ? styled(text, line.toString()) : cut(text, line.toString(), width));
+        if (start < content.length()) {
+            lines.add(line(text, content.substring(start).strip(), width));
         }
         return lines;
+    }
+
+    /** One line, cut when a single word is wider than it. */
+    private static Component line(Component text, String content, int width) {
+        return fits(text, content, width) ? styled(text, content) : cut(text, content, width);
     }
 
     /** Pixels between wrapped lines: the menu line, or two for the heading size. */

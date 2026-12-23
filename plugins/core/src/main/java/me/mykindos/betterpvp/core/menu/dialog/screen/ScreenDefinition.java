@@ -56,6 +56,7 @@ public class ScreenDefinition {
         Kind kind;
         String bind;
         TextSpec label;
+        @Builder.Default String labelStyle = "body";
         @Builder.Default int width = 200;
         @Builder.Default int maxLength = 32;
         float start;

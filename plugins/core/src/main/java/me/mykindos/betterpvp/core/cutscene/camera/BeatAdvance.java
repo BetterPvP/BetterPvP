@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.cutscene.camera;
 
 import me.mykindos.betterpvp.core.cutscene.CutsceneSession;
 import me.mykindos.betterpvp.core.cutscene.signal.Signal;
+import me.mykindos.betterpvp.core.cutscene.signal.SignalBus;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -39,9 +40,15 @@ public interface BeatAdvance {
      * player answers while the camera is still moving, a signal counted only from arrival would already have passed
      * and the beat would wait for it forever. Counting from the start means the camera finishes its move and then
      * moves on immediately, which is both correct and what it looks like it should do.
+     * <p>
+     * Once the conversation is over an earlier firing counts too, because its signals can't fire again.
      */
     static @NotNull BeatAdvance signal(@NotNull Signal signal) {
-        return (session, ticksSinceArrival) -> session.getSignals().firedSince(signal, session.getBeatStartTick());
+        return (session, ticksSinceArrival) -> {
+            final SignalBus signals = session.getSignals();
+            return signals.firedSince(signal, session.getBeatStartTick())
+                    || signal.isFromDialogue() && signals.everFired(Signal.conversationEnd()) && signals.everFired(signal);
+        };
     }
 
     /** Leave when {@code condition} holds for the viewer. Evaluated every tick, so keep it cheap. */

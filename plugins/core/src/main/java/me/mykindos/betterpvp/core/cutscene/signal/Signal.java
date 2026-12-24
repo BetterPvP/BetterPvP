@@ -73,6 +73,11 @@ public class Signal {
         return of("conversation:end");
     }
 
+    /** Whether only the dialogue track announces this, so it can't fire once the conversation is over. */
+    public boolean isFromDialogue() {
+        return key.startsWith("node:") || key.startsWith("response:") || equals(conversationEnd());
+    }
+
     @Override
     public String toString() {
         return key;

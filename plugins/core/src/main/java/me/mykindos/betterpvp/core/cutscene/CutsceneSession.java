@@ -130,7 +130,7 @@ public class CutsceneSession {
     boolean tick() {
         tick++;
         if (camera == null || marker == null) {
-            // Dialogue-only: the session lives until the conversation ends and tells the manager so.
+            // Dialogue-only: the manager ends the session once the conversation is over.
             return true;
         }
 
@@ -184,6 +184,13 @@ public class CutsceneSession {
         }
         enterBeat(next);
         return true;
+    }
+
+    /** Whether the current beat is held by an answer or a line of the dialogue that the viewer never gave or reached. */
+    boolean isWaitingOnDialogue() {
+        final Beat beat = currentBeat();
+        final Signal awaits = beat == null ? null : beat.getAwaits();
+        return awaits != null && awaits.isFromDialogue() && !signals.everFired(awaits);
     }
 
     /** Jumps straight to a beat, leaving the current one properly. The entry point for a mid-timeline playback. */

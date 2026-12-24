@@ -61,7 +61,12 @@ Everything announces itself, so the common cases need no signal strings:
 
 A beat waits with `.until(Signal…)`; a node waits with `.await(Signal.beatKey(…))`. Waits count from the beat's
 **start**, not its arrival — otherwise a long travel outlasting its dialogue would wait forever for a signal that
-already fired.
+already fired. Once the dialogue is over, a wait on something it announced earlier is released as well.
+
+When the dialogue ends without announcing the node or response the current beat waits on, the cutscene ends there and
+doesn't count as watched. So a response that declines only needs `.end()`. A beat that waits on anything else, such as
+`.hold(…)`, plays on after the dialogue. Only `.until(Signal…)` is recognised: a `BeatAdvance.anyOf(…)` or a condition
+over dialogue signals has to include its own way out. A cutscene with no camera ends with its dialogue.
 
 ## Gating
 

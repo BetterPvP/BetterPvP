@@ -94,14 +94,12 @@ public class JarSync {
         }
     }
 
-    // In the jar's own order, since a manifest has to come first
+    // In the jar's own order, since a manifest has to come first. Folders count too, since plugins look up "configs"
     private static Map<String, byte[]> read(Path jar) throws IOException {
         final Map<String, byte[]> entries = new LinkedHashMap<>();
         try (ZipInputStream in = new ZipInputStream(Files.newInputStream(jar))) {
             for (ZipEntry entry = in.getNextEntry(); entry != null; entry = in.getNextEntry()) {
-                if (!entry.isDirectory()) {
-                    entries.put(entry.getName(), in.readAllBytes());
-                }
+                entries.put(entry.getName(), in.readAllBytes());
             }
         }
         return entries;

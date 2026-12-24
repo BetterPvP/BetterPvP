@@ -251,6 +251,13 @@ class CampSettlersTest {
             }
         }
 
+        workshop.getJob().getStaff().removeFirst();
+        final Settler next = settler(CampProfessions.BUILDER);
+        next.setAssignment(workshop.getId().toString());
+        workshop.getJob().getStaff().add(next.getId());
+        assertEquals(spots.getFirst(), settlers.wayToWork(SITE, world, regions, next, from).getLast(),
+                "the others keep theirs, so the free one is taken");
+
         final Settler lost = settler(CampProfessions.BUILDER);
         lost.setAssignment("nowhere");
         assertTrue(settlers.wayToWork(SITE, world, regions, lost, from).isEmpty());

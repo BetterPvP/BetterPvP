@@ -40,6 +40,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -70,6 +71,8 @@ public class CampSettlers implements SettlerSite {
     private final ToolRack toolRack;
     private final WagePolicy wagePolicy;
     private final StructureStatusTracker tracker;
+    /** The spot of each crew member around the structure it works on, by structure. */
+    private final Map<UUID, Map<UUID, Integer>> workSpots = new HashMap<>();
 
     @Inject
     CampSettlers(@NotNull CampStore store, @NotNull SettlerConfig config, @NotNull SettlerService service,
@@ -178,14 +181,27 @@ public class CampSettlers implements SettlerSite {
         }
 
         final PlacedStructure structure = structureId(settler.getAssignment()).flatMap(holding(site)::find).orElse(null);
-        final int index = structure == null || structure.getJob() == null
-                ? -1 : structure.getJob().getStaff().indexOf(settler.getId());
-        if (index < 0) {
+        if (structure == null || structure.getJob() == null
+                || !structure.getJob().getStaff().contains(settler.getId())) {
             return List.of();
         }
+        final int spot = workSpot(structure.getId(), structure.getJob(), settler.getId());
         return shapes.boundsOf(world, structure.getType(), structure.getStage(), structure.getPosition())
-                .map(bounds -> new WorkRing(world, bounds).way(from, index))
+                .map(bounds -> new WorkRing(world, bounds, structure.getPosition().getY() + 1).way(from, spot))
                 .orElseGet(List::of);
+    }
+
+    /** The first spot nobody else on the crew has. A settler keeps its spot while it is on the crew. */
+    private int workSpot(@NotNull UUID structure, @NotNull Job job, @NotNull UUID settler) {
+        final Map<UUID, Integer> taken = workSpots.computeIfAbsent(structure, id -> new HashMap<>());
+        taken.keySet().retainAll(job.getStaff());
+        return taken.computeIfAbsent(settler, id -> {
+            int spot = 0;
+            while (taken.containsValue(spot)) {
+                spot++;
+            }
+            return spot;
+        });
     }
 
     @Override

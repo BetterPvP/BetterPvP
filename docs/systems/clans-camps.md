@@ -72,9 +72,9 @@ crew, working caps) and `RecruitConfig` (arrivals, the hiring board, milestones)
     structure (Builders get +1 per Workshop stage). A profession with no entry has no working cap.
   - Settlers gather at the Great Hall's `settler_home` point, or just above the hall without one. Farmers work the
     middle of the first `farm` cuboid. Builders work around the structure whose crew they are on.
-  - `WorkRing` places a crew on a rectangle 2.5 blocks outside the structure's bounds. A Builder's place on the crew
-    decides its spot, moved along to where there is ground. The way there follows the rectangle, so nobody walks
-    through the build.
+  - `WorkRing` places a crew on a rectangle 2.5 blocks outside the structure's bounds. Each Builder
+    keeps its own spot while on the crew, moved along to where there is ground. The way there follows the rectangle, so
+    nobody walks through the build. A Builder with no way round on dry ground wanders instead.
   - A Builder's job is running while it is on the crew and the job is neither finished nor held.
   - Permissions are `CampPermissions` per rank (`camps.yml` `permissions.settlers`). The leader may do everything and
     allies nothing. Clicking a settler opens its card.

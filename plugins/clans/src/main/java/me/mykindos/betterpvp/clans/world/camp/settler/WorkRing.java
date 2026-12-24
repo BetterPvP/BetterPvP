@@ -29,11 +29,14 @@ final class WorkRing {
     private final World world;
     private final BoundingBox structure;
     private final BoundingBox ring;
+    private final int groundY;
     private final double width;
     private final double length;
     private final double perimeter;
 
-    WorkRing(@NotNull World world, @NotNull BoundingBox structure) {
+    /** @param groundY the height settlers stand at around the structure */
+    WorkRing(@NotNull World world, @NotNull BoundingBox structure, int groundY) {
+        this.groundY = groundY;
         this.world = world;
         this.structure = structure;
         this.ring = structure.clone().expand(DISTANCE, 0, DISTANCE);
@@ -44,7 +47,8 @@ final class WorkRing {
 
     /**
      * The way from {@code from} to the spot of the crew member at {@code index}, ending at the spot and facing the
-     * structure. A spot does not depend on how many others there are. Empty if there is no ground to stand on.
+     * structure. A spot does not depend on how many others there are. Empty if there is no ground to stand on, or no way
+     * around the structure on dry ground.
      */
     @NotNull List<Location> way(@NotNull Location from, int index) {
         final List<Double> spots = new ArrayList<>();
@@ -56,16 +60,16 @@ final class WorkRing {
             spots.add(spot.get());
         }
         final double end = spots.getLast();
-        final Location spot = ground(end).orElseThrow();
+        final Location spot = ground(point(end)).orElseThrow();
         final Vector towards = closestOnStructure(spot).subtract(spot.toVector());
         spot.setDirection(towards.setY(0));
 
-        final List<Location> way = new ArrayList<>(corners(along(from), end));
-        way.add(spot);
-        while (way.size() > 1 && clear(from, way.get(1))) {
-            way.removeFirst();
-        }
-        return way;
+        final double start = along(from);
+        final double ahead = ((end - start) % perimeter + perimeter) % perimeter;
+        final boolean forward = ahead <= perimeter / 2;
+        return around(from, start, spot, ahead, forward)
+                .or(() -> around(from, start, spot, ahead, !forward))
+                .orElseGet(List::of);
     }
 
     /** The closest place to {@code wanted} on the ring with ground to stand on, away from every spot in {@code taken}. */
@@ -73,7 +77,7 @@ final class WorkRing {
         for (int step = 0; step <= perimeter / 2; step++) {
             for (int side = 1; side >= -1; side -= 2) {
                 final double at = Math.floorMod((long) Math.floor(wanted) + (long) side * step, (long) perimeter);
-                final Location spot = ground(at).orElse(null);
+                final Location spot = ground(point(at)).orElse(null);
                 if (spot != null && taken.stream().map(this::point)
                         .allMatch(other -> horizontal(other, spot) >= MIN_GAP)) {
                     return Optional.of(at);
@@ -83,19 +87,34 @@ final class WorkRing {
         return Optional.empty();
     }
 
-    /** The ring's corners passed going from {@code start} to {@code end} the short way round, where there is ground. */
-    private @NotNull List<Location> corners(double start, double end) {
-        final double ahead = ((end - start) % perimeter + perimeter) % perimeter;
-        final boolean forward = ahead <= perimeter / 2;
+    /**
+     * The way to {@code spot}, which lies {@code ahead} blocks further round the ring than {@code start}, past the
+     * corners on one side of the structure. Empty if a corner it has to pass has no ground.
+     */
+    private @NotNull Optional<List<Location>> around(@NotNull Location from, double start, @NotNull Location spot,
+                                                     double ahead, boolean forward) {
         final double distance = forward ? ahead : perimeter - ahead;
-        final List<Double> corners = new ArrayList<>(List.of(0.0, width, width + length, 2 * width + length));
-        corners.replaceAll(corner -> ((forward ? corner - start : start - corner) % perimeter + perimeter) % perimeter);
-        return corners.stream()
-                .filter(passed -> passed < distance)
-                .sorted()
-                .map(passed -> ground(forward ? start + passed : start - passed))
-                .flatMap(Optional::stream)
-                .toList();
+        final List<Double> passed = new ArrayList<>(List.of(0.0, width, width + length, 2 * width + length));
+        passed.replaceAll(corner -> ((forward ? corner - start : start - corner) % perimeter + perimeter) % perimeter);
+        passed.removeIf(corner -> corner >= distance);
+        passed.sort(null);
+
+        final List<Location> way = new ArrayList<>();
+        for (double corner : passed) {
+            way.add(point(forward ? start + corner : start - corner));
+        }
+        way.add(spot);
+        while (way.size() > 1 && clear(from, way.get(1))) {
+            way.removeFirst();
+        }
+        for (int i = 0; i < way.size() - 1; i++) {
+            final Optional<Location> corner = ground(way.get(i));
+            if (corner.isEmpty()) {
+                return Optional.empty();
+            }
+            way.set(i, corner.get());
+        }
+        return Optional.of(way);
     }
 
     /** How far round the ring the place closest to {@code from} is. */
@@ -118,8 +137,7 @@ final class WorkRing {
                 && (line.isZero() || flat.rayTrace(start, line, line.length()) == null);
     }
 
-    private @NotNull Optional<Location> ground(double at) {
-        final Location point = point(at);
+    private @NotNull Optional<Location> ground(@NotNull Location point) {
         final OptionalInt feet = Footing.standingHeight(world, point.getBlockX(), point.getBlockY(), point.getBlockZ(),
                 GROUND_SEARCH, GROUND_SEARCH);
         if (feet.isEmpty()) {
@@ -128,20 +146,19 @@ final class WorkRing {
         return Optional.of(new Location(world, point.getBlockX() + 0.5, feet.getAsInt(), point.getBlockZ() + 0.5));
     }
 
-    /** The place {@code at} blocks round the ring from its lowest corner, at the structure's base. */
+    /** The place {@code at} blocks round the ring from its lowest corner. */
     private @NotNull Location point(double at) {
         final double round = (at % perimeter + perimeter) % perimeter;
-        final double y = structure.getMinY();
         if (round < width) {
-            return new Location(world, ring.getMinX() + round, y, ring.getMinZ());
+            return new Location(world, ring.getMinX() + round, groundY, ring.getMinZ());
         }
         if (round < width + length) {
-            return new Location(world, ring.getMaxX(), y, ring.getMinZ() + round - width);
+            return new Location(world, ring.getMaxX(), groundY, ring.getMinZ() + round - width);
         }
         if (round < 2 * width + length) {
-            return new Location(world, ring.getMaxX() - (round - width - length), y, ring.getMaxZ());
+            return new Location(world, ring.getMaxX() - (round - width - length), groundY, ring.getMaxZ());
         }
-        return new Location(world, ring.getMinX(), y, ring.getMaxZ() - (round - 2 * width - length));
+        return new Location(world, ring.getMinX(), groundY, ring.getMaxZ() - (round - 2 * width - length));
     }
 
     private @NotNull Vector closestOnStructure(@NotNull Location spot) {

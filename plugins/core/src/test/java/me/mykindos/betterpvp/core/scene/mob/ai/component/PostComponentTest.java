@@ -115,6 +115,24 @@ class PostComponentTest {
     }
 
     @Test
+    void asksForTheWayAgainWhenItWasLedOffBeforeItCouldSetOut() {
+        final FakeComponent higher = new FakeComponent("higher", AIControl.MOVE);
+        higher.canStart = false;
+        final TestMob mob = mob(created -> created.getAi().add(higher));
+        hasPath(true);
+        mob.tick();
+        higher.canStart = true;
+        mob.tick();
+        final int whileLedOff = asked.get();
+
+        fixture.moveBodyTo(fixture.at(-20, 64, 0));
+        higher.canStart = false;
+        tick(mob, 2);
+
+        assertEquals(whileLedOff + 1, asked.get());
+    }
+
+    @Test
     void facesTheWayThePostFacesWhileWorking() {
         final Location facing = fixture.at(20, 64, 0);
         facing.setYaw(90);

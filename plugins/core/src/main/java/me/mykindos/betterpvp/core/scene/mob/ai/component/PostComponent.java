@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.scene.mob.ai.AIControl;
 import me.mykindos.betterpvp.core.scene.mob.animation.MobAnimation;
 import org.bukkit.Location;
 import org.bukkit.entity.Mob;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -33,6 +34,7 @@ public class PostComponent implements AIComponent {
 
     private List<Location> points = List.of();
     private int next;
+    @Nullable private Location decidedAt;
     private Phase phase = Phase.UNDECIDED;
     private long restUntil;
 
@@ -73,8 +75,7 @@ public class PostComponent implements AIComponent {
             phase = Phase.UNDECIDED;
         }
         if (phase == Phase.UNDECIDED) {
-            points = way.get();
-            next = 0;
+            decide();
             if (points.isEmpty()) {
                 phase = Phase.NO_POST;
                 restUntil = restEnd();
@@ -96,6 +97,14 @@ public class PostComponent implements AIComponent {
             mob.stopMoving();
             return;
         }
+        // The controls may have been taken since the way was asked for, and the body led off by whatever took them
+        if (decidedAt != null && mob.getEntity().getLocation().distanceSquared(decidedAt) > 1) {
+            decide();
+            if (points.isEmpty()) {
+                giveUp();
+                return;
+            }
+        }
         phase = Phase.TRAVELLING;
         mob.travelTo(points.get(next), speed, this::giveUp);
     }
@@ -114,6 +123,12 @@ public class PostComponent implements AIComponent {
         if (phase == Phase.WORKING) {
             faceWork();
         }
+    }
+
+    private void decide() {
+        points = way.get();
+        next = 0;
+        decidedAt = mob.getEntity().getLocation();
     }
 
     private void faceWork() {

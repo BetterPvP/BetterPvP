@@ -14,6 +14,8 @@ import org.jetbrains.annotations.NotNull;
 @Getter
 public class Voyage {
 
+    private static final long BOARDING = -1L;
+
     private final Crew crew;
     private final Landfall destination;
     private final TransitTiming timing;
@@ -21,23 +23,28 @@ public class Voyage {
     /** The staging world the crew occupies, released when the voyage ends. */
     private final String ocean;
 
-    private final long startedAt;
+    /** When the crew was aboard and the crossing began, or {@link #BOARDING} until then. */
+    private volatile long startedAt = BOARDING;
 
     public Voyage(@NotNull Crew crew, @NotNull Landfall destination, @NotNull TransitTiming timing,
-                  @NotNull String ocean, long startedAt) {
+                  @NotNull String ocean) {
         this.crew = crew;
         this.destination = destination;
         this.timing = timing;
         this.ocean = ocean;
-        this.startedAt = startedAt;
+    }
+
+    /** Starts the clock. Until this is called no time has passed and no roll arrives. */
+    public void castOff(long now) {
+        this.startedAt = now;
     }
 
     public long elapsedSeconds(long now) {
-        return Math.max(0, (now - startedAt) / 1000L);
+        return startedAt == BOARDING ? 0 : Math.max(0, (now - startedAt) / 1000L);
     }
 
     /** Whether this roll arrives at the destination. */
     public boolean arrives(long now, double sample) {
-        return timing.arrives(elapsedSeconds(now), sample);
+        return startedAt != BOARDING && timing.arrives(elapsedSeconds(now), sample);
     }
 }

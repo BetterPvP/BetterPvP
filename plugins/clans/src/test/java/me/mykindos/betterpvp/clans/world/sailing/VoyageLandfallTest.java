@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.clans.world.sailing;
 
+import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.TransitTiming;
 import me.mykindos.betterpvp.core.world.site.crew.Crew;
 import me.mykindos.betterpvp.core.world.site.crew.CrewService;
@@ -48,9 +49,10 @@ class VoyageLandfallTest {
         when(sailors.turnBack(sailor)).thenReturn(mock(Location.class));
         when(sailors.move(any(), any())).thenReturn(CompletableFuture.completedFuture(true));
 
-        service = new VoyageService(ocean, mock(CrewService.class), sailors, mock(VoyageCues.class));
+        service = new VoyageService(ocean, mock(CrewService.class), sailors, mock(VoyageCues.class),
+                mock(SiteInstances.class));
         voyage = new Voyage(new Crew(UUID.randomUUID(), "berth", "world", 4), destination, TransitTiming.DEFAULT,
-                OCEAN, 0);
+                OCEAN);
     }
 
     @Test

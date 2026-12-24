@@ -94,9 +94,8 @@ Worker) and `RecruitConfig` (arrivals, the hiring board, milestones).
   `camp_prosperity`) every 10 minutes by the server holding the world, and deleted when the clan disbands.
   `ProsperityStanding` is a stored value with its daily snapshot. `ProsperityLeaderboard` ranks the top 10 from the
   store every 10 minutes, so unloaded camps rank too.
-- `menu/`: `SettlerCards` opens a settler's `SettlerCardMenu` (identity, kind, work) and
-  a candidate's `CandidateMenu` (Hire, Reject). Workers open their
-  crew, or the job list when they have none, and are taken off it once the job is finished or held. Dismiss needs a shift-click. `CrewMenus` opens `CrewJobsMenu` (every unfinished
+- `menu/`: `SettlerCards` opens a settler's `SettlerCardMenu` (identity and kind, nothing to
+  click but Back) and a candidate's `CandidateMenu` (Hire, Reject). `CrewMenus` opens `CrewJobsMenu` (every unfinished
   job) and `CrewMenu` (the crew, free Workers to add, how many it has and needs, speed, and how many are missing, Paused or the time left), only inside the camp.
   `SettlerItems` and `SettlerTags` are the shared items and tag glyphs. Action buttons check the rank's action and
   add the not-allowed line without it. `CandidateMenu`, `CrewJobsMenu`, `CrewMenu` and

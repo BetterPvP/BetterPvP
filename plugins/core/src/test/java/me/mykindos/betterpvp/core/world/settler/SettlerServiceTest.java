@@ -39,7 +39,6 @@ class SettlerServiceTest {
     private final AtomicLong now = new AtomicLong(1_000);
     private final List<Event> events = new ArrayList<>();
     private final FakeSite site = new FakeSite();
-    private final Player player = mock(Player.class);
 
     private MockedStatic<Bukkit> bukkit;
     private SettlerService service;
@@ -304,23 +303,6 @@ class SettlerServiceTest {
     }
 
     @Test
-    void ac12_playerActionsNeedTheSitesPermission() {
-        final Settler builder = granted(SettlerKind.WORKER);
-        site.allowed = false;
-
-        service.assign(CAMP, builder.getId(), "job-a");
-        assertEquals("core.settler.not_allowed", reason(service.unassign(player, CAMP, builder.getId())));
-        assertEquals("job-a", builder.getAssignment());
-        assertEquals("core.settler.not_allowed", reason(service.dismiss(player, CAMP, builder.getId())));
-        assertTrue(site.roster.find(builder.getId()).isPresent());
-        assertEquals(Set.of(SettlerAction.ASSIGN, SettlerAction.DISMISS), new HashSet<>(site.asked));
-
-        site.allowed = true;
-        assertTrue(service.unassign(player, CAMP, builder.getId()).isSuccess());
-        assertTrue(service.dismiss(player, CAMP, builder.getId()).isSuccess());
-    }
-
-    @Test
     void ac13_leavingTakesItOffTheRosterForGood() {
         final Settler dismissed = granted(SettlerKind.WORKER);
         final Settler removed = granted(SettlerKind.RESIDENT);
@@ -387,11 +369,9 @@ class SettlerServiceTest {
 
         private final Roster roster = new Roster();
         private final Set<UUID> running = new HashSet<>();
-        private final List<SettlerAction> asked = new ArrayList<>();
         private int population = 10;
         private int workers = 10;
         private boolean loaded = true;
-        private boolean allowed = true;
         private int changes;
         private int runningAsked;
 
@@ -417,8 +397,7 @@ class SettlerServiceTest {
 
         @Override
         public boolean allows(Player player, SiteKey site, SettlerAction action) {
-            asked.add(action);
-            return allowed;
+            return true;
         }
 
         @Override

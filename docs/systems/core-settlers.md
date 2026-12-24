@@ -80,8 +80,7 @@ An assignment is the id of the structure whose crew a Worker is on (see Crews). 
 - `assign` makes a settler Working there and fires `SettlerAssignedEvent`. It refuses a Resident
   and a move off a running job. Assigning it where it already is does nothing.
 - `unassign` makes a Working settler Idle. It is refused on a running job.
-- The `unassign` and `dismiss` that take a `Player` check `SettlerSite.allows` first and refuse with
-  `core.settler.not_allowed`. `grant`, `remove` and the forms without a player check no permission.
+- None of these check a player's permission. Whoever calls them for a player does, as `CrewService.join` does.
 
 ### Crews
 

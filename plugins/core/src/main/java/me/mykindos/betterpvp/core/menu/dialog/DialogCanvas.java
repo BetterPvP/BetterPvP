@@ -19,8 +19,8 @@ import java.util.List;
  * Art glyphs are drawn with their top at the line top (ascent 7) and are at least 8 px tall.
  * <p>
  * An element below a line top is drawn in a shifted copy of its font, so its fonts must have
- * {@link VerticalOffsets}. Characters the RPG font draws through the vanilla fallback (Arabic, Chinese, Japanese,
- * Korean) cannot be shifted, so text holding them snaps to the nearest line top instead.
+ * {@link VerticalOffsets}. Characters the vanilla font draws from unifont (Arabic, Chinese, Japanese, Korean) cannot
+ * be shifted, so text holding them snaps to the nearest line top instead.
  */
 @Getter
 public class DialogCanvas {
@@ -90,7 +90,7 @@ public class DialogCanvas {
         component.children().forEach(child -> checkShiftable(child, offset, font));
     }
 
-    /** Scripts the RPG font leaves to vanilla: Hebrew to Arabic and beyond, CJK, Hangul and compatibility forms. */
+    /** Scripts the vanilla font draws from unifont: Hebrew to Arabic and beyond, CJK, Hangul and compatibility forms. */
     private static boolean isFallback(int point) {
         return (point >= 0x0590 && point < 0x2000) || (point >= 0x2E80 && point < 0xE000) || point >= 0xF900;
     }

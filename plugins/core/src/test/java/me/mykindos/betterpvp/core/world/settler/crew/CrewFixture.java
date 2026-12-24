@@ -182,7 +182,6 @@ final class CrewFixture implements AutoCloseable {
         final Map<UUID, double[]> speeds = new HashMap<>();
         final Map<UUID, Set<String>> compatible = new HashMap<>();
         final Map<UUID, String> trades = new HashMap<>();
-        final List<List<Settler>> finished = new ArrayList<>();
         final List<List<Settler>> statsCrews = new ArrayList<>();
         CrewLimits limits = CrewLimits.NONE;
         OptionalInt builderCap = OptionalInt.empty();
@@ -250,12 +249,6 @@ final class CrewFixture implements AutoCloseable {
         @Override
         public @NotNull CrewLimits crewLimits(@NotNull SiteKey site) {
             return limits;
-        }
-
-        @Override
-        public void crewFinished(@NotNull SiteKey site, @NotNull PlacedStructure structure, @NotNull Job job,
-                                 @NotNull List<Settler> crew) {
-            finished.add(List.copyOf(crew));
         }
     }
 

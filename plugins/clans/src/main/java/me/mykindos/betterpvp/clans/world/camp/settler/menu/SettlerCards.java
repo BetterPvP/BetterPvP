@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -33,8 +32,6 @@ public class SettlerCards {
     @Getter(AccessLevel.PACKAGE)
     private final ProfessionRegistry professions;
     @Getter(AccessLevel.PACKAGE)
-    private final TraitRegistry traits;
-    @Getter(AccessLevel.PACKAGE)
     private final CrewMenus crews;
     @Getter(AccessLevel.PACKAGE)
     private final CampRecruitment recruitment;
@@ -43,11 +40,10 @@ public class SettlerCards {
 
     @Inject
     SettlerCards(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
-                 @NotNull TraitRegistry traits, @NotNull CrewMenus crews,
+                 @NotNull CrewMenus crews,
                  @NotNull CampRecruitment recruitment, @NotNull CampMorale morale) {
         this.service = service;
         this.professions = professions;
-        this.traits = traits;
         this.crews = crews;
         this.recruitment = recruitment;
         this.morale = morale;

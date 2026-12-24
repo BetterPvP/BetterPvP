@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
-import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.SettlerCards;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.ToolRack;
 import me.mykindos.betterpvp.core.world.construction.Holding;
@@ -61,7 +60,6 @@ public class CampSettlers implements SettlerSite {
     private final StructureShapes shapes;
     private final SettlerCards cards;
     private final CampBuilders builders;
-    private final CampResources resources;
     private final CampMorale morale;
     private final ToolRack toolRack;
     private final StructureStatusTracker tracker;
@@ -72,7 +70,6 @@ public class CampSettlers implements SettlerSite {
     CampSettlers(@NotNull CampStore store, @NotNull SettlerConfig config, @NotNull SettlerService service,
                  @NotNull CampPermissions permissions, @NotNull StructureShapes shapes,
                  @NotNull SettlerCards cards, @NotNull CampBuilders builders,
-                 @NotNull CampResources resources,
                  @NotNull CampMorale morale, @NotNull ToolRack toolRack,
                  @NotNull StructureStatusTracker tracker) {
         this.store = store;
@@ -81,7 +78,6 @@ public class CampSettlers implements SettlerSite {
         this.shapes = shapes;
         this.cards = cards;
         this.builders = builders;
-        this.resources = resources;
         this.morale = morale;
         this.toolRack = toolRack;
         this.tracker = tracker;
@@ -208,22 +204,12 @@ public class CampSettlers implements SettlerSite {
         if (!settler.hasProfession(CampProfessions.BUILDER)) {
             return Optional.empty();
         }
-        return Optional.of(toolRack.apply(site, builders.stats(settler, job, crew)));
+        return Optional.of(toolRack.apply(site, builders.stats(settler, job)));
     }
 
     @Override
     public @NotNull CrewLimits crewLimits(@NotNull SiteKey site) {
         return config.getCrewLimits();
-    }
-
-    /** Frugal and Patcher crews hand back part of what the job cost. */
-    @Override
-    public void crewFinished(@NotNull SiteKey site, @NotNull PlacedStructure structure, @NotNull Job job,
-                             @NotNull List<Settler> crew) {
-        final double refund = builders.refund(job, crew);
-        if (refund > 0) {
-            resources.refund(site, job.getSpent().share(refund));
-        }
     }
 
     @Override

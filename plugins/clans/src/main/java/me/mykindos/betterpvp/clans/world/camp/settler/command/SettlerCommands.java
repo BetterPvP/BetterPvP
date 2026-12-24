@@ -14,11 +14,9 @@ import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.settler.Profession;
 import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.Settler;
-import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
-import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -37,18 +35,16 @@ public class SettlerCommands {
     private final ClanManager clanManager;
     private final CampStore store;
     private final ProfessionRegistry professions;
-    private final TraitRegistry traits;
     private final SettlerConfig config;
 
     @Inject
     SettlerCommands(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull CampStore store,
-                    @NotNull ProfessionRegistry professions, @NotNull TraitRegistry traits,
+                    @NotNull ProfessionRegistry professions,
                     @NotNull SettlerConfig config) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.store = store;
         this.professions = professions;
-        this.traits = traits;
         this.config = config;
     }
 
@@ -96,7 +92,7 @@ public class SettlerCommands {
         return Component.text(settler.getName(), settler.getRarity().getColor());
     }
 
-    /** Name, rarity, profession and specialty, traits, and the start of its id. */
+    /** Name, rarity, profession and specialty, and the start of its id. */
     @NotNull Component line(@NotNull Settler settler) {
         final Profession profession = settler.getProfession() == null ? null
                 : professions.find(settler.getProfession()).orElse(null);
@@ -109,19 +105,11 @@ public class SettlerCommands {
                     .append(Component.text(")"));
         }
 
-        final List<Component> traitNames = settler.getTraits().stream()
-                .map(id -> traits.find(id)
-                        .map(trait -> Translations.component(trait.nameKey()))
-                        .orElseGet(() -> Component.text(id)))
-                .toList();
-
         return name(settler)
                 .append(Component.text(" " + settler.getId().toString().substring(0, 8), NamedTextColor.DARK_GRAY))
                 .append(Component.text(" | ", NamedTextColor.DARK_GRAY))
                 .append(settler.getRarity().displayName())
                 .append(Component.text(" | ", NamedTextColor.DARK_GRAY))
-                .append(work.color(NamedTextColor.YELLOW))
-                .append(Component.text(" | ", NamedTextColor.DARK_GRAY))
-                .append(Component.join(JoinConfiguration.commas(true), traitNames).color(NamedTextColor.GRAY));
+                .append(work.color(NamedTextColor.YELLOW));
     }
 }

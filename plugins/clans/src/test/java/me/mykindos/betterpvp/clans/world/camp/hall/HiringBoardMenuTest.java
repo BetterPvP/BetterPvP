@@ -66,7 +66,6 @@ class HiringBoardMenuTest {
         bo = candidate("Bo");
         when(recruitment.board(CAMP)).thenReturn(List.of(ada, bo));
         when(recruitment.boardRefreshAt(CAMP)).thenReturn(System.currentTimeMillis() + 600_000);
-        when(recruitment.price(any(), any())).thenReturn(250L);
         final RecruitConfig config = mock(RecruitConfig.class);
         when(config.getReroll()).thenReturn(500L);
         when(menus.getRecruitment()).thenReturn(recruitment);

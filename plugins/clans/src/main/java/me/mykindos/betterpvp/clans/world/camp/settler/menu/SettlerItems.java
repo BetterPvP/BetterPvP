@@ -4,7 +4,6 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import me.mykindos.betterpvp.core.world.settler.Profession;
 import me.mykindos.betterpvp.core.world.settler.Settler;
-import me.mykindos.betterpvp.core.world.settler.Trait;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -12,7 +11,6 @@ import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
 
 /** The items that show who a settler is, shared by its card and by a candidate's. */
 public final class SettlerItems {
@@ -52,17 +50,5 @@ public final class SettlerItems {
             view.lore(Translations.component("clans.settler.card.wanders").color(NamedTextColor.GRAY));
         }
         return view;
-    }
-
-    /** One trait, what it does and when. */
-    static @NotNull ItemView trait(@NotNull Trait trait) {
-        final String group = trait.getGroup().name().toLowerCase(Locale.ROOT);
-        return ItemView.builder()
-                .material(trait.isTradeOff() ? Material.REDSTONE : Material.GLOWSTONE_DUST)
-                .displayName(Translations.component(trait.nameKey())
-                        .color(trait.isTradeOff() ? NamedTextColor.GOLD : NamedTextColor.AQUA))
-                .lore(Translations.component(trait.descriptionKey()).color(NamedTextColor.GRAY))
-                .lore(Translations.component("clans.settler.card.group." + group).color(NamedTextColor.DARK_GRAY))
-                .build();
     }
 }

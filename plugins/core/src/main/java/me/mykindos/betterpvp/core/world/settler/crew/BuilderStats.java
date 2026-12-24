@@ -6,7 +6,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 
-/** What one Builder brings to one job, with its trade, rarity and traits already worked in. */
+/** What one Builder brings to one job, with its trade and rarity already worked in. */
 @Value
 public class BuilderStats {
 

@@ -12,9 +12,6 @@ import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
-import me.mykindos.betterpvp.core.world.settler.Trait;
-import me.mykindos.betterpvp.core.world.settler.TraitGroup;
-import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.entity.Player;
@@ -36,7 +33,6 @@ import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.lore
 import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.loreText;
 import static me.mykindos.betterpvp.clans.testing.Messages.mentions;
 import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.named;
-import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.slotNamed;
 import static me.mykindos.betterpvp.clans.testing.Messages.told;
 import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.view;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -60,7 +56,6 @@ class CandidateMenuTest {
     private final SettlerCards cards = mock(SettlerCards.class);
     private final CampRecruitment recruitment = mock(CampRecruitment.class);
     private final ProfessionRegistry professions = new ProfessionRegistry();
-    private final TraitRegistry traits = new TraitRegistry();
     private final Player player = mock(Player.class);
     private final List<Windowed> boards = new ArrayList<>();
     private final Supplier<Windowed> previous = () -> {
@@ -81,13 +76,10 @@ class CandidateMenuTest {
     void setUp() {
         backButtons = mockConstruction(BackButton.class);
         SettlerFixtures.campProfessions(professions);
-        traits.register(Trait.builder().id("haggler").key("clans.settler.trait.haggler")
-                .group(TraitGroup.SITE_WIDE).build());
         when(cards.getRecruitment()).thenReturn(recruitment);
         when(cards.getProfessions()).thenReturn(professions);
-        when(cards.getTraits()).thenReturn(traits);
         when(cards.allows(player, SITE, SettlerAction.HIRE)).thenReturn(true);
-        when(recruitment.price(SITE, candidate)).thenReturn(4_500L);
+        candidate.setPrice(4_500L);
         when(recruitment.hire(any(), any(), any())).thenReturn(CompletableFuture.completedFuture(SettlerResult.done(candidate.getSettler())));
         when(recruitment.turnAway(any(), any(), any())).thenReturn(SettlerResult.done(candidate.getSettler()));
     }
@@ -103,7 +95,6 @@ class CandidateMenuTest {
         settler.setName("Aldric Tanner");
         settler.setRarity(SettlerRarity.UNCOMMON);
         settler.setProfession(CampProfessions.BUILDER);
-        settler.setTraits(List.of("haggler"));
         return settler;
     }
 
@@ -127,16 +118,15 @@ class CandidateMenuTest {
 
         final ItemView identity = view(menu, 4).orElseThrow();
         assertTrue(loreMentions(identity, "clans.settler.recruit.price"));
-        assertTrue(loreText(identity).contains("4,500"), "the price after the camp's discounts");
+        assertTrue(loreText(identity).contains("4,500"));
         assertFalse(loreMentions(identity, "clans.settler.recruit.waits"), "no expiry, no expiry line");
         assertTrue(mentions(view(menu, 13).orElseThrow().getDisplayName(),
                 professions.find(CampProfessions.BUILDER).orElseThrow().getKey()));
-        assertTrue(slotNamed(menu, "clans.settler.trait.haggler.name").isPresent());
     }
 
     @Test
     void ac19_aFreeCandidateAndOneThatExpires() {
-        when(recruitment.price(SITE, candidate)).thenReturn(0L);
+        candidate.setPrice(0L);
         candidate.setExpiresAt(System.currentTimeMillis() + 3_600_000);
 
         final ItemView identity = view(menu(previous), 4).orElseThrow();

@@ -44,7 +44,6 @@ public class RecruitConfig implements Reloadable {
     private Map<Integer, Double> arrivalCounts = Map.of(1, 1.0);
     private SettlerOdds arrivalOdds = new SettlerOdds(Map.of(), Map.of());
     private Map<SettlerRarity, Long> arrivalPrices = Map.of();
-    private long campWideTraitPrice;
 
     private int boardSize = 4;
     private Duration boardRefresh = Duration.ofHours(12);
@@ -82,7 +81,6 @@ public class RecruitConfig implements Reloadable {
         arrivalCounts = counts.isEmpty() ? Map.of(1, 1.0) : Map.copyOf(counts);
         arrivalOdds = odds(config, "arrivals");
         arrivalPrices = prices(config.getConfigurationSection("arrivals.prices"));
-        campWideTraitPrice = config.getLong("arrivals.common-with-camp-wide-trait", 2000);
 
         boardSize = config.getInt("hiring.candidates", 4);
         boardRefresh = hours(config.getDouble("hiring.refresh-hours", 12));

@@ -383,10 +383,9 @@ and only vanish does.
 is local. `LeaderboardSync` announces which leaderboard moved and the servers told re-read it. What travels is the
 name, never the standing.
 
-**Clan alerts.** `ClanAlerts` tells every online member of a clan something. Members on this server hear it at once and
-`clans.alert` carries the clan id, the message as Gson JSON and an optional sound to the rest. `alertElsewhere` skips
-this server, for a caller that has already told everyone here. A pillage starting and a Lookout seeing a visitor land
-both go out this way.
+**Clan alerts.** `ClanAlerts` tells the online members of a clan something on every other server.
+`clans.alert` carries the clan id, the message as Gson JSON and an optional sound. A pillage starting goes out this way,
+after the server it starts on has told everyone there.
 
 **Respawn.** A clan member who dies anywhere respawns at their own camp's Barracks, sent through Placement. Players
 without a clan, and members whose camp cannot open, go to the main spawn (site `spawn`) when this server holds no

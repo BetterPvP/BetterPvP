@@ -17,9 +17,7 @@ public class ProsperityFactors {
         /** The settlers of one rarity. {@code detail} is how many there are. */
         SETTLERS,
         /** The camp's average morale, which is {@code detail}. */
-        MORALE,
-        /** The best Chronicler's share, which is {@code detail}. */
-        CHRONICLER
+        MORALE
     }
 
     /** One thing that raises or lowers Prosperity, and by how much. */

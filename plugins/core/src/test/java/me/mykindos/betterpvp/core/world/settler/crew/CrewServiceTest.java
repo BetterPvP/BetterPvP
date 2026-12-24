@@ -302,7 +302,7 @@ class CrewServiceTest {
     }
 
     @Test
-    void ac18_aBuilderTakenOffAJobWhoseTimeIsUpIsStillCredited() {
+    void ac18_aBuilderTakenOffAJobWhoseTimeIsUpIsLetGoWithItsCrew() {
         final PlacedStructure hall = finishedHall();
         final Settler first = fixture.builder(2);
         final Settler second = fixture.builder(2);
@@ -314,8 +314,6 @@ class CrewServiceTest {
 
         crews.release(CAMP, fixture.holding);
 
-        assertEquals(List.of(List.of(first, second)), fixture.site.finished);
-        assertEquals(1, second.getJobsFinished());
         assertTrue(hall.getJob().getStaff().isEmpty());
     }
 
@@ -338,9 +336,7 @@ class CrewServiceTest {
 
         assertEquals(List.of(first.getId()), hall.getJob().getStaff());
         assertEquals(hall.getId().toString(), first.getAssignment());
-        assertEquals(List.of(List.of(member)), fixture.site.finished);
         assertNull(member.getAssignment());
-        assertEquals(1, member.getJobsFinished());
     }
 
     @Test
@@ -371,9 +367,6 @@ class CrewServiceTest {
         crews.release(CAMP, fixture.holding);
         crews.release(CAMP, fixture.holding);
 
-        assertEquals(List.of(List.of(first, second)), fixture.site.finished);
-        assertEquals(1, first.getJobsFinished());
-        assertEquals(1, second.getJobsFinished(), "every member still on the roster is credited");
         assertTrue(job.getStaff().isEmpty());
         assertNull(first.getAssignment());
         assertEquals(SettlerState.IDLE, first.getState());
@@ -391,11 +384,10 @@ class CrewServiceTest {
 
         assertEquals(hall.getId().toString(), member.getAssignment());
         assertEquals(List.of(member.getId()), hall.getJob().getStaff());
-        assertTrue(fixture.site.finished.isEmpty());
     }
 
     @Test
-    void ac21_aCancelledJobLetsItsCrewGoWithoutCountingIt() {
+    void ac21_aCancelledJobLetsItsCrewGo() {
         final PlacedStructure hall = fixture.advancing();
         final Settler member = fixture.builder(5);
         fixture.enlist(hall, member);
@@ -405,12 +397,10 @@ class CrewServiceTest {
 
         assertNull(member.getAssignment());
         assertEquals(SettlerState.IDLE, member.getState());
-        assertEquals(0, member.getJobsFinished());
-        assertTrue(fixture.site.finished.isEmpty());
     }
 
     @Test
-    void ac21_aRemovedStructureLetsItsCrewGoWithoutCountingIt() {
+    void ac21_aRemovedStructureLetsItsCrewGo() {
         final PlacedStructure hall = fixture.advancing();
         final Settler member = fixture.builder(5);
         fixture.enlist(hall, member);
@@ -419,8 +409,6 @@ class CrewServiceTest {
         crews.release(CAMP, fixture.holding);
 
         assertNull(member.getAssignment());
-        assertEquals(0, member.getJobsFinished());
-        assertTrue(fixture.site.finished.isEmpty());
     }
 
     @Test
@@ -434,7 +422,6 @@ class CrewServiceTest {
         crews.sweep();
 
         assertNull(member.getAssignment());
-        assertEquals(1, member.getJobsFinished());
     }
 
     @Test

@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
 import me.mykindos.betterpvp.core.world.settler.SettlerTable;
 import me.mykindos.betterpvp.core.world.settler.SettlerTemplate;
-import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.Bukkit;
@@ -53,7 +52,7 @@ class SettlerGrantsTest {
         professions.register(Profession.construction("builder", "builder", List.of()));
         final SettlerService service = new SettlerService(professions);
         service.register("outpost", site);
-        grants = new SettlerGrants(service, new SettlerGenerator(professions, new TraitRegistry()));
+        grants = new SettlerGrants(service, new SettlerGenerator(professions));
     }
 
     @AfterEach
@@ -108,7 +107,7 @@ class SettlerGrantsTest {
     private static final class FakeSite implements SettlerSite {
 
         private final Roster roster = new Roster();
-        private SettlerTable table = new SettlerTable(Map.of(SettlerRarity.RARE, new RarityNumbers(0, 1.5, 1.6, 0)),
+        private SettlerTable table = new SettlerTable(Map.of(SettlerRarity.RARE, new RarityNumbers(1.6)),
                 List.of("Mirel"), List.of("Salt"), Map.of("dungeon", List.of("history.dungeon")));
         private int population = 10;
 

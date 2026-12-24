@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
-import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.SettlerCards;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
@@ -44,7 +43,6 @@ import org.mockito.Mockito;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -59,7 +57,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -76,7 +73,6 @@ class CampSettlersTest {
     private final StructureShapes shapes = mock(StructureShapes.class);
     private final SettlerCards cards = mock(SettlerCards.class);
     private final CampBuilders builders = mock(CampBuilders.class);
-    private final CampResources resources = mock(CampResources.class);
     private final World world = mock(World.class);
     private final RegionIndex regions = mock(RegionIndex.class);
     private final StructureStatusTracker construction = mock(StructureStatusTracker.class);
@@ -87,7 +83,7 @@ class CampSettlersTest {
     void setUp() {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
         when(construction.now()).thenAnswer(invocation -> now.get());
-        settlers = new CampSettlers(store, config, service, permissions, shapes, cards, builders, resources,
+        settlers = new CampSettlers(store, config, service, permissions, shapes, cards, builders,
                 mock(CampMorale.class), UpgradeFixtures.toolRack(StructureFixtures.campUpgrades(store)),
                 construction);
     }
@@ -100,12 +96,11 @@ class CampSettlersTest {
         return structure;
     }
 
-    private static Settler settler(String profession, String... traits) {
+    private static Settler settler(String profession) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setRarity(SettlerRarity.COMMON);
         settler.setProfession(profession);
-        settler.setTraits(new ArrayList<>(List.of(traits)));
         return settler;
     }
 
@@ -169,7 +164,7 @@ class CampSettlersTest {
         final PlacedStructure structure = underConstruction();
         final Job job = structure.getJob();
         final BuilderStats stats = new BuilderStats(2, 1.0, 0.5, null, Set.of());
-        when(builders.stats(any(), any(), any())).thenReturn(stats);
+        when(builders.stats(any(), any())).thenReturn(stats);
 
         final Settler builder = settler(CampProfessions.BUILDER);
         assertEquals(Optional.of(stats), settlers.builderStats(SITE, builder, structure, job, List.of(builder)));
@@ -177,26 +172,6 @@ class CampSettlersTest {
         assertTrue(settlers.builderStats(SITE, farmer, structure, job, List.of(farmer)).isEmpty());
         final Settler wanderer = settler(null);
         assertTrue(settlers.builderStats(SITE, wanderer, structure, job, List.of(wanderer)).isEmpty());
-    }
-
-    @Test
-    void ac11_aFinishedCrewsRefundGoesBackToTheCamp() {
-        final PlacedStructure structure = underConstruction();
-        final Job job = Job.start(JobKind.BUILD, Duration.ofMinutes(1), ResourceCost.of(Map.of("wood", 100)), 0, 0);
-        final List<Settler> crew = List.of(settler(CampProfessions.BUILDER, CampTraits.FRUGAL));
-
-        when(builders.refund(job, crew)).thenReturn(0.05);
-        settlers.crewFinished(SITE, structure, job, crew);
-        verify(resources).refund(SITE, ResourceCost.of(Map.of("wood", 5)));
-    }
-
-    @Test
-    void ac11_aCrewWithNothingToRefundHandsNothingBack() {
-        final PlacedStructure structure = underConstruction();
-        final Job job = structure.getJob();
-        when(builders.refund(any(), any())).thenReturn(0.0);
-        settlers.crewFinished(SITE, structure, job, List.of(settler(CampProfessions.BUILDER)));
-        verify(resources, never()).refund(any(), any());
     }
 
     @Test

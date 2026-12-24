@@ -3,16 +3,12 @@ package me.mykindos.betterpvp.clans.world.camp.settler.prosperity;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandEvent;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampTraits;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
-import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.world.settler.RarityNumbers;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.SettlerTable;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -22,7 +18,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,8 +26,6 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -50,20 +43,15 @@ class CampProsperityTest {
     void setUp() {
         when(config.prosperityValue(any())).thenAnswer(invocation ->
                 10 << ((SettlerRarity) invocation.getArgument(0)).ordinal());
-        when(config.trait(anyString(), anyString(), anyDouble())).thenAnswer(invocation -> invocation.getArgument(2));
-        when(config.getTable()).thenReturn(new SettlerTable(Map.of(
-                SettlerRarity.COMMON, new RarityNumbers(1, 1, 1, 0.3),
-                SettlerRarity.LEGENDARY, new RarityNumbers(3, 2, 2.2, 0.05)), List.of(), List.of(), Map.of()));
         when(settlers.roster(any())).thenReturn(Optional.empty());
-        prosperity = new CampProsperity(config, SettlerFixtures.campWideTraits(config), settlers, instances, store);
+        prosperity = new CampProsperity(config, settlers, instances, store);
     }
 
-    private Settler settler(SettlerRarity rarity, int morale, String... traits) {
+    private Settler settler(SettlerRarity rarity, int morale) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setRarity(rarity);
         settler.setMorale(morale);
-        settler.setTraits(new ArrayList<>(List.of(traits)));
         roster.getSettlers().add(settler);
         return settler;
     }
@@ -122,20 +110,6 @@ class CampProsperityTest {
     }
 
     @Test
-    void ac3_theBestChroniclerAddsItsShare() {
-        settler(SettlerRarity.LEGENDARY, 0, CampTraits.CHRONICLER);
-        settler(SettlerRarity.COMMON, 0, CampTraits.CHRONICLER);
-        assertEquals(Math.round(90 * 1.06), prosperity.of(roster));
-    }
-
-    @Test
-    void ac3_theChroniclerComesOnTopOfMorale() {
-        settler(SettlerRarity.LEGENDARY, 100, CampTraits.CHRONICLER);
-        // 80 * 1.5 * (1 + 0.03 * 2)
-        assertEquals(Math.round(80 * 1.5 * 1.06), prosperity.of(roster));
-    }
-
-    @Test
     void ac4_anEmptyCampHasNone() {
         assertEquals(0, prosperity.of(roster));
     }
@@ -151,14 +125,14 @@ class CampProsperityTest {
     }
 
     @Test
-    void ac5_theFactorsAreRaritiesThenMoraleThenChronicler() {
-        settler(SettlerRarity.LEGENDARY, 60, CampTraits.CHRONICLER);
+    void ac5_theFactorsAreRaritiesThenMorale() {
+        settler(SettlerRarity.LEGENDARY, 60);
         settler(SettlerRarity.COMMON, -20);
         settler(SettlerRarity.COMMON, 10);
         final ProsperityFactors factors = prosperity.factors(roster);
 
         assertEquals(List.of(ProsperityFactors.Kind.SETTLERS, ProsperityFactors.Kind.SETTLERS,
-                        ProsperityFactors.Kind.MORALE, ProsperityFactors.Kind.CHRONICLER),
+                        ProsperityFactors.Kind.MORALE),
                 factors.getFactors().stream().map(ProsperityFactors.Factor::getKind).toList());
         assertEquals(new ProsperityFactors.Factor(ProsperityFactors.Kind.SETTLERS, SettlerRarity.COMMON, 2, 20),
                 factors.getFactors().get(0));
@@ -167,7 +141,7 @@ class CampProsperityTest {
     }
 
     @Test
-    void ac5_lowMoraleIsANegativeFactorAndNoChroniclerMeansNoChroniclerFactor() {
+    void ac5_lowMoraleIsANegativeFactor() {
         settler(SettlerRarity.LEGENDARY, -100);
         settler(SettlerRarity.LEGENDARY, -100);
         final List<ProsperityFactors.Factor> factors = prosperity.factors(roster).getFactors();
@@ -180,7 +154,7 @@ class CampProsperityTest {
 
     @Test
     void ac6_theFactorsAddUpToTheTotal() {
-        settler(SettlerRarity.LEGENDARY, 60, CampTraits.CHRONICLER);
+        settler(SettlerRarity.LEGENDARY, 60);
         settler(SettlerRarity.COMMON, -20);
         settler(SettlerRarity.COMMON, 10);
         final ProsperityFactors factors = prosperity.factors(roster);

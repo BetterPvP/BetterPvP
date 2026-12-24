@@ -33,13 +33,14 @@ class SavedCampTest {
     private static final UUID ADA = UUID.randomUUID();
 
     @Test
-    void aCampSavedWithWagesLoadsWithoutThem() {
+    void aCampSavedWithWagesAndTraitsLoadsWithoutThem() {
         final Bytes storage = new Bytes();
         storage.write(Camps.keyFor(CLAN), """
                 {"wageFund": 900, "wageContributors": ["%1$s"], "wageContributions": {"%1$s": 50}, "wageContributionDay": 3,
                  "roster": {"payrollAt": 99000, "payrollCarry": 0.4,
                    "settlers": [
-                     {"id": "%1$s", "name": "Hal", "state": "STRIKING", "assignment": "job"},
+                     {"id": "%1$s", "name": "Hal", "state": "STRIKING", "assignment": "job",
+                      "traits": ["steady_hands", "greedy"], "jobsFinished": 3},
                      {"id": "%2$s", "name": "Ada", "state": "STRIKING", "unhappySince": 67890}],
                    "departures": [{"name": "Bo", "rarity": "COMMON", "reason": "UNPAID", "at": 5}]},
                  "settlerPermissions": {"MEMBER": ["ASSIGN", "PAY"], "RECRUIT": ["PAY"]},

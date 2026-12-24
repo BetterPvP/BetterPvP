@@ -16,8 +16,7 @@ import java.util.OptionalInt;
 
 /**
  * What a camp's Farmers do for its farm: crops grow faster and harvests sometimes drop more. Each Farmer at work adds
- * a share that grows with its profession stats, Green Thumb and Bountiful, is made stronger by Seasoned and Moody, and
- * rises or falls with its morale. The whole farm stops at its caps.
+ * a share that grows with its profession stats, and rises or falls with its morale. The whole farm stops at its caps.
  */
 @Singleton
 public class FarmWorkplace {
@@ -41,48 +40,19 @@ public class FarmWorkplace {
     /** How much faster crops grow on the farm, as a share. */
     public double growth(@NotNull SiteKey site) {
         return WorkplaceBonus.total(farmers(site),
-                farmer -> share(farmer, config.farm("growth", 0.10), CampTraits.GREEN_THUMB, "growth", 0.10),
+                farmer -> config.farm("growth", 0.10) * stats(farmer),
                 config.farm("max-growth", 1.0));
     }
 
     /** The chance a harvested crop on the farm drops one more. */
     public double extraDrop(@NotNull SiteKey site) {
         return WorkplaceBonus.total(farmers(site),
-                farmer -> share(farmer, config.farm("extra-drop", 0.10), CampTraits.BOUNTIFUL, "extra-drop", 0.10),
+                farmer -> config.farm("extra-drop", 0.10) * stats(farmer),
                 config.farm("max-extra-drop", 0.5));
     }
 
-    /** One Farmer's share before morale: its stats times the base, plus its own trait for this bonus, strengthened. */
-    double share(@NotNull Settler farmer, double base, @NotNull String trait, @NotNull String number, double fallback) {
-        final double strength = strength(farmer);
-        double share = base * stats(farmer, strength);
-        if (farmer.hasTrait(trait)) {
-            share += config.trait(trait, number, fallback) * strength;
-        }
-        double stronger = 1;
-        if (farmer.hasTrait(CampTraits.SEASONED)) {
-            stronger += config.trait(CampTraits.SEASONED, "bonus", 0.20) * strength;
-        }
-        if (farmer.hasTrait(CampTraits.MOODY)) {
-            stronger += config.trait(CampTraits.MOODY, "bonus", 0.30) * strength;
-        }
-        return share * stronger;
-    }
-
-    /** Its rarity's profession stats, with Prodigy and Homesick. */
-    private double stats(@NotNull Settler farmer, double strength) {
-        double stats = config.getTable().rarity(farmer.getRarity()).getStats();
-        if (farmer.hasTrait(CampTraits.PRODIGY)) {
-            stats *= 1 + config.trait(CampTraits.PRODIGY, "stats", 0.25) * strength;
-        }
-        if (farmer.hasTrait(CampTraits.HOMESICK)) {
-            stats *= 1 + config.trait(CampTraits.HOMESICK, "stats", 0.10) * strength;
-        }
-        return stats;
-    }
-
-    private double strength(@NotNull Settler farmer) {
-        return config.getTable().rarity(farmer.getRarity()).getTraitStrength();
+    private double stats(@NotNull Settler farmer) {
+        return config.getTable().rarity(farmer.getRarity()).getStats();
     }
 
     /** How many Farmers can work the farm at once, or -1 for no limit of its own. */

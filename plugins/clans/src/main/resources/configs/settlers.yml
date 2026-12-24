@@ -1,14 +1,12 @@
-# Settler numbers. Every value is a starting point for balance testing. What exists (professions, traits) is code, how
+# Settler numbers. Every value is a starting point for balance testing. Which professions exist is code, how
 # much of it is here.
 
-# What each rarity means for a settler. traits: how many it rolls. trait-strength: what its trait effects are multiplied
-# by. stats: what its profession stats are multiplied by. trade-off-chance: the chance, from 0 to 1, that each trait it
-# rolls is a trade-off.
+# What each rarity means for a settler. stats: what its profession stats are multiplied by.
 rarities:
-  common: {traits: 1, trait-strength: 1.0, stats: 1.0, trade-off-chance: 0.30}
-  uncommon: {traits: 1, trait-strength: 1.25, stats: 1.25, trade-off-chance: 0.25}
-  rare: {traits: 2, trait-strength: 1.5, stats: 1.6, trade-off-chance: 0.15}
-  legendary: {traits: 3, trait-strength: 2.0, stats: 2.2, trade-off-chance: 0.05}
+  common: {stats: 1.0}
+  uncommon: {stats: 1.25}
+  rare: {stats: 1.6}
+  legendary: {stats: 2.2}
 
 population:
   # How many settlers a camp can have, by Great Hall stage. A camp without a finished Great Hall can have none.
@@ -48,34 +46,6 @@ crews:
   compatible-bonus: 0.10
   per-rarity: {rare: 2, legendary: 1}
 
-# How strong each trait is at common rarity. Rarer settlers multiply the good part by their trait-strength, and never
-# the cost of a trade-off. Shares are fractions, so 0.15 is 15%.
-traits:
-  steady_hands: {workforce: 1}
-  tireless: {speed: 0.15, min-hours: 2}
-  frugal: {refund: 0.05}
-  foreman: {crew-speed: 0.10}
-  quick_study: {speed-per-five-jobs: 0.05, max-speed: 0.25}
-  patcher: {speed: 0.20, refund: 0.20}
-  architects_eye: {speed: 0.15}
-  loner: {alone: 0.40, in-crew: -0.20}
-  greedy: {speed: 0.15}
-  brawny: {workforce: 2, speed: -0.10}
-  prodigy: {stats: 0.25}
-  homesick: {stats: 0.10, morale: -10}
-  bard: {morale: 5}
-  cook: {food: 0.25}
-  beloved: {floor: -10}
-  content: {floor: -20}
-  moody: {swing: 2, bonus: 0.30}
-  green_thumb: {growth: 0.10}
-  bountiful: {extra-drop: 0.10}
-  seasoned: {bonus: 0.20}
-  recruiter: {sooner: 0.15}
-  haggler: {discount: 0.10}
-  quartermaster: {capacity: 0.05}
-  chronicler: {prosperity: 0.03}
-
 # How settlers feel. Morale runs from -100 to 100 and sits at 0 when nothing is happening.
 # idle-after-hours, idle-per-hour, idle-floor: a settler with a profession and nowhere to work loses idle-per-hour for
 # every hour past idle-after-hours, down to idle-floor.
@@ -104,13 +74,12 @@ farm:
   max-extra-drop: 0.5
 
 # A camp's Prosperity: each settler is worth its rarity's value, and the total is multiplied by 1 + the camp's
-# average morale / 200 and by any Chronicler. The leaderboard ranks camps by it.
+# average morale / 200. The leaderboard ranks camps by it.
 prosperity:
   values: {common: 10, uncommon: 20, rare: 40, legendary: 80}
 
 # Boats bringing settlers to a camp's Dock, only while the Dock is working. Each boat brings a number of candidates
-# rolled from count-odds, who wait wait-hours at the Dock. Odds are weights. A common candidate joins for free unless
-# it has a camp-wide trait, then it asks common-with-camp-wide-trait.
+# rolled from count-odds, who wait wait-hours at the Dock. Odds are weights.
 arrivals:
   every-hours: 4
   wait-hours: 2
@@ -118,7 +87,6 @@ arrivals:
   rarity-odds: {common: 70, uncommon: 22, rare: 7, legendary: 1}
   profession-odds: {builder: 40, farmer: 20, none: 40}
   prices: {common: 0, uncommon: 4500, rare: 15000, legendary: 60000}
-  common-with-camp-wide-trait: 2000
 
 # The hiring board at the Steward: candidates to hire for coins, a new set every refresh-hours or for reroll coins.
 hiring:

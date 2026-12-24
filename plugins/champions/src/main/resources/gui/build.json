@@ -32,10 +32,10 @@
     { "icon": "builds/build_bg_{role}", "width": 460, "height": 256 },
     {
       "when": "{tabs}",
-      "then": [ { "button": "armoury_button", "x": 12, "y": 9, "width": 64, "height": 16, "label": { "key": "champions.menu.classes.title" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "classes" } ]
+      "then": [ { "button": "armoury_button", "x": 20, "y": 9, "width": 64, "height": 15, "label": { "key": "champions.menu.classes.title" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "classes" } ]
     },
     { "text": "{name}", "x": 100, "y": 9, "width": 260, "align": "center", "style": "armoury_title" },
-    { "button": "armoury_button", "x": 398, "y": 9, "width": 50, "height": 16, "label": { "key": "champions.menu.editor.rename" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "rename" },
+    { "button": "armoury_button", "x": 390, "y": 9, "width": 50, "height": 15, "label": { "key": "champions.menu.editor.rename" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "rename" },
     { "icon": "builds/figure_alcove_{role}", "x": 172, "y": 44, "width": 116, "height": 160, "frames": 16, "fps": 8 },
     {
       "switch": "{traitCount}",

@@ -48,7 +48,10 @@ local_copy() {
 download() {
   local url=$1 sha=$2 dest=$3
   curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 300 -o "$dest" "$url" || return 1
-  echo "$sha  $dest" | sha256sum -c --status -
+  if ! echo "$sha  $dest" | sha256sum -c --status -; then
+    echo "$url does not match its sha256" >&2
+    return 1
+  fi
 }
 
 # Fetches a pinned jar to <dest>: PLUGIN_DIR first, then its url, then the store. S3 charges for every download, so the

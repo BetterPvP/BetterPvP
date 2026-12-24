@@ -5,7 +5,7 @@ Providers are read in order like the client does. Bitmap textures resolve from t
 fills every code point not yet covered from default_advances.bin, unifont flags included.
 
 Usage: python pack_font_advances.py <pack assets dir> <namespace:font> <minecraft-client.jar> <output name>
-Example: python pack_font_advances.py ../Resourcepack/pack/assets betterpvp:rpg 1.21.11.jar rpg_advances.bin
+Example: python pack_font_advances.py ../Resourcepack/packs/core/assets betterpvp:vanilla_large 26.3.jar vanilla_large_advances.bin
 """
 import io
 import json

@@ -203,6 +203,6 @@ class ShipDestinationsTest {
                 crewService, voyageService, placement);
 
         assertEquals("Gullwind Cay", ((TextComponent) course.displayName()).content());
-        assertEquals(mining.getTiming(), course.timing());
+        assertEquals(mining.getTiming(), course.timingFrom(null));
     }
 }

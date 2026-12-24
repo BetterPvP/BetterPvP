@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.core.world.site;
 
 import lombok.Value;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * How long travel to a site takes. A floor, a ceiling, and the odds on each roll in between.
@@ -13,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 public class TransitTiming {
 
     /** What a site that has not said otherwise takes. */
-    public static final TransitTiming DEFAULT = new TransitTiming(45, 120, 0.25);
+    public static final TransitTiming DEFAULT = new TransitTiming(10, 20, 0.25);
 
     /** Seconds before the first roll. Nothing can arrive before this. */
     int minSeconds;
@@ -50,12 +49,5 @@ public class TransitTiming {
     /** Whether rolling has started. Holds back the arrival cues until the crossing is in doubt. */
     public boolean isRolling(long elapsedSeconds) {
         return elapsedSeconds >= minSeconds && elapsedSeconds < maxSeconds;
-    }
-
-    /**
-     * Reads timing from config, falling back to {@link #DEFAULT} for anything unset.
-     */
-    public static @NotNull TransitTiming of(int minSeconds, int maxSeconds, double chancePerRoll) {
-        return new TransitTiming(minSeconds, maxSeconds, chancePerRoll);
     }
 }

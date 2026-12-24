@@ -13,6 +13,10 @@ voyage between them.
   the ship if they leave it.
 - `Landfall` is a voyage's destination and places the crew on arrival.
 
+A crossing takes the time in the destination's `voyage` block in `sites.yml`, or the time under `voyage.from` for the
+site the crew's ship left. The clock starts once the whole crew is aboard in the staging world, and arrival is rolled
+once a second from there.
+
 `world/ship/` holds hulls, berths and helms. `ship/crew/CrewListener` turns walking on and off the hull into joining and
 leaving a crew, and clicking a captain into asking to join. The crew rules themselves are core's
 (`core/world/site/crew/`). Clanmates and allies skip the asking.

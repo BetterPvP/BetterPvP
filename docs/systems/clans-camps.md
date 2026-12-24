@@ -27,10 +27,12 @@ clan id, so the site framework works in numbers throughout.
   markers tagged `structure:<id>` (the Dock starts broken).
 - `menu/`: `ConstructionMenu` (availability via `ConstructionChecks.unavailable`, hands out blueprints) and
   `CampPermissionsMenu` (leader edits, leader row always allowed). Players reach both only through the Steward.
-- `hall/`: the **Steward**, one NPC on the Great Hall's `steward` point. Right-click opens `GreatHallMenu`, the hub
-  for everything a clan manages: Settlers (roster), Hiring, Crews, Construction, Upgrades and
-  Permissions, nested with `BackButton`. **No player commands for camp management.** New features get a page under
-  the Steward.
+- `hall/`: the **Steward**, one NPC on the Great Hall's `steward` point. Right-click opens the Great Hall menu
+  (`HallScreens`, with `HallPages` for what each page shows): a start page that leads to the camp's resources, the
+  structures it can build and its settlers, as dialog screens in `gui/hall_*.json`. Right-click while sneaking opens
+  `GreatHallMenu`, the inventory hub that also has Hiring, Crews, Upgrades and Permissions, nested with `BackButton`.
+  **No player commands for camp management.** New features get a page under the Steward. A settler's portrait is drawn
+  from the texture its skin blueprint wears, which `settlers.yml` `portraits` names where the two differ.
 - `settler/`: the camp's settlers. See **Settlers** below.
 - `protection/`: `CampGrounds` covers the camp world with one zone (priority 1, adventure) whose `CampGroundsRule`
   denies breaking and placing and lets only members open containers, plus one zone over `farm` cuboids (priority 2,

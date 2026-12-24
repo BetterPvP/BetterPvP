@@ -337,7 +337,7 @@ class SettlerPresenceTest {
 
         materialize(settler);
 
-        final Component name = Component.text("Aldric Tanner", NamedTextColor.BLUE);
+        final Component name = Component.text("Aldric Tanner", SettlerRarity.RARE.getColor());
         final Component role = Translations.component("core.settler.kind.worker").color(NamedTextColor.YELLOW);
         boneTags.verify(() -> BoneTagAnchor.addNameplate(npc(settler), fixture.model, "head", name, role));
     }

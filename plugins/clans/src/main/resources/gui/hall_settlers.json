@@ -1,0 +1,135 @@
+{
+  "canvas": {"width": 460, "height": 271},
+  "name": {"key": "clans.camp.hall.settlers.name"},
+  "state": {
+    "count": 5,
+    "cap": 6,
+    "page": 1,
+    "pages": 2,
+    "row1": [
+      {"kind": "settler", "name": "Aldric"},
+      {"kind": "settler", "name": "Mirel"},
+      {"kind": "settler", "name": "Oswin"},
+      {"kind": "settler", "name": "Tamsin"}
+    ],
+    "row2": [
+      {"kind": "settler", "name": "Hal"},
+      {"kind": "empty", "name": "Empty"},
+      {"kind": "locked", "name": "Locked"},
+      {"kind": "locked", "name": "Locked"}
+    ]
+  },
+  "actions": ["start", "previous", "next"],
+  "components": {
+    "place": {
+      "params": ["place"],
+      "elements": [
+        {
+          "switch": "{place.kind}",
+          "cases": {
+            "settler": [{"icon": "hall/place_settler", "width": 62, "height": 90}],
+            "empty": [{"icon": "hall/place_empty", "width": 62, "height": 90}],
+            "locked": [{"icon": "hall/place_locked", "width": 62, "height": 90}]
+          }
+        },
+        {"button": "armoury_clear", "y": 10, "width": 62, "height": 80, "tooltip": "{place.tip}"},
+        {
+          "custom": "core:portrait",
+          "x": 1,
+          "y": 11,
+          "width": 60,
+          "height": 60,
+          "properties": {"texture": "{place.skin}", "size": 60, "tooltip": "{place.tip}"}
+        },
+        {
+          "text": "{place.name}",
+          "x": 1,
+          "y": 77,
+          "width": 60,
+          "align": "center",
+          "wrap": true,
+          "max_lines": 1,
+          "style": "armoury_own",
+          "tooltip": "{place.tip}"
+        }
+      ]
+    }
+  },
+  "elements": [
+    {"icon": "hall/page_settlers", "width": 460, "height": 252},
+    {"icon": "hall/frame_bottom", "y": 252, "width": 460, "height": 19},
+    {
+      "button": "armoury_button",
+      "x": 42,
+      "y": 9,
+      "width": 76,
+      "height": 15,
+      "label": {"key": "clans.camp.hall.back"},
+      "label_style": "armoury_text",
+      "hover": "armoury_light",
+      "pressed": true,
+      "on_click": "start"
+    },
+    {"text": {"key": "clans.camp.hall.settlers.name"}, "x": 120, "y": 9, "width": 220, "align": "center", "style": "armoury_title"},
+    {
+      "repeat": "row1",
+      "as": "entry",
+      "max": 4,
+      "layout": {"row": {"x": 94, "y": 36, "cell": [62, 90], "gap": 8}},
+      "children": [{"use": "place", "with": {"place": "{entry}"}}]
+    },
+    {
+      "repeat": "row2",
+      "as": "entry",
+      "max": 4,
+      "layout": {"row": {"x": 94, "y": 120, "cell": [62, 90], "gap": 8}},
+      "children": [{"use": "place", "with": {"place": "{entry}"}}]
+    },
+    {
+      "text": {"key": "clans.camp.hall.settlers.count", "args": ["{count}", "{cap}"]},
+      "x": 88,
+      "y": 228,
+      "width": 94,
+      "align": "center",
+      "style": "armoury_text"
+    },
+    {
+      "when": "{page > 1}",
+      "then": [
+        {
+          "button": "armoury_button",
+          "x": 294,
+          "y": 222,
+          "width": 20,
+          "height": 19,
+          "label": "←",
+          "label_style": "armoury_text",
+          "hover": "armoury_light",
+          "pressed": true,
+          "on_click": "previous"
+        }
+      ],
+      "else": [{"button": "armoury_disabled", "x": 294, "y": 222, "width": 20, "height": 19, "label": "←", "label_style": "armoury_empty"}]
+    },
+    {"text": "{page} / {pages}", "x": 316, "y": 228, "width": 34, "align": "center", "style": "armoury_text"},
+    {
+      "when": "{page < pages}",
+      "then": [
+        {
+          "button": "armoury_button",
+          "x": 352,
+          "y": 222,
+          "width": 20,
+          "height": 19,
+          "label": "→",
+          "label_style": "armoury_text",
+          "hover": "armoury_light",
+          "pressed": true,
+          "on_click": "next"
+        }
+      ],
+      "else": [{"button": "armoury_disabled", "x": 352, "y": 222, "width": 20, "height": 19, "label": "→", "label_style": "armoury_empty"}]
+    }
+  ],
+  "exit": {"label": {"key": "clans.camp.hall.close"}, "width": 80}
+}

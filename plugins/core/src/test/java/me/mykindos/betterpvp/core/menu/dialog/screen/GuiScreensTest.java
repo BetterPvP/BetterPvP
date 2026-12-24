@@ -6,8 +6,11 @@ import me.mykindos.betterpvp.core.menu.dialog.DialogSender;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.ObjectComponent;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.object.PlayerHeadObjectContents;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -123,6 +126,26 @@ class GuiScreensTest {
                 .build();
 
         assertTrue(screens.validate(screen).stream().anyMatch(problem -> problem.contains("with a backdrop")));
+    }
+
+    @Test
+    @DisplayName("a portrait is a player head whose color carries its size and how far down its row it starts")
+    void portraitMarker() {
+        screens.load("golden", Map.of("gui/portrait.json", """
+                {
+                  "canvas": { "width": 100, "height": 100 },
+                  "elements": [
+                    { "custom": "core:portrait", "x": 10, "y": 20, "properties": { "texture": "test:entity/{skin}", "size": 60 } }
+                  ]
+                }
+                """));
+        screens.open(player, "golden:portrait", Map.of("skin", "farmer"), Map.of());
+
+        final ObjectComponent face = shown.getLast().getBody().children().stream()
+                .filter(ObjectComponent.class::isInstance).map(ObjectComponent.class::cast).findFirst().orElseThrow();
+        assertEquals(Key.key("test:entity/farmer"), ((PlayerHeadObjectContents) face.contents()).texture());
+        // Half the size less one, and two pixels below the row that starts at 18, above the 101 that marks a portrait.
+        assertEquals(TextColor.color(0b00000_101, 29 << 3 | 0b101, 2 << 3 | 0b101), face.color());
     }
 
     @Test

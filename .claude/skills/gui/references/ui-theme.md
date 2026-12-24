@@ -33,6 +33,7 @@ nothing else on the screen takes that tint.
 | Piece | Style | States |
 | --- | --- | --- |
 | Button | `armoury_button`, label `armoury_text` | pressed, hover `armoury_light` |
+| Button that can't be used now | `armoury_disabled`, label `armoury_empty` | none, its tooltip says why |
 | Main action, one per screen | `armoury_primary`, label `armoury_primary` | pressed, hover `armoury_ember` |
 | Card with a riveted top bar | `armoury_card` | `armoury_card_chosen`, hover `armoury_light` |
 | Progress step | `armoury_step` | `armoury_step_chosen`, hover `armoury_light` |
@@ -59,6 +60,8 @@ size.
 | `armoury_quiet` | Tags under a name |
 | `armoury_empty` | Empty slots |
 | `armoury_error` | Refusals |
+| `armoury_title_error` | A large number past its limit |
+| `armoury_own` | Text that keeps its own colour, such as a name in its rarity's |
 
 ## Rules
 

@@ -38,6 +38,7 @@ public class SettlerConfig implements Reloadable {
     private List<Integer> workers = List.of();
     private int workersPerWorkshopStage;
     private final Map<String, Map<String, Object>> looks = new HashMap<>();
+    private final Map<String, String> portraits = new HashMap<>();
     private final Map<SettlerRarity, Integer> prosperityValues = new EnumMap<>(SettlerRarity.class);
     @Getter
     private CrewNumbers crewNumbers = CrewNumbers.PLAIN;
@@ -87,6 +88,12 @@ public class SettlerConfig implements Reloadable {
                     }
                 }
             }
+        }
+
+        portraits.clear();
+        final ConfigurationSection portraitSection = config.getConfigurationSection("portraits");
+        if (portraitSection != null) {
+            portraitSection.getKeys(false).forEach(skin -> portraits.put(skin, portraitSection.getString(skin)));
         }
 
         final Map<SettlerRarity, Double> strengths = new EnumMap<>(SettlerRarity.class);
@@ -155,6 +162,11 @@ public class SettlerConfig implements Reloadable {
                 String.valueOf(merged.getOrDefault("walk", "walk")),
                 String.valueOf(merged.getOrDefault("work", "idle")),
                 size instanceof Number number ? number.doubleValue() : 1.0);
+    }
+
+    /** The name of the texture that skin blueprint {@code skin} wears, its own name unless settlers.yml has another. */
+    public @NotNull String portrait(@NotNull String skin) {
+        return portraits.getOrDefault(skin, skin);
     }
 
     /** What one settler of {@code rarity} adds to its camp's Prosperity. */

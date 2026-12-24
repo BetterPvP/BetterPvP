@@ -1,0 +1,62 @@
+{
+  "canvas": {"width": 460, "height": 271},
+  "name": {"key": "clans.camp.hall.resources.name"},
+  "state": {"wood": 210, "stone": 140, "iron": 32, "stored": 382, "capacity": 500, "full": false},
+  "actions": ["start"],
+  "elements": [
+    {"icon": "hall/page_resources", "width": 460, "height": 252},
+    {"icon": "hall/frame_bottom", "y": 252, "width": 460, "height": 19},
+    {
+      "button": "armoury_button",
+      "x": 42,
+      "y": 9,
+      "width": 76,
+      "height": 15,
+      "label": {"key": "clans.camp.hall.back"},
+      "label_style": "armoury_text",
+      "hover": "armoury_light",
+      "pressed": true,
+      "on_click": "start"
+    },
+    {"text": {"key": "clans.camp.hall.resources.name"}, "x": 120, "y": 9, "width": 220, "align": "center", "style": "armoury_title"},
+    {"icon": "hall/wood", "x": 58, "y": 55, "width": 40, "height": 40},
+    {"text": {"key": "clans.camp.resource.wood"}, "x": 108, "y": 72, "width": 70, "style": "armoury_name"},
+    {
+      "when": "{full}",
+      "then": [{"text": "{wood}", "x": 162, "y": 68, "width": 104, "align": "right", "style": "armoury_title_error"}],
+      "else": [{"text": "{wood}", "x": 162, "y": 68, "width": 104, "align": "right", "style": "armoury_title"}]
+    },
+    {"icon": "hall/stone", "x": 58, "y": 108, "width": 40, "height": 40},
+    {"text": {"key": "clans.camp.resource.stone"}, "x": 108, "y": 125, "width": 70, "style": "armoury_name"},
+    {
+      "when": "{full}",
+      "then": [{"text": "{stone}", "x": 162, "y": 121, "width": 104, "align": "right", "style": "armoury_title_error"}],
+      "else": [{"text": "{stone}", "x": 162, "y": 121, "width": 104, "align": "right", "style": "armoury_title"}]
+    },
+    {"icon": "hall/iron", "x": 58, "y": 161, "width": 40, "height": 40},
+    {"text": {"key": "clans.camp.resource.iron"}, "x": 108, "y": 178, "width": 70, "style": "armoury_name"},
+    {
+      "when": "{full}",
+      "then": [{"text": "{iron}", "x": 162, "y": 174, "width": 104, "align": "right", "style": "armoury_title_error"}],
+      "else": [{"text": "{iron}", "x": 162, "y": 174, "width": 104, "align": "right", "style": "armoury_title"}]
+    },
+    {
+      "when": "{full}",
+      "then": [
+        {"icon": "hall/full_storage", "x": 51, "y": 210, "width": 226, "height": 19},
+        {"text": {"key": "clans.camp.hall.resources.full"}, "x": 51, "y": 216, "width": 226, "align": "center", "style": "armoury_text"}
+      ],
+      "else": [
+        {"text": {"key": "clans.camp.hall.resources.storage"}, "x": 54, "y": 216, "style": "armoury_muted"},
+        {"text": "{stored} / {capacity}", "x": 172, "y": 216, "width": 102, "align": "right", "style": "armoury_muted"}
+      ]
+    },
+    {"icon": "hall/bread", "x": 313, "y": 62, "width": 32, "height": 32},
+    {"icon": "hall/apple", "x": 367, "y": 62, "width": 32, "height": 32},
+    {"icon": "hall/carrot", "x": 313, "y": 115, "width": 32, "height": 32},
+    {"icon": "hall/cooked_beef", "x": 367, "y": 115, "width": 32, "height": 32},
+    {"text": {"key": "clans.camp.hall.resources.food"}, "x": 302, "y": 182, "width": 108, "align": "center", "style": "armoury_name"},
+    {"text": {"key": "clans.camp.hall.resources.food.later"}, "x": 302, "y": 200, "width": 108, "align": "center", "style": "armoury_muted"}
+  ],
+  "exit": {"label": {"key": "clans.camp.hall.close"}, "width": 80}
+}

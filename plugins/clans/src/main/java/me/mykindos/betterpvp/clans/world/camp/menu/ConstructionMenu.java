@@ -119,15 +119,23 @@ public class ConstructionMenu extends AbstractGui implements Windowed {
     }
 
     private void choose(@NotNull Player player, @NotNull CampStructure structure) {
+        if (giveBlueprint(player, camp, structure, checks, blueprints)) {
+            player.closeInventory();
+        }
+    }
+
+    /** Hands over the blueprint of {@code structure}, or tells the player why the camp cannot build it. */
+    public static boolean giveBlueprint(@NotNull Player player, @NotNull SiteKey camp, @NotNull CampStructure structure,
+                                        @NotNull ConstructionChecks checks, @NotNull BlueprintSessions blueprints) {
         final Optional<Component> unavailable = checks.unavailable(player, camp, structure);
         if (unavailable.isPresent()) {
             UtilMessage.plain(player, unavailable.get());
-            return;
+            return false;
         }
         player.getInventory().addItem(blueprints.blueprintFor(structure));
         UtilMessage.plain(player, Translations.component("clans.camp.menu.build.given",
                 structure.getDisplayName().color(NamedTextColor.WHITE)).color(NamedTextColor.GREEN));
-        player.closeInventory();
+        return true;
     }
 
     public static @NotNull Component cost(@NotNull ResourceCost cost) {

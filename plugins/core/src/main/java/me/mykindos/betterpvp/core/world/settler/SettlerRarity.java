@@ -16,7 +16,7 @@ import java.util.Locale;
 public enum SettlerRarity {
     COMMON(NamedTextColor.WHITE),
     UNCOMMON(NamedTextColor.GREEN),
-    RARE(NamedTextColor.BLUE),
+    RARE(TextColor.color(0x6EA8FF)),
     LEGENDARY(NamedTextColor.GOLD);
 
     /** What its settlers' names are shown in. */

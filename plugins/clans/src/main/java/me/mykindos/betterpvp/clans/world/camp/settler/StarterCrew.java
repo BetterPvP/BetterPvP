@@ -54,7 +54,8 @@ public class StarterCrew implements WorldContent {
 
     void grant(@NotNull SiteKey key) {
         final Camp camp = store.cached(key.getOwnerId()).orElse(null);
-        if (camp == null || camp.isStartingSettlers() || service.populationCap(key) <= 0) {
+        if (camp == null || camp.isStartingSettlers() || service.populationCap(key) <= 0
+                || config.getStartingSettlers().isEmpty()) {
             return;
         }
 

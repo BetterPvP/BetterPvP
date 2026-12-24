@@ -33,6 +33,6 @@ public class CrewNumbers {
      */
     public double speed(@NotNull List<Settler> crew, int minimum) {
         final double strength = crew.stream().mapToDouble(settler -> strength(settler.getRarity())).sum();
-        return Math.clamp(1 + (strength - minimum) * extraSpeed, 1, maxSpeed);
+        return Math.max(1, Math.min(1 + (strength - minimum) * extraSpeed, maxSpeed));
     }
 }

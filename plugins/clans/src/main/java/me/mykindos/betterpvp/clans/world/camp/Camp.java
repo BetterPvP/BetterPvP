@@ -153,6 +153,14 @@ public class Camp {
         return settlerPermissions;
     }
 
+    /** Reads a record that chose the next boat by profession instead of kind. */
+    @JsonSetter("nextBoatProfession")
+    void readNextBoatProfession(@Nullable String profession) {
+        if (profession != null) {
+            nextBoatKind = "builder".equals(profession) ? SettlerKind.WORKER : SettlerKind.RESIDENT;
+        }
+    }
+
     /** Reads saved settler permissions, leaving out any action that does not exist. */
     @JsonSetter("settlerPermissions")
     private void readSettlerPermissions(@Nullable Map<ClanMember.MemberRank, Set<String>> saved) {

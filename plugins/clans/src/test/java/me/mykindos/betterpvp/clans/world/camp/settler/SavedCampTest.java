@@ -65,6 +65,7 @@ class SavedCampTest {
         assertEquals(SettlerKind.WORKER, roster.find(HAL).orElseThrow().getKind(), "a Builder");
         assertEquals(SettlerKind.RESIDENT, roster.find(ADA).orElseThrow().getKind(), "a Farmer");
         assertEquals(SettlerKind.RESIDENT, roster.find(CY).orElseThrow().getKind(), "no profession");
+        assertEquals(SettlerKind.RESIDENT, camp.getNextBoatKind());
         assertEquals("tool_rack", camp.getHolding().find(WORKSHOP).orElseThrow().getUpgrades().get(0));
         assertEquals("Bo", roster.getDepartures().getFirst().getName());
         assertEquals(Map.of(ClanMember.MemberRank.MEMBER, Set.of(SettlerAction.ASSIGN),

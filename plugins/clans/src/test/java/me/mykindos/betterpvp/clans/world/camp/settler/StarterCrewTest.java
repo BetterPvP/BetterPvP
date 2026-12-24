@@ -92,6 +92,17 @@ class StarterCrewTest {
     }
 
     @Test
+    void aCampIsNotMarkedWhileNoStarterCanBeRead() {
+        open(crew(ShippedSettlers.config(yaml -> yaml.set("starting-settlers", List.of(
+                Map.of("kind", "wizard", "rarity", "common"))))));
+        assertFalse(camp.isStartingSettlers());
+
+        open(crew(ShippedSettlers.config()));
+        verify(service).grant(eq(SITE), any());
+        assertTrue(camp.isStartingSettlers());
+    }
+
+    @Test
     void ac35_aRefusedStarterIsSkippedAndTheOthersStillJoin() {
         when(service.grant(eq(SITE), any()))
                 .thenReturn(SettlerResult.refused("core.settler.full"))

@@ -59,7 +59,7 @@ traits:
   patcher: {speed: 0.20, refund: 0.20}
   architects_eye: {speed: 0.15}
   loner: {alone: 0.40, in-crew: -0.20}
-  greedy: {speed: 0.15, wage: 0.25}
+  greedy: {speed: 0.15}
   brawny: {workforce: 2, speed: -0.10}
   prodigy: {stats: 0.25}
   homesick: {stats: 0.10, morale: -10}
@@ -76,23 +76,7 @@ traits:
   quartermaster: {capacity: 0.05}
   chronicler: {prosperity: 0.03}
 
-# What settlers are paid from the camp's wage fund, in coins an hour, by profession and rarity. Professions not listed
-# are not paid. model: 'fixed' pays the fixed rates whatever a settler is doing, 'idle-working' pays the idle rate
-# while it waits for work and the working rate while it works. Unpaid settlers strike at once, and leave after
-# strike-hours still unpaid.
-wages:
-  model: fixed
-  strike-hours: 72
-  fixed:
-    builder: {common: 300, uncommon: 600, rare: 1200, legendary: 2500}
-  idle-working:
-    idle:
-      builder: {common: 150, uncommon: 300, rare: 600, legendary: 1250}
-    working:
-      builder: {common: 450, uncommon: 900, rare: 1800, legendary: 3750}
-
 # How settlers feel. Morale runs from -100 to 100 and sits at 0 when nothing is happening.
-# unpaid: every settler's morale while anyone is on strike over wages.
 # idle-after-hours, idle-per-hour, idle-floor: a settler with a profession and nowhere to work loses idle-per-hour for
 # every hour past idle-after-hours, down to idle-floor.
 # dismissal, dismissal-hours, dismissal-floor: each dismissal costs everyone dismissal, fading to nothing over
@@ -100,7 +84,6 @@ wages:
 # food-max: the most food can add.
 # leave-below, leave-after-hours: a settler whose morale stays below leave-below that long leaves.
 morale:
-  unpaid: -25
   idle-after-hours: 24
   idle-per-hour: -1
   idle-floor: -30

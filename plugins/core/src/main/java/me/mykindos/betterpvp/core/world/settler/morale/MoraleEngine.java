@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.function.LongSupplier;
 
 /**
- * Keeps every settler's morale current, and sends away a settler that has been unhappy for too long. Like wages, only
+ * Keeps every settler's morale current, and sends away a settler that has been unhappy for too long. Only
  * the server holding a site's world settles it.
  */
 @Singleton

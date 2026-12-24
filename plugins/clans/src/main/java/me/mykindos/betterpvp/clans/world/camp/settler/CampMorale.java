@@ -15,8 +15,8 @@ import java.time.Duration;
 import java.util.Set;
 
 /**
- * How a camp's settlers feel. Food, a Bard and any boosts raise everyone. Wages owed to strikers, a profession with
- * nowhere to work and recent dismissals bring them down. Beloved caps what idleness and dismissals can do, Content keeps a
+ * How a camp's settlers feel. Food, a Bard and any boosts raise everyone. A profession with nowhere to work and
+ * recent dismissals bring them down. Beloved caps what idleness and dismissals can do, Content keeps a
  * settler from falling too far, Moody doubles every swing, Homesick costs a little, and Loyal settlers never leave.
  */
 @Singleton
@@ -42,9 +42,6 @@ public class CampMorale implements MoraleModel {
     public int morale(@NotNull SiteKey site, @NotNull Settler settler, @NotNull Roster roster, long now) {
         double morale = food(site, roster) + campWide.best(roster, CampTraits.BARD, "morale", 5)
                 + boosts.stream().mapToInt(boost -> boost.morale(site)).sum();
-        if (!roster.inState(SettlerState.STRIKING).isEmpty()) {
-            morale += number("unpaid", -25);
-        }
 
         double troubles = idle(settler, now) + dismissals(roster, now);
         if (campWide.any(roster, CampTraits.BELOVED)) {

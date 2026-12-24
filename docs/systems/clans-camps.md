@@ -28,7 +28,7 @@ clan id, so the site framework works in numbers throughout.
 - `menu/`: `ConstructionMenu` (availability via `ConstructionChecks.unavailable`, hands out blueprints) and
   `CampPermissionsMenu` (leader edits, leader row always allowed). Players reach both only through the Steward.
 - `hall/`: the **Steward**, one NPC on the Great Hall's `steward` point. Right-click opens `GreatHallMenu`, the hub
-  for everything a clan manages: Settlers (roster), Hiring, Wages, Crews, Farm, Construction, Upgrades and
+  for everything a clan manages: Settlers (roster), Hiring, Crews, Farm, Construction, Upgrades and
   Permissions, nested with `BackButton`. **No player commands for camp management.** New features get a page under
   the Steward.
 - `settler/`: the camp's settlers. See **Settlers** below.
@@ -61,11 +61,11 @@ time, so nothing that has to survive that lives in its blocks.
 
 ## Settlers
 
-`settler/` is the camp side of core's settler framework. Rosters, rolling, crews, wages, morale and bodies work as
+`settler/` is the camp side of core's settler framework. Rosters, rolling, crews, morale and bodies work as
 `core-settlers.md` describes. The numbers are in `configs/settlers.yml`, read by `SettlerConfig` (builder numbers, trades, the starter
 crew, working caps) and `RecruitConfig` (arrivals, the hiring board, milestones).
 
-- `CampSettlers`: the camp's `SettlerSite`. The roster, wage fund and recruiting state live on the `Camp` record.
+- `CampSettlers`: the camp's `SettlerSite`. The roster and recruiting state live on the `Camp` record.
   - Population follows the Great Hall's highest standing stage (`population.by-hall-stage`, 6, 12, 20). A camp with no
     standing Great Hall has none. A disabled hall or one needing repair still counts.
   - Working caps per profession follow the hall the same way, plus `per-stage-of` for each stage of a standing
@@ -88,12 +88,10 @@ crew, working caps) and `RecruitConfig` (arrivals, the hiring board, milestones)
   part of a trait is times its trait strength, a trade-off's cost never is. Only the strongest Foreman speeds the
   others. `refund` hands back the best Frugal's share, plus the best Patcher's on a repair, when the crew finishes.
 - `CampMorale`: the `MoraleModel`. The best food (a `FoodSource`, raised by the best Cook, up to `food-max`), the best
-  Bard and every `MoraleBoost` add. Strikes anywhere, idle professionals past the grace time and fading dismissals take
+  Bard and every `MoraleBoost` add. Idle professionals past the grace time and fading dismissals take
   away. Beloved bounds idle time and dismissals together, Moody doubles the total, Content floors it, Homesick costs a
   little and Loyal never leaves.
 - `CampWideTraits`: reads camp-wide traits. Only the strongest holder counts, at its trait strength.
-- `CampWageFund`: the wage fund on the camp record, never below 0. `WageFundPaidEvent` fires when a member pays in.
-  Only Builders are paid under both shipped wage models.
 - `FarmWorkplace` and `FarmBonusListener`: each working Farmer adds growth and extra-drop shares, scaled by its stats,
   traits and morale and capped for the farm. A crop on the farm grows a stage per whole 100% and one more by chance,
   and a ripe harvest may drop one more of its first drop.
@@ -116,7 +114,7 @@ crew, working caps) and `RecruitConfig` (arrivals, the hiring board, milestones)
   (`DatabaseProsperityStore`, table `camp_prosperity`) every 10 minutes by the server holding the world, and deleted
   when the clan disbands. `ProsperityStanding` is a stored value with its daily snapshot. `ProsperityLeaderboard`
   ranks the top 10 from the store every 10 minutes, so unloaded camps rank too.
-- `menu/`: `SettlerCards` opens a settler's `SettlerCardMenu` (identity, profession and wage, morale, work, traits) and
+- `menu/`: `SettlerCards` opens a settler's `SettlerCardMenu` (identity, profession, morale, work, traits) and
   a candidate's `CandidateMenu` (Hire, Reject). Farmers are sent to and taken off the farm there. Builders open their
   crew, or the job list when they have none, and are taken off it once the job is finished or held. Dismiss needs a shift-click. `CrewMenus` opens `CrewJobsMenu` (every unfinished
   job) and `CrewMenu` (the crew, free Builders to add, Workforce against threshold, speed, and "Needs N more Workforce", Paused or the time left), only inside the camp.

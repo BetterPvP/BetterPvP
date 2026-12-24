@@ -18,11 +18,9 @@ import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.settler.Trait;
 import me.mykindos.betterpvp.core.world.settler.TraitGroup;
 import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
-import me.mykindos.betterpvp.core.world.settler.wage.Payroll;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
@@ -77,7 +75,6 @@ class SettlerCardMenuTest {
     private final SettlerCards cards = mock(SettlerCards.class);
     private final SettlerService service = mock(SettlerService.class);
     private final CrewMenus crews = mock(CrewMenus.class);
-    private final Payroll payroll = mock(Payroll.class);
     private final CampMorale morale = mock(CampMorale.class);
     private final ProfessionRegistry professions = new ProfessionRegistry();
     private final TraitRegistry traits = new TraitRegistry();
@@ -108,7 +105,6 @@ class SettlerCardMenuTest {
         when(cards.getProfessions()).thenReturn(professions);
         when(cards.getTraits()).thenReturn(traits);
         when(cards.getCrews()).thenReturn(crews);
-        when(cards.getPayroll()).thenReturn(payroll);
         when(cards.getMorale()).thenReturn(morale);
         when(cards.allows(any(), any(), any())).thenReturn(true);
         when(morale.leaveBelow()).thenReturn(-40);
@@ -160,19 +156,13 @@ class SettlerCardMenuTest {
     }
 
     @Test
-    void ac2_theProfessionItemShowsProfessionSpecialtyAndWage() {
+    void ac2_theProfessionItemShowsProfessionAndSpecialty() {
         final Settler mason = settler(CampProfessions.BUILDER);
         mason.setSpecialty(CampProfessions.MASON);
-        when(payroll.hourly(SITE, mason)).thenReturn(1199.2);
 
         final ItemView builder = professionItem(card(mason));
         assertTrue(mentions(builder.getDisplayName(), professions.find(CampProfessions.BUILDER).orElseThrow().getKey()));
         assertEquals(text(SettlerTags.role(CampProfessions.MASON).orElseThrow()), text(builder.getLore().get(0)));
-        assertTrue(loreMentions(builder, "clans.settler.card.wage"));
-        assertTrue(loreText(builder).contains("1,200"), "the wage is rounded up");
-
-        final ItemView farmer = professionItem(card(settler(CampProfessions.FARMER)));
-        assertFalse(loreMentions(farmer, "clans.settler.card.wage"), "no wage, no wage line");
 
         final ItemView wanderer = professionItem(card(settler(null)));
         assertTrue(mentions(wanderer.getDisplayName(), "clans.settler.card.no_profession"));
@@ -218,17 +208,15 @@ class SettlerCardMenuTest {
         assertTrue(view(card(farmer), 15).orElseThrow().getLore().isEmpty());
 
         farmer.setAssignment(CampGrounds.FARM);
-        farmer.setState(SettlerState.WORKING);
         final ItemView working = view(card(farmer), 15).orElseThrow();
         assertTrue(mentions(working.getDisplayName(), "clans.settler.card.state.working"));
         assertTrue(loreMentions(working, "clans.settler.card.workplace.farm"));
 
         final Settler builder = settler(CampProfessions.BUILDER);
         builder.setAssignment(UUID.randomUUID().toString());
-        builder.setState(SettlerState.STRIKING);
-        final ItemView striking = view(card(builder), 15).orElseThrow();
-        assertTrue(mentions(striking.getDisplayName(), "clans.settler.card.state.striking"));
-        assertTrue(loreMentions(striking, "clans.settler.card.workplace.construction"));
+        final ItemView building = view(card(builder), 15).orElseThrow();
+        assertTrue(mentions(building.getDisplayName(), "clans.settler.card.state.working"));
+        assertTrue(loreMentions(building, "clans.settler.card.workplace.construction"));
     }
 
     @Test
@@ -312,7 +300,7 @@ class SettlerCardMenuTest {
         final SettlerService realService = new SettlerService(professions);
         realService.register(SITE.getSiteId(), site);
         final SettlerCards real = spy(MenuProbe.build(SettlerCards.class, realService, professions, traits, morale,
-                payroll, crews));
+                crews));
         doNothing().when(real).open(player, SITE, builder.getId(), previous);
 
         click(new SettlerCardMenu(real, player, SITE, builder, previous), TAKE_OFF_CREW, player);
@@ -427,7 +415,7 @@ class SettlerCardMenuTest {
         final SettlerService realService = mock(SettlerService.class);
         when(realService.roster(SITE)).thenReturn(Optional.of(new Roster()));
         final SettlerCards real = MenuProbe.build(SettlerCards.class, realService, professions, traits,
-                mock(CampRecruitment.class), morale, payroll, crews);
+                mock(CampRecruitment.class), morale, crews);
 
         real.after(player, SITE, UUID.randomUUID(), SettlerResult.refused("core.settler.job_running"), null);
 

@@ -68,13 +68,13 @@ public class StructureUpgradesMenu extends AbstractGui implements Windowed {
     }
 
     private @NotNull SimpleItem stageItem(int stage) {
-        final Optional<String> picked = structure.upgradeAt(stage);
+        final Optional<StructureUpgrade> picked = type.pickedAt(structure, stage);
         final Component state;
         if (structure.getStage() < stage) {
             state = Translations.component("clans.camp.upgrade.menu.stage_locked").color(NamedTextColor.RED);
         } else if (picked.isPresent()) {
             state = Translations.component("clans.camp.upgrade.menu.stage_chosen",
-                    upgradeName(picked.get()).color(NamedTextColor.WHITE))
+                    upgradeName(picked.get().getId()).color(NamedTextColor.WHITE))
                     .color(NamedTextColor.GREEN);
         } else {
             state = Translations.component("clans.camp.upgrade.menu.stage_open").color(NamedTextColor.YELLOW);

@@ -129,7 +129,7 @@ public class ConstructionChecks {
         if (structure.getStage() < upgrade.getStage()) {
             return refused.apply(reason("core.construction.upgrade_locked"));
         }
-        if (structure.upgradeAt(upgrade.getStage()).isPresent()) {
+        if (type.pickedAt(structure, upgrade.getStage()).isPresent()) {
             return refused.apply(reason("core.construction.upgrade_taken"));
         }
         if (structure.getJob() != null) {

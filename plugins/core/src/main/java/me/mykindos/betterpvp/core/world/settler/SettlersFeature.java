@@ -6,17 +6,16 @@ import me.mykindos.betterpvp.core.world.settler.crew.CrewService;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewTallies;
 import me.mykindos.betterpvp.core.world.settler.morale.MoraleEngine;
 import me.mykindos.betterpvp.core.world.settler.presence.SettlerPresence;
-import me.mykindos.betterpvp.core.world.settler.wage.Payroll;
 
 /**
- * Settlers: crews, their tallies, morale, presence in the world and wages.
+ * Settlers: crews, their tallies, morale and presence in the world.
  */
 public final class SettlersFeature extends BaseFeature {
 
     @Inject
     SettlersFeature(CrewService crewService, CrewTallies crewTallies, MoraleEngine moraleEngine,
-                    SettlerPresence settlerPresence, Payroll payroll) {
+                    SettlerPresence settlerPresence) {
         listen(crewService, crewTallies, settlerPresence);
-        tick(moraleEngine, payroll);
+        tick(moraleEngine);
     }
 }

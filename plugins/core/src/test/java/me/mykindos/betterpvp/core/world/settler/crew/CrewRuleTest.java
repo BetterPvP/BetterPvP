@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.world.construction.StructurePosition;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -101,14 +100,11 @@ class CrewRuleTest {
     }
 
     @Test
-    void ac11_strikersLeaversAndBuildersWithoutStatsBringNothing() {
+    void ac11_leaversAndBuildersWithoutStatsBringNothing() {
         final PlacedStructure hall = fixture.hall(0);
         final Job job = job(JobKind.BUILD, 0);
         hall.setJob(job);
-        final Settler striker = fixture.builder(2);
-        striker.changeState(SettlerState.STRIKING, 0);
         final Settler statless = fixture.builder(-1);
-        job.getStaff().add(striker.getId());
         job.getStaff().add(statless.getId());
         job.getStaff().add(UUID.randomUUID());
 
@@ -118,14 +114,12 @@ class CrewRuleTest {
     }
 
     @Test
-    void ac11_theSiteIsAskedForEachBuilderBesideTheWorkingCrew() {
+    void ac11_theSiteIsAskedForEachBuilderBesideItsCrew() {
         final PlacedStructure hall = fixture.advancing();
         final Job job = hall.getJob();
         final Settler first = fixture.builder(3);
         final Settler second = fixture.builder(2);
-        final Settler striker = fixture.builder(4);
-        striker.changeState(SettlerState.STRIKING, 0);
-        job.getStaff().addAll(List.of(first.getId(), second.getId(), striker.getId()));
+        job.getStaff().addAll(List.of(first.getId(), second.getId()));
 
         assertEquals(5, rule.workforce(CAMP, hall, job));
         assertEquals(2, fixture.site.statsCrews.size());

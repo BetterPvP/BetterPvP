@@ -34,8 +34,7 @@ import java.util.function.BiFunction;
 
 /**
  * Great Hall upgrade: free Builders join the crews of jobs held for want of one, the longest held first, until each
- * crew has the Workforce its job needs or no Builder is left. A Builder is free while it has no assignment and is not
- * on strike. Checked every few seconds on the server holding the camp's world.
+ * crew has the Workforce its job needs or no Builder is left. A Builder is free while it has no assignment. Checked every few seconds on the server holding the camp's world.
  */
 @Singleton
 public class StandingOrders {

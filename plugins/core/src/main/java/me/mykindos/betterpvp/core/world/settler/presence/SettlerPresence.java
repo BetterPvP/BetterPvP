@@ -29,7 +29,6 @@ import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
 import me.mykindos.betterpvp.core.world.settler.SettlerState;
-import me.mykindos.betterpvp.core.world.settler.wage.SettlerStrikeEvent;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -58,7 +57,7 @@ import java.util.function.LongSupplier;
 
 /**
  * Puts every settler of a loaded site in its world and keeps them current: a body appears when a settler joins and
- * goes when it leaves, and heads off to its new workplace when its assignment changes or it starts or ends a strike.
+ * goes when it leaves, and heads off to its new workplace when its assignment changes.
  * <p>
  * The module that owns a kind of site binds {@link #content()} to that site's worlds.
  */
@@ -137,11 +136,6 @@ public class SettlerPresence implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onAssigned(@NotNull SettlerAssignedEvent event) {
         replan(event.getSite(), event.getSettler());
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onStrike(@NotNull SettlerStrikeEvent event) {
-        event.getSettlers().forEach(settler -> replan(event.getSite(), settler));
     }
 
     /** Sends every settler of {@code site} standing in {@code world} to gather near {@code spot} for a moment. */

@@ -84,7 +84,8 @@ the same reason the action would give.
   stage 0 build fits, the ledger can afford stage 0.
 - Move: allowed, the type is movable, no job, the new spot fits ignoring the structure itself, the move cost.
 - Advance: a next stage, Active with no job, requirements and gate for that stage, the bigger stage fits, its cost.
-- Upgrade: allowed, a known upgrade, its stage reached and not yet picked from, no job, Active, its cost.
+- Upgrade: allowed, a known upgrade, its stage reached and not yet picked from, no job, Active, its cost. A pick the type
+  no longer offers leaves its stage open.
 - `unavailable` and `upgradeUnavailable` take a `SiteKey` and work while the world is unloaded. They skip the fit.
 
 A required structure counts once it stands finished (`Holding.hasBuilt`). A world that is no site instance refuses a

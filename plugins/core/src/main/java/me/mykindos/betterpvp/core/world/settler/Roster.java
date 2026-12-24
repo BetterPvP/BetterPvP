@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.world.settler;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -12,13 +13,10 @@ import java.util.UUID;
 /** Every settler one owner has at one site, kept in whatever record the owning module writes down. */
 @Data
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Roster {
 
     private List<Settler> settlers = new ArrayList<>();
-    /** When wages were last settled, or 0 before they ever were. */
-    private long payrollAt;
-    /** The part of a coin owed but not yet charged, carried to the next settlement. */
-    private double payrollCarry;
     /** Settlers who left lately, newest last. */
     private List<SettlerDeparture> departures = new ArrayList<>();
 

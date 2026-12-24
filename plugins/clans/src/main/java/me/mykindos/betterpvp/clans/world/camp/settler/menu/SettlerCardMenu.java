@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.menu.button.BackButton;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.model.item.ClickActions;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
@@ -31,7 +30,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Function;
-import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
 
 /**
  * One settler: who it is, where it came from, what it does and how it feels, with buttons to put it to work or send
@@ -79,14 +77,7 @@ class SettlerCardMenu extends AbstractGui implements Windowed {
     }
 
     private @NotNull SimpleItem profession() {
-        final ItemView.ItemViewBuilder view = SettlerItems.profession(settler, profession);
-        final double wage = cards.getPayroll().hourly(site, settler);
-        if (wage > 0) {
-            view.lore(Translations.component("clans.settler.card.wage",
-                    CoinsTag.of(Component.text(UtilFormat.formatNumber((int) Math.ceil(wage)), NamedTextColor.GOLD)))
-                    .color(NamedTextColor.GRAY));
-        }
-        return new SimpleItem(view.build());
+        return new SimpleItem(SettlerItems.profession(settler, profession).build());
     }
 
     private @NotNull SimpleItem morale() {

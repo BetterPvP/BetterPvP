@@ -6,15 +6,12 @@ import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.settler.crew.BuilderStats;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewLimits;
 import me.mykindos.betterpvp.core.world.settler.morale.MoraleModel;
-import me.mykindos.betterpvp.core.world.settler.wage.CoinAccount;
-import me.mykindos.betterpvp.core.world.settler.wage.WageModel;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -84,26 +81,6 @@ public interface SettlerSite {
     /** Called once when a job its crew worked on finishes, before the crew is let go. */
     default void crewFinished(@NotNull SiteKey site, @NotNull PlacedStructure structure, @NotNull Job job,
                               @NotNull List<Settler> crew) {
-    }
-
-    /** How the site's settlers are paid, or empty if they are not. */
-    default @NotNull Optional<WageModel> wageModel(@NotNull SiteKey site) {
-        return Optional.empty();
-    }
-
-    /** Where the site's wages come from, or empty if they are not paid. */
-    default @NotNull Optional<CoinAccount> wageFund(@NotNull SiteKey site) {
-        return Optional.empty();
-    }
-
-    /** What {@code settler}'s wage is multiplied by, such as for a trait that asks for more. */
-    default double wageMultiplier(@NotNull SiteKey site, @NotNull Settler settler) {
-        return 1.0;
-    }
-
-    /** How long a settler strikes for before it leaves for good. */
-    default @NotNull Duration strikeLimit(@NotNull SiteKey site) {
-        return Duration.ofHours(72);
     }
 
     /** What new settlers for the site are rolled from, or empty if none can be rolled for it. */

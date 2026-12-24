@@ -41,8 +41,7 @@ public class SettlerRosterMenu extends AbstractGui implements Windowed {
     /** Profession filters in the order a click cycles through them. Null shows everyone, "none" those without one. */
     private static final List<String> PROFESSIONS = Arrays.asList(null, CampProfessions.BUILDER,
             CampProfessions.FARMER, "none");
-    private static final List<SettlerState> STATES = Arrays.asList(null, SettlerState.WORKING, SettlerState.IDLE,
-            SettlerState.STRIKING);
+    private static final List<SettlerState> STATES = Arrays.asList(null, SettlerState.WORKING, SettlerState.IDLE);
 
     private final HallMenus menus;
     private final SiteKey key;
@@ -147,7 +146,7 @@ public class SettlerRosterMenu extends AbstractGui implements Windowed {
                 .displayName(Component.text(settler.getName(), settler.getRarity().getColor()))
                 .lore(SettlerTags.line(tags))
                 .lore(Translations.component("clans.settler.card.state." + settler.getState().name().toLowerCase(Locale.ROOT))
-                        .color(settler.getState() == SettlerState.STRIKING ? NamedTextColor.RED : NamedTextColor.GRAY))
+                        .color(NamedTextColor.GRAY))
                 .lore(Translations.component("clans.settler.card.morale", Component.text(morale,
                         morale > 0 ? NamedTextColor.GREEN : morale < 0 ? NamedTextColor.RED : NamedTextColor.WHITE))
                         .color(NamedTextColor.GRAY))

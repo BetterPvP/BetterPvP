@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceKind;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourcesDepositedEvent;
-import me.mykindos.betterpvp.clans.world.camp.settler.WageFundPaidEvent;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.SettlerHiredEvent;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructure;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
@@ -38,8 +37,8 @@ import java.util.function.LongSupplier;
 import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
 
 /**
- * Great Hall upgrade: the camp ledger, a page listing who deposited resources, claimed jobs, hired settlers and paid
- * into the wage fund, and when. Entries are recorded on the camp whether or not the ledger is fitted, so fitting it
+ * Great Hall upgrade: the camp ledger, a page listing who deposited resources, claimed jobs and hired
+ * settlers, and when. Entries are recorded on the camp whether or not the ledger is fitted, so fitting it
  * shows what came before. The camp keeps the newest {@code max-entries} of them.
  */
 @Singleton
@@ -145,11 +144,6 @@ public class CampLedger implements Listener {
                 List.of(event.getSettler().getName(), String.valueOf(event.getPrice())));
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onWages(@NotNull WageFundPaidEvent event) {
-        record(event.getSite(), event.getPlayer(), LedgerEntry.Kind.WAGES, List.of(String.valueOf(event.getAmount())));
-    }
-
     /** What {@code entry} says happened, in the reader's language. */
     public @NotNull Component describe(@NotNull LedgerEntry entry) {
         final List<String> args = entry.getArgs();
@@ -183,8 +177,10 @@ public class CampLedger implements Listener {
                     structure == null ? Component.text(stage + 1) : structure.stageName(stage));
         }
         if (kind.equals("fit_upgrade")) {
-            return Translations.component(key, name,
-                    Translations.component("clans.camp.upgrade." + arg(args, 2) + ".name"));
+            final String upgrade = arg(args, 2);
+            final boolean offered = structure != null && structure.upgrade(upgrade).isPresent();
+            return Translations.component(key, name, offered
+                    ? Translations.component("clans.camp.upgrade." + upgrade + ".name") : Component.text(upgrade));
         }
         return Translations.component(key, name);
     }

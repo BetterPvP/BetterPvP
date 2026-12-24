@@ -24,8 +24,6 @@ import me.mykindos.betterpvp.core.world.settler.SettlerLeftEvent;
 import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
-import me.mykindos.betterpvp.core.world.settler.wage.SettlerStrikeEvent;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -91,8 +89,8 @@ class SettlerPresenceTest {
         settlers.close();
     }
 
-    private Settler settler(SettlerRarity rarity, String profession, SettlerState state, String assignment) {
-        return settlers.settler(rarity, profession, state, assignment);
+    private Settler settler(SettlerRarity rarity, String profession, String assignment) {
+        return settlers.settler(rarity, profession, assignment);
     }
 
     private Settler idle() {
@@ -334,7 +332,7 @@ class SettlerPresenceTest {
     @Test
     void ac6_theNameplateFollowsTheHeadBoneWithTheProfessionAboveTheName() {
         modelInstalled();
-        final Settler settler = settler(SettlerRarity.RARE, "builder", SettlerState.IDLE, null);
+        final Settler settler = settler(SettlerRarity.RARE, "builder", null);
         install();
 
         materialize(settler);
@@ -346,7 +344,7 @@ class SettlerPresenceTest {
 
     @Test
     void ac6_withoutAModelTheNameplateSitsOverTheBodyAndNoProfessionShowsNothing() {
-        final Settler settler = settler(SettlerRarity.LEGENDARY, null, SettlerState.IDLE, null);
+        final Settler settler = settler(SettlerRarity.LEGENDARY, null, null);
         install();
 
         materialize(settler);
@@ -357,7 +355,7 @@ class SettlerPresenceTest {
 
     @Test
     void ac7_aLegendarySettlerGivesOffAnEndRodParticleAboveItsHead() {
-        final Settler settler = settler(SettlerRarity.LEGENDARY, null, SettlerState.IDLE, null);
+        final Settler settler = settler(SettlerRarity.LEGENDARY, null, null);
         install();
 
         materialize(settler);
@@ -368,9 +366,9 @@ class SettlerPresenceTest {
 
     @Test
     void ac7_otherRaritiesGiveOffNoParticle() {
-        settler(SettlerRarity.COMMON, null, SettlerState.IDLE, null);
-        settler(SettlerRarity.UNCOMMON, null, SettlerState.IDLE, null);
-        final Settler rare = settler(SettlerRarity.RARE, null, SettlerState.IDLE, null);
+        settler(SettlerRarity.COMMON, null, null);
+        settler(SettlerRarity.UNCOMMON, null, null);
+        final Settler rare = settler(SettlerRarity.RARE, null, null);
         install();
 
         for (Settler settler : List.copyOf(roster.getSettlers())) {
@@ -402,14 +400,12 @@ class SettlerPresenceTest {
     void ac8_onlyAWorkingSettlerWithAFoundWorkplaceHasAPost() {
         final Location farm = fixture.at(10, 64, 0);
         workplaces.put("farm", farm);
-        final Settler idleAssigned = settler(SettlerRarity.COMMON, "builder", SettlerState.IDLE, "farm");
-        final Settler striking = settler(SettlerRarity.COMMON, "builder", SettlerState.STRIKING, "farm");
-        final Settler unassigned = settler(SettlerRarity.COMMON, "builder", SettlerState.WORKING, null);
-        final Settler lost = settler(SettlerRarity.COMMON, "builder", SettlerState.WORKING, "nowhere");
+        final Settler unassigned = settler(SettlerRarity.COMMON, "builder", null);
+        final Settler lost = settler(SettlerRarity.COMMON, "builder", "nowhere");
         install();
         fixture.watcher();
 
-        for (Settler settler : List.of(idleAssigned, striking, unassigned, lost)) {
+        for (Settler settler : List.of(unassigned, lost)) {
             final Mob body = materialize(settler);
             tickNpc(npc(settler), 5);
             verify(pathfinder(body), never()).moveTo(eq(farm), anyDouble());
@@ -452,7 +448,6 @@ class SettlerPresenceTest {
         clearInvocations(pathfinder(body));
 
         settler.setAssignment(null);
-        settler.setState(SettlerState.IDLE);
         presence.onAssigned(new SettlerAssignedEvent(key, settler, "farm"));
         tickNpc(npc(settler), 1);
 
@@ -475,24 +470,6 @@ class SettlerPresenceTest {
         assertEquals(2, spawns.size());
         assertNotSame(first, npc(settler));
         assertTrue(npc(settler).isRegistered());
-    }
-
-    @Test
-    void ac12_aSettlerWhoseStrikeEndsHeadsBackToItsPost() {
-        final Location farm = fixture.at(10, 64, 0);
-        workplaces.put("farm", farm);
-        final Settler settler = settler(SettlerRarity.COMMON, "builder", SettlerState.STRIKING, "farm");
-        install();
-        fixture.watcher();
-        final Mob body = materialize(settler);
-        tickNpc(npc(settler), 2);
-        verify(pathfinder(body), never()).moveTo(eq(farm), anyDouble());
-
-        settler.setState(SettlerState.WORKING);
-        presence.onStrike(new SettlerStrikeEvent(key, List.of(settler), false));
-        tickNpc(npc(settler), 1);
-
-        verify(pathfinder(body)).moveTo(farm, 0.8);
     }
 
     @Test

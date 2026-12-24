@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceChests;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceFixtures;
-import me.mykindos.betterpvp.clans.world.camp.resource.ResourceOverflow;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampTraits;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampWideTraits;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.RankLockbox;
@@ -197,7 +196,7 @@ class CampRulesTest {
     @Test
     void settlerActionsFollowTheRankAndLeaveOutsidersOut() {
         when(config.defaultSettlerPermissions()).thenReturn(Map.of(
-                ClanMember.MemberRank.MEMBER, EnumSet.of(SettlerAction.PAY)));
+                ClanMember.MemberRank.MEMBER, EnumSet.of(SettlerAction.ASSIGN)));
         final Player leader = member(ClanMember.MemberRank.LEADER);
         final Player member = member(ClanMember.MemberRank.MEMBER);
         final Player outsider = mock(Player.class);
@@ -206,13 +205,13 @@ class CampRulesTest {
                 .thenReturn(Optional.empty());
 
         assertTrue(permissions.allows(leader, CLAN, SettlerAction.DISMISS), "the leader may always do everything");
-        assertTrue(permissions.allows(member, CLAN, SettlerAction.PAY));
+        assertTrue(permissions.allows(member, CLAN, SettlerAction.ASSIGN));
         assertFalse(permissions.allows(member, CLAN, SettlerAction.DISMISS));
-        assertFalse(permissions.allows(outsider, CLAN, SettlerAction.PAY));
+        assertFalse(permissions.allows(outsider, CLAN, SettlerAction.ASSIGN));
 
         permissions.set(CLAN, ClanMember.MemberRank.MEMBER, SettlerAction.DISMISS, true);
         assertTrue(permissions.allows(member, CLAN, SettlerAction.DISMISS));
-        assertTrue(camp.getSettlerPermissions().get(ClanMember.MemberRank.MEMBER).contains(SettlerAction.PAY),
+        assertTrue(camp.getSettlerPermissions().get(ClanMember.MemberRank.MEMBER).contains(SettlerAction.ASSIGN),
                 "changing one keeps the defaults it was copied from");
     }
 

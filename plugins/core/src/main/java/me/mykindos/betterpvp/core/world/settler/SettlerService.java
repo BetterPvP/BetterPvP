@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -161,26 +160,6 @@ public class SettlerService {
         site.changed(key);
         UtilServer.callEvent(new SettlerAssignedEvent(key, settler, previous));
         return SettlerResult.done(settler);
-    }
-
-    /** {@link #unassign(SiteKey, UUID)} for {@code player}, if the site allows them to. */
-    public @NotNull SettlerResult unassign(@NotNull Player player, @NotNull SiteKey key, @NotNull UUID settlerId) {
-        return allows(player, key, SettlerAction.ASSIGN) ? unassign(key, settlerId) : notAllowed();
-    }
-
-    /** {@link #dismiss(SiteKey, UUID)} for {@code player}, if the site allows them to. */
-    public @NotNull SettlerResult dismiss(@NotNull Player player, @NotNull SiteKey key, @NotNull UUID settlerId) {
-        return allows(player, key, SettlerAction.DISMISS) ? dismiss(key, settlerId) : notAllowed();
-    }
-
-    /** Whether {@code player} may take {@code action} at {@code key}. Unknown sites are left to refuse as not loaded. */
-    private boolean allows(@NotNull Player player, @NotNull SiteKey key, @NotNull SettlerAction action) {
-        final SettlerSite site = sites.get(key.getSiteId());
-        return site == null || site.allows(player, key, action);
-    }
-
-    private static @NotNull SettlerResult notAllowed() {
-        return SettlerResult.refused("core.settler.not_allowed");
     }
 
     /** Takes a settler off whatever it works at, leaving it idle. */

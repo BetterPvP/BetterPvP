@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
-import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
@@ -25,18 +24,13 @@ import java.util.function.Supplier;
 @Singleton
 public class SettlerCards {
 
-    @Getter(AccessLevel.PACKAGE)
     private final SettlerService service;
-    @Getter(AccessLevel.PACKAGE)
-    private final CrewMenus crews;
     @Getter(AccessLevel.PACKAGE)
     private final CampRecruitment recruitment;
 
     @Inject
-    SettlerCards(@NotNull SettlerService service, @NotNull CrewMenus crews,
-                 @NotNull CampRecruitment recruitment) {
+    SettlerCards(@NotNull SettlerService service, @NotNull CampRecruitment recruitment) {
         this.service = service;
-        this.crews = crews;
         this.recruitment = recruitment;
     }
 
@@ -60,20 +54,11 @@ public class SettlerCards {
     public void open(@NotNull Player player, @NotNull SiteKey site, @NotNull UUID settlerId,
                      @Nullable Windowed previous) {
         service.roster(site).flatMap(roster -> roster.find(settlerId))
-                .ifPresent(settler -> new SettlerCardMenu(this, player, site, settler, previous).show(player));
+                .ifPresent(settler -> new SettlerCardMenu(settler, previous).show(player));
     }
 
     boolean allows(@NotNull Player player, @NotNull SiteKey site, @NotNull SettlerAction action) {
         return service.site(site).map(found -> found.allows(player, site, action)).orElse(false);
-    }
-
-    /** Tells the player why an action was refused, or reopens the card to show what it changed. */
-    void after(@NotNull Player player, @NotNull SiteKey site, @NotNull UUID settlerId, @NotNull SettlerResult result,
-               @Nullable Windowed previous) {
-        if (!result.isSuccess() && result.getReason() != null) {
-            tell(player, result.getReason());
-        }
-        open(player, site, settlerId, previous);
     }
 
     public void tell(@NotNull Player player, @NotNull Component message) {

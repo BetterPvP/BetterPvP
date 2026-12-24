@@ -207,9 +207,12 @@ The module binds `SettlerPresence.content()` to its site's worlds. On install, a
 - A body is anchored at `SettlerSite.home`, or the world's spawn when the site gives none. It is chunk-managed and is
   dressed again each time it spawns: the look's clips, the model at its size with a 1.5 hitbox, the skin when it is
   installed, a nameplate of name and profession on the head bone, and an end rod particle for a Legendary.
-- A missing model is logged once and the body shows no model.
-- Its AI is Post (speed 0.6 to `SettlerSite.workplace` while Working with an assignment), Wander (radius 12, rests of
-  5 to 15 seconds, floor check) and Look at nearby player (5 blocks).
+- A missing model, skin or clip is logged once. Without its model a body shows none, and without a clip it stands
+  still for that state. A look can name a clip of another model as `model:clip`, which moves the bones both rigs have.
+- Its AI is Post (speed 0.8 along `SettlerSite.wayToWork` while Working with an assignment), Wander (speed 0.6, radius
+  12, rests of 5 to 15 seconds, floor check) and Look at nearby player (5 blocks). At its post it faces its work.
+- It moves only while a player is within 32 blocks, because the server stops ticking animals further out.
+- Bodies are for show. Jobs run on the roster and the clock, and never read where a body is.
 - An assignment change or a strike replans a spawned body. A right-click attends the player, then calls
   `SettlerSite.interact`.
 - `gather` orders every spawned body of a site in a world to a spot.
@@ -220,7 +223,7 @@ A new kind of site:
 
 1. Implement `SettlerSite`. Return the loaded `Roster`, write it down in `changed`, and supply `populationCap`,
    `workingCap`, `allows` and `look`.
-2. Override `home`, `workplace` and `interact` for the world, `table` for rolling, `wageModel`, `wageFund`,
+2. Override `home`, `wayToWork` and `interact` for the world, `table` for rolling, `wageModel`, `wageFund`,
    `wageMultiplier` and `strikeLimit` for pay, and `moraleModel` for morale.
 3. Register it with `SettlerService.register` under the site id.
 4. Bind `SettlerPresence.content()` to the site's worlds.

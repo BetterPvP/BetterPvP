@@ -13,6 +13,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.BoundingBox;
 
+import java.util.OptionalInt;
 import java.util.UUID;
 
 /**
@@ -230,5 +231,26 @@ public final class Footing {
      */
     public static boolean isUnderground(Location center) {
         return isUnderground(center, 3, 0.35);
+    }
+
+    /**
+     * The height closest to {@code y} somebody can stand at in the column at {@code x}, {@code z}: a solid block with
+     * two free blocks above it. Liquid does not count as free. The lower one wins a tie, so neither a roof nor a cave
+     * is picked over the ground.
+     */
+    public static OptionalInt standingHeight(World world, int x, int y, int z, int down, int up) {
+        OptionalInt feet = OptionalInt.empty();
+        for (int floorY = y - down; floorY <= y + up; floorY++) {
+            final Block floor = world.getBlockAt(x, floorY, z);
+            if (floor.isSolid() && isOpen(floor.getRelative(0, 1, 0)) && isOpen(floor.getRelative(0, 2, 0))
+                    && (feet.isEmpty() || Math.abs(floorY + 1 - y) < Math.abs(feet.getAsInt() - y))) {
+                feet = OptionalInt.of(floorY + 1);
+            }
+        }
+        return feet;
+    }
+
+    private static boolean isOpen(Block block) {
+        return block.isPassable() && !block.isLiquid();
     }
 }

@@ -37,6 +37,7 @@ import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,6 +59,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -226,17 +228,43 @@ class CampSettlersTest {
     }
 
     @Test
-    void ac37_aStructureWorkplaceIsItsWorkPointOrOnTopOfIt() {
-        final PlacedStructure workshop = place(CampStructures.WORKSHOP, 0, StructureCondition.ACTIVE);
-        when(shapes.point(world, workshop, CampSettlers.WORK_POINT)).thenReturn(Optional.empty());
-        assertEquals(new Location(world, 0.5, 65, 0.5),
-                settlers.workplace(SITE, world, regions, workshop.getId().toString()).orElseThrow());
+    void aCrewWorksAtItsOwnSpotsAroundTheStructure() {
+        ground(63);
+        final PlacedStructure workshop = place(CampStructures.WORKSHOP, 0, StructureCondition.UNDER_CONSTRUCTION);
+        workshop.setJob(Job.start(JobKind.BUILD, Duration.ofHours(1), ResourceCost.NONE, 0, 0));
+        final BoundingBox bounds = new BoundingBox(0, 64, 0, 9, 72, 7);
+        when(shapes.boundsOf(world, CampStructures.WORKSHOP, 0, workshop.getPosition())).thenReturn(Optional.of(bounds));
+        final Location from = new Location(world, 30, 64, 30);
 
-        final Location marked = new Location(world, 9, 64, 2);
-        when(shapes.point(world, workshop, CampSettlers.WORK_POINT)).thenReturn(Optional.of(marked));
-        assertEquals(marked, settlers.workplace(SITE, world, regions, workshop.getId().toString()).orElseThrow());
-        assertTrue(settlers.workplace(SITE, world, regions, UUID.randomUUID().toString()).isEmpty());
-        assertTrue(settlers.workplace(SITE, world, regions, "nowhere").isEmpty());
+        final List<Location> spots = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            final Settler builder = settler(CampProfessions.BUILDER);
+            builder.setAssignment(workshop.getId().toString());
+            assertTrue(settlers.wayToWork(SITE, world, regions, builder, from).isEmpty(), "not on the crew");
+            workshop.getJob().getStaff().add(builder.getId());
+            spots.add(settlers.wayToWork(SITE, world, regions, builder, from).getLast());
+            assertFalse(bounds.contains(spots.getLast().toVector()));
+        }
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < i; j++) {
+                assertTrue(spots.get(i).distance(spots.get(j)) >= 1.5);
+            }
+        }
+
+        workshop.getJob().getStaff().removeFirst();
+        final Settler next = settler(CampProfessions.BUILDER);
+        next.setAssignment(workshop.getId().toString());
+        workshop.getJob().getStaff().add(next.getId());
+        assertEquals(spots.getFirst(), settlers.wayToWork(SITE, world, regions, next, from).getLast(),
+                "the others keep theirs, so the free one is taken");
+
+        final Settler lost = settler(CampProfessions.BUILDER);
+        lost.setAssignment("nowhere");
+        assertTrue(settlers.wayToWork(SITE, world, regions, lost, from).isEmpty());
+    }
+
+    private void ground(int floorY) {
+        when(world.getBlockAt(anyInt(), anyInt(), anyInt())).thenAnswer(invocation -> WorkRingTest.block(invocation.getArgument(1), floorY));
     }
 
     @Test
@@ -248,8 +276,11 @@ class CampSettlersTest {
         }
         when(regions.find(CampGrounds.FARM, CuboidRegion.class)).thenReturn(List.of(farm));
 
-        assertEquals(new Location(world, 15.5, 65, 25.5),
-                settlers.workplace(SITE, world, regions, CampGrounds.FARM).orElseThrow());
+        final Settler farmer = settler(CampProfessions.FARMER);
+        farmer.setAssignment(CampGrounds.FARM);
+
+        assertEquals(List.of(new Location(world, 15.5, 65, 25.5)),
+                settlers.wayToWork(SITE, world, regions, farmer, new Location(world, 0, 65, 0)));
     }
 
     private Settler builderOn(PlacedStructure structure) {
@@ -348,7 +379,7 @@ class CampSettlersTest {
     }
 
     @Test
-    void ac44_aSettlerWhoseModelOrSkinIsMissingWearsTheDefaultLook() {
+    void ac44_aMissingModelMeansTheDefaultLookAndAMissingSkinTheDefaultSkin() {
         final Settler builder = settler(CampProfessions.BUILDER);
         final SettlerLook own = config.look(CampProfessions.BUILDER, SettlerRarity.COMMON);
         try (MockedStatic<ModelEngineAPI> modelEngine = Mockito.mockStatic(ModelEngineAPI.class)) {
@@ -356,7 +387,7 @@ class CampSettlersTest {
             assertEquals(own, settlers.look(SITE, builder));
 
             modelEngine.when(() -> ModelEngineAPI.getBlueprint("settler_builder")).thenReturn(null);
-            assertEquals(config.defaultLook(), settlers.look(SITE, builder), "skin missing");
+            assertEquals(own.withSkin(config.defaultLook().getSkin()), settlers.look(SITE, builder), "skin missing");
 
             modelEngine.when(() -> ModelEngineAPI.getBlueprint("settler_builder")).thenReturn(mock(ModelBlueprint.class));
             modelEngine.when(() -> ModelEngineAPI.getBlueprint("scene_market_1")).thenReturn(null);

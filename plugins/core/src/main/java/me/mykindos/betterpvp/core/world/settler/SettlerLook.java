@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.settler;
 
 import lombok.Value;
+import lombok.With;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -10,7 +11,7 @@ public class SettlerLook {
 
     @NotNull String model;
     /** A blueprint whose bones replace the model's, or null to show the model as it is. */
-    @Nullable String skin;
+    @With @Nullable String skin;
     @NotNull String idleAnimation;
     @NotNull String walkAnimation;
     /** Played while standing at its workplace. */

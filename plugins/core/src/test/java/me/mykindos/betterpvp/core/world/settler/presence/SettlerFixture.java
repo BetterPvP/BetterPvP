@@ -89,8 +89,9 @@ final class SettlerFixture implements AutoCloseable {
         when(site.roster(key)).thenReturn(Optional.of(roster));
         when(site.look(eq(key), any(Settler.class))).thenAnswer(invocation -> look);
         when(site.home(eq(key), any(World.class), any(RegionIndex.class))).thenReturn(Optional.of(fixture.position()));
-        when(site.workplace(eq(key), any(World.class), any(RegionIndex.class), anyString()))
-                .thenAnswer(invocation -> Optional.ofNullable(workplaces.get(invocation.<String>getArgument(3))));
+        when(site.wayToWork(eq(key), any(World.class), any(RegionIndex.class), any(Settler.class), any(Location.class)))
+                .thenAnswer(invocation -> Optional.ofNullable(workplaces.get(invocation.<Settler>getArgument(3).getAssignment()))
+                        .stream().toList());
 
         final SiteInstance instance = new SiteInstance(UUID.randomUUID(), key, WORLD, SiteInstance.State.READY);
         when(instances.byWorld(WORLD)).thenReturn(Optional.of(instance));
@@ -145,6 +146,7 @@ final class SettlerFixture implements AutoCloseable {
 
     void modelInstalled() {
         fixture.modelEngine.when(() -> ModelEngineAPI.getBlueprint(MODEL)).thenReturn(mock(ModelBlueprint.class));
+        helper.when(() -> ModelEngineHelper.hasAnimation(any(), anyString())).thenReturn(true);
     }
 
     /** The latest body given to {@code settler}. */

@@ -101,11 +101,53 @@ class SiteRegistryTest {
     }
 
     @Test
-    @DisplayName("crossing times come off the site, and an unset voyage block falls back to the default")
-    void voyageTiming() {
-        assertEquals(60, site("aldenmark").getTiming().getMinSeconds());
-        assertEquals(120, site("aldenmark").getTiming().getMaxSeconds());
-        assertEquals(TransitTiming.DEFAULT, site("camp").getTiming());
+    @DisplayName("spawn and camp are five seconds apart, both ways")
+    void spawnAndCampAreClose() {
+        for (TransitTiming timing : List.of(site("camp").timingFrom("spawn"), site("spawn").timingFrom("camp"))) {
+            assertFalse(timing.arrives(4, 0.0));
+            assertTrue(timing.arrives(5, 0.99));
+        }
+    }
+
+    @Test
+    @DisplayName("every other crossing takes 10 to 20 seconds")
+    void otherCrossingsAreShort() {
+        final Set<String> close = Set.of("spawn", "camp");
+        for (Site to : loadShippedCatalogue().all()) {
+            for (Site from : loadShippedCatalogue().all()) {
+                if (close.contains(to.getId()) && close.contains(from.getId())) {
+                    continue;
+                }
+                final TransitTiming timing = to.timingFrom(from.getId());
+                assertEquals(10, timing.getMinSeconds(), from.getId() + " to " + to.getId());
+                assertEquals(20, timing.getMaxSeconds(), from.getId() + " to " + to.getId());
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("a crossing from one site takes what it leaves unset from the destination's own timing")
+    void routesInheritTheSiteTiming() throws Exception {
+        final YamlConfiguration catalogue = new YamlConfiguration();
+        catalogue.loadFromString("""
+                isle:
+                  world:
+                    adopt: "isle"
+                  voyage:
+                    min-seconds: 30
+                    max-seconds: 40
+                    chance: 0.5
+                    from:
+                      Harbour:
+                        min-seconds: 7
+                """);
+        final SiteRegistry registry = new SiteRegistry(mock(Core.class));
+        registry.load(catalogue);
+        final Site isle = registry.get("isle").orElseThrow();
+
+        assertEquals(new TransitTiming(7, 40, 0.5), isle.timingFrom("harbour"));
+        assertEquals(new TransitTiming(30, 40, 0.5), isle.timingFrom("elsewhere"));
+        assertEquals(new TransitTiming(30, 40, 0.5), isle.timingFrom(null));
     }
 
     @Test

@@ -37,7 +37,7 @@ nothing else on the screen takes that tint.
 | Card with a riveted top bar | `armoury_card` | `armoury_card_chosen`, hover `armoury_light` |
 | Progress step | `armoury_step` | `armoury_step_chosen`, hover `armoury_light` |
 | Hanging plate, 140x184 or 109x184 | `skill_banner`, `skill_banner_narrow` | `_chosen` of each, hover of the same name |
-| Popup, 26 px header with the title at y 8 | `armoury_popup`, in `backdrop` when fields and buttons sit inside it | |
+| Popup, 27 px header with the title at y 8 | `armoury_popup`, in `backdrop` when fields and buttons sit inside it | |
 | Shelf of a cabinet, 132x56 | `armoury_clear` | hover `cabinet_shelf`, a line around the opening and a slightly lighter edge |
 | Button to the previous page | `armoury_button`, its text starts with `←` (`→` in Arabic) | same as button |
 | Click area over drawn art | `armoury_clear` | hover `armoury_light` |
@@ -45,6 +45,9 @@ nothing else on the screen takes that tint.
 | Passive trait or status | `badge()` around a 16 px icon | 22 px, or 16 px where space is short |
 
 ## Text styles
+
+Every menu draws its text in the vanilla Minecraft font, numbers included. The title is the same font at twice the
+size.
 
 | Style | Use |
 | --- | --- |
@@ -59,8 +62,12 @@ nothing else on the screen takes that tint.
 
 ## Rules
 
-- The iron frame is 5 px. The header band runs from y 4 to 27 with the title centred and large at y 9, Back on the left
-  and one secondary button or a counter on the right. Content starts at y 35 or lower.
+- The iron frame is 5 px. The header band is 23 px inside, from y 5 to 27, with the title large at y 9, Back on the left
+  and one secondary button or a counter on the right. Buttons there are 15 px tall at y 9, and a counter's text is at
+  y 13. Content starts at y 35 or lower.
+- Every menu leaves 15 px empty between the frame and the header's outer buttons and counter, on both sides. On a 460 px
+  canvas the left button starts at x 20 and the right one ends at x 440.
+- A title with its shadow has the same space above and below it in its header. The shadow adds 1 px at the bottom.
 - Light comes from the top left, in flat steps. No smooth gradients, blur or noise.
 - One art pixel is one GUI pixel. Icons scale by whole steps.
 - Pieces stand on or hang from something, such as a shelf, a plate or a bar. Nothing floats on the wall.
@@ -122,7 +129,7 @@ screen. It replaces Gilded Vigil and the wood and parchment menu art over time.
 - Bars, continuous or split into steps, have the outline and a bevel: `accent` fill with `accent-hi` top and left and
   `accent-lo` bottom and right, and a `well-shade` track with the reverse bevel. A partly filled bar has no outline
   between its fill and its track (styles `fill_open` beside `track_open`).
-- Titles use the heading size (`heading` text style, `betterpvp:rpg_large`) wherever they have room, and drop to the
+- Titles use the heading size (`heading` text style, `betterpvp:vanilla_large`) wherever they have room, and drop to the
   menu size when a translation would not fit.
 - Use colour when the thing has one: a class name in its class colour, bold, with a shadow in a dark shade of that
   colour. Chrome stays in the theme's tokens.
@@ -135,22 +142,23 @@ screen. It replaces Gilded Vigil and the wood and parchment menu art over time.
 
 ## Type
 
-Menu text uses `Resources.Font.UI`, which is `betterpvp:rpg`. Titles use `Resources.Font.UI_LARGE`
-(`betterpvp:rpg_large`, the same font at twice the size, text style `heading`). Below that, hierarchy comes from colour
-and placement.
-Every themed menu reads the font from there, so switching back to vanilla is a one-line change, and layouts must fit
-both fonts.
+Every menu, in both themes, uses the vanilla Minecraft font for letters and numbers alike. Menu text uses
+`Resources.Font.UI`, which is `betterpvp:vanilla`. Titles use `Resources.Font.UI_LARGE` (`betterpvp:vanilla_large`, the
+same font at twice the size, text styles `heading` and `armoury_title`). Below that, hierarchy comes from colour and
+placement.
 
-- Letters come from the RPG bitmaps (Latin, accented Latin, Cyrillic).
-- Numbers render in the vanilla font.
-- Anything else falls back to `minecraft:default` (Arabic, Japanese, Korean, Chinese).
+- The two fonts draw the client's own glyph sheets (Latin, accented Latin, Cyrillic, numbers). They are copies because
+  the pack needs versions shifted down 1 to 8 px, and `minecraft:default` can't be shifted.
+- Anything else falls back to `minecraft:default` (Arabic, Japanese, Korean, Chinese) and snaps to 9 px rows.
+- Capitals and digits are 7 px tall from the top of the line, 14 px in a title. Centre those pixels, not the line.
 
-`UtilFont` measures text in the font it is drawn in, using `font/rpg_advances.bin` for `betterpvp:rpg`. Regenerate it
-with `plugins/core/tools/pack_font_advances.py` whenever `rpg.json` or its textures change.
+`UtilFont` measures `betterpvp:vanilla` as the default font and `betterpvp:vanilla_large` with
+`font/vanilla_large_advances.bin`. Regenerate that table with `plugins/core/tools/pack_font_advances.py` when a
+Minecraft update changes its font sheets.
 
 ## Coins, tags and portraits
 
-- An amount is the number in the vanilla font, then the coin texture `betterpvp:font/hud/coin.png` (14 x 13), centred
+- An amount is the number, then the coin texture `betterpvp:font/hud/coin.png` (14 x 13), centred
   on each other and never split. Never the word "coins".
 - Rarity tags use the `ItemRarity` colours and names, all six. Small caps on a flat fill, 7 GUI px tall. Dark text on
   Common, Uncommon and Legendary, white on Rare, Epic and Mythical. They need new tag art in the pack. The existing

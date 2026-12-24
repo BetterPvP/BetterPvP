@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -64,13 +65,13 @@ public class ShipDestination implements Destination, Landfall {
     }
 
     @Override
-    public @NotNull TransitTiming timing() {
-        return site.getTiming();
+    public @NotNull TransitTiming timingFrom(@Nullable String originId) {
+        return site.timingFrom(originId);
     }
 
     /**
      * Whether a course can be set at all. Whether the place itself is ready is not asked here: a site that has to be
-     * made is made when the crew arrives, which is minutes from now.
+     * made is made when the crew arrives.
      */
     public boolean isReady() {
         return placement.isLocal(site);

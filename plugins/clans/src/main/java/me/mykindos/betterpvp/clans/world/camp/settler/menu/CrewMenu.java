@@ -100,7 +100,7 @@ class CrewMenu extends AbstractGui implements Windowed {
         setBackground(Menu.BACKGROUND_ITEM);
     }
 
-    /** A job at a glance: what it is, the Workforce it needs against what its crew brings, and its pace. */
+    /** A job at a glance: what it is, the Workforce it still needs before it starts, and its pace. */
     static @NotNull ItemView.ItemViewBuilder summary(@NotNull CrewMenus menus,
                                                      @NotNull Worksite worksite,
                                                      @NotNull PlacedStructure structure, @NotNull Material icon) {
@@ -109,7 +109,7 @@ class CrewMenu extends AbstractGui implements Windowed {
         final long now = menus.getTracker().now();
         final int threshold = menus.getRule().threshold(structure, job);
         final int workforce = menus.getRule().workforce(key, structure, job);
-        final double speed = menus.getRule().speed(key, structure, job);
+        final double speed = job.hasStarted(now) ? job.getRate() : menus.getRule().speed(key, structure, job);
         final Component name = menus.getCatalogue().find(structure.getType())
                 .map(StructureType::getDisplayName)
                 .orElse(Component.text(structure.getType()));
@@ -118,11 +118,13 @@ class CrewMenu extends AbstractGui implements Windowed {
                 .material(icon)
                 .hideAdditionalTooltip(true)
                 .displayName(name.color(NamedTextColor.YELLOW).decorate(TextDecoration.BOLD))
-                .lore(CrewJobsMenu.jobName(job).color(NamedTextColor.GRAY))
-                .lore(Translations.component("clans.settler.crew.workforce", Component.text(workforce, NamedTextColor.WHITE),
-                        Component.text(threshold, NamedTextColor.WHITE)).color(workforce >= threshold ? NamedTextColor.GREEN : NamedTextColor.RED))
-                .lore(Translations.component("clans.settler.crew.speed", Component.text(format(speed), NamedTextColor.WHITE))
-                        .color(NamedTextColor.GRAY));
+                .lore(CrewJobsMenu.jobName(job).color(NamedTextColor.GRAY));
+        if (!job.hasStarted(now)) {
+            view.lore(Translations.component("clans.settler.crew.workforce", Component.text(workforce, NamedTextColor.WHITE),
+                    Component.text(threshold, NamedTextColor.WHITE)).color(workforce >= threshold ? NamedTextColor.GREEN : NamedTextColor.RED));
+        }
+        view.lore(Translations.component("clans.settler.crew.speed", Component.text(format(speed), NamedTextColor.WHITE))
+                .color(NamedTextColor.GRAY));
         if (job.getHolds().contains(CrewRule.ID)) {
             view.lore(Translations.component("clans.settler.crew.waiting",
                     Component.text(Math.max(0, threshold - workforce))).color(NamedTextColor.RED));

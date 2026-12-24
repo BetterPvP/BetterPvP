@@ -133,30 +133,31 @@ class CrewRuleTest {
     }
 
     @Test
-    void ac12_aJobPausesWhenItsCrewFallsShortAndRunsAgainOnceItMeetsTheThreshold() {
+    void aStartedJobIsNeverHeldAgainAndRunsAtItsListedTimeOnceItsCrewIsGone() {
         final PlacedStructure hall = fixture.advancing();
         final Job job = hall.getJob();
-        final Settler first = fixture.builder(3);
-        final Settler second = fixture.builder(2);
-        job.getStaff().addAll(List.of(first.getId(), second.getId()));
+        final Settler first = fixture.builder(3, 2.0, 0.5, SettlerRarity.COMMON);
+        final Settler second = fixture.builder(2, 1.0, 0.5, SettlerRarity.COMMON);
+        job.getStaff().add(first.getId());
+        fixture.applyRule(hall);
+        assertTrue(job.isHeld());
+        fixture.now += Duration.ofMinutes(1).toMillis();
+        assertFalse(job.hasStarted(fixture.now), "it still waits for its crew");
+
+        job.getStaff().add(second.getId());
+        fixture.applyRule(hall);
+        fixture.now += 1;
+        assertTrue(job.hasStarted(fixture.now));
+        assertEquals(2.5, job.getRate(), 1e-9);
+
+        fixture.settlers.remove(CAMP, first.getId(), SettlerLeaveReason.DISMISSED);
+        fixture.settlers.remove(CAMP, second.getId(), SettlerLeaveReason.DISMISSED);
         fixture.applyRule(hall);
         assertFalse(job.isHeld());
+        assertEquals(1.0, job.getRate(), 1e-9);
 
-        first.changeState(SettlerState.STRIKING, 0);
-        fixture.applyRule(hall);
-        assertTrue(job.isHeld(), "a striker leaves the crew short");
-
-        first.changeState(SettlerState.WORKING, 0);
-        fixture.applyRule(hall);
-        assertFalse(job.isHeld());
-
-        fixture.settlers.remove(CAMP, second.getId(), SettlerLeaveReason.UNHAPPY);
-        fixture.applyRule(hall);
-        assertTrue(job.isHeld(), "a member that leaves the roster leaves the crew short");
-
-        job.getStaff().add(fixture.builder(2).getId());
-        fixture.applyRule(hall);
-        assertFalse(job.isHeld());
+        fixture.now += Duration.ofHours(1).toMillis();
+        assertTrue(job.isDone(fixture.now));
     }
 
     @Test

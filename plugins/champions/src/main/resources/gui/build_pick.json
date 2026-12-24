@@ -1,5 +1,5 @@
 {
-  "canvas": { "width": 460, "height": 256 },
+  "canvas": { "width": 460, "height": 275 },
   "name": { "key": "champions.menu.pick.sword" },
   "state": { "title": "", "step": 1, "count": 5, "steps": [], "options": [], "row1": [], "row2": [], "optionCount": 0 },
   "actions": ["leave", "step", "pick"],
@@ -7,41 +7,41 @@
     "banner": {
       "params": ["skill"],
       "elements": [
-        { "button": "skill_banner", "selected": "{skill.equipped}", "selected_style": "skill_banner_chosen", "width": 140, "height": 184, "hover": "skill_banner", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
-        { "icon": "{skill.icon}", "x": 46, "y": 15, "width": 48, "height": 48, "tooltip": "{skill.tip}", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
-        { "text": "{skill.name}", "x": 5, "y": 70, "width": 130, "align": "center", "wrap": true, "max_lines": 2, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
-        { "text": "{skill.summary}", "x": 9, "y": 87, "width": 122, "align": "center", "wrap": true, "max_lines": 8, "style": "armoury_text", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } }
+        { "button": "skill_banner", "selected": "{skill.equipped}", "selected_style": "skill_banner_chosen", "width": 132, "height": 184, "hover": "skill_banner", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
+        { "icon": "{skill.icon}", "x": 42, "y": 15, "width": 48, "height": 48, "tooltip": "{skill.tip}", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
+        { "text": "{skill.name}", "x": 5, "y": 70, "width": 122, "align": "center", "wrap": true, "max_lines": 2, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
+        { "text": "{skill.summary}", "x": 9, "y": 87, "width": 114, "align": "center", "wrap": true, "max_lines": 8, "style": "armoury_text", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } }
       ]
     },
     "banner_narrow": {
       "params": ["skill"],
       "elements": [
-        { "button": "skill_banner_narrow", "selected": "{skill.equipped}", "selected_style": "skill_banner_narrow_chosen", "width": 109, "height": 184, "hover": "skill_banner_narrow", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
-        { "icon": "{skill.icon}", "x": 30, "y": 15, "width": 48, "height": 48, "tooltip": "{skill.tip}", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
-        { "text": "{skill.name}", "x": 5, "y": 70, "width": 99, "align": "center", "wrap": true, "max_lines": 2, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
-        { "text": "{skill.summary}", "x": 9, "y": 87, "width": 91, "align": "center", "wrap": true, "max_lines": 8, "style": "armoury_text", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } }
+        { "button": "skill_banner_narrow", "selected": "{skill.equipped}", "selected_style": "skill_banner_narrow_chosen", "width": 98, "height": 184, "hover": "skill_banner_narrow", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
+        { "icon": "{skill.icon}", "x": 25, "y": 15, "width": 48, "height": 48, "tooltip": "{skill.tip}", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
+        { "text": "{skill.name}", "x": 5, "y": 70, "width": 88, "align": "center", "wrap": true, "max_lines": 2, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
+        { "text": "{skill.summary}", "x": 5, "y": 87, "width": 88, "align": "center", "wrap": true, "max_lines": 8, "style": "armoury_text", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } }
       ]
     },
     "card": {
       "params": ["skill"],
       "elements": [
-        { "button": "armoury_card", "selected": "{skill.equipped}", "selected_style": "armoury_card_chosen", "width": 146, "height": 88, "hover": "armoury_light", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
+        { "button": "armoury_card", "selected": "{skill.equipped}", "selected_style": "armoury_card_chosen", "width": 132, "height": 88, "hover": "armoury_light", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
         { "icon": "{skill.icon}", "x": 8, "y": 12, "width": 32, "height": 32, "tooltip": "{skill.tip}", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
         {
           "when": "{skill.long}",
-          "then": [ { "text": "{skill.name}", "x": 46, "y": 20, "width": 96, "wrap": true, "max_lines": 2, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } } ],
-          "else": [ { "text": "{skill.name}", "x": 46, "y": 24, "width": 96, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } } ]
+          "then": [ { "text": "{skill.name}", "x": 46, "y": 20, "width": 82, "wrap": true, "max_lines": 2, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } } ],
+          "else": [ { "text": "{skill.name}", "x": 46, "y": 24, "width": 82, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } } ]
         },
-        { "text": "{skill.summary}", "x": 9, "y": 51, "width": 130, "wrap": true, "max_lines": 3, "style": "armoury_text", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } }
+        { "text": "{skill.summary}", "x": 8, "y": 49, "width": 118, "wrap": true, "max_lines": 4, "style": "armoury_text", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } }
       ]
     },
     "tile": {
       "params": ["skill"],
       "elements": [
-        { "button": "armoury_card", "selected": "{skill.equipped}", "selected_style": "armoury_card_chosen", "width": 146, "height": 61, "hover": "armoury_light", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
-        { "icon": "{skill.icon}", "x": 6, "y": 12, "width": 32, "height": 32, "tooltip": "{skill.tip}", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
-        { "text": "{skill.name}", "x": 42, "y": 11, "width": 100, "wrap": true, "max_lines": 1, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
-        { "text": "{skill.summary}", "x": 42, "y": 22, "width": 100, "wrap": true, "max_lines": 4, "style": "armoury_text", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } }
+        { "button": "armoury_card", "selected": "{skill.equipped}", "selected_style": "armoury_card_chosen", "width": 196, "height": 45, "hover": "armoury_light", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
+        { "icon": "{skill.icon}", "x": 7, "y": 9, "width": 32, "height": 32, "tooltip": "{skill.tip}", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
+        { "text": "{skill.name}", "x": 46, "y": 11, "width": 146, "wrap": true, "max_lines": 1, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
+        { "text": "{skill.summary}", "x": 46, "y": 22, "width": 146, "wrap": true, "max_lines": 2, "style": "armoury_text", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } }
       ]
     }
   },
@@ -71,26 +71,27 @@
         }
       ]
     },
-    { "button": "armoury_button", "x": 20, "y": 9, "width": 52, "height": 15, "label": { "key": "champions.menu.screen.back" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "leave" },
-    { "text": "{title}", "x": 80, "y": 9, "width": 300, "align": "center", "style": "armoury_title" },
-    { "text": { "key": "champions.menu.pick.step", "args": ["{step}", "{count}"] }, "x": 394, "y": 13, "width": 46, "align": "right", "style": "armoury_muted" },
+    { "icon": "hall/frame_bottom", "y": 256, "width": 460, "height": 19 },
+    { "button": "armoury_button", "x": 42, "y": 9, "width": 52, "height": 15, "label": { "key": "champions.menu.screen.back" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "leave" },
+    { "text": "{title}", "x": 98, "y": 9, "width": 264, "align": "center", "style": "armoury_title" },
+    { "text": { "key": "champions.menu.pick.step", "args": ["{step}", "{count}"] }, "x": 372, "y": 13, "width": 46, "align": "right", "style": "armoury_muted" },
     {
       "switch": "{optionCount}",
       "cases": {
-        "1": [ { "repeat": "options", "as": "option", "max": 1, "layout": { "row": { "x": 160, "y": 64, "cell": [140, 184], "gap": 2 } }, "children": [ { "use": "banner", "with": { "skill": "{option}" } } ] } ],
-        "2": [ { "repeat": "options", "as": "option", "max": 2, "layout": { "row": { "x": 89, "y": 64, "cell": [140, 184], "gap": 2 } }, "children": [ { "use": "banner", "with": { "skill": "{option}" } } ] } ],
-        "3": [ { "repeat": "options", "as": "option", "max": 3, "layout": { "row": { "x": 18, "y": 64, "cell": [140, 184], "gap": 2 } }, "children": [ { "use": "banner", "with": { "skill": "{option}" } } ] } ],
-        "4": [ { "repeat": "options", "as": "option", "max": 4, "layout": { "row": { "x": 9, "y": 64, "cell": [109, 184], "gap": 2 } }, "children": [ { "use": "banner_narrow", "with": { "skill": "{option}" } } ] } ],
+        "1": [ { "repeat": "options", "as": "option", "max": 1, "layout": { "row": { "x": 164, "y": 63, "cell": [132, 184], "gap": 2 } }, "children": [ { "use": "banner", "with": { "skill": "{option}" } } ] } ],
+        "2": [ { "repeat": "options", "as": "option", "max": 2, "layout": { "row": { "x": 97, "y": 63, "cell": [132, 184], "gap": 2 } }, "children": [ { "use": "banner", "with": { "skill": "{option}" } } ] } ],
+        "3": [ { "repeat": "options", "as": "option", "max": 3, "layout": { "row": { "x": 30, "y": 63, "cell": [132, 184], "gap": 2 } }, "children": [ { "use": "banner", "with": { "skill": "{option}" } } ] } ],
+        "4": [ { "repeat": "options", "as": "option", "max": 4, "layout": { "row": { "x": 31, "y": 63, "cell": [98, 184], "gap": 2 } }, "children": [ { "use": "banner_narrow", "with": { "skill": "{option}" } } ] } ],
         "5": [
-          { "repeat": "row1", "as": "option", "max": 3, "layout": { "row": { "x": 9, "y": 62, "cell": [146, 88], "gap": 2 } }, "children": [ { "use": "card", "with": { "skill": "{option}" } } ] },
-          { "repeat": "row2", "as": "option", "max": 2, "layout": { "row": { "x": 83, "y": 154, "cell": [146, 88], "gap": 2 } }, "children": [ { "use": "card", "with": { "skill": "{option}" } } ] }
+          { "repeat": "row1", "as": "option", "max": 3, "layout": { "row": { "x": 30, "y": 62, "cell": [132, 88], "gap": 2 } }, "children": [ { "use": "card", "with": { "skill": "{option}" } } ] },
+          { "repeat": "row2", "as": "option", "max": 2, "layout": { "row": { "x": 97, "y": 154, "cell": [132, 88], "gap": 2 } }, "children": [ { "use": "card", "with": { "skill": "{option}" } } ] }
         ],
         "6": [
-          { "repeat": "row1", "as": "option", "max": 3, "layout": { "row": { "x": 9, "y": 62, "cell": [146, 88], "gap": 2 } }, "children": [ { "use": "card", "with": { "skill": "{option}" } } ] },
-          { "repeat": "row2", "as": "option", "max": 3, "layout": { "row": { "x": 9, "y": 154, "cell": [146, 88], "gap": 2 } }, "children": [ { "use": "card", "with": { "skill": "{option}" } } ] }
+          { "repeat": "row1", "as": "option", "max": 3, "layout": { "row": { "x": 30, "y": 62, "cell": [132, 88], "gap": 2 } }, "children": [ { "use": "card", "with": { "skill": "{option}" } } ] },
+          { "repeat": "row2", "as": "option", "max": 3, "layout": { "row": { "x": 30, "y": 154, "cell": [132, 88], "gap": 2 } }, "children": [ { "use": "card", "with": { "skill": "{option}" } } ] }
         ]
       },
-      "default": [ { "repeat": "options", "as": "option", "max": 9, "layout": { "grid": { "x": 9, "y": 62, "cell": [146, 61], "gap": 1, "columns": 3 } }, "children": [ { "use": "tile", "with": { "skill": "{option}" } } ] } ]
+      "default": [ { "repeat": "options", "as": "option", "max": 8, "layout": { "grid": { "x": 33, "y": 62, "cell": [196, 45], "gap": 0, "columns": 2 } }, "children": [ { "use": "tile", "with": { "skill": "{option}" } } ] } ]
     }
   ],
   "exit": { "label": { "key": "champions.menu.screen.close" }, "width": 80 }

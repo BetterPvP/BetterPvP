@@ -14,8 +14,8 @@ worked out from what players do there.
 
 `tools/gui/armoury.py` in the Resourcepack holds the palette and draws every piece. For a screen's background call
 `background()` with the light aimed at what players look at first, add scenery (`footer`, `cabinet`, `alcove`, `bar`,
-`ribbon`), then call `rim()` last. `build_menu_art.py` beside it does this for `/build`. Everything players click is a
-style on top.
+`ribbon`), then the `header()` and `bottom_strip()` of `menu_frame.py`, and put the page in its frame with `top()`.
+`build_menu_art.py` beside it does this for `/build`. Everything players click is a style on top.
 
 ## Palette
 
@@ -36,7 +36,7 @@ nothing else on the screen takes that tint.
 | Main action, one per screen | `armoury_primary`, label `armoury_primary` | pressed, hover `armoury_ember` |
 | Card with a riveted top bar | `armoury_card` | `armoury_card_chosen`, hover `armoury_light` |
 | Progress step | `armoury_step` | `armoury_step_chosen`, hover `armoury_light` |
-| Hanging plate, 140x184 or 109x184 | `skill_banner`, `skill_banner_narrow` | `_chosen` of each, hover of the same name |
+| Hanging plate, 132x184 or 98x184 | `skill_banner`, `skill_banner_narrow` | `_chosen` of each, hover of the same name |
 | Popup, 27 px header with the title at y 8 | `armoury_popup`, in `backdrop` when fields and buttons sit inside it | |
 | Shelf of a cabinet, 132x56 | `armoury_clear` | hover `cabinet_shelf`, a line around the opening and a slightly lighter edge |
 | Button to the previous page | `armoury_button`, its text starts with `←` (`→` in Arabic) | same as button |
@@ -62,11 +62,16 @@ size.
 
 ## Rules
 
+- Every menu stands in the same frame, `menu_frame.py`: a straight top line, corners that step in 9 px, a torch on each
+  side, and feet and a gem under the bottom piece. A small popup has the stepped corners only.
+- A page is 416 px wide in a 460 px canvas, with 22 px on each side for the torches and 19 px below for the feet and the
+  gem. A wider canvas runs off the right of a 1080p screen at GUI scale 4. The part below the page is a sprite of its
+  own, `hall/frame_bottom`, which fits any page 416 px wide. Nothing but the header reaches into a corner's 14 px.
 - The iron frame is 5 px. The header band is 23 px inside, from y 5 to 27, with the title large at y 9, Back on the left
   and one secondary button or a counter on the right. Buttons there are 15 px tall at y 9, and a counter's text is at
   y 13. Content starts at y 35 or lower.
-- Every menu leaves 15 px empty between the frame and the header's outer buttons and counter, on both sides. On a 460 px
-  canvas the left button starts at x 20 and the right one ends at x 440.
+- Every menu leaves 15 px empty between the frame and the header's outer buttons and counter, on both sides. On the 460 px
+  canvas the left button starts at x 42 and the right one ends at x 418.
 - A title with its shadow has the same space above and below it in its header. The shadow adds 1 px at the bottom.
 - Light comes from the top left, in flat steps. No smooth gradients, blur or noise.
 - One art pixel is one GUI pixel. Icons scale by whole steps.

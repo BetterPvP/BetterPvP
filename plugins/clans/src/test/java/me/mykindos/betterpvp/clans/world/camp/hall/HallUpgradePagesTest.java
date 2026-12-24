@@ -5,7 +5,7 @@ import me.mykindos.betterpvp.clans.ClansComponent;
 import me.mykindos.betterpvp.clans.ClansHarness;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.ProsperityFactors;
-import me.mykindos.betterpvp.clans.world.camp.structure.CampConstruction;
+import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.GreatBell;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;

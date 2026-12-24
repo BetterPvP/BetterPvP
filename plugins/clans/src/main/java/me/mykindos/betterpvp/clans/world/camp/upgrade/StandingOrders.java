@@ -33,8 +33,8 @@ import java.util.UUID;
 import java.util.function.BiFunction;
 
 /**
- * Great Hall upgrade: free Builders join the crews of jobs held for want of one, the longest held first, until each
- * crew has the Workforce its job needs or no Builder is left. A Builder is free while it has no assignment.
+ * Great Hall upgrade: free Workers join the crews of jobs held for want of one, the longest held first, until each
+ * crew has the Workers its job needs or no Worker is left. A Worker is free while it has no assignment.
  * Checked every few seconds on the server holding the camp's world.
  */
 @Singleton
@@ -80,7 +80,7 @@ public class StandingOrders {
     }
 
     /**
-     * Puts free Builders on the crews of the jobs in {@code holding} that wait for one.
+     * Puts free Workers on the crews of the jobs in {@code holding} that wait for one.
      *
      * @param enlist puts a settler on the crew of a structure's job
      */

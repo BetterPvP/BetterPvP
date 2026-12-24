@@ -1222,9 +1222,9 @@ class ConstructionServiceTest {
         public @NotNull List<StructureUpgrade> getUpgrades() {
             final ResourceCost five = ResourceCost.of(Map.of("wood", 5));
             return List.of(
-                    new StructureUpgrade("lantern", 0, five, Duration.ZERO, 0, null),
-                    new StructureUpgrade("bell", 0, five, Duration.ofMinutes(5), 0, null),
-                    new StructureUpgrade("tower", 1, five, Duration.ZERO, 0, null));
+                    new StructureUpgrade("lantern", 0, five, Duration.ZERO, null),
+                    new StructureUpgrade("bell", 0, five, Duration.ofMinutes(5), null),
+                    new StructureUpgrade("tower", 1, five, Duration.ZERO, null));
         }
     }
 }

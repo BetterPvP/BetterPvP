@@ -11,8 +11,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import me.mykindos.betterpvp.core.world.settler.Profession;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
@@ -34,17 +32,14 @@ public class SettlerCommands {
     private final Clans clans;
     private final ClanManager clanManager;
     private final CampStore store;
-    private final ProfessionRegistry professions;
     private final SettlerConfig config;
 
     @Inject
     SettlerCommands(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull CampStore store,
-                    @NotNull ProfessionRegistry professions,
                     @NotNull SettlerConfig config) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.store = store;
-        this.professions = professions;
         this.config = config;
     }
 
@@ -78,10 +73,6 @@ public class SettlerCommands {
                 .toList();
     }
 
-    @NotNull List<String> professionIds() {
-        return professions.all().stream().map(Profession::getId).toList();
-    }
-
     /** The sources the camp table has history lines for. */
     @NotNull List<String> historySources() {
         return List.copyOf(config.getTable().getHistories().keySet());
@@ -92,24 +83,13 @@ public class SettlerCommands {
         return Component.text(settler.getName(), settler.getRarity().getColor());
     }
 
-    /** Name, rarity, profession and specialty, and the start of its id. */
-    @NotNull Component line(@NotNull Settler settler) {
-        final Profession profession = settler.getProfession() == null ? null
-                : professions.find(settler.getProfession()).orElse(null);
-        Component work = profession == null
-                ? Translations.component("clans.command.settler.no_profession")
-                : Translations.component(profession.getKey());
-        if (profession != null && settler.getSpecialty() != null) {
-            work = work.append(Component.text(" ("))
-                    .append(Translations.component(profession.specialtyKey(settler.getSpecialty())))
-                    .append(Component.text(")"));
-        }
-
+    /** Name, rarity and kind, and the start of its id. */
+    static @NotNull Component line(@NotNull Settler settler) {
         return name(settler)
                 .append(Component.text(" " + settler.getId().toString().substring(0, 8), NamedTextColor.DARK_GRAY))
                 .append(Component.text(" | ", NamedTextColor.DARK_GRAY))
                 .append(settler.getRarity().displayName())
                 .append(Component.text(" | ", NamedTextColor.DARK_GRAY))
-                .append(work.color(NamedTextColor.YELLOW));
+                .append(settler.getKind().displayName().color(NamedTextColor.YELLOW));
     }
 }

@@ -25,7 +25,7 @@ class UpgradePiecesTest {
 
     private static final SiteKey CAMP = Camps.keyFor(5);
     private static final StructureUpgrade BOARD = new StructureUpgrade("board", 0, ResourceCost.NONE, Duration.ZERO,
-            0, "camps/upgrades/board");
+            "camps/upgrades/board");
 
     private final Player player = mock(Player.class);
     private final CampUpgrades upgrades = new CampUpgrades(mock(CampStore.class));

@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.world.construction.StructureCondition;
 import me.mykindos.betterpvp.core.world.construction.StructurePosition;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.settler.Settler;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewRule;
@@ -52,7 +53,7 @@ class StandingOrdersTest {
     private final CrewRule rule = mock(CrewRule.class);
     private final ConstructionSites sites = mock(ConstructionSites.class);
     private final StructureStatusTracker tracker = mock(StructureStatusTracker.class);
-    private final Map<Job, Integer> thresholds = new IdentityHashMap<>();
+    private final Map<Job, Integer> minimums = new IdentityHashMap<>();
     private final List<String> enlisted = new ArrayList<>();
     private StandingOrders orders;
     private PlacedStructure hall;
@@ -64,11 +65,11 @@ class StandingOrdersTest {
         when(tracker.now()).thenReturn(1_000L);
         when(crews.isFree(any())).thenAnswer(invocation -> {
             final Settler settler = invocation.getArgument(0);
-            return settler.getAssignment() == null && "builder".equals(settler.getProfession());
+            return settler.getAssignment() == null && settler.isWorker();
         });
         when(rule.holds(eq(SITE), any(), any())).thenAnswer(invocation -> {
             final Job job = invocation.getArgument(2);
-            return job.getStaff().size() < thresholds.getOrDefault(job, 0);
+            return job.getStaff().size() < minimums.getOrDefault(job, 0);
         });
         orders = new StandingOrders(StructureFixtures.campUpgrades(store), sites, tracker, settlers, crews, rule,
                 mock(SiteInstances.class));
@@ -79,9 +80,9 @@ class StandingOrdersTest {
     }
 
     @Test
-    void freeBuildersJoinTheLongestWaitingJobFirst() {
-        final Settler first = builder("first");
-        final Settler second = builder("second");
+    void freeWorkersJoinTheLongestWaitingJobFirst() {
+        final Settler first = worker("first");
+        final Settler second = worker("second");
         final PlacedStructure newer = waiting(CampStructures.WORKSHOP, 500, 1);
         final PlacedStructure older = waiting(CampStructures.BARRACKS, 100, 1);
 
@@ -93,9 +94,9 @@ class StandingOrdersTest {
 
     @Test
     void crewsStopGrowingOnceTheirJobCanRun() {
-        builder("a");
-        builder("b");
-        builder("c");
+        worker("a");
+        worker("b");
+        worker("c");
         final PlacedStructure job = waiting(CampStructures.WORKSHOP, 100, 2);
 
         orders.staff(SITE, camp.getHolding(), enlist());
@@ -105,11 +106,10 @@ class StandingOrdersTest {
     }
 
     @Test
-    void assignedAndOtherTradesStayPut() {
-        final Settler busy = builder("busy");
+    void busyWorkersAndResidentsStayPut() {
+        final Settler busy = worker("busy");
         busy.setAssignment(UUID.randomUUID().toString());
-        final Settler farmer = builder("farmer");
-        farmer.setProfession("farmer");
+        worker("resident").setKind(SettlerKind.RESIDENT);
         waiting(CampStructures.WORKSHOP, 100, 2);
 
         orders.staff(SITE, camp.getHolding(), enlist());
@@ -118,15 +118,15 @@ class StandingOrdersTest {
     }
 
     @Test
-    void aRefusedBuilderIsPassedOverForTheNext() {
-        builder("rare");
-        builder("common");
+    void aRefusedWorkerIsPassedOverForTheNext() {
+        worker("rare");
+        worker("common");
         final PlacedStructure job = waiting(CampStructures.WORKSHOP, 100, 1);
 
         orders.staff(SITE, camp.getHolding(), (structure, settler) -> {
             final Settler found = camp.getRoster().find(settler).orElseThrow();
             if (found.getName().equals("rare")) {
-                return SettlerResult.refused("core.settler.crew.rarity_full");
+                return SettlerResult.refused("core.settler.crew.full");
             }
             return enlist().apply(structure, settler);
         });
@@ -138,7 +138,7 @@ class StandingOrdersTest {
     @Test
     void nothingHappensWithoutTheUpgrade() {
         hall.getUpgrades().clear();
-        builder("a");
+        worker("a");
         waiting(CampStructures.WORKSHOP, 100, 1);
 
         orders.staff(SITE, camp.getHolding(), enlist());
@@ -157,22 +157,22 @@ class StandingOrdersTest {
         };
     }
 
-    private Settler builder(String name) {
+    private Settler worker(String name) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setName(name);
-        settler.setProfession("builder");
+        settler.setKind(SettlerKind.WORKER);
         camp.getRoster().getSettlers().add(settler);
         return settler;
     }
 
-    private PlacedStructure waiting(String type, long heldSince, int threshold) {
+    private PlacedStructure waiting(String type, long heldSince, int workers) {
         final PlacedStructure structure = new PlacedStructure(UUID.randomUUID(), type,
                 new StructurePosition(10, 64, 10, 0), StructureCondition.UNDER_CONSTRUCTION);
         final Job job = Job.start(JobKind.BUILD, Duration.ofMinutes(10), ResourceCost.NONE, 0, heldSince);
         job.hold(CrewRule.ID, heldSince);
         structure.setJob(job);
-        thresholds.put(job, threshold);
+        minimums.put(job, workers);
         camp.getHolding().getStructures().add(structure);
         return structure;
     }

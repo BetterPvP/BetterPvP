@@ -13,10 +13,9 @@ import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContentScope;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
-import me.mykindos.betterpvp.core.world.settler.Profession;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
@@ -66,8 +65,7 @@ final class SettlerFixture implements AutoCloseable {
     final MockedConstruction<AmbientParticleBehavior> particleBehaviors = mockConstruction(
             AmbientParticleBehavior.class, (created, context) -> particles.add(context.arguments()));
 
-    final ProfessionRegistry professions = new ProfessionRegistry();
-    final SettlerService service = new SettlerService(professions);
+    final SettlerService service = new SettlerService();
     final SettlerSite site = mock(SettlerSite.class);
     final SiteInstances instances = mock(SiteInstances.class);
     final SceneObjectRegistry registry = MobFixture.registry();
@@ -83,7 +81,6 @@ final class SettlerFixture implements AutoCloseable {
     SettlerLook look = new SettlerLook(MODEL, null, "idle", "walk", "work", 1.2);
 
     SettlerFixture() {
-        professions.register(Profession.construction("builder", "settler.profession.builder", List.of()));
         service.register("camp", site);
         when(site.roster(key)).thenReturn(Optional.of(roster));
         when(site.look(eq(key), any(Settler.class))).thenAnswer(invocation -> look);
@@ -106,7 +103,7 @@ final class SettlerFixture implements AutoCloseable {
             registry.register(spawn.getObject());
             return null;
         }).when(scope).add(any(SceneSpawn.class));
-        presence = new SettlerPresence(service, professions, instances, factory, scriptEffects, fixture.clock());
+        presence = new SettlerPresence(service, instances, factory, scriptEffects, fixture.clock());
     }
 
     @Override
@@ -118,24 +115,24 @@ final class SettlerFixture implements AutoCloseable {
         fixture.close();
     }
 
-    Settler settler(SettlerRarity rarity, String profession, String assignment) {
+    Settler settler(SettlerRarity rarity, SettlerKind kind, String assignment) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setName("Aldric Tanner");
         settler.setRarity(rarity);
-        settler.setProfession(profession);
+        settler.setKind(kind);
         settler.setAssignment(assignment);
         roster.getSettlers().add(settler);
         return settler;
     }
 
     Settler idle() {
-        return settler(SettlerRarity.COMMON, null, null);
+        return settler(SettlerRarity.COMMON, SettlerKind.RESIDENT, null);
     }
 
     Settler working(String workplace, Location at) {
         workplaces.put(workplace, at);
-        return settler(SettlerRarity.COMMON, "builder", workplace);
+        return settler(SettlerRarity.COMMON, SettlerKind.WORKER, workplace);
     }
 
     void install() {

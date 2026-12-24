@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Workshop upgrade: for every running job, and the last finished one on each structure, how much of the work each
- * Builder did and how much of its Speed the job could not use. The numbers are core's {@link CrewTallies}.
+ * Worker did. The numbers are core's {@link CrewTallies}.
  */
 @Singleton
 @Getter(AccessLevel.PACKAGE)

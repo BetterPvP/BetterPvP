@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.menu.StructureMenus;
-import me.mykindos.betterpvp.clans.world.camp.settler.FarmWorkplace;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.CrewMenus;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.SettlerCards;
 import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.CampProsperity;
@@ -27,7 +26,6 @@ import me.mykindos.betterpvp.core.world.construction.ConstructionService;
 import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.construction.blueprint.BlueprintSessions;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
@@ -38,7 +36,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Opens the Great Hall's menus, all reached from the Steward: the hub, and under it the settlers, the hiring board,
- * the crews, the farm, the construction menu, upgrades and the camp's permissions.
+ * the crews, the construction menu, upgrades and the camp's permissions.
  */
 @Singleton
 @Getter(AccessLevel.PACKAGE)
@@ -55,10 +53,8 @@ public class HallMenus {
     private final CrewMenus crews;
     private final SettlerService settlers;
     private final SettlerCards cards;
-    private final ProfessionRegistry professions;
     private final CampRecruitment recruitment;
     private final RecruitConfig recruitConfig;
-    private final FarmWorkplace farm;
     private final CampProsperity prosperity;
     private final CampStore store;
     private final CampUpgrades upgrades;
@@ -73,9 +69,8 @@ public class HallMenus {
               @NotNull StructureStatusTracker tracker, @NotNull StructureCatalogue catalogue,
               @NotNull BlueprintSessions blueprints, @NotNull CrewMenus crews, @NotNull SettlerService settlers,
               @NotNull SettlerCards cards,
-              @NotNull ProfessionRegistry professions, @NotNull CampRecruitment recruitment,
-              @NotNull RecruitConfig recruitConfig, @NotNull FarmWorkplace farm,
-              @NotNull CampProsperity prosperity, @NotNull CampStore store, @NotNull CampUpgrades upgrades,
+              @NotNull CampRecruitment recruitment,
+              @NotNull RecruitConfig recruitConfig, @NotNull CampProsperity prosperity, @NotNull CampStore store, @NotNull CampUpgrades upgrades,
               @NotNull StructureMenus structureMenus, @NotNull Harbourmaster harbourmaster,
               @NotNull GuestQuarters guestQuarters) {
         this.clanManager = clanManager;
@@ -89,10 +84,8 @@ public class HallMenus {
         this.crews = crews;
         this.settlers = settlers;
         this.cards = cards;
-        this.professions = professions;
         this.recruitment = recruitment;
         this.recruitConfig = recruitConfig;
-        this.farm = farm;
         this.prosperity = prosperity;
         this.store = store;
         this.upgrades = upgrades;

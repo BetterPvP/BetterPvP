@@ -1,59 +1,21 @@
-# Settler numbers. Every value is a starting point for balance testing. Which professions exist is code, how
-# much of it is here.
-
-# What each rarity means for a settler. stats: what its profession stats are multiplied by.
-rarities:
-  common: {stats: 1.0}
-  uncommon: {stats: 1.25}
-  rare: {stats: 1.6}
-  legendary: {stats: 2.2}
+# Settler numbers. Every value is a starting point for balance testing.
 
 population:
   # How many settlers a camp can have, by Great Hall stage. A camp without a finished Great Hall can have none.
   by-hall-stage: [6, 12, 20]
+  # How many of them can be Workers, by Great Hall stage, and how many more for each stage of a finished Workshop.
+  workers-by-hall-stage: [2, 3, 4]
+  workers-per-workshop-stage: 1
 
-# How many settlers of each profession can work at once. by-hall-stage follows the Great Hall like population does.
-# per-stage-of adds that many for every stage of a finished structure, so a Workshop at its second stage adds 2.
-professions:
-  builder:
-    by-hall-stage: [2, 3, 4]
-    per-stage-of:
-      workshop: 1
-  farmer:
-    by-hall-stage: [2, 2, 2]
-
-# What a Builder brings to a job, by rarity. workforce counts toward a job's threshold. speed is how many times faster
-# than its listed time it would run a job alone. efficiency is the share of its speed it adds when it is not the
-# fastest on the crew.
-builders:
-  common: {workforce: 2, speed: 1.0, efficiency: 0.50}
-  uncommon: {workforce: 3, speed: 1.25, efficiency: 0.60}
-  rare: {workforce: 4, speed: 1.6, efficiency: 0.75}
-  legendary: {workforce: 6, speed: 2.2, efficiency: 0.90}
-
-# Builder trades. resource and specialty: extra speed, as a share, on jobs whose cost is mostly that resource.
-# workforce: extra Workforce. compatible: trades it works best beside, counting fully on the crew with a bonus.
-trades:
-  mason: {resource: stone, specialty: 0.5, compatible: [carpenter, smith]}
-  carpenter: {resource: wood, specialty: 0.5, compatible: [mason, laborer]}
-  smith: {resource: iron, specialty: 0.5, compatible: [mason]}
-  laborer: {workforce: 1, compatible: [carpenter]}
-
-# Limits on one job's crew.
+# A job runs at its listed time with the minimum number of common Workers, set per structure stage in camps.yml. All
+# strength on the crew beyond that adds extra-speed for each point, up to max-speed times the listed speed, so two
+# extra common Workers make a job twice as fast.
 crews:
   max-size: 5
   max-speed: 4.0
-  compatible-bonus: 0.10
-  per-rarity: {rare: 2, legendary: 1}
-
-# What Farmers at work do for the camp's farm, each at common strength. growth: crops grow that much faster, as a
-# share. extra-drop: the chance a harvested crop drops one more. Both grow with a Farmer's profession stats, and
-# the whole farm stops at max-growth and max-extra-drop.
-farm:
-  growth: 0.10
-  extra-drop: 0.10
-  max-growth: 1.0
-  max-extra-drop: 0.5
+  extra-speed: 0.5
+  # How many common Workers a Worker of each rarity counts for in speed.
+  strength: {common: 1.0, uncommon: 1.25, rare: 1.6, legendary: 2.2}
 
 # A camp's Prosperity: the sum of its settlers' values by rarity. The leaderboard ranks camps by it.
 prosperity:
@@ -66,7 +28,7 @@ arrivals:
   wait-hours: 2
   count-odds: {1: 50, 2: 35, 3: 15}
   rarity-odds: {common: 70, uncommon: 22, rare: 7, legendary: 1}
-  profession-odds: {builder: 40, farmer: 20, none: 40}
+  kind-odds: {worker: 50, resident: 50}
   prices: {common: 0, uncommon: 4500, rare: 15000, legendary: 60000}
 
 # The hiring board at the Steward: candidates to hire for coins, a new set every refresh-hours or for reroll coins.
@@ -75,36 +37,33 @@ hiring:
   refresh-hours: 12
   reroll: 2000
   rarity-odds: {common: 60, uncommon: 28, rare: 10, legendary: 2}
-  profession-odds: {builder: 50, farmer: 20, none: 30}
+  kind-odds: {worker: 50, resident: 50}
   prices: {common: 5000, uncommon: 15000, rare: 50000, legendary: 200000}
 
-# Settlers a clan is sent when it reaches a clan level, who wait at the Dock until there is room. profession may be
-# 'any' for one rolled from the arrival odds, or 'none'.
+# Settlers a clan is sent when it reaches a clan level, who wait at the Dock until there is room. kind may be
+# 'any' for one rolled from the arrival odds.
 milestones:
-  5: {profession: builder, rarity: uncommon}
-  10: {profession: builder, rarity: rare}
-  25: {profession: farmer, rarity: rare}
-  50: {profession: any, rarity: legendary}
-  100: {profession: builder, rarity: legendary}
+  5: {kind: worker, rarity: uncommon}
+  10: {kind: worker, rarity: rare}
+  25: {kind: resident, rarity: rare}
+  50: {kind: any, rarity: legendary}
+  100: {kind: worker, rarity: legendary}
 
 # Settlers every new camp starts with, so it has a crew for its first jobs.
 starting-settlers:
-  - {profession: builder, rarity: common}
-  - {profession: builder, rarity: common}
+  - {kind: worker, rarity: common}
 
-# How settlers look. 'default' is used for anything a profession does not set, and for any model or skin that is
-# not installed yet, so settlers show up before their own models exist. A profession ('builder', 'farmer', or 'none'
-# for settlers without one) overrides it, and its 'rarities' section overrides that again for one rarity.
+# How settlers look. 'default' is used for anything a kind does not set, and for any model or skin that is not
+# installed yet, so settlers show up before their own models exist. A kind ('worker' or 'resident') overrides it, and
+# its 'rarities' section overrides that again for one rarity.
 # model: the ModelEngine model. skin: a blueprint whose bones replace the model's. idle, walk and work: animations,
 # where work plays while the settler stands at its workplace. A clip of another model is 'model:clip'. size: how large it is shown.
 looks:
   default: {model: scene_market_1, skin: skin_farmer, idle: vendor_stand_2, walk: customer_2_walk, work: vendor_table_1, size: 1.0}
-  builder:
+  worker:
     skin: settler_builder
     work: 'scene_blacksmith_1:idle'
-  farmer:
-    skin: settler_farmer
-  none:
+  resident:
     skin: settler_wanderer
   # The Steward who runs the Great Hall. Not a settler, but looks like one.
   steward:

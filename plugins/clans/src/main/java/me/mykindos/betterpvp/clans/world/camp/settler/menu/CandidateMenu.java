@@ -57,8 +57,7 @@ class CandidateMenu extends AbstractGui implements Windowed {
                     Component.text(UtilTime.humanReadableFormat(Duration.ofMillis(left)))).color(NamedTextColor.GRAY));
         }
         setItem(4, new SimpleItem(identity.build()));
-        setItem(13, new SimpleItem(SettlerItems.profession(settler, settler.getProfession() == null ? null
-                : cards.getProfessions().find(settler.getProfession()).orElse(null)).build()));
+        setItem(13, new SimpleItem(SettlerItems.kind(settler)));
 
         final boolean allowed = cards.allows(viewer, site, SettlerAction.HIRE);
         setItem(29, button(Material.EMERALD, "clans.settler.recruit.hire", allowed, this::hire));

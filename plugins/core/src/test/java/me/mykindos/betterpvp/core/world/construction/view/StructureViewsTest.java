@@ -30,7 +30,6 @@ import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContentScope;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.schematic.BlockBatchStore;
-import me.mykindos.betterpvp.core.world.schematic.LayerPlan;
 import me.mykindos.betterpvp.core.world.schematic.RenderedBuild;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
@@ -181,7 +180,7 @@ class StructureViewsTest {
         }).when(world).spawn(any(Location.class), eq(Interaction.class), any(Consumer.class));
 
         catalogue.register(new TestStructureType("hall", new StructureUpgrade("lantern", 0, ResourceCost.NONE,
-                Duration.ZERO, 0, "lantern_piece")));
+                Duration.ZERO, "lantern_piece")));
         catalogue.register(new TestStructureType("store"));
 
         when(shapes.placementOf(any(), any(PlacedStructure.class))).thenAnswer(invocation -> {

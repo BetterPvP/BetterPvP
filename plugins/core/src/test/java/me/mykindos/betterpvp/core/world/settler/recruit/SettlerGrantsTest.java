@@ -1,12 +1,10 @@
 package me.mykindos.betterpvp.core.world.settler.recruit;
 
-import me.mykindos.betterpvp.core.world.settler.Profession;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
-import me.mykindos.betterpvp.core.world.settler.RarityNumbers;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.SettlerGenerator;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
@@ -28,7 +26,6 @@ import org.mockito.Mockito;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -48,11 +45,9 @@ class SettlerGrantsTest {
         bukkit = Mockito.mockStatic(Bukkit.class);
         bukkit.when(Bukkit::getPluginManager).thenReturn(mock(PluginManager.class));
 
-        final ProfessionRegistry professions = new ProfessionRegistry();
-        professions.register(Profession.construction("builder", "builder", List.of()));
-        final SettlerService service = new SettlerService(professions);
+        final SettlerService service = new SettlerService();
         service.register("outpost", site);
-        grants = new SettlerGrants(service, new SettlerGenerator(professions));
+        grants = new SettlerGrants(service, new SettlerGenerator());
     }
 
     @AfterEach
@@ -68,7 +63,7 @@ class SettlerGrantsTest {
     private static SettlerTemplate prisoner() {
         return SettlerTemplate.builder()
                 .rarity(SettlerRarity.RARE)
-                .profession("builder")
+                .kind(SettlerKind.WORKER)
                 .source("dungeon")
                 .historyArg("the Sunken Keep")
                 .build();
@@ -81,7 +76,7 @@ class SettlerGrantsTest {
         assertTrue(result.isSuccess());
         final Settler settler = result.getSettler();
         assertEquals(SettlerRarity.RARE, settler.getRarity());
-        assertEquals("builder", settler.getProfession());
+        assertEquals(SettlerKind.WORKER, settler.getKind());
         assertEquals("history.dungeon", settler.getHistory());
         assertEquals(List.of("the Sunken Keep"), settler.getHistoryArgs());
         assertEquals("Mirel Salt", settler.getName());
@@ -107,7 +102,7 @@ class SettlerGrantsTest {
     private static final class FakeSite implements SettlerSite {
 
         private final Roster roster = new Roster();
-        private SettlerTable table = new SettlerTable(Map.of(SettlerRarity.RARE, new RarityNumbers(1.6)),
+        private SettlerTable table = new SettlerTable(
                 List.of("Mirel"), List.of("Salt"), Map.of("dungeon", List.of("history.dungeon")));
         private int population = 10;
 
@@ -127,8 +122,8 @@ class SettlerGrantsTest {
         }
 
         @Override
-        public OptionalInt workingCap(SiteKey site, String profession) {
-            return OptionalInt.empty();
+        public int workerCap(SiteKey site) {
+            return population;
         }
 
         @Override

@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.world.settler.presence;
 
 import me.mykindos.betterpvp.core.scene.mob.MobFixture;
 import me.mykindos.betterpvp.core.world.settler.Settler;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -45,7 +46,7 @@ class SettlerNPCTest {
      */
     private SettlerNPC spawn() {
         settlers.modelInstalled();
-        final Settler settler = settlers.settler(SettlerRarity.COMMON, "builder", POST);
+        final Settler settler = settlers.settler(SettlerRarity.COMMON, SettlerKind.WORKER, POST);
         settlers.install();
         settlers.materialize(settler);
         final SettlerNPC npc = settlers.npc(settler);

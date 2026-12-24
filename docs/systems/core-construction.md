@@ -24,9 +24,9 @@ Root package, the rules and the data:
 | `ConstructionResult` | Done with the structure, or refused with a red translated reason |
 | `StructureCatalogue` | Every `StructureType`, by id |
 | `StructureType` | One kind of building, as code: tier, required structures, required zone tag, stages, flags, move, repair and upgrades |
-| `StructureStage` | One step of the stage chain: schematic, cost, build time, Workforce |
+| `StructureStage` | One step of the stage chain: schematic, cost, build time, minimum Workers |
 | `StructureFlags` | `movable`, `demolishable`, `selfRepairing`, `publicUse`, `startsBroken`, `demolishRefund` |
-| `StructureUpgrade` | One upgrade offered at a stage: cost, time, Workforce and an optional piece |
+| `StructureUpgrade` | One upgrade offered at a stage: cost, time and an optional piece |
 | `Holding` | Every structure one owner has in one place. Data only |
 | `PlacedStructure` | One structure: type, stage, position, condition, job, `disabledAt`, storage, picked upgrades |
 | `StructurePosition` | Anchor block and quarter turns |

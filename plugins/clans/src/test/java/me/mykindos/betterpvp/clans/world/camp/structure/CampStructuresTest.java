@@ -68,7 +68,7 @@ class CampStructuresTest {
                         Duration.ofMinutes(15))),
                 ResourceCost.NONE, Duration.ZERO, ResourceCost.of(Map.of("wood", 40)), Duration.ofMinutes(3),
                 0.25, Material.CHEST, Map.of("tool_rack", new CampConfig.UpgradeNumbers(
-                        ResourceCost.of(Map.of("iron", 20)), Duration.ofMinutes(10), 2, "camps/upgrades/tool_rack",
+                        ResourceCost.of(Map.of("iron", 20)), Duration.ofMinutes(10), "camps/upgrades/tool_rack",
                         Material.IRON_AXE, Map.of())));
         when(config.structure(anyString())).thenReturn(Optional.empty());
         when(config.structure(CampStructures.STOREHOUSE)).thenReturn(Optional.of(numbers));
@@ -87,8 +87,8 @@ class CampStructuresTest {
                 List.of(new StructureStage("camps/workshop_1", ResourceCost.NONE, Duration.ZERO)),
                 ResourceCost.NONE, Duration.ZERO, ResourceCost.NONE, Duration.ZERO, 0, Material.CRAFTING_TABLE,
                 Map.of("tool_rack", new CampConfig.UpgradeNumbers(ResourceCost.of(Map.of("iron", 20)),
-                        Duration.ofMinutes(10), 2, "camps/upgrades/tool_rack", Material.IRON_AXE, Map.of()),
-                        "not_declared", new CampConfig.UpgradeNumbers(ResourceCost.NONE, Duration.ZERO, 0, null,
+                        Duration.ofMinutes(10), "camps/upgrades/tool_rack", Material.IRON_AXE, Map.of()),
+                        "not_declared", new CampConfig.UpgradeNumbers(ResourceCost.NONE, Duration.ZERO, null,
                                 Material.ANVIL, Map.of())));
         when(config.structure(anyString())).thenReturn(Optional.empty());
         when(config.structure(CampStructures.WORKSHOP)).thenReturn(Optional.of(numbers));

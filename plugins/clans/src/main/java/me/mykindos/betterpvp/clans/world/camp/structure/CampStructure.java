@@ -107,9 +107,9 @@ public final class CampStructure implements StructureType {
         return upgrades.declared(id).stream().map(declared -> {
             final CampConfig.UpgradeNumbers found = numbers.get(declared.getId());
             return found == null
-                    ? new StructureUpgrade(declared.getId(), declared.getStage(), ResourceCost.NONE, Duration.ZERO, 0, null)
+                    ? new StructureUpgrade(declared.getId(), declared.getStage(), ResourceCost.NONE, Duration.ZERO, null)
                     : new StructureUpgrade(declared.getId(), declared.getStage(), found.getCost(), found.getTime(),
-                    found.getWorkforce(), found.getPiece());
+                    found.getPiece());
         }).toList();
     }
 

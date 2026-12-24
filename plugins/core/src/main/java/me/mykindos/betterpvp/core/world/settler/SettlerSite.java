@@ -1,10 +1,7 @@
 package me.mykindos.betterpvp.core.world.settler;
 
-import me.mykindos.betterpvp.core.world.construction.Job;
-import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
-import me.mykindos.betterpvp.core.world.settler.crew.BuilderStats;
-import me.mykindos.betterpvp.core.world.settler.crew.CrewLimits;
+import me.mykindos.betterpvp.core.world.settler.crew.CrewNumbers;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -13,13 +10,11 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 
 /**
  * Everything settlers need from the module that owns a kind of site: where its rosters are kept, how many settlers
- * each can hold, how they look, where in its world they gather and work, what its Builders bring to a job, how its
- * settlers are paid and how they feel. Registered per site id with the {@link SettlerService}, so core never learns what the owner
- * of a site is.
+ * each can hold, how they look, where in its world they gather and work, and how fast its crews
+ * are. Registered per site id with the {@link SettlerService}, so core never learns what the owner of a site is.
  */
 public interface SettlerSite {
 
@@ -32,8 +27,8 @@ public interface SettlerSite {
     /** How many settlers {@code site} can have in all. */
     int populationCap(@NotNull SiteKey site);
 
-    /** How many settlers of {@code profession} can work at once, or empty when only the population cap applies. */
-    @NotNull OptionalInt workingCap(@NotNull SiteKey site, @NotNull String profession);
+    /** How many of {@code site}'s settlers can be Workers. */
+    int workerCap(@NotNull SiteKey site);
 
     /** Whether {@code player} may take {@code action} on the settlers of {@code site}. */
     boolean allows(@NotNull Player player, @NotNull SiteKey site, @NotNull SettlerAction action);
@@ -63,18 +58,8 @@ public interface SettlerSite {
     default void interact(@NotNull Player player, @NotNull SiteKey site, @NotNull Settler settler) {
     }
 
-    /**
-     * What {@code settler} brings to {@code job} while working beside {@code crew}, which includes it, or empty if it
-     * cannot build.
-     */
-    default @NotNull Optional<BuilderStats> builderStats(@NotNull SiteKey site, @NotNull Settler settler,
-                                                         @NotNull PlacedStructure structure, @NotNull Job job,
-                                                         @NotNull List<Settler> crew) {
-        return Optional.empty();
-    }
-
-    default @NotNull CrewLimits crewLimits(@NotNull SiteKey site) {
-        return CrewLimits.NONE;
+    default @NotNull CrewNumbers crewNumbers(@NotNull SiteKey site) {
+        return CrewNumbers.PLAIN;
     }
 
     /** What new settlers for the site are rolled from, or empty if none can be rolled for it. */

@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.menu;
 
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.menu.button.BackButton;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
@@ -20,11 +19,12 @@ import me.mykindos.betterpvp.core.world.construction.Worksite;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
-import me.mykindos.betterpvp.core.world.settler.crew.BuilderStats;
+import me.mykindos.betterpvp.core.world.settler.crew.CrewNumbers;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewRule;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewService;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -43,9 +43,10 @@ import org.mockito.MockedConstruction;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.click;
 import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.loreMentions;
@@ -60,7 +61,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
@@ -110,11 +110,10 @@ class CrewMenuTest {
         when(settlers.site(SITE)).thenReturn(Optional.of(site));
         when(settlers.roster(SITE)).thenReturn(Optional.of(roster));
         when(site.allows(any(), eq(SITE), eq(SettlerAction.ASSIGN))).thenReturn(true);
-        when(site.builderStats(eq(SITE), any(), any(), any(), anyList()))
-                .thenReturn(Optional.of(new BuilderStats(2, 1.0, 0.5, CampProfessions.MASON, Set.of())));
+        when(site.crewNumbers(SITE)).thenReturn(new CrewNumbers(5, 4, 0.5, Map.of(SettlerRarity.RARE, 1.6)));
         when(crews.isFree(any())).thenAnswer(invocation -> {
             final Settler settler = invocation.getArgument(0);
-            return settler.getAssignment() == null && settler.hasProfession(CampProfessions.BUILDER);
+            return settler.getAssignment() == null && settler.isWorker();
         });
         when(rule.crew(eq(SITE), any())).thenReturn(List.of());
         when(player.getWorld()).thenReturn(world);
@@ -137,15 +136,18 @@ class CrewMenuTest {
         return Job.start(JobKind.BUILD, Duration.ofMinutes(minutes), ResourceCost.NONE, 1, 0);
     }
 
-    private static Settler builder(String name, String assignment) {
+    private static Settler worker(String name, String assignment) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setName(name);
         settler.setRarity(SettlerRarity.RARE);
-        settler.setProfession(CampProfessions.BUILDER);
-        settler.setSpecialty(CampProfessions.MASON);
+        settler.setKind(SettlerKind.WORKER);
         settler.setAssignment(assignment);
         return settler;
+    }
+
+    private static List<Settler> crewOf(int size) {
+        return Stream.generate(() -> worker("Hal Low", null)).limit(size).toList();
     }
 
     private CrewMenu crewMenu(PlacedStructure structure) {
@@ -214,40 +216,40 @@ class CrewMenuTest {
     }
 
     @Test
-    void ac14_theSummaryShowsWorkforceSpeedAndWhatIsMissing() {
+    void ac14_theSummaryShowsWorkersSpeedAndWhatIsMissing() {
         final Job held = job(10);
         held.hold("crew", 0);
         final PlacedStructure waiting = structure(held);
-        when(rule.threshold(waiting, held)).thenReturn(4);
-        when(rule.workforce(SITE, waiting, held)).thenReturn(1);
-        when(rule.speed(SITE, waiting, held)).thenReturn(1.5);
+        when(rule.minimum(waiting, held)).thenReturn(4);
+        when(rule.crew(SITE, held)).thenReturn(crewOf(1));
+        when(rule.rate(SITE, waiting, held)).thenReturn(1.5);
 
         final ItemView waitingItem = view(crewMenu(waiting), 4).orElseThrow();
         assertEquals("workshop", text(waitingItem.getDisplayName()));
         assertTrue(loreMentions(waitingItem, "clans.settler.crew.job.build"));
-        final Component workforce = line(waitingItem, "clans.settler.crew.workforce");
-        assertEquals(NamedTextColor.RED, workforce.color());
-        assertTrue(text(workforce).contains("1") && text(workforce).contains("4"));
+        final Component workers = line(waitingItem, "clans.settler.crew.workers");
+        assertEquals(NamedTextColor.RED, workers.color());
+        assertTrue(text(workers).contains("1") && text(workers).contains("4"));
         assertTrue(text(line(waitingItem, "clans.settler.crew.speed")).contains("1.50"));
         assertTrue(text(line(waitingItem, "clans.settler.crew.waiting")).contains("3"));
 
         final Job runningJob = job(10);
         final PlacedStructure running = structure(runningJob);
-        when(rule.threshold(running, runningJob)).thenReturn(4);
-        when(rule.workforce(SITE, running, runningJob)).thenReturn(4);
+        when(rule.minimum(running, runningJob)).thenReturn(4);
+        when(rule.crew(SITE, runningJob)).thenReturn(crewOf(4));
         final ItemView met = view(crewMenu(running), 4).orElseThrow();
-        assertEquals(NamedTextColor.GREEN, line(met, "clans.settler.crew.workforce").color());
+        assertEquals(NamedTextColor.GREEN, line(met, "clans.settler.crew.workers").color());
         assertTrue(loreMentions(met, "clans.settler.crew.done_in"));
         assertFalse(loreMentions(met, "clans.settler.crew.waiting"));
     }
 
     @Test
-    void ac1_aJobHeldForAnotherReasonShowsPausedWithNoWorkforceNeeded() {
+    void ac1_aJobHeldForAnotherReasonShowsPausedWithNoWorkersNeeded() {
         final Job sieged = job(10);
         sieged.hold("siege", 0);
         final PlacedStructure structure = structure(sieged);
-        when(rule.threshold(structure, sieged)).thenReturn(4);
-        when(rule.workforce(SITE, structure, sieged)).thenReturn(1);
+        when(rule.minimum(structure, sieged)).thenReturn(4);
+        when(rule.crew(SITE, sieged)).thenReturn(crewOf(1));
 
         final ItemView crewItem = view(crewMenu(structure), 4).orElseThrow();
         final ItemView jobsItem = view(new CrewJobsMenu(menus, player, worksite, previous), 0).orElseThrow();
@@ -260,13 +262,13 @@ class CrewMenuTest {
     }
 
     @Test
-    void ac1_aJobHeldByItsCrewAmongOtherReasonsShowsTheWorkforceItNeeds() {
+    void ac1_aJobHeldByItsCrewAmongOtherReasonsShowsTheWorkersItNeeds() {
         final Job held = job(10);
         held.hold("siege", 0);
         held.hold(CrewRule.ID, 0);
         final PlacedStructure structure = structure(held);
-        when(rule.threshold(structure, held)).thenReturn(4);
-        when(rule.workforce(SITE, structure, held)).thenReturn(1);
+        when(rule.minimum(structure, held)).thenReturn(4);
+        when(rule.crew(SITE, held)).thenReturn(crewOf(1));
 
         final ItemView crewItem = view(crewMenu(structure), 4).orElseThrow();
         final ItemView jobsItem = view(new CrewJobsMenu(menus, player, worksite, previous), 0).orElseThrow();
@@ -283,10 +285,10 @@ class CrewMenuTest {
     }
 
     @Test
-    void ac15_theCrewShowsEachBuilderWithTagsAndWhatItAdds() {
+    void ac15_theCrewShowsEachWorkerWithItsTagAndWhatItAdds() {
         final Job job = job(10);
         final PlacedStructure structure = structure(job);
-        final Settler member = builder("Aldric Tanner", structure.getId().toString());
+        final Settler member = worker("Aldric Tanner", structure.getId().toString());
         roster.getSettlers().add(member);
         when(rule.crew(SITE, job)).thenReturn(List.of(member));
 
@@ -296,44 +298,40 @@ class CrewMenuTest {
         assertEquals(SettlerRarity.RARE.getColor(), shown.getDisplayName().color());
         final String tags = text(shown.getLore().getFirst());
         assertTrue(tags.contains(text(SettlerTags.rarity(SettlerRarity.RARE))));
-        assertTrue(tags.contains(text(SettlerTags.role(CampProfessions.MASON).orElseThrow())));
-        final String brings = text(line(shown, "clans.settler.crew.brings"));
-        assertTrue(brings.contains("2") && brings.contains("1.00"));
-        verify(site).builderStats(SITE, member, structure, job, List.of(member));
+        assertTrue(text(line(shown, "clans.settler.crew.strength")).contains("1.60"));
     }
 
     @Test
-    void ac16_freeBuildersAreListedWithWhatTheyWouldAdd() {
+    void ac16_freeWorkersAreListedWithWhatTheyWouldAdd() {
         final Job job = job(10);
         final PlacedStructure structure = structure(job);
-        final Settler member = builder("Aldric Tanner", structure.getId().toString());
-        final Settler free = builder("Mirel of the Fens", null);
-        final Settler busy = builder("Oswin Greyhand", UUID.randomUUID().toString());
-        final Settler farmer = builder("Tamsin Reed", null);
-        farmer.setProfession(CampProfessions.FARMER);
-        roster.getSettlers().addAll(List.of(member, free, busy, farmer));
+        final Settler member = worker("Aldric Tanner", structure.getId().toString());
+        final Settler free = worker("Mirel of the Fens", null);
+        final Settler busy = worker("Oswin Greyhand", UUID.randomUUID().toString());
+        final Settler resident = worker("Tamsin Reed", null);
+        resident.setKind(SettlerKind.RESIDENT);
+        roster.getSettlers().addAll(List.of(member, free, busy, resident));
         when(rule.crew(SITE, job)).thenReturn(List.of(member));
 
         final CrewMenu menu = crewMenu(structure);
 
         final ItemView listed = view(menu, 27).orElseThrow();
         assertEquals("Mirel of the Fens", text(listed.getDisplayName()));
-        assertTrue(loreMentions(listed, "clans.settler.crew.brings"));
-        assertFalse(view(menu, 28).isPresent(), "busy Builders and other professions are not free");
-        verify(site).builderStats(SITE, free, structure, job, List.of(member, free));
+        assertTrue(loreMentions(listed, "clans.settler.crew.strength"));
+        assertFalse(view(menu, 28).isPresent(), "busy Workers and Residents are not free");
     }
 
     @Test
-    void ac16_withNoFreeBuildersTheMenuSaysSo() {
+    void ac16_withNoFreeWorkersTheMenuSaysSo() {
         final CrewMenu menu = crewMenu(structure(job(10)));
 
         assertEquals(Material.BARRIER, named(menu, "clans.settler.crew.none_free").getMaterial());
     }
 
     @Test
-    void ac17_clickingAFreeBuilderJoinsItForThePlayer() {
+    void ac17_clickingAFreeWorkerJoinsItForThePlayer() {
         final PlacedStructure structure = structure(job(10));
-        final Settler free = builder("Mirel of the Fens", null);
+        final Settler free = worker("Mirel of the Fens", null);
         roster.getSettlers().add(free);
 
         final CrewMenu menu = crewMenu(structure);
@@ -359,10 +357,10 @@ class CrewMenuTest {
     }
 
     @Test
-    void ac17_aRankThatCannotAssignCannotAddBuilders() {
+    void ac17_aRankThatCannotAssignCannotAddWorkers() {
         when(site.allows(player, SITE, SettlerAction.ASSIGN)).thenReturn(false);
         final PlacedStructure structure = structure(job(10));
-        roster.getSettlers().add(builder("Mirel of the Fens", null));
+        roster.getSettlers().add(worker("Mirel of the Fens", null));
 
         final CrewMenu menu = crewMenu(structure);
         final ItemView listed = view(menu, 27).orElseThrow();
@@ -393,7 +391,7 @@ class CrewMenuTest {
     void ac16_crewMembersAreNotListedAsFree() {
         final Job job = job(10);
         final PlacedStructure structure = structure(job);
-        final Settler member = builder("Aldric Tanner", structure.getId().toString());
+        final Settler member = worker("Aldric Tanner", structure.getId().toString());
         roster.getSettlers().add(member);
         when(rule.crew(SITE, job)).thenReturn(List.of(member));
 

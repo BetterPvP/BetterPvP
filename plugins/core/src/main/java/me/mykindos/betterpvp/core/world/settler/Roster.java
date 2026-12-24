@@ -28,18 +28,12 @@ public class Roster {
         return settlers.size();
     }
 
-    public @NotNull List<Settler> assignedTo(@NotNull String workplace) {
-        return settlers.stream().filter(settler -> workplace.equals(settler.getAssignment())).toList();
-    }
-
     public @NotNull List<Settler> inState(@NotNull SettlerState state) {
         return settlers.stream().filter(settler -> settler.getState() == state).toList();
     }
 
-    /** How many settlers of {@code profession} are assigned anywhere. */
-    public int working(@NotNull String profession) {
-        return (int) settlers.stream()
-                .filter(settler -> settler.hasProfession(profession) && settler.getAssignment() != null)
-                .count();
+    /** How many Workers live here, on a job or not. */
+    public int workers() {
+        return (int) settlers.stream().filter(Settler::isWorker).count();
     }
 }

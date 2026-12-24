@@ -4,7 +4,6 @@ import lombok.Builder;
 import lombok.Singular;
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -14,8 +13,7 @@ import java.util.List;
 public class SettlerTemplate {
 
     @NotNull SettlerRarity rarity;
-    /** Its profession id, or null for a settler with none. */
-    @Nullable String profession;
+    @NotNull SettlerKind kind;
     /** Where it came from, which picks its history line. */
     @NotNull String source;
     /** What its history line fills in, such as the name of the dungeon it was freed from. */

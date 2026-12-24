@@ -8,14 +8,13 @@ import lombok.Value;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
-import me.mykindos.betterpvp.core.world.settler.RarityNumbers;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerTable;
-import me.mykindos.betterpvp.core.world.settler.crew.CrewLimits;
+import me.mykindos.betterpvp.core.world.settler.crew.CrewNumbers;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -24,8 +23,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
 
 /** The numbers settlers run on, read from {@code settlers.yml}. */
 @Singleton
@@ -38,15 +35,12 @@ public class SettlerConfig implements Reloadable {
     @Getter
     private SettlerTable table;
     private List<Integer> population = List.of();
-    private final Map<String, WorkingCap> workingCaps = new HashMap<>();
+    private List<Integer> workers = List.of();
+    private int workersPerWorkshopStage;
     private final Map<String, Map<String, Object>> looks = new HashMap<>();
-    private final Map<SettlerRarity, BuilderNumbers> builders = new EnumMap<>(SettlerRarity.class);
-    private final Map<String, Trade> trades = new HashMap<>();
-    private final Map<String, Double> farmNumbers = new HashMap<>();
     private final Map<SettlerRarity, Integer> prosperityValues = new EnumMap<>(SettlerRarity.class);
-    /** Limits on one job's crew. */
     @Getter
-    private CrewLimits crewLimits = CrewLimits.NONE;
+    private CrewNumbers crewNumbers = CrewNumbers.PLAIN;
     /** What every new camp starts with. */
     @Getter
     private List<Starter> startingSettlers = List.of();
@@ -61,17 +55,6 @@ public class SettlerConfig implements Reloadable {
     public void reload() {
         final ExtendedYamlConfiguration config = clans.getConfig("settlers");
 
-        final Map<SettlerRarity, RarityNumbers> rarities = new EnumMap<>(SettlerRarity.class);
-        for (SettlerRarity rarity : SettlerRarity.values()) {
-            final ConfigurationSection section = config.getConfigurationSection(
-                    "rarities." + rarity.name().toLowerCase(Locale.ROOT));
-            if (section == null) {
-                log.warn("Settler rarity '{}' is missing from settlers.yml", rarity).submit();
-                continue;
-            }
-            rarities.put(rarity, new RarityNumbers(section.getDouble("stats", 1)));
-        }
-
         final Map<String, List<String>> histories = new LinkedHashMap<>();
         final ConfigurationSection historySection = config.getConfigurationSection("histories");
         if (historySection != null) {
@@ -79,65 +62,39 @@ public class SettlerConfig implements Reloadable {
                     histories.put(source, List.copyOf(historySection.getStringList(source))));
         }
 
-        table = new SettlerTable(rarities, List.copyOf(config.getStringList("names.first")),
+        table = new SettlerTable(List.copyOf(config.getStringList("names.first")),
                 List.copyOf(config.getStringList("names.bynames")), histories);
         population = List.copyOf(config.getIntegerList("population.by-hall-stage"));
+        workers = List.copyOf(config.getIntegerList("population.workers-by-hall-stage"));
+        workersPerWorkshopStage = config.getInt("population.workers-per-workshop-stage", 1);
 
         looks.clear();
         final ConfigurationSection lookSection = config.getConfigurationSection("looks");
         if (lookSection != null) {
-            for (String profession : lookSection.getKeys(false)) {
-                final ConfigurationSection look = lookSection.getConfigurationSection(profession);
+            for (String kind : lookSection.getKeys(false)) {
+                final ConfigurationSection look = lookSection.getConfigurationSection(kind);
                 if (look == null) {
                     continue;
                 }
-                looks.put(profession, values(look));
+                looks.put(kind, values(look));
                 final ConfigurationSection rarityLooks = look.getConfigurationSection("rarities");
                 if (rarityLooks != null) {
                     for (String rarity : rarityLooks.getKeys(false)) {
                         final ConfigurationSection byRarity = rarityLooks.getConfigurationSection(rarity);
                         if (byRarity != null) {
-                            looks.put(profession + "." + rarity.toLowerCase(Locale.ROOT), values(byRarity));
+                            looks.put(kind + "." + rarity.toLowerCase(Locale.ROOT), values(byRarity));
                         }
                     }
                 }
             }
         }
 
-        builders.clear();
+        final Map<SettlerRarity, Double> strengths = new EnumMap<>(SettlerRarity.class);
         for (SettlerRarity rarity : SettlerRarity.values()) {
-            final ConfigurationSection section = config.getConfigurationSection(
-                    "builders." + rarity.name().toLowerCase(Locale.ROOT));
-            if (section != null) {
-                builders.put(rarity, new BuilderNumbers(section.getInt("workforce", 1), section.getDouble("speed", 1),
-                        section.getDouble("efficiency", 0.5)));
-            }
+            strengths.put(rarity, config.getDouble("crews.strength." + rarity.name().toLowerCase(Locale.ROOT), 1));
         }
-
-        trades.clear();
-        final ConfigurationSection tradeSection = config.getConfigurationSection("trades");
-        if (tradeSection != null) {
-            for (String trade : tradeSection.getKeys(false)) {
-                final ConfigurationSection section = tradeSection.getConfigurationSection(trade);
-                if (section != null) {
-                    trades.put(trade, new Trade(section.getString("resource"), section.getDouble("specialty", 0),
-                            section.getInt("workforce", 0), Set.copyOf(section.getStringList("compatible"))));
-                }
-            }
-        }
-
-        final Map<SettlerRarity, Integer> perRarity = new EnumMap<>(SettlerRarity.class);
-        final ConfigurationSection rarityLimits = config.getConfigurationSection("crews.per-rarity");
-        if (rarityLimits != null) {
-            for (SettlerRarity rarity : SettlerRarity.values()) {
-                final String name = rarity.name().toLowerCase(Locale.ROOT);
-                if (rarityLimits.contains(name)) {
-                    perRarity.put(rarity, rarityLimits.getInt(name));
-                }
-            }
-        }
-        crewLimits = new CrewLimits(config.getInt("crews.max-size", 5), config.getDouble("crews.max-speed", 4),
-                Map.copyOf(perRarity), config.getDouble("crews.compatible-bonus", 0.1));
+        crewNumbers = new CrewNumbers(config.getInt("crews.max-size", 5), config.getDouble("crews.max-speed", 4),
+                config.getDouble("crews.extra-speed", 0.5), strengths);
 
         prosperityValues.clear();
         for (SettlerRarity rarity : SettlerRarity.values()) {
@@ -145,41 +102,19 @@ public class SettlerConfig implements Reloadable {
                     10 << rarity.ordinal()));
         }
 
-        farmNumbers.clear();
-        final ConfigurationSection farmSection = config.getConfigurationSection("farm");
-        if (farmSection != null) {
-            farmSection.getKeys(false).forEach(key -> farmNumbers.put(key, farmSection.getDouble(key)));
-        }
-
         final List<Starter> starters = new ArrayList<>();
         for (Map<?, ?> starter : config.getMapList("starting-settlers")) {
-            final Object profession = starter.get("profession");
-            final Object rarity = starter.get("rarity");
             try {
-                starters.add(new Starter(profession == null || "none".equals(profession) ? null : profession.toString(),
-                        SettlerRarity.valueOf(String.valueOf(rarity == null ? "common" : rarity).toUpperCase(Locale.ROOT))));
+                starters.add(new Starter(
+                        SettlerKind.valueOf(String.valueOf(starter.get("kind")).toUpperCase(Locale.ROOT)),
+                        SettlerRarity.valueOf(String.valueOf(starter.get("rarity")).toUpperCase(Locale.ROOT))));
             } catch (IllegalArgumentException exception) {
-                log.warn("Unknown rarity '{}' in settlers.yml starting-settlers", rarity).submit();
+                log.warn("Unknown kind or rarity in settlers.yml starting-settlers: {}", starter).submit();
             }
         }
         startingSettlers = List.copyOf(starters);
-
-        workingCaps.clear();
-        final ConfigurationSection professions = config.getConfigurationSection("professions");
-        if (professions != null) {
-            for (String profession : professions.getKeys(false)) {
-                final Map<String, Integer> perStage = new HashMap<>();
-                final ConfigurationSection bonus = professions.getConfigurationSection(profession + ".per-stage-of");
-                if (bonus != null) {
-                    bonus.getKeys(false).forEach(structure -> perStage.put(structure, bonus.getInt(structure)));
-                }
-                workingCaps.put(profession, new WorkingCap(
-                        List.copyOf(professions.getIntegerList(profession + ".by-hall-stage")), perStage));
-            }
-        }
     }
 
-    /** Coins an hour by profession and rarity, from a {@code profession: {rarity: coins}} section. */
     private static @NotNull Map<String, Object> values(@NotNull ConfigurationSection section) {
         final Map<String, Object> values = new HashMap<>();
         for (String key : section.getKeys(false)) {
@@ -196,11 +131,11 @@ public class SettlerConfig implements Reloadable {
     }
 
     /**
-     * The look for a settler of {@code profession} (null for none) and {@code rarity}: the default, overridden by the
-     * profession's, overridden by that profession's for the rarity.
+     * The look for a settler of {@code kind} and {@code rarity}: the default, overridden by the kind's, overridden by
+     * that kind's for the rarity.
      */
-    public @NotNull SettlerLook look(@Nullable String profession, @NotNull SettlerRarity rarity) {
-        final String id = profession == null ? "none" : profession;
+    public @NotNull SettlerLook look(@NotNull SettlerKind kind, @NotNull SettlerRarity rarity) {
+        final String id = kind.name().toLowerCase(Locale.ROOT);
         return look(List.of("default", id, id + "." + rarity.name().toLowerCase(Locale.ROOT)));
     }
 
@@ -222,23 +157,9 @@ public class SettlerConfig implements Reloadable {
                 size instanceof Number number ? number.doubleValue() : 1.0);
     }
 
-    /** What a Builder of {@code rarity} brings before its trade. */
-    public @NotNull BuilderNumbers builder(@NotNull SettlerRarity rarity) {
-        return builders.getOrDefault(rarity, new BuilderNumbers(1, 1, 0.5));
-    }
-
-    public @NotNull Optional<Trade> trade(@Nullable String trade) {
-        return trade == null ? Optional.empty() : Optional.ofNullable(trades.get(trade));
-    }
-
     /** What one settler of {@code rarity} adds to its camp's Prosperity. */
     public int prosperityValue(@NotNull SettlerRarity rarity) {
         return prosperityValues.getOrDefault(rarity, 0);
-    }
-
-    /** One of the farm numbers, or {@code fallback} if settlers.yml does not set it. */
-    public double farm(@NotNull String number, double fallback) {
-        return farmNumbers.getOrDefault(number, fallback);
     }
 
     /** How many settlers a camp can have with its Great Hall at {@code hallStage}, or -1 for no Great Hall. */
@@ -246,9 +167,9 @@ public class SettlerConfig implements Reloadable {
         return byStage(population, hallStage);
     }
 
-    /** How many of {@code profession} can work at once, if it has a cap of its own. */
-    public @NotNull Optional<WorkingCap> workingCap(@NotNull String profession) {
-        return Optional.ofNullable(workingCaps.get(profession));
+    /** How many of a camp's settlers can be Workers, with each structure at the given stage or -1 for none. */
+    public int workers(int hallStage, int workshopStage) {
+        return byStage(workers, hallStage) + (workshopStage + 1) * workersPerWorkshopStage;
     }
 
     /** The value for {@code stage} in a list that follows the Great Hall, where later stages keep the last value. */
@@ -259,37 +180,10 @@ public class SettlerConfig implements Reloadable {
         return values.get(Math.min(stage, values.size() - 1));
     }
 
-    /** What a Builder of one rarity brings before its trade. */
-    @Value
-    public static class BuilderNumbers {
-        int workforce;
-        double speed;
-        double efficiency;
-    }
-
-    /** One Builder trade. */
-    @Value
-    public static class Trade {
-        /** The resource it specialises in, or null for none. */
-        @Nullable String resource;
-        /** Extra speed, as a share, on jobs whose cost is mostly that resource. */
-        double specialty;
-        int workforce;
-        Set<String> compatible;
-    }
-
     /** One settler every new camp starts with. */
     @Value
     public static class Starter {
-        @Nullable String profession;
+        SettlerKind kind;
         SettlerRarity rarity;
-    }
-
-    /** One profession's working cap. */
-    @Value
-    public static class WorkingCap {
-        List<Integer> byHallStage;
-        /** How many to add for each stage of a finished structure, by structure id. */
-        Map<String, Integer> perStageOf;
     }
 }

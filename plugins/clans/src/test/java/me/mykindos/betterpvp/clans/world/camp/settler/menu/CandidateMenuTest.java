@@ -1,15 +1,13 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.menu;
 
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
-import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.menu.button.BackButton;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
@@ -55,7 +53,6 @@ class CandidateMenuTest {
 
     private final SettlerCards cards = mock(SettlerCards.class);
     private final CampRecruitment recruitment = mock(CampRecruitment.class);
-    private final ProfessionRegistry professions = new ProfessionRegistry();
     private final Player player = mock(Player.class);
     private final List<Windowed> boards = new ArrayList<>();
     private final Supplier<Windowed> previous = () -> {
@@ -75,9 +72,7 @@ class CandidateMenuTest {
     @BeforeEach
     void setUp() {
         backButtons = mockConstruction(BackButton.class);
-        SettlerFixtures.campProfessions(professions);
         when(cards.getRecruitment()).thenReturn(recruitment);
-        when(cards.getProfessions()).thenReturn(professions);
         when(cards.allows(player, SITE, SettlerAction.HIRE)).thenReturn(true);
         candidate.setPrice(4_500L);
         when(recruitment.hire(any(), any(), any())).thenReturn(CompletableFuture.completedFuture(SettlerResult.done(candidate.getSettler())));
@@ -94,7 +89,7 @@ class CandidateMenuTest {
         settler.setId(UUID.randomUUID());
         settler.setName("Aldric Tanner");
         settler.setRarity(SettlerRarity.UNCOMMON);
-        settler.setProfession(CampProfessions.BUILDER);
+        settler.setKind(SettlerKind.WORKER);
         return settler;
     }
 
@@ -120,8 +115,7 @@ class CandidateMenuTest {
         assertTrue(loreMentions(identity, "clans.settler.recruit.price"));
         assertTrue(loreText(identity).contains("4,500"));
         assertFalse(loreMentions(identity, "clans.settler.recruit.waits"), "no expiry, no expiry line");
-        assertTrue(mentions(view(menu, 13).orElseThrow().getDisplayName(),
-                professions.find(CampProfessions.BUILDER).orElseThrow().getKey()));
+        assertTrue(mentions(view(menu, 13).orElseThrow().getDisplayName(), "core.settler.kind.worker"));
     }
 
     @Test

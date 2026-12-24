@@ -215,6 +215,18 @@ class CampRulesTest {
                 "changing one keeps the defaults it was copied from");
     }
 
+    @Test
+    void aStoredGrantForAnActionThatIsGoneIsSkipped() {
+        when(config.defaultSettlerPermissions()).thenReturn(Map.of());
+        final Player member = member(ClanMember.MemberRank.MEMBER);
+
+        permissions.applyAll(CLAN, List.of(
+                new CampGrant(CampGrant.Scope.RANK_SETTLER, ClanMember.MemberRank.MEMBER, "PAY", true),
+                new CampGrant(CampGrant.Scope.RANK_SETTLER, ClanMember.MemberRank.MEMBER, "HIRE", true)));
+
+        assertTrue(permissions.allows(member, CLAN, SettlerAction.HIRE));
+    }
+
     private Player member(ClanMember.MemberRank rank) {
         final UUID id = UUID.randomUUID();
         final Player player = mock(Player.class);

@@ -113,6 +113,12 @@ public final class CampStructure implements StructureType {
         }).toList();
     }
 
+    /** An upgrade's name, or its id when the structure does not offer it. */
+    public @NotNull Component upgradeName(@NotNull String upgrade) {
+        return upgrade(upgrade).isPresent()
+                ? Translations.component("clans.camp.upgrade." + upgrade + ".name") : Component.text(upgrade);
+    }
+
     /** What the menus show an upgrade as. */
     public @NotNull Material upgradeIcon(@NotNull String upgrade) {
         final CampConfig.UpgradeNumbers found = numbers().getUpgrades().get(upgrade);

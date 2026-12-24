@@ -78,7 +78,7 @@ public class CrewReportMenu extends AbstractGui implements Windowed {
             return Translations.component(key, type.stageName(tally.getTargetStage()));
         }
         if (tally.getKind() == JobKind.FIT_UPGRADE && tally.getUpgrade() != null) {
-            return Translations.component(key, Translations.component("clans.camp.upgrade." + tally.getUpgrade() + ".name"));
+            return Translations.component(key, type.upgradeName(tally.getUpgrade()));
         }
         return Translations.component(key);
     }

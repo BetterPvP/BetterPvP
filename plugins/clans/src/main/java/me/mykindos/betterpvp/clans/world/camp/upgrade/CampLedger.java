@@ -178,9 +178,8 @@ public class CampLedger implements Listener {
         }
         if (kind.equals("fit_upgrade")) {
             final String upgrade = arg(args, 2);
-            final boolean offered = structure != null && structure.upgrade(upgrade).isPresent();
-            return Translations.component(key, name, offered
-                    ? Translations.component("clans.camp.upgrade." + upgrade + ".name") : Component.text(upgrade));
+            return Translations.component(key, name,
+                    structure == null ? Component.text(upgrade) : structure.upgradeName(upgrade));
         }
         return Translations.component(key, name);
     }

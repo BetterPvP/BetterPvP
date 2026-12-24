@@ -14,8 +14,8 @@ public class StructureStage {
     String schematic;
     ResourceCost cost;
     Duration buildTime;
-    /** How much Workforce a crew needs for a job to take the structure to this stage. 0 needs no crew. */
-    int workforce;
+    /** How many Workers a job needs to take the structure to this stage. 0 needs no crew. */
+    int workers;
 
     public StructureStage(String schematic, ResourceCost cost, Duration buildTime) {
         this(schematic, cost, buildTime, 0);

@@ -8,7 +8,7 @@ import me.mykindos.betterpvp.clans.world.camp.upgrade.Harbourmaster;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
 import me.mykindos.betterpvp.core.menu.Windowed;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.click;
@@ -53,9 +52,6 @@ class HarbourmasterMenuTest {
         viewer = harness.join("Captain");
         when(menus.getHarbourmaster()).thenReturn(harbourmaster);
         when(harbourmaster.foreseen(CAMP)).thenReturn(List.of());
-        final ProfessionRegistry professions = mock(ProfessionRegistry.class);
-        when(professions.find(anyString())).thenReturn(Optional.empty());
-        when(menus.getProfessions()).thenReturn(professions);
     }
 
     @AfterEach
@@ -79,7 +75,7 @@ class HarbourmasterMenuTest {
     void theStatusSaysWhenNoBoatIsDueTodaysUseIsSpentAndWhatWasChosen() {
         when(harbourmaster.nextBoatAt(CAMP)).thenReturn(0L);
         when(harbourmaster.readyAt(CAMP)).thenReturn(System.currentTimeMillis() + 3_600_000);
-        when(harbourmaster.chosen(CAMP)).thenReturn("not_a_profession");
+        when(harbourmaster.chosen(CAMP)).thenReturn(SettlerKind.WORKER);
 
         final HarbourmasterMenu menu = open();
 

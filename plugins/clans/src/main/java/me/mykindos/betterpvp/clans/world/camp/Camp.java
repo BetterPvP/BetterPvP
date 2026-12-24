@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.core.world.construction.ConstructionAction;
 import me.mykindos.betterpvp.core.world.construction.Holding;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
 import org.jetbrains.annotations.Nullable;
 
@@ -57,8 +58,8 @@ public class Camp {
     /** Candidates rolled ahead for the next boat, who come on it instead of new ones. Empty when none are. */
     private List<SettlerCandidate> nextBoat = new ArrayList<>();
 
-    /** The profession everyone on the next boat has, or null for the arrival odds. */
-    private @Nullable String nextBoatProfession;
+    /** The kind of settler everyone on the next boat is, or null for the arrival odds. */
+    private @Nullable SettlerKind nextBoatKind;
 
     /** When the Harbourmaster was last used, or 0 before it ever was. */
     private long harbourmasterUsedAt;

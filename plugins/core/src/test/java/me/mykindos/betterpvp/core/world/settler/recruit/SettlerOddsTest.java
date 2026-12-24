@@ -1,10 +1,10 @@
 package me.mykindos.betterpvp.core.world.settler.recruit;
 
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
 
@@ -48,32 +48,25 @@ class SettlerOddsTest {
     }
 
     @Test
-    void ac2_professionComesUpByWeightAndNoneMeansNoProfession() {
-        final Map<String, Double> professions = new LinkedHashMap<>();
-        professions.put("builder", 1.0);
-        professions.put(SettlerOdds.NONE, 1.0);
-        final SettlerOdds odds = new SettlerOdds(Map.of(), professions);
+    void ac2_kindComesUpByWeight() {
+        final SettlerOdds odds = new SettlerOdds(Map.of(),
+                Map.of(SettlerKind.WORKER, 1.0, SettlerKind.RESIDENT, 1.0));
         final Random random = new Random(1);
 
-        int builders = 0;
-        int none = 0;
+        int workers = 0;
         for (int i = 0; i < 10_000; i++) {
-            final String rolled = odds.profession(random);
-            if (rolled == null) {
-                none++;
-            } else {
-                assertEquals("builder", rolled);
-                builders++;
+            if (odds.kind(random) == SettlerKind.WORKER) {
+                workers++;
             }
         }
-        assertTrue(builders > 4_500 && none > 4_500, "about half each, got " + builders + " and " + none);
+        assertTrue(workers > 4_500 && workers < 5_500, "about half, got " + workers);
     }
 
     @Test
-    void ac2_nothingToPickGivesNoProfession() {
-        assertNull(new SettlerOdds(Map.of(), Map.of()).profession(new Random(1)));
-        assertNull(new SettlerOdds(Map.of(), Map.of("builder", 0.0)).profession(new Random(1)));
-        assertNull(new SettlerOdds(Map.of(), Map.of("builder", -1.0)).profession(new Random(1)));
-        assertNull(SettlerOdds.pick(Map.of("builder", 0.0), new Random(1)));
+    void ac2_nothingToPickGivesAResident() {
+        assertEquals(SettlerKind.RESIDENT, new SettlerOdds(Map.of(), Map.of()).kind(new Random(1)));
+        assertEquals(SettlerKind.RESIDENT,
+                new SettlerOdds(Map.of(), Map.of(SettlerKind.WORKER, -1.0)).kind(new Random(1)));
+        assertNull(SettlerOdds.pick(Map.of("worker", 0.0), new Random(1)));
     }
 }

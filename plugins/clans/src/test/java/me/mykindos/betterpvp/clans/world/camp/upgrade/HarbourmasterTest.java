@@ -5,26 +5,22 @@ import me.mykindos.betterpvp.clans.world.camp.CampConfig;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
-import me.mykindos.betterpvp.clans.world.camp.settler.recruit.RecruitConfig;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
-import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
 import me.mykindos.betterpvp.core.world.construction.StructurePosition;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
-import me.mykindos.betterpvp.core.world.settler.recruit.SettlerOdds;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
@@ -48,7 +44,6 @@ class HarbourmasterTest {
     private final CampStore store = mock(CampStore.class);
     private final CampPermissions permissions = mock(CampPermissions.class);
     private final CampRecruitment recruitment = mock(CampRecruitment.class);
-    private final RecruitConfig recruitConfig = mock(RecruitConfig.class);
     private final Player player = mock(Player.class);
     private final SettlerCandidate rolled = new SettlerCandidate(new Settler(), 0, 0);
     private Harbourmaster harbourmaster;
@@ -59,10 +54,8 @@ class HarbourmasterTest {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
         when(permissions.allows(any(Player.class), eq(CLAN), eq(SettlerAction.HIRE))).thenReturn(true);
         when(recruitment.boat(any(), any())).thenReturn(List.of(rolled));
-        when(recruitConfig.getArrivalOdds()).thenReturn(new SettlerOdds(Map.of(),
-                Map.of(CampProfessions.BUILDER, 40.0, CampProfessions.FARMER, 20.0, SettlerOdds.NONE, 40.0)));
         harbourmaster = new Harbourmaster(store, StructureFixtures.campUpgrades(store), mock(CampConfig.class), permissions,
-                recruitment, recruitConfig, now::get);
+                recruitment, now::get);
         dock = new PlacedStructure(UUID.randomUUID(), CampStructures.DOCK,
                 new StructurePosition(0, 64, 0, 0), StructureCondition.ACTIVE);
         dock.getUpgrades().put(0, Harbourmaster.ID);
@@ -82,19 +75,12 @@ class HarbourmasterTest {
         assertNull(harbourmaster.look(player, SITE));
         now.addAndGet(23 * HOUR);
         assertEquals("clans.camp.upgrade.harbourmaster.spent",
-                harbourmaster.choose(player, SITE, CampProfessions.FARMER));
+                harbourmaster.choose(player, SITE, SettlerKind.RESIDENT));
 
         now.addAndGet(HOUR);
-        assertNull(harbourmaster.choose(player, SITE, CampProfessions.FARMER));
-        assertEquals(CampProfessions.FARMER, harbourmaster.chosen(SITE));
+        assertNull(harbourmaster.choose(player, SITE, SettlerKind.RESIDENT));
+        assertEquals(SettlerKind.RESIDENT, harbourmaster.chosen(SITE));
         assertTrue(harbourmaster.foreseen(SITE).isEmpty(), "choosing replaces the boat that was seen");
-    }
-
-    @Test
-    void onlyProfessionsBoatsBringCanBeChosen() {
-        assertEquals(List.of(CampProfessions.BUILDER, CampProfessions.FARMER), harbourmaster.choices());
-        assertEquals("clans.camp.upgrade.harbourmaster.unknown", harbourmaster.choose(player, SITE, SettlerOdds.NONE));
-        assertEquals(0, camp.getHarbourmasterUsedAt());
     }
 
     @Test

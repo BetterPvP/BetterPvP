@@ -15,12 +15,9 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
@@ -42,7 +39,6 @@ class SettlerServiceTest {
     private final AtomicLong now = new AtomicLong(1_000);
     private final List<Event> events = new ArrayList<>();
     private final FakeSite site = new FakeSite();
-    private final ProfessionRegistry professions = new ProfessionRegistry();
     private final Player player = mock(Player.class);
 
     private MockedStatic<Bukkit> bukkit;
@@ -55,9 +51,7 @@ class SettlerServiceTest {
         bukkit = Mockito.mockStatic(Bukkit.class);
         bukkit.when(Bukkit::getPluginManager).thenReturn(plugins);
 
-        professions.register(Profession.construction("builder", "builder", List.of()));
-        professions.register(Profession.workplace("farmer", "farmer", "farm"));
-        service = new SettlerService(professions, now::get);
+        service = new SettlerService(now::get);
         service.register("camp", site);
     }
 
@@ -66,16 +60,16 @@ class SettlerServiceTest {
         bukkit.close();
     }
 
-    private static Settler settler(String profession) {
+    private static Settler settler(SettlerKind kind) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setName("Tamsin Reed");
-        settler.setProfession(profession);
+        settler.setKind(kind);
         return settler;
     }
 
-    private Settler granted(String profession) {
-        return service.grant(CAMP, settler(profession)).getSettler();
+    private Settler granted(SettlerKind kind) {
+        return service.grant(CAMP, settler(kind)).getSettler();
     }
 
     private static String reason(SettlerResult result) {
@@ -89,10 +83,10 @@ class SettlerServiceTest {
 
     @Test
     void ac1_settlersOnlyLiveWhereTheSiteIsRegisteredAndItsRosterLoaded() {
-        final Settler builder = granted("builder");
+        final Settler builder = granted(SettlerKind.WORKER);
         final SiteKey elsewhere = SiteKey.of("elsewhere", 1);
 
-        assertEquals("core.settler.not_loaded", reason(service.grant(elsewhere, settler("builder"))));
+        assertEquals("core.settler.not_loaded", reason(service.grant(elsewhere, settler(SettlerKind.WORKER))));
         assertEquals("core.settler.not_loaded", reason(service.assign(elsewhere, builder.getId(), "job-a")));
         assertEquals("core.settler.not_loaded", reason(service.unassign(elsewhere, builder.getId())));
         assertEquals("core.settler.not_loaded", reason(service.dismiss(elsewhere, builder.getId())));
@@ -101,10 +95,10 @@ class SettlerServiceTest {
         assertTrue(service.site(elsewhere).isEmpty());
         assertTrue(service.roster(elsewhere).isEmpty());
         assertEquals(0, service.populationCap(elsewhere));
-        assertTrue(service.workingCap(elsewhere, "builder").isEmpty());
+        assertTrue(service.workerCap(elsewhere) == 0);
 
         site.loaded = false;
-        assertEquals("core.settler.not_loaded", reason(service.grant(CAMP, settler("builder"))));
+        assertEquals("core.settler.not_loaded", reason(service.grant(CAMP, settler(SettlerKind.WORKER))));
         assertEquals("core.settler.not_loaded", reason(service.assign(CAMP, builder.getId(), "job-a")));
         assertEquals("core.settler.not_loaded", reason(service.unassign(CAMP, builder.getId())));
         assertEquals("core.settler.not_loaded", reason(service.dismiss(CAMP, builder.getId())));
@@ -115,7 +109,7 @@ class SettlerServiceTest {
 
     @Test
     void ac2_everyChangeIsWrittenDownAndARefusalWritesNothing() {
-        final Settler builder = granted("builder");
+        final Settler builder = granted(SettlerKind.WORKER);
         assertEquals(1, site.changes);
         service.assign(CAMP, builder.getId(), "job-a");
         assertEquals(2, site.changes);
@@ -124,12 +118,12 @@ class SettlerServiceTest {
         service.dismiss(CAMP, builder.getId());
         assertEquals(4, site.changes);
 
-        final Settler farmer = granted("farmer");
-        granted("builder");
+        final Settler farmer = granted(SettlerKind.RESIDENT);
+        granted(SettlerKind.WORKER);
         final int before = site.changes;
         site.population = 2;
 
-        assertFalse(service.grant(CAMP, settler(null)).isSuccess());
+        assertFalse(service.grant(CAMP, settler(SettlerKind.RESIDENT)).isSuccess());
         assertFalse(service.assign(CAMP, farmer.getId(), "job-a").isSuccess());
         assertFalse(service.dismiss(CAMP, UUID.randomUUID()).isSuccess());
         assertFalse(service.unassign(CAMP, UUID.randomUUID()).isSuccess());
@@ -142,13 +136,12 @@ class SettlerServiceTest {
 
     @Test
     void ac3_aRosterSurvivesARoundTrip() throws Exception {
-        final Settler builder = granted("builder");
-        builder.setSpecialty("mason");
+        final Settler builder = granted(SettlerKind.WORKER);
         builder.setHistory("history.dock");
         builder.setHistoryArgs(new ArrayList<>(List.of("Saltmere")));
         builder.setRarity(SettlerRarity.RARE);
         service.assign(CAMP, builder.getId(), "job-a");
-        final Settler leaver = granted(null);
+        final Settler leaver = granted(SettlerKind.RESIDENT);
         now.set(5_000);
         service.remove(CAMP, leaver.getId());
 
@@ -162,7 +155,7 @@ class SettlerServiceTest {
         assertEquals(SettlerState.WORKING, copy.getState());
         assertEquals("job-a", copy.getAssignment());
         assertEquals(1_000, copy.getJoinedAt());
-        assertEquals(1, read.working("builder"));
+        assertEquals(1, read.workers());
         assertEquals(site.roster.getSettlers(), read.getSettlers());
         assertEquals(site.roster.getDepartures(), read.getDepartures());
         assertEquals(new SettlerDeparture("Tamsin Reed", SettlerRarity.COMMON, 5_000),
@@ -173,13 +166,13 @@ class SettlerServiceTest {
     void ac4_grantingIsRefusedWhenFullOrAlreadyThere() {
         site.population = 2;
 
-        final Settler first = settler("builder");
+        final Settler first = settler(SettlerKind.WORKER);
         assertTrue(service.grant(CAMP, first).isSuccess());
         assertFalse(service.grant(CAMP, first).isSuccess(), "a settler already on the roster is refused");
         assertEquals(1, site.roster.size());
 
-        assertTrue(service.grant(CAMP, settler(null)).isSuccess());
-        final SettlerResult full = service.grant(CAMP, settler("farmer"));
+        assertTrue(service.grant(CAMP, settler(SettlerKind.RESIDENT)).isSuccess());
+        final SettlerResult full = service.grant(CAMP, settler(SettlerKind.RESIDENT));
         assertEquals("core.settler.population_full", reason(full));
         assertEquals(Component.text(2), ((TranslatableComponent) full.getReason()).arguments().getFirst().asComponent());
         assertEquals(2, site.roster.size());
@@ -187,14 +180,13 @@ class SettlerServiceTest {
 
     @Test
     void ac5_aGrantedSettlerJoinsIdleAndUnassigned() {
-        site.caps.put("builder", 0);
         now.set(3_000);
-        final Settler incoming = settler("builder");
+        final Settler incoming = settler(SettlerKind.WORKER);
         incoming.setAssignment("job-a");
 
         final SettlerResult result = service.grant(CAMP, incoming);
 
-        assertTrue(result.isSuccess(), "a professional joins even when its working cap is full");
+        assertTrue(result.isSuccess());
         assertSame(incoming, site.roster.getSettlers().getFirst());
         assertEquals(SettlerState.IDLE, incoming.getState());
         assertNull(incoming.getAssignment());
@@ -206,22 +198,31 @@ class SettlerServiceTest {
     }
 
     @Test
-    void ac6_settlersOnlyWorkWhereTheirProfessionDoes() {
-        final Settler builder = granted("builder");
-        final Settler farmer = granted("farmer");
-        final Settler wanderer = granted(null);
-        final Settler unknown = granted("wizard");
+    void ac6_onlyWorkersWork() {
+        final Settler worker = granted(SettlerKind.WORKER);
+        final Settler resident = granted(SettlerKind.RESIDENT);
 
-        assertTrue(service.assign(CAMP, builder.getId(), "job-a").isSuccess());
-        assertEquals("core.settler.wrong_workplace", reason(service.assign(CAMP, farmer.getId(), "job-a")));
-        assertTrue(service.assign(CAMP, farmer.getId(), "farm").isSuccess());
-        assertEquals("core.settler.no_profession", reason(service.assign(CAMP, wanderer.getId(), "farm")));
-        assertEquals("core.settler.no_profession", reason(service.assign(CAMP, unknown.getId(), "job-a")));
+        assertTrue(service.assign(CAMP, worker.getId(), "job-a").isSuccess());
+        assertEquals("core.settler.crew.not_worker", reason(service.assign(CAMP, resident.getId(), "job-a")));
+        assertNull(resident.getAssignment());
+    }
+
+    @Test
+    void aRecordFromBeforeKindsLoadsBuildersAsWorkersAndEveryoneElseAsResidents() throws Exception {
+        final ObjectMapper mapper = new ObjectMapper();
+        assertEquals(SettlerKind.WORKER, mapper.readValue("""
+                {"name": "Hal", "profession": "builder", "specialty": "mason"}""", Settler.class).getKind());
+        assertEquals(SettlerKind.RESIDENT, mapper.readValue("""
+                {"name": "Hal", "profession": "farmer", "specialty": null}""", Settler.class).getKind());
+        assertEquals(SettlerKind.RESIDENT, mapper.readValue("""
+                {"name": "Hal", "profession": null}""", Settler.class).getKind());
+        assertEquals(SettlerKind.RESIDENT, mapper.readValue("""
+                {"name": "Hal"}""", Settler.class).getKind());
     }
 
     @Test
     void ac7_assigningFiresWithWhereItWasAndRepeatingItDoesNothing() {
-        final Settler builder = granted("builder");
+        final Settler builder = granted(SettlerKind.WORKER);
         now.set(2_000);
 
         assertTrue(service.assign(CAMP, builder.getId(), "job-a").isSuccess());
@@ -241,29 +242,22 @@ class SettlerServiceTest {
     }
 
     @Test
-    void ac8_theWorkingCapLimitsHowManyWorkNotHowManyLive() {
-        site.caps.put("builder", 1);
-        final Settler first = granted("builder");
-        final Settler second = granted("builder");
+    void ac8_theWorkerCapLimitsHowManyWorkersLiveHere() {
+        site.workers = 1;
+        granted(SettlerKind.WORKER);
 
-        assertTrue(service.assign(CAMP, first.getId(), "job-a").isSuccess());
-        assertEquals("core.settler.working_full", reason(service.assign(CAMP, second.getId(), "job-a")));
-        assertTrue(service.assign(CAMP, first.getId(), "job-b").isSuccess(), "a moved settler is not counted twice");
-        assertEquals(SettlerState.WORKING, first.getState());
-        assertEquals(SettlerState.IDLE, second.getState());
+        final SettlerResult full = service.grant(CAMP, settler(SettlerKind.WORKER));
 
-        assertTrue(service.unassign(CAMP, first.getId()).isSuccess());
-        assertTrue(service.assign(CAMP, second.getId(), "job-a").isSuccess());
-
-        site.population = 5;
-        final List<Settler> farmers = List.of(granted("farmer"), granted("farmer"), granted("farmer"));
-        farmers.forEach(farmer -> assertTrue(service.assign(CAMP, farmer.getId(), "farm").isSuccess(),
-                "with no working cap only the population cap applies"));
+        assertEquals("core.settler.workers_full", reason(full));
+        assertEquals(Component.text(1), ((TranslatableComponent) full.getReason()).arguments().getFirst().asComponent());
+        assertTrue(service.grant(CAMP, settler(SettlerKind.RESIDENT)).isSuccess(), "Residents have no cap of their own");
+        site.workers = 2;
+        assertTrue(service.grant(CAMP, settler(SettlerKind.WORKER)).isSuccess());
     }
 
     @Test
     void ac10_aSettlerOnARunningJobStaysUntilItEnds() {
-        final Settler builder = granted("builder");
+        final Settler builder = granted(SettlerKind.WORKER);
         service.assign(CAMP, builder.getId(), "job-a");
         site.running.add(builder.getId());
         final int changes = site.changes;
@@ -292,8 +286,8 @@ class SettlerServiceTest {
 
     @Test
     void ac11_unassigningLeavesItIdle() {
-        final Settler worker = granted("builder");
-        final Settler idle = granted("builder");
+        final Settler worker = granted(SettlerKind.WORKER);
+        final Settler idle = granted(SettlerKind.WORKER);
         service.assign(CAMP, worker.getId(), "job-a");
         events.clear();
 
@@ -311,11 +305,9 @@ class SettlerServiceTest {
 
     @Test
     void ac12_playerActionsNeedTheSitesPermission() {
-        final Settler builder = granted("builder");
+        final Settler builder = granted(SettlerKind.WORKER);
         site.allowed = false;
 
-        assertEquals("core.settler.not_allowed", reason(service.assign(player, CAMP, builder.getId(), "job-a")));
-        assertNull(builder.getAssignment());
         service.assign(CAMP, builder.getId(), "job-a");
         assertEquals("core.settler.not_allowed", reason(service.unassign(player, CAMP, builder.getId())));
         assertEquals("job-a", builder.getAssignment());
@@ -325,14 +317,13 @@ class SettlerServiceTest {
 
         site.allowed = true;
         assertTrue(service.unassign(player, CAMP, builder.getId()).isSuccess());
-        assertTrue(service.assign(player, CAMP, builder.getId(), "job-b").isSuccess());
         assertTrue(service.dismiss(player, CAMP, builder.getId()).isSuccess());
     }
 
     @Test
     void ac13_leavingTakesItOffTheRosterForGood() {
-        final Settler dismissed = granted("builder");
-        final Settler removed = granted("farmer");
+        final Settler dismissed = granted(SettlerKind.WORKER);
+        final Settler removed = granted(SettlerKind.RESIDENT);
 
         assertTrue(service.dismiss(CAMP, dismissed.getId()).isSuccess());
         assertTrue(service.remove(CAMP, removed.getId()).isSuccess());
@@ -348,10 +339,10 @@ class SettlerServiceTest {
 
     @Test
     void ac14_departuresAreRememberedForAWeek() {
-        final Settler first = granted("builder");
+        final Settler first = granted(SettlerKind.WORKER);
         first.setRarity(SettlerRarity.RARE);
-        final Settler second = granted("farmer");
-        final Settler third = granted(null);
+        final Settler second = granted(SettlerKind.RESIDENT);
+        final Settler third = granted(SettlerKind.RESIDENT);
 
         service.remove(CAMP, first.getId());
         now.set(1_000 + DAY);
@@ -370,7 +361,7 @@ class SettlerServiceTest {
 
     @Test
     void ac10_removingIgnoresARunningJob() {
-        final Settler builder = granted("builder");
+        final Settler builder = granted(SettlerKind.WORKER);
         service.assign(CAMP, builder.getId(), "job-a");
         site.running.add(builder.getId());
 
@@ -380,7 +371,7 @@ class SettlerServiceTest {
 
     @Test
     void ac15_aSettlerThatLeavesIsGoneAndTheEventCarriesIt() {
-        final Settler builder = granted("builder");
+        final Settler builder = granted(SettlerKind.WORKER);
         service.assign(CAMP, builder.getId(), "job-a");
 
         service.remove(CAMP, builder.getId());
@@ -395,10 +386,10 @@ class SettlerServiceTest {
     private static final class FakeSite implements SettlerSite {
 
         private final Roster roster = new Roster();
-        private final Map<String, Integer> caps = new HashMap<>();
         private final Set<UUID> running = new HashSet<>();
         private final List<SettlerAction> asked = new ArrayList<>();
         private int population = 10;
+        private int workers = 10;
         private boolean loaded = true;
         private boolean allowed = true;
         private int changes;
@@ -420,9 +411,8 @@ class SettlerServiceTest {
         }
 
         @Override
-        public OptionalInt workingCap(SiteKey site, String profession) {
-            final Integer cap = caps.get(profession);
-            return cap == null ? OptionalInt.empty() : OptionalInt.of(cap);
+        public int workerCap(SiteKey site) {
+            return workers;
         }
 
         @Override

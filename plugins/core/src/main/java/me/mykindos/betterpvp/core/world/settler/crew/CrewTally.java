@@ -8,18 +8,14 @@ import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /**
  * Who did how much of one job. It is sampled now and then: the progress the job made since the last sample is split
- * between the Builders on its crew by what each adds to the crew's speed ({@link CrewSpeed#contributions}), and the
- * Speed each brought that the job could not use ({@link CrewSpeed#wasted}) is added up over the time it ran. Time the
- * job spent held counts for neither.
+ * between the Workers on its crew by their strength. Time the job spent held does not count.
  */
 @Getter
 public class CrewTally {
@@ -52,11 +48,11 @@ public class CrewTally {
     /**
      * Counts the time since the last sample.
      *
-     * @param crew     what each working Builder on the crew brings, by settler id
+     * @param crew     the strength of each Worker on the crew, by settler id
      * @param progress how far along the job is now, from 0 to 1
      * @param held     whether the job is held, so nobody worked on it
      */
-    public void sample(@NotNull Map<UUID, BuilderStats> crew, @NotNull CrewLimits limits, double progress,
+    public void sample(@NotNull Map<UUID, Double> crew, double progress,
                        boolean held, long now) {
         final long elapsed = Math.max(0, now - sampledAt);
         final double made = Math.max(0, progress - this.progress);
@@ -73,31 +69,21 @@ public class CrewTally {
             return;
         }
 
-        final List<UUID> ids = new ArrayList<>(crew.keySet());
-        final List<BuilderStats> stats = ids.stream().map(crew::get).toList();
-        final double[] contributions = CrewSpeed.contributions(stats, limits);
-        final double[] wasted = CrewSpeed.wasted(stats, limits);
-        double total = 0;
-        for (double contribution : contributions) {
-            total += contribution;
-        }
-        for (int i = 0; i < ids.size(); i++) {
-            final Share share = shares.get(ids.get(i));
-            if (total > 0) {
-                share.work += made * contributions[i] / total;
-            }
-            share.wastedSpeedMillis += wasted[i] * elapsed;
+        final double total = crew.values().stream().mapToDouble(Double::doubleValue).sum();
+        crew.forEach((id, strength) -> {
+            final Share share = shares.get(id);
+            share.work += made * strength / total;
             share.millis += elapsed;
-        }
+        });
     }
 
     /** Stops counting, with the job at {@code progress} at {@code now}. */
-    public void finish(@NotNull Map<UUID, BuilderStats> crew, @NotNull CrewLimits limits, double progress, long now) {
-        sample(crew, limits, progress, false, now);
+    public void finish(@NotNull Map<UUID, Double> crew, double progress, long now) {
+        sample(crew, progress, false, now);
         finished = true;
     }
 
-    /** Every Builder that has been on the crew while it was counted, in the order they joined. */
+    /** Every Worker that has been on the crew while it was counted, in the order they joined. */
     public @NotNull Map<UUID, Share> getShares() {
         return Collections.unmodifiableMap(shares);
     }
@@ -123,20 +109,13 @@ public class CrewTally {
         shares.values().forEach(share -> share.work += made * share.work / total);
     }
 
-    /** One Builder's part in a job. */
+    /** One Worker's part in a job. */
     public static class Share {
         /** How much of the job it did, from 0 to 1. */
         @Getter
         private double work;
-        /** Speed it brought that the job could not use, times how long, in milliseconds. */
-        private double wastedSpeedMillis;
         /** How long it was on the crew while the job ran. */
         @Getter
         private long millis;
-
-        /** The Speed it brought that the job could not use, on average over the time it worked. */
-        public double wastedSpeed() {
-            return millis <= 0 ? 0 : wastedSpeedMillis / millis;
-        }
     }
 }

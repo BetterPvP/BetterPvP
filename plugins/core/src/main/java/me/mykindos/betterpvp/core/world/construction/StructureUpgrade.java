@@ -18,8 +18,6 @@ public class StructureUpgrade {
     ResourceCost cost;
     /** How long fitting it takes. Zero fits it at once. */
     Duration time;
-    /** How much Workforce a crew needs to fit it. 0 needs no crew. */
-    int workforce;
     /**
      * The build added to the structure once it has the upgrade, placed on the point named {@code upgrade:<id>} in the
      * structure's build. Null when the upgrade adds no blocks.

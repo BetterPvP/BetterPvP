@@ -3,17 +3,13 @@ package me.mykindos.betterpvp.clans.world.camp.settler;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.generator.blueprint.ModelBlueprint;
-import dev.brauw.mapper.region.CuboidRegion;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.SettlerCards;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
-import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.UpgradeFixtures;
 import me.mykindos.betterpvp.core.world.construction.Job;
 import me.mykindos.betterpvp.core.world.construction.JobKind;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
@@ -25,12 +21,11 @@ import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.crew.BuilderStats;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.util.BoundingBox;
@@ -44,16 +39,12 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -72,7 +63,6 @@ class CampSettlersTest {
     private final CampPermissions permissions = mock(CampPermissions.class);
     private final StructureShapes shapes = mock(StructureShapes.class);
     private final SettlerCards cards = mock(SettlerCards.class);
-    private final CampBuilders builders = mock(CampBuilders.class);
     private final World world = mock(World.class);
     private final RegionIndex regions = mock(RegionIndex.class);
     private final StructureStatusTracker construction = mock(StructureStatusTracker.class);
@@ -83,9 +73,7 @@ class CampSettlersTest {
     void setUp() {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
         when(construction.now()).thenAnswer(invocation -> now.get());
-        settlers = new CampSettlers(store, config, service, permissions, shapes, cards, builders,
-                UpgradeFixtures.toolRack(StructureFixtures.campUpgrades(store)),
-                construction);
+        settlers = new CampSettlers(store, config, service, permissions, shapes, cards, construction);
     }
 
     private PlacedStructure place(String type, int stage, StructureCondition condition) {
@@ -96,11 +84,11 @@ class CampSettlersTest {
         return structure;
     }
 
-    private static Settler settler(String profession) {
+    private static Settler settler(SettlerKind kind) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setRarity(SettlerRarity.COMMON);
-        settler.setProfession(profession);
+        settler.setKind(kind);
         return settler;
     }
 
@@ -131,47 +119,22 @@ class CampSettlersTest {
     }
 
     @Test
-    void ac2_theBuilderCapFollowsTheGreatHallAndEachWorkshopStage() {
+    void ac2_theWorkerCapFollowsTheGreatHallAndEachWorkshopStage() {
         final PlacedStructure hall = place(CampConstruction.GREAT_HALL, 0, StructureCondition.ACTIVE);
-        assertEquals(OptionalInt.of(2), settlers.workingCap(SITE, CampProfessions.BUILDER));
+        assertEquals(2, settlers.workerCap(SITE));
         hall.setStage(1);
-        assertEquals(OptionalInt.of(3), settlers.workingCap(SITE, CampProfessions.BUILDER));
+        assertEquals(3, settlers.workerCap(SITE));
         hall.setStage(2);
-        assertEquals(OptionalInt.of(4), settlers.workingCap(SITE, CampProfessions.BUILDER));
+        assertEquals(4, settlers.workerCap(SITE));
 
         hall.setStage(0);
         final PlacedStructure workshop = place(CampStructures.WORKSHOP, 0, StructureCondition.UNDER_CONSTRUCTION);
-        assertEquals(OptionalInt.of(2), settlers.workingCap(SITE, CampProfessions.BUILDER),
+        assertEquals(2, settlers.workerCap(SITE),
                 "a Workshop under construction adds nothing");
         workshop.setCondition(StructureCondition.ACTIVE);
-        assertEquals(OptionalInt.of(3), settlers.workingCap(SITE, CampProfessions.BUILDER));
+        assertEquals(3, settlers.workerCap(SITE));
         workshop.setStage(1);
-        assertEquals(OptionalInt.of(4), settlers.workingCap(SITE, CampProfessions.BUILDER));
-    }
-
-    @Test
-    void ac3_theFarmHasTwoFarmerSlotsAndOtherProfessionsNoCap() {
-        final PlacedStructure hall = place(CampConstruction.GREAT_HALL, 0, StructureCondition.ACTIVE);
-        for (int stage = 0; stage < 3; stage++) {
-            hall.setStage(stage);
-            assertEquals(OptionalInt.of(2), settlers.workingCap(SITE, CampProfessions.FARMER));
-        }
-        assertTrue(settlers.workingCap(SITE, "fisher").isEmpty());
-    }
-
-    @Test
-    void ac4_onlyABuilderBringsStatsToACrew() {
-        final PlacedStructure structure = underConstruction();
-        final Job job = structure.getJob();
-        final BuilderStats stats = new BuilderStats(2, 1.0, 0.5, null, Set.of());
-        when(builders.stats(any(), any())).thenReturn(stats);
-
-        final Settler builder = settler(CampProfessions.BUILDER);
-        assertEquals(Optional.of(stats), settlers.builderStats(SITE, builder, structure, job, List.of(builder)));
-        final Settler farmer = settler(CampProfessions.FARMER);
-        assertTrue(settlers.builderStats(SITE, farmer, structure, job, List.of(farmer)).isEmpty());
-        final Settler wanderer = settler(null);
-        assertTrue(settlers.builderStats(SITE, wanderer, structure, job, List.of(wanderer)).isEmpty());
+        assertEquals(4, settlers.workerCap(SITE));
     }
 
     @Test
@@ -201,11 +164,11 @@ class CampSettlersTest {
 
         final List<Location> spots = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
-            final Settler builder = settler(CampProfessions.BUILDER);
-            builder.setAssignment(workshop.getId().toString());
-            assertTrue(settlers.wayToWork(SITE, world, regions, builder, from).isEmpty(), "not on the crew");
-            workshop.getJob().getStaff().add(builder.getId());
-            spots.add(settlers.wayToWork(SITE, world, regions, builder, from).getLast());
+            final Settler worker = settler(SettlerKind.WORKER);
+            worker.setAssignment(workshop.getId().toString());
+            assertTrue(settlers.wayToWork(SITE, world, regions, worker, from).isEmpty(), "not on the crew");
+            workshop.getJob().getStaff().add(worker.getId());
+            spots.add(settlers.wayToWork(SITE, world, regions, worker, from).getLast());
             assertFalse(bounds.contains(spots.getLast().toVector()));
         }
         for (int i = 0; i < 5; i++) {
@@ -215,13 +178,13 @@ class CampSettlersTest {
         }
 
         workshop.getJob().getStaff().removeFirst();
-        final Settler next = settler(CampProfessions.BUILDER);
+        final Settler next = settler(SettlerKind.WORKER);
         next.setAssignment(workshop.getId().toString());
         workshop.getJob().getStaff().add(next.getId());
         assertEquals(spots.getFirst(), settlers.wayToWork(SITE, world, regions, next, from).getLast(),
                 "the others keep theirs, so the free one is taken");
 
-        final Settler lost = settler(CampProfessions.BUILDER);
+        final Settler lost = settler(SettlerKind.WORKER);
         lost.setAssignment("nowhere");
         assertTrue(settlers.wayToWork(SITE, world, regions, lost, from).isEmpty());
     }
@@ -230,27 +193,11 @@ class CampSettlersTest {
         when(world.getBlockAt(anyInt(), anyInt(), anyInt())).thenAnswer(invocation -> WorkRingTest.block(invocation.getArgument(1), floorY));
     }
 
-    @Test
-    void ac37_farmersWorkAtTheMiddleOfTheFirstFarm() {
-        final CuboidRegion farm;
-        try (MockedStatic<Bukkit> bukkit = Mockito.mockStatic(Bukkit.class)) {
-            bukkit.when(Bukkit::getLogger).thenReturn(Logger.getLogger("test"));
-            farm = new CuboidRegion(CampGrounds.FARM, new Location(world, 10, 64, 20), new Location(world, 20, 66, 30));
-        }
-        when(regions.find(CampGrounds.FARM, CuboidRegion.class)).thenReturn(List.of(farm));
-
-        final Settler farmer = settler(CampProfessions.FARMER);
-        farmer.setAssignment(CampGrounds.FARM);
-
-        assertEquals(List.of(new Location(world, 15.5, 65, 25.5)),
-                settlers.wayToWork(SITE, world, regions, farmer, new Location(world, 0, 65, 0)));
-    }
-
-    private Settler builderOn(PlacedStructure structure) {
-        final Settler builder = settler(CampProfessions.BUILDER);
-        builder.setAssignment(structure.getId().toString());
-        structure.getJob().getStaff().add(builder.getId());
-        return builder;
+    private Settler workerOn(PlacedStructure structure) {
+        final Settler worker = settler(SettlerKind.WORKER);
+        worker.setAssignment(structure.getId().toString());
+        structure.getJob().getStaff().add(worker.getId());
+        return worker;
     }
 
     private PlacedStructure underConstruction() {
@@ -260,40 +207,36 @@ class CampSettlersTest {
     }
 
     @Test
-    void ac38_aBuilderIsLockedWhileItsJobRunsByTheConstructionClock() {
+    void ac38_aWorkerIsLockedWhileItsJobRunsByTheConstructionClock() {
         final PlacedStructure structure = underConstruction();
-        final Settler builder = builderOn(structure);
+        final Settler worker = workerOn(structure);
 
-        assertTrue(settlers.jobRunning(SITE, builder));
+        assertTrue(settlers.jobRunning(SITE, worker));
 
         now.set(Duration.ofMinutes(11).toMillis());
-        assertFalse(settlers.jobRunning(SITE, builder), "a finished job no longer holds its crew");
+        assertFalse(settlers.jobRunning(SITE, worker), "a finished job no longer holds its crew");
     }
 
     @Test
-    void ac38_aBuilderOnAPausedJobCanBeTakenOff() {
+    void ac38_aWorkerOnAPausedJobCanBeTakenOff() {
         final PlacedStructure structure = underConstruction();
-        final Settler builder = builderOn(structure);
+        final Settler worker = workerOn(structure);
 
         structure.getJob().hold("crew", now.get());
-        assertFalse(settlers.jobRunning(SITE, builder));
+        assertFalse(settlers.jobRunning(SITE, worker));
 
         structure.getJob().release("crew", now.get());
-        assertTrue(settlers.jobRunning(SITE, builder));
+        assertTrue(settlers.jobRunning(SITE, worker));
     }
 
     @Test
-    void ac38_onlyABuilderOnTheCrewIsLocked() {
+    void ac38_onlyAWorkerOnTheCrewIsLocked() {
         final PlacedStructure structure = underConstruction();
-        final Settler builder = builderOn(structure);
+        final Settler worker = workerOn(structure);
         structure.getJob().getStaff().clear();
-        assertFalse(settlers.jobRunning(SITE, builder), "not on the crew");
+        assertFalse(settlers.jobRunning(SITE, worker), "not on the crew");
 
-        assertFalse(settlers.jobRunning(SITE, settler(CampProfessions.BUILDER)), "no assignment");
-
-        final Settler farmer = settler(CampProfessions.FARMER);
-        farmer.setAssignment("farm");
-        assertFalse(settlers.jobRunning(SITE, farmer), "not a Builder");
+        assertFalse(settlers.jobRunning(SITE, settler(SettlerKind.WORKER)), "no assignment");
     }
 
     @Test
@@ -312,7 +255,7 @@ class CampSettlersTest {
         for (SettlerAction action : SettlerAction.values()) {
             when(permissions.allows(player, CLAN, action)).thenReturn(false);
         }
-        final Settler settler = settler(null);
+        final Settler settler = settler(SettlerKind.RESIDENT);
         settlers.interact(player, SITE, settler);
         verify(cards).open(player, SITE, settler.getId());
     }
@@ -328,7 +271,7 @@ class CampSettlersTest {
 
     @Test
     void ac40_theRosterRidesOnTheCampRecord() throws Exception {
-        final Settler settler = settler(CampProfessions.BUILDER);
+        final Settler settler = settler(SettlerKind.WORKER);
         settler.setName("Hal Two-Coats");
         settler.setRarity(SettlerRarity.LEGENDARY);
         camp.getRoster().getSettlers().add(settler);
@@ -343,18 +286,18 @@ class CampSettlersTest {
 
     @Test
     void ac44_aMissingModelMeansTheDefaultLookAndAMissingSkinTheDefaultSkin() {
-        final Settler builder = settler(CampProfessions.BUILDER);
-        final SettlerLook own = config.look(CampProfessions.BUILDER, SettlerRarity.COMMON);
+        final Settler worker = settler(SettlerKind.WORKER);
+        final SettlerLook own = config.look(SettlerKind.WORKER, SettlerRarity.COMMON);
         try (MockedStatic<ModelEngineAPI> modelEngine = Mockito.mockStatic(ModelEngineAPI.class)) {
             modelEngine.when(() -> ModelEngineAPI.getBlueprint(anyString())).thenReturn(mock(ModelBlueprint.class));
-            assertEquals(own, settlers.look(SITE, builder));
+            assertEquals(own, settlers.look(SITE, worker));
 
             modelEngine.when(() -> ModelEngineAPI.getBlueprint("settler_builder")).thenReturn(null);
-            assertEquals(own.withSkin(config.defaultLook().getSkin()), settlers.look(SITE, builder), "skin missing");
+            assertEquals(own.withSkin(config.defaultLook().getSkin()), settlers.look(SITE, worker), "skin missing");
 
             modelEngine.when(() -> ModelEngineAPI.getBlueprint("settler_builder")).thenReturn(mock(ModelBlueprint.class));
             modelEngine.when(() -> ModelEngineAPI.getBlueprint("scene_market_1")).thenReturn(null);
-            assertEquals(config.defaultLook(), settlers.look(SITE, builder), "model missing");
+            assertEquals(config.defaultLook(), settlers.look(SITE, worker), "model missing");
         }
     }
 }

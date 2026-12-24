@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
@@ -78,16 +79,13 @@ class CampProsperityTest {
     }
 
     @Test
-    void ac1_everySettlerCountsWhateverItsProfessionAssignmentOrState() {
-        final Settler wanderer = settler(SettlerRarity.COMMON);
-        wanderer.setProfession(null);
+    void ac1_everySettlerCountsWhateverItsKindOrAssignment() {
+        settler(SettlerRarity.COMMON);
         final Settler worker = settler(SettlerRarity.COMMON);
-        worker.setProfession("farmer");
-        worker.setAssignment("farm");
-        final Settler builder = settler(SettlerRarity.COMMON);
-        builder.setProfession("builder");
+        worker.setKind(SettlerKind.WORKER);
+        worker.setAssignment(UUID.randomUUID().toString());
 
-        assertEquals(30, prosperity.of(roster));
+        assertEquals(20, prosperity.of(roster));
     }
 
     @Test

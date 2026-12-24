@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
@@ -29,18 +28,14 @@ public class SettlerCards {
     @Getter(AccessLevel.PACKAGE)
     private final SettlerService service;
     @Getter(AccessLevel.PACKAGE)
-    private final ProfessionRegistry professions;
-    @Getter(AccessLevel.PACKAGE)
     private final CrewMenus crews;
     @Getter(AccessLevel.PACKAGE)
     private final CampRecruitment recruitment;
 
     @Inject
-    SettlerCards(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
-                 @NotNull CrewMenus crews,
+    SettlerCards(@NotNull SettlerService service, @NotNull CrewMenus crews,
                  @NotNull CampRecruitment recruitment) {
         this.service = service;
-        this.professions = professions;
         this.crews = crews;
         this.recruitment = recruitment;
     }

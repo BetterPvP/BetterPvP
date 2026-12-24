@@ -161,6 +161,6 @@ class WorkshopUpgradesTest {
     }
 
     private static CampConfig.UpgradeNumbers numbers(Map<String, Object> settings) {
-        return new CampConfig.UpgradeNumbers(ResourceCost.NONE, Duration.ZERO, 0, null, null, settings);
+        return new CampConfig.UpgradeNumbers(ResourceCost.NONE, Duration.ZERO, null, null, settings);
     }
 }

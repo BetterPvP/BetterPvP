@@ -16,10 +16,10 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
-import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.SettlerGenerator;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
@@ -157,21 +157,15 @@ public class CampRecruitment {
         for (Map.Entry<Integer, RecruitConfig.Milestone> milestone : config.getMilestones().entrySet()) {
             if (milestone.getKey() <= level && camp.getMilestones().add(milestone.getKey())) {
                 sent = true;
+                final SettlerKind kind = milestone.getValue().getKind();
                 camp.getArrivals().add(new SettlerCandidate(roll(milestone.getValue().getRarity(),
-                        milestoneProfession(milestone.getValue().getProfession(), random), "milestone", random), 0, 0));
+                        kind != null ? kind : config.getArrivalOdds().kind(random), "milestone", random), 0, 0));
             }
         }
         if (sent) {
             UtilServer.callEvent(new SettlerBoatEvent(key, true));
         }
         return sent;
-    }
-
-    private @Nullable String milestoneProfession(@NotNull String profession, @NotNull Random random) {
-        if (RecruitConfig.ANY.equals(profession)) {
-            return config.getArrivalOdds().profession(random);
-        }
-        return SettlerOdds.NONE.equals(profession) ? null : profession;
     }
 
     /** Lands every boat due while the Dock works, and keeps the next one in the future. */
@@ -239,14 +233,9 @@ public class CampRecruitment {
         if (!permissions.allows(player, key.getOwnerId(), SettlerAction.HIRE)) {
             return CompletableFuture.completedFuture(SettlerResult.refused("clans.settler.card.not_allowed"));
         }
-        final Roster roster = settlers.roster(key).orElse(null);
-        if (roster == null) {
-            return CompletableFuture.completedFuture(SettlerResult.refused("core.settler.not_loaded"));
-        }
-        final int cap = settlers.populationCap(key);
-        if (roster.size() >= cap) {
-            return CompletableFuture.completedFuture(
-                    SettlerResult.refused("core.settler.population_full", Component.text(cap)));
+        final SettlerResult refusal = settlers.refusal(key, candidate.getSettler().getKind());
+        if (refusal != null) {
+            return CompletableFuture.completedFuture(refusal);
         }
         final long price = candidate.getPrice();
         return coins.take(player, price).thenApply(paid -> {
@@ -321,7 +310,7 @@ public class CampRecruitment {
         final List<SettlerCandidate> board = new ArrayList<>(guestQuarters.carryOver(key, camp).stream().toList());
         for (int i = board.size(); i < config.getBoardSize(); i++) {
             final SettlerRarity rarity = config.getBoardOdds().rarity(random);
-            board.add(new SettlerCandidate(roll(rarity, config.getBoardOdds().profession(random), "hiring", random),
+            board.add(new SettlerCandidate(roll(rarity, config.getBoardOdds().kind(random), "hiring", random),
                     config.getBoardPrices().getOrDefault(rarity, 0L), 0));
         }
         camp.setHiringBoard(board);
@@ -332,10 +321,10 @@ public class CampRecruitment {
     /** The boat landing now: the one rolled ahead for the camp if there is one, else a new one. */
     private @NotNull List<SettlerCandidate> land(@NotNull Camp camp, @NotNull Random random, long leaves) {
         final List<SettlerCandidate> boat = camp.getNextBoat().isEmpty()
-                ? boat(camp.getNextBoatProfession(), random)
+                ? boat(camp.getNextBoatKind(), random)
                 : new ArrayList<>(camp.getNextBoat());
         camp.setNextBoat(new ArrayList<>());
-        camp.setNextBoatProfession(null);
+        camp.setNextBoatKind(null);
         boat.forEach(candidate -> candidate.setExpiresAt(leaves));
         return boat;
     }
@@ -343,25 +332,24 @@ public class CampRecruitment {
     /**
      * Rolls a boat's candidates without landing it, each waiting with no time limit until it lands.
      *
-     * @param profession the profession every candidate has, or null to roll each from the arrival odds
+     * @param kind the kind every candidate is, or null to roll each from the arrival odds
      */
-    public @NotNull List<SettlerCandidate> boat(@Nullable String profession, @NotNull Random random) {
+    public @NotNull List<SettlerCandidate> boat(@Nullable SettlerKind kind, @NotNull Random random) {
         final Integer count = SettlerOdds.pick(config.getArrivalCounts(), random);
         final List<SettlerCandidate> boat = new ArrayList<>();
         for (int i = 0; i < (count == null ? 1 : count); i++) {
             final SettlerRarity rarity = config.getArrivalOdds().rarity(random);
-            final Settler settler = roll(rarity, profession != null ? profession
-                    : config.getArrivalOdds().profession(random), "dock", random);
+            final Settler settler = roll(rarity, kind != null ? kind
+                    : config.getArrivalOdds().kind(random), "dock", random);
             final long price = config.getArrivalPrices().getOrDefault(rarity, 0L);
             boat.add(new SettlerCandidate(settler, price, 0));
         }
         return boat;
     }
 
-    private @NotNull Settler roll(@NotNull SettlerRarity rarity, @Nullable String profession, @NotNull String source,
+    private @NotNull Settler roll(@NotNull SettlerRarity rarity, @NotNull SettlerKind kind, @NotNull String source,
                                   @NotNull Random random) {
-        final String known = profession != null && generator.knows(profession) ? profession : null;
-        return generator.roll(SettlerTemplate.builder().rarity(rarity).profession(known).source(source).build(),
+        return generator.roll(SettlerTemplate.builder().rarity(rarity).kind(kind).source(source).build(),
                 settlerConfig.getTable(), random);
     }
 

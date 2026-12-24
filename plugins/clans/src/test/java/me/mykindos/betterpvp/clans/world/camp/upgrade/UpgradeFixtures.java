@@ -14,10 +14,6 @@ public final class UpgradeFixtures {
     private UpgradeFixtures() {
     }
 
-    public static @NotNull ToolRack toolRack(@NotNull CampUpgrades upgrades) {
-        return new ToolRack(upgrades);
-    }
-
     public static @NotNull GuestQuarters guestQuarters(@NotNull CampUpgrades upgrades, @NotNull CampStore store,
                                               @NotNull CampPermissions permissions) {
         return new GuestQuarters(upgrades, store, permissions);

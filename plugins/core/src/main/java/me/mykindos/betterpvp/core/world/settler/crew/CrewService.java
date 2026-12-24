@@ -11,8 +11,6 @@ import me.mykindos.betterpvp.core.world.construction.StructureRemovedEvent;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusChangeEvent;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.construction.Worksite;
-import me.mykindos.betterpvp.core.world.settler.Profession;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
@@ -20,7 +18,6 @@ import me.mykindos.betterpvp.core.world.settler.SettlerAssignedEvent;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
-import me.mykindos.betterpvp.core.world.settler.WorkplaceKind;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -40,8 +37,8 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Puts Builders on crews and lets them go. A Builder joins a job that is still running and stays on it until it ends,
- * which is when the job is finished, cancelled or its structure is gone, or until it is taken off. A Builder's
+ * Puts Workers on crews and lets them go. A Worker joins a job that is still running and stays on it until it ends,
+ * which is when the job is finished, cancelled or its structure is gone, or until it is taken off. A Worker's
  * assignment is the id of the structure it works on, and it is on that job's crew only while it stays assigned there.
  */
 @Singleton
@@ -50,33 +47,24 @@ public class CrewService implements Listener {
     private final ConstructionSites sites;
     private final StructureStatusTracker tracker;
     private final SettlerService settlers;
-    private final ProfessionRegistry professions;
     private final SiteInstances instances;
     private final CrewRule rule;
 
     @Inject
     CrewService(@NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
                 @NotNull SettlerService settlers,
-                @NotNull ProfessionRegistry professions, @NotNull SiteInstances instances,
+                @NotNull SiteInstances instances,
                 @NotNull CrewRule rule) {
         this.sites = sites;
         this.tracker = tracker;
         this.settlers = settlers;
-        this.professions = professions;
         this.instances = instances;
         this.rule = rule;
     }
 
-    /** Whether {@code settler} is a Builder with nothing to do, so could join a crew. */
+    /** Whether {@code settler} is a Worker with nothing to do, so could join a crew. */
     public boolean isFree(@NotNull Settler settler) {
-        return settler.getAssignment() == null && builds(settler);
-    }
-
-    public boolean builds(@NotNull Settler settler) {
-        return settler.getProfession() != null && professions.find(settler.getProfession())
-                .map(Profession::getWorkplaceKind)
-                .filter(kind -> kind == WorkplaceKind.CONSTRUCTION)
-                .isPresent();
+        return settler.getAssignment() == null && settler.isWorker();
     }
 
     /**
@@ -114,8 +102,8 @@ public class CrewService implements Listener {
         if (settler == null) {
             return SettlerResult.refused("core.settler.not_found");
         }
-        if (!builds(settler)) {
-            return SettlerResult.refused("core.settler.crew.not_builder");
+        if (!settler.isWorker()) {
+            return SettlerResult.refused("core.settler.crew.not_worker");
         }
         if (job.getStaff().contains(settlerId)) {
             return SettlerResult.refused("core.settler.crew.already_on");
@@ -124,15 +112,10 @@ public class CrewService implements Listener {
             return SettlerResult.refused("core.settler.crew.busy");
         }
 
-        final CrewLimits limits = site.crewLimits(key);
+        final int maxSize = site.crewNumbers(key).getMaxSize();
         final List<Settler> crew = rule.crew(key, job);
-        if (crew.size() >= limits.getMaxSize()) {
-            return SettlerResult.refused("core.settler.crew.full", Component.text(limits.getMaxSize()));
-        }
-        final Integer rarityCap = limits.getPerRarity().get(settler.getRarity());
-        if (rarityCap != null && crew.stream().filter(member -> member.getRarity() == settler.getRarity()).count() >= rarityCap) {
-            return SettlerResult.refused("core.settler.crew.rarity_full", settler.getRarity().displayName(),
-                    Component.text(rarityCap));
+        if (crew.size() >= maxSize) {
+            return SettlerResult.refused("core.settler.crew.full", Component.text(maxSize));
         }
 
         final SettlerResult assigned = settlers.assign(key, settlerId, structureId.toString());
@@ -147,7 +130,7 @@ public class CrewService implements Listener {
     }
 
     /**
-     * A Builder taken off or moved from a structure leaves that job's crew at once, which may pause the job. A job whose
+     * A Worker taken off or moved from a structure leaves that job's crew at once, which may pause the job. A job whose
      * time is up keeps its crew until it is let go, so everyone who saw it through is credited.
      */
     @EventHandler(priority = EventPriority.MONITOR)
@@ -200,8 +183,7 @@ public class CrewService implements Listener {
         }
     }
 
-    /**
-     * Lets go of every Builder whose job has ended. */
+    /** Lets go of every Worker whose job has ended. */
     void release(@NotNull SiteKey key, @NotNull Holding holding) {
         final SettlerSite site = settlers.site(key).orElse(null);
         final Roster roster = settlers.roster(key).orElse(null);
@@ -224,7 +206,7 @@ public class CrewService implements Listener {
         }
 
         for (Settler settler : List.copyOf(roster.getSettlers())) {
-            if (settler.getAssignment() == null || !builds(settler)) {
+            if (settler.getAssignment() == null) {
                 continue;
             }
             final Optional<Job> job = parse(settler.getAssignment())

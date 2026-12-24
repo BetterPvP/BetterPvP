@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.core.world.settler;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -26,16 +28,20 @@ public class Settler {
     /** What that line fills in. */
     private List<String> historyArgs = new ArrayList<>();
     private SettlerRarity rarity = SettlerRarity.COMMON;
-    /** Its profession id, or null for a settler with none. */
-    private @Nullable String profession;
-    /** Which of its profession's specialties it has, or null when the profession has none. */
-    private @Nullable String specialty;
+    private SettlerKind kind = SettlerKind.RESIDENT;
     /** The workplace it is assigned to, or null when it has none. */
     private @Nullable String assignment;
     private long joinedAt;
 
-    public boolean hasProfession(@NotNull String profession) {
-        return profession.equals(this.profession);
+    /** Reads a record that names a profession instead of a kind. */
+    @JsonSetter("profession")
+    void readProfession(@Nullable String profession) {
+        kind = "builder".equals(profession) ? SettlerKind.WORKER : SettlerKind.RESIDENT;
+    }
+
+    @JsonIgnore
+    public boolean isWorker() {
+        return kind == SettlerKind.WORKER;
     }
 
     public @NotNull SettlerState getState() {

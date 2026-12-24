@@ -1,18 +1,14 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.menu;
 
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
-import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.menu.button.BackButton;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
-import me.mykindos.betterpvp.core.world.settler.Profession;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
@@ -55,7 +51,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class SettlerCardMenuTest {
@@ -66,7 +61,6 @@ class SettlerCardMenuTest {
     private final SettlerCards cards = mock(SettlerCards.class);
     private final SettlerService service = mock(SettlerService.class);
     private final CrewMenus crews = mock(CrewMenus.class);
-    private final ProfessionRegistry professions = new ProfessionRegistry();
     private final Player player = mock(Player.class);
     private final Windowed previous = mock(Windowed.class);
 
@@ -85,12 +79,9 @@ class SettlerCardMenuTest {
     @BeforeEach
     void setUp() {
         backButtons = mockConstruction(BackButton.class);
-        SettlerFixtures.campProfessions(professions);
         when(cards.getService()).thenReturn(service);
-        when(cards.getProfessions()).thenReturn(professions);
         when(cards.getCrews()).thenReturn(crews);
         when(cards.allows(any(), any(), any())).thenReturn(true);
-        when(service.assign(any(Player.class), any(), any(), any())).thenAnswer(done());
         when(service.unassign(any(Player.class), any(), any())).thenAnswer(done());
         when(service.dismiss(any(Player.class), any(), any())).thenAnswer(done());
     }
@@ -99,12 +90,12 @@ class SettlerCardMenuTest {
         return invocation -> SettlerResult.done(new Settler());
     }
 
-    private static Settler settler(String profession) {
+    private static Settler settler(SettlerKind kind) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setName("Tamsin Reed");
         settler.setRarity(SettlerRarity.RARE);
-        settler.setProfession(profession);
+        settler.setKind(kind);
         return settler;
     }
 
@@ -112,13 +103,9 @@ class SettlerCardMenuTest {
         return new SettlerCardMenu(cards, player, SITE, settler, previous);
     }
 
-    private ItemView professionItem(SettlerCardMenu card) {
-        return view(card, 11).orElseThrow();
-    }
-
     @Test
     void ac1_theTopItemShowsNameRarityTagAndHistory() {
-        final Settler settler = settler(null);
+        final Settler settler = settler(SettlerKind.RESIDENT);
         settler.setHistory("clans.settler.history.dungeon");
         settler.setHistoryArgs(List.of("the Sunken Keep"));
 
@@ -135,125 +122,89 @@ class SettlerCardMenuTest {
     }
 
     @Test
-    void ac2_theProfessionItemShowsProfessionAndSpecialty() {
-        final Settler mason = settler(CampProfessions.BUILDER);
-        mason.setSpecialty(CampProfessions.MASON);
+    void ac2_theKindItemShowsWhatTheSettlerDoes() {
+        final ItemView worker = view(card(settler(SettlerKind.WORKER)), 11).orElseThrow();
+        assertTrue(mentions(worker.getDisplayName(), "core.settler.kind.worker"));
+        assertTrue(loreMentions(worker, "clans.settler.card.builds"));
 
-        final ItemView builder = professionItem(card(mason));
-        assertTrue(mentions(builder.getDisplayName(), professions.find(CampProfessions.BUILDER).orElseThrow().getKey()));
-        assertEquals(text(SettlerTags.role(CampProfessions.MASON).orElseThrow()), text(builder.getLore().get(0)));
-
-        final ItemView wanderer = professionItem(card(settler(null)));
-        assertTrue(mentions(wanderer.getDisplayName(), "clans.settler.card.no_profession"));
-        assertTrue(loreMentions(wanderer, "clans.settler.card.wanders"));
-    }
-
-    @Test
-    void ac2_aSpecialtyWithNoTagShowsItsName() {
-        professions.register(Profession.construction("weaver", "clans.settler.profession.weaver", List.of("loom")));
-        final Settler settler = settler("weaver");
-        settler.setSpecialty("loom");
-
-        assertTrue(loreMentions(professionItem(card(settler)), "clans.settler.profession.weaver.specialty.loom"));
+        final ItemView resident = view(card(settler(SettlerKind.RESIDENT)), 11).orElseThrow();
+        assertTrue(mentions(resident.getDisplayName(), "core.settler.kind.resident"));
+        assertTrue(loreMentions(resident, "clans.settler.card.wanders"));
     }
 
     @Test
     void ac4_theWorkItemShowsStateAndWhereItWorks() {
-        final Settler farmer = settler(CampProfessions.FARMER);
-        assertTrue(mentions(view(card(farmer), 15).orElseThrow().getDisplayName(), "clans.settler.card.state.idle"));
-        assertTrue(view(card(farmer), 15).orElseThrow().getLore().isEmpty());
+        final Settler idle = settler(SettlerKind.WORKER);
+        assertTrue(mentions(view(card(idle), 15).orElseThrow().getDisplayName(), "clans.settler.card.state.idle"));
+        assertTrue(view(card(idle), 15).orElseThrow().getLore().isEmpty());
 
-        farmer.setAssignment(CampGrounds.FARM);
-        final ItemView working = view(card(farmer), 15).orElseThrow();
-        assertTrue(mentions(working.getDisplayName(), "clans.settler.card.state.working"));
-        assertTrue(loreMentions(working, "clans.settler.card.workplace.farm"));
-
-        final Settler builder = settler(CampProfessions.BUILDER);
-        builder.setAssignment(UUID.randomUUID().toString());
-        final ItemView building = view(card(builder), 15).orElseThrow();
+        final Settler worker = settler(SettlerKind.WORKER);
+        worker.setAssignment(UUID.randomUUID().toString());
+        final ItemView building = view(card(worker), 15).orElseThrow();
         assertTrue(mentions(building.getDisplayName(), "clans.settler.card.state.working"));
         assertTrue(loreMentions(building, "clans.settler.card.workplace.construction"));
     }
 
     @Test
-    void ac6_aFarmerIsSentToItsWorkplaceAndCalledBack() {
-        final Settler farmer = settler(CampProfessions.FARMER);
-        final SettlerCardMenu idle = card(farmer);
-        assertFalse(slotNamed(idle, "clans.settler.card.unassign").isPresent());
-        click(idle, "clans.settler.card.assign_farm", player);
-        verify(service).assign(player, SITE, farmer.getId(), CampGrounds.FARM);
-        verify(cards).after(eq(player), eq(SITE), eq(farmer.getId()), any(), eq(previous));
-
-        farmer.setAssignment(CampGrounds.FARM);
-        final SettlerCardMenu working = card(farmer);
-        assertFalse(slotNamed(working, "clans.settler.card.assign_farm").isPresent());
-        click(working, "clans.settler.card.unassign", player);
-        verify(service).unassign(player, SITE, farmer.getId());
-    }
-
-    @Test
-    void ac7_aBuildersCrewsButtonOpensItsCrewOrTheJobs() {
-        final Settler builder = settler(CampProfessions.BUILDER);
-        final SettlerCardMenu free = card(builder);
+    void ac7_aWorkersCrewsButtonOpensItsCrewOrTheJobs() {
+        final Settler worker = settler(SettlerKind.WORKER);
+        final SettlerCardMenu free = card(worker);
         click(free, "clans.settler.card.crews", player);
         verify(crews).openJobs(player, free);
 
         final UUID structure = UUID.randomUUID();
-        builder.setAssignment(structure.toString());
-        final SettlerCardMenu busy = card(builder);
+        worker.setAssignment(structure.toString());
+        final SettlerCardMenu busy = card(worker);
         click(busy, "clans.settler.card.crews", player);
         verify(crews).openCrew(player, structure, busy);
 
-        final SettlerCardMenu wanderer = card(settler(null));
+        final SettlerCardMenu wanderer = card(settler(SettlerKind.RESIDENT));
         assertFalse(slotNamed(wanderer, "clans.settler.card.crews").isPresent());
-        assertFalse(slotNamed(wanderer, "clans.settler.card.assign_farm").isPresent());
-        assertFalse(slotNamed(wanderer, "clans.settler.card.unassign").isPresent());
     }
 
     @Test
-    void ac8_anAssignedBuilderCanBeTakenOffItsCrew() {
-        final Settler builder = settler(CampProfessions.BUILDER);
-        builder.setAssignment(UUID.randomUUID().toString());
+    void ac8_anAssignedWorkerCanBeTakenOffItsCrew() {
+        final Settler worker = settler(SettlerKind.WORKER);
+        worker.setAssignment(UUID.randomUUID().toString());
 
-        click(card(builder), TAKE_OFF_CREW, player);
+        click(card(worker), TAKE_OFF_CREW, player);
 
-        verify(service).unassign(player, SITE, builder.getId());
-        verify(cards).after(eq(player), eq(SITE), eq(builder.getId()), any(), eq(previous));
+        verify(service).unassign(player, SITE, worker.getId());
+        verify(cards).after(eq(player), eq(SITE), eq(worker.getId()), any(), eq(previous));
     }
 
     @Test
-    void ac8_takingABuilderOffARunningJobShowsTheJobRunningRefusal() {
-        final Settler builder = settler(CampProfessions.BUILDER);
+    void ac8_takingAWorkerOffARunningJobShowsTheJobRunningRefusal() {
+        final Settler worker = settler(SettlerKind.WORKER);
         final String job = UUID.randomUUID().toString();
-        builder.setAssignment(job);
+        worker.setAssignment(job);
         final Roster roster = new Roster();
-        roster.getSettlers().add(builder);
+        roster.getSettlers().add(worker);
         final SettlerSite site = mock(SettlerSite.class);
         when(site.roster(SITE)).thenReturn(Optional.of(roster));
         when(site.allows(any(), any(), any())).thenReturn(true);
-        when(site.jobRunning(SITE, builder)).thenReturn(true);
-        final SettlerService realService = new SettlerService(professions);
+        when(site.jobRunning(SITE, worker)).thenReturn(true);
+        final SettlerService realService = new SettlerService();
         realService.register(SITE.getSiteId(), site);
-        final SettlerCards real = spy(MenuProbe.build(SettlerCards.class, realService, professions,
-                crews));
-        doNothing().when(real).open(player, SITE, builder.getId(), previous);
+        final SettlerCards real = spy(MenuProbe.build(SettlerCards.class, realService, crews));
+        doNothing().when(real).open(player, SITE, worker.getId(), previous);
 
-        click(new SettlerCardMenu(real, player, SITE, builder, previous), TAKE_OFF_CREW, player);
+        click(new SettlerCardMenu(real, player, SITE, worker, previous), TAKE_OFF_CREW, player);
 
         assertTrue(told(player, "core.settler.job_running"));
-        assertEquals(job, builder.getAssignment(), "the Builder stays on its job");
-        verify(real).open(player, SITE, builder.getId(), previous);
+        assertEquals(job, worker.getAssignment(), "the Worker stays on its job");
+        verify(real).open(player, SITE, worker.getId(), previous);
     }
 
     @Test
-    void ac8_aBuilderOnNoJobHasNoTakeOffButton() {
-        assertFalse(slotNamed(card(settler(CampProfessions.BUILDER)), TAKE_OFF_CREW).isPresent());
-        assertFalse(slotNamed(card(settler(CampProfessions.FARMER)), TAKE_OFF_CREW).isPresent());
+    void ac8_aWorkerOnNoJobHasNoTakeOffButton() {
+        assertFalse(slotNamed(card(settler(SettlerKind.WORKER)), TAKE_OFF_CREW).isPresent());
+        assertFalse(slotNamed(card(settler(SettlerKind.RESIDENT)), TAKE_OFF_CREW).isPresent());
     }
 
     @Test
     void ac9_dismissNeedsAShiftClick() {
-        final Settler settler = settler(null);
+        final Settler settler = settler(SettlerKind.RESIDENT);
         final SettlerCardMenu card = card(settler);
         final int slot = slotNamed(card, "clans.settler.card.dismiss").orElseThrow();
 
@@ -268,7 +219,7 @@ class SettlerCardMenuTest {
 
     @Test
     void ac9_aRefusedDismissalTellsTheReasonAndReopens() {
-        final Settler settler = settler(CampProfessions.BUILDER);
+        final Settler settler = settler(SettlerKind.WORKER);
         final SettlerResult refused = SettlerResult.refused("core.settler.job_running");
         when(service.dismiss(player, SITE, settler.getId())).thenReturn(refused);
         final SettlerCardMenu card = card(settler);
@@ -280,42 +231,11 @@ class SettlerCardMenuTest {
     }
 
     @Test
-    void ac10_aRankWithoutTheActionSeesGrayButtonsThatDoNothing() {
-        when(cards.allows(any(), any(), any())).thenReturn(false);
-        final Settler farmer = settler(CampProfessions.FARMER);
-        final SettlerCardMenu card = card(farmer);
-
-        final ItemView farm = named(card, "clans.settler.card.assign_farm");
-        assertEquals(NamedTextColor.GRAY, farm.getDisplayName().color());
-        assertTrue(loreMentions(farm, "clans.settler.card.not_allowed"));
-        assertTrue(farm.getClickActions().isEmpty());
-        click(card, "clans.settler.card.assign_farm", player);
-
-        final int dismiss = slotNamed(card, "clans.settler.card.dismiss").orElseThrow();
-        assertTrue(loreMentions(view(card, dismiss).orElseThrow(), "clans.settler.card.not_allowed"));
-        click(card, dismiss, player, ClickType.SHIFT_LEFT);
-
-        verifyNoInteractions(service);
-        verify(cards, never()).after(any(), any(), any(), any(), any());
-        verify(player, never()).closeInventory();
-    }
-
-    @Test
-    void ac10_buttonsAskForTheirOwnAction() {
-        when(cards.allows(player, SITE, SettlerAction.ASSIGN)).thenReturn(false);
-        when(cards.allows(player, SITE, SettlerAction.DISMISS)).thenReturn(true);
-        final SettlerCardMenu card = card(settler(CampProfessions.FARMER));
-
-        assertTrue(loreMentions(named(card, "clans.settler.card.assign_farm"), "clans.settler.card.not_allowed"));
-        assertFalse(loreMentions(named(card, "clans.settler.card.dismiss"), "clans.settler.card.not_allowed"));
-    }
-
-    @Test
     void ac10_takingOffACrewNeedsTheAssignPermission() {
         when(cards.allows(player, SITE, SettlerAction.ASSIGN)).thenReturn(false);
-        final Settler builder = settler(CampProfessions.BUILDER);
-        builder.setAssignment(UUID.randomUUID().toString());
-        final SettlerCardMenu card = card(builder);
+        final Settler worker = settler(SettlerKind.WORKER);
+        worker.setAssignment(UUID.randomUUID().toString());
+        final SettlerCardMenu card = card(worker);
 
         final ItemView takeOff = named(card, TAKE_OFF_CREW);
         assertEquals(NamedTextColor.GRAY, takeOff.getDisplayName().color());
@@ -346,7 +266,7 @@ class SettlerCardMenuTest {
     void ac11_aRefusalIsToldAndACardForAGoneSettlerDoesNotOpen() {
         final SettlerService realService = mock(SettlerService.class);
         when(realService.roster(SITE)).thenReturn(Optional.of(new Roster()));
-        final SettlerCards real = MenuProbe.build(SettlerCards.class, realService, professions,
+        final SettlerCards real = MenuProbe.build(SettlerCards.class, realService,
                 mock(CampRecruitment.class), crews);
 
         real.after(player, SITE, UUID.randomUUID(), SettlerResult.refused("core.settler.job_running"), null);

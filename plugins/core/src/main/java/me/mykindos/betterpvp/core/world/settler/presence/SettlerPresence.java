@@ -7,7 +7,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scene.behavior.AmbientParticleBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
@@ -18,7 +17,6 @@ import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.content.WorldContentScope;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAssignedEvent;
@@ -66,7 +64,6 @@ import java.util.function.LongSupplier;
 public class SettlerPresence implements Listener {
 
     private final SettlerService service;
-    private final ProfessionRegistry professions;
     private final SiteInstances instances;
     private final SettlerFactory factory;
     private final ScriptEffects scriptEffects;
@@ -75,18 +72,15 @@ public class SettlerPresence implements Listener {
     private final Set<String> reported = new HashSet<>();
 
     @Inject
-    SettlerPresence(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
-                    @NotNull SiteInstances instances, @NotNull SettlerFactory factory,
+    SettlerPresence(@NotNull SettlerService service, @NotNull SiteInstances instances, @NotNull SettlerFactory factory,
                     @NotNull ScriptEffects scriptEffects) {
-        this(service, professions, instances, factory, scriptEffects, System::currentTimeMillis);
+        this(service, instances, factory, scriptEffects, System::currentTimeMillis);
     }
 
-    SettlerPresence(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
-                    @NotNull SiteInstances instances, @NotNull SettlerFactory factory,
+    SettlerPresence(@NotNull SettlerService service, @NotNull SiteInstances instances, @NotNull SettlerFactory factory,
                     @NotNull ScriptEffects scriptEffects, @NotNull LongSupplier clock) {
         this.scriptEffects = scriptEffects;
         this.service = service;
-        this.professions = professions;
         this.instances = instances;
         this.factory = factory;
         this.clock = clock;
@@ -196,17 +190,17 @@ public class SettlerPresence implements Listener {
         }
         final SettlerLook look = site.look(loaded.key, settler);
         final Component name = Component.text(settler.getName(), settler.getRarity().getColor());
-        final Component role = role(settler);
+        final Component kind = settler.getKind().displayName().color(NamedTextColor.YELLOW);
         npc.setAnimation(MobAnimation.IDLE, look.getIdleAnimation());
         npc.setAnimation(MobAnimation.WALK, look.getWalkAnimation());
         npc.setAnimation(MobAnimation.WORK, look.getWorkAnimation());
 
         final ActiveModel model = model(npc, look);
         if (model != null) {
-            BoneTagAnchor.addNameplate(npc, model, "head", name, role);
+            BoneTagAnchor.addNameplate(npc, model, "head", name, kind);
             npc.addBehavior(scriptEffects.on(npc, model));
         } else {
-            TagBehavior.addNameplate(npc, name, role);
+            TagBehavior.addNameplate(npc, name, kind);
         }
         if (settler.getRarity() == SettlerRarity.LEGENDARY) {
             npc.addBehavior(new AmbientParticleBehavior(npc, Particle.END_ROD, 1, 0.3, new Vector(0, 2.2, 0), 40));
@@ -244,15 +238,6 @@ public class SettlerPresence implements Listener {
         if (reported.add(message)) {
             log.warn(message).submit();
         }
-    }
-
-    private @NotNull Component role(@NotNull Settler settler) {
-        if (settler.getProfession() == null) {
-            return Component.empty();
-        }
-        return professions.find(settler.getProfession())
-                .map(profession -> Translations.component(profession.getKey()).color(NamedTextColor.YELLOW))
-                .orElseGet(Component::empty);
     }
 
     private void replan(@NotNull SiteKey site, @NotNull Settler settler) {

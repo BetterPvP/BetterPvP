@@ -113,9 +113,10 @@ public class StructureUpgradesMenu extends AbstractGui implements Windowed {
             view.lore(Translations.component("clans.camp.upgrade.menu.time",
                     time(upgrade.getTime()).color(NamedTextColor.WHITE))
                     .color(NamedTextColor.GRAY));
-            if (upgrade.getWorkforce() > 0) {
-                view.lore(Translations.component("clans.camp.upgrade.menu.workforce",
-                        Component.text(upgrade.getWorkforce(), NamedTextColor.WHITE)).color(NamedTextColor.GRAY));
+            final int workers = type.stage(upgrade.getStage()).getWorkers();
+            if (workers > 0) {
+                view.lore(Translations.component("clans.camp.upgrade.menu.workers",
+                        Component.text(workers, NamedTextColor.WHITE)).color(NamedTextColor.GRAY));
             }
         }
 

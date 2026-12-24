@@ -66,7 +66,7 @@ class CampConfigTest {
         assertEquals("camps/great_hall_2", second.getSchematic());
         assertEquals(400, second.getCost().get("wood"));
         assertEquals(Duration.ofHours(1), second.getBuildTime());
-        assertEquals(5, second.getWorkforce());
+        assertEquals(2, second.getWorkers());
         assertTrue(hall.getStages().getFirst().getCost().isFree());
         assertEquals(Material.BELL, hall.getIcon());
         assertEquals(50, hall.getRepairCost().get("stone"));
@@ -103,6 +103,19 @@ class CampConfigTest {
         assertTrue(config.defaultAllyActions().isEmpty());
         assertFalse(config.isAllyContainers());
         assertTrue(config.defaultSettlerPermissions().get(ClanMember.MemberRank.LEADER).contains(SettlerAction.HIRE));
+    }
+
+    @Test
+    void everyStageNeedsTheSpecsMinimumOfWorkers() {
+        for (String structure : List.of("great_hall", "barracks", "workshop", "storehouse")) {
+            assertEquals(List.of(1, 2, 3), config.structure(structure).orElseThrow().getStages().stream()
+                    .map(StructureStage::getWorkers).toList(), structure);
+        }
+    }
+
+    @Test
+    void theStartingWorkerIsEnoughToRepairTheDock() {
+        assertEquals(1, config.structure("dock").orElseThrow().getStages().getFirst().getWorkers());
     }
 
     @Test

@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CrewTallyTest {
 
-    private static final CrewLimits LIMITS = new CrewLimits(5, 4.0, Map.of(), 0.10);
     private static final long MINUTE = 60_000;
 
     private final UUID fast = UUID.randomUUID();
@@ -30,17 +28,17 @@ class CrewTallyTest {
             new StructurePosition(0, 64, 0, 0), StructureCondition.ACTIVE);
     private final Job job = Job.start(JobKind.ADVANCE, Duration.ofMinutes(10), ResourceCost.NONE, 1, 0);
 
-    private Map<UUID, BuilderStats> crew() {
-        final Map<UUID, BuilderStats> crew = new LinkedHashMap<>();
-        crew.put(fast, new BuilderStats(2, 2.0, 0.5, "mason", Set.of()));
-        crew.put(slow, new BuilderStats(2, 1.0, 0.5, "laborer", Set.of()));
+    private Map<UUID, Double> crew() {
+        final Map<UUID, Double> crew = new LinkedHashMap<>();
+        crew.put(fast, 2.0);
+        crew.put(slow, 0.5);
         return crew;
     }
 
     @Test
-    void ac24_progressIsSplitByWhatEachAddsToTheCrew() {
+    void ac24_progressIsSplitByStrength() {
         final CrewTally tally = new CrewTally(structure, job, 0);
-        tally.sample(crew(), LIMITS, 0.25, false, MINUTE);
+        tally.sample(crew(), 0.25, false, MINUTE);
 
         assertEquals(0.2, tally.getShares().get(fast).getWork(), 1e-9);
         assertEquals(0.05, tally.getShares().get(slow).getWork(), 1e-9);
@@ -49,22 +47,19 @@ class CrewTallyTest {
     }
 
     @Test
-    void ac25_wastedSpeedAveragesOverTheTimeWorked() {
+    void ac25_timeWorkedAddsUp() {
         final CrewTally tally = new CrewTally(structure, job, 0);
-        tally.sample(crew(), LIMITS, 0.25, false, MINUTE);
-        tally.sample(crew(), LIMITS, 0.5, false, 2 * MINUTE);
+        tally.sample(crew(), 0.25, false, MINUTE);
+        tally.sample(crew(), 0.5, false, 2 * MINUTE);
 
-        final CrewTally.Share slower = tally.getShares().get(slow);
-        assertEquals(0.5, slower.wastedSpeed(), 1e-9, "half of its Speed is lost to not being the fastest");
-        assertEquals(2 * MINUTE, slower.getMillis());
-        assertEquals(0.0, tally.getShares().get(fast).wastedSpeed(), 1e-9);
+        assertEquals(2 * MINUTE, tally.getShares().get(slow).getMillis());
     }
 
     @Test
     void ac26_timeHeldCountsForNothing() {
         final CrewTally tally = new CrewTally(structure, job, 0);
-        tally.sample(crew(), LIMITS, 0.25, false, MINUTE);
-        tally.sample(crew(), LIMITS, 0.25, true, 5 * MINUTE);
+        tally.sample(crew(), 0.25, false, MINUTE);
+        tally.sample(crew(), 0.25, true, 5 * MINUTE);
 
         assertEquals(MINUTE, tally.getShares().get(slow).getMillis());
         assertEquals(0.25, tally.totalWork(), 1e-9);
@@ -73,9 +68,9 @@ class CrewTallyTest {
     @Test
     void ac27_progressAfterTheCrewIsLetGoGoesToThoseWhoWorked() {
         final CrewTally tally = new CrewTally(structure, job, 0);
-        tally.sample(crew(), LIMITS, 0.25, false, MINUTE);
+        tally.sample(crew(), 0.25, false, MINUTE);
         assertFalse(tally.isFinished());
-        tally.finish(Map.of(), LIMITS, 1.0, 2 * MINUTE);
+        tally.finish(Map.of(), 1.0, 2 * MINUTE);
 
         assertTrue(tally.isFinished());
         assertEquals(1.0, tally.totalWork(), 1e-9);
@@ -85,7 +80,7 @@ class CrewTallyTest {
     @Test
     void ac23_onlyProgressAfterTheTallyStartsIsCounted() {
         final CrewTally tally = new CrewTally(structure, job, 5 * MINUTE);
-        tally.finish(crew(), LIMITS, 1.0, 10 * MINUTE);
+        tally.finish(crew(), 1.0, 10 * MINUTE);
 
         assertEquals(0.5, tally.totalWork(), 1e-9);
         assertEquals(JobKind.ADVANCE, tally.getKind());
@@ -108,22 +103,10 @@ class CrewTallyTest {
     @Test
     void ac24_sharesOfTheCountedWorkAddUpToOne() {
         final CrewTally tally = new CrewTally(structure, job, 0);
-        tally.sample(crew(), LIMITS, 0.1, false, MINUTE);
-        tally.sample(Map.of(fast, crew().get(fast)), LIMITS, 0.3, false, 2 * MINUTE);
+        tally.sample(crew(), 0.1, false, MINUTE);
+        tally.sample(Map.of(fast, crew().get(fast)), 0.3, false, 2 * MINUTE);
 
         assertEquals(1.0, tally.shareOf(fast) + tally.shareOf(slow), 1e-9);
         assertEquals(0.0, tally.shareOf(UUID.randomUUID()));
-    }
-
-    @Test
-    void ac25_aCompatibleBonusIsNeverWastedInATally() {
-        final Map<UUID, BuilderStats> paired = new LinkedHashMap<>();
-        paired.put(fast, new BuilderStats(2, 1.0, 0.5, "mason", Set.of("carpenter")));
-        paired.put(slow, new BuilderStats(2, 1.0, 0.5, "carpenter", Set.of("mason")));
-        final CrewTally tally = new CrewTally(structure, job, 0);
-        tally.sample(paired, LIMITS, 0.2, false, MINUTE);
-
-        assertEquals(0.0, tally.getShares().get(fast).wastedSpeed(), 1e-9);
-        assertEquals(0.0, tally.getShares().get(slow).wastedSpeed(), 1e-9);
     }
 }

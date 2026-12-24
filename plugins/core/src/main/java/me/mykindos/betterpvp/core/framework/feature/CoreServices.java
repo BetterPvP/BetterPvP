@@ -115,7 +115,6 @@ import me.mykindos.betterpvp.core.world.schematic.BlockBatchStore;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
 import me.mykindos.betterpvp.core.world.schematic.ghost.GhostPreviews;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.SettlerGenerator;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewRule;
@@ -302,8 +301,6 @@ public interface CoreServices {
     PlayerHeadProvider playerHeadProvider();
 
     PlayerWhereabouts playerWhereabouts();
-
-    ProfessionRegistry professionRegistry();
 
     PropertyMapper propertyMapper();
 

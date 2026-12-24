@@ -24,12 +24,12 @@ class GreatHallMenuTest {
             final List<String> pages = IntStream.range(0, 31)
                     .mapToObj(slot -> view(menu, slot))
                     .flatMap(entry -> entry.stream())
-                    .flatMap(entry -> Stream.of("settlers", "hiring", "wages", "crews", "farm", "construction",
+                    .flatMap(entry -> Stream.of("settlers", "hiring", "wages", "crews", "construction",
                                     "upgrades", "permissions")
                             .filter(page -> mentions(entry.getDisplayName(), "clans.camp.hall." + page + ".name")))
                     .toList();
 
-            assertEquals(List.of("settlers", "hiring", "crews", "farm", "construction", "upgrades", "permissions"), pages);
+            assertEquals(List.of("settlers", "hiring", "crews", "construction", "upgrades", "permissions"), pages);
         }
     }
 }

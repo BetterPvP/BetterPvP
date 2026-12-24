@@ -135,10 +135,10 @@ public class CampConfig implements Reloadable {
         for (Map<?, ?> stage : section.getMapList("stages")) {
             final Object schematic = stage.get("schematic");
             final Object seconds = stage.get("build-seconds");
-            final Object workforce = stage.get("workforce");
+            final Object workers = stage.get("workers");
             stages.add(new StructureStage(schematic == null ? id : schematic.toString(),
                     cost(stage.get("cost")), Duration.ofSeconds(seconds instanceof Number number ? number.longValue() : 0),
-                    workforce instanceof Number number ? number.intValue() : 0));
+                    workers instanceof Number number ? number.intValue() : 0));
         }
         if (stages.isEmpty()) {
             log.warn("Camp structure '{}' has no stages in camps.yml", id).submit();
@@ -167,7 +167,7 @@ public class CampConfig implements Reloadable {
         final Material icon = Material.matchMaterial(section.getString("icon", "ANVIL"));
         final ConfigurationSection settings = section.getConfigurationSection("settings");
         return new UpgradeNumbers(cost(section.get("cost")), Duration.ofSeconds(section.getLong("seconds", 0)),
-                section.getInt("workforce", 0), section.getString("piece"), icon == null ? Material.ANVIL : icon,
+                section.getString("piece"), icon == null ? Material.ANVIL : icon,
                 settings == null ? Map.of() : settings.getValues(true));
     }
 
@@ -227,7 +227,6 @@ public class CampConfig implements Reloadable {
     public static class UpgradeNumbers {
         ResourceCost cost;
         Duration time;
-        int workforce;
         @Nullable String piece;
         Material icon;
         Map<String, Object> settings;

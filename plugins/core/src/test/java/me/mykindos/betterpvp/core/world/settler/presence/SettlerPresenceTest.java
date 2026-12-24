@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAssignedEvent;
 import me.mykindos.betterpvp.core.world.settler.SettlerJoinedEvent;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerLeftEvent;
 import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
@@ -88,8 +89,8 @@ class SettlerPresenceTest {
         settlers.close();
     }
 
-    private Settler settler(SettlerRarity rarity, String profession, String assignment) {
-        return settlers.settler(rarity, profession, assignment);
+    private Settler settler(SettlerRarity rarity, SettlerKind kind, String assignment) {
+        return settlers.settler(rarity, kind, assignment);
     }
 
     private Settler idle() {
@@ -329,32 +330,33 @@ class SettlerPresenceTest {
     }
 
     @Test
-    void ac6_theNameplateFollowsTheHeadBoneWithTheProfessionAboveTheName() {
+    void ac6_theNameplateFollowsTheHeadBoneWithTheKindAboveTheName() {
         modelInstalled();
-        final Settler settler = settler(SettlerRarity.RARE, "builder", null);
+        final Settler settler = settler(SettlerRarity.RARE, SettlerKind.WORKER, null);
         install();
 
         materialize(settler);
 
         final Component name = Component.text("Aldric Tanner", NamedTextColor.BLUE);
-        final Component role = Translations.component("settler.profession.builder").color(NamedTextColor.YELLOW);
+        final Component role = Translations.component("core.settler.kind.worker").color(NamedTextColor.YELLOW);
         boneTags.verify(() -> BoneTagAnchor.addNameplate(npc(settler), fixture.model, "head", name, role));
     }
 
     @Test
-    void ac6_withoutAModelTheNameplateSitsOverTheBodyAndNoProfessionShowsNothing() {
-        final Settler settler = settler(SettlerRarity.LEGENDARY, null, null);
+    void ac6_withoutAModelTheNameplateSitsOverTheBody() {
+        final Settler settler = settler(SettlerRarity.LEGENDARY, SettlerKind.RESIDENT, null);
         install();
 
         materialize(settler);
 
         final Component name = Component.text("Aldric Tanner", NamedTextColor.GOLD);
-        tags.verify(() -> TagBehavior.addNameplate(npc(settler), name, Component.empty()));
+        tags.verify(() -> TagBehavior.addNameplate(npc(settler), name,
+                Translations.component("core.settler.kind.resident").color(NamedTextColor.YELLOW)));
     }
 
     @Test
     void ac7_aLegendarySettlerGivesOffAnEndRodParticleAboveItsHead() {
-        final Settler settler = settler(SettlerRarity.LEGENDARY, null, null);
+        final Settler settler = settler(SettlerRarity.LEGENDARY, SettlerKind.RESIDENT, null);
         install();
 
         materialize(settler);
@@ -365,9 +367,9 @@ class SettlerPresenceTest {
 
     @Test
     void ac7_otherRaritiesGiveOffNoParticle() {
-        settler(SettlerRarity.COMMON, null, null);
-        settler(SettlerRarity.UNCOMMON, null, null);
-        final Settler rare = settler(SettlerRarity.RARE, null, null);
+        settler(SettlerRarity.COMMON, SettlerKind.RESIDENT, null);
+        settler(SettlerRarity.UNCOMMON, SettlerKind.RESIDENT, null);
+        final Settler rare = settler(SettlerRarity.RARE, SettlerKind.RESIDENT, null);
         install();
 
         for (Settler settler : List.copyOf(roster.getSettlers())) {
@@ -399,8 +401,8 @@ class SettlerPresenceTest {
     void ac8_onlyAWorkingSettlerWithAFoundWorkplaceHasAPost() {
         final Location farm = fixture.at(10, 64, 0);
         workplaces.put("farm", farm);
-        final Settler unassigned = settler(SettlerRarity.COMMON, "builder", null);
-        final Settler lost = settler(SettlerRarity.COMMON, "builder", "nowhere");
+        final Settler unassigned = settler(SettlerRarity.COMMON, SettlerKind.WORKER, null);
+        final Settler lost = settler(SettlerRarity.COMMON, SettlerKind.WORKER, "nowhere");
         install();
         fixture.watcher();
 

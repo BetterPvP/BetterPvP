@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.menu;
 
-import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -9,12 +8,10 @@ import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.menu.button.BackButton;
 import me.mykindos.betterpvp.core.utilities.model.item.ClickActions;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
-import me.mykindos.betterpvp.core.world.settler.Profession;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerState;
-import me.mykindos.betterpvp.core.world.settler.WorkplaceKind;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -37,7 +34,6 @@ class SettlerCardMenu extends AbstractGui implements Windowed {
     private final Player viewer;
     private final SiteKey site;
     private final Settler settler;
-    private final @Nullable Profession profession;
     private final @Nullable Windowed previous;
 
     SettlerCardMenu(@NotNull SettlerCards cards, @NotNull Player viewer, @NotNull SiteKey site,
@@ -48,11 +44,9 @@ class SettlerCardMenu extends AbstractGui implements Windowed {
         this.viewer = viewer;
         this.site = site;
         this.settler = settler;
-        this.profession = settler.getProfession() == null ? null
-                : cards.getProfessions().find(settler.getProfession()).orElse(null);
 
         setItem(4, identity());
-        setItem(11, profession());
+        setItem(11, new SimpleItem(SettlerItems.kind(settler)));
         setItem(15, work());
         assignButton();
         dismissButton();
@@ -64,57 +58,38 @@ class SettlerCardMenu extends AbstractGui implements Windowed {
         return new SimpleItem(SettlerItems.identity(settler).build());
     }
 
-    private @NotNull SimpleItem profession() {
-        return new SimpleItem(SettlerItems.profession(settler, profession).build());
-    }
-
     private @NotNull SimpleItem work() {
         final String state = settler.getState().name().toLowerCase(Locale.ROOT);
         final ItemView.ItemViewBuilder view = ItemView.builder()
                 .material(settler.getState() == SettlerState.WORKING ? Material.CLOCK : Material.COMPASS)
                 .displayName(Translations.component("clans.settler.card.state." + state).color(NamedTextColor.YELLOW));
         if (settler.getAssignment() != null) {
-            view.lore(Translations.component(settler.getAssignment().equals(CampGrounds.FARM)
-                    ? "clans.settler.card.workplace.farm" : "clans.settler.card.workplace.construction")
+            view.lore(Translations.component("clans.settler.card.workplace.construction")
                     .color(NamedTextColor.GRAY));
         }
         return new SimpleItem(view.build());
     }
 
-    /**
-     * Farmers are sent to and called back from the farm here. Builders open their crew, or the jobs they could join,
-     * and can be taken off the crew they are on.
-     */
+    /** Workers open their crew, or the jobs they could join, and can be taken off the crew they are on. */
     private void assignButton() {
-        if (profession == null) {
+        if (!settler.isWorker()) {
             return;
         }
-        if (profession.getWorkplaceKind() == WorkplaceKind.CONSTRUCTION) {
-            setItem(29, new SimpleItem(ItemView.builder()
-                    .material(Material.BRICKS)
-                    .displayName(Translations.component("clans.settler.card.crews").color(NamedTextColor.GREEN))
-                    .action(ClickActions.ALL, Translations.component("clans.settler.crew.open"))
-                    .build(), click -> {
-                        final UUID job = structureId(settler.getAssignment());
-                        if (job == null) {
-                            cards.getCrews().openJobs(click.getPlayer(), this);
-                        } else {
-                            cards.getCrews().openCrew(click.getPlayer(), job, this);
-                        }
-                    }));
-            if (settler.getAssignment() != null) {
-                setItem(30, assignAction(Material.OAK_DOOR, "clans.settler.card.take_off_crew",
-                        player -> cards.getService().unassign(player, site, settler.getId())));
-            }
-            return;
-        }
-
+        setItem(29, new SimpleItem(ItemView.builder()
+                .material(Material.BRICKS)
+                .displayName(Translations.component("clans.settler.card.crews").color(NamedTextColor.GREEN))
+                .action(ClickActions.ALL, Translations.component("clans.settler.crew.open"))
+                .build(), click -> {
+                    final UUID job = structureId(settler.getAssignment());
+                    if (job == null) {
+                        cards.getCrews().openJobs(click.getPlayer(), this);
+                    } else {
+                        cards.getCrews().openCrew(click.getPlayer(), job, this);
+                    }
+                }));
         if (settler.getAssignment() != null) {
-            setItem(29, assignAction(Material.OAK_DOOR, "clans.settler.card.unassign",
+            setItem(30, assignAction(Material.OAK_DOOR, "clans.settler.card.take_off_crew",
                     player -> cards.getService().unassign(player, site, settler.getId())));
-        } else {
-            setItem(29, assignAction(Material.WHEAT, "clans.settler.card.assign_farm",
-                    player -> cards.getService().assign(player, site, settler.getId(), profession.getWorkplace())));
         }
     }
 

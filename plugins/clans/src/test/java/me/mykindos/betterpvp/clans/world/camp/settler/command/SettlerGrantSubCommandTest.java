@@ -3,11 +3,11 @@ package me.mykindos.betterpvp.clans.world.camp.settler.command;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.core.world.settler.Settler;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerTemplate;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerGrants;
-import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,8 +44,6 @@ class SettlerGrantSubCommandTest {
     void setUp() {
         when(clan.getId()).thenReturn(CLAN);
         when(clan.getName()).thenReturn("Wolves");
-        when(commands.professionIds()).thenReturn(List.of("builder", "farmer"));
-        when(commands.line(any())).thenReturn(Component.empty());
         doAnswer(invocation -> {
             invocation.<Consumer<Clan>>getArgument(2).accept(clan);
             return null;
@@ -66,51 +64,41 @@ class SettlerGrantSubCommandTest {
     void ac28_staffGrantsGoThroughSettlerGrants() {
         final SettlerGrantSubCommand command = new SettlerGrantSubCommand(commands, grants);
 
-        command.execute(player, null, "Wolves", "rare", "builder", "dungeon", "the", "Sunken", "Keep");
+        command.execute(player, null, "Wolves", "rare", "worker", "dungeon", "the", "Sunken", "Keep");
 
         verify(grants).grant(Camps.keyFor(CLAN), SettlerTemplate.builder()
                 .rarity(SettlerRarity.RARE)
-                .profession("builder")
+                .kind(SettlerKind.WORKER)
                 .source("dungeon")
                 .historyArg("the Sunken Keep")
                 .build());
     }
 
     @Test
-    void ac28_anUnknownProfessionNeverReachesTheGrant() {
-        final SettlerGrantSubCommand command = new SettlerGrantSubCommand(commands, grants);
-
-        command.execute(player, null, "Wolves", "rare", "ghost");
-
-        verify(grants, never()).grant(any(), any());
-    }
-
-    @Test
-    void ac31_theSourceDefaultsToHiringAndNoneLeavesNoProfession() {
-        command().execute(player, null, "Wolves", "common", "none");
+    void ac31_theSourceDefaultsToHiringAndTheKindToResident() {
+        command().execute(player, null, "Wolves", "common");
 
         verify(grants).grant(Camps.keyFor(CLAN), SettlerTemplate.builder()
                 .rarity(SettlerRarity.COMMON)
+                .kind(SettlerKind.RESIDENT)
                 .source("hiring")
                 .build());
     }
 
     @Test
     void ac31_aGrantSaysWhoWasAddedAndShowsItsLine() {
-        when(commands.line(any())).thenReturn(Component.text("line Tamsin Reed"));
-
         command().execute(player, null, "Wolves", "rare");
 
         assertTrue(told(player, "clans.command.settler.granted"));
         final String granted = text(sent(player).getFirst());
         assertTrue(granted.contains("Tamsin Reed") && granted.contains("Wolves"));
-        assertTrue(text(sent(player).get(1)).contains("line Tamsin Reed"));
+        assertTrue(text(sent(player).get(1)).contains("Tamsin Reed"));
         assertTrue(sent(player).stream().allMatch(message -> mentions(message, "clans.prefix.settler")));
     }
 
     @Test
     void ac31_anUnknownRarityIsRefusedByNameAndNeverReachesTheGrant() {
-        command().execute(player, null, "Wolves", "mythic", "builder");
+        command().execute(player, null, "Wolves", "mythic", "worker");
 
         assertTrue(told(player, "clans.command.settler.unknown_rarity"));
         assertTrue(text(sent(player).getFirst()).contains("mythic"));
@@ -119,10 +107,10 @@ class SettlerGrantSubCommandTest {
     }
 
     @Test
-    void ac31_anUnknownProfessionIsRefusedByName() {
+    void ac31_anUnknownKindIsRefusedByName() {
         command().execute(player, null, "Wolves", "rare", "ghost");
 
-        assertTrue(told(player, "clans.command.settler.unknown_profession"));
+        assertTrue(told(player, "clans.command.settler.unknown_kind"));
         assertTrue(text(sent(player).getFirst()).contains("ghost"));
         verify(commands, never()).withCamp(any(), any(), any());
     }
@@ -146,7 +134,7 @@ class SettlerGrantSubCommandTest {
     }
 
     @Test
-    void ac32_grantCompletesClanRarityProfessionThenSource() {
+    void ac32_grantCompletesClanRarityKindThenSource() {
         final CommandSender sender = mock(CommandSender.class);
         when(commands.clanNames("wo")).thenReturn(List.of("Wolves"));
         when(commands.historySources()).thenReturn(List.of("hiring", "dungeon"));
@@ -155,10 +143,10 @@ class SettlerGrantSubCommandTest {
         assertEquals(List.of("common", "uncommon", "rare", "legendary"),
                 command().processTabComplete(sender, new String[]{"Wolves", ""}));
         assertEquals(List.of("rare"), command().processTabComplete(sender, new String[]{"Wolves", "ra"}));
-        assertEquals(List.of("builder", "farmer", "none"),
+        assertEquals(List.of("worker", "resident"),
                 command().processTabComplete(sender, new String[]{"Wolves", "rare", ""}));
         assertEquals(List.of("dungeon"),
-                command().processTabComplete(sender, new String[]{"Wolves", "rare", "builder", "d"}));
-        assertTrue(command().processTabComplete(sender, new String[]{"Wolves", "rare", "builder", "dungeon", ""}).isEmpty());
+                command().processTabComplete(sender, new String[]{"Wolves", "rare", "worker", "d"}));
+        assertTrue(command().processTabComplete(sender, new String[]{"Wolves", "rare", "worker", "dungeon", ""}).isEmpty());
     }
 }

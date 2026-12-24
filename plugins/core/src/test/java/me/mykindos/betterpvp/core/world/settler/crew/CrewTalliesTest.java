@@ -31,7 +31,7 @@ class CrewTalliesTest {
     void setUp() {
         when(fixture.instances.all()).thenReturn(List.of(
                 new SiteInstance(UUID.randomUUID(), CAMP, "camp_7", SiteInstance.State.READY)));
-        tallies = new CrewTallies(fixture.sites, fixture.tracker, fixture.settlers, fixture.instances, fixture.rule);
+        tallies = new CrewTallies(fixture.sites, fixture.tracker, fixture.instances, fixture.rule);
     }
 
     @AfterEach
@@ -39,10 +39,11 @@ class CrewTalliesTest {
         fixture.close();
     }
 
-    /** A hall advancing with a crew of 5 Workforce, so it runs. */
+    /** A hall advancing with a full crew, so it runs. */
     private PlacedStructure staffed() {
         final PlacedStructure hall = fixture.advancing();
-        fixture.enlist(hall, fixture.builder(5));
+        fixture.enlist(hall, fixture.worker());
+        fixture.enlist(hall, fixture.worker());
         fixture.applyRule(hall);
         return hall;
     }
@@ -111,7 +112,7 @@ class CrewTalliesTest {
         tallies.sweep();
         final CrewTally before = tallies.tallies(CAMP).getFirst();
 
-        final CrewTallies restarted = new CrewTallies(fixture.sites, fixture.tracker, fixture.settlers,
+        final CrewTallies restarted = new CrewTallies(fixture.sites, fixture.tracker,
                 fixture.instances, fixture.rule);
         restarted.sweep();
         final CrewTally after = restarted.tallies(CAMP).getFirst();

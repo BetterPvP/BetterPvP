@@ -5,7 +5,7 @@ Status: Approved · Last verified: 2026-10-08, 5f976d8fd
 ## Purpose
 
 `core/world/settler/` gives a site people who live there. A settler is data on its owner's record, with a profession,
-traits, morale and a place to work. Core rolls settlers, keeps rosters within their caps, staffs construction jobs with
+morale and a place to work. Core rolls settlers, keeps rosters within their caps, staffs construction jobs with
 crews, settles morale and shows every settler as a mob in its site's world. Core knows nothing of what owns
 a site. The module that owns a kind of site supplies its rosters, caps, numbers and vocabulary through one interface,
 the way construction does (see `core-construction.md`). Camps are the one user today (see `clans-camps.md`).
@@ -21,7 +21,7 @@ Root package, the model and the service:
 | `SettlerResult` | Done with the settler, or refused with a red translated reason |
 | `SettlerAction` | The player actions a site permits or refuses: Hire, Assign, Dismiss |
 | `Roster` | Every settler one owner has at one site and the recent departures. Data only |
-| `Settler` | One person: name, history line, rarity, profession, specialty, traits, morale, assignment, state, jobs finished |
+| `Settler` | One person: name, history line, rarity, profession, specialty, morale, assignment, state |
 | `SettlerState` | Idle or Working, by whether it has an assignment |
 | `SettlerRarity` | Common, Uncommon, Rare, Legendary, each with its name colour |
 | `SettlerDeparture` | A settler who left: name, rarity, reason and when, kept for a week |
@@ -29,11 +29,8 @@ Root package, the model and the service:
 | `Profession` | What a settler does: its `WorkplaceKind`, its workplace and its specialties |
 | `WorkplaceKind` | Construction (staffs jobs) or Workplace (works at one named place) |
 | `ProfessionRegistry` | Every `Profession`, by id |
-| `Trait` | Something that sets one settler apart: group, trade-off flag, least rarity, professions that roll it |
-| `TraitGroup` | When a trait acts: Builder, Resident, Site-wide or Personal |
-| `TraitRegistry` | Every `Trait`, by id |
 | `SettlerTable` | What new settlers are rolled from: `RarityNumbers` per rarity, name lists, history lines per source |
-| `RarityNumbers` | What a rarity means: trait count, trait strength, profession stats, trade-off chance |
+| `RarityNumbers` | What a rarity means: what it multiplies profession stats by |
 | `SettlerTemplate` | What a new settler must be: rarity, profession, source and history arguments |
 | `SettlerGenerator` | Rolls a `Settler` from a template and a table |
 | `SettlerLook` | Model, optional skin, idle, walk and work clips, and size |
@@ -133,10 +130,9 @@ Leaving a crew:
 - Unassigning a Builder takes it off the staff at once (on `SettlerAssignedEvent`). `SettlerService` refuses it
   while the job runs, through the site's `jobRunning`.
 - A member that leaves the roster is dropped from the staff at the next sweep.
-- When a job's time is up, its crew is let go once, before anyone claims the structure. Each member still on the roster
-  gets one more `jobsFinished`, the site's `crewFinished` hears the crew, the staff is cleared and each Builder is
-  unassigned and Idle.
-- A cancelled job or a removed structure lets its crew go with no credit and no `crewFinished`.
+- When a job's time is up, its crew is let go once, before anyone claims the structure. The staff is
+  cleared and each Builder is unassigned and Idle.
+- A cancelled job or a removed structure lets its crew go too.
 
 `CrewService` releases on `StructureStatusChangeEvent`, `StructureRemovedEvent` and a 5 second sweep of every loaded
 worksite. The sweep catches jobs that finished while their world was closed, and unassigns any Builder whose assignment
@@ -151,13 +147,10 @@ is held counts for neither. Progress made after the whole crew left goes to thos
 ### Rolling
 
 `SettlerGenerator.roll` gives a new id, the template's rarity and profession, a name of a first name and a byname, a
-history line picked from the source's lines, and one of the profession's specialties. Then it rolls as many traits as
-the rarity's `RarityNumbers` say. Each trait is drawn from those whose least rarity it meets and whose professions
-include its own (a trait with none listed rolls on anyone). It is a trade-off with the rarity's chance, and falls back
-to the other kind when none of the wanted kind is left. No trait rolls twice. An unknown profession throws, so callers
-check `knows` first. A rarity missing from the table rolls as `RarityNumbers.PLAIN`.
+history line picked from the source's lines, and one of the profession's specialties. An unknown profession throws, so
+callers check `knows` first. A rarity missing from the table rolls as `RarityNumbers.PLAIN`.
 
-Trait strength and profession stats are never stored on the settler. Readers take them from the table by rarity, so a
+Profession stats are never stored on the settler. Readers take them from the table by rarity, so a
 table change reaches settlers who exist.
 
 ### Morale
@@ -211,9 +204,8 @@ A construction site with Builders:
 2. In the `SettlerSite`, return `BuilderStats` from `builderStats` for Builders and limits from `crewLimits`. Report
    `jobRunning` for a Builder on its crew while the job runs and is not held.
 3. Return the `CrewRule` from the `ConstructionSite`'s `jobRules`.
-4. Use `crewFinished` for anything a finished crew earns, such as a refund.
 
-A new profession or trait: register it in `ProfessionRegistry` or `TraitRegistry` before anything rolls. Its effect is
+A new profession: register it in `ProfessionRegistry` before anything rolls. Its effect is
 read by the system it affects, from its id.
 
 Give a site a settler from content with `SettlerGrants.grant`.

@@ -15,9 +15,8 @@ import java.time.Duration;
 import java.util.Set;
 
 /**
- * How a camp's settlers feel. Food, a Bard and any boosts raise everyone. A profession with nowhere to work and
- * recent dismissals bring them down. Beloved caps what idleness and dismissals can do, Content keeps a
- * settler from falling too far, Moody doubles every swing, Homesick costs a little, and Loyal settlers never leave.
+ * How a camp's settlers feel. Food and any boosts raise everyone. A profession with nowhere to work and recent
+ * dismissals bring them down.
  */
 @Singleton
 public class CampMorale implements MoraleModel {
@@ -25,40 +24,20 @@ public class CampMorale implements MoraleModel {
     private static final double HOUR_MILLIS = 3_600_000.0;
 
     private final SettlerConfig config;
-    private final CampWideTraits campWide;
     private final Set<FoodSource> food;
     private final Set<MoraleBoost> boosts;
 
     @Inject
-    CampMorale(@NotNull SettlerConfig config, @NotNull CampWideTraits campWide, @NotNull Set<FoodSource> food,
-               @NotNull Set<MoraleBoost> boosts) {
+    CampMorale(@NotNull SettlerConfig config, @NotNull Set<FoodSource> food, @NotNull Set<MoraleBoost> boosts) {
         this.config = config;
-        this.campWide = campWide;
         this.food = food;
         this.boosts = boosts;
     }
 
     @Override
     public int morale(@NotNull SiteKey site, @NotNull Settler settler, @NotNull Roster roster, long now) {
-        double morale = food(site, roster) + campWide.best(roster, CampTraits.BARD, "morale", 5)
-                + boosts.stream().mapToInt(boost -> boost.morale(site)).sum();
-
-        double troubles = idle(settler, now) + dismissals(roster, now);
-        if (campWide.any(roster, CampTraits.BELOVED)) {
-            troubles = Math.max(config.trait(CampTraits.BELOVED, "floor", -10), troubles);
-        }
-        morale += troubles;
-        if (settler.hasTrait(CampTraits.HOMESICK)) {
-            morale += config.trait(CampTraits.HOMESICK, "morale", -10);
-        }
-
-        if (settler.hasTrait(CampTraits.MOODY)) {
-            morale *= config.trait(CampTraits.MOODY, "swing", 2);
-        }
-        if (settler.hasTrait(CampTraits.CONTENT)) {
-            morale = Math.max(config.trait(CampTraits.CONTENT, "floor", -20), morale);
-        }
-        return (int) Math.round(morale);
+        return (int) Math.round(food(site) + boosts.stream().mapToInt(boost -> boost.morale(site)).sum()
+                + idle(settler, now) + dismissals(roster, now));
     }
 
     @Override
@@ -71,19 +50,10 @@ public class CampMorale implements MoraleModel {
         return Duration.ofMinutes((long) (number("leave-after-hours", 48) * 60));
     }
 
-    @Override
-    public boolean mayLeave(@NotNull Settler settler) {
-        return !settler.hasTrait(CampTraits.LOYAL);
-    }
-
-    /** The best food anything gives, made stronger by the best Cook, up to the most food can add. */
-    private double food(@NotNull SiteKey site, @NotNull Roster roster) {
+    /** The best food anything gives, up to the most food can add. */
+    private double food(@NotNull SiteKey site) {
         final int best = food.stream().mapToInt(source -> source.morale(site)).max().orElse(0);
-        if (best <= 0) {
-            return 0;
-        }
-        final double cook = campWide.best(roster, CampTraits.COOK, "food", 0.25);
-        return Math.min(number("food-max", 30), best * (1 + cook));
+        return Math.min(number("food-max", 30), Math.max(0, best));
     }
 
     /** A settler with a profession and nowhere to work grows restless once it has waited long enough. */

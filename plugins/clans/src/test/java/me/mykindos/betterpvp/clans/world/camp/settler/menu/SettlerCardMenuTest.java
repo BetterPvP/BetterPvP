@@ -18,14 +18,10 @@ import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
-import me.mykindos.betterpvp.core.world.settler.Trait;
-import me.mykindos.betterpvp.core.world.settler.TraitGroup;
-import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.Inventory;
@@ -77,7 +73,6 @@ class SettlerCardMenuTest {
     private final CrewMenus crews = mock(CrewMenus.class);
     private final CampMorale morale = mock(CampMorale.class);
     private final ProfessionRegistry professions = new ProfessionRegistry();
-    private final TraitRegistry traits = new TraitRegistry();
     private final Player player = mock(Player.class);
     private final Windowed previous = mock(Windowed.class);
 
@@ -97,13 +92,8 @@ class SettlerCardMenuTest {
     void setUp() {
         backButtons = mockConstruction(BackButton.class);
         SettlerFixtures.campProfessions(professions);
-        traits.register(Trait.builder().id("tireless").key("clans.settler.trait.tireless")
-                .group(TraitGroup.BUILDER).build());
-        traits.register(Trait.builder().id("greedy").key("clans.settler.trait.greedy")
-                .group(TraitGroup.BUILDER).tradeOff(true).build());
         when(cards.getService()).thenReturn(service);
         when(cards.getProfessions()).thenReturn(professions);
-        when(cards.getTraits()).thenReturn(traits);
         when(cards.getCrews()).thenReturn(crews);
         when(cards.getMorale()).thenReturn(morale);
         when(cards.allows(any(), any(), any())).thenReturn(true);
@@ -220,27 +210,6 @@ class SettlerCardMenuTest {
     }
 
     @Test
-    void ac5_eachKnownTraitShowsOnceTradeOffsInGold() {
-        final Settler settler = settler(CampProfessions.BUILDER);
-        settler.setTraits(List.of("tireless", "greedy", "forgotten"));
-        final SettlerCardMenu card = card(settler);
-
-        final ItemView tireless = named(card, "clans.settler.trait.tireless.name");
-        assertEquals(NamedTextColor.AQUA, tireless.getDisplayName().color());
-        assertEquals(Material.GLOWSTONE_DUST, tireless.getMaterial());
-        assertTrue(loreMentions(tireless, "clans.settler.trait.tireless.description"));
-        assertTrue(loreMentions(tireless, "clans.settler.card.group.builder"));
-
-        final ItemView greedy = named(card, "clans.settler.trait.greedy.name");
-        assertEquals(NamedTextColor.GOLD, greedy.getDisplayName().color());
-        assertEquals(Material.REDSTONE, greedy.getMaterial());
-
-        assertEquals(2, MenuProbe.views(card).stream()
-                .filter(item -> item.getMaterial() == Material.REDSTONE || item.getMaterial() == Material.GLOWSTONE_DUST)
-                .count(), "an unknown trait is skipped");
-    }
-
-    @Test
     void ac6_aFarmerIsSentToItsWorkplaceAndCalledBack() {
         final Settler farmer = settler(CampProfessions.FARMER);
         final SettlerCardMenu idle = card(farmer);
@@ -299,7 +268,7 @@ class SettlerCardMenuTest {
         when(site.jobRunning(SITE, builder)).thenReturn(true);
         final SettlerService realService = new SettlerService(professions);
         realService.register(SITE.getSiteId(), site);
-        final SettlerCards real = spy(MenuProbe.build(SettlerCards.class, realService, professions, traits, morale,
+        final SettlerCards real = spy(MenuProbe.build(SettlerCards.class, realService, professions, morale,
                 crews));
         doNothing().when(real).open(player, SITE, builder.getId(), previous);
 
@@ -414,7 +383,7 @@ class SettlerCardMenuTest {
     void ac11_aRefusalIsToldAndACardForAGoneSettlerDoesNotOpen() {
         final SettlerService realService = mock(SettlerService.class);
         when(realService.roster(SITE)).thenReturn(Optional.of(new Roster()));
-        final SettlerCards real = MenuProbe.build(SettlerCards.class, realService, professions, traits,
+        final SettlerCards real = MenuProbe.build(SettlerCards.class, realService, professions,
                 mock(CampRecruitment.class), morale, crews);
 
         real.after(player, SITE, UUID.randomUUID(), SettlerResult.refused("core.settler.job_running"), null);

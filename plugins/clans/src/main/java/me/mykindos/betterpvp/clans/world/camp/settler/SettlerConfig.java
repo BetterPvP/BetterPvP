@@ -42,7 +42,6 @@ public class SettlerConfig implements Reloadable {
     private final Map<String, Map<String, Object>> looks = new HashMap<>();
     private final Map<SettlerRarity, BuilderNumbers> builders = new EnumMap<>(SettlerRarity.class);
     private final Map<String, Trade> trades = new HashMap<>();
-    private final Map<String, Map<String, Double>> traitNumbers = new HashMap<>();
     private final Map<String, Double> moraleNumbers = new HashMap<>();
     private final Map<String, Double> farmNumbers = new HashMap<>();
     private final Map<SettlerRarity, Integer> prosperityValues = new EnumMap<>(SettlerRarity.class);
@@ -71,8 +70,7 @@ public class SettlerConfig implements Reloadable {
                 log.warn("Settler rarity '{}' is missing from settlers.yml", rarity).submit();
                 continue;
             }
-            rarities.put(rarity, new RarityNumbers(section.getInt("traits", 1), section.getDouble("trait-strength", 1),
-                    section.getDouble("stats", 1), section.getDouble("trade-off-chance", 0)));
+            rarities.put(rarity, new RarityNumbers(section.getDouble("stats", 1)));
         }
 
         final Map<String, List<String>> histories = new LinkedHashMap<>();
@@ -160,20 +158,6 @@ public class SettlerConfig implements Reloadable {
             moraleSection.getKeys(false).forEach(key -> moraleNumbers.put(key, moraleSection.getDouble(key)));
         }
 
-        traitNumbers.clear();
-        final ConfigurationSection traitSection = config.getConfigurationSection("traits");
-        if (traitSection != null) {
-            for (String trait : traitSection.getKeys(false)) {
-                final ConfigurationSection section = traitSection.getConfigurationSection(trait);
-                if (section == null) {
-                    continue;
-                }
-                final Map<String, Double> numbers = new HashMap<>();
-                section.getKeys(false).forEach(key -> numbers.put(key, section.getDouble(key)));
-                traitNumbers.put(trait, numbers);
-            }
-        }
-
         final List<Starter> starters = new ArrayList<>();
         for (Map<?, ?> starter : config.getMapList("starting-settlers")) {
             final Object profession = starter.get("profession");
@@ -245,18 +229,13 @@ public class SettlerConfig implements Reloadable {
                 size instanceof Number number ? number.doubleValue() : 1.0);
     }
 
-    /** What a Builder of {@code rarity} brings before its trade and traits. */
+    /** What a Builder of {@code rarity} brings before its trade. */
     public @NotNull BuilderNumbers builder(@NotNull SettlerRarity rarity) {
         return builders.getOrDefault(rarity, new BuilderNumbers(1, 1, 0.5));
     }
 
     public @NotNull Optional<Trade> trade(@Nullable String trade) {
         return trade == null ? Optional.empty() : Optional.ofNullable(trades.get(trade));
-    }
-
-    /** One of {@code trait}'s numbers at common strength, or {@code fallback} if settlers.yml does not set it. */
-    public double trait(@NotNull String trait, @NotNull String number, double fallback) {
-        return traitNumbers.getOrDefault(trait, Map.of()).getOrDefault(number, fallback);
     }
 
     /** What one settler of {@code rarity} adds to its camp's Prosperity. */
@@ -292,7 +271,7 @@ public class SettlerConfig implements Reloadable {
         return values.get(Math.min(stage, values.size() - 1));
     }
 
-    /** What a Builder of one rarity brings before its trade and traits. */
+    /** What a Builder of one rarity brings before its trade. */
     @Value
     public static class BuilderNumbers {
         int workforce;

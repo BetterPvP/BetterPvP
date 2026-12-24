@@ -81,24 +81,13 @@ crew, working caps) and `RecruitConfig` (arrivals, the hiring board, milestones)
   - The look is `default`, overridden by the profession's (`none` for no profession), overridden by its rarity's. A
     look whose model is not installed falls back to `default`, and one whose skin is not wears the default skin.
 - `CampProfessions`: Builder (Construction, trades Mason, Carpenter, Smith, Laborer) and Farmer (works at `farm`).
-- `CampTraits`: who rolls each trait. Builder traits roll on Builders, resident traits on Farmers, camp-wide traits,
-  Loyal and Content on anyone, Prodigy and Homesick on Builders and Farmers.
 - `CampBuilders`: what a Builder brings. Its rarity's Workforce, Speed and efficiency, its trade's Workforce, and the
-  trade's specialty on a job whose cost is mostly its resource (a tie is none). Builder traits add on top. The good
-  part of a trait is times its trait strength, a trade-off's cost never is. Only the strongest Foreman speeds the
-  others. `refund` hands back the best Frugal's share, plus the best Patcher's on a repair, when the crew finishes.
-- `CampMorale`: the `MoraleModel`. The best food (a `FoodSource`, raised by the best Cook, up to `food-max`), the best
-  Bard and every `MoraleBoost` add. Idle professionals past the grace time and fading dismissals take
-  away. Beloved bounds idle time and dismissals together, Moody doubles the total, Content floors it, Homesick costs a
-  little and Loyal never leaves.
-- `CampWideTraits`: reads camp-wide traits. Only the strongest holder counts, at its trait strength.
-- `FarmWorkplace` and `FarmBonusListener`: each working Farmer adds growth and extra-drop shares, scaled by its stats,
-  traits and morale and capped for the farm. A crop on the farm grows a stage per whole 100% and one more by chance,
+  trade's specialty on a job whose cost is mostly its resource (a tie is none).
+- `CampMorale`: the `MoraleModel`. The best food (a `FoodSource`, up to `food-max`) and every `MoraleBoost` add. Idle
+  professionals past the grace time and fading dismissals take away.
+- `FarmWorkplace` and `FarmBonusListener`: each working Farmer adds growth and extra-drop shares, scaled by its stats
+  and morale and capped for the farm. A crop on the farm grows a stage per whole 100% and one more by chance,
   and a ripe harvest may drop one more of its first drop.
-- `LookoutWatch`: with a Lookout in the roster, a non-member arriving in the camp world warns the clan's members, once
-  per visitor per camp every 5 minutes. It goes through `ClanAlerts`, which tells the members here at once and
-  publishes topic `clans.alert` (clan id, the message as Gson JSON, an optional sound) so every other server tells its
-  own. A pillage starting also reaches both clans' members on other servers that way, with the goat horn.
 - `StarterCrew`: the first time the world opens with a standing Great Hall, the camp gets `starting-settlers` (two
   common Builders) and is marked. An unregistered profession there gives none and leaves it unmarked.
 - `CrewNotices`: members in the camp are told when a job is placed or pauses waiting for a crew, with its threshold.
@@ -107,14 +96,14 @@ crew, working caps) and `RecruitConfig` (arrivals, the hiring board, milestones)
 - `recruit/`: `CampRecruitment` settles each minute. Boats land at a working Dock every `arrivals.every-hours`, and
   their candidates wait `wait-hours`. Milestone settlers wait at the Dock with no limit. The Steward's hiring board
   rolls again every `refresh-hours` or for a fee. Hiring checks the Hire permission and room, then takes the price
-  after Haggler through `CampCoins`. `DockArrivals` stands candidates in a ring around the `settler_arrival` point,
+  through `CampCoins`. `DockArrivals` stands candidates in a ring around the `settler_arrival` point,
   and only members can open their card. Events are `SettlerBoatEvent` and `SettlerHiredEvent`.
 - `prosperity/`: `CampProsperity` is the sum of each settler's rarity value (`prosperity.values`), times 1 + average
-  morale / 200, times 1 + the best Chronicler. `factors` breaks it down as `ProsperityFactors`. It is written to the `ProsperityStore`
+  morale / 200. `factors` breaks it down as `ProsperityFactors`. It is written to the `ProsperityStore`
   (`DatabaseProsperityStore`, table `camp_prosperity`) every 10 minutes by the server holding the world, and deleted
   when the clan disbands. `ProsperityStanding` is a stored value with its daily snapshot. `ProsperityLeaderboard`
   ranks the top 10 from the store every 10 minutes, so unloaded camps rank too.
-- `menu/`: `SettlerCards` opens a settler's `SettlerCardMenu` (identity, profession, morale, work, traits) and
+- `menu/`: `SettlerCards` opens a settler's `SettlerCardMenu` (identity, profession, morale, work) and
   a candidate's `CandidateMenu` (Hire, Reject). Farmers are sent to and taken off the farm there. Builders open their
   crew, or the job list when they have none, and are taken off it once the job is finished or held. Dismiss needs a shift-click. `CrewMenus` opens `CrewJobsMenu` (every unfinished
   job) and `CrewMenu` (the crew, free Builders to add, Workforce against threshold, speed, and "Needs N more Workforce", Paused or the time left), only inside the camp.

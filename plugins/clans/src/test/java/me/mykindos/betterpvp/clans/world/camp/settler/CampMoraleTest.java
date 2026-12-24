@@ -1,25 +1,18 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import me.mykindos.betterpvp.core.world.settler.RarityNumbers;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerDeparture;
 import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
-import me.mykindos.betterpvp.core.world.settler.SettlerTable;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -39,32 +32,20 @@ class CampMoraleTest {
     @BeforeEach
     void setUp() {
         when(config.morale(anyString(), anyDouble())).thenAnswer(invocation -> invocation.getArgument(1));
-        when(config.trait(anyString(), anyString(), anyDouble())).thenAnswer(invocation -> invocation.getArgument(2));
-        when(config.getTable()).thenReturn(new SettlerTable(Map.of(
-                SettlerRarity.COMMON, new RarityNumbers(1, 1, 1, 0.3),
-                SettlerRarity.LEGENDARY, new RarityNumbers(3, 2, 2.2, 0.05)), List.of(), List.of(), Map.of()));
         final FoodSource granary = site -> food;
-        morale = new CampMorale(config, new CampWideTraits(config), Set.of(granary), Set.of());
+        morale = new CampMorale(config, Set.of(granary), Set.of());
     }
 
-    private Settler settler(String profession, SettlerRarity rarity, String... traits) {
+    private Settler settler(String profession, SettlerRarity rarity) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setName("Corin Salt");
         settler.setProfession(profession);
         settler.setRarity(rarity);
-        settler.setTraits(new ArrayList<>(List.of(traits)));
         settler.setJoinedAt(NOW - 100 * HOUR);
         settler.setStateSince(NOW - 100 * HOUR);
         roster.getSettlers().add(settler);
         return settler;
-    }
-
-    /** Morale worked out with the shipped settlers.yml, keeping the test's food. */
-    private void shipped() {
-        final SettlerConfig shipped = ShippedSettlers.config();
-        final FoodSource granary = site -> food;
-        morale = new CampMorale(shipped, new CampWideTraits(shipped), Set.of(granary), Set.of());
     }
 
     private int of(Settler settler) {
@@ -91,11 +72,11 @@ class CampMoraleTest {
 
         final FoodSource granary = site -> 10;
         final FoodSource mill = site -> 20;
-        morale = new CampMorale(config, new CampWideTraits(config), Set.of(granary, mill), Set.of());
+        morale = new CampMorale(config, Set.of(granary, mill), Set.of());
         assertEquals(20, of(wanderer), "only the best food counts");
 
         final FoodSource feast = site -> 45;
-        morale = new CampMorale(config, new CampWideTraits(config), Set.of(granary, feast), Set.of());
+        morale = new CampMorale(config, Set.of(granary, feast), Set.of());
         assertEquals(30, of(wanderer), "food stops at its most");
     }
 
@@ -105,7 +86,7 @@ class CampMoraleTest {
         final FoodSource feast = site -> 30;
         final MoraleBoost bell = site -> 10;
         final MoraleBoost banner = site -> 5;
-        morale = new CampMorale(config, new CampWideTraits(config), Set.of(feast), Set.of(bell, banner));
+        morale = new CampMorale(config, Set.of(feast), Set.of(bell, banner));
         assertEquals(45, of(wanderer));
     }
 
@@ -172,79 +153,4 @@ class CampMoraleTest {
         assertEquals(0, of(wanderer));
     }
 
-    @Test
-    void ac25_aBardLiftsEveryoneAtItsStrength() {
-        shipped();
-        final Settler wanderer = settler(null, SettlerRarity.COMMON);
-        settler(null, SettlerRarity.COMMON, CampTraits.BARD);
-        assertEquals(5, of(wanderer));
-        settler(null, SettlerRarity.UNCOMMON, CampTraits.BARD);
-        assertEquals(6, of(wanderer), "5 at x1.25, rounded");
-        settler(null, SettlerRarity.RARE, CampTraits.BARD);
-        assertEquals(8, of(wanderer), "5 at x1.5, rounded");
-        settler(null, SettlerRarity.LEGENDARY, CampTraits.BARD);
-        assertEquals(10, of(wanderer), "only the strongest Bard counts");
-    }
-
-    @Test
-    void ac26_aCookMakesFoodGoFurtherUpToItsMost() {
-        shipped();
-        final Settler wanderer = settler(null, SettlerRarity.COMMON);
-        settler(null, SettlerRarity.COMMON, CampTraits.COOK);
-        assertEquals(0, of(wanderer), "no food, nothing to cook");
-
-        food = 20;
-        assertEquals(25, of(wanderer));
-        settler(null, SettlerRarity.UNCOMMON, CampTraits.COOK);
-        assertEquals(26, of(wanderer), "25% at x1.25 of 20, rounded");
-        settler(null, SettlerRarity.LEGENDARY, CampTraits.COOK);
-        assertEquals(30, of(wanderer), "only the strongest Cook counts, up to the food cap");
-        food = 40;
-        assertEquals(30, of(wanderer), "food stops at its most");
-    }
-
-    @Test
-    void ac27_aBelovedSettlerSoftensIdlenessAndDismissals() {
-        shipped();
-        final Settler builder = settler("builder", SettlerRarity.COMMON);
-        builder.setStateSince(NOW - 500 * HOUR);
-        builder.setJoinedAt(NOW - 500 * HOUR);
-        roster.getDepartures().add(new SettlerDeparture("Tobin", SettlerRarity.COMMON, SettlerLeaveReason.DISMISSED, NOW));
-        assertEquals(-40, of(builder));
-
-        settler(null, SettlerRarity.LEGENDARY, CampTraits.BELOVED);
-        assertEquals(-10, of(builder), "a legendary Beloved's bound is not multiplied by its strength");
-    }
-
-    @Test
-    void ac28_personalTraitsShapeHowASettlerTakesIt() {
-        shipped();
-        for (int i = 0; i < 3; i++) {
-            roster.getDepartures().add(new SettlerDeparture("Tobin", SettlerRarity.COMMON, SettlerLeaveReason.DISMISSED, NOW));
-        }
-        final Settler content = settler(null, SettlerRarity.COMMON, CampTraits.CONTENT);
-        final Settler moody = settler(null, SettlerRarity.COMMON, CampTraits.MOODY);
-        final Settler homesick = settler(null, SettlerRarity.COMMON, CampTraits.HOMESICK);
-
-        assertEquals(-20, of(content));
-        assertEquals(-60, of(moody));
-        assertEquals(-40, of(homesick));
-    }
-
-    @Test
-    void ac28_moodySwingsBothWaysAndContentOnlyHoldsTheFloor() {
-        shipped();
-        food = 20;
-        assertEquals(40, of(settler(null, SettlerRarity.COMMON, CampTraits.MOODY)));
-        assertEquals(20, of(settler(null, SettlerRarity.COMMON, CampTraits.CONTENT)));
-        assertEquals(10, of(settler(null, SettlerRarity.LEGENDARY, CampTraits.HOMESICK)), "the cost is not doubled");
-    }
-
-    @Test
-    void ac28_onlyLoyalSettlersNeverLeave() {
-        shipped();
-        assertFalse(morale.mayLeave(settler(null, SettlerRarity.COMMON, CampTraits.LOYAL)));
-        assertTrue(morale.mayLeave(settler(null, SettlerRarity.COMMON)));
-        assertTrue(morale.mayLeave(settler("builder", SettlerRarity.LEGENDARY, CampTraits.CONTENT)));
-    }
 }

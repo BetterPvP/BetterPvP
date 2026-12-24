@@ -11,18 +11,16 @@ import java.util.UUID;
 
 /**
  * Rolls new settlers. The template fixes rarity, profession and source, and the rest comes from the table: a name, a
- * history line for the source, a specialty of the profession, and as many traits as the rarity allows.
+ * history line for the source, and a specialty of the profession.
  */
 @Singleton
 public class SettlerGenerator {
 
     private final ProfessionRegistry professions;
-    private final TraitRegistry traits;
 
     @Inject
-    public SettlerGenerator(@NotNull ProfessionRegistry professions, @NotNull TraitRegistry traits) {
+    public SettlerGenerator(@NotNull ProfessionRegistry professions) {
         this.professions = professions;
-        this.traits = traits;
     }
 
     public @NotNull Settler roll(@NotNull SettlerTemplate template, @NotNull SettlerTable table, @NotNull Random random) {
@@ -46,34 +44,12 @@ public class SettlerGenerator {
             }
         }
 
-        settler.setTraits(rollTraits(template, table.rarity(template.getRarity()), random));
         return settler;
     }
 
     /** Whether {@code profession} is registered, so a roll with it won't throw. */
     public boolean knows(@NotNull String profession) {
         return professions.find(profession).isPresent();
-    }
-
-    private @NotNull List<String> rollTraits(@NotNull SettlerTemplate template, @NotNull RarityNumbers numbers,
-                                             @NotNull Random random) {
-        final List<String> rolled = new ArrayList<>();
-        for (int i = 0; i < numbers.getTraits(); i++) {
-            final List<Trait> open = traits.all().stream()
-                    .filter(trait -> trait.canRoll(template.getRarity(), template.getProfession()))
-                    .filter(trait -> !rolled.contains(trait.getId()))
-                    .toList();
-            final List<Trait> tradeOffs = open.stream().filter(Trait::isTradeOff).toList();
-            final List<Trait> plain = open.stream().filter(trait -> !trait.isTradeOff()).toList();
-
-            final boolean wantsTradeOff = random.nextDouble() < numbers.getTradeOffChance();
-            final List<Trait> pool = wantsTradeOff && !tradeOffs.isEmpty() || plain.isEmpty() ? tradeOffs : plain;
-            if (pool.isEmpty()) {
-                break;
-            }
-            rolled.add(pick(pool, random).getId());
-        }
-        return rolled;
     }
 
     private static @NotNull String name(@NotNull SettlerTable table, @NotNull Random random, @NotNull UUID id) {

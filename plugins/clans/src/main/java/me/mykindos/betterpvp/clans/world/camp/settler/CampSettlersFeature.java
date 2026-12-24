@@ -10,17 +10,17 @@ import me.mykindos.betterpvp.clans.world.camp.settler.recruit.RecruitConfig;
 import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
- * Settlers: their crews and work, farms and lookouts, prosperity and its leaderboard, recruiting at the dock, and the
+ * Settlers: their crews and work, farms, prosperity and its leaderboard, recruiting at the dock, and the
  * {@code /settler} admin command.
  */
 public final class CampSettlersFeature extends BaseFeature {
 
     @Inject
-    CampSettlersFeature(CrewNotices crewNotices, FarmBonusListener farmBonusListener, LookoutWatch lookoutWatch,
+    CampSettlersFeature(CrewNotices crewNotices, FarmBonusListener farmBonusListener,
                         CampProsperity campProsperity, CampRecruitment campRecruitment, DockArrivals dockArrivals,
                         SettlerCommand settlerCommand, SettlerConfig settlerConfig, RecruitConfig recruitConfig,
                         ProsperityLeaderboard prosperityLeaderboard) {
-        listen(crewNotices, farmBonusListener, lookoutWatch, campProsperity, dockArrivals);
+        listen(crewNotices, farmBonusListener, campProsperity, dockArrivals);
         tick(campRecruitment);
         command(settlerCommand);
         reload(settlerConfig, recruitConfig);

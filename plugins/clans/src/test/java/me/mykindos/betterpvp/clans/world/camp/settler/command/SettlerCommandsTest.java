@@ -17,9 +17,6 @@ import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.Trait;
-import me.mykindos.betterpvp.core.world.settler.TraitGroup;
-import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
@@ -64,13 +61,10 @@ class SettlerCommandsTest {
     private final Clan clan = mock(Clan.class);
     private final Roster roster = new Roster();
     private final ProfessionRegistry professions = new ProfessionRegistry();
-    private final TraitRegistry traits = new TraitRegistry();
 
     @BeforeEach
     void setUp() {
         SettlerFixtures.campProfessions(professions);
-        traits.register(Trait.builder().id("tireless").key("clans.settler.trait.tireless")
-                .group(TraitGroup.BUILDER).build());
         when(clan.getId()).thenReturn(CLAN);
         when(clan.getName()).thenReturn("Wolves");
         when(commands.line(any())).thenAnswer(invocation ->
@@ -174,11 +168,10 @@ class SettlerCommandsTest {
 
     @Test
     void ac29_aSettlersLineShowsWhoItIsAndWhatItDoes() {
-        final SettlerCommands real = MenuProbe.build(SettlerCommands.class, professions, traits);
+        final SettlerCommands real = MenuProbe.build(SettlerCommands.class, professions);
         final Settler settler = settler("abcdef12-3456-0000-0000-000000000000", "Tamsin Reed");
         settler.setProfession(CampProfessions.BUILDER);
         settler.setSpecialty(CampProfessions.MASON);
-        settler.setTraits(List.of("tireless", "forgotten"));
 
         final Component line = real.line(settler);
 
@@ -189,8 +182,6 @@ class SettlerCommandsTest {
         final String builder = professions.find(CampProfessions.BUILDER).orElseThrow().getKey();
         assertTrue(mentions(line, builder));
         assertTrue(mentions(line, builder + ".specialty." + CampProfessions.MASON));
-        assertTrue(mentions(line, "clans.settler.trait.tireless.name"));
-        assertTrue(shown.contains("forgotten"), "an unknown trait shows by its id");
 
         settler.setProfession(null);
         settler.setSpecialty(null);

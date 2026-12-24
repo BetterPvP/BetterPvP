@@ -55,15 +55,10 @@ public class ProsperityBreakdownMenu extends AbstractGui implements Windowed {
                         Component.text((int) factor.getDetail()),
                         factor.getRarity() == null ? Component.empty() : factor.getRarity().displayName());
             }
-            case MORALE -> {
+            default -> {
                 material = Material.CAKE;
                 name = Translations.component("clans.camp.upgrade.prosperity_breakdown.morale",
                         signed(factor.getDetail()));
-            }
-            default -> {
-                material = Material.WRITABLE_BOOK;
-                name = Translations.component("clans.camp.upgrade.prosperity_breakdown.chronicler",
-                        Component.text("+" + Math.round(factor.getDetail() * 100) + "%"));
             }
         }
         return ItemView.builder()

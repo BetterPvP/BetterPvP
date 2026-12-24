@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerState;
-import me.mykindos.betterpvp.core.world.settler.Trait;
 import me.mykindos.betterpvp.core.world.settler.WorkplaceKind;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
@@ -26,7 +25,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
-import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Function;
@@ -59,13 +57,6 @@ class SettlerCardMenu extends AbstractGui implements Windowed {
         setItem(11, profession());
         setItem(13, morale());
         setItem(15, work());
-        final List<Trait> traits = settler.getTraits().stream()
-                .flatMap(id -> cards.getTraits().find(id).stream())
-                .toList();
-        final int first = 22 - traits.size() / 2;
-        for (int i = 0; i < traits.size(); i++) {
-            setItem(first + i, trait(traits.get(i)));
-        }
         assignButton();
         dismissButton();
         setItem(31, new BackButton(previous));
@@ -106,10 +97,6 @@ class SettlerCardMenu extends AbstractGui implements Windowed {
                     .color(NamedTextColor.GRAY));
         }
         return new SimpleItem(view.build());
-    }
-
-    private @NotNull SimpleItem trait(@NotNull Trait trait) {
-        return new SimpleItem(SettlerItems.trait(trait));
     }
 
     /**

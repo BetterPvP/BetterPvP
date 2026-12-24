@@ -144,12 +144,10 @@ class SettlerServiceTest {
     void ac3_aRosterSurvivesARoundTrip() throws Exception {
         final Settler builder = granted("builder");
         builder.setSpecialty("mason");
-        builder.setTraits(new ArrayList<>(List.of("foreman", "greedy")));
         builder.setHistory("history.dock");
         builder.setHistoryArgs(new ArrayList<>(List.of("Saltmere")));
         builder.setRarity(SettlerRarity.RARE);
         builder.setMorale(-35);
-        builder.setJobsFinished(4);
         service.assign(CAMP, builder.getId(), "job-a");
         final Settler leaver = granted(null);
         now.set(5_000);

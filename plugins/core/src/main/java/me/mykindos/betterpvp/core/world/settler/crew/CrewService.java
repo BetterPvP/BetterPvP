@@ -201,9 +201,7 @@ public class CrewService implements Listener {
     }
 
     /**
-     * Lets go of every Builder whose job has ended. A crew that saw its job through is counted once, before it is let
-     * go, so its site can reward it.
-     */
+     * Lets go of every Builder whose job has ended. */
     void release(@NotNull SiteKey key, @NotNull Holding holding) {
         final SettlerSite site = settlers.site(key).orElse(null);
         final Roster roster = settlers.roster(key).orElse(null);
@@ -220,9 +218,6 @@ public class CrewService implements Listener {
             }
             changed |= job.getStaff().removeIf(id -> roster.find(id).isEmpty());
             if (job.isDone(now) && !job.getStaff().isEmpty()) {
-                final List<Settler> crew = rule.crew(key, job);
-                crew.forEach(member -> member.setJobsFinished(member.getJobsFinished() + 1));
-                site.crewFinished(key, structure, job, crew);
                 job.getStaff().clear();
                 changed = true;
             }

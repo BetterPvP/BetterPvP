@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -35,12 +34,11 @@ class FarmWorkplaceTest {
         farm = new FarmWorkplace(ShippedSettlers.config(), settlers);
     }
 
-    private Settler farmer(SettlerRarity rarity, String... traits) {
+    private Settler farmer(SettlerRarity rarity) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setProfession(CampProfessions.FARMER);
         settler.setRarity(rarity);
-        settler.setTraits(new ArrayList<>(List.of(traits)));
         settler.setAssignment(CampGrounds.FARM);
         roster.getSettlers().add(settler);
         return settler;
@@ -83,46 +81,10 @@ class FarmWorkplaceTest {
         assertEquals(0.15, farm.growth(SITE), 1e-9);
 
         for (int i = 0; i < 10; i++) {
-            farmer(SettlerRarity.LEGENDARY, CampTraits.BOUNTIFUL, CampTraits.GREEN_THUMB);
+            farmer(SettlerRarity.LEGENDARY);
         }
         assertEquals(1.0, farm.growth(SITE));
         assertEquals(0.5, farm.extraDrop(SITE));
-    }
-
-    @Test
-    void ac21_theirOwnTraitAddsToOnlyItsBonus() {
-        final Settler greenThumb = farmer(SettlerRarity.COMMON, CampTraits.GREEN_THUMB);
-        assertEquals(0.20, farm.growth(SITE), 1e-9);
-        assertEquals(0.10, farm.extraDrop(SITE), 1e-9);
-
-        roster.getSettlers().remove(greenThumb);
-        farmer(SettlerRarity.LEGENDARY, CampTraits.BOUNTIFUL);
-        assertEquals(0.22, farm.growth(SITE), 1e-9);
-        assertEquals(0.22 + 0.20, farm.extraDrop(SITE), 1e-9);
-    }
-
-    @Test
-    void ac21_seasonedAndMoodyStrengthenEverything() {
-        final Settler seasoned = farmer(SettlerRarity.COMMON, CampTraits.SEASONED);
-        assertEquals(0.10 * 1.2, farm.growth(SITE), 1e-9);
-        roster.getSettlers().remove(seasoned);
-
-        final Settler moody = farmer(SettlerRarity.COMMON, CampTraits.MOODY);
-        assertEquals(0.10 * 1.3, farm.growth(SITE), 1e-9);
-        roster.getSettlers().remove(moody);
-
-        farmer(SettlerRarity.COMMON, CampTraits.SEASONED, CampTraits.MOODY);
-        assertEquals(0.10 * 1.5, farm.growth(SITE), 1e-9);
-    }
-
-    @Test
-    void ac21_prodigyAndHomesickRaiseProfessionStats() {
-        final Settler prodigy = farmer(SettlerRarity.LEGENDARY, CampTraits.PRODIGY);
-        assertEquals(0.10 * 2.2 * 1.5, farm.growth(SITE), 1e-9);
-        roster.getSettlers().remove(prodigy);
-
-        farmer(SettlerRarity.COMMON, CampTraits.HOMESICK);
-        assertEquals(0.11, farm.growth(SITE), 1e-9);
     }
 
     @Test

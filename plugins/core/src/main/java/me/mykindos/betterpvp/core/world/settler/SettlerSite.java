@@ -78,11 +78,6 @@ public interface SettlerSite {
         return CrewLimits.NONE;
     }
 
-    /** Called once when a job its crew worked on finishes, before the crew is let go. */
-    default void crewFinished(@NotNull SiteKey site, @NotNull PlacedStructure structure, @NotNull Job job,
-                              @NotNull List<Settler> crew) {
-    }
-
     /** What new settlers for the site are rolled from, or empty if none can be rolled for it. */
     default @NotNull Optional<SettlerTable> table(@NotNull SiteKey site) {
         return Optional.empty();

@@ -128,7 +128,7 @@ public class HarbourmasterMenu extends AbstractGui implements Windowed {
 
     private @NotNull ItemView candidate(@NotNull SettlerCandidate candidate) {
         final Settler settler = candidate.getSettler();
-        final long price = menus.getRecruitment().price(key, candidate);
+        final long price = candidate.getPrice();
         return SettlerItems.identity(settler)
                 .material(Material.PLAYER_HEAD)
                 .lore(professionTag(menus, settler.getProfession()))

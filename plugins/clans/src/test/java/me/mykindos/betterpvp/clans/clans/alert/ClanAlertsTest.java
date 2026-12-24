@@ -39,7 +39,6 @@ import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -102,7 +101,7 @@ class ClanAlertsTest {
     void aMemberElsewhereHearsIt() {
         final Sound horn = Sound.sound(Key.key("item.goat_horn.sound.1"), Sound.Source.MASTER, 1f, 0.8f);
 
-        resource.alert(CLAN, Component.text("Your clan is being pillaged"), horn);
+        resource.alertElsewhere(CLAN, Component.text("Your clan is being pillaged"), horn);
 
         final ArgumentCaptor<Component> heard = ArgumentCaptor.forClass(Component.class);
         verify(inDungeon).sendMessage(heard.capture());
@@ -111,7 +110,7 @@ class ClanAlertsTest {
         verify(inDungeon).playSound(played.capture());
         assertEquals(horn.name(), played.getValue().name());
         assertEquals(0.8f, played.getValue().pitch());
-        verify(onResource, times(1)).sendMessage(any(Component.class));
+        verify(onResource, never()).sendMessage(any(Component.class));
     }
 
     @Test
@@ -125,15 +124,14 @@ class ClanAlertsTest {
     }
 
     @Test
-    @DisplayName("with no network, only the members here hear it")
-    void aLoneServerTellsOnlyItsOwn() {
+    @DisplayName("with no network, nobody hears it")
+    void aLoneServerTellsNobody() {
         network.up = false;
-        running = "dungeon";
 
-        dungeon.alert(CLAN, Component.text("Raider landed"), null);
+        dungeon.alertElsewhere(CLAN, Component.text("Pillage"), null);
 
         verify(onResource, never()).sendMessage(any(Component.class));
-        verify(inDungeon).sendMessage(any(Component.class));
+        verify(inDungeon, never()).sendMessage(any(Component.class));
     }
 
     /** Servers sharing one bus. A publish reaches every server, the sender included, as the real transports do. */

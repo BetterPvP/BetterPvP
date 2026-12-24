@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.world.settler.SettlerGenerator;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -54,9 +53,7 @@ class StarterCrewTest {
     void setUp() {
         final ProfessionRegistry professions = new ProfessionRegistry();
         new CampProfessions(professions);
-        final TraitRegistry traits = new TraitRegistry();
-        new CampTraits(traits);
-        generator = new SettlerGenerator(professions, traits);
+        generator = new SettlerGenerator(professions);
 
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
         when(service.populationCap(SITE)).thenReturn(6);

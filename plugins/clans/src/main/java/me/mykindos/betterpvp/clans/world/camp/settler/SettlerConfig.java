@@ -203,24 +203,6 @@ public class SettlerConfig implements Reloadable {
     }
 
     /** Coins an hour by profession and rarity, from a {@code profession: {rarity: coins}} section. */
-    private static @NotNull Map<String, Map<SettlerRarity, Double>> rates(@Nullable ConfigurationSection section) {
-        final Map<String, Map<SettlerRarity, Double>> rates = new HashMap<>();
-        if (section == null) {
-            return rates;
-        }
-        for (String profession : section.getKeys(false)) {
-            final Map<SettlerRarity, Double> byRarity = new EnumMap<>(SettlerRarity.class);
-            for (SettlerRarity rarity : SettlerRarity.values()) {
-                final String path = profession + "." + rarity.name().toLowerCase(Locale.ROOT);
-                if (section.contains(path)) {
-                    byRarity.put(rarity, section.getDouble(path));
-                }
-            }
-            rates.put(profession, byRarity);
-        }
-        return rates;
-    }
-
     private static @NotNull Map<String, Object> values(@NotNull ConfigurationSection section) {
         final Map<String, Object> values = new HashMap<>();
         for (String key : section.getKeys(false)) {

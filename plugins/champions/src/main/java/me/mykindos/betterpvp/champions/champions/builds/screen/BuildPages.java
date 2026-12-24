@@ -45,7 +45,9 @@ class BuildPages {
     /** Room for a skill's name beside its icon on a shelf. */
     private static final int SHELF_NAME_WIDTH = 78;
     /** Room for a skill's name beside its icon on a card. */
-    private static final int CARD_NAME_WIDTH = 96;
+    private static final int CARD_NAME_WIDTH = 82;
+    /** Room for a tag under a class's name. */
+    private static final int TAG_WIDTH = 62;
     private static final String SKILL_ICONS = "menu/gui/classes/skills/";
 
     private final GuiScreens screens;
@@ -79,11 +81,13 @@ class BuildPages {
         return Map.of("roles", ROLES.stream().map(role -> {
             final String id = role.name().toLowerCase();
             final List<Map<String, Object>> traits = traits(role, locale);
+            final Component own = text("champions.menu.class." + id + ".tag.2", locale);
             return Map.<String, Object>of(
                     "id", id,
                     "name", render(role.getDisplayName(), locale),
                     "shared", text("champions.menu.class." + id + ".tag.1", locale),
-                    "own", text("champions.menu.class." + id + ".tag.2", locale),
+                    "own", own,
+                    "long", wraps(own, TAG_WIDTH, locale),
                     "traits", traits,
                     "traitCount", traits.size());
         }).toList());

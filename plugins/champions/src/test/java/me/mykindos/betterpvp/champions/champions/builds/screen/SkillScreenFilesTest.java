@@ -72,16 +72,22 @@ class SkillScreenFilesTest {
         final List<String> problems = new ArrayList<>();
         texts("en").stringPropertyNames().stream().filter(key -> key.startsWith("champions.skill.") && key.endsWith(".summary"))
                 .forEach(key -> {
-                    fits(problems, texts, language, key, Resources.Font.UI, 130, 3);
-                    fits(problems, texts, language, key, Resources.Font.UI, 91, 8);
+                    fits(problems, texts, language, key, Resources.Font.UI, 118, 4);
+                    fits(problems, texts, language, key, Resources.Font.UI, 88, 8);
                     fits(problems, texts, language, key.replace(".summary", ".name"), Resources.Font.UI, 78, 2);
                 });
+        // The Ranger's bow skills are the only slot with more than six, which its page shows as rows.
+        for (String skill : List.of("explosive-arrow", "levitating-shot", "mark-of-the-wolf", "napalm-arrow", "roped-arrow",
+                "storm-sphere", "tether-shot", "tri-shot")) {
+            fits(problems, texts, language, "champions.skill.ranger." + skill + ".name", Resources.Font.UI, 146, 1);
+            fits(problems, texts, language, "champions.skill.ranger." + skill + ".summary", Resources.Font.UI, 146, 2);
+        }
         for (String role : List.of("knight", "brute", "assassin", "ranger", "mage", "warlock")) {
-            fits(problems, texts, language, "champions.menu.class." + role + ".tag.1", Resources.Font.UI, 70, 1);
-            fits(problems, texts, language, "champions.menu.class." + role + ".tag.2", Resources.Font.UI, 70, 1);
+            fits(problems, texts, language, "champions.menu.class." + role + ".tag.1", Resources.Font.UI, 62, 1);
+            fits(problems, texts, language, "champions.menu.class." + role + ".tag.2", Resources.Font.UI, 62, 2);
         }
         for (String slot : List.of("sword", "axe", "bow", "passive_a", "passive_b", "global")) {
-            fits(problems, texts, language, "champions.menu.pick." + slot, Resources.Font.UI_LARGE, 300, 1);
+            fits(problems, texts, language, "champions.menu.pick." + slot, Resources.Font.UI_LARGE, 264, 1);
             fits(problems, texts, language, "champions.menu.editor.slot." + slot, Resources.Font.UI, 120, 1);
         }
         fits(problems, texts, language, "champions.menu.classes.choose", Resources.Font.UI_LARGE, 340, 1);

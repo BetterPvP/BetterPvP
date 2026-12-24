@@ -8,8 +8,8 @@
     { "text": { "key": "champions.menu.rename.title" }, "x": 90, "y": 8, "width": 280, "align": "center", "style": "armoury_title" },
     {
       "when": "{error}",
-      "then": [ { "text": "{error}", "x": 96, "y": 36, "width": 268, "align": "center", "wrap": true, "max_lines": 3, "style": "armoury_error" } ],
-      "else": [ { "text": { "key": "champions.menu.rename.hint" }, "x": 96, "y": 40, "width": 268, "align": "center", "wrap": true, "max_lines": 2, "style": "armoury_text" } ]
+      "then": [ { "text": "{error}", "x": 90, "y": 36, "width": 280, "align": "center", "wrap": true, "max_lines": 3, "style": "armoury_error" } ],
+      "else": [ { "text": { "key": "champions.menu.rename.hint" }, "x": 90, "y": 40, "width": 280, "align": "center", "wrap": true, "max_lines": 2, "style": "armoury_text" } ]
     }
   ],
   "fields": [

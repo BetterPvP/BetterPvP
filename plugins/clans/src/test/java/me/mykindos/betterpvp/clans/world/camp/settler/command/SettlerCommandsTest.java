@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
-import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
@@ -75,7 +74,7 @@ class SettlerCommandsTest {
         }).when(commands).withCamp(eq(player), eq("Wolves"), any());
         when(service.roster(SITE)).thenReturn(Optional.of(roster));
         when(service.populationCap(SITE)).thenReturn(6);
-        when(service.remove(eq(SITE), any(), any())).thenAnswer(invocation ->
+        when(service.remove(eq(SITE), any())).thenAnswer(invocation ->
                 SettlerResult.done(roster.find(invocation.getArgument(1)).orElseThrow()));
     }
 
@@ -196,7 +195,7 @@ class SettlerCommandsTest {
 
         new SettlerDismissSubCommand(commands, service).execute(player, null, "Wolves", "ABC");
 
-        verify(service).remove(SITE, aldric.getId(), SettlerLeaveReason.DISMISSED);
+        verify(service).remove(SITE, aldric.getId());
         verify(service, never()).dismiss(any(), any());
         assertTrue(told(player, "clans.command.settler.dismissed"));
     }
@@ -210,14 +209,14 @@ class SettlerCommandsTest {
         dismiss.execute(player, null, "Wolves", "ab");
         dismiss.execute(player, null, "Wolves", "ff");
 
-        verify(service, never()).remove(any(), any(), any());
+        verify(service, never()).remove(any(), any());
         assertEquals(2, sent(player).stream().filter(message -> mentions(message, "clans.command.settler.not_found")).count());
     }
 
     @Test
     void ac30_aRefusalFromTheServiceIsShown() {
         roster.getSettlers().add(settler("abc00000-0000-0000-0000-000000000000", "Aldric Tanner"));
-        when(service.remove(eq(SITE), any(), any())).thenReturn(SettlerResult.refused("core.settler.not_loaded"));
+        when(service.remove(eq(SITE), any())).thenReturn(SettlerResult.refused("core.settler.not_loaded"));
 
         new SettlerDismissSubCommand(commands, service).execute(player, null, "Wolves", "abc");
 

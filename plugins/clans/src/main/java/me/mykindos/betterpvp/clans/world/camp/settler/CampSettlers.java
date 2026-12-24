@@ -28,7 +28,6 @@ import me.mykindos.betterpvp.core.world.settler.SettlerSite;
 import me.mykindos.betterpvp.core.world.settler.SettlerTable;
 import me.mykindos.betterpvp.core.world.settler.crew.BuilderStats;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewLimits;
-import me.mykindos.betterpvp.core.world.settler.morale.MoraleModel;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -60,7 +59,6 @@ public class CampSettlers implements SettlerSite {
     private final StructureShapes shapes;
     private final SettlerCards cards;
     private final CampBuilders builders;
-    private final CampMorale morale;
     private final ToolRack toolRack;
     private final StructureStatusTracker tracker;
     /** The spot of each crew member around the structure it works on, by structure. */
@@ -70,7 +68,7 @@ public class CampSettlers implements SettlerSite {
     CampSettlers(@NotNull CampStore store, @NotNull SettlerConfig config, @NotNull SettlerService service,
                  @NotNull CampPermissions permissions, @NotNull StructureShapes shapes,
                  @NotNull SettlerCards cards, @NotNull CampBuilders builders,
-                 @NotNull CampMorale morale, @NotNull ToolRack toolRack,
+                 @NotNull ToolRack toolRack,
                  @NotNull StructureStatusTracker tracker) {
         this.store = store;
         this.config = config;
@@ -78,7 +76,6 @@ public class CampSettlers implements SettlerSite {
         this.shapes = shapes;
         this.cards = cards;
         this.builders = builders;
-        this.morale = morale;
         this.toolRack = toolRack;
         this.tracker = tracker;
         service.register(Camps.SITE_ID, this);
@@ -215,11 +212,6 @@ public class CampSettlers implements SettlerSite {
     @Override
     public @NotNull Optional<SettlerTable> table(@NotNull SiteKey site) {
         return Optional.of(config.getTable());
-    }
-
-    @Override
-    public @NotNull Optional<MoraleModel> moraleModel(@NotNull SiteKey site) {
-        return Optional.of(morale);
     }
 
     private @NotNull Location standOn(@NotNull World world, @NotNull PlacedStructure structure, @NotNull String point) {

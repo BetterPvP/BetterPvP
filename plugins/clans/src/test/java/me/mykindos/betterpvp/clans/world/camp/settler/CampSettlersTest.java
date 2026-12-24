@@ -84,7 +84,7 @@ class CampSettlersTest {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
         when(construction.now()).thenAnswer(invocation -> now.get());
         settlers = new CampSettlers(store, config, service, permissions, shapes, cards, builders,
-                mock(CampMorale.class), UpgradeFixtures.toolRack(StructureFixtures.campUpgrades(store)),
+                UpgradeFixtures.toolRack(StructureFixtures.campUpgrades(store)),
                 construction);
     }
 

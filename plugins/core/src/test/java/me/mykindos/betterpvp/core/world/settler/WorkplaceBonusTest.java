@@ -9,11 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class WorkplaceBonusTest {
 
-    private static Settler resident(Roster roster, String workplace, int morale) {
+    private static Settler resident(Roster roster, String workplace) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setAssignment(workplace);
-        settler.setMorale(morale);
         roster.getSettlers().add(settler);
         return settler;
     }
@@ -21,25 +20,20 @@ class WorkplaceBonusTest {
     @Test
     void ac25_onlyThoseAssignedThereCount() {
         final Roster roster = new Roster();
-        final Settler working = resident(roster, "farm", 0);
-        resident(roster, "mill", 0);
-        resident(roster, null, 0);
+        final Settler working = resident(roster, "farm");
+        resident(roster, "mill");
+        resident(roster, null);
 
         assertEquals(List.of(working), WorkplaceBonus.residents(roster, "farm"));
     }
 
     @Test
-    void ac26_moraleScalesEachShareAndTheTotalIsKeptBetweenZeroAndTheCap() {
+    void ac26_sharesAddUpToTheCap() {
         final Roster roster = new Roster();
-        final Settler happy = resident(roster, "farm", 100);
-        final Settler sad = resident(roster, "farm", -100);
-        final Settler neutral = resident(roster, "farm", 0);
-        final Settler content = resident(roster, "farm", 50);
+        final List<Settler> residents = List.of(resident(roster, "farm"), resident(roster, "farm"));
 
-        assertEquals(0.15 + 0.05, WorkplaceBonus.total(List.of(happy, sad), settler -> 0.1, 1), 1e-9);
-        assertEquals(0.1 + 0.125, WorkplaceBonus.total(List.of(neutral, content), settler -> 0.1, 1), 1e-9);
-        assertEquals(0.12, WorkplaceBonus.total(List.of(happy, sad), settler -> 0.1, 0.12), 1e-9);
-        assertEquals(0, WorkplaceBonus.total(List.of(happy, sad), settler -> -0.1, 1), 1e-9);
+        assertEquals(0.2, WorkplaceBonus.total(residents, settler -> 0.1, 1), 1e-9);
+        assertEquals(0.12, WorkplaceBonus.total(residents, settler -> 0.1, 0.12), 1e-9);
         assertEquals(0, WorkplaceBonus.total(List.of(), settler -> 0.1, 1), 1e-9);
     }
 }

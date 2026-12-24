@@ -27,7 +27,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -113,8 +112,7 @@ public class CampArrivalNotices implements Listener {
             settlers.roster(worksite.getKey()).ifPresent(roster -> {
                 for (SettlerDeparture departure : roster.getDepartures()) {
                     if (now - departure.getAt() <= DAY_MILLIS) {
-                        notices.add(notice(Translations.component("clans.camp.notice.left."
-                                        + departure.getReason().name().toLowerCase(Locale.ROOT),
+                        notices.add(notice(Translations.component("clans.camp.notice.left.dismissed",
                                 Component.text(departure.getName(), NamedTextColor.WHITE))));
                     }
                 }

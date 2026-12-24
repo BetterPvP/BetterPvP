@@ -24,7 +24,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The Great bell's page: whether its lift is still on the settlers, when it can ring again, and ringing it. */
+/** The Great bell's page: when it can ring again, and ringing it. */
 public class GreatBellMenu extends AbstractGui implements Windowed {
 
     GreatBellMenu(@NotNull HallMenus menus, @NotNull GreatBell bell, @NotNull SiteKey key,
@@ -32,11 +32,6 @@ public class GreatBellMenu extends AbstractGui implements Windowed {
         super(9, 3);
 
         final List<Component> status = new ArrayList<>();
-        final long lift = bell.liftLeft(key);
-        if (lift > 0) {
-            status.add(Translations.component("clans.camp.upgrade.great_bell.lifted",
-                    Component.text("+" + bell.bonus(), NamedTextColor.GREEN), time(lift)).color(NamedTextColor.GREEN));
-        }
         final long ready = bell.readyIn(key);
         status.add(ready > 0
                 ? Translations.component("clans.camp.upgrade.great_bell.cooldown", time(ready))
@@ -53,8 +48,7 @@ public class GreatBellMenu extends AbstractGui implements Windowed {
                 .material(ready > 0 ? Material.GRAY_DYE : Material.BELL)
                 .displayName(Translations.component("clans.camp.upgrade.great_bell.ring.name")
                         .color(ready > 0 ? NamedTextColor.GRAY : NamedTextColor.YELLOW))
-                .lore(Translations.component("clans.camp.upgrade.great_bell.ring.description",
-                        Component.text("+" + bell.bonus(), NamedTextColor.GREEN), time(bell.length().toMillis()))
+                .lore(Translations.component("clans.camp.upgrade.great_bell.ring.description")
                         .color(NamedTextColor.GRAY))
                 .action(ClickActions.ALL, Translations.component("clans.camp.upgrade.great_bell.ring.action"))
                 .build(), click -> {

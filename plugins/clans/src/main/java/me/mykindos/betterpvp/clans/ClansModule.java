@@ -70,15 +70,11 @@ import me.mykindos.betterpvp.clans.world.camp.CampServerLimitFeature;
 import me.mykindos.betterpvp.clans.world.camp.CampsFeature;
 import me.mykindos.betterpvp.clans.world.camp.hall.CampHallFeature;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampSettlersFeature;
-import me.mykindos.betterpvp.clans.world.camp.settler.FoodSource;
-import me.mykindos.betterpvp.clans.world.camp.settler.MoraleBoost;
 import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.DatabaseProsperityStore;
 import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.ProsperityStore;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.CampUpgradesFeature;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.CasualtyStore;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.DatabaseCasualtyStore;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.FeastTable;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.GreatBell;
 import me.mykindos.betterpvp.clans.world.generic.DayNightConfig;
 import me.mykindos.betterpvp.clans.world.generic.WorldRulesFeature;
 import me.mykindos.betterpvp.clans.world.mine.TrainingMineConfig;
@@ -384,14 +380,6 @@ interface ClansModule {
     @Binds
     @IntoSet
     FatiguePunishment slowness(SlownessPunishment punishment);
-
-    @Binds
-    @IntoSet
-    FoodSource feastTable(FeastTable feastTable);
-
-    @Binds
-    @IntoSet
-    MoraleBoost greatBell(GreatBell greatBell);
 
     @Binds
     ProsperityStore prosperityStore(DatabaseProsperityStore store);

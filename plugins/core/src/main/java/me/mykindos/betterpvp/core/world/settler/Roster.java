@@ -36,13 +36,6 @@ public class Roster {
         return settlers.stream().filter(settler -> settler.getState() == state).toList();
     }
 
-    /** Settlers who left for {@code reason} since {@code since}. */
-    public @NotNull List<SettlerDeparture> departedSince(long since, @NotNull SettlerLeaveReason reason) {
-        return departures.stream()
-                .filter(departure -> departure.getAt() >= since && departure.getReason() == reason)
-                .toList();
-    }
-
     /** How many settlers of {@code profession} are assigned anywhere. */
     public int working(@NotNull String profession) {
         return (int) settlers.stream()

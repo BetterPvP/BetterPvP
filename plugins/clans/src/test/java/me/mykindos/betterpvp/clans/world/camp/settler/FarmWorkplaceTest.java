@@ -73,13 +73,7 @@ class FarmWorkplaceTest {
     }
 
     @Test
-    void ac20_moraleMattersAndTheFarmIsCapped() {
-        final Settler farmer = farmer(SettlerRarity.COMMON);
-        farmer.setMorale(-100);
-        assertEquals(0.05, farm.growth(SITE), 1e-9);
-        farmer.setMorale(100);
-        assertEquals(0.15, farm.growth(SITE), 1e-9);
-
+    void ac20_theFarmIsCapped() {
         for (int i = 0; i < 10; i++) {
             farmer(SettlerRarity.LEGENDARY);
         }

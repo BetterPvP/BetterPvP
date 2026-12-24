@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampMorale;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Windowed;
@@ -35,18 +34,15 @@ public class SettlerCards {
     private final CrewMenus crews;
     @Getter(AccessLevel.PACKAGE)
     private final CampRecruitment recruitment;
-    @Getter(AccessLevel.PACKAGE)
-    private final CampMorale morale;
 
     @Inject
     SettlerCards(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
                  @NotNull CrewMenus crews,
-                 @NotNull CampRecruitment recruitment, @NotNull CampMorale morale) {
+                 @NotNull CampRecruitment recruitment) {
         this.service = service;
         this.professions = professions;
         this.crews = crews;
         this.recruitment = recruitment;
-        this.morale = morale;
     }
 
     /**

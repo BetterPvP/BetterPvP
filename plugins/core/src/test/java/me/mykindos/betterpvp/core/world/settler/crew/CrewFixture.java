@@ -58,7 +58,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * A camp-like site for crew tests. Its Builders bring their morale as Workforce, and Speed and efficiency set per
+ * A camp-like site for crew tests. Its Builders bring a Workforce, Speed and efficiency set per
  * settler. A fake clock drives construction, and the site reports a Builder's job as running the way a camp does.
  * Assignment and status change events reach the crew service, and the camp is open in the world {@code camp_7}.
  */
@@ -121,7 +121,7 @@ final class CrewFixture implements AutoCloseable {
 
     Settler builder(int workforce, double speed, double efficiency, SettlerRarity rarity) {
         final Settler settler = settler("builder");
-        settler.setMorale(workforce);
+        site.workforces.put(settler.getId(), workforce);
         settler.setRarity(rarity);
         site.speeds.put(settler.getId(), new double[]{speed, efficiency});
         return settler;
@@ -179,6 +179,7 @@ final class CrewFixture implements AutoCloseable {
     final class Site implements SettlerSite {
 
         final Roster roster = new Roster();
+        final Map<UUID, Integer> workforces = new HashMap<>();
         final Map<UUID, double[]> speeds = new HashMap<>();
         final Map<UUID, Set<String>> compatible = new HashMap<>();
         final Map<UUID, String> trades = new HashMap<>();
@@ -232,17 +233,18 @@ final class CrewFixture implements AutoCloseable {
                             && job.getStaff().contains(settler.getId()));
         }
 
-        /** A Builder with negative morale is one the site gives no stats for. */
+        /** A Builder with a negative Workforce is one the site gives no stats for. */
         @Override
         public @NotNull Optional<BuilderStats> builderStats(@NotNull SiteKey site, @NotNull Settler settler,
                                                             @NotNull PlacedStructure structure, @NotNull Job job,
                                                             @NotNull List<Settler> crew) {
             statsCrews.add(List.copyOf(crew));
-            if (settler.getMorale() < 0) {
+            final int workforce = workforces.getOrDefault(settler.getId(), 0);
+            if (workforce < 0) {
                 return Optional.empty();
             }
             final double[] speed = speeds.getOrDefault(settler.getId(), new double[]{1.0, 1.0});
-            return Optional.of(new BuilderStats(settler.getMorale(), speed[0], speed[1],
+            return Optional.of(new BuilderStats(workforce, speed[0], speed[1],
                     trades.get(settler.getId()), compatible.getOrDefault(settler.getId(), Set.of())));
         }
 

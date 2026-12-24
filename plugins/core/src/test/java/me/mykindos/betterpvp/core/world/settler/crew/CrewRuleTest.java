@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.world.construction.ResourceCost;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
 import me.mykindos.betterpvp.core.world.construction.StructurePosition;
 import me.mykindos.betterpvp.core.world.settler.Settler;
-import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -144,8 +143,8 @@ class CrewRuleTest {
         assertTrue(job.hasStarted(fixture.now));
         assertEquals(2.5, job.getRate(), 1e-9);
 
-        fixture.settlers.remove(CAMP, first.getId(), SettlerLeaveReason.DISMISSED);
-        fixture.settlers.remove(CAMP, second.getId(), SettlerLeaveReason.DISMISSED);
+        fixture.settlers.remove(CAMP, first.getId());
+        fixture.settlers.remove(CAMP, second.getId());
         fixture.applyRule(hall);
         assertFalse(job.isHeld());
         assertEquals(1.0, job.getRate(), 1e-9);

@@ -97,11 +97,6 @@ public class SettlerRosterMenu extends AbstractGui implements Windowed {
         }
         view.lore(Translations.component("clans.camp.prosperity.value",
                 Component.text(menus.getProsperity().of(key), NamedTextColor.WHITE)).color(NamedTextColor.GRAY));
-        if (roster.size() > 0) {
-            final double morale = roster.getSettlers().stream().mapToInt(Settler::getMorale).average().orElse(0);
-            view.lore(Translations.component("clans.camp.hall.settlers.morale", Component.text((int) Math.round(morale), NamedTextColor.WHITE))
-                    .color(NamedTextColor.GRAY));
-        }
         return new SimpleItem(view.build());
     }
 
@@ -140,15 +135,11 @@ public class SettlerRosterMenu extends AbstractGui implements Windowed {
         if (settler.getProfession() != null) {
             SettlerTags.role(settler.getProfession()).ifPresent(tags::add);
         }
-        final int morale = settler.getMorale();
         return ItemView.builder()
                 .material(Material.PLAYER_HEAD)
                 .displayName(Component.text(settler.getName(), settler.getRarity().getColor()))
                 .lore(SettlerTags.line(tags))
                 .lore(Translations.component("clans.settler.card.state." + settler.getState().name().toLowerCase(Locale.ROOT))
-                        .color(NamedTextColor.GRAY))
-                .lore(Translations.component("clans.settler.card.morale", Component.text(morale,
-                        morale > 0 ? NamedTextColor.GREEN : morale < 0 ? NamedTextColor.RED : NamedTextColor.WHITE))
                         .color(NamedTextColor.GRAY))
                 .action(ClickActions.ALL, Translations.component("clans.camp.hall.settlers.open_card"))
                 .build();

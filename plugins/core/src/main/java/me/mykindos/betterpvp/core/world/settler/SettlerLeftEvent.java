@@ -13,11 +13,9 @@ public class SettlerLeftEvent extends CustomEvent {
 
     private final SiteKey site;
     private final Settler settler;
-    private final SettlerLeaveReason reason;
 
-    public SettlerLeftEvent(@NotNull SiteKey site, @NotNull Settler settler, @NotNull SettlerLeaveReason reason) {
+    public SettlerLeftEvent(@NotNull SiteKey site, @NotNull Settler settler) {
         this.site = site;
         this.settler = settler;
-        this.reason = reason;
     }
 }

@@ -5,7 +5,6 @@ import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.settler.crew.BuilderStats;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewLimits;
-import me.mykindos.betterpvp.core.world.settler.morale.MoraleModel;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -80,11 +79,6 @@ public interface SettlerSite {
 
     /** What new settlers for the site are rolled from, or empty if none can be rolled for it. */
     default @NotNull Optional<SettlerTable> table(@NotNull SiteKey site) {
-        return Optional.empty();
-    }
-
-    /** How the site's settlers feel, or empty if their morale never changes. */
-    default @NotNull Optional<MoraleModel> moraleModel(@NotNull SiteKey site) {
         return Optional.empty();
     }
 }

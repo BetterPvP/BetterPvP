@@ -120,7 +120,6 @@ import me.mykindos.betterpvp.core.world.settler.SettlerGenerator;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewRule;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewTallies;
-import me.mykindos.betterpvp.core.world.settler.morale.MoraleEngine;
 import me.mykindos.betterpvp.core.world.settler.presence.SettlerPresence;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerGrants;
 import me.mykindos.betterpvp.core.world.site.Places;
@@ -277,8 +276,6 @@ public interface CoreServices {
     MessageBus messageBus();
 
     ModelEngineScriptDispatcher modelEngineScriptDispatcher();
-
-    MoraleEngine moraleEngine();
 
     NatsConnection natsConnection();
 

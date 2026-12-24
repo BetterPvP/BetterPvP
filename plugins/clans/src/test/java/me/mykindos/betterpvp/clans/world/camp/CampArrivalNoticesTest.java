@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.construction.Worksite;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.SettlerDeparture;
-import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
@@ -93,14 +92,14 @@ class CampArrivalNoticesTest {
         structures.add(structure("storehouse", StructureStatus.PAUSED));
         structures.add(structure("great_hall", StructureStatus.ACTIVE));
         when(roster.getDepartures()).thenReturn(List.of(
-                new SettlerDeparture("Ada", null, SettlerLeaveReason.UNHAPPY, NOW - 1000),
-                new SettlerDeparture("Bo", null, SettlerLeaveReason.DISMISSED, NOW - 2 * DAY)));
+                new SettlerDeparture("Ada", null, NOW - 1000),
+                new SettlerDeparture("Bo", null, NOW - 2 * DAY)));
 
         arrive();
 
         assertEquals(List.of("clans.camp.notice.needs_repair", "clans.camp.notice.disabled",
                 "clans.camp.notice.needs_crew", "clans.camp.notice.ready",
-                "clans.camp.notice.left.unhappy"), keys(drain()));
+                "clans.camp.notice.left.dismissed"), keys(drain()));
     }
 
     @Test

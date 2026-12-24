@@ -10,7 +10,7 @@ update it in the same pull request when the code changes. `AGENTS.md` covers the
 | [core-network.md](core-network.md) | Roles, NATS, the Placement, Sessions, Clans and Ledger services, drains, the image and the cluster |
 | [core-sites.md](core-sites.md) | Sites, instances, residency, crews and owned sites |
 | [core-construction.md](core-construction.md) | Structures, jobs, checks, blueprints and structure views |
-| [core-settlers.md](core-settlers.md) | Settlers: rosters, rolling, crews, morale, recruiting and bodies |
+| [core-settlers.md](core-settlers.md) | Settlers: rosters, rolling, crews, recruiting and bodies |
 | [core-mob-ai.md](core-mob-ai.md) | Code-driven mobs: AI components, arbitration, navigation and animation |
 | [core-cutscenes.md](core-cutscenes.md) | Camera and dialogue cutscenes |
 | [core-dialogs.md](core-dialogs.md) | Full-screen custom dialogs: the dialog canvas library |

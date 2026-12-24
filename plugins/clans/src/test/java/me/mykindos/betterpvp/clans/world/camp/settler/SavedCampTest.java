@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.clans.world.camp.upgrade.LedgerEntry;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
-import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
 import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.core.world.site.storage.SiteRecord;
@@ -33,15 +32,17 @@ class SavedCampTest {
     private static final UUID ADA = UUID.randomUUID();
 
     @Test
-    void aCampSavedWithWagesAndTraitsLoadsWithoutThem() {
+    void aCampSavedWithWhatSettlersNoLongerHaveLoadsWithoutIt() {
         final Bytes storage = new Bytes();
         storage.write(Camps.keyFor(CLAN), """
                 {"wageFund": 900, "wageContributors": ["%1$s"], "wageContributions": {"%1$s": 50}, "wageContributionDay": 3,
+                 "feastUntil": 99,
                  "roster": {"payrollAt": 99000, "payrollCarry": 0.4,
                    "settlers": [
                      {"id": "%1$s", "name": "Hal", "state": "STRIKING", "assignment": "job",
                       "traits": ["steady_hands", "greedy"], "jobsFinished": 3},
-                     {"id": "%2$s", "name": "Ada", "state": "STRIKING", "unhappySince": 67890}],
+                     {"id": "%2$s", "name": "Ada", "state": "STRIKING", "morale": -60, "unhappySince": 67890,
+                      "stateSince": 5}],
                    "departures": [{"name": "Bo", "rarity": "COMMON", "reason": "UNPAID", "at": 5}]},
                  "settlerPermissions": {"MEMBER": ["ASSIGN", "PAY"], "RECRUIT": ["PAY"]},
                  "ledger": [{"at": 1, "member": "%1$s", "memberName": "Steve", "kind": "WAGES", "args": ["250"]}]}
@@ -52,8 +53,7 @@ class SavedCampTest {
         final Roster roster = camp.getRoster();
         assertEquals(SettlerState.WORKING, roster.find(HAL).orElseThrow().getState());
         assertEquals(SettlerState.IDLE, roster.find(ADA).orElseThrow().getState());
-        assertEquals(67_890, roster.find(ADA).orElseThrow().getUnhappySince());
-        assertEquals(SettlerLeaveReason.UNHAPPY, roster.getDepartures().getFirst().getReason());
+        assertEquals("Bo", roster.getDepartures().getFirst().getName());
         assertEquals(Map.of(ClanMember.MemberRank.MEMBER, Set.of(SettlerAction.ASSIGN),
                 ClanMember.MemberRank.RECRUIT, Set.of()), camp.getSettlerPermissions());
         assertEquals(LedgerEntry.Kind.WAGES, camp.getLedger().getFirst().getKind());

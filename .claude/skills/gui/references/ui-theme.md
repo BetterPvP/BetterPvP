@@ -46,6 +46,9 @@ nothing else on the screen takes that tint.
 
 ## Text styles
 
+Every menu draws its text in the vanilla Minecraft font, numbers included. The title is the same font at twice the
+size.
+
 | Style | Use |
 | --- | --- |
 | `armoury_title` | The screen's title, large |
@@ -122,7 +125,7 @@ screen. It replaces Gilded Vigil and the wood and parchment menu art over time.
 - Bars, continuous or split into steps, have the outline and a bevel: `accent` fill with `accent-hi` top and left and
   `accent-lo` bottom and right, and a `well-shade` track with the reverse bevel. A partly filled bar has no outline
   between its fill and its track (styles `fill_open` beside `track_open`).
-- Titles use the heading size (`heading` text style, `betterpvp:rpg_large`) wherever they have room, and drop to the
+- Titles use the heading size (`heading` text style, `betterpvp:vanilla_large`) wherever they have room, and drop to the
   menu size when a translation would not fit.
 - Use colour when the thing has one: a class name in its class colour, bold, with a shadow in a dark shade of that
   colour. Chrome stays in the theme's tokens.
@@ -135,22 +138,23 @@ screen. It replaces Gilded Vigil and the wood and parchment menu art over time.
 
 ## Type
 
-Menu text uses `Resources.Font.UI`, which is `betterpvp:rpg`. Titles use `Resources.Font.UI_LARGE`
-(`betterpvp:rpg_large`, the same font at twice the size, text style `heading`). Below that, hierarchy comes from colour
-and placement.
-Every themed menu reads the font from there, so switching back to vanilla is a one-line change, and layouts must fit
-both fonts.
+Every menu, in both themes, uses the vanilla Minecraft font for letters and numbers alike. Menu text uses
+`Resources.Font.UI`, which is `betterpvp:vanilla`. Titles use `Resources.Font.UI_LARGE` (`betterpvp:vanilla_large`, the
+same font at twice the size, text styles `heading` and `armoury_title`). Below that, hierarchy comes from colour and
+placement.
 
-- Letters come from the RPG bitmaps (Latin, accented Latin, Cyrillic).
-- Numbers render in the vanilla font.
-- Anything else falls back to `minecraft:default` (Arabic, Japanese, Korean, Chinese).
+- The two fonts draw the client's own glyph sheets (Latin, accented Latin, Cyrillic, numbers). They are copies because
+  the pack needs versions shifted down 1 to 8 px, and `minecraft:default` can't be shifted.
+- Anything else falls back to `minecraft:default` (Arabic, Japanese, Korean, Chinese) and snaps to 9 px rows.
+- Capitals and digits are 7 px tall from the top of the line, 14 px in a title. Centre those pixels, not the line.
 
-`UtilFont` measures text in the font it is drawn in, using `font/rpg_advances.bin` for `betterpvp:rpg`. Regenerate it
-with `plugins/core/tools/pack_font_advances.py` whenever `rpg.json` or its textures change.
+`UtilFont` measures `betterpvp:vanilla` as the default font and `betterpvp:vanilla_large` with
+`font/vanilla_large_advances.bin`. Regenerate that table with `plugins/core/tools/pack_font_advances.py` when a
+Minecraft update changes its font sheets.
 
 ## Coins, tags and portraits
 
-- An amount is the number in the vanilla font, then the coin texture `betterpvp:font/hud/coin.png` (14 x 13), centred
+- An amount is the number, then the coin texture `betterpvp:font/hud/coin.png` (14 x 13), centred
   on each other and never split. Never the word "coins".
 - Rarity tags use the `ItemRarity` colours and names, all six. Small caps on a flat fill, 7 GUI px tall. Dark text on
   Common, Uncommon and Legendary, white on Rare, Epic and Mythical. They need new tag art in the pack. The existing

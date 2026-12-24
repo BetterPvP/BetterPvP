@@ -4,8 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import me.mykindos.betterpvp.core.utilities.Resources;
 import me.mykindos.betterpvp.core.utilities.UtilFont;
-import net.kyori.adventure.key.Key;
 
 import java.util.List;
 import java.util.Map;
@@ -19,7 +19,6 @@ import java.util.Map;
 final class AutoWidths {
 
     static final int DEFAULT_PADDING = 6;
-    private static final Key MENU_FONT = Key.key("betterpvp", "rpg");
 
     /** Translations a label comes from, first match wins: the language, then English, each namespace before core. */
     private final List<Map<String, String>> translations;
@@ -58,7 +57,7 @@ final class AutoWidths {
             if (text.contains("{")) {
                 throw new IllegalArgumentException("A button with an auto width needs a fixed label, not " + text);
             }
-            return UtilFont.textWidth(text, MENU_FONT);
+            return UtilFont.textWidth(text, Resources.Font.UI);
         }
         final JsonObject spec = label.getAsJsonObject();
         if (spec.has("args")) {
@@ -68,7 +67,7 @@ final class AutoWidths {
         for (Map<String, String> table : translations) {
             final String text = table.get(key);
             if (text != null) {
-                return UtilFont.textWidth(text.replace("''", "'"), MENU_FONT);
+                return UtilFont.textWidth(text.replace("''", "'"), Resources.Font.UI);
             }
         }
         throw new IllegalArgumentException("No translation of " + key + " to size an auto width button by");

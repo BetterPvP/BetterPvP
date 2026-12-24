@@ -27,7 +27,7 @@ import java.util.Map;
 
 /**
  * A camp's Prosperity: every settler is worth its rarity's value, and the total rises or falls with the camp's
- * average morale and any Chronicler. It is worked out whenever it is asked for, and written to the
+ * average morale. It is worked out whenever it is asked for, and written to the
  * {@link ProsperityStore} every ten minutes by the server holding the camp's world, so the leaderboard can rank camps
  * that are not loaded.
  */

@@ -53,7 +53,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 /**
  * How settlers come to a camp. Boats bring candidates to the Dock while it works, and they wait there a while. The
  * Steward keeps a hiring board that turns over on its own or for a fee. Clans reaching a milestone level are sent a
- * settler who waits at the Dock until there is room. Recruiters bring boats sooner and Hagglers bring prices down. A
+ * settler who waits at the Dock until there is room. A
  * candidate kept by {@link GuestQuarters} stays on the board when it turns over.
  * <p>
  * Everything is worked out from timestamps each minute, on the server holding the camp's world, so boats that came

@@ -317,7 +317,7 @@ value, so two kills between the same clans on two servers at the same moment can
 
 **Ledger.** Every coin movement goes through `Ledger` (`core/framework/economy/ledger/`) as a list of `Movement`s with
 a reference. That covers daily rewards, coins dropped and picked up, loot coins, admin give and set, trades, shops, the
-auction house, camp spending and wages, clan banks, pillage and auction proceeds paid to a clan.
+auction house, camp spending, clan banks, pillage and auction proceeds paid to a clan.
 
 - `LedgerModule` is the only place the implementation is chosen. Role `all` uses `InProcessLedger`, which keeps
   balances on the server and journals every movement. Every other role uses `ServiceLedger`, which posts to the

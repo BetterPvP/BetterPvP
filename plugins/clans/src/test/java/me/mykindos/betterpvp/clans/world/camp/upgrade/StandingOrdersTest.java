@@ -5,7 +5,6 @@ import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
-import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.Job;
@@ -18,7 +17,6 @@ import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewRule;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewService;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
@@ -107,11 +105,9 @@ class StandingOrdersTest {
     }
 
     @Test
-    void strikersAssignedAndOtherTradesStayPut() {
-        builder("striker").setState(SettlerState.STRIKING);
+    void assignedAndOtherTradesStayPut() {
         final Settler busy = builder("busy");
         busy.setAssignment(UUID.randomUUID().toString());
-        busy.setState(SettlerState.WORKING);
         final Settler farmer = builder("farmer");
         farmer.setProfession("farmer");
         waiting(CampStructures.WORKSHOP, 100, 2);
@@ -156,7 +152,6 @@ class StandingOrdersTest {
             final Job job = camp.getHolding().find(structureId).orElseThrow().getJob();
             job.getStaff().add(settlerId);
             settler.setAssignment(structureId.toString());
-            settler.setState(SettlerState.WORKING);
             enlisted.add(settler.getName());
             return SettlerResult.done(settler);
         };

@@ -4,7 +4,6 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandEvent;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampTraits;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampWideTraits;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -13,7 +12,6 @@ import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.settler.SettlerTable;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
@@ -99,10 +97,8 @@ class CampProsperityTest {
         final Settler worker = settler(SettlerRarity.COMMON, 0);
         worker.setProfession("farmer");
         worker.setAssignment("farm");
-        worker.setState(SettlerState.WORKING);
-        final Settler striker = settler(SettlerRarity.COMMON, 0);
-        striker.setProfession("builder");
-        striker.setState(SettlerState.STRIKING);
+        final Settler builder = settler(SettlerRarity.COMMON, 0);
+        builder.setProfession("builder");
 
         assertEquals(30, prosperity.of(roster));
     }

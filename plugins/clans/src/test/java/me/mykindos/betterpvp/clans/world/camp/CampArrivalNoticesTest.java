@@ -11,11 +11,9 @@ import me.mykindos.betterpvp.core.world.construction.StructureStatus;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.construction.Worksite;
 import me.mykindos.betterpvp.core.world.settler.Roster;
-import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerDeparture;
 import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
@@ -94,16 +92,15 @@ class CampArrivalNoticesTest {
         structures.add(structure("workshop", StructureStatus.DISABLED));
         structures.add(structure("storehouse", StructureStatus.PAUSED));
         structures.add(structure("great_hall", StructureStatus.ACTIVE));
-        when(roster.inState(SettlerState.STRIKING)).thenReturn(List.of(mock(Settler.class), mock(Settler.class)));
         when(roster.getDepartures()).thenReturn(List.of(
-                new SettlerDeparture("Ada", null, SettlerLeaveReason.UNPAID, NOW - 1000),
+                new SettlerDeparture("Ada", null, SettlerLeaveReason.UNHAPPY, NOW - 1000),
                 new SettlerDeparture("Bo", null, SettlerLeaveReason.DISMISSED, NOW - 2 * DAY)));
 
         arrive();
 
         assertEquals(List.of("clans.camp.notice.needs_repair", "clans.camp.notice.disabled",
-                "clans.camp.notice.needs_crew", "clans.camp.notice.striking", "clans.camp.notice.ready",
-                "clans.camp.notice.left.unpaid"), keys(drain()));
+                "clans.camp.notice.needs_crew", "clans.camp.notice.ready",
+                "clans.camp.notice.left.unhappy"), keys(drain()));
     }
 
     @Test

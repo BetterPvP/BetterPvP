@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
-import me.mykindos.betterpvp.core.world.settler.wage.Payroll;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -38,21 +37,18 @@ public class SettlerCards {
     @Getter(AccessLevel.PACKAGE)
     private final CrewMenus crews;
     @Getter(AccessLevel.PACKAGE)
-    private final Payroll payroll;
-    @Getter(AccessLevel.PACKAGE)
     private final CampRecruitment recruitment;
     @Getter(AccessLevel.PACKAGE)
     private final CampMorale morale;
 
     @Inject
     SettlerCards(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
-                 @NotNull TraitRegistry traits, @NotNull CrewMenus crews, @NotNull Payroll payroll,
+                 @NotNull TraitRegistry traits, @NotNull CrewMenus crews,
                  @NotNull CampRecruitment recruitment, @NotNull CampMorale morale) {
         this.service = service;
         this.professions = professions;
         this.traits = traits;
         this.crews = crews;
-        this.payroll = payroll;
         this.recruitment = recruitment;
         this.morale = morale;
     }

@@ -109,7 +109,7 @@ class CampConfigTest {
     void aMistakeInTheFileFallsBackInsteadOfBreakingCamps() {
         final ExtendedYamlConfiguration yaml = harness.getPlugin().getConfig("camps");
         yaml.set("permissions.MEMBER", List.of("build", "fly"));
-        yaml.set("permissions.settlers.MEMBER", List.of("pay", "juggle"));
+        yaml.set("permissions.settlers.MEMBER", List.of("assign", "juggle"));
         yaml.set("structures.shed.icon", "NOT_A_BLOCK");
         yaml.set("structures.shed.upgrades.roof.icon", "NOT_A_BLOCK");
         yaml.set("structures.shed.upgrades.roof.cost", Map.of("wood", 5));
@@ -119,7 +119,7 @@ class CampConfigTest {
 
         assertEquals(EnumSet.of(ConstructionAction.BUILD), config.defaultPermissions().get(ClanMember.MemberRank.MEMBER),
                 "Unknown actions are left out, and names are read in any case");
-        assertEquals(EnumSet.of(SettlerAction.PAY),
+        assertEquals(EnumSet.of(SettlerAction.ASSIGN),
                 config.defaultSettlerPermissions().get(ClanMember.MemberRank.MEMBER));
         final CampConfig.StructureNumbers shed = config.structure("shed").orElseThrow();
         assertEquals(List.of(new StructureStage("shed", ResourceCost.NONE,

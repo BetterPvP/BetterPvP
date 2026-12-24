@@ -5,7 +5,5 @@ public enum SettlerState {
     /** Has no place to work, or needs none. */
     IDLE,
     /** Assigned to a workplace. */
-    WORKING,
-    /** Refuses to work until paid. */
-    STRIKING
+    WORKING
 }

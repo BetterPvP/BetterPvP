@@ -83,7 +83,7 @@ public class JobBoardMenu extends AbstractGui implements Windowed {
             return Translations.component(key, type.stageName(job.getTargetStage()));
         }
         if (job.getKind() == JobKind.FIT_UPGRADE && job.getUpgrade() != null) {
-            return Translations.component(key, Translations.component("clans.camp.upgrade." + job.getUpgrade() + ".name"));
+            return Translations.component(key, type.upgradeName(job.getUpgrade()));
         }
         return Translations.component(key);
     }

@@ -71,15 +71,6 @@ structures:
         seconds: 1800
         workforce: 4
         piece: camps/upgrades/guest_quarters
-      wage_policy:
-        icon: GOLD_NUGGET
-        cost: {wood: 200, stone: 100, iron: 40}
-        seconds: 1800
-        workforce: 4
-        piece: camps/upgrades/wage_policy
-        settings:
-          # The most coins one member pays toward wages in a real day.
-          daily-cap: 500
       camp_ledger:
         icon: WRITABLE_BOOK
         cost: {wood: 80, stone: 40}
@@ -356,7 +347,7 @@ permissions:
   ally-containers: false
   # What each rank may do to the camp's settlers. The leader may always do everything, and allies nothing.
   settlers:
-    LEADER: [HIRE, ASSIGN, DISMISS, PAY]
-    ADMIN: [HIRE, ASSIGN, DISMISS, PAY]
-    MEMBER: [ASSIGN, PAY]
-    RECRUIT: [PAY]
+    LEADER: [HIRE, ASSIGN, DISMISS]
+    ADMIN: [HIRE, ASSIGN, DISMISS]
+    MEMBER: [ASSIGN]
+    RECRUIT: []

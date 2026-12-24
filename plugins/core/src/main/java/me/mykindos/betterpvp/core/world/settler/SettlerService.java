@@ -83,7 +83,6 @@ public class SettlerService {
 
         final long now = clock.getAsLong();
         settler.setAssignment(null);
-        settler.setState(SettlerState.IDLE);
         settler.setJoinedAt(now);
         settler.setStateSince(now);
         roster.getSettlers().add(settler);
@@ -146,9 +145,6 @@ public class SettlerService {
         if (profession.getWorkplaceKind() == WorkplaceKind.WORKPLACE && !workplace.equals(profession.getWorkplace())) {
             return SettlerResult.refused("core.settler.wrong_workplace");
         }
-        if (settler.getState() == SettlerState.STRIKING) {
-            return SettlerResult.refused("core.settler.will_not_work");
-        }
         if (settler.getAssignment() != null && !settler.getAssignment().equals(workplace)
                 && site.jobRunning(key, settler)) {
             return SettlerResult.refused("core.settler.job_running");
@@ -164,8 +160,7 @@ public class SettlerService {
         if (Objects.equals(previous, workplace)) {
             return SettlerResult.done(settler);
         }
-        settler.setAssignment(workplace);
-        settler.changeState(SettlerState.WORKING, clock.getAsLong());
+        settler.assign(workplace, clock.getAsLong());
         site.changed(key);
         UtilServer.callEvent(new SettlerAssignedEvent(key, settler, previous));
         return SettlerResult.done(settler);
@@ -216,10 +211,7 @@ public class SettlerService {
         if (site.jobRunning(key, settler)) {
             return SettlerResult.refused("core.settler.job_running");
         }
-        settler.setAssignment(null);
-        if (settler.getState() == SettlerState.WORKING) {
-            settler.changeState(SettlerState.IDLE, clock.getAsLong());
-        }
+        settler.assign(null, clock.getAsLong());
         site.changed(key);
         UtilServer.callEvent(new SettlerAssignedEvent(key, settler, previous));
         return SettlerResult.done(settler);

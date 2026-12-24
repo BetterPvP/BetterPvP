@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,7 +42,6 @@ class FarmWorkplaceTest {
         settler.setRarity(rarity);
         settler.setTraits(new ArrayList<>(List.of(traits)));
         settler.setAssignment(CampGrounds.FARM);
-        settler.setState(SettlerState.WORKING);
         roster.getSettlers().add(settler);
         return settler;
     }
@@ -69,7 +67,6 @@ class FarmWorkplaceTest {
     void ac20_onlyFarmersAtWorkOnTheFarmCount() {
         final Settler idle = farmer(SettlerRarity.COMMON);
         idle.setAssignment(null);
-        idle.setState(SettlerState.IDLE);
         assertEquals(0, farm.growth(SITE));
         assertEquals(List.of(), farm.farmers(SITE));
 
@@ -78,15 +75,12 @@ class FarmWorkplaceTest {
     }
 
     @Test
-    void ac20_moraleAndStrikesMatterAndTheFarmIsCapped() {
+    void ac20_moraleMattersAndTheFarmIsCapped() {
         final Settler farmer = farmer(SettlerRarity.COMMON);
         farmer.setMorale(-100);
         assertEquals(0.05, farm.growth(SITE), 1e-9);
         farmer.setMorale(100);
         assertEquals(0.15, farm.growth(SITE), 1e-9);
-
-        farmer.setState(SettlerState.STRIKING);
-        assertEquals(0, farm.growth(SITE));
 
         for (int i = 0; i < 10; i++) {
             farmer(SettlerRarity.LEGENDARY, CampTraits.BOUNTIFUL, CampTraits.GREEN_THUMB);
@@ -152,15 +146,10 @@ class FarmWorkplaceTest {
     void ac24_onlyIdleFarmersWithNoAssignmentCanBeSent() {
         final Settler idle = farmer(SettlerRarity.COMMON);
         idle.setAssignment(null);
-        idle.setState(SettlerState.IDLE);
         farmer(SettlerRarity.COMMON);
-        final Settler striking = farmer(SettlerRarity.COMMON);
-        striking.setAssignment(null);
-        striking.setState(SettlerState.STRIKING);
         final Settler wanderer = farmer(SettlerRarity.COMMON);
         wanderer.setProfession(null);
         wanderer.setAssignment(null);
-        wanderer.setState(SettlerState.IDLE);
 
         assertEquals(List.of(idle), farm.idleFarmers(SITE));
     }

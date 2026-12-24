@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -131,16 +130,14 @@ public class CrewTallies implements Listener {
         }
     }
 
-    /** What each working Builder on {@code job}'s crew brings, by settler id, leaving out anyone on strike. */
+    /** What each working Builder on {@code job}'s crew brings, by settler id. */
     private @NotNull Map<UUID, BuilderStats> crew(@NotNull SiteKey key, @NotNull PlacedStructure structure,
                                                   @NotNull Job job) {
         final SettlerSite owner = settlers.site(key).orElse(null);
         if (owner == null) {
             return Map.of();
         }
-        final List<Settler> crew = rule.crew(key, job).stream()
-                .filter(settler -> settler.getState() != SettlerState.STRIKING)
-                .toList();
+        final List<Settler> crew = rule.crew(key, job);
         final Map<UUID, BuilderStats> stats = new LinkedHashMap<>();
         for (Settler settler : crew) {
             final Optional<BuilderStats> brings = owner.builderStats(key, settler, structure, job, crew);

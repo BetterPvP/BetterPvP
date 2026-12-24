@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.jetbrains.annotations.NotNull;
 
@@ -23,7 +22,7 @@ import java.util.Optional;
  * Jobs are worked by crews of Builders. A job waits until its crew's Workforce meets the threshold of the stage it
  * works on, and runs as fast as the crew does together. Once it has started it never waits for its crew again, and it
  * never runs slower than its listed time, even with nobody left on it. Repairs and moves need half the threshold of the stage the
- * structure stands at. A Builder on strike brings nothing.
+ * structure stands at.
  */
 @Singleton
 public class CrewRule implements JobRule {
@@ -98,16 +97,14 @@ public class CrewRule implements JobRule {
                 .toList();
     }
 
-    /** What each working member of the crew brings, leaving out anyone on strike. */
+    /** What each working member of the crew brings. */
     public @NotNull List<BuilderStats> stats(@NotNull SiteKey site, @NotNull PlacedStructure structure,
                                              @NotNull Job job) {
         final SettlerSite owner = settlers.site(site).orElse(null);
         if (owner == null) {
             return List.of();
         }
-        final List<Settler> crew = crew(site, job).stream()
-                .filter(settler -> settler.getState() != SettlerState.STRIKING)
-                .toList();
+        final List<Settler> crew = crew(site, job);
         return crew.stream()
                 .map(settler -> owner.builderStats(site, settler, structure, job, crew))
                 .flatMap(Optional::stream)

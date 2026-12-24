@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.DeputyPost;
@@ -15,6 +16,7 @@ import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -24,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * A camp as it is kept between visits: everything about it that its world does not hold by itself.
@@ -44,9 +47,6 @@ public class Camp {
 
     /** The settlers living in the camp. */
     private Roster roster = new Roster();
-
-    /** Coins set aside to pay the camp's settlers. */
-    private long wageFund;
 
     /** Candidates waiting at the Dock, from boats and milestones. */
     private List<SettlerCandidate> arrivals = new ArrayList<>();
@@ -71,15 +71,6 @@ public class Camp {
 
     /** The hiring board candidate kept through rerolls, or null for none. */
     private @Nullable UUID reservedCandidate;
-
-    /** Members who pay what the wage fund cannot. */
-    private Set<UUID> wageContributors = new HashSet<>();
-
-    /** Coins each member has paid toward wages on {@link #wageContributionDay}. */
-    private Map<UUID, Long> wageContributions = new HashMap<>();
-
-    /** The day {@link #wageContributions} counts, in days since the epoch. */
-    private long wageContributionDay;
 
     /** The clan levels whose settlers have been sent. */
     private Set<Integer> milestones = new HashSet<>();
@@ -162,6 +153,18 @@ public class Camp {
             });
         }
         return settlerPermissions;
+    }
+
+    /** Reads saved settler permissions, leaving out any action that does not exist. */
+    @JsonSetter("settlerPermissions")
+    private void readSettlerPermissions(@Nullable Map<ClanMember.MemberRank, Set<String>> saved) {
+        if (saved == null) {
+            return;
+        }
+        settlerPermissions = new EnumMap<>(ClanMember.MemberRank.class);
+        saved.forEach((rank, names) -> settlerPermissions.put(rank, Arrays.stream(SettlerAction.values())
+                .filter(action -> names.contains(action.name()))
+                .collect(Collectors.toCollection(() -> EnumSet.noneOf(SettlerAction.class)))));
     }
 
     /** The actions this camp lets allies take, copying them from {@code defaults} the first time they are changed. */

@@ -13,11 +13,8 @@ import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
 import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.SettlerCards;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
-import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.ToolRack;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.UpgradeFixtures;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.WagePolicy;
 import me.mykindos.betterpvp.core.world.construction.Job;
 import me.mykindos.betterpvp.core.world.construction.JobKind;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
@@ -91,8 +88,8 @@ class CampSettlersTest {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
         when(construction.now()).thenAnswer(invocation -> now.get());
         settlers = new CampSettlers(store, config, service, permissions, shapes, cards, builders, resources,
-                mock(CampWageFund.class), mock(CampMorale.class), UpgradeFixtures.toolRack(StructureFixtures.campUpgrades(store)),
-                mock(WagePolicy.class), construction);
+                mock(CampMorale.class), UpgradeFixtures.toolRack(StructureFixtures.campUpgrades(store)),
+                construction);
     }
 
     private PlacedStructure place(String type, int stage, StructureCondition condition) {
@@ -200,15 +197,6 @@ class CampSettlersTest {
         when(builders.refund(any(), any())).thenReturn(0.0);
         settlers.crewFinished(SITE, structure, job, List.of(settler(CampProfessions.BUILDER)));
         verify(resources, never()).refund(any(), any());
-    }
-
-    @Test
-    void ac17_greedySettlersAskAQuarterMoreAtAnyRarity() {
-        final Settler greedy = settler(CampProfessions.BUILDER, CampTraits.GREEDY);
-        assertEquals(1.25, settlers.wageMultiplier(SITE, greedy), 1e-9);
-        greedy.setRarity(SettlerRarity.LEGENDARY);
-        assertEquals(1.25, settlers.wageMultiplier(SITE, greedy), 1e-9);
-        assertEquals(1.0, settlers.wageMultiplier(SITE, settler(CampProfessions.BUILDER)), 1e-9);
     }
 
     @Test

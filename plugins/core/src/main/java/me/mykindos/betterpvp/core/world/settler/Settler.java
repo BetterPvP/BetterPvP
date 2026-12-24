@@ -38,11 +38,10 @@ public class Settler {
     private long unhappySince;
     /** The workplace it is assigned to, or null when it has none. */
     private @Nullable String assignment;
-    private SettlerState state = SettlerState.IDLE;
     /** How many jobs it has seen through to the end. */
     private int jobsFinished;
     private long joinedAt;
-    /** When {@link #state} last changed. */
+    /** When {@link #getState()} last changed. */
     private long stateSince;
 
     public boolean hasProfession(@NotNull String profession) {
@@ -53,10 +52,16 @@ public class Settler {
         return traits.contains(trait);
     }
 
-    public void changeState(@NotNull SettlerState state, long now) {
-        if (this.state != state) {
-            this.state = state;
-            this.stateSince = now;
+    public @NotNull SettlerState getState() {
+        return assignment == null ? SettlerState.IDLE : SettlerState.WORKING;
+    }
+
+    /** Puts it to work at {@code workplace}, or leaves it idle for null. */
+    public void assign(@Nullable String workplace, long now) {
+        final SettlerState before = getState();
+        assignment = workplace;
+        if (getState() != before) {
+            stateSince = now;
         }
     }
 }

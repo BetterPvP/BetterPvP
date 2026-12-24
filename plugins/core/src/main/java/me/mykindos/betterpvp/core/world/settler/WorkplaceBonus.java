@@ -8,8 +8,7 @@ import java.util.function.ToDoubleFunction;
 
 /**
  * What the settlers working at a workplace add to it together. Each brings its own share, made stronger or weaker by
- * its morale, and the total stops at the workplace's cap. Settlers assigned there but not at work, such as strikers,
- * bring nothing.
+ * its morale, and the total stops at the workplace's cap.
  */
 public final class WorkplaceBonus {
 
@@ -18,9 +17,7 @@ public final class WorkplaceBonus {
 
     /** The settlers at work at {@code workplace}. */
     public static @NotNull List<Settler> residents(@NotNull Roster roster, @NotNull String workplace) {
-        return roster.assignedTo(workplace).stream()
-                .filter(settler -> settler.getState() == SettlerState.WORKING)
-                .toList();
+        return roster.assignedTo(workplace);
     }
 
     /** Every resident's {@code share}, times its morale multiplier, added up and capped at {@code cap}. */

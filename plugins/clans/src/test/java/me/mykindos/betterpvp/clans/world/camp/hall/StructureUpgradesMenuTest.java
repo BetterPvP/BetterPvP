@@ -80,6 +80,8 @@ class StructureUpgradesMenuTest {
         when(type.getStages()).thenReturn(List.of(stage, stage, stage));
         when(type.getUpgrades()).thenReturn(List.of(upgrade("supply_crate", 0), upgrade("weapon_rack", 0),
                 upgrade("war_drum", 1)));
+        when(type.upgrade(anyString())).thenCallRealMethod();
+        when(type.pickedAt(any(), any(Integer.class))).thenCallRealMethod();
         when(type.stageName(any(Integer.class))).thenReturn(Component.text("Barracks"));
         when(type.getIcon()).thenReturn(Material.RED_BED);
         when(type.upgradeIcon(anyString())).thenReturn(Material.BARREL);

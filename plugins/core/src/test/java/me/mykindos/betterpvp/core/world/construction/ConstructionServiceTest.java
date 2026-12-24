@@ -748,6 +748,15 @@ class ConstructionServiceTest {
     }
 
     @Test
+    void aPickTheTypeNoLongerOffersLeavesItsStageOpen() {
+        final PlacedStructure hall = finished("hall");
+        hall.getUpgrades().put(0, "gone");
+
+        assertTrue(service.upgrade(player, world, hall.getId(), "lantern").isSuccess());
+        assertEquals(Optional.of("lantern"), hall.upgradeAt(0));
+    }
+
+    @Test
     void ac16_upgradesStayThroughAnAdvance() {
         final PlacedStructure hall = finished("hall");
         service.upgrade(player, world, hall.getId(), "lantern");

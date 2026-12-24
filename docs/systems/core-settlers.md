@@ -6,7 +6,7 @@ Status: Approved · Last verified: 2026-10-08, 5f976d8fd
 
 `core/world/settler/` gives a site people who live there. A settler is data on its owner's record, with a profession,
 traits, morale and a place to work. Core rolls settlers, keeps rosters within their caps, staffs construction jobs with
-crews, pays wages, settles morale and shows every settler as a mob in its site's world. Core knows nothing of what owns
+crews, settles morale and shows every settler as a mob in its site's world. Core knows nothing of what owns
 a site. The module that owns a kind of site supplies its rosters, caps, numbers and vocabulary through one interface,
 the way construction does (see `core-construction.md`). Camps are the one user today (see `clans-camps.md`).
 
@@ -16,16 +16,16 @@ Root package, the model and the service:
 
 | Type | What it is |
 |---|---|
-| `SettlerSite` | What a site's module supplies: roster, caps, permissions, look, home, workplaces, click, crew, wage, table and morale hooks |
+| `SettlerSite` | What a site's module supplies: roster, caps, permissions, look, home, workplaces, click, crew, table and morale hooks |
 | `SettlerService` | The `SettlerSite` per site id, and every roster change: grant, remove, dismiss, assign, unassign |
 | `SettlerResult` | Done with the settler, or refused with a red translated reason |
-| `SettlerAction` | The player actions a site permits or refuses: Hire, Assign, Dismiss, Pay |
-| `Roster` | Every settler one owner has at one site, the wage clock and the recent departures. Data only |
+| `SettlerAction` | The player actions a site permits or refuses: Hire, Assign, Dismiss |
+| `Roster` | Every settler one owner has at one site and the recent departures. Data only |
 | `Settler` | One person: name, history line, rarity, profession, specialty, traits, morale, assignment, state, jobs finished |
-| `SettlerState` | Idle, Working or Striking |
+| `SettlerState` | Idle or Working, by whether it has an assignment |
 | `SettlerRarity` | Common, Uncommon, Rare, Legendary, each with its name colour |
 | `SettlerDeparture` | A settler who left: name, rarity, reason and when, kept for a week |
-| `SettlerLeaveReason` | Dismissed, Unhappy or Unpaid |
+| `SettlerLeaveReason` | Dismissed or Unhappy |
 | `Profession` | What a settler does: its `WorkplaceKind`, its workplace and its specialties |
 | `WorkplaceKind` | Construction (staffs jobs) or Workplace (works at one named place) |
 | `ProfessionRegistry` | Every `Profession`, by id |
@@ -51,14 +51,6 @@ assignment).
 - `CrewLimits`: a site's caps on one crew: size, speed, per rarity, and the compatible bonus. `NONE` has none.
 - `CrewTally`: who did how much of one job, sampled while it runs. `CrewTally.Share` is one Builder's part.
 - `CrewTallies`: a `CrewTally` for each running job on a loaded site, and the last finished one per structure.
-
-`wage/`, paying settlers:
-
-- `WageModel`: coins an hour for a settler, working or not. `FixedWageModel` pays one rate per profession and rarity.
-  `IdleWorkingWageModel` pays an idle rate and a higher working rate.
-- `CoinAccount`: where a site's wages come from.
-- `Payroll`: settles wages each minute, starts and ends strikes, and lets go of strikers past the limit.
-- `SettlerStrikeEvent`: paid settlers stopped work, or went back to it.
 
 `morale/`, how settlers feel:
 
@@ -103,9 +95,9 @@ An assignment is a workplace id. For a Workplace profession it is the profession
 profession it is the id of the structure whose crew it is on (see Crews).
 
 - `assign` makes a settler Working there and fires `SettlerAssignedEvent`. It refuses a settler with no profession, the
-  wrong workplace, a striker, a move off a running job, and a profession at its `workingCap`. A settler already
+  wrong workplace, a move off a running job, and a profession at its `workingCap`. A settler already
   assigned is not counted against the cap twice. Assigning it where it already is does nothing.
-- `unassign` makes a Working settler Idle and leaves a striker Striking. It is refused on a running job.
+- `unassign` makes a Working settler Idle. It is refused on a running job.
 - The forms that take a `Player` check `SettlerSite.allows` for Assign or Dismiss first and refuse with
   `core.settler.not_allowed`. `grant`, `remove` and the forms without a player check no permission.
 
@@ -117,7 +109,7 @@ on a crew only while it is on the staff and assigned to that structure.
 `CrewService.enlist` puts a Builder on a structure's job. It refuses, in order: not loaded, no job (none, or its time
 is up), not found, not a Builder, already on this crew, busy (assigned anywhere else, even a paused job), the crew at
 `CrewLimits.maxSize`, the crew at its `perRarity` limit for the Builder's rarity, and whatever `SettlerService.assign`
-refuses. Strikers count toward both limits. On success the site is written down and the job's rules are applied again
+refuses. On success the site is written down and the job's rules are applied again
 at once, so a crew that now meets the threshold starts the job. `join` is `enlist` for a player in a world, after the
 site `allows` them Assign. A paused job or one waiting for its first crew can be joined.
 
@@ -126,7 +118,7 @@ toward. A repair or move needs half the `workforce` of the stage the structure s
 needs the upgrade's `workforce`. An unknown type, stage or upgrade needs 0, and a job needing 0 runs with no crew at
 its listed time.
 
-Each member's `BuilderStats` come from `SettlerSite.builderStats` for this job beside this crew. A striker, a settler no
+Each member's `BuilderStats` come from `SettlerSite.builderStats` for this job beside this crew. A settler no
 longer on the roster and a Builder the site gives no stats for bring nothing. `holds` is true while the summed Workforce
 is below the threshold, and it holds only the start (`holdsOnlyTheStart`). A job that has run at all never waits for its
 crew again, so it always finishes on its timer. `rate` is the crew's speed and at least 1, also with no crew left.
@@ -168,21 +160,6 @@ check `knows` first. A rarity missing from the table rolls as `RarityNumbers.PLA
 Trait strength and profession stats are never stored on the settler. Readers take them from the table by rarity, so a
 table change reaches settlers who exist.
 
-### Wages
-
-`Payroll` settles each site whose world is loaded here every minute. A settler's hourly cost is the `WageModel` rate
-times `wageMultiplier`. The idle and working model counts a settler as working while it is Working, or Striking with an
-assignment.
-
-1. With no `wageFund`, no `wageModel` or an hourly cost of 0, the clock moves to now and any strikers go back.
-2. The first settlement only starts the clock.
-3. Each later one charges the paid settlers who are not striking for the real time since the last. Whole coins come
-   out of the fund and the part of a coin carries over, so a closed world is charged in full when it opens.
-4. When the fund cannot pay, it pays what it holds and every paid settler strikes, dated to when the money ran out.
-5. Strikers go back once the fund holds a minute of the site's hourly cost (at least 1 coin), never in the settlement
-   that started the strike. They go back Working if still assigned, Idle if not.
-6. A striker still striking past `strikeLimit` (72 hours by default) leaves as Unpaid.
-
 ### Morale
 
 `MoraleEngine` settles each site whose world is loaded here every minute. It sets every settler's morale to what the
@@ -191,7 +168,7 @@ that stays below for `leaveAfter` leaves as Unhappy. A settler at or above the l
 its clock. Closed-world time counts toward the clock.
 
 `MoraleEngine.multiplier` is 1 + morale / 200. `WorkplaceBonus.total` adds each resident's share times that multiplier
-and caps the sum. Its residents are the settlers assigned there and Working, so strikers bring nothing.
+and caps the sum. Its residents are the settlers assigned there and Working.
 
 ### Recruiting
 
@@ -213,7 +190,7 @@ The module binds `SettlerPresence.content()` to its site's worlds. On install, a
   12, rests of 5 to 15 seconds, floor check) and Look at nearby player (5 blocks). At its post it faces its work.
 - It moves only while a player is within 32 blocks, because the server stops ticking animals further out.
 - Bodies are for show. Jobs run on the roster and the clock, and never read where a body is.
-- An assignment change or a strike replans a spawned body. A right-click attends the player, then calls
+- An assignment change replans a spawned body. A right-click attends the player, then calls
   `SettlerSite.interact`.
 - `gather` orders every spawned body of a site in a world to a spot.
 
@@ -223,8 +200,8 @@ A new kind of site:
 
 1. Implement `SettlerSite`. Return the loaded `Roster`, write it down in `changed`, and supply `populationCap`,
    `workingCap`, `allows` and `look`.
-2. Override `home`, `wayToWork` and `interact` for the world, `table` for rolling, `wageModel`, `wageFund`,
-   `wageMultiplier` and `strikeLimit` for pay, and `moraleModel` for morale.
+2. Override `home`, `wayToWork` and `interact` for the world, `table` for rolling and `moraleModel` for
+   morale.
 3. Register it with `SettlerService.register` under the site id.
 4. Bind `SettlerPresence.content()` to the site's worlds.
 
@@ -243,14 +220,13 @@ Give a site a settler from content with `SettlerGrants.grant`.
 
 ## Gotchas
 
-- Wages and morale settle only on the server holding the site's world, so two servers never charge one fund. Morale is
+- Morale settles only on the server holding the site's world. Morale is
   not back-filled while closed. It is worked out once the world opens.
-- `Payroll` and `MoraleEngine` call `changed` every settlement, so a loaded site's record is marked each minute.
+- `MoraleEngine` calls `changed` every settlement, so a loaded site's record is marked each minute.
 - Departures older than a week are dropped only when someone else leaves. `departedSince` filters by time anyway.
 - `SettlerGenerator.roll` throws on an unregistered profession. Use `knows` or route through a caller that checks.
 - A crew is let go when the time is up, not when the structure is claimed. A job Ready to claim has no crew.
 - Moving a Builder between crews is two steps: take it off, then join. Joining refuses a busy Builder.
-- Strikers stay on the staff and are credited with the job, but bring no Workforce or Speed.
 - Tallies live in memory. A restart starts each one again from where its job stands, and a cancelled job loses its
   tally.
 - A settler's body is the factory's invulnerable backing entity and its model never flashes hurt, so settlers cannot

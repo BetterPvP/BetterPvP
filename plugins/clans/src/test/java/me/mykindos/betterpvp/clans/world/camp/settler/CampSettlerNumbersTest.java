@@ -1,48 +1,16 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
-import me.mykindos.betterpvp.core.world.settler.wage.WageModel;
 import org.junit.jupiter.api.Test;
 
-import java.time.Duration;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Wages and looks as the shipped settlers.yml gives them. */
+/** Looks as the shipped settlers.yml gives them. */
 class CampSettlerNumbersTest {
-
-    private static double rate(WageModel model, String profession, SettlerRarity rarity, boolean working) {
-        final Settler settler = new Settler();
-        settler.setProfession(profession);
-        settler.setRarity(rarity);
-        return model.perHour(settler, working);
-    }
-
-    private static void onlyBuildersArePaid(SettlerConfig config) {
-        for (SettlerRarity rarity : SettlerRarity.values()) {
-            paysOnlyBuilders(config, rarity, false);
-            paysOnlyBuilders(config, rarity, true);
-        }
-    }
-
-    private static void paysOnlyBuilders(SettlerConfig config, SettlerRarity rarity, boolean working) {
-        assertTrue(rate(config.getWageModel(), CampProfessions.BUILDER, rarity, working) > 0);
-        assertEquals(0, rate(config.getWageModel(), CampProfessions.FARMER, rarity, working));
-        assertEquals(0, rate(config.getWageModel(), null, rarity, working));
-    }
-
-    @Test
-    void ac42_underBothShippedWageModelsOnlyBuildersArePaid() {
-        final SettlerConfig fixed = ShippedSettlers.config();
-        onlyBuildersArePaid(fixed);
-        assertEquals(Duration.ofHours(72), fixed.getStrikeLimit());
-
-        onlyBuildersArePaid(ShippedSettlers.config(yaml -> yaml.set("wages.model", "idle-working")));
-    }
 
     @Test
     void ac43_eachLookLayersOverTheDefault() {

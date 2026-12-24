@@ -52,6 +52,11 @@ public interface StructureType {
         return getUpgrades().stream().filter(upgrade -> upgrade.getId().equals(id)).findFirst();
     }
 
+    /** What {@code structure} picked at {@code stage}. A pick this type does not offer leaves the stage open. */
+    default @NotNull Optional<StructureUpgrade> pickedAt(@NotNull PlacedStructure structure, int stage) {
+        return structure.upgradeAt(stage).flatMap(this::upgrade);
+    }
+
     default @NotNull ResourceCost getRepairCost() {
         return ResourceCost.NONE;
     }

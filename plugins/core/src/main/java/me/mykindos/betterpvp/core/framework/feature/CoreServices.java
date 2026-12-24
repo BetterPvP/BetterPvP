@@ -124,7 +124,6 @@ import me.mykindos.betterpvp.core.world.settler.crew.CrewTallies;
 import me.mykindos.betterpvp.core.world.settler.morale.MoraleEngine;
 import me.mykindos.betterpvp.core.world.settler.presence.SettlerPresence;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerGrants;
-import me.mykindos.betterpvp.core.world.settler.wage.Payroll;
 import me.mykindos.betterpvp.core.world.site.Places;
 import me.mykindos.betterpvp.core.world.site.PlayerWhereabouts;
 import me.mykindos.betterpvp.core.world.site.SiteLandings;
@@ -293,8 +292,6 @@ public interface CoreServices {
     OfflineMessagesHandler offlineMessagesHandler();
 
     PacketHatController packetHatController();
-
-    Payroll payroll();
 
     PersistentCooldownService persistentCooldownService();
 

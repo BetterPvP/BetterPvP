@@ -21,7 +21,6 @@ import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -119,25 +118,24 @@ final class SettlerFixture implements AutoCloseable {
         fixture.close();
     }
 
-    Settler settler(SettlerRarity rarity, String profession, SettlerState state, String assignment) {
+    Settler settler(SettlerRarity rarity, String profession, String assignment) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setName("Aldric Tanner");
         settler.setRarity(rarity);
         settler.setProfession(profession);
-        settler.setState(state);
         settler.setAssignment(assignment);
         roster.getSettlers().add(settler);
         return settler;
     }
 
     Settler idle() {
-        return settler(SettlerRarity.COMMON, null, SettlerState.IDLE, null);
+        return settler(SettlerRarity.COMMON, null, null);
     }
 
     Settler working(String workplace, Location at) {
         workplaces.put(workplace, at);
-        return settler(SettlerRarity.COMMON, "builder", SettlerState.WORKING, workplace);
+        return settler(SettlerRarity.COMMON, "builder", workplace);
     }
 
     void install() {

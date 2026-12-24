@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerDeparture;
 import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.settler.SettlerTable;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.junit.jupiter.api.BeforeEach;
@@ -76,7 +75,7 @@ class CampMoraleTest {
     void ac20_moraleIsNeutralWhenNothingIsHappening() {
         assertEquals(0, of(settler(null, SettlerRarity.COMMON)));
         final Settler working = settler("builder", SettlerRarity.COMMON);
-        working.setState(SettlerState.WORKING);
+        working.setAssignment("job");
         assertEquals(0, of(working));
         final Settler newcomer = settler("builder", SettlerRarity.COMMON);
         newcomer.setJoinedAt(NOW - HOUR);
@@ -111,15 +110,6 @@ class CampMoraleTest {
     }
 
     @Test
-    void ac22_anyStrikeBringsEveryoneDown() {
-        final Settler wanderer = settler(null, SettlerRarity.COMMON);
-        final Settler striker = settler("builder", SettlerRarity.COMMON);
-        striker.changeState(SettlerState.STRIKING, NOW);
-        assertEquals(-25, of(wanderer));
-        assertEquals(-25, of(striker));
-    }
-
-    @Test
     void ac23_idleProfessionalsGrowRestlessAfterADay() {
         final Settler builder = settler("builder", SettlerRarity.COMMON);
         builder.setStateSince(NOW - 30 * HOUR);
@@ -129,7 +119,7 @@ class CampMoraleTest {
         builder.setStateSince(NOW - 500 * HOUR);
         builder.setJoinedAt(NOW - 500 * HOUR);
         assertEquals(-30, of(builder), "idleness bottoms out");
-        builder.setState(SettlerState.WORKING);
+        builder.setAssignment("job");
         assertEquals(0, of(builder));
     }
 
@@ -142,15 +132,11 @@ class CampMoraleTest {
     }
 
     @Test
-    void ac23_wanderersAndStrikersAreNeverIdle() {
+    void ac23_wanderersAreNeverRestless() {
         final Settler wanderer = settler(null, SettlerRarity.COMMON);
         wanderer.setStateSince(NOW - 500 * HOUR);
         wanderer.setJoinedAt(NOW - 500 * HOUR);
         assertEquals(0, of(wanderer));
-
-        final Settler striker = settler("builder", SettlerRarity.COMMON);
-        striker.setState(SettlerState.STRIKING);
-        assertEquals(-25, of(striker), "only the unpaid penalty, no idleness");
     }
 
     @Test
@@ -183,7 +169,6 @@ class CampMoraleTest {
     void ac24_onlyDismissalsCount() {
         final Settler wanderer = settler(null, SettlerRarity.COMMON);
         roster.getDepartures().add(new SettlerDeparture("Maud", SettlerRarity.COMMON, SettlerLeaveReason.UNHAPPY, NOW));
-        roster.getDepartures().add(new SettlerDeparture("Hal", SettlerRarity.COMMON, SettlerLeaveReason.UNPAID, NOW));
         assertEquals(0, of(wanderer));
     }
 
@@ -232,26 +217,18 @@ class CampMoraleTest {
     }
 
     @Test
-    void ac27_belovedLeavesOtherDropsAlone() {
-        shipped();
-        final Settler wanderer = settler(null, SettlerRarity.COMMON);
-        settler("builder", SettlerRarity.COMMON).changeState(SettlerState.STRIKING, NOW);
-        settler(null, SettlerRarity.LEGENDARY, CampTraits.BELOVED);
-        roster.getDepartures().add(new SettlerDeparture("Tobin", SettlerRarity.COMMON, SettlerLeaveReason.DISMISSED, NOW));
-        assertEquals(-25 - 10, of(wanderer));
-    }
-
-    @Test
     void ac28_personalTraitsShapeHowASettlerTakesIt() {
         shipped();
-        settler("builder", SettlerRarity.COMMON).changeState(SettlerState.STRIKING, NOW);
+        for (int i = 0; i < 3; i++) {
+            roster.getDepartures().add(new SettlerDeparture("Tobin", SettlerRarity.COMMON, SettlerLeaveReason.DISMISSED, NOW));
+        }
         final Settler content = settler(null, SettlerRarity.COMMON, CampTraits.CONTENT);
         final Settler moody = settler(null, SettlerRarity.COMMON, CampTraits.MOODY);
         final Settler homesick = settler(null, SettlerRarity.COMMON, CampTraits.HOMESICK);
 
         assertEquals(-20, of(content));
-        assertEquals(-50, of(moody));
-        assertEquals(-35, of(homesick));
+        assertEquals(-60, of(moody));
+        assertEquals(-40, of(homesick));
     }
 
     @Test

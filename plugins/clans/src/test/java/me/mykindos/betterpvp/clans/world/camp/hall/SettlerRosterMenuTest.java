@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.event.inventory.ClickType;
 import org.junit.jupiter.api.AfterEach;
@@ -63,9 +62,9 @@ class SettlerRosterMenuTest {
     void setUp() {
         harness = ClansHarness.boot();
         viewer = harness.join("Leader");
-        ada = settler("Ada", CampProfessions.BUILDER, SettlerState.WORKING, 10);
-        bo = settler("Bo", CampProfessions.FARMER, SettlerState.STRIKING, -20);
-        cy = settler("Cy", null, SettlerState.IDLE, 4);
+        ada = settler("Ada", CampProfessions.BUILDER, "job", 10);
+        bo = settler("Bo", CampProfessions.FARMER, null, -20);
+        cy = settler("Cy", null, null, 4);
         roster.getSettlers().addAll(List.of(ada, bo, cy));
 
         final SettlerService settlers = mock(SettlerService.class);
@@ -106,8 +105,8 @@ class SettlerRosterMenuTest {
         assertEquals(List.of("Ada", "Bo", "Cy"), names(open(0, 0)));
         assertEquals(List.of("Ada"), names(open(1, 0)), "Builders");
         assertEquals(List.of("Cy"), names(open(3, 0)), "No profession");
-        assertEquals(List.of("Bo"), names(open(0, 3)), "On strike");
-        assertEquals(List.of(), names(open(1, 3)), "Striking builders");
+        assertEquals(List.of("Bo", "Cy"), names(open(0, 2)), "Idle");
+        assertEquals(List.of(), names(open(1, 2)), "Idle builders");
     }
 
     @Test
@@ -141,12 +140,12 @@ class SettlerRosterMenuTest {
         return names;
     }
 
-    private static Settler settler(String name, String profession, SettlerState state, int morale) {
+    private static Settler settler(String name, String profession, String assignment, int morale) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setName(name);
         settler.setProfession(profession);
-        settler.setState(state);
+        settler.setAssignment(assignment);
         settler.setMorale(morale);
         return settler;
     }

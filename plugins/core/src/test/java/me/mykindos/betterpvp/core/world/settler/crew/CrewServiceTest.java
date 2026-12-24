@@ -116,12 +116,9 @@ class CrewServiceTest {
         fixture.site.limits = new CrewLimits(2, 4.0, Map.of(), 0.1);
         final PlacedStructure hall = fixture.advancing();
         fixture.enlist(hall, fixture.builder(1));
-        final Settler striker = fixture.builder(1);
-        fixture.enlist(hall, striker);
-        striker.changeState(SettlerState.STRIKING, 0);
+        fixture.enlist(hall, fixture.builder(1));
 
-        assertEquals("core.settler.crew.full", reason(fixture.enlist(hall, fixture.builder(1))),
-                "a striker still takes a place");
+        assertEquals("core.settler.crew.full", reason(fixture.enlist(hall, fixture.builder(1))));
         assertEquals(2, hall.getJob().getStaff().size());
     }
 
@@ -131,10 +128,9 @@ class CrewServiceTest {
         final PlacedStructure hall = fixture.advancing();
         final Settler rare = fixture.builder(1, 1, 1, SettlerRarity.RARE);
         fixture.enlist(hall, rare);
-        rare.changeState(SettlerState.STRIKING, 0);
 
         assertEquals("core.settler.crew.rarity_full",
-                reason(fixture.enlist(hall, fixture.builder(1, 1, 1, SettlerRarity.RARE))), "a striker still counts");
+                reason(fixture.enlist(hall, fixture.builder(1, 1, 1, SettlerRarity.RARE))));
         assertEquals("done", reason(fixture.enlist(hall, fixture.builder(1, 1, 1, SettlerRarity.UNCOMMON))));
         assertEquals("done", reason(fixture.enlist(hall, fixture.builder(1, 1, 1, SettlerRarity.UNCOMMON))),
                 "a rarity with no limit has none");
@@ -150,12 +146,8 @@ class CrewServiceTest {
     }
 
     @Test
-    void ac5_theSettlerServiceRefusesStrikersAndAFullBuilderCap() {
+    void ac5_theSettlerServiceRefusesAFullBuilderCap() {
         final PlacedStructure hall = fixture.advancing();
-        final Settler striker = fixture.builder(2);
-        striker.changeState(SettlerState.STRIKING, 0);
-        assertEquals("core.settler.will_not_work", reason(fixture.enlist(hall, striker)));
-
         fixture.site.builderCap = OptionalInt.of(1);
         fixture.enlist(fixture.advancing(), fixture.builder(2));
         assertEquals("core.settler.working_full", reason(fixture.enlist(hall, fixture.builder(2))));
@@ -358,7 +350,7 @@ class CrewServiceTest {
         final Settler second = fixture.builder(2);
         fixture.enlist(hall, first);
         fixture.enlist(hall, second);
-        fixture.settlers.remove(CAMP, second.getId(), SettlerLeaveReason.UNPAID);
+        fixture.settlers.remove(CAMP, second.getId(), SettlerLeaveReason.UNHAPPY);
         final int before = fixture.site.changes;
 
         crews.release(CAMP, fixture.holding);
@@ -372,21 +364,20 @@ class CrewServiceTest {
         final PlacedStructure hall = finishedHall();
         final Job job = hall.getJob();
         final Settler first = fixture.builder(2);
-        final Settler striker = fixture.builder(2);
+        final Settler second = fixture.builder(2);
         onCrew(hall, first);
-        onCrew(hall, striker);
-        striker.changeState(SettlerState.STRIKING, 0);
+        onCrew(hall, second);
 
         crews.release(CAMP, fixture.holding);
         crews.release(CAMP, fixture.holding);
 
-        assertEquals(List.of(List.of(first, striker)), fixture.site.finished);
+        assertEquals(List.of(List.of(first, second)), fixture.site.finished);
         assertEquals(1, first.getJobsFinished());
-        assertEquals(1, striker.getJobsFinished(), "every member still on the roster is credited");
+        assertEquals(1, second.getJobsFinished(), "every member still on the roster is credited");
         assertTrue(job.getStaff().isEmpty());
         assertNull(first.getAssignment());
         assertEquals(SettlerState.IDLE, first.getState());
-        assertNull(striker.getAssignment());
+        assertNull(second.getAssignment());
         assertNotNull(hall.getJob(), "before anyone claims it");
     }
 

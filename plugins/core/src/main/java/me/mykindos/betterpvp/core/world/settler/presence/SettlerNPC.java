@@ -11,10 +11,10 @@ import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.LongSupplier;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 /**
  * The body of one settler. It works at its post while it has one and otherwise wanders around its home, resting
@@ -22,22 +22,29 @@ import java.util.function.Supplier;
  */
 public class SettlerNPC extends SceneMob {
 
+    /**
+     * The server ticks animals only this close to a player. Further out a body stops mid-step, so the AI has to stop
+     * with it.
+     */
+    private static final double ENTITY_ACTIVATION_RANGE = 32;
+
     @Getter private final UUID settlerId;
-    private final Supplier<Optional<Location>> post;
+    private final Function<Location, List<Location>> wayToWork;
     private final LongSupplier clock;
 
     SettlerNPC(@NotNull SceneObjectFactory factory, @NotNull UUID settlerId,
-               @NotNull Supplier<Optional<Location>> post, @NotNull LongSupplier clock) {
+               @NotNull Function<Location, List<Location>> wayToWork, @NotNull LongSupplier clock) {
         super(factory, EntityType.PIG, Disposition.NEUTRAL, clock);
         this.settlerId = settlerId;
-        this.post = post;
+        this.wayToWork = wayToWork;
         this.clock = clock;
         setOrderSpeed(0.6);
+        setActivationRadius(ENTITY_ACTIVATION_RANGE);
     }
 
     @Override
     protected void registerComponents() {
-        getAi().add(new PostComponent(this, post, clock).speed(0.6));
+        getAi().add(new PostComponent(this, () -> wayToWork.apply(getEntity().getLocation()), clock).speed(0.8));
         getAi().add(new WanderComponent(this, clock).wanderRadius(12).wanderSpeed(0.6)
                 .rest(5_000, 15_000).checkFloor(2));
         getAi().add(new LookAtNearbyPlayerComponent(this).radius(5));

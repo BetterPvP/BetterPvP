@@ -3,14 +3,15 @@ package me.mykindos.betterpvp.core.scene.mob.ai.component;
 import me.mykindos.betterpvp.core.scene.mob.SceneMob;
 import me.mykindos.betterpvp.core.scene.mob.ai.AIComponent;
 import me.mykindos.betterpvp.core.scene.mob.ai.AIControl;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.bukkit.Location;
-import org.bukkit.block.Block;
 import org.jetbrains.annotations.Range;
 
 import java.util.EnumSet;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.LongSupplier;
 
@@ -154,29 +155,17 @@ public class WanderComponent implements AIComponent {
                     home.getZ() + Math.sin(angle) * distance));
         }
 
-        // The floor nearest home's height wins, the lower one on a tie, so neither a roof nor a cave is picked.
         for (int attempt = 0; attempt < 8; attempt++) {
             final double angle = random.nextDouble(Math.PI * 2.0);
             final double distance = minRadius + random.nextDouble() * Math.max(0, wanderRadius - minRadius);
             final int x = home.getBlockX() + (int) Math.round(Math.cos(angle) * distance);
             final int z = home.getBlockZ() + (int) Math.round(Math.sin(angle) * distance);
-            Integer feet = null;
-            for (int y = home.getBlockY() - 6; y <= home.getBlockY() + 3; y++) {
-                final Block floor = home.getWorld().getBlockAt(x, y, z);
-                if (floor.isSolid() && isOpen(floor.getRelative(0, 1, 0)) && isOpen(floor.getRelative(0, 2, 0))
-                        && (feet == null || Math.abs(y + 1 - home.getBlockY()) < Math.abs(feet - home.getBlockY()))) {
-                    feet = y + 1;
-                }
-            }
-            if (feet != null) {
-                return Optional.of(new Location(home.getWorld(), x + 0.5, feet, z + 0.5));
+            final OptionalInt feet = Footing.standingHeight(home.getWorld(), x, home.getBlockY(), z, 6, 3);
+            if (feet.isPresent()) {
+                return Optional.of(new Location(home.getWorld(), x + 0.5, feet.getAsInt(), z + 0.5));
             }
         }
         return Optional.empty();
-    }
-
-    private static boolean isOpen(Block block) {
-        return block.isPassable() && !block.isLiquid();
     }
 
     @Override

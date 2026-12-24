@@ -210,14 +210,14 @@ class SettlerPresenceTest {
 
         final Mob first = materialize(settler);
         tickNpc(npc(settler), 2);
-        verify(pathfinder(first)).moveTo(fixture.at(10, 64, 0), 0.6);
+        verify(pathfinder(first)).moveTo(fixture.at(10, 64, 0), 0.8);
 
         npc(settler).dematerialize();
         verify(pathfinder(first), atLeastOnce()).stopPathfinding();
 
         final Mob second = materialize(settler);
         tickNpc(npc(settler), 2);
-        verify(pathfinder(second)).moveTo(fixture.at(10, 64, 0), 0.6);
+        verify(pathfinder(second)).moveTo(fixture.at(10, 64, 0), 0.8);
         tags.verify(() -> TagBehavior.addNameplate(eq(npc(settler)), any(Component.class), any(Component.class)), times(2));
     }
 
@@ -390,7 +390,7 @@ class SettlerPresenceTest {
         final Mob body = materialize(settler);
 
         tickNpc(npc(settler), 2);
-        verify(pathfinder(body)).moveTo(farm, 0.6);
+        verify(pathfinder(body)).moveTo(farm, 0.8);
 
         fixture.moveBodyTo(farm);
         tickNpc(npc(settler), 2);
@@ -437,7 +437,7 @@ class SettlerPresenceTest {
         tickNpc(npc(moved), 1);
         tickNpc(npc(other), 1);
 
-        verify(pathfinder(movedBody)).moveTo(mill, 0.6);
+        verify(pathfinder(movedBody)).moveTo(mill, 0.8);
         verify(pathfinder(otherBody), never()).moveTo(any(Location.class), anyDouble());
     }
 
@@ -492,7 +492,7 @@ class SettlerPresenceTest {
         presence.onStrike(new SettlerStrikeEvent(key, List.of(settler), false));
         tickNpc(npc(settler), 1);
 
-        verify(pathfinder(body)).moveTo(farm, 0.6);
+        verify(pathfinder(body)).moveTo(farm, 0.8);
     }
 
     @Test
@@ -587,6 +587,6 @@ class SettlerPresenceTest {
         final Mob body = materialize(settler);
         tickNpc(npc(settler), 2);
 
-        verify(pathfinder(body)).moveTo(mill, 0.6);
+        verify(pathfinder(body)).moveTo(mill, 0.8);
     }
 }

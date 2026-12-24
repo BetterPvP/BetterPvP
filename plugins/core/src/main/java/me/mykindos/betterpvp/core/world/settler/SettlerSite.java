@@ -54,10 +54,13 @@ public interface SettlerSite {
         return Optional.empty();
     }
 
-    /** Where a settler assigned to {@code workplace} stands to work, or empty if it cannot be found here. */
-    default @NotNull Optional<Location> workplace(@NotNull SiteKey site, @NotNull World world,
-                                                  @NotNull RegionIndex regions, @NotNull String workplace) {
-        return Optional.empty();
+    /**
+     * The way from {@code from} to where {@code settler} stands to work at its assignment: points to pass in order,
+     * ending where it stands, facing its work. Empty if its workplace cannot be found here.
+     */
+    default @NotNull List<Location> wayToWork(@NotNull SiteKey site, @NotNull World world, @NotNull RegionIndex regions,
+                                              @NotNull Settler settler, @NotNull Location from) {
+        return List.of();
     }
 
     /** What happens when {@code player} right-clicks a settler. */

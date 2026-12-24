@@ -2,7 +2,7 @@
   "shared": ["builders_box", "cannon", "katana", "props/generic", "props/pirate", "supply_crates"],
   "spawn": ["npcs/librarian", "scenes/blacksmiths", "scenes/guards", "scenes/market", "scenes/skins"],
   "resource": ["altar", "dungeon_dweller", "portals", "scenes/market", "scenes/skins"],
-  "camp": ["scenes/market", "scenes/skins"],
+  "camp": ["scenes/blacksmiths", "scenes/market", "scenes/skins"],
   "dungeon": ["altar", "dungeon_dweller"],
   "event": ["portals"]
 }

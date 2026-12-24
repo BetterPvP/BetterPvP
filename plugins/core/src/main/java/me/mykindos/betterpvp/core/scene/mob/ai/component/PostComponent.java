@@ -5,16 +5,17 @@ import me.mykindos.betterpvp.core.scene.mob.ai.AIComponent;
 import me.mykindos.betterpvp.core.scene.mob.ai.AIControl;
 import me.mykindos.betterpvp.core.scene.mob.animation.MobAnimation;
 import org.bukkit.Location;
-import org.jetbrains.annotations.Nullable;
+import org.bukkit.entity.Mob;
 
 import java.util.EnumSet;
-import java.util.Optional;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
- * Walks the mob to its post and holds WORK there until it is replanned. The post is asked for only when the component
+ * Walks the mob to its post and holds WORK there until it is replanned, facing the way the post faces. The way to the
+ * post is a list of points to pass, and the last one is the post itself. It is asked for only when the component
  * decides where to go: on its first start, after a rest, and after a replan or an interrupted trip. When the trip
  * gives up, the mob rests and then asks again. While there is no post it asks again after each rest.
  */
@@ -23,24 +24,25 @@ public class PostComponent implements AIComponent {
     private enum Phase { UNDECIDED, NO_POST, TRAVELLING, WORKING, RESTING }
 
     private final SceneMob mob;
-    private final Supplier<Optional<Location>> post;
+    private final Supplier<List<Location>> way;
     private final LongSupplier clock;
 
     private double speed = 1.0;
     private long minRestMillis = 5_000L;
     private long maxRestMillis = 15_000L;
 
-    @Nullable private Location destination;
+    private List<Location> points = List.of();
+    private int next;
     private Phase phase = Phase.UNDECIDED;
     private long restUntil;
 
-    public PostComponent(SceneMob mob, Supplier<Optional<Location>> post) {
-        this(mob, post, System::currentTimeMillis);
+    public PostComponent(SceneMob mob, Supplier<List<Location>> way) {
+        this(mob, way, System::currentTimeMillis);
     }
 
-    public PostComponent(SceneMob mob, Supplier<Optional<Location>> post, LongSupplier clock) {
+    public PostComponent(SceneMob mob, Supplier<List<Location>> way, LongSupplier clock) {
         this.mob = mob;
-        this.post = post;
+        this.way = way;
         this.clock = clock;
     }
 
@@ -62,7 +64,7 @@ public class PostComponent implements AIComponent {
 
     @Override
     public EnumSet<AIControl> getControls() {
-        return EnumSet.of(AIControl.MOVE);
+        return EnumSet.of(AIControl.MOVE, AIControl.LOOK);
     }
 
     @Override
@@ -71,8 +73,9 @@ public class PostComponent implements AIComponent {
             phase = Phase.UNDECIDED;
         }
         if (phase == Phase.UNDECIDED) {
-            destination = post.get().orElse(null);
-            if (destination == null) {
+            points = way.get();
+            next = 0;
+            if (points.isEmpty()) {
                 phase = Phase.NO_POST;
                 restUntil = restEnd();
             } else {
@@ -94,15 +97,29 @@ public class PostComponent implements AIComponent {
             return;
         }
         phase = Phase.TRAVELLING;
-        mob.travelTo(destination, speed, this::giveUp);
+        mob.travelTo(points.get(next), speed, this::giveUp);
     }
 
     @Override
     public void tick() {
         if (phase == Phase.TRAVELLING && mob.getNavigator().hasArrived()) {
+            if (++next < points.size()) {
+                mob.travelTo(points.get(next), speed, this::giveUp);
+                return;
+            }
             phase = Phase.WORKING;
             mob.getNavigator().stop();
             mob.getAnimations().play(MobAnimation.WORK);
+        }
+        if (phase == Phase.WORKING) {
+            faceWork();
+        }
+    }
+
+    private void faceWork() {
+        final Mob body = mob.getBukkitMob();
+        if (body != null) {
+            body.lookAt(body.getEyeLocation().add(points.getLast().getDirection()));
         }
     }
 

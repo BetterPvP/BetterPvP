@@ -70,13 +70,16 @@ crew, working caps) and `RecruitConfig` (arrivals, the hiring board, milestones)
     standing Great Hall has none. A disabled hall or one needing repair still counts.
   - Working caps per profession follow the hall the same way, plus `per-stage-of` for each stage of a standing
     structure (Builders get +1 per Workshop stage). A profession with no entry has no working cap.
-  - Settlers gather at the Great Hall's `settler_home` point. Farmers work the middle of the first `farm` cuboid.
-    Builders work at their structure's `settler_work` point. Both fall back to just above the structure.
+  - Settlers gather at the Great Hall's `settler_home` point, or just above the hall without one. Farmers work the
+    middle of the first `farm` cuboid. Builders work around the structure whose crew they are on.
+  - `WorkRing` places a crew on a rectangle 2.5 blocks outside the structure's bounds. A Builder's place on the crew
+    decides its spot, moved along to where there is ground. The way there follows the rectangle, so nobody walks
+    through the build.
   - A Builder's job is running while it is on the crew and the job is neither finished nor held.
   - Permissions are `CampPermissions` per rank (`camps.yml` `permissions.settlers`). The leader may do everything and
     allies nothing. Clicking a settler opens its card.
   - The look is `default`, overridden by the profession's (`none` for no profession), overridden by its rarity's. A
-    look whose model or skin is not installed falls back to `default`.
+    look whose model is not installed falls back to `default`, and one whose skin is not wears the default skin.
 - `CampProfessions`: Builder (Construction, trades Mason, Carpenter, Smith, Laborer) and Farmer (works at `farm`).
 - `CampTraits`: who rolls each trait. Builder traits roll on Builders, resident traits on Farmers, camp-wide traits,
   Loyal and Content on anyone, Prodigy and Homesick on Builders and Farmers.

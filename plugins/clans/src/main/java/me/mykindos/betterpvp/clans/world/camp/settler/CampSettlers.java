@@ -49,7 +49,7 @@ import java.util.UUID;
 /**
  * Everything settlers need from a camp: the roster is kept on the camp record, the Great Hall's stage decides how many
  * settlers it can have and how many of each profession can work, and structures such as the Workshop add to that.
- * Settlers gather at the Great Hall, Farmers work the farm, and Builders work at the structure they are assigned to,
+ * Settlers gather at the Great Hall, Farmers work the farm, and Builders work around the structure they are assigned to,
  * bringing what {@link CampBuilders} says they do.
  */
 @Singleton
@@ -57,8 +57,6 @@ public class CampSettlers implements SettlerSite {
 
     /** The point in a Great Hall build settlers gather around. */
     public static final String HOME_POINT = "settler_home";
-    /** The point in any structure's build where a settler assigned to it stands to work. */
-    public static final String WORK_POINT = "settler_work";
 
     private final CampStore store;
     private final SettlerConfig config;
@@ -144,13 +142,17 @@ public class CampSettlers implements SettlerSite {
                 .isPresent();
     }
 
-    /** Its profession's look, or the default one while that look's model or skin is not installed. */
+    /** Its profession's look, in the default skin while its own is not installed, or the default look without its model. */
     @Override
     public @NotNull SettlerLook look(@NotNull SiteKey site, @NotNull Settler settler) {
         final SettlerLook look = config.look(settler.getProfession(), settler.getRarity());
-        final boolean installed = ModelEngineAPI.getBlueprint(look.getModel()) != null
-                && (look.getSkin() == null || ModelEngineAPI.getBlueprint(look.getSkin()) != null);
-        return installed ? look : config.defaultLook();
+        if (ModelEngineAPI.getBlueprint(look.getModel()) == null) {
+            return config.defaultLook();
+        }
+        if (look.getSkin() != null && ModelEngineAPI.getBlueprint(look.getSkin()) == null) {
+            return look.withSkin(config.defaultLook().getSkin());
+        }
+        return look;
     }
 
     /** The Great Hall's {@code settler_home} point, or just above where the Great Hall stands. */
@@ -162,21 +164,28 @@ public class CampSettlers implements SettlerSite {
                 .map(hall -> standOn(world, hall, HOME_POINT));
     }
 
-    /** The middle of the first farm for Farmers, and a structure's {@code settler_work} point for anything else. */
+    /** The middle of the first farm for Farmers, and a spot around the structure being worked on for its crew. */
     @Override
-    public @NotNull Optional<Location> workplace(@NotNull SiteKey site, @NotNull World world,
-                                                 @NotNull RegionIndex regions, @NotNull String workplace) {
-        if (workplace.equals(CampGrounds.FARM)) {
+    public @NotNull List<Location> wayToWork(@NotNull SiteKey site, @NotNull World world, @NotNull RegionIndex regions,
+                                             @NotNull Settler settler, @NotNull Location from) {
+        if (CampGrounds.FARM.equals(settler.getAssignment())) {
             return regions.find(CampGrounds.FARM, CuboidRegion.class).stream().findFirst().map(farm -> {
                 final Location min = farm.getMin();
                 final Location max = farm.getMax();
                 return new Location(world, (min.getX() + max.getX()) / 2 + 0.5, min.getY() + 1,
                         (min.getZ() + max.getZ()) / 2 + 0.5);
-            });
+            }).stream().toList();
         }
 
-        return structureId(workplace).flatMap(holding(site)::find)
-                .map(structure -> standOn(world, structure, WORK_POINT));
+        final PlacedStructure structure = structureId(settler.getAssignment()).flatMap(holding(site)::find).orElse(null);
+        final int index = structure == null || structure.getJob() == null
+                ? -1 : structure.getJob().getStaff().indexOf(settler.getId());
+        if (index < 0) {
+            return List.of();
+        }
+        return shapes.boundsOf(world, structure.getType(), structure.getStage(), structure.getPosition())
+                .map(bounds -> new WorkRing(world, bounds).way(from, index))
+                .orElseGet(List::of);
     }
 
     @Override

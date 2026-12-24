@@ -26,7 +26,6 @@ import org.mockito.ArgumentCaptor;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -551,7 +550,7 @@ class SceneMobTest {
         final Location second = fixture.at(-10, 64, 0);
         final AtomicReference<Location> post = new AtomicReference<>(first);
         final TestMob mob = fixture.spawn(created ->
-                created.getAi().add(new PostComponent(created, () -> Optional.of(post.get()))));
+                created.getAi().add(new PostComponent(created, () -> List.of(post.get()))));
         fixture.watcher();
         when(fixture.pathfinder.getCurrentPath()).thenReturn(mock(Pathfinder.PathResult.class));
         mob.tick();

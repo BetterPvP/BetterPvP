@@ -48,7 +48,10 @@ public class GuiRegistry {
         armoury("armoury_empty", 0x806E5E);
         armoury("armoury_error", 0xF08060);
         textStyle("core", "armoury_primary", text -> text.color(TextColor.color(0x281206)).shadowColor(ShadowColor.none()));
+        textStyle("core", "armoury_title_error", text -> shaded(text.font(Resources.Font.UI_LARGE), 0xF08060));
+        textStyle("core", "armoury_own", GuiRegistry::shadowed);
         elementType("core", "text_icons", new TextIconsElement());
+        elementType("core", "portrait", new PortraitElement());
 
         sound("core", "click", "minecraft:ui.button.click");
         sound("core", "open", "minecraft:item.book.page_turn");
@@ -67,7 +70,12 @@ public class GuiRegistry {
     }
 
     private static Component shaded(Component text, int colour) {
-        return text.color(TextColor.color(colour)).shadowColor(ShadowColor.shadowColor(14, 13, 20, 255));
+        return shadowed(text.color(TextColor.color(colour)));
+    }
+
+    /** Leaves the text its own colour, such as a rarity's. */
+    private static Component shadowed(Component text) {
+        return text.shadowColor(ShadowColor.shadowColor(14, 13, 20, 255));
     }
 
     public void action(String namespace, String name, ActionHandler handler) {

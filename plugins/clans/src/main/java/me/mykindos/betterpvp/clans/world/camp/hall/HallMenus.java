@@ -35,8 +35,9 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Opens the Great Hall's menus, all reached from the Steward: the hub, and under it the settlers, the hiring board,
- * the crews, the construction menu, upgrades and the camp's permissions.
+ * Opens the Great Hall's menus, all reached from the Steward: the Great Hall menu of {@link HallScreens}, and the
+ * inventory hub with the settlers, the hiring board, the crews, the construction menu, upgrades and the camp's
+ * permissions.
  */
 @Singleton
 @Getter(AccessLevel.PACKAGE)
@@ -61,6 +62,7 @@ public class HallMenus {
     private final StructureMenus structureMenus;
     private final Harbourmaster harbourmaster;
     private final GuestQuarters guestQuarters;
+    private final HallScreens screens;
 
     @Inject
     HallMenus(@NotNull ClanManager clanManager,
@@ -72,7 +74,7 @@ public class HallMenus {
               @NotNull CampRecruitment recruitment,
               @NotNull RecruitConfig recruitConfig, @NotNull CampProsperity prosperity, @NotNull CampStore store, @NotNull CampUpgrades upgrades,
               @NotNull StructureMenus structureMenus, @NotNull Harbourmaster harbourmaster,
-              @NotNull GuestQuarters guestQuarters) {
+              @NotNull GuestQuarters guestQuarters, @NotNull HallScreens screens) {
         this.clanManager = clanManager;
         this.permissions = permissions;
         this.structures = structures;
@@ -92,9 +94,13 @@ public class HallMenus {
         this.structureMenus = structureMenus;
         this.harbourmaster = harbourmaster;
         this.guestQuarters = guestQuarters;
+        this.screens = screens;
     }
 
-    /** The hub for camp {@code key}, for members of its clan only. */
+    /**
+     * The Great Hall menu for camp {@code key}, for members of its clan only. A sneaking player gets the inventory hub,
+     * which leads to what the menu has no page for: hiring, crews, upgrades and permissions.
+     */
     public void openHub(@NotNull Player player, @NotNull SiteKey key) {
         final boolean member = clanManager.getClanById(key.getOwnerId())
                 .flatMap(clan -> clan.getMemberByUUID(player.getUniqueId()))
@@ -103,7 +109,11 @@ public class HallMenus {
             refuse(player, "clans.camp.hall.members_only");
             return;
         }
-        new GreatHallMenu(this, player, key).show(player);
+        if (player.isSneaking()) {
+            new GreatHallMenu(this, player, key).show(player);
+        } else {
+            screens.openStart(player, key);
+        }
     }
 
     boolean isLeader(@NotNull Player player, @NotNull SiteKey key) {

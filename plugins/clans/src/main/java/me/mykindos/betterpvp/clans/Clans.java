@@ -77,6 +77,8 @@ public class Clans extends BPvPPlugin {
             final CoreServices services = core.getServices();
             component = DaggerClansComponent.factory().create(this, services, shops(), champions(), progression());
 
+            services.guiScreens().load("clans", Clans.class);
+
             Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Clans"));
 
             enableFeatures(services, component.features());

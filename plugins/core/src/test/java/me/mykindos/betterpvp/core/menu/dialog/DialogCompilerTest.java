@@ -144,6 +144,18 @@ class DialogCompilerTest {
     }
 
     @Test
+    @DisplayName("one line is as wide as art that reaches the right edge measures, so the client never wraps that art")
+    void artAtTheRightEdgeHasALineAsWide() {
+        final DialogCanvas canvas = new DialogCanvas(200, 18);
+        final CanvasElement art = canvas.art(100, 0, '\uE004', 100, 9);
+
+        final List<Component> children = DialogCompiler.body(canvas, index -> null).children();
+
+        assertEquals(201, art.getX() + art.getWidth());
+        assertEquals(201, position(children, children.size())[1]);
+    }
+
+    @Test
     @DisplayName("AC4: the body has enough lines for the lowest element to fit inside it")
     void ac4_bodyFitsTallestElement() {
         final DialogCanvas canvas = new DialogCanvas(200);

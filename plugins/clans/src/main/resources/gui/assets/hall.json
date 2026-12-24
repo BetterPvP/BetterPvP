@@ -1,0 +1,8 @@
+{
+  "canvas": {"width": 460},
+  "assets": [
+    {"icon": "hall/wood_small", "width": 16, "height": 16},
+    {"icon": "hall/stone_small", "width": 16, "height": 16},
+    {"icon": "hall/iron_small", "width": 16, "height": 16}
+  ]
+}

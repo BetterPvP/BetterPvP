@@ -137,6 +137,11 @@ registry.formatter("percent", (value, args) -> ...);
 Core registers `core:text_icons`: text followed by clickable icons placed wherever the text ends, such as a title and its
 buttons (properties `text`, `style`, `text_y`, `gap`, `spacing`, `icons`; list its sprites in `assets`).
 
+`core:portrait` draws the upper body of a player skin in 3D, through the pack's text shader. Its `texture` is a template
+that names the skin's 64x64 texture, and its `size` is an even number from 8 to 64. It starts on a later 9 px row than the
+art behind it. Its `tooltip` only covers the 8 px corner the client knows about, so an `armoury_clear` button below it
+carries the same tooltip for the rest.
+
 An `ElementType` draws through its `RenderContext`: `art(asset, x, y)`, `glyph(asset)`, `text(...)`, `styled(...)`,
 `click(action)` and `evaluate(binding)`. It can only draw art its node declared in `assets`.
 
@@ -184,7 +189,8 @@ The plugin and the generator assign glyph codes by the same rule (`ScreenAssets`
   bound sprite that is not declared fails when the screen renders, not at validation, so check with
   `GuiScreens.hasSprite` before drawing a sprite that may be missing and fall back to one that exists.
 - A sprite name is a path under `textures/gui/icons/`, or under `textures/` when the icons folder has no such file, so
-  existing pack textures (skill icons, menu icons) work without copies.
+  existing pack textures (skill icons, menu icons) work without copies. A PNG that is a whole multiple of the size a
+  screen draws it at keeps its detail, up to 256 px a side.
 - An animated `icon` whose frames stacked are taller than 256 px draws each frame as its own glyph, all at one spot,
   and the text shader shows only the frame the clock is on (`frames:` assets, frame data in the corner pixels).
 - Arabic, Chinese, Japanese and Korean text snaps to 9 px rows.

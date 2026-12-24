@@ -14,12 +14,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /** The settler numbers as the shipped settlers.yml gives them. */
-final class ShippedSettlers {
+public final class ShippedSettlers {
 
     private ShippedSettlers() {
     }
 
-    static SettlerConfig config() {
+    public static SettlerConfig config() {
         return config(yaml -> {
         });
     }

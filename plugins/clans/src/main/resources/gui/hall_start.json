@@ -1,0 +1,37 @@
+{
+  "canvas": {"width": 460, "height": 271},
+  "name": {"key": "clans.camp.hall.title"},
+  "state": {},
+  "actions": ["resources", "build", "settlers"],
+  "elements": [
+    {"icon": "hall/page_start", "width": 460, "height": 252},
+    {"icon": "hall/frame_bottom", "y": 252, "width": 460, "height": 19},
+    {"text": {"key": "clans.camp.hall.title"}, "x": 120, "y": 9, "width": 220, "align": "center", "style": "armoury_title"},
+    {"button": "armoury_clear", "x": 44, "y": 57, "width": 120, "height": 166, "hover": "armoury_light", "on_click": "resources"},
+    {"icon": "hall/resources", "x": 65, "y": 89, "width": 78, "height": 78, "on_click": "resources"},
+    {
+      "text": {"key": "clans.camp.hall.resources.name"},
+      "x": 52,
+      "y": 197,
+      "width": 104,
+      "align": "center",
+      "style": "armoury_name",
+      "on_click": "resources"
+    },
+    {"button": "armoury_clear", "x": 170, "y": 57, "width": 120, "height": 166, "hover": "armoury_light", "on_click": "build"},
+    {"icon": "hall/build", "x": 191, "y": 89, "width": 78, "height": 78, "on_click": "build"},
+    {"text": {"key": "clans.camp.hall.build.name"}, "x": 178, "y": 197, "width": 104, "align": "center", "style": "armoury_name", "on_click": "build"},
+    {"button": "armoury_clear", "x": 296, "y": 57, "width": 120, "height": 166, "hover": "armoury_light", "on_click": "settlers"},
+    {"icon": "hall/settlers", "x": 317, "y": 89, "width": 78, "height": 78, "on_click": "settlers"},
+    {
+      "text": {"key": "clans.camp.hall.settlers.name"},
+      "x": 304,
+      "y": 197,
+      "width": 104,
+      "align": "center",
+      "style": "armoury_name",
+      "on_click": "settlers"
+    }
+  ],
+  "exit": {"label": {"key": "clans.camp.hall.close"}, "width": 80}
+}

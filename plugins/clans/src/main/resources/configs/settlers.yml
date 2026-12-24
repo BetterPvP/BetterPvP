@@ -69,6 +69,11 @@ looks:
   steward:
     skin: settler_steward
 
+# The texture each skin above wears, which menus draw a settler's portrait from. A skin not listed here wears the
+# texture of its own name.
+portraits:
+  skin_farmer: farmer
+
 # A settler's name is one first name and one byname.
 names:
   first:

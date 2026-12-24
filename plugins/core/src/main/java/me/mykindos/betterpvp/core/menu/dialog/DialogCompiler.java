@@ -83,7 +83,10 @@ final class DialogCompiler {
                         pressedHover != null && element.getHover() == pressedHover));
                 cursor = element.getX() + element.getWidth();
             }
-            appendGap(body, cursor, canvas.getWidth(), elements, reaching, clicks);
+            // Art that reaches the right edge measures 1 px past it, and the client sizes the text block by wrapping it
+            // again at its widest line. One line that wide keeps the block from growing by a line for each such art.
+            final int right = line == lines - 1 ? canvas.getWidth() + 1 : canvas.getWidth();
+            appendGap(body, cursor, right, elements, reaching, clicks);
         }
         return body.build();
     }

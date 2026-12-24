@@ -103,8 +103,9 @@ move and an advance.
 
 A `Job` keeps its progress at a checkpoint and its rate since then. `progress(now)` is worked out from the clock, so a
 job finishes while its world is unloaded. Each `JobRule` from the site can hold a job or set its rate. Holds are named,
-and a job runs only with none. Rates from every rule multiply. Any change of pace takes a checkpoint first. Rules only
-govern running jobs, so a finished job waits to be claimed whatever changes around it.
+and a job runs only with none. Rates from every rule multiply. Any change of pace takes a checkpoint first. A rule with
+`holdsOnlyTheStart` never holds a job that has run at all (`Job.hasStarted`). Rules only govern unfinished jobs, so a
+finished job waits to be claimed whatever changes around it.
 
 `StructureStatusTracker.refresh` applies the rules, brings back self-repaired structures and fires
 `StructureStatusChangeEvent` for every status that changed since it last looked.

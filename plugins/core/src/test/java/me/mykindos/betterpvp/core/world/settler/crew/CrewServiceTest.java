@@ -249,11 +249,9 @@ class CrewServiceTest {
         fixture.site.limits = new CrewLimits(2, 4.0, Map.of(), 0.1);
         final PlacedStructure hall = fixture.advancing();
         final Settler first = fixture.builder(3);
-        final Settler second = fixture.builder(2);
+        final Settler second = fixture.builder(1);
         fixture.enlist(hall, first);
         fixture.enlist(hall, second);
-        fixture.applyRule(hall);
-        first.changeState(SettlerState.STRIKING, 0);
         fixture.applyRule(hall);
         assertTrue(hall.getJob().isHeld());
 

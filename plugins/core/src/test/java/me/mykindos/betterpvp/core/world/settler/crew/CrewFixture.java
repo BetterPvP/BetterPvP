@@ -155,7 +155,7 @@ final class CrewFixture implements AutoCloseable {
     /** Applies the crew rule to the job the way construction does, so it is held or running. */
     void applyRule(@NotNull PlacedStructure structure) {
         final Job job = structure.getJob();
-        if (rule.holds(CAMP, structure, job)) {
+        if (!(job.hasStarted(now) && rule.holdsOnlyTheStart()) && rule.holds(CAMP, structure, job)) {
             if (!job.getHolds().contains(CrewRule.ID)) {
                 job.hold(CrewRule.ID, now);
             }

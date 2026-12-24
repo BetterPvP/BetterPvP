@@ -44,7 +44,7 @@ assignment).
 
 `crew/`, Builders on construction jobs:
 
-- `CrewRule`: the `crew` job rule. It holds a job short of Workforce and sets its rate to the crew's speed.
+- `CrewRule`: the `crew` job rule. It holds a job short of Workforce until it starts and sets its rate to the crew's speed.
 - `CrewService`: joins Builders to crews and lets crews go.
 - `CrewSpeed`: a crew's speed, each Builder's share of it and the Speed it wastes.
 - `BuilderStats`: what one Builder brings to one job: Workforce, Speed, efficiency, trade and compatible trades.
@@ -127,8 +127,9 @@ needs the upgrade's `workforce`. An unknown type, stage or upgrade needs 0, and 
 its listed time.
 
 Each member's `BuilderStats` come from `SettlerSite.builderStats` for this job beside this crew. A striker, a settler no
-longer on the roster and a Builder the site gives no stats for bring nothing. `holds` is true while the summed
-Workforce is below the threshold. `rate` is the crew's speed, or 1 with no working crew.
+longer on the roster and a Builder the site gives no stats for bring nothing. `holds` is true while the summed Workforce
+is below the threshold, and it holds only the start (`holdsOnlyTheStart`). A job that has run at all never waits for its
+crew again, so it always finishes on its timer. `rate` is the crew's speed and at least 1, also with no crew left.
 
 `CrewSpeed.of` ranks the crew by Speed. The fastest counts its full Speed and every other one its Speed times its
 efficiency. A Builder whose compatible trades include another member's trade counts fully whatever its rank, plus
@@ -137,8 +138,8 @@ efficiency. A Builder whose compatible trades include another member's trade cou
 
 Leaving a crew:
 
-- Unassigning a Builder takes it off the staff at once (on `SettlerAssignedEvent`), and the job pauses if the rest fall
-  short. `SettlerService` refuses it while the job runs, through the site's `jobRunning`.
+- Unassigning a Builder takes it off the staff at once (on `SettlerAssignedEvent`). `SettlerService` refuses it
+  while the job runs, through the site's `jobRunning`.
 - A member that leaves the roster is dropped from the staff at the next sweep.
 - When a job's time is up, its crew is let go once, before anyone claims the structure. Each member still on the roster
   gets one more `jobsFinished`, the site's `crewFinished` hears the crew, the staff is cleared and each Builder is

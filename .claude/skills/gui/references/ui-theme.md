@@ -38,7 +38,7 @@ nothing else on the screen takes that tint.
 | Card with a riveted top bar | `armoury_card` | `armoury_card_chosen`, hover `armoury_light` |
 | Progress step | `armoury_step` | `armoury_step_chosen`, hover `armoury_light` |
 | Hanging plate, 140x184 or 109x184 | `skill_banner`, `skill_banner_narrow` | `_chosen` of each, hover of the same name |
-| Popup, 26 px header with the title at y 8 | `armoury_popup`, in `backdrop` when fields and buttons sit inside it | |
+| Popup, 27 px header with the title at y 8 | `armoury_popup`, in `backdrop` when fields and buttons sit inside it | |
 | Shelf of a cabinet, 132x56 | `armoury_clear` | hover `cabinet_shelf`, a line around the opening and a slightly lighter edge |
 | Button to the previous page | `armoury_button`, its text starts with `←` (`→` in Arabic) | same as button |
 | Click area over drawn art | `armoury_clear` | hover `armoury_light` |
@@ -65,8 +65,12 @@ size.
 
 ## Rules
 
-- The iron frame is 5 px. The header band runs from y 4 to 27 with the title centred and large at y 9, Back on the left
-  and one secondary button or a counter on the right. Content starts at y 35 or lower.
+- The iron frame is 5 px. The header band is 23 px inside, from y 5 to 27, with the title large at y 9, Back on the left
+  and one secondary button or a counter on the right. Buttons there are 15 px tall at y 9, and a counter's text is at
+  y 13. Content starts at y 35 or lower.
+- Every menu leaves 15 px empty between the frame and the header's outer buttons and counter, on both sides. On a 460 px
+  canvas the left button starts at x 20 and the right one ends at x 440.
+- A title with its shadow has the same space above and below it in its header. The shadow adds 1 px at the bottom.
 - Light comes from the top left, in flat steps. No smooth gradients, blur or noise.
 - One art pixel is one GUI pixel. Icons scale by whole steps.
 - Pieces stand on or hang from something, such as a shelf, a plate or a bar. Nothing floats on the wall.

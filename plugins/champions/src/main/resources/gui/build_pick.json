@@ -71,9 +71,9 @@
         }
       ]
     },
-    { "button": "armoury_button", "x": 12, "y": 9, "width": 52, "height": 16, "label": { "key": "champions.menu.screen.back" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "leave" },
-    { "text": "{title}", "x": 72, "y": 9, "width": 316, "align": "center", "style": "armoury_title" },
-    { "text": { "key": "champions.menu.pick.step", "args": ["{step}", "{count}"] }, "x": 400, "y": 13, "width": 46, "align": "right", "style": "armoury_muted" },
+    { "button": "armoury_button", "x": 20, "y": 9, "width": 52, "height": 15, "label": { "key": "champions.menu.screen.back" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "leave" },
+    { "text": "{title}", "x": 80, "y": 9, "width": 300, "align": "center", "style": "armoury_title" },
+    { "text": { "key": "champions.menu.pick.step", "args": ["{step}", "{count}"] }, "x": 394, "y": 13, "width": 46, "align": "right", "style": "armoury_muted" },
     {
       "switch": "{optionCount}",
       "cases": {

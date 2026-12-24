@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.jar.JarFile;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -66,6 +67,19 @@ class JarSyncTest {
         assertEquals(List.of(), sync());
         try (Stream<Path> jars = Files.list(joined)) {
             assertEquals(0, jars.count());
+        }
+    }
+
+    @Test
+    void joinedJarKeepsItsFolders() throws Exception {
+        write(box.resolve("core.jar"), Map.of("configs/", "", "configs/world/", "", "configs/world/sites.yml", "a"));
+        write(built.resolve("core.jar"), Map.of("configs/", "", "configs/world/", "", "configs/world/sites.yml", "b"));
+
+        assertEquals(List.of("core.jar configs/world/sites.yml"), sync());
+        // Plugins find their default configs through these entries
+        try (JarFile jar = new JarFile(joined.resolve("core.jar").toFile())) {
+            assertEquals(List.of("configs/", "configs/world/", "configs/world/sites.yml"),
+                    jar.stream().map(ZipEntry::getName).sorted().toList());
         }
     }
 

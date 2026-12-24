@@ -127,8 +127,8 @@ needs the upgrade's `workforce`. An unknown type, stage or upgrade needs 0, and 
 its listed time.
 
 Each member's `BuilderStats` come from `SettlerSite.builderStats` for this job beside this crew. A striker, a settler no
-longer on the roster and a Builder the site gives no stats for bring nothing. `holds` is true while the
-job has not started and the summed Workforce is below the threshold. A started job (`Job.started`) never waits for its
+longer on the roster and a Builder the site gives no stats for bring nothing. `holds` is true while the summed Workforce
+is below the threshold, and it holds only the start (`holdsOnlyTheStart`). A job that has run at all never waits for its
 crew again, so it always finishes on its timer. `rate` is the crew's speed and at least 1, also with no crew left.
 
 `CrewSpeed.of` ranks the crew by Speed. The fastest counts its full Speed and every other one its Speed times its

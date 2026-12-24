@@ -35,8 +35,6 @@ public class Job {
     private double rate = 1.0;
     /** Why it is paused, if it is. It runs only while this is empty. */
     private Set<String> holds = new LinkedHashSet<>();
-    /** Whether it has run at all, which is when no rule held it for the first time. */
-    private boolean started;
     /** What was paid for it, which is what cancelling hands back. */
     private ResourceCost spent = ResourceCost.NONE;
     /** Whoever is working on it. */
@@ -70,6 +68,11 @@ public class Job {
             current += (double) Math.max(0, now - checkpointAt) * rate / durationMillis;
         }
         return Math.clamp(current, 0.0, 1.0);
+    }
+
+    /** Whether it has run at all. A job held since it was placed has not. */
+    public boolean hasStarted(long now) {
+        return progress(now) > 0;
     }
 
     public boolean isDone(long now) {

@@ -109,7 +109,7 @@ class CrewMenu extends AbstractGui implements Windowed {
         final long now = menus.getTracker().now();
         final int threshold = menus.getRule().threshold(structure, job);
         final int workforce = menus.getRule().workforce(key, structure, job);
-        final double speed = job.isStarted() ? job.getRate() : menus.getRule().speed(key, structure, job);
+        final double speed = job.hasStarted(now) ? job.getRate() : menus.getRule().speed(key, structure, job);
         final Component name = menus.getCatalogue().find(structure.getType())
                 .map(StructureType::getDisplayName)
                 .orElse(Component.text(structure.getType()));
@@ -119,7 +119,7 @@ class CrewMenu extends AbstractGui implements Windowed {
                 .hideAdditionalTooltip(true)
                 .displayName(name.color(NamedTextColor.YELLOW).decorate(TextDecoration.BOLD))
                 .lore(CrewJobsMenu.jobName(job).color(NamedTextColor.GRAY));
-        if (!job.isStarted()) {
+        if (!job.hasStarted(now)) {
             view.lore(Translations.component("clans.settler.crew.workforce", Component.text(workforce, NamedTextColor.WHITE),
                     Component.text(threshold, NamedTextColor.WHITE)).color(workforce >= threshold ? NamedTextColor.GREEN : NamedTextColor.RED));
         }

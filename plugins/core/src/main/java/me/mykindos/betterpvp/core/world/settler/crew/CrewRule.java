@@ -46,7 +46,12 @@ public class CrewRule implements JobRule {
 
     @Override
     public boolean holds(@NotNull SiteKey site, @NotNull PlacedStructure structure, @NotNull Job job) {
-        return !job.isStarted() && workforce(site, structure, job) < threshold(structure, job);
+        return workforce(site, structure, job) < threshold(structure, job);
+    }
+
+    @Override
+    public boolean holdsOnlyTheStart() {
+        return true;
     }
 
     @Override

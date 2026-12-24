@@ -141,11 +141,13 @@ class CrewRuleTest {
         job.getStaff().add(first.getId());
         fixture.applyRule(hall);
         assertTrue(job.isHeld());
-        assertFalse(job.isStarted(), "it still waits for its crew");
+        fixture.now += Duration.ofMinutes(1).toMillis();
+        assertFalse(job.hasStarted(fixture.now), "it still waits for its crew");
 
         job.getStaff().add(second.getId());
         fixture.applyRule(hall);
-        assertTrue(job.isStarted());
+        fixture.now += 1;
+        assertTrue(job.hasStarted(fixture.now));
         assertEquals(2.5, job.getRate(), 1e-9);
 
         fixture.settlers.remove(CAMP, first.getId(), SettlerLeaveReason.DISMISSED);

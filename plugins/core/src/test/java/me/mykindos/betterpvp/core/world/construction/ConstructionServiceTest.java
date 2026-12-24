@@ -265,7 +265,6 @@ class ConstructionServiceTest {
         final PlacedStructure hall = build("hall").getStructure();
         final Worksite worksite = sites.worksite(world).orElseThrow();
 
-        assertTrue(hall.getJob().isStarted());
         siege[0] = true;
         tracker.refresh(worksite);
         assertEquals(StructureStatus.PAUSED, hall.status(now.get()), "a started job still pauses for a siege");
@@ -279,15 +278,40 @@ class ConstructionServiceTest {
     }
 
     @Test
-    void aJobCountsAsStartedOnlyOnceNothingHoldsIt() {
-        final boolean[] waiting = {true};
-        site.rules.add(rule("crew", () -> waiting[0], 1.0));
-        final PlacedStructure hall = build("hall").getStructure();
-        assertFalse(hall.getJob().isStarted());
+    void aRuleThatHoldsOnlyTheStartNeverPausesAJobThatHasRun() {
+        final boolean[] shortHanded = {true};
+        site.rules.add(new JobRule() {
+            @Override
+            public @NotNull String id() {
+                return "crew";
+            }
 
-        waiting[0] = false;
-        tracker.refresh(sites.worksite(world).orElseThrow());
-        assertTrue(hall.getJob().isStarted());
+            @Override
+            public boolean holds(@NotNull SiteKey key, @NotNull PlacedStructure structure, @NotNull Job job) {
+                return shortHanded[0];
+            }
+
+            @Override
+            public boolean holdsOnlyTheStart() {
+                return true;
+            }
+        });
+        final PlacedStructure hall = build("hall").getStructure();
+        final Worksite worksite = sites.worksite(world).orElseThrow();
+        now.addAndGet(MINUTE);
+        tracker.refresh(worksite);
+        assertEquals(StructureStatus.PAUSED, hall.status(now.get()), "it has not started");
+
+        shortHanded[0] = false;
+        tracker.refresh(worksite);
+        now.addAndGet(MINUTE);
+        shortHanded[0] = true;
+        tracker.refresh(worksite);
+        assertEquals(StructureStatus.UNDER_CONSTRUCTION, hall.status(now.get()));
+
+        hall.getJob().hold("crew", now.get());
+        tracker.refresh(worksite);
+        assertEquals(StructureStatus.UNDER_CONSTRUCTION, hall.status(now.get()), "a job paused halfway goes on");
     }
 
     @Test

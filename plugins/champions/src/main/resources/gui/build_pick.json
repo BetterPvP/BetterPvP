@@ -27,7 +27,11 @@
       "elements": [
         { "button": "armoury_card", "selected": "{skill.equipped}", "selected_style": "armoury_card_chosen", "width": 146, "height": 88, "hover": "armoury_light", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
         { "icon": "{skill.icon}", "x": 8, "y": 12, "width": 32, "height": 32, "tooltip": "{skill.tip}", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
-        { "text": "{skill.name}", "x": 46, "y": 24, "width": 96, "wrap": true, "max_lines": 2, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } },
+        {
+          "when": "{skill.long}",
+          "then": [ { "text": "{skill.name}", "x": 46, "y": 20, "width": 96, "wrap": true, "max_lines": 2, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } } ],
+          "else": [ { "text": "{skill.name}", "x": 46, "y": 24, "width": 96, "style": "armoury_name", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } } ]
+        },
         { "text": "{skill.summary}", "x": 9, "y": 51, "width": 130, "wrap": true, "max_lines": 3, "style": "armoury_text", "on_click": { "call": "pick", "args": { "skill": "{skill.id}" } } }
       ]
     },
@@ -67,9 +71,9 @@
         }
       ]
     },
-    { "button": "armoury_button", "x": 12, "y": 9, "width": 52, "height": 16, "label": { "key": "champions.menu.screen.back" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "leave" },
-    { "text": "{title}", "x": 72, "y": 9, "width": 316, "align": "center", "style": "armoury_title" },
-    { "text": { "key": "champions.menu.pick.step", "args": ["{step}", "{count}"] }, "x": 400, "y": 13, "width": 46, "align": "right", "style": "armoury_muted" },
+    { "button": "armoury_button", "x": 20, "y": 9, "width": 52, "height": 15, "label": { "key": "champions.menu.screen.back" }, "label_style": "armoury_text", "hover": "armoury_light", "pressed": true, "on_click": "leave" },
+    { "text": "{title}", "x": 80, "y": 9, "width": 300, "align": "center", "style": "armoury_title" },
+    { "text": { "key": "champions.menu.pick.step", "args": ["{step}", "{count}"] }, "x": 394, "y": 13, "width": 46, "align": "right", "style": "armoury_muted" },
     {
       "switch": "{optionCount}",
       "cases": {

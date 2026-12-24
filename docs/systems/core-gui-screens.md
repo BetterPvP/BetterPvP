@@ -145,7 +145,7 @@ An `ElementType` draws through its `RenderContext`: `art(asset, x, y)`, `glyph(a
 The pack must contain every piece of art before anyone opens a screen. The generator reads the screen folders:
 
 ```bash
-python tools/gui/build_gui.py --screens core=../BetterPvP/core/src/main/resources --schema-out ../BetterPvP/core/src/main/resources/gui/schema/theme.schema.json --previews ../previews
+python tools/gui/build_gui.py --screens core=../BetterPvP/core/src/main/resources --schema-out ../BetterPvP/core/src/main/resources/gui/schema/theme.schema.json --previews ../previews --vanilla ../client/assets
 ```
 
 - It checks every file against the schemas, then writes glyphs to `textures/font/gui/<namespace>/`, the font
@@ -161,7 +161,8 @@ python tools/gui/build_gui.py --screens core=../BetterPvP/core/src/main/resource
   for normal buttons and tabs) and `rim` (a green ring, for primary buttons). Icons are
   `icons/<name>.png`, animated ones with their frames stacked top to bottom. Not `gui/sprites/`, which the game
   stitches into the GUI atlas.
-- `--previews` writes a PNG of each screen at GUI scale 3 with English text, for review without logging in.
+- `--previews` writes a PNG of each screen at GUI scale 3 with English text, for review without logging in. It needs
+  `--vanilla`, a folder the client jar's `assets` folder was extracted to, for the font.
 
 The plugin and the generator assign glyph codes by the same rule (`ScreenAssets`, `build_gui.py`).
 `plugins/core/src/test/resources/gui-golden/` holds a fixture and its expected glyphs, and both test suites check it.

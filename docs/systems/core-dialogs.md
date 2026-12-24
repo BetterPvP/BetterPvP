@@ -41,7 +41,7 @@ sessions.open(player, DialogScreen.builder()
 ## How it works
 
 - **Body.** Each element sits on the 9 px text line that holds its top. The compiler reaches its x with space-font
-  advances and shifts it down the rest of the way with a generated font (`betterpvp:rpg/down_N`, `betterpvp:ui/down_N`).
+  advances and shifts it down the rest of the way with a generated font (`betterpvp:vanilla/down_N`, `betterpvp:ui/down_N`).
   Lines draw left to right, lower lines over higher ones. The body gets enough lines for the lowest element. The
   client centres every line of a `plain_message`, so each line is padded to the full canvas width.
 - **Backdrop.** Compiled into the title with zero net advance and no shadow, so the client draws it from 15 px left of

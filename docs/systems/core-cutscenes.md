@@ -74,6 +74,11 @@ Spectator mode already blocks movement, damage in and out, skill activation and 
 adds only what it does not: ESC-dismount, spectate-teleport, and disconnect. `CutsceneOriginStore` persists the
 viewer's position and game mode **before** the game mode changes, so a crash mid-cutscene is recoverable on rejoin.
 
+While a question is up the viewer is in survival, but their view stays on the camera marker: the same guard that refuses
+ESC refuses the release that comes with the game mode change. The server only takes a target off a player in spectator,
+and throws otherwise, so `CameraMarker.release` puts them in spectator first. A client whose view is never released
+can't move or look around, although its hand still draws.
+
 ## Letterbox
 
 The top bar rides the boss-bar overlay and the bottom bar the action bar, because each sits a fixed GUI-pixel

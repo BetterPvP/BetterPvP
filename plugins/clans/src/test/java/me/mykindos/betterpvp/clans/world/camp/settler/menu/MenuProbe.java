@@ -5,6 +5,8 @@ import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
+import me.mykindos.betterpvp.core.inventory.window.AbstractSingleWindow;
+import me.mykindos.betterpvp.core.inventory.window.WindowManager;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -44,6 +46,11 @@ public final class MenuProbe {
         } catch (ClassNotFoundException exception) {
             throw new IllegalStateException(exception);
         }
+    }
+
+    /** The menu {@code player} has open, once one was shown for real. */
+    public static AbstractGui opened(Player player) {
+        return ((AbstractSingleWindow) WindowManager.getInstance().getOpenWindow(player)).getGui();
     }
 
     public static Optional<ItemView> view(AbstractGui gui, int slot) {

@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.core.world.site.TransitTiming;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -23,8 +24,12 @@ public interface Landfall {
     /** The display name, shown during the voyage and on arrival. */
     @NotNull Component displayName();
 
-    /** The arrival schedule for voyages to this destination. */
-    @NotNull TransitTiming timing();
+    /**
+     * The arrival schedule for voyages to this destination.
+     *
+     * @param originId the site the crew departs from, or null when they are not at one
+     */
+    @NotNull TransitTiming timingFrom(@Nullable String originId);
 
     /**
      * Places the crew at the destination, provisioning it first if it does not exist yet. Called once on arrival, with

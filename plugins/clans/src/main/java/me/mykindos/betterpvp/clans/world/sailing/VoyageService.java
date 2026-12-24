@@ -6,6 +6,7 @@ import lombok.CustomLog;
 import lombok.RequiredArgsConstructor;
 import me.mykindos.betterpvp.clans.world.ship.Berth;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
+import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.TransitTiming;
 import me.mykindos.betterpvp.core.world.site.crew.Crew;
 import me.mykindos.betterpvp.core.world.site.crew.CrewService;
@@ -18,6 +19,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +30,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Runs voyages: moves a crew into the staging world, rolls for arrival, and hands them to their destination together.
@@ -45,6 +48,7 @@ public class VoyageService implements Listener {
     private final CrewService crewService;
     private final Sailors sailors;
     private final VoyageCues cues;
+    private final SiteInstances instances;
 
     /** Captains whose voyage is being started. Allocating a world is async, so two clicks would start two voyages. */
     private final Set<UUID> opening = ConcurrentHashMap.newKeySet();
@@ -54,11 +58,12 @@ public class VoyageService implements Listener {
 
     @Inject
     VoyageService(@NotNull Ocean ocean, @NotNull CrewService crewService, @NotNull Sailors sailors,
-                  @NotNull VoyageCues cues) {
+                  @NotNull VoyageCues cues, @NotNull SiteInstances instances) {
         this.ocean = ocean;
         this.crewService = crewService;
         this.sailors = sailors;
         this.cues = cues;
+        this.instances = instances;
     }
 
     /**
@@ -74,13 +79,13 @@ public class VoyageService implements Listener {
 
         return ocean.claim().thenApply(water -> {
             crewService.depart(crew);
-            final Voyage voyage = new Voyage(crew, destination, destination.timing(), water.getName(),
-                    System.currentTimeMillis());
+            final Voyage voyage = new Voyage(crew, destination,
+                    destination.timingFrom(originOf(crew)), water.getName());
             voyages.add(voyage);
 
             try {
                 // A voyage that could not move its crew must not stay registered. Left rolling, it would teleport
-                // players to the destination a minute later from wherever they happened to be.
+                // players to the destination later from wherever they happened to be.
                 if (!setSail(voyage)) {
                     abandon(voyage);
                     return false;
@@ -103,6 +108,11 @@ public class VoyageService implements Listener {
         });
     }
 
+    /** The site the crew's ship is moored at, or null when that world belongs to none. */
+    private @Nullable String originOf(@NotNull Crew crew) {
+        return instances.byWorld(crew.getWorldName()).map(instance -> instance.getKey().getSiteId()).orElse(null);
+    }
+
     /** Teleports the crew into the staging world, onto the ship they departed from. */
     private boolean setSail(@NotNull Voyage voyage) {
         final World water = Bukkit.getWorld(voyage.getOcean());
@@ -117,10 +127,17 @@ public class VoyageService implements Listener {
         }
 
         final Location deck = moored.get().getBoard();
+        final List<CompletableFuture<Boolean>> boarding = new ArrayList<>();
         for (Player sailor : sailors.aboard(voyage.getCrew())) {
-            sailors.move(sailor, deck);
+            boarding.add(sailors.move(sailor, deck));
             cues.castOff(sailor, voyage.getDestination().displayName());
         }
+
+        // A short crossing could otherwise end before a slow teleport does, and whoever was still on the way in would
+        // miss the landing. The limit keeps one teleport that never answers from holding everybody at sea.
+        CompletableFuture.allOf(boarding.toArray(CompletableFuture[]::new))
+                .orTimeout(45, TimeUnit.SECONDS)
+                .whenComplete((boarded, late) -> voyage.castOff(System.currentTimeMillis()));
         return true;
     }
 
@@ -134,10 +151,10 @@ public class VoyageService implements Listener {
     }
 
     /**
-     * One arrival roll per voyage, every ten seconds. Rolled per voyage rather than per player so that a crew always
+     * One arrival roll per voyage, every second. Rolled per voyage rather than per player so that a crew always
      * arrives at the same moment and in one group.
      */
-    @UpdateEvent(delay = 10_000)
+    @UpdateEvent(delay = 1000)
     public void rollForLandfall() {
         final long now = System.currentTimeMillis();
         for (Voyage voyage : voyages) {

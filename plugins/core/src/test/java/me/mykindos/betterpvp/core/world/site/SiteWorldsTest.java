@@ -6,6 +6,7 @@ import org.bukkit.Material;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,7 +22,7 @@ class SiteWorldsTest {
 
     private static Site site(String id, WorldSource source) {
         return new Site(id, Component.text(id), Material.GRASS_BLOCK, source, SitePolicy.builder().build(),
-                TransitTiming.DEFAULT, ArrivalPoints.DEFAULT_MARKER, ArrivalDistribution.random());
+                TransitTiming.DEFAULT, Map.of(), ArrivalPoints.DEFAULT_MARKER, ArrivalDistribution.random());
     }
 
     @Test

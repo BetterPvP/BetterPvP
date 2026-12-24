@@ -6,7 +6,8 @@ redesigned.
 # Armoury
 
 Status: Approved
-Reference: https://claude.ai/artifact/L8jQYGfsbtt9s58NAkspd9 (the `/build` menus)
+Reference: the `/build` screens as they are in the game. https://claude.ai/artifact/L8jQYGfsbtt9s58NAkspd9 shows the
+design they started from, and the screens win where the two differ.
 
 Black iron frames on a timber wall, lit by a forge. The theme is the look only. Every menu gets a layout of its own,
 worked out from what players do there.
@@ -35,11 +36,13 @@ nothing else on the screen takes that tint.
 | Main action, one per screen | `armoury_primary`, label `armoury_primary` | pressed, hover `armoury_ember` |
 | Card with a riveted top bar | `armoury_card` | `armoury_card_chosen`, hover `armoury_light` |
 | Progress step | `armoury_step` | `armoury_step_chosen`, hover `armoury_light` |
+| Hanging plate, 140x184 or 109x184 | `skill_banner`, `skill_banner_narrow` | `_chosen` of each, hover of the same name |
 | Popup, 26 px header with the title at y 8 | `armoury_popup`, in `backdrop` when fields and buttons sit inside it | |
-| Shelf of a cabinet, 132x56 | `armoury_clear` | hover `cabinet_shelf`, lights the opening and the name on the edge |
+| Shelf of a cabinet, 132x56 | `armoury_clear` | hover `cabinet_shelf`, a line around the opening and a slightly lighter edge |
 | Button to the previous page | `armoury_button`, its text starts with `←` (`→` in Arabic) | same as button |
 | Click area over drawn art | `armoury_clear` | hover `armoury_light` |
 | Numbered switch, up to four | sprites `armoury/coin_<n>_on`, `_set`, `_empty` | `armoury/coin_ring` around the one being looked at |
+| Passive trait or status | `badge()` around a 16 px icon | 22 px, or 16 px where space is short |
 
 ## Text styles
 
@@ -63,9 +66,22 @@ nothing else on the screen takes that tint.
 - Pieces stand on or hang from something, such as a shelf, a plate or a bar. Nothing floats on the wall.
 - No flavour text. An input shows only its limits. Tags are one or two plain words, shared between things that are alike.
 - Descriptions are one short sentence, on the screen where the player chooses. The full text is on hover.
-- An element has hover art or a tooltip, not both. Overlapping elements start on different 9 px rows (`y // 9`), the one
-  on top on the later row. `build_gui.py` reports breaks.
-- Not used: square tabs, icons floating on the wall, long descriptions on an overview, coloured backgrounds behind tags.
+- Hover is a thin line, 1 px and one flat colour, that traces everything the click covers. No glow, no second ring and
+  no tinted fill. The board that carries the name may turn a shade lighter. The line is pale on iron pieces and ember on
+  the main action, a class arch and a shelf.
+- Hover art hides while a menu scrolls. A 256 px canvas scrolls in windows under about 335 GUI px tall, 1080p at GUI
+  scale 4 included, so a menu has to read and work without it.
+- An icon and the single name beside it share one vertical middle. In a shelf, row, button or header that is the exact
+  middle of the opening, arrows included, so a 32 px icon in a 38 px opening has 3 px above and below. Rows of one set
+  are all the same height.
+- A button to the previous page starts with an arrow, in the header and in a popup.
+- A small dialog is one framed popup that holds its title, text, fields and buttons. Nothing is drawn behind it, neither
+  the wall nor a dimmed copy of the menu it came from. A background is drawn whole or left out, never cropped.
+- An element has hover art or a tooltip, not both. Where a piece needs both, its icon has the tooltip and the rest of
+  the piece the hover art. Overlapping elements start on different 9 px rows (`y // 9`), the one on top on the later
+  row. `build_gui.py` reports breaks.
+- Not used: square tabs, icons floating on the wall, long descriptions on an overview, many icons shown at once, coloured
+  backgrounds behind tags, glowing outlines.
 
 # Limestone
 

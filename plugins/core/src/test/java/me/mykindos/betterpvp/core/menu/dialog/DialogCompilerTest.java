@@ -65,7 +65,7 @@ class DialogCompilerTest {
 
         assertEquals(2, position[0]);
         assertEquals(37, position[1]);
-        assertEquals(Key.key("betterpvp", "rpg/down_2"), children.get(index).font());
+        assertEquals(Key.key("betterpvp", "vanilla/down_2"), children.get(index).font());
     }
 
     @Test

@@ -44,6 +44,8 @@ class BuildPages {
     private static final int MAX_TRAITS = 3;
     /** Room for a skill's name beside its icon on a shelf. */
     private static final int SHELF_NAME_WIDTH = 78;
+    /** Room for a skill's name beside its icon on a card. */
+    private static final int CARD_NAME_WIDTH = 96;
     private static final String SKILL_ICONS = "menu/gui/classes/skills/";
 
     private final GuiScreens screens;
@@ -125,7 +127,12 @@ class BuildPages {
                 "icon", skill == null ? "builds/empty_" + slot.name().toLowerCase() : icon(skill, slot),
                 "tip", skill == null ? text("champions.menu.pick." + slot.name().toLowerCase(), locale) : tips.skill(skill, player),
                 "name", name,
-                "long", TextWrap.lines(name.font(Resources.Font.UI), SHELF_NAME_WIDTH, 0, locale).size() > 1);
+                "long", wraps(name, SHELF_NAME_WIDTH, locale));
+    }
+
+    /** Whether a name takes two lines in the menu font, which moves it up to stay in the middle of its icon. */
+    private static boolean wraps(Component name, int width, Locale locale) {
+        return TextWrap.lines(name.font(Resources.Font.UI), width, 0, locale).size() > 1;
     }
 
     Map<String, Object> pick(Player player, RoleBuild build, SkillType slot) {
@@ -147,13 +154,17 @@ class BuildPages {
         }).toList());
         final Skill equipped = skill(build, slot);
         final List<Map<String, Object>> options = skills(build.getRole()).getOrDefault(slot, List.of()).stream()
-                .map(skill -> Map.<String, Object>of(
-                        "id", skill.getName(),
-                        "icon", icon(skill, slot),
-                        "name", render(skill.getDisplayName(), locale),
-                        "summary", render(skill.getSummary(), locale),
-                        "tip", tips.skill(skill, player),
-                        "equipped", skill.equals(equipped)))
+                .map(skill -> {
+                    final Component name = render(skill.getDisplayName(), locale);
+                    return Map.<String, Object>of(
+                            "id", skill.getName(),
+                            "icon", icon(skill, slot),
+                            "name", name,
+                            "long", wraps(name, CARD_NAME_WIDTH, locale),
+                            "summary", render(skill.getSummary(), locale),
+                            "tip", tips.skill(skill, player),
+                            "equipped", skill.equals(equipped));
+                })
                 .toList();
         final int row = Math.min(3, options.size());
         state.put("options", options);

@@ -10,7 +10,8 @@
 # min:        instances kept provisioned ahead of demand, so a party never waits on a world clone.
 # role:       which servers keep min ready: spawn, resource, camp, dungeon or event. Every server when left out. Keep it the
 #             same as the role Placement runs the site on, in deploy/network/files/placement-service.toml.
-# voyage:     how long the crossing takes. A roll every 10s once past min-seconds.
+# voyage:     how long the crossing takes, 10 to 20 seconds when left out. Once past min-seconds, a roll every second
+#             lands with the odds in chance, and max-seconds always lands. from.<site> sets it for crossings from that site.
 # arrival:    which of the site's landing markers a party is put down at.
 #
 # A crew always lands together, at one spot chosen once for the whole crew.
@@ -29,10 +30,6 @@ aldenmark:
   anchorable: true
   rejoin: RESUME
   rejoin-at: EXACT
-  voyage:
-    min-seconds: 60
-    max-seconds: 120
-    chance: 0.25
   arrival:
     distribution: random
 
@@ -54,9 +51,10 @@ spawn:
   rejoin: RESUME
   rejoin-at: SPAWN_POINT
   voyage:
-    min-seconds: 45
-    max-seconds: 90
-    chance: 0.3
+    from:
+      camp:
+        min-seconds: 5
+        max-seconds: 5
   arrival:
     # Spawn has a front door; everyone arrives at the same quay.
     distribution: first
@@ -120,6 +118,11 @@ camp:
   rejoin-at: EXACT
   dormancy: UNLOAD_WHEN_EMPTY
   dormancy-grace-seconds: 300
+  voyage:
+    from:
+      spawn:
+        min-seconds: 5
+        max-seconds: 5
   arrival:
     # A camp has one landing, so a crew that sailed home comes ashore together.
     distribution: first

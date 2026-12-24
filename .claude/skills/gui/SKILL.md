@@ -65,8 +65,10 @@ element each part becomes (`button`, `repeat`, `switch` and so on).
 - **Size**: screens target GUI scale 3 at 1080p (640x360). A full-screen dialog is a canvas of up to 460x290, which
   that screen shows without scrolling with the native Close button kept in the footer. Fill the height, the way a game
   menu fills most of the screen. On a 480x270 screen (GUI scale 4) anything over 189 px tall scrolls and hover art
-  drifts from its button, which the user accepted. The art (panel,
+  stays hidden, which the user accepted. The art (panel,
   wells, cards) is `box` elements in the canvas, so it moves with the canvas at every GUI scale.
+- **Theme**: new menus use Armoury. Its header, buttons, name colours, selection and hover styles are in
+  `references/ui-theme.md` and win over the style names and sizes in the next two points, which are Limestone's.
 - **Proportions**: in game the 1 px outline is inside a box, in the mockups it is outside, so an in-game size is the
   mockup size plus 2. Start from a `panel_header` box at y 5 (a 22 px header band): the title text at y 13 and 16 px
   tabs at y 9, centred in the band on the row after the box, the tabs right after the title. Tabs and buttons take

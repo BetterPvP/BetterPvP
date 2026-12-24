@@ -35,6 +35,8 @@ public class Job {
     private double rate = 1.0;
     /** Why it is paused, if it is. It runs only while this is empty. */
     private Set<String> holds = new LinkedHashSet<>();
+    /** Whether it has run at all, which is when no rule held it for the first time. */
+    private boolean started;
     /** What was paid for it, which is what cancelling hands back. */
     private ResourceCost spent = ResourceCost.NONE;
     /** Whoever is working on it. */

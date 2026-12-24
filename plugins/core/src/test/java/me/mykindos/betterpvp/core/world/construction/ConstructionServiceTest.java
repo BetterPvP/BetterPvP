@@ -265,9 +265,10 @@ class ConstructionServiceTest {
         final PlacedStructure hall = build("hall").getStructure();
         final Worksite worksite = sites.worksite(world).orElseThrow();
 
+        assertTrue(hall.getJob().isStarted());
         siege[0] = true;
         tracker.refresh(worksite);
-        assertEquals(StructureStatus.PAUSED, hall.status(now.get()));
+        assertEquals(StructureStatus.PAUSED, hall.status(now.get()), "a started job still pauses for a siege");
 
         now.addAndGet(60 * MINUTE);
         siege[0] = false;
@@ -275,6 +276,18 @@ class ConstructionServiceTest {
         assertEquals(StructureStatus.UNDER_CONSTRUCTION, hall.status(now.get()), "time under siege did not count");
         assertTrue(events.stream().anyMatch(event -> event instanceof StructureStatusChangeEvent change
                 && change.getTo() == StructureStatus.PAUSED));
+    }
+
+    @Test
+    void aJobCountsAsStartedOnlyOnceNothingHoldsIt() {
+        final boolean[] waiting = {true};
+        site.rules.add(rule("crew", () -> waiting[0], 1.0));
+        final PlacedStructure hall = build("hall").getStructure();
+        assertFalse(hall.getJob().isStarted());
+
+        waiting[0] = false;
+        tracker.refresh(sites.worksite(world).orElseThrow());
+        assertTrue(hall.getJob().isStarted());
     }
 
     @Test

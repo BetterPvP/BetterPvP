@@ -21,7 +21,8 @@ import java.util.Optional;
 
 /**
  * Jobs are worked by crews of Builders. A job waits until its crew's Workforce meets the threshold of the stage it
- * works on, and runs as fast as the crew does together. Repairs and moves need half the threshold of the stage the
+ * works on, and runs as fast as the crew does together. Once it has started it never waits for its crew again, and it
+ * never runs slower than its listed time, even with nobody left on it. Repairs and moves need half the threshold of the stage the
  * structure stands at. A Builder on strike brings nothing.
  */
 @Singleton
@@ -45,13 +46,12 @@ public class CrewRule implements JobRule {
 
     @Override
     public boolean holds(@NotNull SiteKey site, @NotNull PlacedStructure structure, @NotNull Job job) {
-        return workforce(site, structure, job) < threshold(structure, job);
+        return !job.isStarted() && workforce(site, structure, job) < threshold(structure, job);
     }
 
     @Override
     public double rate(@NotNull SiteKey site, @NotNull PlacedStructure structure, @NotNull Job job) {
-        final List<BuilderStats> stats = stats(site, structure, job);
-        return stats.isEmpty() ? 1.0 : CrewSpeed.of(stats, limits(site));
+        return Math.max(1.0, speed(site, structure, job));
     }
 
     /** How much Workforce {@code job} needs. */

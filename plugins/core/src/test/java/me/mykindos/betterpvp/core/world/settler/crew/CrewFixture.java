@@ -163,6 +163,9 @@ final class CrewFixture implements AutoCloseable {
             job.release(CrewRule.ID, now);
         }
         job.setRate(rule.rate(CAMP, structure, job), now);
+        if (!job.isHeld()) {
+            job.setStarted(true);
+        }
     }
 
     SettlerResult enlist(@NotNull PlacedStructure structure, @NotNull Settler settler) {

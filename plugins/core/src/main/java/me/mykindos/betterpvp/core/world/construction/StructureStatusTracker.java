@@ -86,6 +86,10 @@ public class StructureStatusTracker {
             job.setRate(rate, now);
             changed = true;
         }
+        if (!job.isStarted() && !job.isHeld()) {
+            job.setStarted(true);
+            changed = true;
+        }
         return changed;
     }
 

@@ -150,8 +150,9 @@ public final class Cinematic {
 
         /** Stay until {@code signal} fires - the rendezvous with the dialogue track. */
         public @NotNull ShotBuilder until(@NotNull Signal signal) {
+            until(BeatAdvance.signal(signal));
             this.awaits = signal;
-            return until(BeatAdvance.signal(signal));
+            return this;
         }
 
         /** Stay until {@code condition} holds for the viewer. */
@@ -161,6 +162,7 @@ public final class Cinematic {
 
         public @NotNull ShotBuilder until(@NotNull BeatAdvance advance) {
             this.advance = advance;
+            this.awaits = null;
             return this;
         }
 

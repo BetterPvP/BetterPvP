@@ -93,7 +93,7 @@ public class CameraMarker {
     private void spectate(@NonNull Player viewer) {
         viewer.teleport(camera.getLocation());
         UtilServer.runTaskLater(plugin, () -> {
-            if (viewer.getGameMode() == GameMode.SPECTATOR) {
+            if (!released && viewer.getGameMode() == GameMode.SPECTATOR) {
                 viewer.setSpectatorTarget(camera);
             }
         }, 5);
@@ -120,10 +120,16 @@ public class CameraMarker {
         camera.setTeleportDuration(INTERPOLATION_TICKS);
     }
 
-    /** Detaches the viewer without removing the camera, so the game mode can be restored before the entity goes. */
+    /**
+     * Detaches the viewer without removing the camera, so the game mode can be restored before the entity goes.
+     * <p>
+     * A viewer answering a question is in survival with their view still on this marker, and the server only takes a
+     * target off a spectator. So they go through spectator, which the caller's restored game mode replaces.
+     */
     public void release(@NotNull Player viewer) {
         released = true;
         if (viewer.getSpectatorTarget() == camera) {
+            viewer.setGameMode(GameMode.SPECTATOR);
             viewer.setSpectatorTarget(null);
         }
     }

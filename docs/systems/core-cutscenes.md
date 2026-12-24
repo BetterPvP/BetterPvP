@@ -61,13 +61,23 @@ Everything announces itself, so the common cases need no signal strings:
 
 A beat waits with `.until(Signal…)`; a node waits with `.await(Signal.beatKey(…))`. Waits count from the beat's
 **start**, not its arrival — otherwise a long travel outlasting its dialogue would wait forever for a signal that
-already fired.
+already fired. Once the dialogue is over, a wait on something it announced earlier is released as well.
+
+When the dialogue ends without announcing the node or response the current beat waits on, the cutscene ends there and
+doesn't count as watched. So a response that declines only needs `.end()`. A beat that waits on anything else, such as
+`.hold(…)`, plays on after the dialogue. Only `.until(Signal…)` is recognised: a `BeatAdvance.anyOf(…)` or a condition
+over dialogue signals has to include its own way out. A cutscene with no camera ends with its dialogue.
 
 ## Gating
 
 Spectator mode already blocks movement, damage in and out, skill activation and block interaction, so the manager
 adds only what it does not: ESC-dismount, spectate-teleport, and disconnect. `CutsceneOriginStore` persists the
 viewer's position and game mode **before** the game mode changes, so a crash mid-cutscene is recoverable on rejoin.
+
+While a question is up the viewer is in survival, but their view stays on the camera marker: the same guard that refuses
+ESC refuses the release that comes with the game mode change. The server only takes a target off a player in spectator,
+and throws otherwise, so `CameraMarker.release` puts them in spectator first. A client whose view is never released
+can't move or look around, although its hand still draws.
 
 ## Letterbox
 

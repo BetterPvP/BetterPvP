@@ -46,37 +46,13 @@ public class ProsperityBreakdownMenu extends AbstractGui implements Windowed {
     }
 
     private static @NotNull ItemView factor(@NotNull ProsperityFactors.Factor factor) {
-        final Material material;
-        final Component name;
-        switch (factor.getKind()) {
-            case SETTLERS -> {
-                material = Material.PLAYER_HEAD;
-                name = Translations.component("clans.camp.upgrade.prosperity_breakdown.settlers",
-                        Component.text((int) factor.getDetail()),
-                        factor.getRarity() == null ? Component.empty() : factor.getRarity().displayName());
-            }
-            default -> {
-                material = Material.CAKE;
-                name = Translations.component("clans.camp.upgrade.prosperity_breakdown.morale",
-                        signed(factor.getDetail()));
-            }
-        }
         return ItemView.builder()
-                .material(material)
-                .displayName(name.color(NamedTextColor.YELLOW))
-                .lore(Translations.component("clans.camp.upgrade.prosperity_breakdown.adds", signed(factor.getAmount()))
+                .material(Material.PLAYER_HEAD)
+                .displayName(Translations.component("clans.camp.upgrade.prosperity_breakdown.settlers",
+                        Component.text(factor.getCount()), factor.getRarity().displayName()).color(NamedTextColor.YELLOW))
+                .lore(Translations.component("clans.camp.upgrade.prosperity_breakdown.adds", Component.text("+" + factor.getAmount(), NamedTextColor.GREEN))
                         .color(NamedTextColor.GRAY))
                 .build();
-    }
-
-    /** A whole number with its sign, green when it raises Prosperity and red when it lowers it. */
-    private static @NotNull Component signed(double amount) {
-        final long rounded = Math.round(amount);
-        if (rounded == 0) {
-            return Component.text("0", NamedTextColor.WHITE);
-        }
-        return rounded > 0 ? Component.text("+" + rounded, NamedTextColor.GREEN)
-                : Component.text(String.valueOf(rounded), NamedTextColor.RED);
     }
 
     @Override

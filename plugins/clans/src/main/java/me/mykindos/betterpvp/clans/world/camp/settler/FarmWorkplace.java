@@ -16,7 +16,7 @@ import java.util.OptionalInt;
 
 /**
  * What a camp's Farmers do for its farm: crops grow faster and harvests sometimes drop more. Each Farmer at work adds
- * a share that grows with its profession stats, and rises or falls with its morale. The whole farm stops at its caps.
+ * a share that grows with its profession stats. The whole farm stops at its caps.
  */
 @Singleton
 public class FarmWorkplace {

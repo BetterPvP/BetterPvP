@@ -19,7 +19,6 @@ import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAssignedEvent;
 import me.mykindos.betterpvp.core.world.settler.SettlerJoinedEvent;
-import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
 import me.mykindos.betterpvp.core.world.settler.SettlerLeftEvent;
 import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
@@ -177,7 +176,7 @@ class SettlerPresenceTest {
         final Mob body = materialize(settler);
         roster.getSettlers().remove(settler);
 
-        presence.onLeft(new SettlerLeftEvent(key, settler, SettlerLeaveReason.DISMISSED));
+        presence.onLeft(new SettlerLeftEvent(key, settler));
 
         assertFalse(npc(settler).isMaterialized());
         verify(body).remove();

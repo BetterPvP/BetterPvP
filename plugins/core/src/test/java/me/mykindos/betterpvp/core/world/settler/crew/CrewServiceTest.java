@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.world.construction.ResourceCost;
 import me.mykindos.betterpvp.core.world.construction.StructureStatus;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusChangeEvent;
 import me.mykindos.betterpvp.core.world.settler.Settler;
-import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
@@ -346,7 +345,7 @@ class CrewServiceTest {
         final Settler second = fixture.builder(2);
         fixture.enlist(hall, first);
         fixture.enlist(hall, second);
-        fixture.settlers.remove(CAMP, second.getId(), SettlerLeaveReason.UNHAPPY);
+        fixture.settlers.remove(CAMP, second.getId());
         final int before = fixture.site.changes;
 
         crews.release(CAMP, fixture.holding);

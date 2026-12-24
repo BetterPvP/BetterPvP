@@ -81,10 +81,8 @@ public class SettlerService {
             return SettlerResult.refused("core.settler.population_full", Component.text(cap));
         }
 
-        final long now = clock.getAsLong();
         settler.setAssignment(null);
-        settler.setJoinedAt(now);
-        settler.setStateSince(now);
+        settler.setJoinedAt(clock.getAsLong());
         roster.getSettlers().add(settler);
         site.changed(key);
         UtilServer.callEvent(new SettlerJoinedEvent(key, settler));
@@ -98,12 +96,11 @@ public class SettlerService {
         if (settler != null && site.jobRunning(key, settler)) {
             return SettlerResult.refused("core.settler.job_running");
         }
-        return remove(key, settlerId, SettlerLeaveReason.DISMISSED);
+        return remove(key, settlerId);
     }
 
-    /** Takes a settler off the roster for good, for {@code reason}. */
-    public @NotNull SettlerResult remove(@NotNull SiteKey key, @NotNull UUID settlerId,
-                                         @NotNull SettlerLeaveReason reason) {
+    /** Takes a settler off the roster for good, whatever it is doing. */
+    public @NotNull SettlerResult remove(@NotNull SiteKey key, @NotNull UUID settlerId) {
         final SettlerSite site = sites.get(key.getSiteId());
         final Roster roster = site == null ? null : site.roster(key).orElse(null);
         if (roster == null) {
@@ -117,9 +114,9 @@ public class SettlerService {
         final long now = clock.getAsLong();
         roster.getSettlers().remove(settler);
         roster.getDepartures().removeIf(departure -> now - departure.getAt() > DEPARTURES_KEPT_MILLIS);
-        roster.getDepartures().add(new SettlerDeparture(settler.getName(), settler.getRarity(), reason, now));
+        roster.getDepartures().add(new SettlerDeparture(settler.getName(), settler.getRarity(), now));
         site.changed(key);
-        UtilServer.callEvent(new SettlerLeftEvent(key, settler, reason));
+        UtilServer.callEvent(new SettlerLeftEvent(key, settler));
         return SettlerResult.done(settler);
     }
 
@@ -160,7 +157,7 @@ public class SettlerService {
         if (Objects.equals(previous, workplace)) {
             return SettlerResult.done(settler);
         }
-        settler.assign(workplace, clock.getAsLong());
+        settler.setAssignment(workplace);
         site.changed(key);
         UtilServer.callEvent(new SettlerAssignedEvent(key, settler, previous));
         return SettlerResult.done(settler);
@@ -211,7 +208,7 @@ public class SettlerService {
         if (site.jobRunning(key, settler)) {
             return SettlerResult.refused("core.settler.job_running");
         }
-        settler.assign(null, clock.getAsLong());
+        settler.setAssignment(null);
         site.changed(key);
         UtilServer.callEvent(new SettlerAssignedEvent(key, settler, previous));
         return SettlerResult.done(settler);

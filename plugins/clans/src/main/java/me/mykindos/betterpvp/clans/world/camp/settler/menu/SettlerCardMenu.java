@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.menu.button.BackButton;
-import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.model.item.ClickActions;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import me.mykindos.betterpvp.core.world.settler.Profession;
@@ -24,13 +23,12 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.time.Duration;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Function;
 
 /**
- * One settler: who it is, where it came from, what it does and how it feels, with buttons to put it to work or send
+ * One settler: who it is, where it came from, and what it does, with buttons to put it to work or send
  * it away for players whose rank allows it. Everyone else can look.
  */
 class SettlerCardMenu extends AbstractGui implements Windowed {
@@ -55,7 +53,6 @@ class SettlerCardMenu extends AbstractGui implements Windowed {
 
         setItem(4, identity());
         setItem(11, profession());
-        setItem(13, morale());
         setItem(15, work());
         assignButton();
         dismissButton();
@@ -69,21 +66,6 @@ class SettlerCardMenu extends AbstractGui implements Windowed {
 
     private @NotNull SimpleItem profession() {
         return new SimpleItem(SettlerItems.profession(settler, profession).build());
-    }
-
-    private @NotNull SimpleItem morale() {
-        final int morale = settler.getMorale();
-        final NamedTextColor color = morale > 0 ? NamedTextColor.GREEN : morale < 0 ? NamedTextColor.RED : NamedTextColor.GRAY;
-        final ItemView.ItemViewBuilder view = ItemView.builder()
-                .material(Material.CAKE)
-                .displayName(Translations.component("clans.settler.card.morale",
-                        Component.text(morale, color)).color(NamedTextColor.YELLOW));
-        if (settler.getUnhappySince() > 0) {
-            view.lore(Translations.component("clans.settler.card.unhappy",
-                    Component.text(cards.getMorale().leaveBelow(), NamedTextColor.WHITE),
-                    duration(cards.getMorale().leaveAfter())).color(NamedTextColor.RED));
-        }
-        return new SimpleItem(view.build());
     }
 
     private @NotNull SimpleItem work() {
@@ -160,10 +142,7 @@ class SettlerCardMenu extends AbstractGui implements Windowed {
         final ItemView.ItemViewBuilder view = ItemView.builder()
                 .material(Material.BARRIER)
                 .displayName(Translations.component("clans.settler.card.dismiss")
-                        .color(allowed ? NamedTextColor.RED : NamedTextColor.GRAY))
-                .lore(Translations.component("clans.settler.card.dismiss_warning",
-                        Component.text(cards.getMorale().dismissalPenalty(), NamedTextColor.WHITE),
-                        duration(cards.getMorale().dismissalFade())).color(NamedTextColor.GRAY));
+                        .color(allowed ? NamedTextColor.RED : NamedTextColor.GRAY));
         if (allowed) {
             view.action(ClickActions.SHIFT, Translations.component("clans.settler.card.dismiss"));
         } else {
@@ -183,10 +162,6 @@ class SettlerCardMenu extends AbstractGui implements Windowed {
             cards.tell(player, Translations.component("clans.settler.card.dismissed",
                     Component.text(settler.getName(), settler.getRarity().getColor())).color(NamedTextColor.GREEN));
         }));
-    }
-
-    private static @NotNull Component duration(@NotNull Duration duration) {
-        return Component.text(UtilTime.humanReadableFormat(duration), NamedTextColor.WHITE);
     }
 
     private static @Nullable UUID structureId(@Nullable String assignment) {

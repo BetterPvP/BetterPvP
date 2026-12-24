@@ -95,9 +95,7 @@ public class FarmMenu extends AbstractGui implements Windowed {
         return ItemView.builder()
                 .material(Material.PLAYER_HEAD)
                 .displayName(Component.text(farmer.getName(), farmer.getRarity().getColor()))
-                .lore(SettlerTags.rarity(farmer.getRarity()))
-                .lore(Translations.component("clans.settler.card.morale", Component.text(farmer.getMorale(), NamedTextColor.WHITE))
-                        .color(NamedTextColor.GRAY));
+                .lore(SettlerTags.rarity(farmer.getRarity()));
     }
 
     private static @NotNull Component percent(double share) {

@@ -61,7 +61,7 @@ time, so nothing that has to survive that lives in its blocks.
 
 ## Settlers
 
-`settler/` is the camp side of core's settler framework. Rosters, rolling, crews, morale and bodies work as
+`settler/` is the camp side of core's settler framework. Rosters, rolling, crews and bodies work as
 `core-settlers.md` describes. The numbers are in `configs/settlers.yml`, read by `SettlerConfig` (builder numbers, trades, the starter
 crew, working caps) and `RecruitConfig` (arrivals, the hiring board, milestones).
 
@@ -83,10 +83,8 @@ crew, working caps) and `RecruitConfig` (arrivals, the hiring board, milestones)
 - `CampProfessions`: Builder (Construction, trades Mason, Carpenter, Smith, Laborer) and Farmer (works at `farm`).
 - `CampBuilders`: what a Builder brings. Its rarity's Workforce, Speed and efficiency, its trade's Workforce, and the
   trade's specialty on a job whose cost is mostly its resource (a tie is none).
-- `CampMorale`: the `MoraleModel`. The best food (a `FoodSource`, up to `food-max`) and every `MoraleBoost` add. Idle
-  professionals past the grace time and fading dismissals take away.
 - `FarmWorkplace` and `FarmBonusListener`: each working Farmer adds growth and extra-drop shares, scaled by its stats
-  and morale and capped for the farm. A crop on the farm grows a stage per whole 100% and one more by chance,
+  and capped for the farm. A crop on the farm grows a stage per whole 100% and one more by chance,
   and a ripe harvest may drop one more of its first drop.
 - `StarterCrew`: the first time the world opens with a standing Great Hall, the camp gets `starting-settlers` (two
   common Builders) and is marked. An unregistered profession there gives none and leaves it unmarked.
@@ -98,12 +96,12 @@ crew, working caps) and `RecruitConfig` (arrivals, the hiring board, milestones)
   rolls again every `refresh-hours` or for a fee. Hiring checks the Hire permission and room, then takes the price
   through `CampCoins`. `DockArrivals` stands candidates in a ring around the `settler_arrival` point,
   and only members can open their card. Events are `SettlerBoatEvent` and `SettlerHiredEvent`.
-- `prosperity/`: `CampProsperity` is the sum of each settler's rarity value (`prosperity.values`), times 1 + average
-  morale / 200. `factors` breaks it down as `ProsperityFactors`. It is written to the `ProsperityStore`
-  (`DatabaseProsperityStore`, table `camp_prosperity`) every 10 minutes by the server holding the world, and deleted
-  when the clan disbands. `ProsperityStanding` is a stored value with its daily snapshot. `ProsperityLeaderboard`
-  ranks the top 10 from the store every 10 minutes, so unloaded camps rank too.
-- `menu/`: `SettlerCards` opens a settler's `SettlerCardMenu` (identity, profession, morale, work) and
+- `prosperity/`: `CampProsperity` is the sum of each settler's rarity value (`prosperity.values`). `factors` breaks it
+  down as `ProsperityFactors`. It is written to the `ProsperityStore` (`DatabaseProsperityStore`, table
+  `camp_prosperity`) every 10 minutes by the server holding the world, and deleted when the clan disbands.
+  `ProsperityStanding` is a stored value with its daily snapshot. `ProsperityLeaderboard` ranks the top 10 from the
+  store every 10 minutes, so unloaded camps rank too.
+- `menu/`: `SettlerCards` opens a settler's `SettlerCardMenu` (identity, profession, work) and
   a candidate's `CandidateMenu` (Hire, Reject). Farmers are sent to and taken off the farm there. Builders open their
   crew, or the job list when they have none, and are taken off it once the job is finished or held. Dismiss needs a shift-click. `CrewMenus` opens `CrewJobsMenu` (every unfinished
   job) and `CrewMenu` (the crew, free Builders to add, Workforce against threshold, speed, and "Needs N more Workforce", Paused or the time left), only inside the camp.

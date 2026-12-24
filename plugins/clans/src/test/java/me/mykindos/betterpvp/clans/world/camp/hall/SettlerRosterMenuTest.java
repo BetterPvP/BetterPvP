@@ -33,7 +33,6 @@ import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.clic
 import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.loreMentions;
 import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.view;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -62,9 +61,9 @@ class SettlerRosterMenuTest {
     void setUp() {
         harness = ClansHarness.boot();
         viewer = harness.join("Leader");
-        ada = settler("Ada", CampProfessions.BUILDER, "job", 10);
-        bo = settler("Bo", CampProfessions.FARMER, null, -20);
-        cy = settler("Cy", null, null, 4);
+        ada = settler("Ada", CampProfessions.BUILDER, "job");
+        bo = settler("Bo", CampProfessions.FARMER, null);
+        cy = settler("Cy", null, null);
         roster.getSettlers().addAll(List.of(ada, bo, cy));
 
         final SettlerService settlers = mock(SettlerService.class);
@@ -90,14 +89,13 @@ class SettlerRosterMenuTest {
     }
 
     @Test
-    void theSummaryCountsThePeopleTheWorkingCapsProsperityAndMorale() {
+    void theSummaryCountsThePeopleTheWorkingCapsAndProsperity() {
         final ItemView summary = view(open(0, 0), SUMMARY).orElseThrow();
 
         assertTrue(mentions(summary.getDisplayName(), "clans.camp.hall.settlers.population"));
         assertEquals(1, summary.getLore().stream()
                 .filter(line -> mentions(line, "clans.camp.hall.settlers.working")).count(), "Only professions with a cap");
         assertTrue(loreMentions(summary, "clans.camp.prosperity.value"));
-        assertTrue(loreMentions(summary, "clans.camp.hall.settlers.morale"));
     }
 
     @Test
@@ -119,13 +117,12 @@ class SettlerRosterMenuTest {
     }
 
     @Test
-    void anEmptyCampShowsNobodyAndNoMorale() {
+    void anEmptyCampShowsNobody() {
         roster.getSettlers().clear();
 
         final SettlerRosterMenu menu = open(0, 0);
 
         assertEquals(List.of(), names(menu));
-        assertFalse(loreMentions(view(menu, SUMMARY).orElseThrow(), "clans.camp.hall.settlers.morale"));
     }
 
     private SettlerRosterMenu open(int profession, int state) {
@@ -140,13 +137,12 @@ class SettlerRosterMenuTest {
         return names;
     }
 
-    private static Settler settler(String name, String profession, String assignment, int morale) {
+    private static Settler settler(String name, String profession, String assignment) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setName(name);
         settler.setProfession(profession);
         settler.setAssignment(assignment);
-        settler.setMorale(morale);
         return settler;
     }
 

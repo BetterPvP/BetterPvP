@@ -6,13 +6,11 @@ import me.mykindos.betterpvp.clans.world.camp.CampConfig;
 import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
 import me.mykindos.betterpvp.core.world.construction.StructurePosition;
 import me.mykindos.betterpvp.core.world.construction.StructureShapes;
-import me.mykindos.betterpvp.core.world.settler.morale.MoraleEngine;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,7 +23,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class GreatBellTest {
@@ -37,14 +34,13 @@ class GreatBellTest {
     private final AtomicLong now = new AtomicLong(500 * HOUR);
     private final Camp camp = new Camp();
     private final CampStore store = mock(CampStore.class);
-    private final MoraleEngine moraleEngine = mock(MoraleEngine.class);
     private GreatBell bell;
     private PlacedStructure hall;
 
     @BeforeEach
     void setUp() {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
-        bell = new GreatBell(StructureFixtures.campUpgrades(store), mock(CampConfig.class), store, moraleEngine,
+        bell = new GreatBell(StructureFixtures.campUpgrades(store), mock(CampConfig.class), store,
                 () -> null, mock(StructureShapes.class), mock(SiteInstances.class),
                 mock(ClanManager.class), now::get);
         hall = new PlacedStructure(UUID.randomUUID(), CampConstruction.GREAT_HALL,
@@ -54,21 +50,9 @@ class GreatBellTest {
     }
 
     @Test
-    void ringingLiftsEverySettlerForAWhile() {
-        assertEquals(0, bell.morale(SITE));
-
-        assertNull(bell.ring(SITE));
-        assertEquals(now.get(), camp.getBellRungAt());
-        assertEquals(10, bell.morale(SITE));
-        verify(moraleEngine).settle(SITE);
-
-        now.addAndGet(2 * HOUR);
-        assertEquals(0, bell.morale(SITE));
-    }
-
-    @Test
     void itRingsOncePerCooldown() {
         assertNull(bell.ring(SITE));
+        assertEquals(now.get(), camp.getBellRungAt());
         now.addAndGet(23 * HOUR);
         assertEquals("clans.camp.upgrade.great_bell.spent", bell.ring(SITE));
         assertEquals(HOUR, bell.readyIn(SITE));

@@ -97,7 +97,7 @@ class SettlerServiceTest {
         assertEquals("core.settler.not_loaded", reason(service.unassign(elsewhere, builder.getId())));
         assertEquals("core.settler.not_loaded", reason(service.dismiss(elsewhere, builder.getId())));
         assertEquals("core.settler.not_loaded",
-                reason(service.remove(elsewhere, builder.getId(), SettlerLeaveReason.UNHAPPY)));
+                reason(service.remove(elsewhere, builder.getId())));
         assertTrue(service.site(elsewhere).isEmpty());
         assertTrue(service.roster(elsewhere).isEmpty());
         assertEquals(0, service.populationCap(elsewhere));
@@ -109,7 +109,7 @@ class SettlerServiceTest {
         assertEquals("core.settler.not_loaded", reason(service.unassign(CAMP, builder.getId())));
         assertEquals("core.settler.not_loaded", reason(service.dismiss(CAMP, builder.getId())));
         assertEquals("core.settler.not_loaded",
-                reason(service.remove(CAMP, builder.getId(), SettlerLeaveReason.UNHAPPY)));
+                reason(service.remove(CAMP, builder.getId())));
         assertTrue(service.roster(CAMP).isEmpty());
     }
 
@@ -147,11 +147,10 @@ class SettlerServiceTest {
         builder.setHistory("history.dock");
         builder.setHistoryArgs(new ArrayList<>(List.of("Saltmere")));
         builder.setRarity(SettlerRarity.RARE);
-        builder.setMorale(-35);
         service.assign(CAMP, builder.getId(), "job-a");
         final Settler leaver = granted(null);
         now.set(5_000);
-        service.remove(CAMP, leaver.getId(), SettlerLeaveReason.UNHAPPY);
+        service.remove(CAMP, leaver.getId());
 
         final ObjectMapper mapper = new ObjectMapper();
         final Roster read = mapper.readValue(mapper.writeValueAsString(site.roster), Roster.class);
@@ -166,7 +165,7 @@ class SettlerServiceTest {
         assertEquals(1, read.working("builder"));
         assertEquals(site.roster.getSettlers(), read.getSettlers());
         assertEquals(site.roster.getDepartures(), read.getDepartures());
-        assertEquals(new SettlerDeparture("Tamsin Reed", SettlerRarity.COMMON, SettlerLeaveReason.UNHAPPY, 5_000),
+        assertEquals(new SettlerDeparture("Tamsin Reed", SettlerRarity.COMMON, 5_000),
                 read.getDepartures().getFirst());
     }
 
@@ -228,7 +227,6 @@ class SettlerServiceTest {
         assertTrue(service.assign(CAMP, builder.getId(), "job-a").isSuccess());
         assertEquals(SettlerState.WORKING, builder.getState());
         assertEquals("job-a", builder.getAssignment());
-        assertEquals(2_000, builder.getStateSince());
         assertTrue(service.assign(CAMP, builder.getId(), "job-b").isSuccess());
 
         final int changes = site.changes;
@@ -334,18 +332,17 @@ class SettlerServiceTest {
     @Test
     void ac13_leavingTakesItOffTheRosterForGood() {
         final Settler dismissed = granted("builder");
-        final Settler unhappy = granted("farmer");
+        final Settler removed = granted("farmer");
 
         assertTrue(service.dismiss(CAMP, dismissed.getId()).isSuccess());
-        assertTrue(service.remove(CAMP, unhappy.getId(), SettlerLeaveReason.UNHAPPY).isSuccess());
+        assertTrue(service.remove(CAMP, removed.getId()).isSuccess());
 
         assertEquals(0, site.roster.size());
         final List<SettlerLeftEvent> left = fired(SettlerLeftEvent.class);
-        assertEquals(List.of(SettlerLeaveReason.DISMISSED, SettlerLeaveReason.UNHAPPY),
-                left.stream().map(SettlerLeftEvent::getReason).toList());
+        assertEquals(List.of(dismissed, removed), left.stream().map(SettlerLeftEvent::getSettler).toList());
         assertEquals("core.settler.not_found", reason(service.dismiss(CAMP, dismissed.getId())));
         assertEquals("core.settler.not_found",
-                reason(service.remove(CAMP, unhappy.getId(), SettlerLeaveReason.UNHAPPY)));
+                reason(service.remove(CAMP, removed.getId())));
         assertEquals(2, fired(SettlerLeftEvent.class).size());
     }
 
@@ -356,31 +353,28 @@ class SettlerServiceTest {
         final Settler second = granted("farmer");
         final Settler third = granted(null);
 
-        service.remove(CAMP, first.getId(), SettlerLeaveReason.UNHAPPY);
+        service.remove(CAMP, first.getId());
         now.set(1_000 + DAY);
         service.dismiss(CAMP, second.getId());
 
-        assertEquals(List.of(new SettlerDeparture("Tamsin Reed", SettlerRarity.RARE, SettlerLeaveReason.UNHAPPY, 1_000),
-                        new SettlerDeparture("Tamsin Reed", SettlerRarity.COMMON, SettlerLeaveReason.DISMISSED, 1_000 + DAY)),
+        assertEquals(List.of(new SettlerDeparture("Tamsin Reed", SettlerRarity.RARE, 1_000),
+                        new SettlerDeparture("Tamsin Reed", SettlerRarity.COMMON, 1_000 + DAY)),
                 site.roster.getDepartures());
-        assertEquals(1, site.roster.departedSince(0, SettlerLeaveReason.UNHAPPY).size());
-        assertEquals(0, site.roster.departedSince(2_000, SettlerLeaveReason.UNHAPPY).size());
-        assertEquals(1, site.roster.departedSince(2_000, SettlerLeaveReason.DISMISSED).size());
 
         now.set(1_000 + 8 * DAY);
-        service.remove(CAMP, third.getId(), SettlerLeaveReason.UNHAPPY);
-        assertEquals(List.of(SettlerLeaveReason.DISMISSED, SettlerLeaveReason.UNHAPPY),
-                site.roster.getDepartures().stream().map(SettlerDeparture::getReason).toList(),
+        service.remove(CAMP, third.getId());
+        assertEquals(List.of(1_000 + DAY, 1_000 + 8 * DAY),
+                site.roster.getDepartures().stream().map(SettlerDeparture::getAt).toList(),
                 "departures older than a week are dropped");
     }
 
     @Test
-    void ac10_removingForAReasonIgnoresARunningJob() {
+    void ac10_removingIgnoresARunningJob() {
         final Settler builder = granted("builder");
         service.assign(CAMP, builder.getId(), "job-a");
         site.running.add(builder.getId());
 
-        assertTrue(service.remove(CAMP, builder.getId(), SettlerLeaveReason.UNHAPPY).isSuccess());
+        assertTrue(service.remove(CAMP, builder.getId()).isSuccess());
         assertTrue(site.roster.find(builder.getId()).isEmpty());
     }
 
@@ -389,14 +383,13 @@ class SettlerServiceTest {
         final Settler builder = granted("builder");
         service.assign(CAMP, builder.getId(), "job-a");
 
-        service.remove(CAMP, builder.getId(), SettlerLeaveReason.UNHAPPY);
+        service.remove(CAMP, builder.getId());
 
         assertTrue(site.roster.find(builder.getId()).isEmpty());
         assertEquals(0, site.roster.size());
         final SettlerLeftEvent left = fired(SettlerLeftEvent.class).getFirst();
         assertSame(builder, left.getSettler());
         assertEquals(CAMP, left.getSite());
-        assertEquals(SettlerLeaveReason.UNHAPPY, left.getReason());
     }
 
     private static final class FakeSite implements SettlerSite {

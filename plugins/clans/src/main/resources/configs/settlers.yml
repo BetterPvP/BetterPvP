@@ -46,35 +46,16 @@ crews:
   compatible-bonus: 0.10
   per-rarity: {rare: 2, legendary: 1}
 
-# How settlers feel. Morale runs from -100 to 100 and sits at 0 when nothing is happening.
-# idle-after-hours, idle-per-hour, idle-floor: a settler with a profession and nowhere to work loses idle-per-hour for
-# every hour past idle-after-hours, down to idle-floor.
-# dismissal, dismissal-hours, dismissal-floor: each dismissal costs everyone dismissal, fading to nothing over
-# dismissal-hours. Together they cost no more than dismissal-floor.
-# food-max: the most food can add.
-# leave-below, leave-after-hours: a settler whose morale stays below leave-below that long leaves.
-morale:
-  idle-after-hours: 24
-  idle-per-hour: -1
-  idle-floor: -30
-  dismissal: -10
-  dismissal-hours: 48
-  dismissal-floor: -30
-  food-max: 30
-  leave-below: -40
-  leave-after-hours: 48
-
 # What Farmers at work do for the camp's farm, each at common strength. growth: crops grow that much faster, as a
-# share. extra-drop: the chance a harvested crop drops one more. Both grow with a Farmer's profession stats and
-# morale, and the whole farm stops at max-growth and max-extra-drop.
+# share. extra-drop: the chance a harvested crop drops one more. Both grow with a Farmer's profession stats, and
+# the whole farm stops at max-growth and max-extra-drop.
 farm:
   growth: 0.10
   extra-drop: 0.10
   max-growth: 1.0
   max-extra-drop: 0.5
 
-# A camp's Prosperity: each settler is worth its rarity's value, and the total is multiplied by 1 + the camp's
-# average morale / 200. The leaderboard ranks camps by it.
+# A camp's Prosperity: the sum of its settlers' values by rarity. The leaderboard ranks camps by it.
 prosperity:
   values: {common: 10, uncommon: 20, rare: 40, legendary: 80}
 

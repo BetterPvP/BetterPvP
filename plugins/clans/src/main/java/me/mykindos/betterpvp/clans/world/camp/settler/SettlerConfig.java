@@ -42,7 +42,6 @@ public class SettlerConfig implements Reloadable {
     private final Map<String, Map<String, Object>> looks = new HashMap<>();
     private final Map<SettlerRarity, BuilderNumbers> builders = new EnumMap<>(SettlerRarity.class);
     private final Map<String, Trade> trades = new HashMap<>();
-    private final Map<String, Double> moraleNumbers = new HashMap<>();
     private final Map<String, Double> farmNumbers = new HashMap<>();
     private final Map<SettlerRarity, Integer> prosperityValues = new EnumMap<>(SettlerRarity.class);
     /** Limits on one job's crew. */
@@ -152,12 +151,6 @@ public class SettlerConfig implements Reloadable {
             farmSection.getKeys(false).forEach(key -> farmNumbers.put(key, farmSection.getDouble(key)));
         }
 
-        moraleNumbers.clear();
-        final ConfigurationSection moraleSection = config.getConfigurationSection("morale");
-        if (moraleSection != null) {
-            moraleSection.getKeys(false).forEach(key -> moraleNumbers.put(key, moraleSection.getDouble(key)));
-        }
-
         final List<Starter> starters = new ArrayList<>();
         for (Map<?, ?> starter : config.getMapList("starting-settlers")) {
             final Object profession = starter.get("profession");
@@ -246,11 +239,6 @@ public class SettlerConfig implements Reloadable {
     /** One of the farm numbers, or {@code fallback} if settlers.yml does not set it. */
     public double farm(@NotNull String number, double fallback) {
         return farmNumbers.getOrDefault(number, fallback);
-    }
-
-    /** One of the morale numbers, or {@code fallback} if settlers.yml does not set it. */
-    public double morale(@NotNull String number, double fallback) {
-        return moraleNumbers.getOrDefault(number, fallback);
     }
 
     /** How many settlers a camp can have with its Great Hall at {@code hallStage}, or -1 for no Great Hall. */

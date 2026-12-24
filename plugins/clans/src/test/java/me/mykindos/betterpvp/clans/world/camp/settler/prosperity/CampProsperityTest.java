@@ -47,11 +47,10 @@ class CampProsperityTest {
         prosperity = new CampProsperity(config, settlers, instances, store);
     }
 
-    private Settler settler(SettlerRarity rarity, int morale) {
+    private Settler settler(SettlerRarity rarity) {
         final Settler settler = new Settler();
         settler.setId(UUID.randomUUID());
         settler.setRarity(rarity);
-        settler.setMorale(morale);
         roster.getSettlers().add(settler);
         return settler;
     }
@@ -62,16 +61,16 @@ class CampProsperityTest {
 
     @Test
     void ac1_eachSettlerIsWorthItsRarity() {
-        settler(SettlerRarity.COMMON, 0);
-        settler(SettlerRarity.UNCOMMON, 0);
-        settler(SettlerRarity.RARE, 0);
-        settler(SettlerRarity.LEGENDARY, 0);
+        settler(SettlerRarity.COMMON);
+        settler(SettlerRarity.UNCOMMON);
+        settler(SettlerRarity.RARE);
+        settler(SettlerRarity.LEGENDARY);
         assertEquals(150, prosperity.of(roster));
     }
 
     @Test
     void ac1_valuesAreReadFromConfigEachTime() {
-        settler(SettlerRarity.RARE, 0);
+        settler(SettlerRarity.RARE);
         assertEquals(40, prosperity.of(roster));
 
         when(config.prosperityValue(SettlerRarity.RARE)).thenReturn(55);
@@ -80,33 +79,15 @@ class CampProsperityTest {
 
     @Test
     void ac1_everySettlerCountsWhateverItsProfessionAssignmentOrState() {
-        final Settler wanderer = settler(SettlerRarity.COMMON, 0);
+        final Settler wanderer = settler(SettlerRarity.COMMON);
         wanderer.setProfession(null);
-        final Settler worker = settler(SettlerRarity.COMMON, 0);
+        final Settler worker = settler(SettlerRarity.COMMON);
         worker.setProfession("farmer");
         worker.setAssignment("farm");
-        final Settler builder = settler(SettlerRarity.COMMON, 0);
+        final Settler builder = settler(SettlerRarity.COMMON);
         builder.setProfession("builder");
 
         assertEquals(30, prosperity.of(roster));
-    }
-
-    @Test
-    void ac2_averageMoraleScalesItBetweenHalfAndHalfAgain() {
-        settler(SettlerRarity.LEGENDARY, 100);
-        assertEquals(120, prosperity.of(roster));
-
-        roster.getSettlers().getFirst().setMorale(-100);
-        assertEquals(40, prosperity.of(roster));
-    }
-
-    @Test
-    void ac2_itIsTheAverageMoraleRoundedToTheNearestWhole() {
-        settler(SettlerRarity.COMMON, 50);
-        settler(SettlerRarity.COMMON, 0);
-        settler(SettlerRarity.COMMON, -5);
-        // worth 30, average morale 15, 30 * 1.075 = 32.25
-        assertEquals(32, prosperity.of(roster));
     }
 
     @Test
@@ -116,7 +97,7 @@ class CampProsperityTest {
 
     @Test
     void ac4_aCampWhoseRosterIsNotLoadedHasNone() {
-        settler(SettlerRarity.LEGENDARY, 0);
+        settler(SettlerRarity.LEGENDARY);
         final SiteKey key = SiteKey.of(Camps.SITE_ID, 7);
         assertEquals(0, prosperity.of(key));
 
@@ -125,43 +106,26 @@ class CampProsperityTest {
     }
 
     @Test
-    void ac5_theFactorsAreRaritiesThenMorale() {
-        settler(SettlerRarity.LEGENDARY, 60);
-        settler(SettlerRarity.COMMON, -20);
-        settler(SettlerRarity.COMMON, 10);
+    void ac5_theFactorsAreTheRarities() {
+        settler(SettlerRarity.LEGENDARY);
+        settler(SettlerRarity.COMMON);
+        settler(SettlerRarity.COMMON);
         final ProsperityFactors factors = prosperity.factors(roster);
 
-        assertEquals(List.of(ProsperityFactors.Kind.SETTLERS, ProsperityFactors.Kind.SETTLERS,
-                        ProsperityFactors.Kind.MORALE),
-                factors.getFactors().stream().map(ProsperityFactors.Factor::getKind).toList());
-        assertEquals(new ProsperityFactors.Factor(ProsperityFactors.Kind.SETTLERS, SettlerRarity.COMMON, 2, 20),
-                factors.getFactors().get(0));
-        assertEquals(new ProsperityFactors.Factor(ProsperityFactors.Kind.SETTLERS, SettlerRarity.LEGENDARY, 1, 80),
-                factors.getFactors().get(1));
-    }
-
-    @Test
-    void ac5_lowMoraleIsANegativeFactor() {
-        settler(SettlerRarity.LEGENDARY, -100);
-        settler(SettlerRarity.LEGENDARY, -100);
-        final List<ProsperityFactors.Factor> factors = prosperity.factors(roster).getFactors();
-
-        assertEquals(new ProsperityFactors.Factor(ProsperityFactors.Kind.SETTLERS, SettlerRarity.LEGENDARY, 2, 160),
-                factors.get(0));
-        assertEquals(new ProsperityFactors.Factor(ProsperityFactors.Kind.MORALE, null, -100, -80), factors.get(1));
-        assertEquals(2, factors.size());
+        assertEquals(List.of(new ProsperityFactors.Factor(SettlerRarity.COMMON, 2, 20),
+                new ProsperityFactors.Factor(SettlerRarity.LEGENDARY, 1, 80)), factors.getFactors());
     }
 
     @Test
     void ac6_theFactorsAddUpToTheTotal() {
-        settler(SettlerRarity.LEGENDARY, 60);
-        settler(SettlerRarity.COMMON, -20);
-        settler(SettlerRarity.COMMON, 10);
+        settler(SettlerRarity.LEGENDARY);
+        settler(SettlerRarity.COMMON);
+        settler(SettlerRarity.COMMON);
         final ProsperityFactors factors = prosperity.factors(roster);
 
         assertEquals(prosperity.of(roster), factors.getTotal());
-        assertEquals(factors.getTotal(), Math.round(factors.getFactors().stream()
-                .mapToDouble(ProsperityFactors.Factor::getAmount).sum()));
+        assertEquals(factors.getTotal(), factors.getFactors().stream()
+                .mapToInt(ProsperityFactors.Factor::getAmount).sum());
     }
 
     @Test
@@ -178,7 +142,7 @@ class CampProsperityTest {
 
     @Test
     void ac7_itWritesOnlyLoadedCampsWithLoadedRosters() {
-        settler(SettlerRarity.RARE, 0);
+        settler(SettlerRarity.RARE);
         final SiteKey loaded = SiteKey.of(Camps.SITE_ID, 1);
         final SiteKey worldNotLoaded = SiteKey.of(Camps.SITE_ID, 2);
         final SiteKey rosterNotLoaded = SiteKey.of(Camps.SITE_ID, 3);

@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.clans.world.camp.settler.menu;
 
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampMorale;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
@@ -19,8 +18,6 @@ import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -32,14 +29,12 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
 import org.mockito.stubbing.Answer;
 
-import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.click;
 import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.loreMentions;
-import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.loreText;
 import static me.mykindos.betterpvp.clans.testing.Messages.mentions;
 import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.named;
 import static me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe.slotNamed;
@@ -71,7 +66,6 @@ class SettlerCardMenuTest {
     private final SettlerCards cards = mock(SettlerCards.class);
     private final SettlerService service = mock(SettlerService.class);
     private final CrewMenus crews = mock(CrewMenus.class);
-    private final CampMorale morale = mock(CampMorale.class);
     private final ProfessionRegistry professions = new ProfessionRegistry();
     private final Player player = mock(Player.class);
     private final Windowed previous = mock(Windowed.class);
@@ -95,12 +89,7 @@ class SettlerCardMenuTest {
         when(cards.getService()).thenReturn(service);
         when(cards.getProfessions()).thenReturn(professions);
         when(cards.getCrews()).thenReturn(crews);
-        when(cards.getMorale()).thenReturn(morale);
         when(cards.allows(any(), any(), any())).thenReturn(true);
-        when(morale.leaveBelow()).thenReturn(-40);
-        when(morale.leaveAfter()).thenReturn(Duration.ofHours(48));
-        when(morale.dismissalPenalty()).thenReturn(10);
-        when(morale.dismissalFade()).thenReturn(Duration.ofHours(48));
         when(service.assign(any(Player.class), any(), any(), any())).thenAnswer(done());
         when(service.unassign(any(Player.class), any(), any())).thenAnswer(done());
         when(service.dismiss(any(Player.class), any(), any())).thenAnswer(done());
@@ -166,29 +155,6 @@ class SettlerCardMenuTest {
         settler.setSpecialty("loom");
 
         assertTrue(loreMentions(professionItem(card(settler)), "clans.settler.profession.weaver.specialty.loom"));
-    }
-
-    @Test
-    void ac3_theMoraleItemIsColouredAndWarnsWhileUnhappy() {
-        final Settler settler = settler(null);
-        settler.setMorale(12);
-        assertEquals(NamedTextColor.GREEN, moraleValue(settler).color());
-        settler.setMorale(-5);
-        assertEquals(NamedTextColor.RED, moraleValue(settler).color());
-        settler.setMorale(0);
-        assertEquals(NamedTextColor.GRAY, moraleValue(settler).color());
-        assertFalse(loreMentions(view(card(settler), 13).orElseThrow(), "clans.settler.card.unhappy"));
-
-        settler.setUnhappySince(1);
-        final ItemView unhappy = view(card(settler), 13).orElseThrow();
-        assertTrue(loreMentions(unhappy, "clans.settler.card.unhappy"));
-        assertTrue(loreText(unhappy).contains("-40"));
-    }
-
-    private Component moraleValue(Settler settler) {
-        final ItemView item = view(card(settler), 13).orElseThrow();
-        assertTrue(mentions(item.getDisplayName(), "clans.settler.card.morale"));
-        return ((TranslatableComponent) item.getDisplayName()).arguments().getFirst().asComponent();
     }
 
     @Test
@@ -268,7 +234,7 @@ class SettlerCardMenuTest {
         when(site.jobRunning(SITE, builder)).thenReturn(true);
         final SettlerService realService = new SettlerService(professions);
         realService.register(SITE.getSiteId(), site);
-        final SettlerCards real = spy(MenuProbe.build(SettlerCards.class, realService, professions, morale,
+        final SettlerCards real = spy(MenuProbe.build(SettlerCards.class, realService, professions,
                 crews));
         doNothing().when(real).open(player, SITE, builder.getId(), previous);
 
@@ -286,13 +252,10 @@ class SettlerCardMenuTest {
     }
 
     @Test
-    void ac9_dismissWarnsAndNeedsAShiftClick() {
+    void ac9_dismissNeedsAShiftClick() {
         final Settler settler = settler(null);
         final SettlerCardMenu card = card(settler);
         final int slot = slotNamed(card, "clans.settler.card.dismiss").orElseThrow();
-        final ItemView dismiss = view(card, slot).orElseThrow();
-        assertTrue(loreMentions(dismiss, "clans.settler.card.dismiss_warning"));
-        assertTrue(loreText(dismiss).contains("10"));
 
         click(card, slot, player, ClickType.LEFT);
         verify(service, never()).dismiss(any(Player.class), any(), any());
@@ -384,7 +347,7 @@ class SettlerCardMenuTest {
         final SettlerService realService = mock(SettlerService.class);
         when(realService.roster(SITE)).thenReturn(Optional.of(new Roster()));
         final SettlerCards real = MenuProbe.build(SettlerCards.class, realService, professions,
-                mock(CampRecruitment.class), morale, crews);
+                mock(CampRecruitment.class), crews);
 
         real.after(player, SITE, UUID.randomUUID(), SettlerResult.refused("core.settler.job_running"), null);
 

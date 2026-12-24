@@ -4,9 +4,9 @@ Status: Approved · Last verified: 2026-10-08, 5f976d8fd
 
 ## Purpose
 
-`core/world/settler/` gives a site people who live there. A settler is data on its owner's record, with a profession,
-morale and a place to work. Core rolls settlers, keeps rosters within their caps, staffs construction jobs with
-crews, settles morale and shows every settler as a mob in its site's world. Core knows nothing of what owns
+`core/world/settler/` gives a site people who live there. A settler is data on its owner's record, with a profession
+and a place to work. Core rolls settlers, keeps rosters within their caps, staffs construction jobs with
+crews and shows every settler as a mob in its site's world. Core knows nothing of what owns
 a site. The module that owns a kind of site supplies its rosters, caps, numbers and vocabulary through one interface,
 the way construction does (see `core-construction.md`). Camps are the one user today (see `clans-camps.md`).
 
@@ -16,16 +16,15 @@ Root package, the model and the service:
 
 | Type | What it is |
 |---|---|
-| `SettlerSite` | What a site's module supplies: roster, caps, permissions, look, home, workplaces, click, crew, table and morale hooks |
+| `SettlerSite` | What a site's module supplies: roster, caps, permissions, look, home, workplaces, click, crew and table hooks |
 | `SettlerService` | The `SettlerSite` per site id, and every roster change: grant, remove, dismiss, assign, unassign |
 | `SettlerResult` | Done with the settler, or refused with a red translated reason |
 | `SettlerAction` | The player actions a site permits or refuses: Hire, Assign, Dismiss |
 | `Roster` | Every settler one owner has at one site and the recent departures. Data only |
-| `Settler` | One person: name, history line, rarity, profession, specialty, morale, assignment, state |
+| `Settler` | One person: name, history line, rarity, profession, specialty, assignment, state |
 | `SettlerState` | Idle or Working, by whether it has an assignment |
 | `SettlerRarity` | Common, Uncommon, Rare, Legendary, each with its name colour |
-| `SettlerDeparture` | A settler who left: name, rarity, reason and when, kept for a week |
-| `SettlerLeaveReason` | Dismissed or Unhappy |
+| `SettlerDeparture` | A settler who left: name, rarity and when, kept for a week |
 | `Profession` | What a settler does: its `WorkplaceKind`, its workplace and its specialties |
 | `WorkplaceKind` | Construction (staffs jobs) or Workplace (works at one named place) |
 | `ProfessionRegistry` | Every `Profession`, by id |
@@ -36,7 +35,7 @@ Root package, the model and the service:
 | `SettlerLook` | Model, optional skin, idle, walk and work clips, and size |
 | `WorkplaceBonus` | What the settlers working at a workplace add to it together |
 
-Events: `SettlerJoinedEvent`, `SettlerLeftEvent` (with its reason) and `SettlerAssignedEvent` (with the previous
+Events: `SettlerJoinedEvent`, `SettlerLeftEvent` and `SettlerAssignedEvent` (with the previous
 assignment).
 
 `crew/`, Builders on construction jobs:
@@ -48,12 +47,6 @@ assignment).
 - `CrewLimits`: a site's caps on one crew: size, speed, per rarity, and the compatible bonus. `NONE` has none.
 - `CrewTally`: who did how much of one job, sampled while it runs. `CrewTally.Share` is one Builder's part.
 - `CrewTallies`: a `CrewTally` for each running job on a loaded site, and the last finished one per structure.
-
-`morale/`, how settlers feel:
-
-- `MoraleModel`: the site's morale for each settler, the leave line, the leave time, and who never leaves.
-- `MoraleEngine`: settles morale each minute and lets go of settlers unhappy for too long. Its `multiplier` is what
-  resident bonuses are scaled by.
 
 `recruit/`, getting settlers:
 
@@ -153,15 +146,9 @@ callers check `knows` first. A rarity missing from the table rolls as `RarityNum
 Profession stats are never stored on the settler. Readers take them from the table by rarity, so a
 table change reaches settlers who exist.
 
-### Morale
+### Workplace bonuses
 
-`MoraleEngine` settles each site whose world is loaded here every minute. It sets every settler's morale to what the
-site's `MoraleModel` gives, kept between -100 and 100. A settler below `leaveBelow` starts an unhappy clock, and one
-that stays below for `leaveAfter` leaves as Unhappy. A settler at or above the line, or one `mayLeave` exempts, clears
-its clock. Closed-world time counts toward the clock.
-
-`MoraleEngine.multiplier` is 1 + morale / 200. `WorkplaceBonus.total` adds each resident's share times that multiplier
-and caps the sum. Its residents are the settlers assigned there and Working.
+`WorkplaceBonus.total` adds each resident's share and caps the sum. Its residents are the settlers assigned there.
 
 ### Recruiting
 
@@ -193,8 +180,7 @@ A new kind of site:
 
 1. Implement `SettlerSite`. Return the loaded `Roster`, write it down in `changed`, and supply `populationCap`,
    `workingCap`, `allows` and `look`.
-2. Override `home`, `wayToWork` and `interact` for the world, `table` for rolling and `moraleModel` for
-   morale.
+2. Override `home`, `wayToWork` and `interact` for the world and `table` for rolling.
 3. Register it with `SettlerService.register` under the site id.
 4. Bind `SettlerPresence.content()` to the site's worlds.
 
@@ -212,10 +198,7 @@ Give a site a settler from content with `SettlerGrants.grant`.
 
 ## Gotchas
 
-- Morale settles only on the server holding the site's world. Morale is
-  not back-filled while closed. It is worked out once the world opens.
-- `MoraleEngine` calls `changed` every settlement, so a loaded site's record is marked each minute.
-- Departures older than a week are dropped only when someone else leaves. `departedSince` filters by time anyway.
+- Departures older than a week are dropped only when someone else leaves.
 - `SettlerGenerator.roll` throws on an unregistered profession. Use `knows` or route through a caller that checks.
 - A crew is let go when the time is up, not when the structure is claimed. A job Ready to claim has no crew.
 - Moving a Builder between crews is two steps: take it off, then join. Joining refuses a busy Builder.

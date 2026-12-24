@@ -184,15 +184,17 @@ class HallScreensTest {
     }
 
     @Test
-    void aStructureTheCampCannotBuildSaysWhyAndGivesNothing() {
-        when(checks.unavailable(any(), any(), any())).thenReturn(Optional.of(Component.text("Not enough wood")));
+    void aStructureTheCampCanNoLongerBuildGivesNothingAndShowsWhy() {
         click("build");
+        assertEquals(true, entries("structures").getFirst().get("ready"));
+
+        when(checks.unavailable(any(), any(), any())).thenReturn(Optional.of(Component.text("Not enough wood")));
+        click("blueprint", Map.of("structure", CampStructures.WORKSHOP));
+
+        assertFalse(player.getInventory().contains(Material.PAPER));
+        assertEquals("clans:hall_build", page);
         assertEquals(false, entries("structures").getFirst().get("ready"));
         assertTrue(plain(entries("structures").getFirst().get("tip")).contains("Not enough wood"));
-
-        final ActionResult result = click("blueprint", Map.of("structure", CampStructures.WORKSHOP));
-        assertFalse(player.getInventory().contains(Material.PAPER));
-        assertEquals(ActionResult.Kind.NONE, result.getKind());
     }
 
     @Test

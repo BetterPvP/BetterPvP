@@ -48,6 +48,10 @@ class HallScreens {
         screens.open(player, START, Map.of(), bindings(camp));
     }
 
+    private void openBuild(@NotNull Player player, @NotNull SiteKey camp) {
+        screens.open(player, BUILD, pages.build(player, camp), bindings(camp));
+    }
+
     private void openSettlers(@NotNull Player player, @NotNull SiteKey camp, int page) {
         screens.open(player, SETTLERS, pages.settlers(player, camp, page), bindings(camp));
     }
@@ -63,7 +67,7 @@ class HallScreens {
                     return ActionResult.none();
                 },
                 "build", context -> {
-                    screens.open(context.getPlayer(), BUILD, pages.build(context.getPlayer(), camp), bindings(camp));
+                    openBuild(context.getPlayer(), camp);
                     return ActionResult.none();
                 },
                 "settlers", context -> {
@@ -85,6 +89,11 @@ class HallScreens {
         final boolean given = structures.find(String.valueOf(context.arg("structure")))
                 .filter(structure -> ConstructionMenu.giveBlueprint(player, camp, structure, checks, blueprints))
                 .isPresent();
-        return given ? ActionResult.close() : ActionResult.none();
+        if (given) {
+            return ActionResult.close();
+        }
+        // What the camp can build changed since the page opened, so show why it can't now.
+        openBuild(player, camp);
+        return ActionResult.none();
     }
 }

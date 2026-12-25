@@ -91,10 +91,7 @@ class StructureWorlds {
 
     /** Remembers what is published now. The world is saved with its build. */
     void published(World world, List<Plot> published) {
-        published(world, Plots.read(world), published);
-    }
-
-    private static void published(World world, Plots plots, List<Plot> published) {
+        final Plots plots = Plots.read(world);
         for (Plot now : published) {
             plots.getPlots().replaceAll(plot -> plot.getStructure().equals(now.getStructure())
                     ? plot.withPublished(now.getPublished()).withFile(now.getFile()) : plot);
@@ -126,11 +123,11 @@ class StructureWorlds {
         final CompletableFuture<Void> known = live.refresh().exceptionally(error -> null)
                 .completeOnTimeout(null, LivePlaces.LONGEST_WAIT.toSeconds(), TimeUnit.SECONDS);
         return known.thenComposeAsync(read -> {
-            final Plots plots = Plots.read(world);
+            final Map<String, String> handled = Plots.read(world).getVersions();
             CompletableFuture<Void> added = CompletableFuture.completedFuture(null);
             for (AssetVersion version : live.getStructures().stream().sorted(Comparator.comparing(AssetVersion::getAsset)).toList()) {
-                if (set.groupOf(version.getAsset()).isPresent() && !version.getId().equals(plots.getVersions().get(version.getAsset()))) {
-                    added = added.thenCompose(earlier -> add(world, set, plots, version)).exceptionally(error -> {
+                if (set.groupOf(version.getAsset()).isPresent() && !version.getId().equals(handled.get(version.getAsset()))) {
+                    added = added.thenCompose(earlier -> add(world, set, version)).exceptionally(error -> {
                         plugin.getSLF4JLogger().error("Could not place {}", version.getAsset(), error);
                         return null;
                     });
@@ -140,15 +137,17 @@ class StructureWorlds {
         }, main);
     }
 
-    private CompletableFuture<Void> add(World world, StructureSet set, Plots plots, AssetVersion version) {
+    private CompletableFuture<Void> add(World world, StructureSet set, AssetVersion version) {
         final Path folder = plugin.getDataPath().resolve("structures");
         return store.load(version, folder).thenApply(done -> readAll(folder, version.getAsset())).thenComposeAsync(structures -> {
             CompletableFuture<Void> placed = CompletableFuture.completedFuture(null);
             for (Map.Entry<Plot, Schematic> structure : structures.entrySet()) {
                 // Each in a tick of its own, since a large one takes a while
-                placed = placed.thenComposeAsync(earlier -> update(world, set, plots, structure.getKey(), structure.getValue()), main);
+                placed = placed.thenComposeAsync(earlier -> update(world, set, structure.getKey(), structure.getValue()), main);
             }
             return placed.thenRunAsync(() -> {
+                // Read again after every wait, since a publish from before can still finish
+                final Plots plots = Plots.read(world);
                 plots.getVersions().put(version.getAsset(), version.getId());
                 plots.write(world);
             }, main);
@@ -156,7 +155,8 @@ class StructureWorlds {
     }
 
     /** Places a structure, also over the one on its plot when another was published from somewhere else. A plot with changes stays as it is. */
-    private CompletableFuture<Void> update(World world, StructureSet set, Plots plots, Plot wanted, Schematic schematic) {
+    private CompletableFuture<Void> update(World world, StructureSet set, Plot wanted, Schematic schematic) {
+        final Plots plots = Plots.read(world);
         final Optional<Plot> found = plots.find(wanted.getStructure());
         if (found.isEmpty()) {
             return place(world, plots, plots.place(set, wanted), schematic);
@@ -167,23 +167,28 @@ class StructureWorlds {
         }
         return reader.read(world, old, MapperFiles.allDatapoints(world)).thenComposeAsync(content -> {
             if (!content.getHash().equals(old.getPublished())) {
+                // It differs from what is live now, also once its changes are undone
+                published(world, List.of(old.withPublished(Plot.OUTDATED)));
                 return CompletableFuture.completedFuture(null);
             }
-            remove(world, plots, old);
+            final Plots left = remove(world, old);
             final Plot same = wanted.moveTo(old.getMinX(), old.getMinZ());
-            return place(world, plots, plots.hasRoomFor(same) ? same : plots.place(set, wanted), schematic);
+            return place(world, left, left.hasRoomFor(same) ? same : left.place(set, wanted), schematic);
         }, main);
     }
 
-    private static void remove(World world, Plots plots, Plot plot) {
+    /** Answers the plots that are left. */
+    private static Plots remove(World world, Plot plot) {
         try {
             MapperFiles.removeDatapoints(world, plot);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
         clear(world, plot);
-        plots.getPlots().remove(plot);
+        final Plots plots = Plots.read(world);
+        plots.getPlots().removeIf(other -> other.getStructure().equals(plot.getStructure()));
         plots.write(world);
+        return plots;
     }
 
     /** The structures of an asset, and the size of plot that each needs. Game servers put its files in the folder that the asset is in. */
@@ -227,7 +232,7 @@ class StructureWorlds {
         plots.getPlots().add(plot);
         plots.write(world);
         return reader.read(world, plot, MapperFiles.allDatapoints(world))
-                .thenAcceptAsync(content -> published(world, plots, List.of(plot.withPublished(content.getHash()))), main);
+                .thenAcceptAsync(content -> published(world, List.of(plot.withPublished(content.getHash()))), main);
     }
 
     private static void putBlocks(World world, Plot plot, Schematic schematic) {

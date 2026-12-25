@@ -236,8 +236,10 @@ class StructureWorldsTest {
         final Map<String, Plot> after = plots();
         assertEquals(before.size() + 1, after.size());
 
-        assertEquals(before.get("camps/great_hall_2"), after.get("camps/great_hall_2"));
+        assertEquals(before.get("camps/great_hall_2").getMaxX(), after.get("camps/great_hall_2").getMaxX());
         assertEquals(Structures.Structure.CHANGED, states().get("Great Hall 2"));
+        blockOf("camps/great_hall_2").setType(Material.GOLD_BLOCK);
+        assertEquals(Structures.Structure.CHANGED, states().get("Great Hall 2"), "another one is live");
 
         final Plot larger = after.get("camps/barracks_1");
         assertEquals(before.get("camps/barracks_1").getMinX(), larger.getMinX());
@@ -250,6 +252,24 @@ class StructureWorldsTest {
         final Plot added = after.get("camps/barracks_2");
         assertEquals(larger.getMinZ(), added.getMinZ());
         assertTrue(after.values().stream().noneMatch(other -> other != added && other.isNear(added, Plots.GAP)));
+    }
+
+    @Test
+    @DisplayName("a new version replaces the only plot that has datapoints")
+    void onlyDatapoints() throws IOException {
+        tell(new EnterBuild(SET));
+        final World world = mira.getWorld();
+        for (Plot plot : plots().values()) {
+            if (!plot.getStructure().equals("camps/barracks_1")) {
+                MapperFiles.removeDatapoints(world, plot);
+            }
+        }
+        publish("camps/barracks", Map.of("barracks_1", 7));
+        mira.teleport(server.getWorlds().getFirst().getSpawnLocation());
+        tell(new EnterBuild(SET));
+        final Plot barracks = plots().get("camps/barracks_1");
+        assertEquals(7, barracks.getMaxX() - barracks.getMinX() + 1);
+        assertEquals(2, MapperFiles.allDatapoints(world).size());
     }
 
     @Test

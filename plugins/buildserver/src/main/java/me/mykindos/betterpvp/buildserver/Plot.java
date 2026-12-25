@@ -8,6 +8,9 @@ import org.jetbrains.annotations.Nullable;
 @Value
 class Plot {
 
+    /** In place of a hash when something else was published over a plot with changes. */
+    static final String OUTDATED = "outdated";
+
     /** The structure's file without its ending, such as {@code camps/great_hall_1}. */
     String structure;
     /** What the structure is published in, such as {@code camps/great_hall}. */

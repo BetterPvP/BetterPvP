@@ -72,7 +72,10 @@ class MapperFiles {
     private static void write(World world, List<Region> datapoints) throws IOException {
         Files.createDirectories(world.getWorldPath());
         final Path written = world.getWorldPath().resolve("new-" + DATAPOINTS);
-        if (!new JsonExportStrategy().export(datapoints, written.toFile())) {
+        if (datapoints.isEmpty()) {
+            // Mapper refuses to write none
+            Files.writeString(written, "[]");
+        } else if (!new JsonExportStrategy().export(datapoints, written.toFile())) {
             throw new IOException("Mapper could not write " + written);
         }
         Files.move(written, world.getWorldPath().resolve(DATAPOINTS), StandardCopyOption.REPLACE_EXISTING);

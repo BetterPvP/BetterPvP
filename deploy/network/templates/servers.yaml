@@ -35,6 +35,21 @@ spec:
             value: {{ $role }}
           {{- if eq $role "build" }}
           {{- include "network.luckPerms" $ | nindent 10 }}
+          # Where builds are kept. restic reads these itself.
+          - name: RESTIC_REPOSITORY
+            valueFrom:
+              secretKeyRef: {name: build-store, key: repository, optional: true}
+          - name: RESTIC_PASSWORD
+            valueFrom:
+              secretKeyRef: {name: build-store, key: restic-password, optional: true}
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef: {name: build-store, key: access-key-id, optional: true}
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef: {name: build-store, key: secret-access-key, optional: true}
+          - name: RESTIC_CACHE_DIR
+            value: /tmp/restic
           {{- else }}
           - name: BPVP_DB_HOST
             valueFrom:

@@ -10,12 +10,16 @@ interface BuildServerComponent {
 
     Arrivals arrivals();
 
+    Autosave autosave();
+
+    BuildCommand command();
+
     IdleStop idleStop();
 
     ServerLifecycle lifecycle();
 
     @Component.Factory
     interface Factory {
-        BuildServerComponent create(@BindsInstance BuildServerPlugin plugin);
+        BuildServerComponent create(@BindsInstance BuildServerPlugin plugin, @BindsInstance BuildStore store);
     }
 }

@@ -1,0 +1,361 @@
+package me.mykindos.betterpvp.buildserver;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.papermc.paper.entity.TeleportFlag;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
+import org.bukkit.Difficulty;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.event.player.PlayerKickEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockbukkit.mockbukkit.world.WorldMock;
+
+@DisplayName("Builds")
+class BuildsTest {
+
+    private static final int MINUTE = 60 * 20;
+
+    @TempDir
+    private Path storeFolder;
+    @TempDir
+    private Path machines;
+    private FolderStore store;
+    private int machine;
+    private ServerMock server;
+    private BuildServerPlugin plugin;
+
+    @BeforeEach
+    void boot() {
+        store = new FolderStore(storeFolder);
+        start();
+    }
+
+    @AfterEach
+    void stop() {
+        store.hold.complete(null);
+        MockBukkit.unmock();
+    }
+
+    /** A server on a machine that has nothing on its disk yet. */
+    private void start() {
+        final Path disk = machines.resolve("machine-" + machine++);
+        server = MockBukkit.mock(new ServerMock() {
+            @Override
+            public World createWorld(WorldCreator creator) {
+                final WorldMock world = new SavedWorld(creator, disk.resolve("dimensions").resolve(creator.key().getNamespace()).resolve(creator.key().getKey()));
+                addWorld(world);
+                return world;
+            }
+        });
+        plugin = StoredPlugin.load(store);
+        settle();
+    }
+
+    private void restart() {
+        server.getPluginManager().disablePlugin(plugin);
+        MockBukkit.unmock();
+        start();
+    }
+
+    private void settle() {
+        server.getScheduler().performTicks(10);
+    }
+
+    private PlayerMock join(String name) {
+        final PlayerMock player = new PlayerMock(server, name, UUID.nameUUIDFromBytes(name.getBytes())) {
+            @Override
+            public void kick(Component reason, PlayerKickEvent.Cause cause) {
+                // Stays, so the test can look at where they were
+            }
+
+            /** MockBukkit has none. */
+            @Override
+            public CompletableFuture<Boolean> teleportAsync(Location location, PlayerTeleportEvent.TeleportCause cause, TeleportFlag... flags) {
+                return CompletableFuture.completedFuture(teleport(location, cause));
+            }
+        };
+        player.addAttachment(plugin, Builders.PERMISSION, true);
+        server.addPlayer(player);
+        settle();
+        return player;
+    }
+
+    private void builds(PlayerMock player, String arguments) {
+        assertTrue(server.dispatchCommand(player, "builds " + arguments));
+        settle();
+    }
+
+    private static Path file(World world) {
+        return world.getWorldPath().resolve("region.mca");
+    }
+
+    private static String lastMessage(PlayerMock player) {
+        String key = null;
+        for (Component message = player.nextComponentMessage(); message != null; message = player.nextComponentMessage()) {
+            key = ((TranslatableComponent) message).key();
+        }
+        return key;
+    }
+
+    @Test
+    @DisplayName("a build opens on another machine as it was left, and its builder arrives where they were")
+    void survivesTheServer() throws IOException {
+        final PlayerMock mira = join("Mira");
+        builds(mira, "new castle");
+        final World castle = mira.getWorld();
+        assertEquals("castle", Builds.nameOf(castle).orElseThrow());
+        Files.writeString(file(castle), "walls");
+        mira.teleport(new Location(castle, 10, 80, -5, 90, 0));
+
+        restart();
+        final PlayerMock again = join("Mira");
+
+        assertEquals("castle", Builds.nameOf(again.getWorld()).orElseThrow());
+        assertEquals(new Location(again.getWorld(), 10, 80, -5, 90, 0), again.getLocation());
+        assertEquals("walls", Files.readString(file(again.getWorld())));
+    }
+
+    @Test
+    @DisplayName("everyone who opens a build is in the same world")
+    void shared() {
+        final PlayerMock mira = join("Mira");
+        final PlayerMock theo = join("Theo");
+        builds(mira, "new castle");
+        builds(theo, "open castle");
+        assertEquals("castle", Builds.nameOf(theo.getWorld()).orElseThrow());
+        assertSame(mira.getWorld(), theo.getWorld());
+    }
+
+    @Test
+    @DisplayName("someone new arrives in the lobby, and so does someone whose build is gone")
+    void lobbyOtherwise() throws IOException {
+        final PlayerMock mira = join("Mira");
+        assertEquals(Lobby.WORLD, mira.getWorld().getKey().getKey());
+
+        builds(mira, "new castle");
+        server.getPluginManager().disablePlugin(plugin);
+        MockBukkit.unmock();
+        Folders.delete(storeFolder.resolve("build=castle"));
+        start();
+        assertEquals(Lobby.WORLD, join("Mira").getWorld().getKey().getKey());
+    }
+
+    @Test
+    @DisplayName("it saves on a timer and when the last person leaves, but only what changed")
+    void savesWhatChanged() throws IOException {
+        final PlayerMock mira = join("Mira");
+        final PlayerMock theo = join("Theo");
+        builds(mira, "new castle");
+        builds(theo, "open castle");
+        final World castle = mira.getWorld();
+        server.getScheduler().performTicks(5 * MINUTE + 10);
+        store.saves.clear();
+
+        Files.writeString(file(castle), "walls");
+        server.getScheduler().performTicks(5 * MINUTE + 10);
+        assertEquals(List.of("build=castle"), store.saves);
+        server.getScheduler().performTicks(5 * MINUTE + 10);
+        assertEquals(List.of("build=castle"), store.saves);
+
+        Files.writeString(file(castle), "walls and a roof");
+        mira.disconnect();
+        assertEquals(1, store.saves.stream().filter("build=castle"::equals).count());
+        theo.disconnect();
+        assertEquals(2, store.saves.stream().filter("build=castle"::equals).count());
+    }
+
+    @Test
+    @DisplayName("a file the server keeps rewriting does not count as a change")
+    void countersAreNoChange() throws IOException {
+        final PlayerMock mira = join("Mira");
+        builds(mira, "new castle");
+        store.saves.clear();
+        final Path raids = Files.createDirectories(mira.getWorld().getWorldPath().resolve("data/minecraft")).resolve("raids.dat");
+        Files.writeString(raids, "1");
+        server.getScheduler().performTicks(5 * MINUTE + 10);
+        assertFalse(store.saves.contains("build=castle"));
+
+        mira.getWorld().setDifficulty(Difficulty.HARD);
+        server.getScheduler().performTicks(5 * MINUTE + 10);
+        assertTrue(store.saves.contains("build=castle"));
+    }
+
+    @Test
+    @DisplayName("a build that can't be saved does not keep the others from being saved when the server stops")
+    void oneFailure() throws IOException {
+        final PlayerMock mira = join("Mira");
+        final PlayerMock theo = join("Theo");
+        builds(mira, "new castle");
+        builds(theo, "new tower");
+        for (PlayerMock player : List.of(mira, theo)) {
+            Files.writeString(file(player.getWorld()), "walls");
+        }
+        ((SavedWorld) mira.getWorld()).broken = true;
+        server.getPluginManager().disablePlugin(plugin);
+        assertEquals("walls", Files.readString(storeFolder.resolve("build=tower/region.mca")));
+        assertTrue(Files.exists(storeFolder.resolve("last-places")));
+    }
+
+    @Test
+    @DisplayName("where builders were is saved again when it failed")
+    void placesRetry() {
+        final PlayerMock mira = join("Mira");
+        builds(mira, "new castle");
+        store.down = true;
+        mira.disconnect();
+        settle();
+        store.down = false;
+        restart();
+        assertEquals("castle", Builds.nameOf(join("Mira").getWorld()).orElseThrow());
+    }
+
+    @Test
+    @DisplayName("a save that fails is tried again")
+    void retries() throws IOException {
+        final PlayerMock mira = join("Mira");
+        builds(mira, "new castle");
+        Files.writeString(file(mira.getWorld()), "walls");
+        store.down = true;
+        server.getScheduler().performTicks(5 * MINUTE + 10);
+        store.down = false;
+        server.getScheduler().performTicks(5 * MINUTE + 10);
+        assertEquals("walls", Files.readString(storeFolder.resolve("build=castle/region.mca")));
+    }
+
+    @Test
+    @DisplayName("a save asked for while another one runs follows it")
+    void savesInTurn() throws IOException {
+        final PlayerMock mira = join("Mira");
+        store.hold = new CompletableFuture<>();
+        builds(mira, "new castle");
+        Files.writeString(file(mira.getWorld()), "walls");
+        server.getScheduler().performTicks(5 * MINUTE + 10);
+        assertEquals("", Files.readString(storeFolder.resolve("build=castle/region.mca")));
+
+        store.hold.complete(null);
+        settle();
+        assertEquals("walls", Files.readString(storeFolder.resolve("build=castle/region.mca")));
+    }
+
+    @Test
+    @DisplayName("a file that is removed from a build is gone when it opens again")
+    void removedFiles() throws IOException {
+        final PlayerMock mira = join("Mira");
+        builds(mira, "new castle");
+        final Path points = mira.getWorld().getWorldPath().resolve("dataPoints.json");
+        Files.writeString(points, "{}");
+        server.getScheduler().performTicks(5 * MINUTE + 10);
+        assertTrue(Files.exists(storeFolder.resolve("build=castle/dataPoints.json")));
+        Files.delete(points);
+        restart();
+        assertTrue(Files.notExists(storeFolder.resolve("build=castle/dataPoints.json")));
+    }
+
+    @Test
+    @DisplayName("a builder is told why a build can't be opened or made, and can try again")
+    void refusals() {
+        final PlayerMock mira = join("Mira");
+        builds(mira, "open castle");
+        assertEquals("buildserver.build.missing", lastMessage(mira));
+        builds(mira, "new Castle");
+        assertEquals("buildserver.build.bad-name", lastMessage(mira));
+        store.down = true;
+        builds(mira, "new castle");
+        assertEquals("buildserver.build.failed", lastMessage(mira));
+        store.down = false;
+        builds(mira, "new castle");
+        assertEquals("buildserver.build.opening", lastMessage(mira));
+        builds(mira, "new castle");
+        assertEquals("buildserver.build.taken", lastMessage(mira));
+    }
+
+    @Test
+    @DisplayName("without the store, builders still get in and their places are not overwritten")
+    void storeDown() {
+        final PlayerMock mira = join("Mira");
+        builds(mira, "new castle");
+        restart();
+        server.getPluginManager().disablePlugin(plugin);
+        MockBukkit.unmock();
+
+        store.down = true;
+        start();
+        assertEquals(Lobby.WORLD, join("Mira").getWorld().getKey().getKey());
+        store.down = false;
+        restart();
+        assertEquals("castle", Builds.nameOf(join("Mira").getWorld()).orElseThrow());
+    }
+
+    /** Has a store that outlives it. */
+    public static class StoredPlugin extends BuildServerPlugin {
+
+        private final BuildStore store;
+
+        /** An Object, since MockBukkit's subclass of the plugin can't see the package's types. */
+        public StoredPlugin(Object store) {
+            this.store = (BuildStore) store;
+        }
+
+        static BuildServerPlugin load(BuildStore store) {
+            return MockBukkit.loadWith(StoredPlugin.class, StoredPlugin.class.getResourceAsStream("/paper-plugin.yml"), store);
+        }
+
+        @Override
+        BuildStore createStore() {
+            return store;
+        }
+    }
+
+    /** MockBukkit's own worlds have no folder and can't be saved. */
+    private static class SavedWorld extends WorldMock {
+
+        private final Path folder;
+        private boolean broken;
+
+        SavedWorld(WorldCreator creator, Path folder) {
+            super(creator);
+            this.folder = folder;
+        }
+
+        @Override
+        public Path getWorldPath() {
+            return folder;
+        }
+
+        @Override
+        public void save(boolean flush) {
+            if (broken) {
+                throw new IllegalStateException("broken");
+            }
+            try {
+                Files.createDirectories(folder);
+                if (Files.notExists(file(this))) {
+                    Files.createFile(file(this));
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+    }
+}

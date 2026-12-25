@@ -53,6 +53,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 | `FORWARDS` | `1` | `0` to leave out the port forwards that `up.sh` sets up when it runs as root with systemd |
 | `GHCR_USER`, `GHCR_TOKEN` | | A GitHub login that can read the image. Save the token with the team's secrets |
 | `ASSETS_BUCKET`, `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | | Read-only build assets access. Unset, servers start without worlds, structures and models |
+| `BUILD_STORE_REPOSITORY`, `BUILD_STORE_AWS_ACCESS_KEY_ID`, `BUILD_STORE_AWS_SECRET_ACCESS_KEY`, `BUILD_STORE_RESTIC_PASSWORD` | | Where the build server keeps builds, see [The build server](#the-build-server). Unset, no build can be made or opened |
 | `SERVER_MEMORY` | `3Gi` | Memory limit of each Paper server |
 | `SERVER_MEMORY_REQUEST` | `2200Mi` | Memory the scheduler sets aside for each Paper server |
 | `NODE_MEMORY` | host RAM less 6 GB | Memory of the k3d node, for example `24g`. The node evicts pods when less than 1 GB is free. Applies only when `up.sh` creates the cluster |
@@ -369,6 +370,8 @@ lp group administrator permission set betterpvp.build.send true
 ```
 
 `lp user <name> parent add builder` then lets someone build. It counts at once on every proxy and on the build server. Finish with `kubectl -n bpvp scale fleet build --replicas 0`.
+
+Builds are kept in a restic repository of their own, apart from the published assets. `BUILD_STORE_REPOSITORY` can point beside them in the same bucket, such as `s3:s3.us-east-2.amazonaws.com/<assets bucket>/builds`. Give it an AWS key of its own that can list the bucket and read, write and delete under `builds/` only, so a build server can't change what is published. Make the password with `openssl rand -base64 32` and save it with the team's secrets, since nobody can read the builds without it. The build server makes the repository itself the first time.
 
 ## Look around
 

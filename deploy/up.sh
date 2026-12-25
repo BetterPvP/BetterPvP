@@ -159,6 +159,14 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
     --dry-run=client -o yaml | kubectl apply -f - >/dev/null
   echo "assets secret set"
 fi
+if [[ -n ${BUILD_STORE_REPOSITORY:-} ]]; then
+  kubectl -n "$NS" create secret generic build-store --from-literal=repository="$BUILD_STORE_REPOSITORY" \
+    --from-literal=access-key-id="${BUILD_STORE_AWS_ACCESS_KEY_ID:?}" \
+    --from-literal=secret-access-key="${BUILD_STORE_AWS_SECRET_ACCESS_KEY:?}" \
+    --from-literal=restic-password="${BUILD_STORE_RESTIC_PASSWORD:?}" \
+    --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+  echo "build-store secret set"
+fi
 if [[ $postgres == managed ]]; then
   keys=$(kubectl -n "$NS" get secret postgres-managed -o json 2>/dev/null | jq -r '.data // {} | keys | join(" ")') || true
   for key in host port username password; do

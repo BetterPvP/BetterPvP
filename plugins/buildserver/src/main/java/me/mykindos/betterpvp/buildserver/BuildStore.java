@@ -1,0 +1,17 @@
+package me.mykindos.betterpvp.buildserver;
+
+import java.nio.file.Path;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+
+/** Keeps folders by name outside this server, which starts empty every time. Calls run one after another, off the main thread. */
+interface BuildStore {
+
+    CompletableFuture<Set<String>> entries();
+
+    /** Fills the folder with the newest version, or answers false when there is no such entry. */
+    CompletableFuture<Boolean> load(String entry, Path folder);
+
+    /** Keeps the folder as the entry's newest version. The folder must not change until this is done. */
+    CompletableFuture<Void> save(String entry, Path folder);
+}

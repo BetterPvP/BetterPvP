@@ -127,9 +127,26 @@ final class DatapointTools {
             useAt(client);
         }
         client.options.keyUse.setDown(false);
+        // These would change the inventory behind the bar
+        while (client.options.keyPickItem.consumeClick() || client.options.keyDrop.consumeClick() || client.options.keySwapOffhand.consumeClick()) {
+            // Taking the click is all
+        }
     }
 
-    void reset() {
+    void clear() {
+        on = false;
+        saving = null;
+        reset();
+        forgetChoices();
+    }
+
+    /** The server can know more by the time that a list opens again. */
+    void forgetChoices() {
+        asked = null;
+        choices = null;
+    }
+
+    private void reset() {
         drawn.clear();
         moving = null;
     }
@@ -223,7 +240,12 @@ final class DatapointTools {
                 recent.removeLast();
             }
         }
-        ClientPlayNetworking.send(BuildPayload.of(new PutDatapoint(++request, draft.toMessage())));
+        final BuildPayload message = BuildPayload.of(new PutDatapoint(++request, draft.toMessage()));
+        if (message.fits()) {
+            ClientPlayNetworking.send(message);
+        } else {
+            answer(new DatapointAnswer(request, Component.translatable("betterpvp-build.datapoint.too-long").getString(), null));
+        }
     }
 
     void delete(DatapointDraft draft) {
@@ -243,8 +265,10 @@ final class DatapointTools {
             // It can have been saved without a screen, after a move
             if (client.gui.screen() == null) {
                 client.gui.setScreen(screen);
+            } else if (client.gui.screen() != screen) {
+                client.player.sendSystemMessage(Component.literal(answer.getProblem()).withColor(PanelScreen.ORANGE));
             }
-        } else if (client.gui.screen() == screen) {
+        } else if (client.gui.screen() == screen || client.gui.screen() instanceof PickScreen) {
             client.gui.setScreen(null);
         }
     }

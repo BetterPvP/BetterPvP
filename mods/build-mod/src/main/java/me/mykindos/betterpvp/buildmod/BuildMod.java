@@ -94,6 +94,7 @@ public final class BuildMod implements ClientModInitializer {
         visiting = null;
         plots.clear();
         datapoints.clear();
+        tools.clear();
         outbox.clear();
     }
 

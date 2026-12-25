@@ -20,10 +20,17 @@ final class BuildPayload implements CustomPacketPayload {
                 return new BuildPayload(bytes);
             });
 
+    private static final int MOST_BYTES = 32_000;
+
     private final byte[] bytes;
 
     static BuildPayload of(Object message) {
         return new BuildPayload(BuildModCodec.encode(message));
+    }
+
+    /** Whether a server takes it. The game disconnects someone who sends more. */
+    boolean fits() {
+        return bytes.length <= MOST_BYTES;
     }
 
     Optional<Object> read() {

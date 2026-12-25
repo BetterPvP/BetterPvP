@@ -91,5 +91,6 @@
   "betterpvp-build.bar.finish": "%s, %s zum Abschließen",
   "key.category.betterpvp-build.datapoints": "Datenpunkte",
   "key.betterpvp-build.bar": "Datenpunktleiste",
-  "key.betterpvp-build.finish": "Form abschließen"
+  "key.betterpvp-build.finish": "Form abschließen",
+  "betterpvp-build.datapoint.too-long": "Das ist zu lang zum Speichern"
 }

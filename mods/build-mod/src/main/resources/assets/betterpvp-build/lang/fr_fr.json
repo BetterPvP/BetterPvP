@@ -91,5 +91,6 @@
   "betterpvp-build.bar.finish": "%s, %s pour terminer",
   "key.category.betterpvp-build.datapoints": "Points de données",
   "key.betterpvp-build.bar": "Barre des points de données",
-  "key.betterpvp-build.finish": "Terminer une forme"
+  "key.betterpvp-build.finish": "Terminer une forme",
+  "betterpvp-build.datapoint.too-long": "C’est trop long pour être enregistré"
 }

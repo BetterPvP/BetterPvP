@@ -91,5 +91,6 @@
   "betterpvp-build.bar.finish": "%s, %s to finish",
   "key.category.betterpvp-build.datapoints": "Datapoints",
   "key.betterpvp-build.bar": "Datapoint bar",
-  "key.betterpvp-build.finish": "Finish a shape"
+  "key.betterpvp-build.finish": "Finish a shape",
+  "betterpvp-build.datapoint.too-long": "This is too long to save"
 }

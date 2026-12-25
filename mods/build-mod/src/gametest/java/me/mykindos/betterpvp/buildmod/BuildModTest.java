@@ -223,10 +223,10 @@ public final class BuildModTest implements FabricClientGameTest {
         typeInto(context, 0, "Ada");
         pressInForm(context, "Add property");
         context.waitForScreen(PickScreen.class);
-        context.getInput().typeChars("mood");
+        context.getInput().typeChars("Mood");
         context.waitTicks(3);
         context.takeScreenshot("add-property");
-        clickLine(context, "mood");
+        clickLine(context, "Mood");
         context.waitForScreen(DatapointScreen.class);
         typeInto(context, 1, "happy");
         pressInForm(context, "Add property");
@@ -238,13 +238,18 @@ public final class BuildModTest implements FabricClientGameTest {
         send.accept(new Choices("npc", "model", "", 300, List.of("guard", "smith")));
         context.waitTicks(5);
         context.takeScreenshot("choices");
+        press(context, "Back");
+        pressInForm(context, "Model");
+        expect("the models once more", new FindChoices("npc", "model", ""), take(context));
+        send.accept(new Choices("npc", "model", "", 2, List.of("guard", "smith")));
+        context.waitTicks(5);
         clickLine(context, "smith");
         context.waitForScreen(DatapointScreen.class);
         context.waitTicks(3);
         context.takeScreenshot("properties");
         press(context, "Save");
         final PutDatapoint put = (PutDatapoint) take(context);
-        expect("the properties", Map.of("name", "Ada", "mood", "happy", "model", "smith"), put.getDatapoint().getProperties());
+        expect("the properties", Map.of("name", "Ada", "Mood", "happy", "model", "smith"), put.getDatapoint().getProperties());
         expect("the id of a new one", null, put.getDatapoint().getId());
         send.accept(new DatapointAnswer(put.getRequest(), "There is no model called smith.", "model"));
         context.waitTicks(5);
@@ -280,6 +285,17 @@ public final class BuildModTest implements FabricClientGameTest {
         expect("one click on delete", List.of(), List.copyOf(received));
         press(context, "Really delete");
         expect("the deletion", new RemoveDatapoint("1"), take(context));
+
+        // The corner of a long path inside an area
+        send.accept(new DatapointRemoved("1"));
+        send.accept(new Datapoints(true, List.of(), List.of(datapoint("area", "peace", Shape.BOX, Map.of(), at, -4, -1, -4, 4, 4, 8),
+                datapoint("way", "route", Shape.PATH, Map.of("id", "docks"), at, 0, 1, 4, 30, 1, 30))));
+        context.waitTicks(5);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitForScreen(DatapointScreen.class);
+        expect("what was aimed at", "Path", context.computeOnClient(client -> client.gui.screen().getTitle().getString()));
+        press(context, "Cancel");
+        send.accept(new Datapoints(true, List.of(), List.of()));
 
         // A path takes as many points as someone wants
         context.getInput().pressKey(InputConstants.KEY_5);

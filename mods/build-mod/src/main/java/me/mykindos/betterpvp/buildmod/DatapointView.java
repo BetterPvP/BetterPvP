@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.buildmod;
 
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -108,14 +107,15 @@ final class DatapointView {
                 .map(placed -> placed.datapoint.getProperties().get("id")).filter(Objects::nonNull).distinct().sorted().toList();
     }
 
-    /** The smallest datapoint that the player looks at or stands in, so that one inside an area can be reached. */
+    /** What the player looks at or stands in. The smallest part counts, so that a corner of a path inside an area can be reached. */
     Optional<Datapoint> aimedAt(Minecraft client) {
         final Vec3 eye = client.player.getEyePosition();
         final HitResult hit = client.player.pick(FURTHEST, 1, false);
         // Something in a wall can be aimed at as well
         final Vec3 end = hit.getLocation().add(client.player.getLookAngle());
-        return near(eye).stream().filter(placed -> placed.space(isPerson(placed.datapoint)).anyMatch(box -> box.contains(eye) || box.clip(eye, end).isPresent()))
-                .min(Comparator.comparingDouble(placed -> placed.bounds.getSize())).map(placed -> placed.datapoint);
+        return near(eye).stream().flatMap(placed -> placed.space(isPerson(placed.datapoint)).filter(box -> box.contains(eye) || box.clip(eye, end).isPresent())
+                        .map(box -> Map.entry(placed.datapoint, box.getSize())))
+                .min(Map.Entry.comparingByValue()).map(Map.Entry::getKey);
     }
 
     /** What is drawn in a tick shows until the next one. */

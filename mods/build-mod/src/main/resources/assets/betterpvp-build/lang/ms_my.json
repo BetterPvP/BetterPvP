@@ -91,5 +91,6 @@
   "betterpvp-build.bar.finish": "%s, %s untuk selesai",
   "key.category.betterpvp-build.datapoints": "Titik data",
   "key.betterpvp-build.bar": "Bar titik data",
-  "key.betterpvp-build.finish": "Selesaikan bentuk"
+  "key.betterpvp-build.finish": "Selesaikan bentuk",
+  "betterpvp-build.datapoint.too-long": "Ini terlalu panjang untuk disimpan"
 }

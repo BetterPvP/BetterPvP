@@ -91,5 +91,6 @@
   "betterpvp-build.bar.finish": "%s，按 %s 完成",
   "key.category.betterpvp-build.datapoints": "数据点",
   "key.betterpvp-build.bar": "数据点栏",
-  "key.betterpvp-build.finish": "完成形状"
+  "key.betterpvp-build.finish": "完成形状",
+  "betterpvp-build.datapoint.too-long": "内容过长，无法保存"
 }

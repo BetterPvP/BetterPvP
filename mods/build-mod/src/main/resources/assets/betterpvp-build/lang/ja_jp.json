@@ -91,5 +91,6 @@
   "betterpvp-build.bar.finish": "%s、%s で完了",
   "key.category.betterpvp-build.datapoints": "データポイント",
   "key.betterpvp-build.bar": "データポイントバー",
-  "key.betterpvp-build.finish": "形を完了"
+  "key.betterpvp-build.finish": "形を完了",
+  "betterpvp-build.datapoint.too-long": "長すぎて保存できません"
 }

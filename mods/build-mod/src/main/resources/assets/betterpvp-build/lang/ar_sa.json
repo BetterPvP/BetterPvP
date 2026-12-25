@@ -91,5 +91,6 @@
   "betterpvp-build.bar.finish": "%s، %s للإنهاء",
   "key.category.betterpvp-build.datapoints": "نقاط البيانات",
   "key.betterpvp-build.bar": "شريط نقاط البيانات",
-  "key.betterpvp-build.finish": "إنهاء الشكل"
+  "key.betterpvp-build.finish": "إنهاء الشكل",
+  "betterpvp-build.datapoint.too-long": "هذا أطول من أن يُحفظ"
 }

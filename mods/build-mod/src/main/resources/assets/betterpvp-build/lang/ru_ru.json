@@ -91,5 +91,6 @@
   "betterpvp-build.bar.finish": "%s, %s для завершения",
   "key.category.betterpvp-build.datapoints": "Точки данных",
   "key.betterpvp-build.bar": "Панель точек данных",
-  "key.betterpvp-build.finish": "Завершить фигуру"
+  "key.betterpvp-build.finish": "Завершить фигуру",
+  "betterpvp-build.datapoint.too-long": "Слишком длинно для сохранения"
 }

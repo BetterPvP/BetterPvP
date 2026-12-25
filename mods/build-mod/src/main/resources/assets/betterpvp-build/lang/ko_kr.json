@@ -91,5 +91,6 @@
   "betterpvp-build.bar.finish": "%s, %s 키로 완료",
   "key.category.betterpvp-build.datapoints": "데이터 포인트",
   "key.betterpvp-build.bar": "데이터 포인트 바",
-  "key.betterpvp-build.finish": "도형 완료"
+  "key.betterpvp-build.finish": "도형 완료",
+  "betterpvp-build.datapoint.too-long": "너무 길어서 저장할 수 없습니다"
 }

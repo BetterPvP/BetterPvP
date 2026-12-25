@@ -55,7 +55,7 @@ final class DatapointPicks {
             } else {
                 // What starts with it comes first
                 fitting.stream().filter(type -> matches(type.getName() + " " + type.getGroup(), search))
-                        .sorted(Comparator.comparing(type -> !type.getName().toLowerCase(Locale.ROOT).startsWith(search))).map(this::line).forEach(lines::add);
+                        .sorted(Comparator.comparing(type -> !type.getName().toLowerCase(Locale.ROOT).startsWith(search.toLowerCase(Locale.ROOT)))).map(this::line).forEach(lines::add);
             }
             return lines;
         }, text("datapoint.no-type"), () -> become(null));
@@ -82,7 +82,7 @@ final class DatapointPicks {
     /** Every word that was typed has to be in there. */
     private static boolean matches(String text, String search) {
         final String lower = text.toLowerCase(Locale.ROOT);
-        return Stream.of(search.split("\\s+")).allMatch(lower::contains);
+        return Stream.of(search.toLowerCase(Locale.ROOT).split("\\s+")).allMatch(lower::contains);
     }
 
     /** The properties that can still be added. A name that isn't one of them makes a property of the builder's own. */
@@ -105,6 +105,7 @@ final class DatapointPicks {
     }
 
     PickScreen values(DatapointProperty property) {
+        tools.forgetChoices();
         return new PickScreen(screen, Component.literal(property.getName()), text("builds.search"), search -> {
             if (!ON_SERVER.contains(property.getKind())) {
                 final List<String> values = property.getChoices() != null ? property.getChoices() : tools.getView().idsOf(property.getTarget());

@@ -91,5 +91,6 @@
   "betterpvp-build.bar.finish": "%s, %s om af te ronden",
   "key.category.betterpvp-build.datapoints": "Datapunten",
   "key.betterpvp-build.bar": "Datapuntenbalk",
-  "key.betterpvp-build.finish": "Vorm afronden"
+  "key.betterpvp-build.finish": "Vorm afronden",
+  "betterpvp-build.datapoint.too-long": "Dit is te lang om op te slaan"
 }

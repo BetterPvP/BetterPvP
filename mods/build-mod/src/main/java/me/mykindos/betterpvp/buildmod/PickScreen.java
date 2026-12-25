@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.buildmod;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Function;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -15,6 +14,8 @@ final class PickScreen extends PanelScreen {
 
     private static final int ROW = 20;
     private static final int GAP = 6;
+    /** What can be typed can become a value. */
+    private static final int LONGEST = 256;
 
     private final Screen parent;
     private final Component hint;
@@ -44,7 +45,10 @@ final class PickScreen extends PanelScreen {
         final int first = top + HEADER + 9;
         final int last = top + panelHeight - PADDING - ROW;
         // Kept when the window changes size, with what was typed
-        search = new EditBox(font, x, first, inside, ROW, search, hint);
+        final String typed = search == null ? "" : search.getValue();
+        search = new EditBox(font, x, first, inside, ROW, hint);
+        search.setMaxLength(LONGEST);
+        search.setValue(typed);
         search.setHint(hint.copy().withColor(GRAY));
         search.setResponder(text -> {
             list.setScrollAmount(0);
@@ -67,14 +71,9 @@ final class PickScreen extends PanelScreen {
     }
 
     void show() {
-        final List<PickList.Line> found = lines.apply(search.getValue().strip().toLowerCase(Locale.ROOT));
+        final List<PickList.Line> found = lines.apply(search.getValue().strip());
         list.note = found.isEmpty() ? Component.translatable("betterpvp-build.pick.none") : null;
         list.show(found);
-    }
-
-    /** What is typed, with its capitals. */
-    String typed() {
-        return search == null ? "" : search.getValue().strip();
     }
 
     @Override

@@ -32,6 +32,11 @@ class RoleAssetsTest {
     private static final String RELEASE = """
             {"assets": {
               "spawn": {"type": "world"},
+              "bossworld": {"type": "world"},
+              "dungeons/braewood_caverns": {"type": "world"},
+              "dungeons/braewood_citadel": {"type": "world"},
+              "dungeons/duskmire_pinnacle": {"type": "world"},
+              "dungeons/oakmist_valley": {"type": "world"},
               "templates/camp": {"type": "world"},
               "templates/islands/fishing": {"type": "world"},
               "templates/islands/mining": {"type": "world"},
@@ -55,14 +60,15 @@ class RoleAssetsTest {
             "spawn, spawn templates/islands/ocean",
             "resource, templates/islands/fishing templates/islands/mining templates/islands/ocean templates/islands/woodcutting",
             "camp, templates/camp templates/islands/ocean",
-            "dungeon, ''",
-            "event, ''",
+            "dungeon, dungeons/braewood_caverns dungeons/braewood_citadel dungeons/duskmire_pinnacle dungeons/oakmist_valley",
+            "event, bossworld",
             "all, spawn templates/camp templates/islands/fishing templates/islands/mining templates/islands/ocean "
-                    + "templates/islands/woodcutting unlisted"
+                    + "templates/islands/woodcutting unlisted bossworld dungeons/braewood_caverns "
+                    + "dungeons/braewood_citadel dungeons/duskmire_pinnacle dungeons/oakmist_valley"
     })
     @DisplayName("a role gets the worlds listed for it, and role all gets every world")
     void worldsOfARole(String role, String worlds) throws Exception {
-        assertEquals(worlds.isEmpty() ? Set.of() : Set.of(worlds.split(" ")), assets(run(role, IMAGE.resolve("worlds.json")), "world"));
+        assertEquals(Set.of(worlds.split(" ")), assets(run(role, IMAGE.resolve("worlds.json")), "world"));
     }
 
     @Test

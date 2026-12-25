@@ -2,7 +2,7 @@
   "spawn": ["spawn", "templates/islands/ocean"],
   "resource": ["templates/islands/fishing", "templates/islands/mining", "templates/islands/ocean", "templates/islands/woodcutting"],
   "camp": ["templates/camp", "templates/islands/ocean"],
-  "dungeon": [],
-  "event": [],
+  "dungeon": ["dungeons/braewood_caverns", "dungeons/braewood_citadel", "dungeons/duskmire_pinnacle", "dungeons/oakmist_valley"],
+  "event": ["bossworld"],
   "build": []
 }

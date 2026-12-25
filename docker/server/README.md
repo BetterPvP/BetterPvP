@@ -20,6 +20,7 @@ The image holds paid plugins, so its package stays private.
 | `/opt/bpvp/plugins/` | The BetterPvP jars, Golem from the private repository, and every third-party plugin `plugins.json` pins |
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
 | `/opt/bpvp/models.json`, `worlds.json`, `role-assets.sh` | The models and the worlds each role loads, and the script that picks them out of a release |
+| `/opt/bpvp/mob-files/`, `mob-files.sh` | Our MythicMobs files, and the script that gives them to a server that runs MythicMobs |
 | `/opt/bpvp/pull-assets.sh` | The script that downloads those assets, or copies them from the folder the machine's servers share |
 | `/opt/bpvp/default-worlds.json`, `default-world.sh` | The world each role starts on, and the script that sets it up |
 | `/opt/bpvp/assets`, `assets-release.json` | The `assets` tool and the build asset versions this image pins, when the build could read the build-assets bucket |
@@ -29,15 +30,16 @@ The image holds paid plugins, so its package stays private.
 The entrypoint prepares `/data` and starts Paper:
 
 1. Installs the plugin jars, minus the ones `roles.json` drops for the role.
-2. Copies every file mounted under `/config` over `/data`. `${CFG_NAME}` in a text file becomes the value of `CFG_NAME`. A `server.properties` that runtime commands such as `whitelist off` changed is replaced on every start.
-3. Adds `white-list=false` to `server.properties` when it has no `white-list` line.
-4. Writes the database, server name and realm into `plugins/Core/config.yml`.
-5. Turns on ModelEngine's `Use-New-Rotation`, which the players' resource pack was generated with, and lets Golem read the same model files as ModelEngine.
-6. Turns the nether and the end off. `BPVP_CONFIG_SET` can turn them back on.
-7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
-8. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
-9. Makes the world `default-worlds.json` names for the role the one Paper starts on.
-10. Starts Paper with `--world-container worlds`.
+2. Puts our mob files in `plugins/MythicMobs` when the role runs MythicMobs, see [Changing a mob](#changing-a-mob).
+3. Copies every file mounted under `/config` over `/data`. `${CFG_NAME}` in a text file becomes the value of `CFG_NAME`. A `server.properties` that runtime commands such as `whitelist off` changed is replaced on every start.
+4. Adds `white-list=false` to `server.properties` when it has no `white-list` line.
+5. Writes the database, server name and realm into `plugins/Core/config.yml`.
+6. Turns on ModelEngine's `Use-New-Rotation`, which the players' resource pack was generated with, and lets Golem read the same model files as ModelEngine.
+7. Turns the nether and the end off. `BPVP_CONFIG_SET` can turn them back on.
+8. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
+9. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
+10. Makes the world `default-worlds.json` names for the role the one Paper starts on.
+11. Starts Paper with `--world-container worlds`.
 
 Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health every 5 seconds while Paper runs.
 
@@ -105,6 +107,12 @@ A jar that hard-depends on a dropped one goes too, or Paper refuses to load it. 
 The `build` role is the server builders work on. It runs `buildserver.jar` and the building plugins, and none of our other jars. Every other role leaves out `buildserver.jar` and LuckPerms. A new plugin in the image has to be added to the `build` list unless builders need it, and `RoleJarsTest` fails until that is decided. LuckPerms takes its database from `LUCKPERMS_STORAGE_METHOD`, `LUCKPERMS_DATA_ADDRESS`, `LUCKPERMS_DATA_DATABASE`, `LUCKPERMS_DATA_USERNAME` and `LUCKPERMS_DATA_PASSWORD`.
 
 A `camp` server sets its own player limit when it starts: `core.agones.campSlots` (6) times `clans.members.max` (8) plus `clans.camp.visitors` (4), which is 72. Every other role keeps the limit in `server.properties`.
+
+## Changing a mob
+
+MythicMobs' files are in `plugins/MythicMobs` of BetterPvP-Private, because some are paid. `stage.sh` copies them into the image without the `data` folder, which holds what a server saved about its players. A server that runs MythicMobs replaces its own files with them at every start and keeps its `data` and `spawners`, so any other change made on a server is lost unless it is committed. An image built without the private repository has no mob files.
+
+A mob with a model also needs that model on the roles that spawn it, see the next section.
 
 ## Changing which models a role loads
 

@@ -86,8 +86,7 @@ done <<<"${BPVP_CONFIG_SET:-}"
 set_yaml plugins/ModelEngine/config.yml '.["Model-Generator"]["Use-New-Rotation"]' true
 
 # Build assets: structures into plugins/Core/schematics, the worlds worlds.json lists for the role into worlds/<name>, and
-# the models models.json lists for it into plugins/ModelEngine/blueprints. Templates then move from worlds/templates to
-# templates, because the server lists and can load anything under worlds. The image pins a release.
+# the models models.json lists for it into plugins/ModelEngine/blueprints. The image pins a release.
 # ASSETS_RELEASE=latest pulls the newest instead.
 if [[ -n ${ASSETS_BUCKET:-} ]]; then
   : "${ASSETS_AWS_ACCESS_KEY_ID:?}" "${ASSETS_AWS_SECRET_ACCESS_KEY:?}" "${ASSETS_RESTIC_PASSWORD:?}"
@@ -115,9 +114,11 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
     mv templates worlds/templates
   fi
   run_assets pull . --release "$role_release"
-  if [[ -d worlds/templates ]]; then
-    mv worlds/templates templates
-  fi
+fi
+
+# The server lists and can load anything under worlds, so the templates it only copies are kept beside it.
+if [[ -d worlds/templates && ! -e templates ]]; then
+  mv worlds/templates templates
 fi
 
 echo "Starting $role on build ${BPVP_REVISION:-dev} with $(wc -l < .bpvp-jars) plugin jars"

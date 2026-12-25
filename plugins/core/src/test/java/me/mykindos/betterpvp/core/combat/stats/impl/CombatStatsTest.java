@@ -182,6 +182,7 @@ class CombatStatsTest {
 
         // The victim's row is written straight away, the others' with the next periodic save
         repository.saveAll(false);
+        awaitCondition(() -> hasStats(killer) && hasStats(helper));
         final GlobalCombatData killerData = repository.fetchDataAsync(killer.getUniqueId()).join();
         assertEquals(1, killerData.getKills());
         assertEquals(1_515, killerData.getRating());
@@ -235,6 +236,11 @@ class CombatStatsTest {
         database.getDslContext().execute("INSERT INTO combat_stats (client, realm, rating, killstreak, highest_killstreak) "
                 + "VALUES (?, ?, ?, ?, ?)", client, REALM.getId(), rating, killstreak, killstreak);
         return id;
+    }
+
+    private static boolean hasStats(PlayerMock player) {
+        return database.getDslContext().fetchOne("SELECT COUNT(*) FROM combat_stats AS cs INNER JOIN clients AS c ON cs.client = c.id "
+                + "WHERE c.uuid = ?", player.getUniqueId().toString()).get(0, Long.class) == 1;
     }
 
     private static long count(String sql) {

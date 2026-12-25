@@ -21,6 +21,7 @@ The image holds paid plugins, so its package stays private.
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
 | `/opt/bpvp/models.json`, `worlds.json`, `role-assets.sh` | The models and the worlds each role loads, and the script that picks them out of a release |
 | `/opt/bpvp/mob-files/`, `mob-files.sh` | Our MythicMobs files, and the script that gives them to a server that runs MythicMobs |
+| `/opt/bpvp/used-models.sh` | The script that adds the models placed in a server's worlds and structures |
 | `/opt/bpvp/pull-assets.sh` | The script that downloads those assets, or copies them from the folder the machine's servers share |
 | `/opt/bpvp/default-worlds.json`, `default-world.sh` | The world each role starts on, and the script that sets it up |
 | `/opt/bpvp/assets`, `assets-release.json` | The `assets` tool and the build asset versions this image pins, when the build could read the build-assets bucket |
@@ -36,7 +37,7 @@ The entrypoint prepares `/data` and starts Paper:
 5. Writes the database, server name and realm into `plugins/Core/config.yml`.
 6. Turns on ModelEngine's `Use-New-Rotation`, which the players' resource pack was generated with, and lets Golem read the same model files as ModelEngine.
 7. Turns the nether and the end off. `BPVP_CONFIG_SET` can turn them back on.
-8. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
+8. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. Then the models that are placed in those worlds and structures. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
 9. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
 10. Makes the world `default-worlds.json` names for the role the one Paper starts on.
 11. Starts Paper with `--world-container worlds`.
@@ -116,7 +117,9 @@ A mob with a model also needs that model on the roles that spawn it, see the nex
 
 ## Changing which models a role loads
 
-Every model a server loads takes memory, and all of them together do not fit in a network server. `models.json` lists the model assets each role loads, and `shared` the ones every role loads. Role `all` loads the models of every role, and `build` the newest version of every model there is, since builders can place any of them. It has none of the game plugins, and 300 models take Golem about 65 MB. Assets no list names are still versioned in build-assets, and playtest servers get them.
+Every model a server loads takes memory, and all of them together do not fit in a network server. `models.json` lists the model assets each role loads, and `shared` the ones every role loads. Role `all` loads the models of every role, and `build` the newest version of every model there is, since builders can place any of them. It has none of the game plugins, and 300 models take Golem about 65 MB. A model that builders placed in a world or a structure needs no entry. What the build server publishes comes with a list of the model assets it needs, and `used-models.sh` adds those a role doesn't have. Every role has all structures, so it also loads the models of all of them.
+
+Assets no list names are still versioned in build-assets, and playtest servers get them.
 
 To add a model:
 

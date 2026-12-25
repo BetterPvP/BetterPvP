@@ -34,6 +34,7 @@ import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
+import me.mykindos.betterpvp.buildmod.protocol.MissingModel;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
 import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
@@ -392,6 +393,8 @@ class StructureWorldsTest {
     @Test
     @DisplayName("the models on a plot are published with it, and come back on the plot when another version is live")
     void models() throws IOException {
+        Files.createFile(assets.publish("props/street", AssetVersion.MODEL, null).resolve("lamp.bbmodel"));
+        restart();
         tell(new EnterBuild(SET));
         final Plot plot = plots().get("camps/barracks_1");
         final PlacedModel lamp = PlacedModel.builder().model("lamp").size(1.5F).color("red").build();
@@ -405,6 +408,7 @@ class StructureWorldsTest {
         try (InputStream in = Files.newInputStream(assets.newest().resolve("barracks_1.structure"))) {
             published = new TextFormat().read(in);
         }
+        assertEquals("[\"props/street\"]", Files.readString(assets.newest().resolve("barracks_1.placed-models.json")));
         final List<CapturedRegion> models = published.getRegions().stream().filter(datapoint -> datapoint.getName().equals(PlacedModel.DATAPOINT)).toList();
         assertEquals(2, models.size(), "one on top and one on an outer edge, but not the one above");
         assertEquals(lamp, PlacedModel.ofTags(models.getFirst().getTags()).orElseThrow());
@@ -421,6 +425,21 @@ class StructureWorldsTest {
         assertEquals(4, placed.size(), "those of the newer version, without the one that its taller plot covers");
         assertEquals(2, placed.stream().filter(new Location(world, plot.getMinX() + 1.25, plot.getMaxY() + 1, plot.getMinZ() + 0.5, 90, 0)::equals).count());
         assertEquals(12, MapperFiles.allDatapoints(mira.getWorld()).size());
+    }
+
+    @Test
+    @DisplayName("a structure with a model that isn't published can't be published")
+    void missingModel() {
+        tell(new EnterBuild(SET));
+        final Plot plot = plots().get("camps/barracks_1");
+        final int versions = assets.versions.size();
+        PlacedModel.builder().model("lamp").build().place(new Location(mira.getWorld(), plot.getMinX(), plot.getMinY(), plot.getMinZ()));
+        final Structures.Structure barracks = list().stream().filter(structure -> structure.getName().equals("Barracks 1")).findAny().orElseThrow();
+        assertEquals(Structures.Structure.NO_MODEL, barracks.getState());
+        assertEquals(new MissingModel("lamp", MissingModel.UNPUBLISHED), barracks.getMissingModel());
+        tell(new PublishStructures());
+        assertEquals("buildserver.publish.no-changes", lastMessage());
+        assertEquals(versions, assets.versions.size());
     }
 
     @Test

@@ -12,6 +12,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
 import lombok.Getter;
+import me.mykindos.betterpvp.buildmod.protocol.MissingModel;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
 import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
 import net.kyori.adventure.text.Component;
@@ -31,6 +32,7 @@ class Publisher {
     private final AssetStore assets;
     private final LivePlaces live;
     private final DatapointChecks checks;
+    private final ModelSources models;
     private final Executor main;
     private boolean busy;
     /** Ended with the server, it would leave the asset store locked. */
@@ -38,13 +40,14 @@ class Publisher {
     private CompletableFuture<Void> sending = CompletableFuture.completedFuture(null);
 
     @Inject
-    Publisher(BuildServerPlugin plugin, Builds builds, BuildStore store, AssetStore assets, LivePlaces live, DatapointChecks checks) {
+    Publisher(BuildServerPlugin plugin, Builds builds, BuildStore store, AssetStore assets, LivePlaces live, DatapointChecks checks, ModelSources models) {
         this.plugin = plugin;
         this.builds = builds;
         this.store = store;
         this.assets = assets;
         this.live = live;
         this.checks = checks;
+        this.models = models;
         this.main = plugin.getServer().getScheduler().getMainThreadExecutor(plugin);
     }
 
@@ -59,10 +62,25 @@ class Publisher {
             tell(player, NamedTextColor.RED, "no-build");
             return;
         }
-        final Set<String> placed = datapointsIn(player.getWorld());
-        live.read().thenRunAsync(() -> ModMessages.send(plugin, player, new PublishOptions(build.get(), live.getPlaces().stream()
+        final World world = player.getWorld();
+        final Set<String> placed = datapointsIn(world);
+        // The models are read from its files
+        world.save(true);
+        live.read().thenApplyAsync(read -> modelsIn(world.getWorldPath())).thenCompose(models::missing).exceptionally(error -> {
+            // Publishing checks it again
+            plugin.getSLF4JLogger().error("Could not look at the models in {}", build.get(), error);
+            return List.of();
+        }).thenAcceptAsync(missing -> ModMessages.send(plugin, player, new PublishOptions(build.get(), live.getPlaces().stream()
                 .map(place -> new PublishOptions.Place(place.getName(), live.buildOf(place).orElse(null), place.getDatapoints().stream()
-                        .map(name -> new PublishOptions.Datapoint(name, placed.contains(name))).toList())).toList())), main);
+                        .map(name -> new PublishOptions.Datapoint(name, placed.contains(name))).toList())).toList(), missing)), main);
+    }
+
+    private static Set<String> modelsIn(Path build) {
+        try {
+            return UsedModels.in(build);
+        } catch (IOException e) {
+            throw new CompletionException(e);
+        }
     }
 
     void publish(Player player, PublishBuild request) {
@@ -86,7 +104,8 @@ class Publisher {
             return;
         }
         run(player, build, work -> send(build, place.orElse(null), world.getSpawnLocation(), player.getName(), work)
-                .thenApply(done -> place.isPresent() ? message("live", build, place.get().getName()) : message("done", build)));
+                .thenApply(lacking -> lacking.map(model -> message("model-" + model.getReason(), build, model.getName()).color(NamedTextColor.RED))
+                        .orElseGet(() -> place.isPresent() ? message("live", build, place.get().getName()) : message("done", build))));
     }
 
     /**
@@ -122,20 +141,28 @@ class Publisher {
         return sending;
     }
 
-    private CompletableFuture<Void> send(String build, @Nullable Place place, Location spawn, String author, Path work) {
+    /** Answers the model that keeps it from going live, if one does. */
+    private CompletableFuture<Optional<MissingModel>> send(String build, @Nullable Place place, Location spawn, String author, Path work) {
         final Path files = work.resolve("build");
-        final Path world = work.resolve("world");
-        final String name = place == null ? "builds/" + BuildNames.plain(build) : place.getWorld();
         // Read again first, since what goes live replaces the newest version
         return live.refresh()
                 .thenComposeAsync(read -> keepLive(place), main)
                 .thenComposeAsync(kept -> builds.saved(build), main)
                 .thenCompose(saved -> store.load(BuildNames.entry(build), files))
-                .thenCompose(loaded -> rules(live.liveIn(name), world))
+                .thenApply(loaded -> modelsIn(files))
+                .thenCompose(used -> models.missing(used).thenCompose(missing -> missing.isEmpty()
+                        ? goLive(build, place, spawn, author, files, work.resolve("world"), used).thenApply(done -> Optional.empty())
+                        : CompletableFuture.completedFuture(Optional.of(missing.getFirst()))));
+    }
+
+    private CompletableFuture<Void> goLive(String build, @Nullable Place place, Location spawn, String author, Path files, Path world, Set<String> used) {
+        final String name = place == null ? "builds/" + BuildNames.plain(build) : place.getWorld();
+        return rules(live.liveIn(name), world)
                 .thenCompose(rules -> {
                     try {
                         MapperFiles.finish(files);
                         GameWorld.replace(world, files, spawn);
+                        models.write(used, world.resolve(ModelSources.FILE));
                     } catch (IOException e) {
                         throw new CompletionException(e);
                     }

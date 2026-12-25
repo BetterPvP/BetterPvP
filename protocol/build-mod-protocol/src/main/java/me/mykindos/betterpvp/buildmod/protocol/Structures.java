@@ -25,6 +25,8 @@ public class Structures {
         public static final String NEW = "new";
         /** Can't be published, since nothing says where it goes when it is placed. */
         public static final String NO_ANCHOR = "no-anchor";
+        /** Can't be published, since players wouldn't see one of its models. */
+        public static final String NO_MODEL = "no-model";
 
         /** What {@link EnterStructure} names it by. */
         String id;
@@ -33,6 +35,8 @@ public class Structures {
         String row;
         /** Null until the server has looked at it. */
         String state;
+        /** Null unless that is its state. */
+        MissingModel missingModel;
         /** The corners of its plot. The blocks at both are part of it. */
         int minX;
         int minY;

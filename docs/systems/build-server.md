@@ -255,6 +255,16 @@ server has a login that can write to the asset store in `ASSETS_PUBLISH_AWS_ACCE
 placed in this build. Those needs come from `places.json`, and what is placed from the `dataPoints.json` Mapper saved. The
 mod greys out its button while one is missing, and the server refuses such a build too.
 
+The same goes for a model that is placed in the build and that players wouldn't see. `UsedModels` finds the names of all placed
+models in the saved world, and `ModelSources` says which of them no group of models in the asset store has, or the resource
+pack lacks. `PackModels` reads the pack's own list of models from the pack server that `pack-manifest` in the config names.
+When that server doesn't answer, only the asset store is checked. A structure with such a model has the state `no-model`, and is
+left out when the others are published.
+
+What is published has a list of the groups of models it needs: `placed-models.json` in the folder of a world, and
+`<structure>.placed-models.json` beside the file of a structure. The scripts of the server image load those groups on top of the
+ones a role always loads, see [docker/server/README.md](../../docker/server/README.md).
+
 Going live adds a version of the place's world to the asset store, with who published it as the author and the build in the
 `build=` tag. Older versions stay. The rules of the live world stay too, such as its game rules and difficulty, and
 `GameWorld.replace` moves its spawn to the one of the build. Without a place, the build is published as

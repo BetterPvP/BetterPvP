@@ -7,13 +7,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.papermc.paper.entity.TeleportFlag;
 import dev.brauw.mapper.region.PathRegion;
 import dev.brauw.mapper.region.Region;
+import com.sun.net.httpserver.HttpServer;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.TimeUnit;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
@@ -21,10 +31,12 @@ import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.MissingModel;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
 import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
+import net.kyori.adventure.nbt.ListBinaryTag;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.Location;
@@ -108,7 +120,11 @@ class PublisherTest {
     private void tell(Object message) {
         sent.clear();
         server.getMessenger().dispatchIncomingMessage(mira, BuildModCodec.CHANNEL, BuildModCodec.encode(message));
-        server.getScheduler().performTicks(30);
+        // Some of the work happens beside the main thread
+        for (int round = 0; round < 30; round++) {
+            ForkJoinPool.commonPool().awaitQuiescence(5, TimeUnit.SECONDS);
+            server.getScheduler().performOneTick();
+        }
     }
 
     private String lastMessage() {
@@ -279,5 +295,95 @@ class PublisherTest {
             tell(request);
             assertEquals("buildserver.publish.no-build", lastMessage());
         }
+    }
+
+    /** Saves two models in the build, one of which has the look of another one. */
+    private void placeModels() throws IOException {
+        final CompoundBinaryTag chunk = CompoundBinaryTag.builder().put("Entities", ListBinaryTag.from(List.of(
+                marker(Map.of("betterpvp:placed_model", "lamp", "betterpvp:placed_skin", "old_lamp")),
+                marker(Map.of("betterpvp:placed_model", "sign")),
+                marker(Map.of())))).build();
+        Files.write(Files.createDirectories(folder().resolve("entities")).resolve("r.0.-1.mca"), Worlds.region(7, 2, Worlds.pack(chunk)));
+    }
+
+    private static CompoundBinaryTag marker(Map<String, String> data) {
+        final CompoundBinaryTag.Builder values = CompoundBinaryTag.builder();
+        data.forEach(values::putString);
+        return CompoundBinaryTag.builder().putString("id", "minecraft:marker").put("BukkitValues", values.build()).build();
+    }
+
+    private void publishModels(String group, String... names) throws IOException {
+        final Path folder = assets.publish(group, AssetVersion.MODEL, null);
+        for (String name : names) {
+            Files.createFile(folder.resolve(name + ".bbmodel"));
+        }
+        // What is live is read again around a publish, and after a minute otherwise
+        tell(new PublishBuild("New spawn", null));
+    }
+
+    @Test
+    @DisplayName("a build with a model that isn't published can't be published, and the mod is told which")
+    void unpublishedModel() throws IOException {
+        publishModels("props/street", "Lamp", "Sign");
+        placeModels();
+        tell(new Press(Press.PUBLISH));
+        assertEquals(List.of(new MissingModel("old_lamp", MissingModel.UNPUBLISHED)), ((PublishOptions) sent.getLast()).getMissingModels());
+
+        final int versions = assets.versions.size();
+        tell(new PublishBuild("New spawn", null));
+        assertEquals("buildserver.publish.model-unpublished", lastMessage());
+        assertEquals(versions, assets.versions.size());
+    }
+
+    @Test
+    @DisplayName("a published build says which groups of models it needs, and a build made from it doesn't")
+    void namesModelGroups() throws IOException {
+        publishModels("props/street", "Lamp", "Sign");
+        publishModels("props/old", "old_lamp", "sign");
+        placeModels();
+        Files.writeString(folder().resolve("dataPoints.json"), SPAWN_DATAPOINTS);
+        tell(new PublishBuild("New spawn", "Spawn"));
+        assertEquals("buildserver.publish.live", lastMessage());
+        assertEquals("[\"props/old\",\"props/street\"]", Files.readString(assets.newest().resolve("placed-models.json")));
+
+        Folders.delete(folder().resolve("entities"));
+        tell(new PublishBuild("New spawn", "Spawn"));
+        assertEquals("[]", Files.readString(assets.newest().resolve("placed-models.json")));
+    }
+
+    @Test
+    @DisplayName("a build with a model that the resource pack lacks can't be published")
+    void modelNotInPack() throws Exception {
+        publishModels("props/street", "lamp", "old_lamp", "sign");
+        placeModels();
+        final ByteArrayOutputStream pack = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(pack)) {
+            zip.putNextEntry(new ZipEntry("assets/golem/models.json"));
+            zip.write("{\"models\": {\"lamp\": {}, \"old_lamp\": {}}}".getBytes(StandardCharsets.UTF_8));
+        }
+        final HttpServer http = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        final String address = "http://localhost:" + http.getAddress().getPort();
+        answer(http, "/manifest.json", ("{\"packs\": [{\"name\": \"core\"}, {\"name\": \"models\", \"url\": \"" + address + "/models.zip\"}]}").getBytes(StandardCharsets.UTF_8));
+        answer(http, "/models.zip", pack.toByteArray());
+        http.start();
+        try {
+            plugin.getConfig().set("pack-manifest", address + "/manifest.json");
+            tell(new Press(Press.PUBLISH));
+            for (int wait = 0; wait < 100 && sent.isEmpty(); wait++) {
+                Thread.sleep(50);
+                server.getScheduler().performOneTick();
+            }
+            assertEquals(List.of(new MissingModel("sign", MissingModel.NOT_IN_PACK)), ((PublishOptions) sent.getLast()).getMissingModels());
+        } finally {
+            http.stop(0);
+        }
+    }
+
+    private static void answer(HttpServer http, String path, byte[] body) {
+        http.createContext(path, request -> {
+            request.sendResponseHeaders(200, body.length);
+            request.getResponseBody().write(body);
+            request.close();
+        });
     }
 }

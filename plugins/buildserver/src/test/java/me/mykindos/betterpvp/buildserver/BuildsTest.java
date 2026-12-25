@@ -601,7 +601,9 @@ class BuildsTest {
         }
 
         static BuildServerPlugin load(BuildStore store, AssetStore assets) {
-            return MockBukkit.loadWith(StoredPlugin.class, StoredPlugin.class.getResourceAsStream("/paper-plugin.yml"), store, assets);
+            final BuildServerPlugin plugin = MockBukkit.loadWith(StoredPlugin.class, StoredPlugin.class.getResourceAsStream("/paper-plugin.yml"), store, assets);
+            plugin.getConfig().set("pack-manifest", "");
+            return plugin;
         }
 
         @Override

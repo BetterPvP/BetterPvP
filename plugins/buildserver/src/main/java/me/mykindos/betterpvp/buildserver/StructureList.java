@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import me.mykindos.betterpvp.buildmod.protocol.MissingModel;
 import me.mykindos.betterpvp.buildmod.protocol.Structures;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -21,18 +22,22 @@ class StructureList {
     private final StructureWorlds structures;
     private final PlotReader reader;
     private final Publisher publisher;
+    private final ModelSources models;
     private final Executor main;
     /** The state of each structure when it was last looked at. No structure is in two sets. */
     private final Map<String, String> states = new HashMap<>();
+    /** The model that keeps a structure from being published. */
+    private final Map<String, MissingModel> missingModels = new HashMap<>();
     /** Looking at every plot takes a while. Whoever asks meanwhile waits for the same look. */
     private final Map<World, CompletableFuture<Void>> looks = new HashMap<>();
 
     @Inject
-    StructureList(BuildServerPlugin plugin, StructureWorlds structures, PlotReader reader, Publisher publisher) {
+    StructureList(BuildServerPlugin plugin, StructureWorlds structures, PlotReader reader, Publisher publisher, ModelSources models) {
         this.plugin = plugin;
         this.structures = structures;
         this.reader = reader;
         this.publisher = publisher;
+        this.models = models;
         this.main = plugin.getServer().getScheduler().getMainThreadExecutor(plugin);
     }
 
@@ -72,8 +77,14 @@ class StructureList {
     private void sendNow(Player player, World world, StructureSet set) {
         ModMessages.send(plugin, player, new Structures(set.getName(), set.getGroups().stream().map(StructureSet.Group::getName).toList(), Plots.read(world).inRows().stream()
                 .map(plot -> new Structures.Structure(plot.getStructure(), StructureSet.titleOf(plot.getStructure()), set.rowOf(plot.getStructure()),
-                        states.get(plot.getStructure()), plot.getMinX(), plot.getMinY(), plot.getMinZ(), plot.getMaxX(), plot.getMaxY(), plot.getMaxZ()))
+                        states.get(plot.getStructure()), missingModels.get(plot.getStructure()), plot.getMinX(), plot.getMinY(), plot.getMinZ(), plot.getMaxX(), plot.getMaxY(), plot.getMaxZ()))
                 .toList(), publisher.canPublish(player)));
+    }
+
+    private void looked(String structure, String state, List<MissingModel> missing) {
+        final boolean lacksModel = !missing.isEmpty() && !state.equals(Structures.Structure.NO_ANCHOR);
+        states.put(structure, lacksModel ? Structures.Structure.NO_MODEL : state);
+        missingModels.put(structure, lacksModel ? missing.getFirst() : null);
     }
 
     private CompletableFuture<Void> look(World world) {
@@ -81,9 +92,9 @@ class StructureList {
         CompletableFuture<Void> looked = CompletableFuture.completedFuture(null);
         for (Plot plot : Plots.read(world).getPlots()) {
             looked = looked.thenComposeAsync(earlier -> reader.read(world, plot, datapoints), main)
-                    .thenAcceptAsync(content -> Plots.read(world).find(plot.getStructure())
+                    .thenCompose(content -> models.missing(UsedModels.in(content.getSchematic())).exceptionally(error -> List.of()).thenAcceptAsync(missing -> Plots.read(world).find(plot.getStructure())
                             // It may have been published since the look began
-                            .ifPresent(now -> states.put(now.getStructure(), content.stateOn(now))), main);
+                            .ifPresent(now -> looked(now.getStructure(), content.stateOn(now), missing)), main));
         }
         return looked.whenCompleteAsync((done, error) -> {
             looks.remove(world);

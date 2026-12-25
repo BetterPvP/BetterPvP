@@ -234,11 +234,11 @@ class SkillAugmentRegistryTest {
                 .map(UUIDProperty::getUniqueId)
                 .toList();
         assertEquals(1, given.size(), "Meteor's one crystal is legendary, so it has an id");
-        assertEquals(given, trail.steps().stream().map(ItemEvent::item).toList());
+        assertEquals(given, trail.steps().stream().map(ItemEvent::getItem).toList());
         for (ItemEvent step : trail.steps()) {
-            assertEquals(ItemAction.SPAWN, step.action());
-            assertEquals(admin.getUniqueId(), step.player());
-            assertEquals(target.getUniqueId(), step.otherPlayer());
+            assertEquals(ItemAction.SPAWN, step.getAction());
+            assertEquals(admin.getUniqueId(), step.getPlayer());
+            assertEquals(target.getUniqueId(), step.getOtherPlayer());
         }
     }
 

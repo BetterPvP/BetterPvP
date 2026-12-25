@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.logging.item;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import lombok.Value;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.logging.LogContext;
@@ -73,10 +74,11 @@ public class ItemEventRepository {
             InsertValuesStepN<Record> insert = database.getDslContext().insertInto(ITEM_EVENTS, List.of(OCCURRED, REALM,
                     ITEM, ITEM_KEY, ACTION, PLAYER, OTHER_PLAYER, SERVER, WORLD, X, Y, Z, CONTAINER, DETAIL));
             for (ItemEvent event : events.subList(from, Math.min(events.size(), from + INSERT_CHUNK))) {
-                insert = insert.values(event.occurred().atOffset(ZoneOffset.UTC), event.realm(), event.item(),
-                        event.itemKey(), DSL.field("{0}::item_action", String.class, DSL.val(event.action().name())),
-                        event.player(), event.otherPlayer(), event.server(), event.world(), event.x(), event.y(),
-                        event.z(), event.containerType(), event.detail());
+                insert = insert.values(event.getOccurred().atOffset(ZoneOffset.UTC), event.getRealm(), event.getItem(),
+                        event.getItemKey(),
+                        DSL.field("{0}::item_action", String.class, DSL.val(event.getAction().name())),
+                        event.getPlayer(), event.getOtherPlayer(), event.getServer(), event.getWorld(), event.getX(),
+                        event.getY(), event.getZ(), event.getContainerType(), event.getDetail());
             }
             insert.execute();
         }
@@ -102,7 +104,10 @@ public class ItemEventRepository {
     /**
      * An item found in the trails: its id, and its key.
      */
-    public record ItemMatch(String id, @Nullable String name) {
+    @Value
+    public static class ItemMatch {
+        String id;
+        @Nullable String name;
     }
 
     /**

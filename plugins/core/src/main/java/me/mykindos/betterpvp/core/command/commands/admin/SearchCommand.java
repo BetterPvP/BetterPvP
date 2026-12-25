@@ -121,8 +121,8 @@ public class SearchCommand extends Command {
 
             if (matches.size() == 1) {
                 final ItemEventRepository.ItemMatch match = matches.getFirst();
-                final String title = Objects.requireNonNullElse(match.name(), match.id());
-                new ItemTrailMenu(title, LogContext.ITEM, match.id(), itemEvents, null)
+                final String title = Objects.requireNonNullElse(match.getName(), match.getId());
+                new ItemTrailMenu(title, LogContext.ITEM, match.getId(), itemEvents, null)
                         .show(player);
                 return;
             }
@@ -133,9 +133,9 @@ public class SearchCommand extends Command {
                     : Translations.component("core.command.search.item.several", Component.text(matches.size()));
             for (ItemEventRepository.ItemMatch match : matches.subList(0, Math.min(matches.size(), MAX_MATCHES))) {
                 list = list.appendNewline().append(Translations.component("core.command.search.item.match",
-                                Component.text(Objects.requireNonNullElse(match.name(), "?"), NamedTextColor.GREEN),
-                                Component.text(match.id(), NamedTextColor.LIGHT_PURPLE))
-                        .clickEvent(ClickEvent.runCommand("/search item " + match.id()))
+                                Component.text(Objects.requireNonNullElse(match.getName(), "?"), NamedTextColor.GREEN),
+                                Component.text(match.getId(), NamedTextColor.LIGHT_PURPLE))
+                        .clickEvent(ClickEvent.runCommand("/search item " + match.getId()))
                         .hoverEvent(HoverEvent.showText(Translations.component("core.item.uuid.search_by_uuid",
                                 Translations.component("core.item.uuid.click").color(NamedTextColor.WHITE)))));
             }

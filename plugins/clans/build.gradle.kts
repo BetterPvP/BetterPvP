@@ -36,6 +36,8 @@ dependencies {
 
     annotationProcessor(libs.lombok)
     compileOnly(libs.lombok)
+    testCompileOnly(libs.lombok)
+    testAnnotationProcessor(libs.lombok)
 
     testImplementation(libs.bundles.test)
     // ClanCommandsModuleTest finds the sub-command classes it checks

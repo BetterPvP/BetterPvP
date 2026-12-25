@@ -229,11 +229,11 @@ class UUIDItemRoutesTest {
     private void assertRecordedOnce(ItemAction action) {
         final List<ItemEvent> steps = recorded.steps();
         final List<ItemEvent> matching = steps.stream()
-                .filter(step -> step.action() == action && legendary.equals(step.item()))
+                .filter(step -> step.getAction() == action && legendary.equals(step.getItem()))
                 .toList();
         assertEquals(1, matching.size(), action + " should be recorded once. Recorded: "
-                + steps.stream().map(ItemEvent::action).toList());
-        assertEquals("core:legendary", matching.getFirst().itemKey());
+                + steps.stream().map(ItemEvent::getAction).toList());
+        assertEquals("core:legendary", matching.getFirst().getItemKey());
         assertNoItemLogs();
     }
 

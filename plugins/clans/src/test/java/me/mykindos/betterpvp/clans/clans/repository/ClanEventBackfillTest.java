@@ -74,27 +74,27 @@ class ClanEventBackfillTest {
 
         final List<ClanEventRows.Row> events = ClanEventRows.of(ctx, 1);
         assertEquals(List.of("CREATE", "KICK", "ALLIANCE_REQUEST", "JOIN"),
-                events.stream().map(ClanEventRows.Row::type).toList());
+                events.stream().map(ClanEventRows.Row::getType).toList());
         assertEquals(4, count("SELECT COUNT(*) FROM clan_events"));
         assertEquals(1_700_000_001_000L, count("SELECT (EXTRACT(EPOCH FROM occurred) * 1000)::BIGINT FROM clan_events"
                 + " WHERE id = 9002"));
 
         final ClanEventRows.Row created = events.getFirst();
-        assertEquals(STEVE, created.actor());
-        assertEquals("Wolves", created.clanName());
-        assertEquals("Steve created Wolves", created.message());
+        assertEquals(STEVE, created.getActor());
+        assertEquals("Wolves", created.getClanName());
+        assertEquals("Steve created Wolves", created.getMessage());
 
         final ClanEventRows.Row kicked = events.get(1);
-        assertEquals(STEVE, kicked.actor());
-        assertEquals(ALEX, kicked.target());
+        assertEquals(STEVE, kicked.getActor());
+        assertEquals(ALEX, kicked.getTarget());
 
         final ClanEventRows.Row requested = events.get(2);
-        assertEquals(2L, requested.targetClan());
-        assertEquals("Bears", requested.targetClanName());
+        assertEquals(2L, requested.getTargetClan());
+        assertEquals("Bears", requested.getTargetClanName());
 
         // A player no longer in clients is left out, and the message still names them
-        assertNull(events.get(3).actor());
-        assertEquals("Someone joined Wolves", events.get(3).message());
+        assertNull(events.get(3).getActor());
+        assertEquals("Someone joined Wolves", events.get(3).getMessage());
 
         assertLogsGone();
     }

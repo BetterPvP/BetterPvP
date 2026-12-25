@@ -66,16 +66,16 @@ class ItemTrailTest {
                 .record();
 
         final ItemEvent step = recorded.steps().getFirst();
-        assertEquals(item, step.item());
-        assertEquals("champions:wind_blade", step.itemKey());
-        assertEquals(ItemAction.DEATH_PLAYER, step.action());
-        assertEquals(alice.getUniqueId(), step.player());
-        assertEquals(bob.getUniqueId(), step.otherPlayer());
-        assertEquals(List.of("world", 10, 64, -4), List.of(step.world(), step.x(), step.y(), step.z()));
-        assertEquals("CHEST", step.containerType());
-        assertEquals("Carol", step.detail());
-        assertEquals(3, step.realm());
-        assertEquals("camp-1", step.server());
+        assertEquals(item, step.getItem());
+        assertEquals("champions:wind_blade", step.getItemKey());
+        assertEquals(ItemAction.DEATH_PLAYER, step.getAction());
+        assertEquals(alice.getUniqueId(), step.getPlayer());
+        assertEquals(bob.getUniqueId(), step.getOtherPlayer());
+        assertEquals(List.of("world", 10, 64, -4), List.of(step.getWorld(), step.getX(), step.getY(), step.getZ()));
+        assertEquals("CHEST", step.getContainerType());
+        assertEquals("Carol", step.getDetail());
+        assertEquals(3, step.getRealm());
+        assertEquals("camp-1", step.getServer());
     }
 
     @Test
@@ -85,9 +85,9 @@ class ItemTrailTest {
                 .at(null).record();
 
         final ItemEvent step = recorded.steps().getFirst();
-        assertNull(step.player());
-        assertNull(step.world());
-        assertNull(step.x());
+        assertNull(step.getPlayer());
+        assertNull(step.getWorld());
+        assertNull(step.getX());
     }
 
     @Test
@@ -100,7 +100,7 @@ class ItemTrailTest {
         when(registry.getKey(base)).thenReturn(new NamespacedKey("core", "sword"));
 
         recorded.trail().step(ItemAction.SELL, instance).record();
-        assertEquals("core:sword", recorded.steps().getFirst().itemKey());
+        assertEquals("core:sword", recorded.steps().getFirst().getItemKey());
 
         when(registry.getKey(base)).thenReturn(null);
         assertThrows(IllegalArgumentException.class, () -> recorded.trail().step(ItemAction.SELL, instance));
@@ -127,7 +127,8 @@ class ItemTrailTest {
         trail.flush();
 
         assertEquals(1, batches.size(), "an empty queue stores nothing");
-        assertEquals(List.of(ItemAction.LOGIN, ItemAction.LOGOUT), batches.getFirst().stream().map(ItemEvent::action).toList());
+        assertEquals(List.of(ItemAction.LOGIN, ItemAction.LOGOUT),
+                batches.getFirst().stream().map(ItemEvent::getAction).toList());
     }
 
     @Test

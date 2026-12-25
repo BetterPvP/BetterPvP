@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.repository;
 
 import me.mykindos.betterpvp.core.database.Database;
+import lombok.Value;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jooq.DSLContext;
@@ -14,10 +15,19 @@ public final class ClanEventRows {
     private ClanEventRows() {
     }
 
-    public record Row(@NotNull String type, long clan, @Nullable UUID actor, @Nullable UUID target,
-                      @Nullable Long targetClan, @Nullable String clanName, @Nullable String targetClanName,
-                      @Nullable String rank, @Nullable String chunk, @Nullable String location,
-                      @Nullable String message) {
+    @Value
+    public static class Row {
+        @NotNull String type;
+        long clan;
+        @Nullable UUID actor;
+        @Nullable UUID target;
+        @Nullable Long targetClan;
+        @Nullable String clanName;
+        @Nullable String targetClanName;
+        @Nullable String rank;
+        @Nullable String chunk;
+        @Nullable String location;
+        @Nullable String message;
     }
 
     public static @NotNull List<Row> of(@NotNull Database database, long clan) {
@@ -42,7 +52,7 @@ public final class ClanEventRows {
 
     /** Every type recorded for {@code clan}, oldest first. */
     public static @NotNull List<String> types(@NotNull Database database, long clan) {
-        return of(database, clan).stream().map(Row::type).toList();
+        return of(database, clan).stream().map(Row::getType).toList();
     }
 
     private static @Nullable UUID uuid(@Nullable String text) {

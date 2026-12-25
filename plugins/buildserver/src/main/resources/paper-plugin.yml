@@ -7,3 +7,8 @@ permissions:
   betterpvp.build.join:
     description: Build on the build server
     default: false
+dependencies:
+  server:
+    FastAsyncWorldEdit:
+      load: BEFORE
+      required: false

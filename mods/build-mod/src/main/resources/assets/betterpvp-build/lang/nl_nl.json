@@ -11,5 +11,13 @@
   "betterpvp-build.new.create": "Maken",
   "betterpvp-build.new.pick": "Bouwwerk om te kopiëren",
   "betterpvp-build.back": "Terug",
-  "betterpvp-build.cancel": "Annuleren"
+  "betterpvp-build.cancel": "Annuleren",
+  "betterpvp-build.uploads.title": "Uploads",
+  "betterpvp-build.uploads.drop": "Sleep een schematic hierheen",
+  "betterpvp-build.uploads.none": "Nog niets geüpload",
+  "betterpvp-build.uploads.load": "Laden",
+  "betterpvp-build.uploads.waiting": "Wacht",
+  "betterpvp-build.uploads.sending": "Versturen %s%%",
+  "betterpvp-build.uploads.checking": "Controleren",
+  "betterpvp-build.uploads.unreadable": "Kon het bestand niet lezen"
 }

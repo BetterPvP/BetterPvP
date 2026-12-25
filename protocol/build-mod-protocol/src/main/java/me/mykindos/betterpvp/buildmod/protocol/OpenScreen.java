@@ -7,6 +7,7 @@ import lombok.Value;
 public class OpenScreen {
 
     public static final String BUILDS = "builds";
+    public static final String UPLOADS = "uploads";
 
     String screen;
 }

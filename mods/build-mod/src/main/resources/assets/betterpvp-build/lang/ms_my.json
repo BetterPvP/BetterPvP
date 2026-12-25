@@ -11,5 +11,13 @@
   "betterpvp-build.new.create": "Cipta",
   "betterpvp-build.new.pick": "Binaan untuk disalin",
   "betterpvp-build.back": "Kembali",
-  "betterpvp-build.cancel": "Batal"
+  "betterpvp-build.cancel": "Batal",
+  "betterpvp-build.uploads.title": "Muat naik",
+  "betterpvp-build.uploads.drop": "Lepaskan skema di sini",
+  "betterpvp-build.uploads.none": "Belum ada muat naik",
+  "betterpvp-build.uploads.load": "Muatkan",
+  "betterpvp-build.uploads.waiting": "Menunggu",
+  "betterpvp-build.uploads.sending": "Menghantar %s%%",
+  "betterpvp-build.uploads.checking": "Memeriksa",
+  "betterpvp-build.uploads.unreadable": "Fail tidak dapat dibaca"
 }

@@ -1,7 +1,14 @@
 package me.mykindos.betterpvp.buildmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
@@ -11,9 +18,15 @@ import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
+import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
+import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
+import me.mykindos.betterpvp.buildmod.protocol.UploadPart;
+import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
+import me.mykindos.betterpvp.buildmod.protocol.Uploads;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
@@ -38,6 +51,8 @@ public final class BuildModTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         ServerPlayNetworking.registerGlobalReceiver(BuildPayload.TYPE, (payload, player) ->
                 received.add(payload.read().orElseThrow()));
+        ServerPlayNetworking.registerGlobalReceiver(UploadPayload.TYPE, (payload, player) ->
+                received.add(UploadPart.decode(payload.message).orElseThrow()));
 
         context.getInput().resizeWindow(1920, 1080);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -67,6 +82,7 @@ public final class BuildModTest implements FabricClientGameTest {
                 expect("an open screen after the press", null, context.computeOnClient(client -> client.gui.screen()));
 
                 useTheList(context, server, connection);
+                upload(context, server, connection);
 
                 server.runOnServer(running -> ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(
                         new Buttons(List.of(new Buttons.Button("file", "minecraft:brush", "File", "file:///etc/passwd"),
@@ -158,6 +174,72 @@ public final class BuildModTest implements FabricClientGameTest {
         context.takeScreenshot("new-build-copy");
         press(context, "Create");
         expect("the new build", new CreateBuild("New spawn", "build-0"), take(context));
+    }
+
+    /** A file that is sent in parts, one the server refuses and one that can't be read. */
+    private void upload(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+        final Consumer<Object> send = message -> server.runOnServer(running ->
+                ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(message)));
+        final byte[] ship = new byte[(int) UploadPart.MOST_AHEAD + 10];
+        new Random(1).nextBytes(ship);
+        final List<Path> files;
+        try {
+            final Path folder = Files.createTempDirectory("uploads");
+            files = List.of(Files.write(folder.resolve("ship_v3.schem"), ship), Files.write(folder.resolve("arena.schem"), new byte[1]),
+                    folder.resolve("gone.schem"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+
+        send.accept(new OpenScreen(OpenScreen.UPLOADS));
+        expect("the request for the uploads", new FindUploads(), take(context));
+        send.accept(new Uploads(List.of()));
+        context.waitTicks(5);
+        context.takeScreenshot("uploads-none");
+        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1_300_000),
+                new Uploads.Upload("b", "a gate with a very long name of 40 letters", Uploads.Upload.SCHEMATIC, 90_000))));
+        context.runOnClient(client -> client.gui.screen().onFilesDrop(files));
+
+        expect("the offer", new StartUpload(1, "ship_v3.schem", ship.length), take(context));
+        context.waitTicks(10);
+        expect("parts before the server answered", List.of(), List.copyOf(received));
+        send.accept(new UploadStatus(1, UploadStatus.SENDING, 0, null));
+        final ByteArrayOutputStream arrived = new ByteArrayOutputStream();
+        while (arrived.size() < UploadPart.MOST_AHEAD) {
+            arrived.writeBytes(((UploadPart) take(context)).getBytes());
+        }
+        context.waitTicks(10);
+        expect("parts too far ahead", List.of(), List.copyOf(received));
+        send.accept(new UploadStatus(1, UploadStatus.SENDING, 300_000, null));
+        arrived.writeBytes(((UploadPart) take(context)).getBytes());
+        expect("the file", true, Arrays.equals(ship, arrived.toByteArray()));
+        context.waitTicks(3);
+        context.takeScreenshot("uploads-sending");
+        send.accept(new UploadStatus(1, UploadStatus.CHECKING, ship.length, null));
+        send.accept(new UploadStatus(1, UploadStatus.DONE, ship.length, null));
+        expect("the request for the new list", List.of(new FindUploads(), new StartUpload(2, "arena.schem", 1)),
+                List.of(take(context), take(context)));
+        send.accept(new UploadStatus(2, UploadStatus.REFUSED, 0, "From a newer Minecraft version"));
+        context.waitTicks(5);
+        context.getInput().setCursorPos(960, 640);
+        context.waitTicks(3);
+        context.takeScreenshot("uploads-refused");
+        expect("what is sent after that", List.of(), List.copyOf(received));
+
+        press(context, "Back");
+        send.accept(new OpenScreen(OpenScreen.UPLOADS));
+        take(context);
+        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1), new Uploads.Upload("b", null, null, 0))));
+        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1))));
+        context.waitTicks(5);
+        context.runOnClient(client -> {
+            final IronList<?> rows = client.gui.screen().children().stream().filter(IronList.class::isInstance).map(widget -> (IronList<?>) widget)
+                    .findAny().orElseThrow();
+            // Below the two that failed
+            client.gui.screen().mouseClicked(new MouseButtonEvent(rows.getX() + 60, rows.getY() + 2 * IronList.ROW + 12,
+                    new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+        });
+        expect("the upload that was clicked", new LoadUpload("a"), take(context));
     }
 
     private static void press(ClientGameTestContext context, String label) {

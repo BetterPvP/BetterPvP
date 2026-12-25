@@ -11,5 +11,13 @@
   "betterpvp-build.new.create": "Crear",
   "betterpvp-build.new.pick": "Construcción a copiar",
   "betterpvp-build.back": "Volver",
-  "betterpvp-build.cancel": "Cancelar"
+  "betterpvp-build.cancel": "Cancelar",
+  "betterpvp-build.uploads.title": "Subidas",
+  "betterpvp-build.uploads.drop": "Suelta un esquema aquí",
+  "betterpvp-build.uploads.none": "Aún no hay subidas",
+  "betterpvp-build.uploads.load": "Cargar",
+  "betterpvp-build.uploads.waiting": "En espera",
+  "betterpvp-build.uploads.sending": "Enviando %s%%",
+  "betterpvp-build.uploads.checking": "Comprobando",
+  "betterpvp-build.uploads.unreadable": "No se pudo leer el archivo"
 }

@@ -14,7 +14,13 @@ public class NoclipMode {
     static void set(boolean on) {
         NoclipMode.on = on;
         // From inside a block the game would take everything behind it for hidden
-        Minecraft.getInstance().smartCull = !on;
+        final Minecraft client = Minecraft.getInstance();
+        client.smartCull = !on;
+        if (on && client.player != null) {
+            // On the ground the game always pulls down a little, which would sink them into it
+            client.player.setDeltaMovement(client.player.getDeltaMovement().multiply(1, 0, 1));
+            tick(client);
+        }
     }
 
     /** Someone who stops flying would fall out of the world. */

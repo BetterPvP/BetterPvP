@@ -49,6 +49,8 @@ class Movement implements Listener {
         if (on && BuildNames.of(player.getWorld()).isEmpty()) {
             return;
         }
+        // The mod hears of it first, since on the ground the game would stop their flight again
+        ModMessages.send(plugin, player, new Noclip(on));
         if (on) {
             noclip.add(player.getUniqueId());
             player.setAllowFlight(true);
@@ -58,7 +60,6 @@ class Movement implements Listener {
         }
         // Inside a block the game would make them crawl
         player.setPose(Pose.STANDING, on);
-        ModMessages.send(plugin, player, new Noclip(on));
     }
 
     /** The server would pull them back out of a block. */

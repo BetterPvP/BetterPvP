@@ -18,6 +18,13 @@ spec:
     initdb:
       database: betterpvp
       owner: betterpvp
+  managed:
+    roles:
+      # LuckPerms on the proxies and the build server. up.sh makes the secret.
+      - name: luckperms
+        login: true
+        passwordSecret:
+          name: luckperms
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -29,6 +36,19 @@ metadata:
 spec:
   name: ledger
   owner: betterpvp
+  cluster:
+    name: postgres
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: luckperms
+  namespace: bpvp
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  name: luckperms
+  owner: luckperms
   cluster:
     name: postgres
 {{- end }}

@@ -25,7 +25,7 @@ server:
   memoryRequest: 2200Mi
 
 # The role fleets that run. Every role in fleets keeps its template, so a role can come back at once.
-roles: [spawn, resource, camp, dungeon, event]
+roles: [spawn, resource, camp, dungeon, event, build]
 
 # The most servers any role's autoscaler may run, for a machine that cannot hold the spares. 0 is no cap.
 bufferMax: 0
@@ -59,3 +59,7 @@ fleets:
   event:
     replicas: 0
     counters: {players: 200, camp-slots: 0}
+  # Placement starts one when a builder asks for it. It gets no login for the game database.
+  build:
+    replicas: 0
+    counters: {players: 50, camp-slots: 0}

@@ -127,7 +127,7 @@ Writing:
 
 - Every server and service runs in the `bpvp` namespace, and Argo CD syncs it from `camps/main`.
 - A merge only builds images. Nothing reaches the cluster until someone runs the "Roll out the network" action. The exception is a change to `deploy/` on its own, which applies as soon as it's merged.
-- Server roles are `spawn`, `resource`, `camp`, `dungeon` and `event`, set in `deploy/network/values.yaml`. Every server shares the `network` realm and the NATS prefix `bpvp`.
+- Server roles are `spawn`, `resource`, `camp`, `dungeon`, `event` and `build`, set in `deploy/network/values.yaml`. Every server shares the `network` realm and the NATS prefix `bpvp`.
 - Don't run `kubectl`, `deploy/up.sh`, `deploy/down.sh` or the rollout action against a shared cluster unless you were asked to.
 - To try local plugin changes on one role of the test box without a CI image, run `deploy/dev.sh push <role>`, then `deploy/dev.sh swap <role>` for small edits, when you were asked to test there. See `deploy/README.md`.
 - To check a commit on a box, pin the full SHA with `deploy/pin.sh <commit>`, never `BPVP_TAG` alone. `deploy/README.md` explains why, and `deploy/pin.sh ci` puts the box back.

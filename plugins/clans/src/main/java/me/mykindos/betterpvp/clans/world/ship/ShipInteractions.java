@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.menu.navigation.Destination;
 import me.mykindos.betterpvp.core.menu.navigation.NavigationMenu;
+import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.scene.indicator.Indicator;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.indicator.ModelIndicatorStyle;
@@ -20,7 +21,6 @@ import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
-import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -58,16 +58,19 @@ public class ShipInteractions {
 
     private final ShipDestinations destinations;
     private final ClientManager clientManager;
+    private final Models models;
 
     @Inject
     ShipInteractions(@NotNull CrewService crewService, @NotNull ShipService shipService,
                      @NotNull IndicatorService indicators, @NotNull SceneInteractionRegistry sceneInteractions,
-                     @NotNull ShipDestinations destinations, @NotNull ClientManager clientManager) {
+                     @NotNull ShipDestinations destinations, @NotNull ClientManager clientManager,
+                     @NotNull Models models) {
         this.crewService = crewService;
         this.shipService = shipService;
         this.indicators = indicators;
         this.destinations = destinations;
         this.clientManager = clientManager;
+        this.models = models;
 
         sceneInteractions.register(ShipService.CREW_INTERACTION, (player, placement) -> openCrewBook(player));
     }
@@ -157,7 +160,7 @@ public class ShipInteractions {
             }
 
             final Indicator indicator = indicators.attach(captain,
-                    new ModelIndicatorStyle(INDICATOR_MODEL, INDICATOR_IDLE, 1.0, Display.Billboard.FIXED), 1.3);
+                    new ModelIndicatorStyle(models, INDICATOR_MODEL, INDICATOR_IDLE, 1.0), 1.3);
             // Shown only to somebody who could actually click it: aboard the same hull, not a captain themselves, and
             // not already crewed. To anyone else it is decoration inviting a click that would do nothing.
             indicator.visibleTo(viewer -> canAsk(viewer, crew));
@@ -186,7 +189,7 @@ public class ShipInteractions {
 
         requestArrows.computeIfAbsent(BerthKey.of(berth), key -> {
             final Indicator indicator = indicators.attachAt(stand.clone().add(0, ARROW_HEIGHT, 0),
-                    new ModelIndicatorStyle(INDICATOR_MODEL, INDICATOR_IDLE, 1.0, Display.Billboard.FIXED));
+                    new ModelIndicatorStyle(models, INDICATOR_MODEL, INDICATOR_IDLE, 1.0));
             indicator.visibleTo(viewer -> hasWaitingRequests(viewer, berth));
             return indicator;
         });

@@ -3,11 +3,9 @@ package me.mykindos.betterpvp.core.item.impl.buildersbox;
 import me.mykindos.betterpvp.core.locale.Translations;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.animation.BlueprintAnimation;
-import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import com.ticxo.modelengine.api.entity.Dummy;
-import com.ticxo.modelengine.api.model.ActiveModel;
+import dev.brauw.golem.api.Play;
+import dev.brauw.golem.api.ShownModel;
+import dev.brauw.golem.format.Animation;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.interaction.AbstractInteraction;
 import me.mykindos.betterpvp.core.interaction.DisplayedInteraction;
@@ -23,6 +21,7 @@ import me.mykindos.betterpvp.core.loot.LootSource;
 import me.mykindos.betterpvp.core.loot.LootTable;
 import me.mykindos.betterpvp.core.loot.item.DroppedItemLoot;
 import me.mykindos.betterpvp.core.loot.session.LootSession;
+import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.text.Component;
@@ -50,13 +49,18 @@ import java.util.function.Supplier;
  */
 public class BuildersBoxAbility extends AbstractInteraction implements DisplayedInteraction {
 
+    /** The box is part of a show for everyone around. */
+    private static final float VIEW_DISTANCE = 512;
+
     private final Core plugin;
+    private final Models models;
     private final Supplier<LootTable> lootTableSupplier;
     private final String source;
 
-    public BuildersBoxAbility(Core plugin, Supplier<LootTable> lootTableSupplier, String source) {
+    public BuildersBoxAbility(Core plugin, Models models, Supplier<LootTable> lootTableSupplier, String source) {
         super("open_builders_box");
         this.plugin = plugin;
+        this.models = models;
         this.lootTableSupplier = lootTableSupplier;
         this.source = source;
         this.setConsumesItem(true);
@@ -95,31 +99,17 @@ public class BuildersBoxAbility extends AbstractInteraction implements Displayed
                 LootSource.of(source, "builders_box:" + source.toLowerCase().replace(' ', '_')));
         final LootBundle bundle = lootTable.generateLoot(lootContext);
 
-        // Spawn the model using ModelEngine
-        final Dummy<?> dummy = new Dummy<>();
-        dummy.setVisible(true);
-        dummy.getBodyRotationController().setRotationDuration(0);
-        dummy.getBodyRotationController().setRotationDelay(0);
-        dummy.syncLocation(location);
-        dummy.setRenderRadius(512);
-        final ActiveModel activeModel = ModelEngineAPI.createActiveModel("builders_box");
-        ModelEngineAPI.createModeledEntity(dummy, created -> {
-            created.addModel(activeModel, true);
-            created.setModelRotationLocked(false);
-        });
+        final ShownModel box = models.place("builders_box", location);
+        box.setDistance(VIEW_DISTANCE);
 
         // Play the fall and open animation
         // Make sure it holds the last frame so it stays opened
         final long fallDuration = (long) (0.88 * 20L);
         final long openDuration = (long) (4.5 * 20L);
 
-        final AnimationHandler animationHandler = activeModel.getAnimationHandler();
-        animationHandler.playAnimation("fall", 0, 0, 1, true);
-        Objects.requireNonNull(animationHandler.getAnimation("fall")).setForceLoopMode(BlueprintAnimation.LoopMode.HOLD);
-        UtilServer.runTaskLater(plugin, () -> {
-            animationHandler.playAnimation("open", 0, 0, 1, true);
-            Objects.requireNonNull(animationHandler.getAnimation("open")).setForceLoopMode(BlueprintAnimation.LoopMode.HOLD);
-        }, fallDuration + 2L);
+        box.getAnimations().play(Play.builder().animation("fall").loop(Animation.Loop.HOLD).build());
+        UtilServer.runTaskLater(plugin, () -> box.getAnimations().play(
+                Play.builder().animation("open").loop(Animation.Loop.HOLD).build()), fallDuration + 2L);
 
         // Play particle effects
         queueEffects(location, fallDuration + 2L);
@@ -136,7 +126,7 @@ public class BuildersBoxAbility extends AbstractInteraction implements Displayed
                     public void run() {
                         if (!iterator.hasNext()) {
                             this.cancel();
-                            dummy.setRemoved(true);
+                            box.remove();
                             new SoundEffect(Sound.ENTITY_PLAYER_TELEPORT, 0.4F, 1.2F).play(location);
                             Particle.POOF.builder()
                                     .count(25)

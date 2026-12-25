@@ -36,4 +36,6 @@ jobs:
       - name: Restore Gradle dependencies
         uses: ./.github/actions/gradle-dependencies
       - name: Build with Gradle
+        env:
+          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
         run: ./gradlew build

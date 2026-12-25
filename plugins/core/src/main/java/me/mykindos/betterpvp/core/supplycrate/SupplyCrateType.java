@@ -34,7 +34,7 @@ public interface SupplyCrateType {
     String getDisplayName();
 
     /**
-     * @return The ModelEngine ID of the supply crate.
+     * @return The name of the model it falls with.
      */
     String getModelId();
 

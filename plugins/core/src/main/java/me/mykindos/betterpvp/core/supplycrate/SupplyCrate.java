@@ -1,9 +1,7 @@
 package me.mykindos.betterpvp.core.supplycrate;
 
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.entity.Dummy;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.ModeledEntity;
+import dev.brauw.golem.api.Act;
+import dev.brauw.golem.api.ShownModel;
 import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.combat.cause.EnvironmentalDamageCause;
@@ -15,6 +13,7 @@ import me.mykindos.betterpvp.core.loot.LootContext;
 import me.mykindos.betterpvp.core.loot.LootSource;
 import me.mykindos.betterpvp.core.loot.LootTable;
 import me.mykindos.betterpvp.core.loot.session.LootSession;
+import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.projectile.Projectile;
@@ -34,10 +33,12 @@ import java.util.Iterator;
 @Getter
 public class SupplyCrate extends Projectile {
 
-    private final Dummy<?> backingEntity;
-    private final ModeledEntity modeledEntity;
+    /** Crates fall from far above whoever called them. */
+    private static final float VIEW_DISTANCE = 512;
+
     @Getter(AccessLevel.NONE)
-    private ActiveModel activeModel;
+    private final Models models;
+    private ShownModel model;
     private final SupplyCrateType type;
     private LootBundle lootBundle;
     private final CrateAwardStrategy awardStrategy = new CrateAwardStrategy();
@@ -67,22 +68,20 @@ public class SupplyCrate extends Projectile {
         }
     }
 
-    protected SupplyCrate(Player caller, Location location, SupplyCrateType type, long crateAliveTime) {
+    protected SupplyCrate(Models models, Player caller, Location location, SupplyCrateType type, long crateAliveTime) {
         super(caller, type.getSize(), location, crateAliveTime);
         this.type = type;
-        this.backingEntity = new Dummy<>();
-        this.backingEntity.setVisible(true);
-        this.backingEntity.setRenderRadius(512);
-        this.backingEntity.setLocation(location);
-        this.modeledEntity = ModelEngineAPI.createModeledEntity(this.backingEntity, created -> {
-            this.activeModel = ModelEngineAPI.createActiveModel(type.getModelId());
-            this.activeModel.setScale(type.getSize());
-            this.activeModel.setHitboxScale(type.getSize());
-            created.addModel(this.activeModel, true);
-            created.setBaseEntityVisible(false);
-            created.setSaved(false);
-            created.setModelRotationLocked(true);
-        });
+        this.models = models;
+        this.model = show(type.getModelId());
+    }
+
+    private ShownModel show(String name) {
+        final ShownModel shown = models.place(name, location);
+        shown.setSize((float) type.getSize());
+        shown.setDistance(VIEW_DISTANCE);
+        shown.getAnimations().play(Act.SPAWN.getPlay());
+        shown.getAnimations().play(Act.IDLE.getPlay());
+        return shown;
     }
 
     @Override
@@ -108,7 +107,7 @@ public class SupplyCrate extends Projectile {
             this.location.getChunk().load();
         }
 
-        this.backingEntity.setLocation(location.clone().add(0, 0.01, 0));
+        this.model.setLocation(location.clone().add(0, 0.01, 0));
         if (!impacted) {
             Particle.CAMPFIRE_COSY_SMOKE.builder()
                     .count(2)
@@ -171,7 +170,7 @@ public class SupplyCrate extends Projectile {
     }
 
     public void remove() {
-        this.backingEntity.setRemoved(true);
+        this.model.remove();
         new SoundEffect(Sound.BLOCK_TRIAL_SPAWNER_SPAWN_MOB, 0.4f, 1.3f).play(location);
         Particle.POOF.builder()
                 .count(20)
@@ -200,17 +199,12 @@ public class SupplyCrate extends Projectile {
 
     @Override
     protected void onImpact(Location location, RayTraceResult result) {
-        // Remove the modeled entities and stop moving
-        this.modeledEntity.removeModel(type.getModelId());
-        this.activeModel.destroy();
-        this.activeModel = null;
         redirect(new Vector());
 
-        // Replace the modeled entity with the crate
-        this.activeModel = ModelEngineAPI.createActiveModel("supply_crate");
-        this.activeModel.setScale(this.type.getSize());
-        this.activeModel.setHitboxScale(this.type.getSize());
-        this.modeledEntity.addModel(this.activeModel, true);
+        // The falling model makes way for a crate that can be opened
+        this.model.remove();
+        this.model = show("supply_crate");
+        this.model.setClickable(true);
 
         // Award the loot and stop moving
         final LootTable lootTable = type.getLootTable();

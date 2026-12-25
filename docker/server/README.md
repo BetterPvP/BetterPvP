@@ -17,7 +17,7 @@ The image holds paid plugins, so its package stays private.
 | Path | What it is |
 |---|---|
 | `/opt/bpvp/paper.jar` | The Paper jar `docker/server/plugins.json` pins |
-| `/opt/bpvp/plugins/` | The BetterPvP jars, Golem from the private repository, and every third-party plugin `plugins.json` pins |
+| `/opt/bpvp/plugins/` | The BetterPvP jars, and every other plugin `plugins.json` pins |
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
 | `/opt/bpvp/models.json`, `worlds.json`, `role-assets.sh` | The models and the worlds each role loads, and the script that picks them out of a release |
 | `/opt/bpvp/mob-files/`, `mob-files.sh` | Our MythicMobs files, and the script that gives them to a server that runs MythicMobs |
@@ -82,7 +82,7 @@ docker build -t ghcr.io/betterpvp/server:local build/image
 docker/server/check.sh ghcr.io/betterpvp/server:local
 ```
 
-`stage.sh` takes the paid and url-less jars from `PLUGIN_DIR`, a local folder it only reads, or else needs AWS credentials that can read the plugin store (`plugins/<sha256>/<file>` in the playtest bucket, see BetterPvP/playtest `docs/plugins.md`). A jar with a url is downloaded from there, and the store is only read when that fails. Every jar is checked against its sha256.
+`stage.sh` takes the paid and url-less jars from `PLUGIN_DIR`, a local folder it only reads, or else needs AWS credentials that can read the plugin store (`plugins/<sha256>/<file>` in the playtest bucket, see BetterPvP/playtest `docs/plugins.md`). A jar with a url is downloaded from there, and the store is only read when that fails. Golem's url is a private package, so it needs a GitHub token with `read:packages` in `GOLEM_PACKAGES_TOKEN`. Every jar is checked against its sha256.
 
 `check.sh` starts the image as `all` against the docker-compose Postgres in a database of its own and waits for `Done`. It then checks a `camp` server has no MythicMobs or Dungeons jar.
 

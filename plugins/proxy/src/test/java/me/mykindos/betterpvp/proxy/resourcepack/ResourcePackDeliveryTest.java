@@ -2,11 +2,14 @@ package me.mykindos.betterpvp.proxy.resourcepack;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
+import com.velocitypowered.api.event.Continuation;
+import com.velocitypowered.api.event.EventTask;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.player.PlayerResourcePackStatusEvent;
-import com.velocitypowered.api.event.player.configuration.PlayerFinishConfigurationEvent;
+import com.velocitypowered.api.event.player.configuration.PlayerConfigurationEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
+import com.velocitypowered.api.proxy.ServerConnection;
 import me.mykindos.betterpvp.network.protocol.ReleaseMessages;
 import me.mykindos.betterpvp.proxy.ProxyConfig;
 import me.mykindos.betterpvp.proxy.network.ProxyBus;
@@ -26,6 +29,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +39,7 @@ import java.util.function.BiConsumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -42,6 +47,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -161,8 +167,8 @@ class ResourcePackDeliveryTest {
         final ResourcePackSender sender = sender(release("v1", pack(CORE, "a"), pack(ICONS, "b")));
         final Player player = player();
 
-        sender.onFinishConfiguration(configured(player));
-        sender.onFinishConfiguration(configured(player));
+        sender.onConfiguration(configured(player));
+        sender.onConfiguration(configured(player));
 
         final ResourcePackRequest request = sentRequest(player);
         assertTrue(request.replace());
@@ -170,7 +176,7 @@ class ResourcePackDeliveryTest {
         assertEquals(List.of(CORE, ICONS), request.packs().stream().map(ResourcePackInfo::id).toList());
 
         sender.onDisconnect(disconnected(player));
-        sender.onFinishConfiguration(configured(player));
+        sender.onConfiguration(configured(player));
         verify(player, times(2)).sendResourcePacks(any(ResourcePackRequest.class));
     }
 
@@ -181,9 +187,102 @@ class ResourcePackDeliveryTest {
         });
         final Player player = player();
 
-        new ResourcePackSender(mock(ProxyServer.class), logger, empty).onFinishConfiguration(configured(player));
+        new ResourcePackSender(mock(ProxyServer.class), logger, empty).onConfiguration(configured(player));
 
         verify(player, never()).sendResourcePacks(any(ResourcePackRequest.class));
+    }
+
+    @Test
+    void aPlayerIsHeldInConfigurationUntilEveryPackLoads() throws Exception {
+        final ResourcePackSender sender = sender(release("v1", pack(CORE, "a"), pack(ICONS, "b")));
+        final Player player = player();
+        final Continuation world = held(sender, player);
+
+        sender.onStatus(status(player, CORE, PlayerResourcePackStatusEvent.Status.ACCEPTED));
+        sender.onStatus(status(player, CORE, PlayerResourcePackStatusEvent.Status.SUCCESSFUL));
+        verify(world, never()).resume();
+
+        sender.onStatus(status(player, ICONS, PlayerResourcePackStatusEvent.Status.SUCCESSFUL));
+        verify(world).resume();
+        assertNull(sender.onConfiguration(configured(player)), "a server switch is not held");
+    }
+
+    @Test
+    void aDeclinedPackNeverLetsThePlayerIntoTheWorld() throws Exception {
+        final ResourcePackSender sender = sender(release("v1", pack(CORE, "a")));
+        final Player player = player();
+        final Continuation world = held(sender, player);
+
+        sender.onStatus(status(player, CORE, PlayerResourcePackStatusEvent.Status.DECLINED));
+
+        assertEquals("core.resourcepack.declined", kick(player));
+        verify(world, never()).resume();
+    }
+
+    @Test
+    void aPackANewReleaseDropsNoLongerHoldsThePlayer() throws Exception {
+        final PackRelease first = release("v1", pack(CORE, "a"), pack(MUSIC, "c"));
+        final ProxyServer proxy = mock(ProxyServer.class);
+        final ResourcePackSender sender = new ResourcePackSender(proxy, logger, feedHolding(first));
+        final Player player = player();
+        when(proxy.getAllPlayers()).thenReturn(List.of(player));
+        final Continuation world = held(sender, player);
+        sender.onStatus(status(player, CORE, PlayerResourcePackStatusEvent.Status.SUCCESSFUL));
+
+        sender.onReleaseChanged(first, release("v2", pack(CORE, "a")));
+
+        verify(world).resume();
+    }
+
+    @Test
+    void aRefusedSecondLoginOfTheSameAccountLeavesTheFirstOneHeld() throws Exception {
+        final ResourcePackSender sender = sender(release("v1", pack(CORE, "a")));
+        final Player player = player();
+        final UUID account = player.getUniqueId();
+        final Player second = mock(Player.class);
+        when(second.getUniqueId()).thenReturn(account);
+        final Continuation world = held(sender, player);
+
+        sender.onDisconnect(disconnected(second));
+        sender.onStatus(status(player, CORE, PlayerResourcePackStatusEvent.Status.SUCCESSFUL));
+
+        verify(world).resume();
+    }
+
+    @Test
+    void aPlayerWhoJoinedOnAnEmptyReleaseStillGetsTheNextOne() throws Exception {
+        final PackRelease empty = release("v1");
+        final ProxyServer proxy = mock(ProxyServer.class);
+        final ResourcePackSender sender = new ResourcePackSender(proxy, logger, feedHolding(empty));
+        final Player player = player();
+        when(proxy.getAllPlayers()).thenReturn(List.of(player));
+
+        assertNull(sender.onConfiguration(configured(player)));
+        verify(player, never()).sendResourcePacks(any(ResourcePackRequest.class));
+
+        sender.onReleaseChanged(empty, release("v2", pack(CORE, "a")));
+        verify(player).sendResourcePacks(any(ResourcePackRequest.class));
+    }
+
+    @Test
+    void whenTheHoldRunsOutADownloadCarriesOnInTheWorldAndAnUnansweredPromptTurnsThePlayerAway() throws Exception {
+        final ResourcePackSender sender = new ResourcePackSender(mock(ProxyServer.class), logger,
+                feedHolding(release("v1", pack(CORE, "a"))), Duration.ofMillis(300));
+        final Player downloading = player();
+        final Player away = player();
+        final Player left = player();
+        final Continuation world = held(sender, downloading);
+        final Continuation awayWorld = held(sender, away);
+        held(sender, left);
+        sender.onStatus(status(downloading, CORE, PlayerResourcePackStatusEvent.Status.ACCEPTED));
+        sender.onDisconnect(disconnected(left));
+
+        verify(world, timeout(5_000)).resume();
+        verify(away, timeout(5_000)).disconnect(any());
+        assertEquals("core.resourcepack.declined", kick(away));
+        verify(awayWorld, never()).resume();
+        verify(downloading, never()).disconnect(any());
+        verify(left, never()).disconnect(any());
     }
 
     @Test
@@ -191,8 +290,8 @@ class ResourcePackDeliveryTest {
         final ResourcePackSender sender = sender(release("v1", pack(CORE, "a"), pack(ICONS, "b")));
         final Player decliner = player();
         final Player unlucky = player();
-        sender.onFinishConfiguration(configured(decliner));
-        sender.onFinishConfiguration(configured(unlucky));
+        sender.onConfiguration(configured(decliner));
+        sender.onConfiguration(configured(unlucky));
 
         sender.onStatus(status(decliner, CORE, PlayerResourcePackStatusEvent.Status.ACCEPTED));
         sender.onStatus(status(decliner, CORE, PlayerResourcePackStatusEvent.Status.DECLINED));
@@ -207,7 +306,7 @@ class ResourcePackDeliveryTest {
     void aPackThatFailsAfterJoinIsOnlyLogged() throws Exception {
         final ResourcePackSender sender = sender(release("v1", pack(CORE, "a")));
         final Player player = player();
-        sender.onFinishConfiguration(configured(player));
+        sender.onConfiguration(configured(player));
         sender.onStatus(status(player, CORE, PlayerResourcePackStatusEvent.Status.SUCCESSFUL));
 
         sender.onStatus(status(player, CORE, PlayerResourcePackStatusEvent.Status.FAILED_RELOAD));
@@ -225,7 +324,7 @@ class ResourcePackDeliveryTest {
         final Player joined = player();
         final Player stranger = player();
         when(proxy.getAllPlayers()).thenReturn(List.of(joined, stranger));
-        sender.onFinishConfiguration(configured(joined));
+        sender.onConfiguration(configured(joined));
 
         sender.onReleaseChanged(null, first);
         sender.onReleaseChanged(first, release("v2", pack(CORE, "a"), pack(ICONS, "B"), pack(UUID.randomUUID(), "d")));
@@ -288,10 +387,16 @@ class ResourcePackDeliveryTest {
         return player;
     }
 
-    private static PlayerFinishConfigurationEvent configured(Player player) {
-        final PlayerFinishConfigurationEvent event = mock(PlayerFinishConfigurationEvent.class);
-        when(event.player()).thenReturn(player);
-        return event;
+    /** Starts the player's configuration and returns what Velocity resumes to let them into the world. */
+    private static Continuation held(ResourcePackSender sender, Player player) {
+        final EventTask task = sender.onConfiguration(configured(player));
+        final Continuation continuation = mock(Continuation.class);
+        task.execute(continuation);
+        return continuation;
+    }
+
+    private static PlayerConfigurationEvent configured(Player player) {
+        return new PlayerConfigurationEvent(player, mock(ServerConnection.class));
     }
 
     private static DisconnectEvent disconnected(Player player) {

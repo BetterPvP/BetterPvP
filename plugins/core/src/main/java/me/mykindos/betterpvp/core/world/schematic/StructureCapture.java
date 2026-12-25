@@ -13,6 +13,7 @@ import dev.brauw.mapper.region.PolygonRegion;
 import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.utilities.MapperHelper;
+import me.mykindos.betterpvp.structure.BlockLooks;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.FaweSchematicFormat;
 import me.mykindos.betterpvp.structure.Schematic;
@@ -99,7 +100,8 @@ public class StructureCapture {
                     position.x() - min.x(),
                     position.y() - min.y(),
                     position.z() - min.z(),
-                    world.getBlockAt(position.x(), position.y(), position.z()).getBlockData()));
+                    world.getBlockAt(position.x(), position.y(), position.z()).getBlockData(),
+                    BlockLooks.at(world, position.x(), position.y(), position.z())));
         }
 
         // The anchor is stored min-relative to match how FaweSchematicFormat reports a clipboard origin, so a structure

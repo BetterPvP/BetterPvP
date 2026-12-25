@@ -11,8 +11,7 @@ import com.sk89q.worldedit.extent.clipboard.io.ClipboardWriter;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.CuboidRegion;
 import com.sk89q.worldedit.regions.Region;
-import com.sk89q.worldedit.world.block.BlockState;
-import org.bukkit.block.data.BlockData;
+import com.sk89q.worldedit.world.block.BaseBlock;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.ByteArrayInputStream;
@@ -78,7 +77,7 @@ public class FaweSchematicFormat implements SchematicFormat {
         try {
             for (Schematic.PlacedBlock block : schematic.getBlocks()) {
                 clipboard.setBlock(BlockVector3.at(block.getX(), block.getY(), block.getZ()),
-                        BukkitAdapter.adapt(block.getData()));
+                        BlockLooks.toBlock(block));
             }
         } catch (WorldEditException exception) {
             throw new IOException("Failed writing blocks to clipboard", exception);
@@ -97,13 +96,13 @@ public class FaweSchematicFormat implements SchematicFormat {
 
         final List<Schematic.PlacedBlock> blocks = new ArrayList<>();
         for (BlockVector3 position : region) {
-            final BlockState state = clipboard.getBlock(position);
-            final BlockData data = BukkitAdapter.adapt(state);
+            final BaseBlock block = clipboard.getFullBlock(position);
             blocks.add(new Schematic.PlacedBlock(
                     position.x() - min.x(),
                     position.y() - min.y(),
                     position.z() - min.z(),
-                    data));
+                    BukkitAdapter.adapt(block),
+                    BlockLooks.of(block)));
         }
         // The clipboard origin (the //copy position) becomes the anchor that lands on the paste location.
         return new Schematic(dimensions.x(), dimensions.y(), dimensions.z(),

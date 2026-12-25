@@ -34,6 +34,11 @@ dependencies {
 
     testImplementation(libs.bundles.test)
     testImplementation(libs.mapper)
+    testImplementation(libs.fawe) {
+        isTransitive = false
+    }
+    // The NBT library WorldEdit brings along
+    testImplementation(libs.fawelibs)
     testImplementation(libs.jackson.databind)
     testImplementation(libs.jackson.annotations)
     testCompileOnly(libs.lombok)

@@ -2,9 +2,11 @@ package me.mykindos.betterpvp.core.world.schematic;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.structure.BlockLooks;
 import me.mykindos.betterpvp.structure.Schematic;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.TileState;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -61,7 +63,7 @@ public class SchematicRenderer {
     /** Writes back blocks a paste overwrote, returning those cells to exactly what they held before it. */
     public void restore(@NotNull World world, @NotNull List<Schematic.PlacedBlock> captured) {
         for (Schematic.PlacedBlock block : captured) {
-            world.getBlockAt(block.getX(), block.getY(), block.getZ()).setBlockData(block.getData(), false);
+            set(world, world.getBlockAt(block.getX(), block.getY(), block.getZ()), block);
         }
     }
 
@@ -84,9 +86,18 @@ public class SchematicRenderer {
         final List<Schematic.PlacedBlock> captured = new ArrayList<>(placed.size());
         for (Schematic.PlacedBlock block : placed) {
             final Block target = world.getBlockAt(block.getX(), block.getY(), block.getZ());
-            captured.add(new Schematic.PlacedBlock(target.getX(), target.getY(), target.getZ(), target.getBlockData()));
-            target.setBlockData(block.getData(), false);
+            captured.add(new Schematic.PlacedBlock(target.getX(), target.getY(), target.getZ(), target.getBlockData(),
+                    target.getState(false) instanceof TileState
+                            ? BlockLooks.at(world, target.getX(), target.getY(), target.getZ()) : null));
+            set(world, target, block);
         }
         return captured;
+    }
+
+    private static void set(@NotNull World world, @NotNull Block target, @NotNull Schematic.PlacedBlock block) {
+        target.setBlockData(block.getData(), false);
+        if (block.getLooks() != null) {
+            BlockLooks.apply(world, block);
+        }
     }
 }

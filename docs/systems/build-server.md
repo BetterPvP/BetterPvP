@@ -238,6 +238,11 @@ The mod tells the server what is in the hand and where it is aimed (`AimModel`),
 a marker in the player's metadata that is never added to the world (`PlacedModel#aim`), so it can't be saved or copied.
 `modeldrawer` shows it to that player alone, with a white outline.
 
+Only `modeldrawer` can read the animations of a model. It leaves them on the default world (`ModelAnimations` in
+`libs/placed-models`), where the build server finds them when the mod asks (`FindAnimations`). A property of the kind
+`ANIMATION` offers those of the model in the same datapoint. The server saves any other name as well, since a build can be older
+than its models.
+
 The build server has every model in the asset store. The game servers have those that `docker/server/models.json` lists.
 
 ### Props

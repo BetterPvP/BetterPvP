@@ -8,9 +8,9 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import java.util.List;
 
 /**
- * The Hinokami katana, which needs ModelEngine for its model.
+ * The Hinokami katana, whose slashes are Golem models.
  */
-@PluginAdapter("ModelEngine")
+@PluginAdapter("Golem")
 public final class KatanaFeature extends BaseFeature {
 
     @Inject

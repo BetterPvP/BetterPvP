@@ -185,6 +185,8 @@ if ! kubectl -n "$NS" get secret luckperms >/dev/null 2>&1; then
     echo "luckperms login made"
   fi
 fi
+# Without it the operator of a Postgres that already runs doesn't notice the secret, and makes no luckperms role
+[[ $postgres == managed ]] || kubectl -n "$NS" label --overwrite secret luckperms cnpg.io/reload=true >/dev/null
 # Grafana's admin password is made once here and never leaves the cluster.
 if ! kubectl -n monitoring get secret grafana-admin >/dev/null 2>&1; then
   kubectl -n monitoring create secret generic grafana-admin --from-literal=admin-user=admin \

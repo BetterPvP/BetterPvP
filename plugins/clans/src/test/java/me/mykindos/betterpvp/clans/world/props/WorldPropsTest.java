@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.props;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -17,6 +18,7 @@ import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.scene.behavior.ScriptEffectBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
+import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import org.bukkit.Location;
@@ -52,5 +54,14 @@ class WorldPropsTest {
                 mock(PropArchetypeRegistry.class), mock(WorldContentService.class), mock(Clans.class), effects);
         props.sceneObjects(world, RegionIndex.of(world, List.of(marker))).getFirst().getObject().init(world.spawn(at, ItemDisplay.class));
         verify(barrel).setSize(2.5f);
+    }
+
+    @Test
+    @DisplayName("wait for the models, which load after the first worlds")
+    void waitForModels() {
+        final WorldContentService service = mock(WorldContentService.class);
+        new WorldProps(mock(ClansSceneObjectFactory.class), mock(SceneInteractionRegistry.class),
+                mock(PropArchetypeRegistry.class), service, mock(Clans.class), mock(ScriptEffects.class)).register();
+        verify(service).register(any(), argThat(WorldContentBinding::isRequiresModels));
     }
 }

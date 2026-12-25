@@ -92,7 +92,8 @@ public class ShipHelms implements WorldContent {
      * for it, including in cloned island instances.
      */
     public void register() {
-        contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
+        contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this))
+                .withRequiresModels(true));
     }
 
     /** The live wheel at one mooring, or empty if its chunk is unloaded or the vessel has no helm. */

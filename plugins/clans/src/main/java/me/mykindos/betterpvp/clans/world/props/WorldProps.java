@@ -123,7 +123,8 @@ public class WorldProps implements WorldContent {
      * Adds props to every world's content.
      */
     public void register() {
-        contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
+        contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this))
+                .withRequiresModels(true));
     }
 
     @Override

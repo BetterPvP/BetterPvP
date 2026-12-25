@@ -56,6 +56,10 @@ class SkillAugmentRegistryTest {
     @BeforeAll
     void boot() {
         harness = ChampionsHarness.bootBindings(AugmentsFeature.class);
+        // Core's UUIDBuilder gives these items their id, but only when they don't stack. Paper reads a crystal's stack
+        // size as 1 and MockBukkit reads it as 64, so the ids are handed out here by rarity alone
+        harness.getServices().itemFactory().registerPersistentBuilder(instance ->
+                instance.getRarity().isImportant() ? instance.withComponent(new UUIDProperty()) : instance);
         registry = harness.getComponent().skillAugmentRegistry();
         final ChampionsSkillManager manager = harness.getComponent().skillManager();
         manager.loadSkills();
@@ -221,7 +225,7 @@ class SkillAugmentRegistryTest {
         final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemFactory(),
                 trail.trail());
 
-        command.execute(admin, harness.client(admin), target.getName(), "swiftness");
+        command.execute(admin, harness.client(admin), target.getName(), "meteor");
 
         final List<UUID> given = Arrays.stream(target.getInventory().getContents())
                 .filter(Objects::nonNull)
@@ -229,7 +233,7 @@ class SkillAugmentRegistryTest {
                 .flatMap(item -> item.getComponent(UUIDProperty.class).stream())
                 .map(UUIDProperty::getUniqueId)
                 .toList();
-        assertFalse(given.isEmpty(), "no crystal of this augment has an id");
+        assertEquals(1, given.size(), "Meteor's one crystal is legendary, so it has an id");
         assertEquals(given, trail.steps().stream().map(ItemEvent::item).toList());
         for (ItemEvent step : trail.steps()) {
             assertEquals(ItemAction.SPAWN, step.action());

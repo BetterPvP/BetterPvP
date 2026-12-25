@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.datapoints;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.brauw.mapper.export.JsonExportStrategy;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -94,6 +95,18 @@ class DatapointFilesTest {
                 assertEquals(expected.getPitch(), perspective.getPitch());
             }
             case PointRegion point -> assertEquals(((dev.brauw.mapper.region.PointRegion) theirs).getLocation(), point.getLocation());
+            case CuboidRegion box -> {
+                assertEquals(((dev.brauw.mapper.region.CuboidRegion) theirs).getMin(), box.getMin());
+                assertEquals(((dev.brauw.mapper.region.CuboidRegion) theirs).getMax(), box.getMax());
+            }
+            case PolygonRegion polygon -> {
+                final var expected = ((dev.brauw.mapper.region.PolygonRegion) theirs).getChildren();
+                assertEquals(expected.size(), polygon.getChildren().size());
+                for (int i = 0; i < expected.size(); i++) {
+                    assertSame(expected.get(i), polygon.getChildren().get(i));
+                }
+            }
+            case PathRegion path -> assertEquals(((dev.brauw.mapper.region.PathRegion) theirs).getPoints(), path.getPoints());
             default -> throw new AssertionError(ours);
         }
     }
@@ -111,16 +124,22 @@ class DatapointFilesTest {
         final World castle = mock(World.class);
         final Set<String> tags = new LinkedHashSet<>(List.of("route:market", "talks"));
         final Location at = new Location(castle, 0.1, -64, 1e7 + 0.5, 33.3f, -12.5f);
+        final Location other = new Location(castle, -4, 70.25, 8);
         final UUID id = UUID.randomUUID();
         final var theirOptions = dev.brauw.mapper.region.RegionOptions.builder().color(dev.brauw.mapper.region.RegionColor.BLUE).tags(tags).build();
         final RegionOptions options = RegionOptions.builder().color(RegionColor.BLUE).tags(tags).build();
+        final var theirBox = new dev.brauw.mapper.region.CuboidRegion(id, "box", other, at, theirOptions);
+        final CuboidRegion box = new CuboidRegion(id, "box", other, at, options);
 
         DatapointFiles.write(world, List.of(new PointRegion(id, "point", at, options),
-                new PerspectiveRegion(id, "npc", at, options, 33.3f, -12.5f)));
+                new PerspectiveRegion(id, "npc", at, options, 33.3f, -12.5f), box,
+                new PolygonRegion(id, "polygon", List.of(box), options), new PathRegion(id, "path", List.of(at, other), options)));
 
         assertEquals(new JsonExportStrategy().serialize(List.of(new dev.brauw.mapper.region.PointRegion(id, "point", at, theirOptions),
-                new dev.brauw.mapper.region.PerspectiveRegion(id, "npc", at, theirOptions, 33.3f, -12.5f))), written());
-        assertEquals(2, new JsonExportStrategy().read(world.resolve(DatapointFiles.DATAPOINTS).toFile()).size());
+                new dev.brauw.mapper.region.PerspectiveRegion(id, "npc", at, theirOptions, 33.3f, -12.5f), theirBox,
+                new dev.brauw.mapper.region.PolygonRegion(id, "polygon", List.of(theirBox), theirOptions),
+                new dev.brauw.mapper.region.PathRegion(id, "path", List.of(at, other), theirOptions))), written());
+        assertEquals(5, new JsonExportStrategy().read(world.resolve(DatapointFiles.DATAPOINTS).toFile()).size());
     }
 
     @Test
@@ -185,5 +204,24 @@ class DatapointFilesTest {
 
         assertThrows(IOException.class, () -> DatapointFiles.write(world, broken));
         assertEquals(before, written());
+    }
+
+    @Test
+    void readsMetadata() throws IOException {
+        final UUID author = UUID.randomUUID();
+        final var theirs = new dev.brauw.mapper.metadata.MapMetadata("Sunken Ruins", Set.of(author), "Domination", 80);
+
+        final MapMetadata ours = DatapointFiles.readMetadata(json(new ObjectMapper().writeValueAsString(theirs)));
+
+        assertEquals(MapMetadata.builder().name("Sunken Ruins").authors(Set.of(author)).gameMode("Domination").maxHeight(80).build(), ours);
+    }
+
+    @Test
+    void metadataNeedsNoField() throws IOException {
+        final MapMetadata metadata = DatapointFiles.readMetadata(json("{\"newer\": 1}"));
+
+        assertNull(metadata.getGameMode());
+        assertEquals(100, metadata.getMaxHeight());
+        assertThrows(IOException.class, () -> DatapointFiles.readMetadata(json("{")));
     }
 }

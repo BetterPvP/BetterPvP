@@ -2,6 +2,8 @@
   "betterpvp-build.builds.title": "Постройки",
   "betterpvp-build.builds.search": "Поиск",
   "betterpvp-build.builds.none": "Постройки не найдены",
+  "betterpvp-build.builds.live": "Опубликовано",
+  "betterpvp-build.builds.not-published": "Не опубликовано",
   "betterpvp-build.new.title": "Новая постройка",
   "betterpvp-build.new.name": "Название",
   "betterpvp-build.new.start": "Начать с",

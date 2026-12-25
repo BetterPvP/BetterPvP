@@ -23,5 +23,7 @@ public class BuildPage {
         String name;
         /** Who is in it now. */
         List<String> people;
+        /** Whether players see it, as one of the places of the game. */
+        boolean live;
     }
 }

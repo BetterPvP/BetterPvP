@@ -1,0 +1,8 @@
+[
+  {"name": "Spawn", "world": "spawn"},
+  {"name": "Camp", "world": "templates/camp"},
+  {"name": "Fishing Isle", "world": "templates/islands/fishing"},
+  {"name": "Mining Isle", "world": "templates/islands/mining"},
+  {"name": "Woodcutting Isle", "world": "templates/islands/woodcutting"},
+  {"name": "Ocean", "world": "templates/islands/ocean"}
+]

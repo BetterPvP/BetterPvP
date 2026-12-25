@@ -12,7 +12,7 @@ public class BuildServerPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         BuildTranslations.register();
-        component = DaggerBuildServerComponent.factory().create(this, createStore());
+        component = DaggerBuildServerComponent.factory().create(this, createStore(), createAssetStore());
         getServer().getPluginManager().registerEvents(component.arrivals(), this);
         getServer().getPluginManager().registerEvents(component.lifecycle(), this);
         getServer().getPluginManager().registerEvents(component.autosave(), this);
@@ -28,6 +28,10 @@ public class BuildServerPlugin extends JavaPlugin {
 
     BuildStore createStore() {
         return new ResticStore("restic");
+    }
+
+    AssetStore createAssetStore() {
+        return new ResticAssetStore("restic", System.getenv());
     }
 
     @Override

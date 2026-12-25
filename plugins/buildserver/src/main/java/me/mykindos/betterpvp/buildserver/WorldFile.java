@@ -1,11 +1,9 @@
 package me.mykindos.betterpvp.buildserver;
 
-import com.google.gson.Gson;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,9 +20,7 @@ import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import lombok.Value;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
-import org.bukkit.Location;
 
 /**
  * An uploaded world, in a zip. Of everything in it only the overworld's blocks and entities and the spawn are used. No
@@ -42,9 +38,6 @@ class WorldFile {
     private static final Pattern REGION = Pattern.compile("(?:region|entities)/r\\.(-?\\d{1,6})\\.(-?\\d{1,6})\\.mca");
     /** Where Minecraft 26.1 and newer keep the overworld. Older ones have it beside level.dat. */
     private static final String OVERWORLD = "dimensions/minecraft/overworld/";
-    /** Beside the world's own files. */
-    static final String SPAWN = "spawn.json";
-    private static final Gson GSON = new Gson();
 
     private final ZipFile zip;
     /** By their path from the folder that holds level.dat. */
@@ -96,7 +89,7 @@ class WorldFile {
         if (level.getInt("DataVersion") > newestVersion) {
             throw new UploadRefusedException("newer");
         }
-        Files.writeString(folder.resolve(SPAWN), GSON.toJson(Spawn.of(level)));
+        WorldSpawn.write(level, folder);
         for (String name : regions) {
             read(name, folder.resolve(name.substring(overworld.length())));
         }
@@ -147,31 +140,6 @@ class WorldFile {
                 count(read);
                 out.write(buffer, 0, read);
             }
-        }
-    }
-
-    /** Where people arrive in a world that {@link #read} wrote. */
-    static Location spawnOf(Path folder) {
-        try {
-            final Spawn spawn = GSON.fromJson(Files.readString(folder.resolve(SPAWN)), Spawn.class);
-            return new Location(null, spawn.x + 0.5, spawn.y, spawn.z + 0.5);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-    }
-
-    @Value
-    private static class Spawn {
-        int x;
-        int y;
-        int z;
-
-        static Spawn of(CompoundBinaryTag level) {
-            final int[] position = level.getCompound("spawn").getIntArray("pos");
-            return position.length == 3
-                    ? new Spawn(position[0], position[1], position[2])
-                    // Before Minecraft 1.21.9
-                    : new Spawn(level.getInt("SpawnX"), level.getInt("SpawnY"), level.getInt("SpawnZ"));
         }
     }
 }

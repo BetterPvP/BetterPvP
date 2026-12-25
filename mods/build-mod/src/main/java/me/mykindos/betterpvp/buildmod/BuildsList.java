@@ -17,6 +17,8 @@ import net.minecraft.world.item.Items;
 /** The rows of {@link BuildsScreen}. There is a row for every build at once, and a page is asked for once one of its rows shows. */
 final class BuildsList extends IronList<BuildsList.BuildRow> {
 
+    private static final int LIVE = 0xFF7BC96F;
+
     private final IntConsumer request;
     private final Consumer<String> enter;
     private final ItemStack icon = new ItemStack(Items.GRASS_BLOCK);
@@ -92,8 +94,11 @@ final class BuildsList extends IronList<BuildsList.BuildRow> {
             }
             graphics.fakeItem(icon, getX() + 3, getY() + 2);
             graphics.text(minecraft.font, build.getName(), getX() + 24, textY, PanelScreen.WHITE);
+            final Component state = Component.translatable(build.isLive() ? "betterpvp-build.builds.live" : "betterpvp-build.builds.not-published");
+            final int stateX = right - 7 - minecraft.font.width(state);
+            graphics.text(minecraft.font, state, stateX, textY, build.isLive() ? LIVE : PanelScreen.GRAY);
             final int peopleX = getX() + 24 + minecraft.font.width(build.getName()) + 7;
-            graphics.text(minecraft.font, minecraft.font.plainSubstrByWidth(String.join(", ", build.getPeople()), right - 5 - peopleX),
+            graphics.text(minecraft.font, minecraft.font.plainSubstrByWidth(String.join(", ", build.getPeople()), stateX - 7 - peopleX),
                     peopleX, textY, PanelScreen.GRAY);
         }
 

@@ -70,7 +70,7 @@ class Visits implements Listener {
     private CompletableFuture<Location> load(Upload upload) {
         final Path folder = lobby.folderOf(upload.toWorld());
         // Everything that can fail comes before the world
-        return library.fetch(upload, folder).thenApply(done -> WorldFile.spawnOf(folder)).thenApplyAsync(spawn -> {
+        return library.fetch(upload, folder).thenApply(done -> WorldSpawn.read(folder)).thenApplyAsync(spawn -> {
             final World world = VoidWorld.load(plugin.getServer(), upload.toWorld());
             VoidWorld.calm(world);
             world.setAutoSave(false);

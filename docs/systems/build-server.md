@@ -97,6 +97,22 @@ Files that only hold a running clock don't count as a change. `SavedFolder` skip
 save that failed again with the next one. A server that stops waits at most 150 seconds for the store, since the cluster
 ends it after 180.
 
+## What is live
+
+Game servers load their worlds from the asset store, a restic repository of its own that the `assets` tool also writes.
+Every server takes the newest version of a world when it starts, unless its image pins the versions (see
+[docker/server/README.md](../../docker/server/README.md)). `ResticAssetStore` reads it with the `ASSETS_*` variables
+that every server has.
+
+`plugins/clans/src/main/resources/places.json` names the places a build can go live as, and the world each one is in
+the store. It lies with the plugin the places belong to, and Gradle copies it into this plugin's jar. `LivePlaces` matches
+it with the newest versions. A version that came from a build has a `build=` tag with its name, and the list shows that
+build as live. A version without the tag is in the list under the name of its place.
+
+Opening one of those makes a build of it, with its blocks, entities, spawn and the files of plugins such as the datapoints.
+`GameWorld` leaves the rules of the live world out, such as `level.dat`. When the asset store can't be read, builds still
+work and the list only misses what is live. It is read again when it is older than a minute.
+
 ## Starting and stopping
 
 `ServerLifecycle` tells the Agones sidecar that the server is ready once Paper has loaded, which lets Placement hand it

@@ -2,6 +2,8 @@
   "betterpvp-build.builds.title": "المباني",
   "betterpvp-build.builds.search": "بحث",
   "betterpvp-build.builds.none": "لم يتم العثور على مبانٍ",
+  "betterpvp-build.builds.live": "منشور",
+  "betterpvp-build.builds.not-published": "غير منشور",
   "betterpvp-build.new.title": "مبنى جديد",
   "betterpvp-build.new.name": "الاسم",
   "betterpvp-build.new.start": "البدء بـ",

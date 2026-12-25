@@ -199,7 +199,7 @@ class BuildServerPluginTest {
             final AgonesSidecar agones = new AgonesSidecar(String.valueOf(sidecar.getAddress().getPort()), NOPLogger.NOP_LOGGER);
             agones.ready().join();
             final BuildStore store = new FolderStore(Files.createDirectory(folder.resolve("store")));
-            final Builds builds = new Builds(plugin, new Lobby(plugin), store);
+            final Builds builds = new Builds(plugin, new Lobby(plugin), store, new LivePlaces(plugin, new FolderAssets(folder)));
             builds.create("castle", null);
             server.getScheduler().performTicks(10);
             calls.removeIf("save"::equals);

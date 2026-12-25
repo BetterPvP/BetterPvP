@@ -55,7 +55,10 @@ class BuildsTest {
     private Path storeFolder;
     @TempDir
     private Path machines;
+    @TempDir
+    private Path assetFolder;
     private FolderStore store;
+    private FolderAssets assets;
     private int machine;
     private ServerMock server;
     private BuildServerPlugin plugin;
@@ -63,6 +66,7 @@ class BuildsTest {
     @BeforeEach
     void boot() {
         store = new FolderStore(storeFolder);
+        assets = new FolderAssets(assetFolder);
         start();
     }
 
@@ -83,7 +87,7 @@ class BuildsTest {
                 return world;
             }
         });
-        plugin = StoredPlugin.load(store);
+        plugin = StoredPlugin.load(store, assets);
         settle();
     }
 
@@ -164,10 +168,10 @@ class BuildsTest {
         final BuildPage first = (BuildPage) ask(mira, sent, new FindBuilds("Tower", 0));
         assertEquals(60, first.getTotal());
         assertEquals(50, first.getBuilds().size());
-        assertEquals(new BuildPage.Build("tower-10", List.of()), first.getBuilds().getFirst());
+        assertEquals(new BuildPage.Build("tower-10", List.of(), false), first.getBuilds().getFirst());
         final BuildPage second = (BuildPage) ask(mira, sent, new FindBuilds("Tower", 50));
         assertEquals(10, second.getBuilds().size());
-        assertEquals(new BuildPage.Build("tower-69", List.of("Mira")), second.getBuilds().getLast());
+        assertEquals(new BuildPage.Build("tower-69", List.of("Mira"), false), second.getBuilds().getLast());
 
         ask(mira, sent, new EnterBuild("castle"));
         assertEquals("castle", BuildNames.of(mira.getWorld()).orElseThrow());
@@ -190,8 +194,74 @@ class BuildsTest {
         assertEquals("buildserver.build.list-failed", lastMessage(mira));
 
         store.down = false;
-        assertEquals(new BuildPage("", 0, 1, null, List.of(new BuildPage.Build("castle", List.of()))),
+        assertEquals(new BuildPage("", 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false))),
                 ask(mira, sent, new FindBuilds("", 0)));
+    }
+
+    @Test
+    @DisplayName("what is live is in the list, and becomes a build without its rules when someone opens it")
+    void opensWhatIsLive() throws IOException {
+        final Path spawn = assets.publish("spawn", null);
+        Files.write(spawn.resolve("level.dat"), Worlds.level(1));
+        Files.writeString(spawn.resolve("region.mca"), "old spawn");
+        Files.writeString(spawn.resolve("dataPoints.json"), "points");
+        Files.writeString(Files.createDirectories(spawn.resolve("playerdata")).resolve("mira.dat"), "items");
+        assets.publish("bossworld", null);
+        restart();
+        final List<Object> sent = new ArrayList<>();
+        final PlayerMock mira = join("Mira", sent);
+
+        assertEquals(List.of(new BuildPage.Build("Spawn", List.of(), true)), ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getBuilds());
+        ask(mira, sent, new CreateBuild("spawn", null));
+        assertEquals("buildserver.build.taken", lastMessage(mira));
+
+        ask(mira, sent, new EnterBuild("Spawn"));
+        assertEquals("Spawn", BuildNames.of(mira.getWorld()).orElseThrow());
+        assertEquals("old spawn", Files.readString(file(mira.getWorld())));
+        final Path world = mira.getWorld().getWorldPath();
+        assertEquals("points", Files.readString(world.resolve("dataPoints.json")));
+        assertFalse(Files.exists(world.resolve("level.dat")));
+        assertFalse(Files.exists(world.resolve("playerdata")));
+        assertEquals(70, mira.getWorld().getSpawnLocation().getBlockY());
+
+        Files.writeString(file(mira.getWorld()), "new spawn");
+        restart();
+        assertEquals("new spawn", Files.readString(file(join("Mira").getWorld())));
+    }
+
+    @Test
+    @DisplayName("a build that is live shows as such, and a copy can start from what is live")
+    void showsWhatIsLive() throws IOException {
+        final Path camp = assets.publish("templates/camp", "castle");
+        Files.write(camp.resolve("level.dat"), Worlds.level(1));
+        final Path overworld = camp.resolve("dimensions/minecraft/overworld");
+        Files.writeString(Files.createDirectories(overworld.resolve("region")).resolve("r.0.0.mca"), "blocks");
+        Files.writeString(overworld.resolve("region.mca"), "camp");
+        Files.writeString(camp.resolve("dataPoints.json"), "points");
+        restart();
+        final List<Object> sent = new ArrayList<>();
+        final PlayerMock mira = join("Mira", sent);
+
+        ask(mira, sent, new FindBuilds("", 0));
+        ask(mira, sent, new CreateBuild("tower", "castle"));
+        settle();
+        assertEquals("camp", Files.readString(file(mira.getWorld())));
+        assertEquals("points", Files.readString(mira.getWorld().getWorldPath().resolve("dataPoints.json")));
+        assertEquals(List.of(new BuildPage.Build("castle", List.of(), true), new BuildPage.Build("tower", List.of("Mira"), false)),
+                ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getBuilds());
+    }
+
+    @Test
+    @DisplayName("builds still work while nobody can tell what is live, and the list asks again")
+    void withoutTheAssetStore() {
+        assets.publish("spawn", null);
+        assets.down = true;
+        restart();
+        final List<Object> sent = new ArrayList<>();
+        final PlayerMock mira = join("Mira", sent);
+        assertEquals(0, ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getTotal());
+        assets.down = false;
+        assertEquals(1, ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getTotal());
     }
 
     @Test
@@ -510,19 +580,26 @@ class BuildsTest {
     public static class StoredPlugin extends BuildServerPlugin {
 
         private final BuildStore store;
+        private final AssetStore assets;
 
-        /** An Object, since MockBukkit's subclass of the plugin can't see the package's types. */
-        public StoredPlugin(Object store) {
+        /** Objects, since MockBukkit's subclass of the plugin can't see the package's types. */
+        public StoredPlugin(Object store, Object assets) {
             this.store = (BuildStore) store;
+            this.assets = (AssetStore) assets;
         }
 
-        static BuildServerPlugin load(BuildStore store) {
-            return MockBukkit.loadWith(StoredPlugin.class, StoredPlugin.class.getResourceAsStream("/paper-plugin.yml"), store);
+        static BuildServerPlugin load(BuildStore store, AssetStore assets) {
+            return MockBukkit.loadWith(StoredPlugin.class, StoredPlugin.class.getResourceAsStream("/paper-plugin.yml"), store, assets);
         }
 
         @Override
         BuildStore createStore() {
             return store;
+        }
+
+        @Override
+        AssetStore createAssetStore() {
+            return assets;
         }
     }
 

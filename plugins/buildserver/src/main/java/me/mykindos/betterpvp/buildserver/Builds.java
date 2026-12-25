@@ -32,16 +32,18 @@ class Builds {
     private final BuildServerPlugin plugin;
     private final Lobby lobby;
     private final BuildStore store;
+    private final LivePlaces live;
     private final Executor main;
     private final Map<String, CompletableFuture<Optional<OpenBuild>>> open = new HashMap<>();
     private volatile Set<String> names = Set.of();
     private CompletableFuture<Set<String>> listing;
 
     @Inject
-    Builds(BuildServerPlugin plugin, Lobby lobby, BuildStore store) {
+    Builds(BuildServerPlugin plugin, Lobby lobby, BuildStore store, LivePlaces live) {
         this.plugin = plugin;
         this.lobby = lobby;
         this.store = store;
+        this.live = live;
         this.main = plugin.getServer().getScheduler().getMainThreadExecutor(plugin);
         this.listing = readNames();
     }
@@ -51,25 +53,25 @@ class Builds {
         if (listing.isCompletedExceptionally()) {
             listing = readNames();
         }
-        return listing.thenApplyAsync(read -> getNames(), main);
+        return listing.thenCombineAsync(live.read(), (read, done) -> getNames(), main);
     }
 
     /** The builds' names as last read, for tab completion. */
     Collection<String> getNames() {
-        return Stream.concat(names.stream(), open.keySet().stream()).distinct()
+        return Stream.of(names, open.keySet(), live.getBuilds()).flatMap(Set::stream).distinct()
                 .sorted(String.CASE_INSENSITIVE_ORDER).toList();
     }
 
     /** Empty when there is no such build. */
     CompletableFuture<Optional<World>> open(String name) {
-        return world(open.containsKey(name) ? open.get(name) : track(name, store.load(BuildNames.entry(name), copyOf(name))
-                .thenApply(found -> {
-                    if (found) {
-                        copyToWorld(name);
-                    }
-                    return found;
-                })
-                .thenApplyAsync(found -> found ? Optional.of(opened(name, VoidWorld.load(plugin.getServer(), BuildNames.world(name)))) : Optional.empty(), main)));
+        return world(open.containsKey(name) ? open.get(name) : track(name, loaded(name, store.load(BuildNames.entry(name), copyOf(name)))
+                .thenComposeAsync(world -> world.isPresent() ? CompletableFuture.completedFuture(world.map(found -> opened(name, found))) : openLive(name), main)));
+    }
+
+    /** Makes a build of a live world that didn't come from one. */
+    private CompletableFuture<Optional<OpenBuild>> openLive(String name) {
+        return loaded(name, live.fetch(name, copyOf(name)))
+                .thenApplyAsync(world -> world.map(found -> openedNew(name, arrange(name, found))), main);
     }
 
     /** A build that starts as a copy of another one, or empty without one. Answers nothing when the name is taken. */
@@ -81,29 +83,27 @@ class Builds {
 
     /** A build that starts as an uploaded world. Answers nothing when the name is taken. */
     CompletableFuture<Optional<World>> createFrom(String name, Upload from) {
-        return create(name, CompletableFuture.completedFuture(null), () -> copiedWorld(name, from.entry()).thenApplyAsync(world -> {
-            VoidWorld.calm(world);
-            final Location spawn = WorldFile.spawnOf(folderOf(name));
-            spawn.setWorld(world);
-            world.setSpawnLocation(spawn);
-            delete(folderOf(name).resolve(WorldFile.SPAWN));
-            return world;
-        }, main));
+        return create(name, CompletableFuture.completedFuture(null), () -> copiedWorld(name, from.entry()).thenApplyAsync(world -> arrange(name, world), main));
+    }
+
+    /** Readies a world from outside. */
+    private World arrange(String name, World world) {
+        VoidWorld.calm(world);
+        final Location spawn = WorldSpawn.take(folderOf(name));
+        spawn.setWorld(world);
+        world.setSpawnLocation(spawn);
+        return world;
     }
 
     private CompletableFuture<Optional<World>> create(String name, CompletableFuture<Void> source, Supplier<CompletableFuture<World>> maker) {
         if (isTaken(name, open.keySet())) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
-        return world(track(name, fetchNames().thenComposeAsync(names -> {
-            if (isTaken(name, names)) {
+        return world(track(name, fetchNames().thenCombine(live.read(), (names, read) -> names).thenComposeAsync(names -> {
+            if (isTaken(name, names) || isTaken(name, live.getBuilds())) {
                 return CompletableFuture.completedFuture(Optional.empty());
             }
-            return source.thenCompose(done -> maker.get()).thenApplyAsync(world -> {
-                final OpenBuild build = opened(name, world);
-                build.getFolder().saveAsNew();
-                return Optional.of(build);
-            }, main);
+            return source.thenCompose(done -> maker.get()).thenApplyAsync(world -> Optional.of(openedNew(name, world)), main);
         }, main)));
     }
 
@@ -114,6 +114,9 @@ class Builds {
 
     /** Done once the store has a build as it looks now. */
     private CompletableFuture<Void> saved(@Nullable String name) {
+        if (name != null && !open.containsKey(name) && !names.contains(name) && live.getBuilds().contains(name)) {
+            return open(name).thenCompose(world -> saved(name));
+        }
         return open.containsKey(name)
                 ? open.get(name).thenComposeAsync(build -> build.orElseThrow().getFolder().saveFully(), main)
                 : CompletableFuture.completedFuture(null);
@@ -128,13 +131,23 @@ class Builds {
     }
 
     private CompletableFuture<World> copiedWorld(String name, String entry) {
-        return store.load(entry, copyOf(name)).thenAccept(found -> {
+        return loaded(name, store.load(entry, copyOf(name)).thenApply(found -> {
             if (!found) {
                 throw new IllegalArgumentException("The store has no " + entry);
             }
             delete(copyOf(name).resolve(IDENTITY));
-            copyToWorld(name);
-        }).thenApplyAsync(copied -> VoidWorld.load(plugin.getServer(), BuildNames.world(name)), main);
+            return true;
+        })).thenApply(Optional::orElseThrow);
+    }
+
+    /** Loads the world of a build once its copy is filled. Empty when there was nothing to fill it with. */
+    private CompletableFuture<Optional<World>> loaded(String name, CompletableFuture<Boolean> filled) {
+        return filled.thenApply(found -> {
+            if (found) {
+                copyToWorld(name);
+            }
+            return found;
+        }).thenApplyAsync(found -> found ? Optional.of(VoidWorld.load(plugin.getServer(), BuildNames.world(name))) : Optional.empty(), main);
     }
 
     /** Every build that is loaded. */
@@ -161,6 +174,13 @@ class Builds {
 
     private OpenBuild opened(String name, World world) {
         return new OpenBuild(world, BuildNames.entry(name), copyOf(name), store, main, plugin.getSLF4JLogger());
+    }
+
+    /** One the store doesn't have yet. */
+    private OpenBuild openedNew(String name, World world) {
+        final OpenBuild build = opened(name, world);
+        build.getFolder().saveAsNew();
+        return build;
     }
 
     private CompletableFuture<Set<String>> readNames() {

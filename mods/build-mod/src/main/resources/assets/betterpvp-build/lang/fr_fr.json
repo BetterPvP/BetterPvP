@@ -2,6 +2,8 @@
   "betterpvp-build.builds.title": "Constructions",
   "betterpvp-build.builds.search": "Rechercher",
   "betterpvp-build.builds.none": "Aucune construction trouvée",
+  "betterpvp-build.builds.live": "En ligne",
+  "betterpvp-build.builds.not-published": "Non publiée",
   "betterpvp-build.new.title": "Nouvelle construction",
   "betterpvp-build.new.name": "Nom",
   "betterpvp-build.new.start": "Commencer avec",

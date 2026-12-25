@@ -2,6 +2,8 @@
   "betterpvp-build.builds.title": "建筑",
   "betterpvp-build.builds.search": "搜索",
   "betterpvp-build.builds.none": "未找到建筑",
+  "betterpvp-build.builds.live": "已上线",
+  "betterpvp-build.builds.not-published": "未发布",
   "betterpvp-build.new.title": "新建筑",
   "betterpvp-build.new.name": "名称",
   "betterpvp-build.new.start": "起始内容",

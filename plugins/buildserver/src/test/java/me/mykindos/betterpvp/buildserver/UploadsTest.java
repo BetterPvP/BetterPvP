@@ -72,6 +72,8 @@ class UploadsTest {
     private FolderStore store;
     private ServerMock server;
     private BuildServerPlugin plugin;
+    @TempDir
+    private Path assetFolder;
     private PlayerMock builder;
 
     @BeforeEach
@@ -95,7 +97,7 @@ class UploadsTest {
                 return world;
             }
         });
-        plugin = BuildsTest.StoredPlugin.load(store);
+        plugin = BuildsTest.StoredPlugin.load(store, new FolderAssets(assetFolder));
         builder = join("Mira", true);
     }
 

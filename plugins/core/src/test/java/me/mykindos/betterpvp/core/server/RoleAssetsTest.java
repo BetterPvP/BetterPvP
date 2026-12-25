@@ -55,14 +55,14 @@ class RoleAssetsTest {
             "spawn, spawn templates/islands/ocean",
             "resource, templates/islands/fishing templates/islands/mining templates/islands/ocean templates/islands/woodcutting",
             "camp, templates/camp templates/islands/ocean",
-            "dungeon, templates/islands/ocean",
-            "event, templates/islands/ocean",
+            "dungeon, ''",
+            "event, ''",
             "all, spawn templates/camp templates/islands/fishing templates/islands/mining templates/islands/ocean "
                     + "templates/islands/woodcutting unlisted"
     })
     @DisplayName("a role gets the worlds listed for it, and role all gets every world")
     void worldsOfARole(String role, String worlds) throws Exception {
-        assertEquals(Set.of(worlds.split(" ")), assets(run(role, IMAGE.resolve("worlds.json")), "world"));
+        assertEquals(worlds.isEmpty() ? Set.of() : Set.of(worlds.split(" ")), assets(run(role, IMAGE.resolve("worlds.json")), "world"));
     }
 
     @Test

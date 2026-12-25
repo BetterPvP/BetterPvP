@@ -1,14 +1,17 @@
 package me.mykindos.betterpvp.clans;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import me.mykindos.betterpvp.clans.clans.zone.ZoneDatapoints;
 import me.mykindos.betterpvp.clans.world.camp.CampDatapoints;
 import me.mykindos.betterpvp.clans.world.resource.ResourceDatapoints;
+import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -52,6 +55,19 @@ class ClansDatapointsTest {
         }
         assertEquals(structures.getKeys(false), choices(CampDatapoints.START, "structure"));
         assertEquals(upgrades, choices(CampDatapoints.UPGRADE, "upgrade"));
+    }
+
+    @Test
+    @DisplayName("Each type can be saved: what its name is made of is filled in, and what a property needs is there")
+    void complete() {
+        final Set<String> ids = new HashSet<>();
+        for (DatapointType type : ClansDatapoints.TYPES) {
+            assertTrue(ids.add(type.getId()), type.getId());
+            if (type.getRegionProperty() != null) {
+                assertTrue(type.property(type.getRegionProperty()).isRequired(), type.getId());
+            }
+            type.getProperties().stream().map(DatapointProperty::getNeeds).filter(Objects::nonNull).forEach(type::property);
+        }
     }
 
     private static Set<String> choices(DatapointType type, String property) {

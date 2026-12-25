@@ -10,15 +10,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointAnswer;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointChanged;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
+import me.mykindos.betterpvp.datapoint.DatapointType;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.messaging.Messenger;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -45,18 +49,26 @@ class DatapointEditor {
         if (BuildNames.of(world).isEmpty()) {
             return;
         }
-        final List<Datapoint> all = read(world).orElse(List.of()).stream().map(this::toMessage).toList();
-        for (int from = 0; from == 0 || from < all.size(); from += Datapoints.MOST) {
-            ModMessages.send(plugin, player, new Datapoints(from == 0, all.subList(from, Math.min(all.size(), from + Datapoints.MOST))));
+        send(player, new Datapoints(true, read(world).orElse(List.of()).stream().map(this::toMessage).toList()));
+    }
+
+    private void send(Player player, Datapoints message) {
+        final List<Datapoint> all = message.getDatapoints();
+        if (all.size() < 2 || BuildModCodec.encode(message).length <= Messenger.MAX_MESSAGE_SIZE) {
+            ModMessages.send(plugin, player, message);
+            return;
         }
+        send(player, new Datapoints(message.isFirst(), all.subList(0, all.size() / 2)));
+        send(player, new Datapoints(false, all.subList(all.size() / 2, all.size())));
     }
 
     void put(Player player, PutDatapoint request) {
         final World world = player.getWorld();
-        final Datapoint wanted = request.getDatapoint();
-        if (BuildNames.of(world).isEmpty() || !checks.isReadable(wanted)) {
+        if (BuildNames.of(world).isEmpty() || !checks.isReadable(request.getDatapoint())) {
             return;
         }
+        final DatapointType type = catalog.find(request.getDatapoint().getType()).orElse(null);
+        final Datapoint wanted = SavedDatapoints.tidy(request.getDatapoint(), type);
         final Optional<List<Region>> saved = read(world);
         if (saved.isEmpty()) {
             answer(player, request, null, DatapointChecks.message("failed"));
@@ -74,7 +86,7 @@ class DatapointEditor {
             answer(player, request, problem.get().getProperty(), problem.get().getMessage());
             return;
         }
-        final Region changed = SavedDatapoints.write(wanted, catalog.find(wanted.getType()).orElse(null), old, world);
+        final Region changed = SavedDatapoints.write(wanted, type, old, old == null ? null : catalog.of(old).orElse(null), world);
         final Datapoint message = toMessage(changed);
         // The game goes by names and tags, so with those of a type it is one
         if (message.getType() != null && !message.getType().equals(wanted.getType())) {
@@ -103,8 +115,13 @@ class DatapointEditor {
         if (BuildNames.of(world).isEmpty()) {
             return;
         }
-        final List<Region> all = read(world).orElse(List.of());
-        if (all.removeIf(datapoint -> datapoint.getId().toString().equals(id)) && write(world, all)) {
+        final List<Region> all = read(world).orElse(null);
+        if (all != null && !all.removeIf(datapoint -> datapoint.getId().toString().equals(id))) {
+            return;
+        }
+        if (all == null || !write(world, all)) {
+            player.sendMessage(DatapointChecks.message("delete-failed").color(NamedTextColor.RED));
+        } else {
             inMapper(world, session -> List.copyOf(session.getRegions()).stream()
                     .filter(datapoint -> datapoint.getId().toString().equals(id)).forEach(session::removeRegion));
             tell(world, new DatapointRemoved(id));

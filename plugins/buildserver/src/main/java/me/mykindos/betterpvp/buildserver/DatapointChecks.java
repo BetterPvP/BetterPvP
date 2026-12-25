@@ -93,7 +93,7 @@ class DatapointChecks {
 
     private Optional<Component> check(Datapoint datapoint, DatapointType type, DatapointProperty property, @Nullable String before, List<Region> others) {
         final String value = datapoint.getProperties().get(property.getKey());
-        if (value == null || value.isEmpty() && property.getKind() != Kind.FLAG) {
+        if (value == null) {
             return property.isRequired() && isMeant(datapoint, property) ? Optional.of(message("missing", property.getName())) : Optional.empty();
         }
         if (value.equals(before)) {
@@ -118,7 +118,7 @@ class DatapointChecks {
 
     private boolean isTaken(DatapointType type, String id, List<Region> datapoints) {
         return datapoints.stream().filter(datapoint -> catalog.of(datapoint).filter(type::equals).isPresent())
-                .anyMatch(datapoint -> id.equals(SavedDatapoints.propertiesOf(datapoint, type).get("id")));
+                .anyMatch(datapoint -> id.equalsIgnoreCase(SavedDatapoints.propertiesOf(datapoint, type).get("id")));
     }
 
     static Component message(String key, String... words) {

@@ -10,9 +10,6 @@ import lombok.Value;
 @Value
 public class Datapoints {
 
-    /** What fits in one message. */
-    public static final int MOST = 1000;
-
     /** Whether the list starts again with this one. */
     boolean first;
     List<Datapoint> datapoints;

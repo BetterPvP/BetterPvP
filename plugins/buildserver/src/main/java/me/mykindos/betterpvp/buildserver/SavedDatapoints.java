@@ -24,6 +24,7 @@ import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.Nullable;
 
 /** Turns what Mapper saves into what the mod shows, and back. The game reads tags as {@code key:value} or as {@code key}. */
@@ -73,19 +74,37 @@ class SavedDatapoints {
             final String tag = saved.strip();
             final int separator = tag.indexOf(':');
             final boolean hasValue = separator > 0 && separator < tag.length() - 1;
-            final String key = hasValue ? tag.substring(0, separator).strip() : tag;
-            // The game doesn't look at the case of a key
-            final String known = type == null ? key : type.getProperties().stream().map(DatapointProperty::getKey)
-                    .filter(key::equalsIgnoreCase).findAny().orElse(key);
-            properties.put(known, hasValue ? tag.substring(separator + 1).strip() : "");
+            properties.put(spell(hasValue ? tag.substring(0, separator) : tag, type), hasValue ? tag.substring(separator + 1).strip() : "");
         }
         return properties;
     }
 
-    /** @param old the datapoint it replaces, which it takes the id, the colour and the spelling of the name from */
-    static Region write(Datapoint datapoint, @Nullable DatapointType type, @Nullable Region old, World world) {
+    /** The game looks at neither the spaces around a key nor its case. */
+    private static String spell(String key, @Nullable DatapointType type) {
+        final String plain = key.strip();
+        return type == null ? plain : type.getProperties().stream().map(DatapointProperty::getKey)
+                .filter(plain::equalsIgnoreCase).findAny().orElse(plain);
+    }
+
+    /** A datapoint with its properties the way the game reads them, so that checks see the same. */
+    static Datapoint tidy(Datapoint datapoint, @Nullable DatapointType type) {
+        final Map<String, String> properties = new LinkedHashMap<>();
+        datapoint.getProperties().forEach((key, value) -> properties.put(spell(key, type), value.strip()));
+        if (type != null) {
+            type.getProperties().stream().filter(property -> property.getKind() != DatapointProperty.Kind.FLAG)
+                    .forEach(property -> properties.remove(property.getKey(), ""));
+        }
+        return new Datapoint(datapoint.getId(), datapoint.getType(), datapoint.getName(), datapoint.getShape(),
+                datapoint.getPositions(), datapoint.getYaw(), datapoint.getPitch(), properties);
+    }
+
+    /**
+     * @param old the datapoint it replaces, which it takes the id, the colour and the spelling of the name from
+     * @param oldType what that one was
+     */
+    static Region write(Datapoint datapoint, @Nullable DatapointType type, @Nullable Region old, @Nullable DatapointType oldType, World world) {
         final UUID id = old == null ? UUID.randomUUID() : old.getId();
-        final String name = nameOf(datapoint, type, old);
+        final String name = nameOf(datapoint, type, old, oldType);
         final Set<String> tags = new LinkedHashSet<>();
         datapoint.getProperties().forEach((key, value) -> {
             if (type == null || !key.equals(type.getRegionProperty())) {
@@ -101,7 +120,11 @@ class SavedDatapoints {
         return switch (datapoint.getShape()) {
             case POINT -> new PointRegion(id, name, positions.getFirst(), options.build());
             case PERSPECTIVE -> new PerspectiveRegion(id, name, positions.getFirst(), options.build(), datapoint.getYaw(), datapoint.getPitch());
-            case BOX -> new CuboidRegion(id, name, positions.get(0), positions.get(1), options.build());
+            case BOX -> {
+                // Mapper only sorts the corners of a new one
+                final BoundingBox box = BoundingBox.of(positions.get(0), positions.get(1));
+                yield new CuboidRegion(id, name, box.getMin().toLocation(world), box.getMax().toLocation(world), options.build());
+            }
             case PATH -> new PathRegion(id, name, positions, options.build());
             case POLYGON -> {
                 final List<CuboidRegion> boxes = new ArrayList<>();
@@ -113,12 +136,12 @@ class SavedDatapoints {
         };
     }
 
-    private static String nameOf(Datapoint datapoint, @Nullable DatapointType type, @Nullable Region old) {
+    private static String nameOf(Datapoint datapoint, @Nullable DatapointType type, @Nullable Region old, @Nullable DatapointType oldType) {
         if (type == null) {
             return datapoint.getName();
         }
         if (type.getMark() != null) {
-            return old == null ? type.getRegion() : old.getName();
+            return old == null || oldType != null && !oldType.equals(type) ? type.getRegion() : old.getName();
         }
         final String name = type.getRegionProperty() == null ? type.getRegion()
                 : type.getRegion() + datapoint.getProperties().getOrDefault(type.getRegionProperty(), "");

@@ -23,6 +23,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.Choices;
@@ -39,6 +40,8 @@ import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
 import me.mykindos.betterpvp.datapoint.Shape;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
@@ -184,11 +187,12 @@ class DatapointsTest {
     void shapes() {
         final List<Datapoint> placed = Stream.of(
                 datapoint("route", Shape.PATH, Map.of("id", "walk"), 0, 1, 0, 5, 1, 0, 5, 1, 5),
-                datapoint("dock", Shape.BOX, Map.of(), 0, 0, 0, 4, 4, 4),
+                datapoint("dock", Shape.BOX, Map.of(), 4, 0, 4, 0, 4, 0),
                 datapoint("map_area", Shape.POLYGON, Map.of("terrain", "beach"), 0, 0, 0, 1, 1, 1, 2, 0, 0, 3, 1, 1),
                 datapoint("shopkeeper", Shape.PERSPECTIVE, Map.of("shop", "farmer"), 0.5, 0, 0.5)).map(this::place).toList();
         assertEquals(List.of("npc_route", "dock", "force_beach", "shops:farmer"), placed.stream().map(Datapoint::getName).toList());
         assertEquals(3, placed.getFirst().getPositions().size());
+        assertTrue(MapperFiles.allDatapoints(mira.getWorld()).get(1).contains(new Location(mira.getWorld(), 2, 2, 2)));
         assertEquals(4, placed.get(2).getPositions().size());
         assertEquals(Map.of("terrain", "beach"), placed.get(2).getProperties());
         assertTrue(MapperFiles.allDatapoints(mira.getWorld()).get(2).getOptions().getTags().isEmpty());
@@ -210,6 +214,9 @@ class DatapointsTest {
 
         final Datapoint north = place(berth("north"));
         assertProblem("Another Ship berth is already called north", "id", berth("north"));
+        assertProblem("Another Ship berth is already called North", "id", datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("ID ", "North "), 0, 0, 0));
+        assertProblem("Id is missing", "id", berth(" "));
+        assertProblem("Particle: there is no dust", "particle", datapoint("prop", Shape.PERSPECTIVE, Map.of("particle", "dust"), 0, 0, 0));
         place(datapoint("navigator", Shape.PERSPECTIVE, Map.of("ship", "north"), 0, 0, 0));
         place(with(north, Map.of("id", "north", "note", "ours")));
     }
@@ -224,6 +231,27 @@ class DatapointsTest {
         final Datapoint placed = place(named("Secret door"));
         assertNull(placed.getType());
         assertEquals(Map.of("mood", "calm"), placed.getProperties());
+    }
+
+    @Test
+    @DisplayName("can become another type, also one that goes by a tag")
+    void otherType() {
+        final Datapoint berth = place(berth("north"));
+        final Datapoint icon = place(new Datapoint(berth.getId(), "map_icon", null, Shape.PERSPECTIVE, berth.getPositions(), 0, 0, Map.of("icon", "red_x")));
+        assertEquals("map_icon", icon.getName());
+        assertEquals(berth.getId(), icon.getId());
+    }
+
+    @Test
+    @DisplayName("arrive in several messages when one can't hold them")
+    void many() throws IOException {
+        final World world = mira.getWorld();
+        final RegionOptions options = tags("note:" + "x".repeat(200_000));
+        MapperFiles.write(world, IntStream.range(0, 7).<Region>mapToObj(index -> new PointRegion("note", new Location(world, index, 0, 0), options)).toList());
+        say(mira, new FindDatapoints());
+        final List<Datapoints> parts = toMira.stream().map(Datapoints.class::cast).toList();
+        assertEquals(List.of(true, false), parts.stream().map(Datapoints::isFirst).toList());
+        assertEquals(7, parts.stream().mapToInt(part -> part.getDatapoints().size()).sum());
     }
 
     @Test
@@ -307,6 +335,26 @@ class DatapointsTest {
         Files.writeString(file(), "[{");
         assertProblem("The datapoint could not be saved. Try again in a moment", null, berth("south"));
         assertEquals("[{", Files.readString(file()));
+        say(mira, new RemoveDatapoint(kept.getId()));
+        assertEquals(Component.translatable("buildserver.datapoint.delete-failed", NamedTextColor.RED), lastMessage());
+    }
+
+    private Component lastMessage() {
+        Component last = null;
+        for (Component message = mira.nextComponentMessage(); message != null; message = mira.nextComponentMessage()) {
+            last = message;
+        }
+        return last;
+    }
+
+    @Test
+    @DisplayName("that Mapper can't read stop every change, since it would drop them")
+    void unreadable() throws IOException {
+        place(berth("north"));
+        final String broken = Files.readString(file()).replace("PerspectiveRegion", "FutureRegion");
+        Files.writeString(file(), broken);
+        assertProblem("The datapoint could not be saved. Try again in a moment", null, berth("south"));
+        assertEquals(broken, Files.readString(file()));
     }
 
     @Test

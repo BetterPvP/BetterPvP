@@ -13,6 +13,7 @@ dependencies {
     compileOnly(libs.lombok)
     annotationProcessor(libs.lombok)
 
+    implementation(project(":build-mod-protocol"))
     // Core is not there to load Dagger, so the jar carries it
     implementation(libs.dagger)
     implementation(libs.jakarta.inject)

@@ -20,6 +20,16 @@ The proxies answer `/server build` and `/leave`, and add them to autocomplete: `
 server, and `/leave` on the build server. The rest of `/server` is part of Core, so on the build server it only points to
 `/leave`.
 
+## The mod
+
+[`mods/build-mod`](../../mods/build-mod/README.md) adds buttons to the escape menu of builders. It says `Hello` on
+every server it joins, as a plugin message on `betterpvp:build`. `BuildModListener` on the proxies answers with the Build
+server button, and on the build server it lets the message through to `ModMessages`, which answers with the buttons
+there. A `Press` names the action of the button. The proxies answer Build server and Leave, since both move the player.
+
+Someone without `betterpvp.build.join` gets no answer, and every `Press` checks it again. The messages are JSON, and
+both sides skip types and fields they don't know. `Hello` carries the mod's protocol number.
+
 ## Builds
 
 Each build is a world `build:<name>`. `Builds` fetches it when someone opens it, and everyone who opens it is in the same

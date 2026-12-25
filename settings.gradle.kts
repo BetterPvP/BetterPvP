@@ -12,7 +12,7 @@ listOf("placement-service", "sessions-service", "clans-service", "ledger-service
     include(":$it")
     project(":$it").projectDir = file("services/$it")
 }
-listOf("network-protocol", "clans-protocol", "sessions", "ledger").forEach {
+listOf("build-mod-protocol", "network-protocol", "clans-protocol", "sessions", "ledger").forEach {
     include(":$it")
     project(":$it").projectDir = file("protocol/$it")
 }

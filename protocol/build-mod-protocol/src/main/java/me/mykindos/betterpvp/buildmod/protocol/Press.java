@@ -1,0 +1,15 @@
+package me.mykindos.betterpvp.buildmod.protocol;
+
+import lombok.Value;
+
+/** The player pressed a button. Whoever receives this checks again whether they may. */
+@Value
+public class Press {
+
+    /** Goes to the build server. Answered by the proxies. */
+    public static final String BUILD_SERVER = "build-server";
+    /** Leaves the build server. Answered by the proxies. */
+    public static final String LEAVE = "leave";
+
+    String action;
+}

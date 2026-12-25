@@ -45,7 +45,9 @@ abstract class PanelScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractBackground(graphics, mouseX, mouseY, delta);
+        if (!showsWorld()) {
+            super.extractBackground(graphics, mouseX, mouseY, delta);
+        }
         frame(graphics, left, top, panelWidth, panelHeight);
         final int line = top + HEADER;
         graphics.fill(left + 4, line, left + panelWidth - 4, line + 1, EDGE);
@@ -53,7 +55,12 @@ abstract class PanelScreen extends Screen {
         graphics.fill(left + 3, line + 2, left + panelWidth - 3, line + 3, IRON_SHADE);
         graphics.fill(left + 4, line + 3, left + panelWidth - 4, line + 4, EDGE);
         // Capitals are 7 high
-        graphics.centeredText(font, title, width / 2, top + 4 + (HEADER - 4 - 7) / 2, CREAM);
+        graphics.centeredText(font, title, left + panelWidth / 2, top + 4 + (HEADER - 4 - 7) / 2, CREAM);
+    }
+
+    /** Whether the world stays clear behind the panel. */
+    boolean showsWorld() {
+        return false;
     }
 
     /** An empty panel. */

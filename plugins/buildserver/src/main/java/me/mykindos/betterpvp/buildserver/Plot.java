@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.buildserver;
 
 import lombok.Value;
 import lombok.With;
+import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
 import org.jetbrains.annotations.Nullable;
 
 /** Where a structure stands in the world of its set. Everything in the box belongs to the structure, both corners included. */
@@ -31,6 +32,17 @@ class Plot {
     /** The same box somewhere else. */
     Plot moveTo(int x, int z) {
         return new Plot(structure, asset, x, minY, z, x + maxX - minX, maxY, z + maxZ - minZ, published, file);
+    }
+
+    /** With one side further out, or further in. */
+    Plot grow(ResizePlot.Side side, int amount) {
+        return new Plot(structure, asset,
+                side == ResizePlot.Side.WEST ? minX - amount : minX,
+                side == ResizePlot.Side.DOWN ? minY - amount : minY,
+                side == ResizePlot.Side.NORTH ? minZ - amount : minZ,
+                side == ResizePlot.Side.EAST ? maxX + amount : maxX,
+                side == ResizePlot.Side.UP ? maxY + amount : maxY,
+                side == ResizePlot.Side.SOUTH ? maxZ + amount : maxZ, published, file);
     }
 
     boolean contains(int x, int y, int z) {

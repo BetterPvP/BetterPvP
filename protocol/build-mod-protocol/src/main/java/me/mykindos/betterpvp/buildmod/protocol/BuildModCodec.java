@@ -37,7 +37,9 @@ public final class BuildModCodec {
             Map.entry("find-structures", FindStructures.class),
             Map.entry("structures", Structures.class),
             Map.entry("enter-structure", EnterStructure.class),
-            Map.entry("publish-structures", PublishStructures.class));
+            Map.entry("publish-structures", PublishStructures.class),
+            Map.entry("create-plot", CreatePlot.class),
+            Map.entry("resize-plot", ResizePlot.class));
 
     private BuildModCodec() {
     }

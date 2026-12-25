@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
+import me.mykindos.betterpvp.buildmod.protocol.CreatePlot;
 import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
@@ -25,6 +26,7 @@ import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
 import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
+import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
 import net.kyori.adventure.text.Component;
@@ -53,11 +55,13 @@ class ModMessages implements PluginMessageListener, Listener {
     private final StructureWorlds structures;
     private final StructureList structureList;
     private final StructurePublisher structurePublisher;
+    private final PlotEditor plotEditor;
 
     @Inject
     ModMessages(BuildServerPlugin plugin, Builds builds, LivePlaces live, BuildEntrance entrance, UploadReceiver receiver,
                 UploadLibrary library, Clipboards clipboards, Visits visits, Publisher publisher,
-                StructureWorlds structures, StructureList structureList, StructurePublisher structurePublisher) {
+                StructureWorlds structures, StructureList structureList, StructurePublisher structurePublisher,
+                PlotEditor plotEditor) {
         this.plugin = plugin;
         this.builds = builds;
         this.live = live;
@@ -70,6 +74,7 @@ class ModMessages implements PluginMessageListener, Listener {
         this.structures = structures;
         this.structureList = structureList;
         this.structurePublisher = structurePublisher;
+        this.plotEditor = plotEditor;
     }
 
     void register() {
@@ -91,6 +96,8 @@ class ModMessages implements PluginMessageListener, Listener {
             case Press press when Press.PUBLISH.equals(press.getAction()) && publisher.canPublish(player) -> publisher.offer(player);
             case FindStructures find -> structureList.send(player);
             case EnterStructure enter when enter.getId() != null -> structureList.enter(player, enter.getId());
+            case CreatePlot create when create.getName() != null && create.getGroup() != null -> plotEditor.create(player, create.getName(), create.getGroup());
+            case ResizePlot resize when resize.getId() != null && resize.getSide() != null -> plotEditor.resize(player, resize);
             case PublishStructures publish when publisher.canPublish(player) -> structurePublisher.publish(player).thenRun(() -> structureList.send(player));
             case PublishBuild publish when publish.getBuild() != null && publisher.canPublish(player) && structures.find(player.getWorld()).isEmpty() ->
                     publisher.publish(player, publish);
@@ -128,6 +135,7 @@ class ModMessages implements PluginMessageListener, Listener {
                 publisher.canPublish(player) ? button(player, Press.PUBLISH, "minecraft:beacon", "buildserver.button.publish") : null,
                 // The proxies answer this one
                 button(player, Press.LEAVE, "minecraft:oak_door", "buildserver.button.leave")).filter(Objects::nonNull).toList()));
+        structureList.show(player);
     }
 
     private void open(Player player, Upload upload) {

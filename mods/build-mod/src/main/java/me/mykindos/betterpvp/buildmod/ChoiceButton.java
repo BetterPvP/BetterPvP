@@ -28,6 +28,12 @@ final class ChoiceButton extends AbstractButton {
         action.run();
     }
 
+    /** The screen makes its buttons again when one is chosen, so it says what has the focus then. */
+    @Override
+    public boolean shouldTakeFocusAfterInteraction() {
+        return false;
+    }
+
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         final int plain = active && isHoveredOrFocused() ? PanelScreen.WHITE : PanelScreen.IRON;

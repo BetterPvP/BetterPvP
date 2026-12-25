@@ -4,13 +4,15 @@ import java.util.List;
 import lombok.Value;
 
 /**
- * Every structure of a build that holds a set of them, row by row. Sent at once, and again when the server has looked at
- * all of them for changes.
+ * Every structure of a build that holds a set of them, row by row. Sent to everyone who enters the build and whenever
+ * a plot changes. Whoever asks for it gets it at once, and again when the server has looked at all of them for changes.
  */
 @Value
 public class Structures {
 
     String build;
+    /** What kinds of structures there are, for a new plot. */
+    List<String> groups;
     List<Structure> structures;
     boolean canPublish;
 

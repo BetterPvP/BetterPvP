@@ -65,6 +65,11 @@ abstract class IronList<R extends IronList<R>.Row> extends ObjectSelectionList<R
 
         abstract void use();
 
+        /** A heading has no box around it. */
+        boolean isBoxed() {
+            return true;
+        }
+
         /** What is in the row. */
         abstract void extractInside(GuiGraphicsExtractor graphics, int right, int textY, boolean marked, int mouseX);
 
@@ -73,8 +78,10 @@ abstract class IronList<R extends IronList<R>.Row> extends ObjectSelectionList<R
             final boolean marked = isUsable() && (hovered || IronList.this.isFocused() && getSelected() == this);
             final int right = getX() + getWidth();
             final int bottom = getY() + ROW - 3;
-            graphics.fill(getX(), getY(), right, bottom, marked ? HOVER_EDGE : PanelScreen.EDGE);
-            graphics.fill(getX() + 1, getY() + 1, right - 1, bottom - 1, marked ? HOVER_FILL : ROW_FILL);
+            if (isBoxed()) {
+                graphics.fill(getX(), getY(), right, bottom, marked ? HOVER_EDGE : PanelScreen.EDGE);
+                graphics.fill(getX() + 1, getY() + 1, right - 1, bottom - 1, marked ? HOVER_FILL : ROW_FILL);
+            }
             // Capitals are 7 high
             extractInside(graphics, right, getY() + (ROW - 3 - 7) / 2, marked, mouseX);
         }

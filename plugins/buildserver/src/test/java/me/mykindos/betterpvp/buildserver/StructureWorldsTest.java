@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.buildserver;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.brauw.mapper.export.JsonExportStrategy;
@@ -25,11 +26,13 @@ import java.util.stream.Collectors;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
+import me.mykindos.betterpvp.buildmod.protocol.CreatePlot;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
+import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
 import me.mykindos.betterpvp.buildmod.protocol.Structures;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.Schematic;
@@ -344,7 +347,7 @@ class StructureWorldsTest {
     void lists() {
         tell(new EnterBuild(SET));
         assertEquals(List.of(Press.STRUCTURES, Press.BUILDS, Press.UPLOADS, Press.PUBLISH, Press.LEAVE),
-                ((Buttons) sent.getLast()).getButtons().stream().map(Buttons.Button::getAction).toList());
+                ((Buttons) sent.get(sent.size() - 2)).getButtons().stream().map(Buttons.Button::getAction).toList());
 
         final List<Structures.Structure> list = list();
         assertEquals(List.of("Barracks 1", "Great Hall 1", "Great Hall 2", "Great Hall 10", "Camp Ledger", "Great Bell"),
@@ -448,5 +451,74 @@ class StructureWorldsTest {
         assertEquals(Structures.Structure.CHANGED, states().get("Barracks 1"));
         tell(new PublishStructures());
         assertEquals("buildserver.publish.structures", lastMessage());
+    }
+
+    @Test
+    @DisplayName("a new plot stands in the row of its building, and is published in the building's asset once it has an anchor")
+    void newPlot() throws IOException {
+        tell(new EnterBuild(SET));
+        assertEquals(List.of("Buildings", "Upgrades"), ((Structures) sent.stream().filter(Structures.class::isInstance).findFirst().orElseThrow()).getGroups());
+        tell(new CreatePlot("Great Hall 3", "Buildings"));
+        final Plot hall = plots().get("camps/great_hall_3");
+        assertEquals(plots().get("camps/great_hall_1").getMinZ(), hall.getMinZ());
+        assertEquals(StructureWorlds.GROUND, hall.getMinY());
+        assertEquals(hall.getMinZ() - 4, mira.getLocation().getBlockZ());
+        assertEquals(Structures.Structure.NO_ANCHOR, states().get("Great Hall 3"));
+
+        MapperFiles.addDatapoints(mira.getWorld(), List.of(new PerspectiveRegion(StructureAnchor.POINT,
+                new Location(mira.getWorld(), hall.getMinX() + 2, hall.getMinY(), hall.getMinZ() + 2))));
+        assertEquals(Structures.Structure.NEW, states().get("Great Hall 3"));
+        tell(new PublishStructures());
+        assertEquals("camps/great_hall", assets.versions.getLast().getAsset());
+        assertTrue(Files.exists(assets.newest().resolve("great_hall_3.structure")));
+        assertTrue(Files.exists(assets.newest().resolve("great_hall_1.structure")));
+
+        tell(new CreatePlot("Tower", "Buildings"));
+        assertEquals("camps/tower", plots().get("camps/tower_1").getAsset());
+        tell(new CreatePlot("War Drum", "Upgrades"));
+        assertEquals("camps/upgrades/war_drum", plots().get("camps/upgrades/war_drum").getAsset());
+    }
+
+    @Test
+    @DisplayName("a new plot needs a name that files can have and that is free")
+    void newPlotNames() throws IOException {
+        tell(new EnterBuild(SET));
+        lastMessage();
+        tell(new CreatePlot("../tower", "Buildings"));
+        assertEquals("buildserver.plot.name", lastMessage());
+        tell(new CreatePlot("barracks", "Buildings"));
+        assertEquals("buildserver.plot.taken", lastMessage());
+        tell(new CreatePlot("Tower", "Ships"));
+        assertNull(lastMessage());
+        assertEquals(6, plots().size());
+    }
+
+    @Test
+    @DisplayName("a side of a plot moves until another plot is near, and that counts as a change")
+    void resizes() throws IOException {
+        tell(new EnterBuild(SET));
+        final Plot before = plots().get("camps/great_hall_1");
+        for (ResizePlot.Side side : ResizePlot.Side.values()) {
+            tell(new ResizePlot("camps/great_hall_1", side, 2));
+        }
+        final Plot after = plots().get("camps/great_hall_1");
+        assertEquals(List.of(before.getMinX() - 2, before.getMinY() - 2, before.getMinZ() - 2, before.getMaxX() + 2, before.getMaxY() + 2, before.getMaxZ() + 2),
+                List.of(after.getMinX(), after.getMinY(), after.getMinZ(), after.getMaxX(), after.getMaxY(), after.getMaxZ()));
+        assertEquals(Structures.Structure.CHANGED, states().get("Great Hall 1"));
+
+        lastMessage();
+        tell(new ResizePlot("camps/great_hall_1", ResizePlot.Side.EAST, 6));
+        assertEquals("buildserver.plot.near", lastMessage());
+        tell(new ResizePlot("camps/great_hall_1", ResizePlot.Side.UP, 128));
+        assertEquals("buildserver.plot.size", lastMessage());
+        tell(new ResizePlot("camps/great_hall_1", ResizePlot.Side.UP, -100));
+        assertEquals("buildserver.plot.size", lastMessage());
+        assertEquals(after, plots().get("camps/great_hall_1"));
+
+        final Plots plots = Plots.read(mira.getWorld());
+        plots.getPlots().add(new Plot("camps/wall_1", "camps/wall", 0, 64, 1000, 149, 64, 1000, null, null));
+        plots.write(mira.getWorld());
+        tell(new ResizePlot("camps/wall_1", ResizePlot.Side.EAST, -10));
+        assertEquals(139, plots().get("camps/wall_1").getMaxX(), "one that is too large can shrink");
     }
 }

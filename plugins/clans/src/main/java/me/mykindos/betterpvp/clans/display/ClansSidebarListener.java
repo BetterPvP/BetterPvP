@@ -31,12 +31,14 @@ public class ClansSidebarListener implements Listener {
 
     private final Clans clans;
     private final ClanManager clanManager;
+    private final ClanInfoModel infoModel;
 
     @Inject
-    ClansSidebarListener(Clans clans, ClanManager clanManager) {
+    ClansSidebarListener(Clans clans, ClanManager clanManager, ClanInfoModel infoModel) {
 
         this.clans = clans;
         this.clanManager = clanManager;
+        this.infoModel = infoModel;
 
     }
 
@@ -92,7 +94,8 @@ public class ClansSidebarListener implements Listener {
                             .append(coinsText);
                 })
                 .addDynamicLine(() -> {
-                    final ClanInfoModel.Territory territory = ClanInfoModel.territory(this.clanManager, player);
+                    final ClanInfoModel.Territory territory = this.infoModel.territory(player,
+                            this.clanManager.getZoneManager().getZoneAt(player.getLocation()));
                     return empty()
                             .append(territory.getEmoji())
                             .appendSpace()

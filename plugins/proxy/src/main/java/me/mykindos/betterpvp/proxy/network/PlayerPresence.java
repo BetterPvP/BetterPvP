@@ -55,6 +55,11 @@ public class PlayerPresence {
                 .filter(proxy -> !proxy.equals(bus.origin()));
     }
 
+    /** Whoever is online through any live proxy under {@code name}, in any case. */
+    public Optional<PlayerRoster.Entry> find(String name) {
+        return roster.online().stream().filter(entry -> entry.getName().equalsIgnoreCase(name)).findFirst();
+    }
+
     public Map<UUID, String> here() {
         return Map.copyOf(here);
     }

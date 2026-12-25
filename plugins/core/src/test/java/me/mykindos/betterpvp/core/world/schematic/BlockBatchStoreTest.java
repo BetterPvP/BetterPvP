@@ -12,11 +12,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockbukkit.mockbukkit.MockBukkit;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -49,6 +55,38 @@ class BlockBatchStoreTest {
 
         assertBatch(store.get(tree, "island").orElseThrow());
         assertBatch(new BlockBatchStore(core).get(tree, "island").orElseThrow());
+    }
+
+    @Test
+    @DisplayName("the text of a sign is kept with it")
+    void keepsLooks() {
+        final BlockBatchStore store = new BlockBatchStore(core);
+        store.save(tree, "island", List.of(block(0, 64, 0, Material.STONE), new Schematic.PlacedBlock(1, 64, 0,
+                Bukkit.createBlockData(Material.OAK_SIGN), new byte[]{1, 2, 3}), block(2, 64, 0, Material.STONE)));
+
+        final List<Schematic.PlacedBlock> blocks = new BlockBatchStore(core).get(tree, "island").orElseThrow().getBlocks();
+        assertNull(blocks.get(0).getLooks());
+        assertArrayEquals(new byte[]{1, 2, 3}, blocks.get(1).getLooks());
+        assertNull(blocks.get(2).getLooks());
+    }
+
+    @Test
+    @DisplayName("a record from before looks were kept still reads")
+    void readsOlderRecords() throws IOException {
+        final BlockBatchStore store = new BlockBatchStore(core);
+        store.save(tree, "island", List.of(block(1, 64, 2, Material.OAK_LOG), block(1, 65, 2, Material.OAK_LEAVES)));
+        final Path file = onlyRecord();
+        final byte[] bytes = Files.readAllBytes(file);
+        // Without the two lengths at the end
+        Files.write(file, Arrays.copyOf(bytes, bytes.length - 2 * Integer.BYTES));
+
+        assertBatch(new BlockBatchStore(core).get(tree, "island").orElseThrow());
+    }
+
+    private Path onlyRecord() throws IOException {
+        try (Stream<Path> files = Files.walk(folder)) {
+            return files.filter(Files::isRegularFile).findFirst().orElseThrow();
+        }
     }
 
     @Test

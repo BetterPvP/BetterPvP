@@ -39,6 +39,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.function.IntToDoubleFunction;
 
@@ -207,6 +208,14 @@ public abstract class Skill implements IChampionsSkill {
                 .replaceAll("[^a-z0-9]+", "_")
                 .replaceAll("^_+|_+$", "");
         return Key.key("betterpvp", "menu/gui/classes/skills/" + iconName);
+    }
+
+    /**
+     * How long the player still waits for this skill, from 0 for ready to 1, when it keeps charges of its own and the
+     * cooldown under its name doesn't say. That cooldown only times the next charge.
+     */
+    public OptionalDouble getChargeWait(Player player) {
+        return OptionalDouble.empty();
     }
 
     @Override

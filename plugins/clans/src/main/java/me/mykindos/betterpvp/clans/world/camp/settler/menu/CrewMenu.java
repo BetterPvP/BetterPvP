@@ -16,7 +16,6 @@ import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
-import me.mykindos.betterpvp.core.world.settler.crew.BuilderStats;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewRule;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
@@ -28,14 +27,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 
 /**
- * One job's crew: the Workforce it needs against what the crew brings, how fast it runs, who is on it, and the free
- * Builders who could join. Builders stay on a crew until its job ends.
+ * One job's crew: how many Workers it needs and has, how fast it runs, who is on it, and the free Workers
+ * who could join. Workers stay on a crew until its job ends.
  */
 class CrewMenu extends AbstractGui implements Windowed {
 
@@ -61,7 +58,7 @@ class CrewMenu extends AbstractGui implements Windowed {
         setItem(9, label("clans.settler.crew.members"));
         final List<Settler> crew = menus.getRule().crew(key, job);
         for (int i = 0; i < crew.size() && i < 7; i++) {
-            setItem(11 + i, new SimpleItem(builder(crew.get(i), crew).build()));
+            setItem(11 + i, new SimpleItem(worker(crew.get(i)).build()));
         }
 
         setItem(18, label("clans.settler.crew.free"));
@@ -77,9 +74,7 @@ class CrewMenu extends AbstractGui implements Windowed {
         }
         for (int i = 0; i < free.size() && i < FREE_SLOTS; i++) {
             final Settler candidate = free.get(i);
-            final List<Settler> joined = new ArrayList<>(crew);
-            joined.add(candidate);
-            final ItemView.ItemViewBuilder view = builder(candidate, joined);
+            final ItemView.ItemViewBuilder view = worker(candidate);
             if (allowed) {
                 view.action(ClickActions.ALL, Translations.component("clans.settler.crew.add"));
             } else {
@@ -100,16 +95,16 @@ class CrewMenu extends AbstractGui implements Windowed {
         setBackground(Menu.BACKGROUND_ITEM);
     }
 
-    /** A job at a glance: what it is, the Workforce it needs against what its crew brings, and its pace. */
+    /** A job at a glance: what it is, the Workers it still needs before it starts, and its pace. */
     static @NotNull ItemView.ItemViewBuilder summary(@NotNull CrewMenus menus,
                                                      @NotNull Worksite worksite,
                                                      @NotNull PlacedStructure structure, @NotNull Material icon) {
         final Job job = structure.getJob();
         final SiteKey key = worksite.getKey();
         final long now = menus.getTracker().now();
-        final int threshold = menus.getRule().threshold(structure, job);
-        final int workforce = menus.getRule().workforce(key, structure, job);
-        final double speed = menus.getRule().speed(key, structure, job);
+        final int minimum = menus.getRule().minimum(structure, job);
+        final int workers = menus.getRule().crew(key, job).size();
+        final double speed = job.hasStarted(now) ? job.getRate() : menus.getRule().rate(key, structure, job);
         final Component name = menus.getCatalogue().find(structure.getType())
                 .map(StructureType::getDisplayName)
                 .orElse(Component.text(structure.getType()));
@@ -118,14 +113,16 @@ class CrewMenu extends AbstractGui implements Windowed {
                 .material(icon)
                 .hideAdditionalTooltip(true)
                 .displayName(name.color(NamedTextColor.YELLOW).decorate(TextDecoration.BOLD))
-                .lore(CrewJobsMenu.jobName(job).color(NamedTextColor.GRAY))
-                .lore(Translations.component("clans.settler.crew.workforce", Component.text(workforce, NamedTextColor.WHITE),
-                        Component.text(threshold, NamedTextColor.WHITE)).color(workforce >= threshold ? NamedTextColor.GREEN : NamedTextColor.RED))
-                .lore(Translations.component("clans.settler.crew.speed", Component.text(format(speed), NamedTextColor.WHITE))
-                        .color(NamedTextColor.GRAY));
+                .lore(CrewJobsMenu.jobName(job).color(NamedTextColor.GRAY));
+        if (!job.hasStarted(now)) {
+            view.lore(Translations.component("clans.settler.crew.workers", Component.text(workers, NamedTextColor.WHITE),
+                    Component.text(minimum, NamedTextColor.WHITE)).color(workers >= minimum ? NamedTextColor.GREEN : NamedTextColor.RED));
+        }
+        view.lore(Translations.component("clans.settler.crew.speed", Component.text(format(speed), NamedTextColor.WHITE))
+                .color(NamedTextColor.GRAY));
         if (job.getHolds().contains(CrewRule.ID)) {
             view.lore(Translations.component("clans.settler.crew.waiting",
-                    Component.text(Math.max(0, threshold - workforce))).color(NamedTextColor.RED));
+                    Component.text(Math.max(0, minimum - workers))).color(NamedTextColor.RED));
         } else if (job.isHeld()) {
             view.lore(Translations.component("clans.camp.upgrade.job_board.paused").color(NamedTextColor.RED));
         } else {
@@ -136,20 +133,14 @@ class CrewMenu extends AbstractGui implements Windowed {
         return view;
     }
 
-    /** A Builder and what it brings to this job beside {@code crew}. */
-    private @NotNull ItemView.ItemViewBuilder builder(@NotNull Settler settler, @NotNull List<Settler> crew) {
-        final ItemView.ItemViewBuilder view = ItemView.builder()
+    /** A Worker and what it adds to the job's speed. */
+    private @NotNull ItemView.ItemViewBuilder worker(@NotNull Settler settler) {
+        return ItemView.builder()
                 .material(Material.PLAYER_HEAD)
                 .displayName(Component.text(settler.getName(), settler.getRarity().getColor()))
-                .lore(SettlerTags.line(settler.getSpecialty() == null
-                        ? List.of(SettlerTags.rarity(settler.getRarity()))
-                        : SettlerTags.role(settler.getSpecialty())
-                        .map(tag -> List.of(SettlerTags.rarity(settler.getRarity()), tag))
-                        .orElse(List.of(SettlerTags.rarity(settler.getRarity())))));
-        final Optional<BuilderStats> stats = site.builderStats(key, settler, structure, job, crew);
-        stats.ifPresent(found -> view.lore(Translations.component("clans.settler.crew.brings",
-                Component.text(found.getWorkforce()), Component.text(format(found.getSpeed()))).color(NamedTextColor.GRAY)));
-        return view;
+                .lore(SettlerTags.rarity(settler.getRarity()))
+                .lore(Translations.component("clans.settler.crew.strength", Component.text(
+                        format(site.crewNumbers(key).strength(settler.getRarity())))).color(NamedTextColor.GRAY));
     }
 
     private static @NotNull SimpleItem label(@NotNull String key) {

@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.model.item.ClickActions;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import me.mykindos.betterpvp.core.world.settler.Settler;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
@@ -21,19 +22,16 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Consumer;
-import me.mykindos.betterpvp.clans.world.camp.settler.menu.SettlerTags;
 import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
 
 /**
  * The Dock's Harbourmaster, reached from the hiring board: when the next boat is due, and once per cooldown either a
- * look at who is on it or a choice of the profession they all have.
+ * look at who is on it or a choice of whether they are all Workers or Residents.
  */
 public class HarbourmasterMenu extends AbstractGui implements Windowed {
 
@@ -114,10 +112,10 @@ public class HarbourmasterMenu extends AbstractGui implements Windowed {
                 ? Translations.component("clans.camp.upgrade.harbourmaster.ready").color(NamedTextColor.GREEN)
                 : Translations.component("clans.camp.upgrade.harbourmaster.used", time(ready - now))
                 .color(NamedTextColor.RED));
-        final String chosen = harbourmaster.chosen(key);
+        final SettlerKind chosen = harbourmaster.chosen(key);
         if (chosen != null) {
             lines.add(Translations.component("clans.camp.upgrade.harbourmaster.chosen",
-                    professionTag(menus, chosen)).color(NamedTextColor.AQUA));
+                    chosen.displayName().color(NamedTextColor.WHITE)).color(NamedTextColor.AQUA));
         }
         return lines;
     }
@@ -128,30 +126,16 @@ public class HarbourmasterMenu extends AbstractGui implements Windowed {
 
     private @NotNull ItemView candidate(@NotNull SettlerCandidate candidate) {
         final Settler settler = candidate.getSettler();
-        final long price = menus.getRecruitment().price(key, candidate);
+        final long price = candidate.getPrice();
         return SettlerItems.identity(settler)
                 .material(Material.PLAYER_HEAD)
-                .lore(professionTag(menus, settler.getProfession()))
+                .lore(settler.getKind().displayName().color(NamedTextColor.YELLOW))
                 .lore(price <= 0
                         ? Translations.component("clans.settler.recruit.free").color(NamedTextColor.GREEN)
                         : Translations.component("clans.settler.recruit.price",
                         CoinsTag.of(Component.text(UtilFormat.formatNumber((int) price), NamedTextColor.GOLD)))
                         .color(NamedTextColor.GRAY))
                 .build();
-    }
-
-    private static @NotNull Component profession(@NotNull HallMenus menus, @Nullable String id) {
-        return id == null
-                ? Translations.component("clans.settler.card.no_profession")
-                : menus.getProfessions().find(id)
-                .map(found -> Translations.component(found.getKey()))
-                .orElse(Component.text(id));
-    }
-
-    /** The profession's tag for lore, or its name where it has none. */
-    private static @NotNull Component professionTag(@NotNull HallMenus menus, @Nullable String id) {
-        return (id == null ? Optional.<Component>empty() : SettlerTags.role(id))
-                .orElseGet(() -> profession(menus, id).color(NamedTextColor.YELLOW));
     }
 
     private void reopen(@NotNull Player player) {
@@ -163,27 +147,24 @@ public class HarbourmasterMenu extends AbstractGui implements Windowed {
         return Translations.component("clans.camp.upgrade.harbourmaster.name");
     }
 
-    /** Every profession a boat can bring, one of which the next boat's settlers all take. */
+    /** Every kind of settler, one of which the next boat's settlers all are. */
     private final class ChooseMenu extends AbstractGui implements Windowed {
 
         private ChooseMenu() {
             super(9, 3);
-            final List<String> choices = menus.getHarbourmaster().choices();
-            final int first = 13 - Math.min(choices.size(), 7) / 2;
-            for (int i = 0; i < choices.size() && i < 7; i++) {
-                final String choice = choices.get(i);
-                setItem(first + i, new SimpleItem(ItemView.builder()
-                        .material(Material.IRON_PICKAXE)
+            for (SettlerKind kind : SettlerKind.values()) {
+                setItem(12 + kind.ordinal() * 2, new SimpleItem(ItemView.builder()
+                        .material(kind == SettlerKind.WORKER ? Material.IRON_PICKAXE : Material.LEATHER_BOOTS)
                         .hideAdditionalTooltip(true)
-                        .displayName(profession(menus, choice).color(NamedTextColor.YELLOW))
+                        .displayName(kind.displayName().color(NamedTextColor.YELLOW))
                         .action(ClickActions.ALL, Translations.component("clans.camp.upgrade.harbourmaster.pick"))
                         .build(), click -> {
-                            final String problem = menus.getHarbourmaster().choose(click.getPlayer(), key, choice);
+                            final String problem = menus.getHarbourmaster().choose(click.getPlayer(), key, kind);
                             if (problem != null) {
                                 menus.refuse(click.getPlayer(), problem);
                             } else {
                                 menus.confirm(click.getPlayer(), "clans.camp.upgrade.harbourmaster.picked",
-                                        profession(menus, choice).color(NamedTextColor.WHITE));
+                                        kind.displayName().color(NamedTextColor.WHITE));
                             }
                             reopen(click.getPlayer());
                         }));

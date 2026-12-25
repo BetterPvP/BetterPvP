@@ -7,12 +7,7 @@ import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampTraits;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampWideTraits;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
-import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
-import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.GuestQuarters;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.UpgradeFixtures;
@@ -21,19 +16,14 @@ import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
 import me.mykindos.betterpvp.core.world.construction.StructurePosition;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
-import me.mykindos.betterpvp.core.world.settler.RarityNumbers;
 import me.mykindos.betterpvp.core.world.settler.Roster;
-import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.SettlerGenerator;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerTable;
-import me.mykindos.betterpvp.core.world.settler.Trait;
-import me.mykindos.betterpvp.core.world.settler.TraitGroup;
-import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerOdds;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
@@ -70,7 +60,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -86,7 +75,6 @@ class CampRecruitmentTest {
     private static final long CLAN = 42;
     private static final SiteKey SITE = Camps.keyFor(CLAN);
     private static final long HOUR = 3_600_000L;
-    private static final String GHOST = "ghost";
 
     private final AtomicLong now = new AtomicLong(1_000 * HOUR);
     private final List<Event> events = new ArrayList<>();
@@ -118,58 +106,42 @@ class CampRecruitmentTest {
 
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
         when(settlers.roster(SITE)).thenReturn(Optional.of(roster));
-        when(settlers.populationCap(SITE)).thenReturn(6);
         when(settlers.grant(any(), any())).thenAnswer(invocation -> SettlerResult.done(invocation.getArgument(1)));
-        when(settlerConfig.getTable()).thenReturn(new SettlerTable(Map.of(
-                SettlerRarity.COMMON, new RarityNumbers(1, 1, 1, 0),
-                SettlerRarity.UNCOMMON, new RarityNumbers(1, 1.25, 1.25, 0),
-                SettlerRarity.RARE, new RarityNumbers(2, 1.5, 1.6, 0),
-                SettlerRarity.LEGENDARY, new RarityNumbers(3, 2, 2.2, 0)), List.of("Aldric"), List.of("Tanner"),
+        when(settlerConfig.getTable()).thenReturn(new SettlerTable(List.of("Aldric"), List.of("Tanner"),
                 Map.of("dock", List.of("history.dock"), "hiring", List.of("history.hiring"),
                         "milestone", List.of("history.milestone"))));
-        when(settlerConfig.trait(anyString(), anyString(), anyDouble())).thenAnswer(invocation -> invocation.getArgument(2));
 
         when(config.getArrivalEvery()).thenReturn(Duration.ofHours(4));
         when(config.getArrivalWait()).thenReturn(Duration.ofHours(2));
         when(config.getArrivalCounts()).thenReturn(Map.of(2, 1.0));
         when(config.getArrivalOdds()).thenReturn(new SettlerOdds(Map.of(SettlerRarity.RARE, 1.0),
-                Map.of(CampProfessions.BUILDER, 1.0)));
+                Map.of(SettlerKind.WORKER, 1.0)));
         when(config.getArrivalPrices()).thenReturn(Map.of(SettlerRarity.UNCOMMON, 4_500L, SettlerRarity.RARE, 15_000L,
                 SettlerRarity.LEGENDARY, 60_000L));
-        when(config.getCampWideTraitPrice()).thenReturn(2_000L);
         when(config.getBoardSize()).thenReturn(4);
         when(config.getBoardRefresh()).thenReturn(Duration.ofHours(12));
         when(config.getReroll()).thenReturn(2_000L);
         when(config.getBoardOdds()).thenReturn(new SettlerOdds(Map.of(SettlerRarity.COMMON, 1.0),
-                Map.of(SettlerOdds.NONE, 1.0)));
+                Map.of(SettlerKind.RESIDENT, 1.0)));
         when(config.getBoardPrices()).thenReturn(Map.of(SettlerRarity.COMMON, 5_000L, SettlerRarity.UNCOMMON, 15_000L,
                 SettlerRarity.RARE, 50_000L, SettlerRarity.LEGENDARY, 200_000L));
         when(config.getMilestones()).thenReturn(new TreeMap<>(Map.of(
-                5, new RecruitConfig.Milestone(CampProfessions.BUILDER, SettlerRarity.COMMON),
-                10, new RecruitConfig.Milestone(RecruitConfig.ANY, SettlerRarity.LEGENDARY),
-                25, new RecruitConfig.Milestone(CampProfessions.FARMER, SettlerRarity.RARE))));
+                5, new RecruitConfig.Milestone(SettlerKind.WORKER, SettlerRarity.COMMON),
+                10, new RecruitConfig.Milestone(null, SettlerRarity.LEGENDARY),
+                25, new RecruitConfig.Milestone(SettlerKind.RESIDENT, SettlerRarity.RARE))));
 
         when(clanManager.getClanById(CLAN)).thenReturn(Optional.of(clan));
         when(permissions.allows(any(Player.class), eq(CLAN), eq(SettlerAction.HIRE))).thenReturn(true);
         when(coins.take(any(), anyLong())).thenReturn(CompletableFuture.completedFuture(true));
 
         guestQuarters = UpgradeFixtures.guestQuarters(StructureFixtures.campUpgrades(store), store, permissions);
-        final TraitRegistry traits = new TraitRegistry();
-        SettlerFixtures.campTraits(traits);
-        recruitment = recruitment(traits);
+        recruitment = new CampRecruitment(store, settlers, new SettlerGenerator(), settlerConfig,
+                config, sites, tracker, instances, clanManager, permissions, coins, guestQuarters, now::get);
     }
 
     @AfterEach
     void tearDown() {
         bukkit.close();
-    }
-
-    private CampRecruitment recruitment(TraitRegistry traits) {
-        final ProfessionRegistry professions = new ProfessionRegistry();
-        SettlerFixtures.campProfessions(professions);
-        return new CampRecruitment(store, settlers, new SettlerGenerator(professions, traits), settlerConfig,
-                config, traits, sites, tracker, instances, clanManager, permissions, coins,
-                SettlerFixtures.campWideTraits(settlerConfig), guestQuarters, now::get);
     }
 
     private static String reason(SettlerResult result) {
@@ -186,14 +158,6 @@ class CampRecruitmentTest {
         recruitment.settle(SITE, true);
         now.addAndGet(4 * HOUR);
         recruitment.settle(SITE, true);
-    }
-
-    private static Settler settlerWith(SettlerRarity rarity, String... traits) {
-        final Settler settler = new Settler();
-        settler.setId(UUID.randomUUID());
-        settler.setRarity(rarity);
-        settler.setTraits(new ArrayList<>(List.of(traits)));
-        return settler;
     }
 
     private void fitGuestQuarters() {
@@ -241,7 +205,7 @@ class CampRecruitmentTest {
         assertEquals(2, camp.getArrivals().size(), "the count odds say 2");
         for (SettlerCandidate candidate : camp.getArrivals()) {
             assertEquals(SettlerRarity.RARE, candidate.getSettler().getRarity());
-            assertEquals(CampProfessions.BUILDER, candidate.getSettler().getProfession());
+            assertEquals(SettlerKind.WORKER, candidate.getSettler().getKind());
             assertEquals("history.dock", candidate.getSettler().getHistory());
             assertEquals(now.get() + 2 * HOUR, candidate.getExpiresAt());
         }
@@ -252,17 +216,11 @@ class CampRecruitmentTest {
     }
 
     @Test
-    void ac8_aCommonIsFreeUnlessItHasACampWideTrait() {
+    void ac8_aCommonIsFree() {
         when(config.getArrivalOdds()).thenReturn(new SettlerOdds(Map.of(SettlerRarity.COMMON, 1.0),
-                Map.of(SettlerOdds.NONE, 1.0)));
+                Map.of(SettlerKind.RESIDENT, 1.0)));
 
-        final List<SettlerCandidate> plain = recruitment(new TraitRegistry()).boat(null, new Random(1));
-        assertTrue(plain.stream().allMatch(candidate -> candidate.getPrice() == 0));
-
-        final TraitRegistry bardOnly = new TraitRegistry();
-        bardOnly.register(Trait.builder().id(CampTraits.BARD).key("bard").group(TraitGroup.SITE_WIDE).build());
-        final List<SettlerCandidate> bards = recruitment(bardOnly).boat(null, new Random(1));
-        assertTrue(bards.stream().allMatch(candidate -> candidate.getPrice() == 2_000));
+        assertTrue(recruitment.boat(null, new Random(1)).stream().allMatch(candidate -> candidate.getPrice() == 0));
     }
 
     @Test
@@ -270,7 +228,7 @@ class CampRecruitmentTest {
         final Map<SettlerRarity, Long> expected = Map.of(SettlerRarity.UNCOMMON, 4_500L, SettlerRarity.RARE, 15_000L,
                 SettlerRarity.LEGENDARY, 60_000L);
         expected.forEach((rarity, price) -> {
-            when(config.getArrivalOdds()).thenReturn(new SettlerOdds(Map.of(rarity, 1.0), Map.of(SettlerOdds.NONE, 1.0)));
+            when(config.getArrivalOdds()).thenReturn(new SettlerOdds(Map.of(rarity, 1.0), Map.of(SettlerKind.RESIDENT, 1.0)));
             assertTrue(recruitment.boat(null, new Random(1)).stream()
                     .allMatch(candidate -> candidate.getPrice() == price), rarity + " costs " + price);
         });
@@ -304,42 +262,6 @@ class CampRecruitmentTest {
         assertEquals(12, camp.getArrivals().size());
         assertEquals(firstDue + 100 * HOUR, camp.getArrivals().getFirst().getExpiresAt());
         assertTrue(camp.getNextArrivalAt() > now.get());
-    }
-
-    @Test
-    void ac10_anUnknownProfessionRollsAsNoProfession() {
-        when(config.getArrivalOdds()).thenReturn(new SettlerOdds(Map.of(SettlerRarity.RARE, 1.0), Map.of(GHOST, 1.0)));
-        when(config.getBoardOdds()).thenReturn(new SettlerOdds(Map.of(SettlerRarity.COMMON, 1.0), Map.of(GHOST, 1.0)));
-        when(config.getMilestones()).thenReturn(new TreeMap<>(Map.of(
-                5, new RecruitConfig.Milestone(GHOST, SettlerRarity.COMMON))));
-        when(clan.getLevel()).thenReturn(5L);
-
-        assertDoesNotThrow(() -> landABoat());
-        assertEquals(Set.of(5), camp.getMilestones(), "the milestone counts as sent");
-        assertEquals(3, camp.getArrivals().size(), "the milestone settler and the boat");
-        assertTrue(camp.getArrivals().stream().allMatch(candidate -> candidate.getSettler().getProfession() == null));
-
-        final List<SettlerCandidate> board = assertDoesNotThrow(() -> recruitment.board(SITE));
-        assertEquals(4, board.size());
-        assertTrue(board.stream().allMatch(candidate -> candidate.getSettler().getProfession() == null));
-    }
-
-    @Test
-    void ac10_anUnknownMilestoneProfessionRollsAsNoProfessionThroughTheTick() {
-        when(config.getMilestones()).thenReturn(new TreeMap<>(Map.of(
-                5, new RecruitConfig.Milestone(GHOST, SettlerRarity.COMMON))));
-        when(clan.getLevel()).thenReturn(5L);
-
-        final World world = mock(World.class);
-        bukkit.when(() -> Bukkit.getWorld(anyString())).thenReturn(world);
-        when(instances.all()).thenReturn(List.of(
-                new SiteInstance(UUID.randomUUID(), SITE, "camp-42", SiteInstance.State.READY)));
-
-        recruitment.tick();
-        assertEquals(Set.of(5), camp.getMilestones(), "the milestone counts as sent");
-        assertEquals(1, camp.getArrivals().size());
-        assertNull(camp.getArrivals().getFirst().getSettler().getProfession());
-        assertEquals(now.get() + 4 * HOUR, camp.getNextArrivalAt(), "the rest of the pass ran");
     }
 
     @Test
@@ -420,32 +342,32 @@ class CampRecruitmentTest {
     }
 
     @Test
-    void ac13_aChosenProfessionIsGivenToEveryoneOnTheNextBoatOnly() {
+    void ac13_aChosenKindIsGivenToEveryoneOnTheNextBoatOnly() {
         recruitment.settle(SITE, true);
-        camp.setNextBoatProfession(CampProfessions.FARMER);
+        camp.setNextBoatKind(SettlerKind.RESIDENT);
         now.addAndGet(4 * HOUR);
         recruitment.settle(SITE, true);
 
         assertEquals(2, camp.getArrivals().size());
         assertTrue(camp.getArrivals().stream()
-                .allMatch(candidate -> CampProfessions.FARMER.equals(candidate.getSettler().getProfession())));
-        assertNull(camp.getNextBoatProfession());
+                .allMatch(candidate -> candidate.getSettler().getKind() == SettlerKind.RESIDENT));
+        assertNull(camp.getNextBoatKind());
 
         now.addAndGet(4 * HOUR);
         recruitment.settle(SITE, true);
         assertTrue(camp.getArrivals().stream()
-                .allMatch(candidate -> CampProfessions.BUILDER.equals(candidate.getSettler().getProfession())),
+                .allMatch(candidate -> candidate.getSettler().getKind() == SettlerKind.WORKER),
                 "the next boat rolls from the arrival odds again");
     }
 
     @Test
     void ac14_eachMilestoneSendsItsSettlerFreeWithNoTimeLimit() {
         when(config.getMilestones()).thenReturn(new TreeMap<>(Map.of(
-                5, new RecruitConfig.Milestone(CampProfessions.BUILDER, SettlerRarity.UNCOMMON),
-                10, new RecruitConfig.Milestone(CampProfessions.BUILDER, SettlerRarity.RARE),
-                25, new RecruitConfig.Milestone(CampProfessions.FARMER, SettlerRarity.RARE),
-                50, new RecruitConfig.Milestone(RecruitConfig.ANY, SettlerRarity.LEGENDARY),
-                100, new RecruitConfig.Milestone(CampProfessions.BUILDER, SettlerRarity.LEGENDARY))));
+                5, new RecruitConfig.Milestone(SettlerKind.WORKER, SettlerRarity.UNCOMMON),
+                10, new RecruitConfig.Milestone(SettlerKind.WORKER, SettlerRarity.RARE),
+                25, new RecruitConfig.Milestone(SettlerKind.RESIDENT, SettlerRarity.RARE),
+                50, new RecruitConfig.Milestone(null, SettlerRarity.LEGENDARY),
+                100, new RecruitConfig.Milestone(SettlerKind.WORKER, SettlerRarity.LEGENDARY))));
         when(clan.getLevel()).thenReturn(100L);
         recruitment.settle(SITE, false);
 
@@ -455,21 +377,10 @@ class CampRecruitmentTest {
         assertTrue(sent.stream().allMatch(candidate -> "history.milestone".equals(candidate.getSettler().getHistory())));
         assertEquals(List.of(SettlerRarity.UNCOMMON, SettlerRarity.RARE, SettlerRarity.RARE, SettlerRarity.LEGENDARY,
                 SettlerRarity.LEGENDARY), sent.stream().map(candidate -> candidate.getSettler().getRarity()).toList());
-        assertEquals(List.of(CampProfessions.BUILDER, CampProfessions.BUILDER, CampProfessions.FARMER,
-                CampProfessions.BUILDER, CampProfessions.BUILDER),
-                sent.stream().map(candidate -> candidate.getSettler().getProfession()).toList(),
-                "'any' rolls from the arrival odds, which only hold Builders here");
-    }
-
-    @Test
-    void ac14_noneGivesNoProfession() {
-        when(config.getMilestones()).thenReturn(new TreeMap<>(Map.of(
-                1, new RecruitConfig.Milestone(SettlerOdds.NONE, SettlerRarity.COMMON))));
-        when(clan.getLevel()).thenReturn(1L);
-        recruitment.settle(SITE, false);
-
-        assertEquals(1, camp.getArrivals().size());
-        assertNull(camp.getArrivals().getFirst().getSettler().getProfession());
+        assertEquals(List.of(SettlerKind.WORKER, SettlerKind.WORKER, SettlerKind.RESIDENT,
+                SettlerKind.WORKER, SettlerKind.WORKER),
+                sent.stream().map(candidate -> candidate.getSettler().getKind()).toList(),
+                "'any' rolls from the arrival odds, which only hold Workers here");
     }
 
     @Test
@@ -495,13 +406,13 @@ class CampRecruitmentTest {
     @Test
     void ac16_theBoardIsRolledFromTheHiringOddsAndPrices() {
         when(config.getBoardOdds()).thenReturn(new SettlerOdds(Map.of(SettlerRarity.RARE, 1.0),
-                Map.of(CampProfessions.FARMER, 1.0)));
+                Map.of(SettlerKind.RESIDENT, 1.0)));
         final List<SettlerCandidate> board = recruitment.board(SITE);
 
         assertEquals(4, board.size());
         for (SettlerCandidate candidate : board) {
             assertEquals(SettlerRarity.RARE, candidate.getSettler().getRarity());
-            assertEquals(CampProfessions.FARMER, candidate.getSettler().getProfession());
+            assertEquals(SettlerKind.RESIDENT, candidate.getSettler().getKind());
             assertEquals("history.hiring", candidate.getSettler().getHistory());
             assertEquals(50_000, candidate.getPrice());
             assertEquals(0, candidate.getExpiresAt());
@@ -521,7 +432,6 @@ class CampRecruitmentTest {
 
     @Test
     void ac17_aRerollChargesTheFeeAndRestartsTheClock() {
-        roster.getSettlers().add(settlerWith(SettlerRarity.LEGENDARY, CampTraits.HAGGLER));
         final List<SettlerCandidate> first = List.copyOf(recruitment.board(SITE));
         now.addAndGet(5 * HOUR);
 
@@ -610,7 +520,7 @@ class CampRecruitmentTest {
         final UUID id = recruitment.board(SITE).getFirst().getSettler().getId();
 
         when(permissions.allows(any(Player.class), eq(CLAN), eq(SettlerAction.HIRE))).thenReturn(false);
-        when(settlers.populationCap(SITE)).thenReturn(0);
+        when(settlers.refusal(eq(SITE), any())).thenReturn(SettlerResult.refused("core.settler.population_full"));
         when(coins.take(any(), anyLong())).thenReturn(CompletableFuture.completedFuture(false));
         assertEquals("clans.settler.card.not_allowed", reason(recruitment.hire(player, SITE, id).join()));
 
@@ -618,7 +528,7 @@ class CampRecruitmentTest {
         assertEquals("core.settler.population_full", reason(recruitment.hire(player, SITE, id).join()));
         verify(coins, never()).take(any(), anyLong());
 
-        when(settlers.populationCap(SITE)).thenReturn(6);
+        when(settlers.refusal(eq(SITE), any())).thenReturn(null);
         assertEquals("clans.settler.recruit.cannot_afford", reason(recruitment.hire(player, SITE, id).join()));
 
         verify(coins, never()).give(any(), anyLong());
@@ -627,20 +537,19 @@ class CampRecruitmentTest {
     }
 
     @Test
-    void ac20_aHirePaysTheDiscountedPriceJoinsAndRemovesTheCandidate() {
-        roster.getSettlers().add(settlerWith(SettlerRarity.LEGENDARY, CampTraits.HAGGLER));
+    void ac20_aHirePaysThePriceJoinsAndRemovesTheCandidate() {
         final SettlerCandidate candidate = recruitment.board(SITE).getFirst();
         final UUID id = candidate.getSettler().getId();
 
         assertTrue(recruitment.hire(player, SITE, id).join().isSuccess());
-        verify(coins).take(player, 4_000);
+        verify(coins).take(player, 5_000);
         verify(settlers).grant(SITE, candidate.getSettler());
         assertTrue(recruitment.find(SITE, id).isEmpty());
         assertFalse(camp.getHiringBoard().contains(candidate));
 
         final SettlerHiredEvent hired = events.stream().filter(SettlerHiredEvent.class::isInstance)
                 .map(SettlerHiredEvent.class::cast).findFirst().orElseThrow();
-        assertEquals(4_000, hired.getPrice());
+        assertEquals(5_000, hired.getPrice());
         assertEquals(candidate.getSettler(), hired.getSettler());
         assertEquals(SITE, hired.getSite());
     }
@@ -675,16 +584,16 @@ class CampRecruitmentTest {
         verify(settlers, never()).grant(any(), any());
 
         final UUID id = camp.getArrivals().getFirst().getSettler().getId();
-        assertEquals(0, recruitment.price(SITE, camp.getArrivals().getFirst()));
+        assertEquals(0, camp.getArrivals().getFirst().getPrice());
 
         when(permissions.allows(any(Player.class), eq(CLAN), eq(SettlerAction.HIRE))).thenReturn(false);
         assertEquals("clans.settler.card.not_allowed", reason(recruitment.hire(player, SITE, id).join()));
 
         when(permissions.allows(any(Player.class), eq(CLAN), eq(SettlerAction.HIRE))).thenReturn(true);
-        when(settlers.populationCap(SITE)).thenReturn(0);
+        when(settlers.refusal(eq(SITE), any())).thenReturn(SettlerResult.refused("core.settler.population_full"));
         assertEquals("core.settler.population_full", reason(recruitment.hire(player, SITE, id).join()));
 
-        when(settlers.populationCap(SITE)).thenReturn(6);
+        when(settlers.refusal(eq(SITE), any())).thenReturn(null);
         assertTrue(recruitment.hire(player, SITE, id).join().isSuccess());
     }
 
@@ -721,41 +630,4 @@ class CampRecruitmentTest {
         assertEquals("core.settler.not_loaded", recruitment.reroll(player, closed).join());
     }
 
-    @Test
-    void ac23_aRosterThatIsNotLoadedRefusesAHireAsNotLoaded() {
-        final UUID id = recruitment.board(SITE).getFirst().getSettler().getId();
-        when(settlers.roster(SITE)).thenReturn(Optional.empty());
-
-        assertEquals("core.settler.not_loaded", reason(recruitment.hire(player, SITE, id).join()));
-        verify(coins, never()).take(any(), anyLong());
-    }
-
-    @Test
-    void ac24_recruitersAndHagglersHelpByTheirStrength() {
-        roster.getSettlers().add(settlerWith(SettlerRarity.LEGENDARY, CampTraits.RECRUITER, CampTraits.HAGGLER));
-
-        assertEquals((long) (4 * HOUR * 0.7), recruitment.interval(SITE));
-        assertEquals(4_000, recruitment.price(SITE, new SettlerCandidate(roster.getSettlers().getFirst(), 5_000, 0)));
-    }
-
-    @Test
-    void ac24_onlyTheStrongestCountsAndPricesRound() {
-        roster.getSettlers().add(settlerWith(SettlerRarity.COMMON, CampTraits.RECRUITER, CampTraits.HAGGLER));
-        assertEquals(4_499, recruitment.price(SITE, new SettlerCandidate(new Settler(), 4_999, 0)),
-                "4,999 less 10% is 4,499.1");
-
-        roster.getSettlers().add(settlerWith(SettlerRarity.LEGENDARY, CampTraits.RECRUITER));
-        assertEquals((long) (4 * HOUR * 0.7), recruitment.interval(SITE), "0.3, not 0.15 + 0.3");
-    }
-
-    @Test
-    void ac24_neverPastNinetyPercentAndFreeStaysFree() {
-        when(settlerConfig.trait(eq(CampTraits.RECRUITER), anyString(), anyDouble())).thenReturn(0.6);
-        when(settlerConfig.trait(eq(CampTraits.HAGGLER), anyString(), anyDouble())).thenReturn(0.6);
-        roster.getSettlers().add(settlerWith(SettlerRarity.LEGENDARY, CampTraits.RECRUITER, CampTraits.HAGGLER));
-
-        assertEquals((long) (4 * HOUR * (1 - 0.9)), recruitment.interval(SITE));
-        assertEquals(500, recruitment.price(SITE, new SettlerCandidate(new Settler(), 5_000, 0)));
-        assertEquals(0, recruitment.price(SITE, new SettlerCandidate(new Settler(), 0, 0)));
-    }
 }

@@ -64,7 +64,7 @@ class CrewNoticesTest {
         when(world.getPlayers()).thenReturn(List.of(member, visitor));
         when(camps.isMember(member, world)).thenReturn(true);
         when(catalogue.find(any())).thenReturn(Optional.empty());
-        when(rule.threshold(any(), any())).thenReturn(4);
+        when(rule.minimum(any(), any())).thenReturn(4);
         notices = new CrewNotices(camps, instances, catalogue, rule);
     }
 

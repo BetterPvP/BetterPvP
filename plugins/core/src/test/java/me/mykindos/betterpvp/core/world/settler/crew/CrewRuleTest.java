@@ -7,9 +7,7 @@ import me.mykindos.betterpvp.core.world.construction.ResourceCost;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
 import me.mykindos.betterpvp.core.world.construction.StructurePosition;
 import me.mykindos.betterpvp.core.world.settler.Settler;
-import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -38,41 +36,40 @@ class CrewRuleTest {
     }
 
     @Test
-    void ac8_aJobWaitsUntilItsCrewMeetsTheThreshold() {
+    void ac8_aJobWaitsUntilItsCrewHasItsMinimumOfWorkers() {
         final PlacedStructure hall = fixture.advancing();
         final Job job = hall.getJob();
 
-        assertEquals(5, rule.threshold(hall, job));
+        assertEquals(2, rule.minimum(hall, job));
         assertTrue(rule.holds(CAMP, hall, job));
 
-        job.getStaff().add(fixture.builder(3).getId());
-        assertTrue(rule.holds(CAMP, hall, job));
-        job.getStaff().add(fixture.builder(2).getId());
+        job.getStaff().add(fixture.worker(SettlerRarity.LEGENDARY).getId());
+        assertTrue(rule.holds(CAMP, hall, job), "a rare Worker still counts as one");
+        job.getStaff().add(fixture.worker().getId());
         assertFalse(rule.holds(CAMP, hall, job));
-        assertEquals(5, rule.workforce(CAMP, hall, job));
     }
 
     @Test
     void ac9_buildingAndAdvancingNeedTheStageTheyWorkToward() {
         final PlacedStructure hall = fixture.hall(0);
-        assertEquals(2, rule.threshold(hall, job(JobKind.BUILD, 0)));
-        assertEquals(5, rule.threshold(hall, job(JobKind.ADVANCE, 1)));
+        assertEquals(1, rule.minimum(hall, job(JobKind.BUILD, 0)));
+        assertEquals(2, rule.minimum(hall, job(JobKind.ADVANCE, 1)));
     }
 
     @Test
-    void ac9_repairsAndMovesNeedHalfTheStageTheyStandAtRoundedUp() {
+    void ac9_repairsAndMovesNeedTheStageTheStructureStandsAt() {
         final PlacedStructure hall = fixture.hall(1);
-        assertEquals(3, rule.threshold(hall, job(JobKind.REPAIR, 1)));
-        assertEquals(3, rule.threshold(hall, job(JobKind.MOVE, 1)));
-        assertEquals(1, rule.threshold(fixture.hall(0), job(JobKind.REPAIR, 0)));
+        assertEquals(2, rule.minimum(hall, job(JobKind.REPAIR, 1)));
+        assertEquals(2, rule.minimum(hall, job(JobKind.MOVE, 1)));
+        assertEquals(1, rule.minimum(fixture.hall(0), job(JobKind.REPAIR, 0)));
     }
 
     @Test
-    void ac9_fittingAnUpgradeNeedsItsOwnWorkforce() {
-        final PlacedStructure hall = fixture.hall(0);
+    void ac9_fittingAnUpgradeNeedsTheStageThatOffersIt() {
+        final PlacedStructure hall = fixture.hall(1);
         final Job lantern = job(JobKind.FIT_UPGRADE, 0);
         lantern.setUpgrade("lantern");
-        assertEquals(3, rule.threshold(hall, lantern));
+        assertEquals(2, rule.minimum(hall, lantern));
     }
 
     @Test
@@ -80,104 +77,78 @@ class CrewRuleTest {
         final PlacedStructure hall = fixture.hall(0);
         final Job unknownUpgrade = job(JobKind.FIT_UPGRADE, 0);
         unknownUpgrade.setUpgrade("moat");
-        assertEquals(0, rule.threshold(hall, unknownUpgrade));
-        assertEquals(0, rule.threshold(hall, job(JobKind.FIT_UPGRADE, 0)), "no upgrade named");
-        assertEquals(0, rule.threshold(hall, job(JobKind.ADVANCE, 5)), "a stage the type does not have");
+        assertEquals(0, rule.minimum(hall, unknownUpgrade));
+        assertEquals(0, rule.minimum(hall, job(JobKind.FIT_UPGRADE, 0)), "no upgrade named");
+        assertEquals(0, rule.minimum(hall, job(JobKind.ADVANCE, 5)), "a stage the type does not have");
 
         final PlacedStructure shed = new PlacedStructure(UUID.randomUUID(), "shed",
                 new StructurePosition(0, 64, 0, 0), StructureCondition.ACTIVE);
-        assertEquals(0, rule.threshold(shed, job(JobKind.BUILD, 0)));
+        assertEquals(0, rule.minimum(shed, job(JobKind.BUILD, 0)));
     }
 
     @Test
-    void ac10_aJobThatNeedsNoWorkforceRunsWithoutACrewAtItsListedTime() {
-        final PlacedStructure hall = fixture.hall(0);
-        final Job flag = job(JobKind.FIT_UPGRADE, 0);
-        flag.setUpgrade("flag");
-        hall.setJob(flag);
-
-        assertFalse(rule.holds(CAMP, hall, flag));
-        assertEquals(1.0, rule.rate(CAMP, hall, flag), 1e-9);
-    }
-
-    @Test
-    void ac11_strikersLeaversAndBuildersWithoutStatsBringNothing() {
+    void ac11_leaversDoNotCountTowardTheMinimum() {
         final PlacedStructure hall = fixture.hall(0);
         final Job job = job(JobKind.BUILD, 0);
         hall.setJob(job);
-        final Settler striker = fixture.builder(2);
-        striker.changeState(SettlerState.STRIKING, 0);
-        final Settler statless = fixture.builder(-1);
-        job.getStaff().add(striker.getId());
-        job.getStaff().add(statless.getId());
         job.getStaff().add(UUID.randomUUID());
 
-        assertEquals(0, rule.workforce(CAMP, hall, job));
         assertTrue(rule.holds(CAMP, hall, job));
-        assertEquals(List.of(), rule.stats(CAMP, hall, job));
+        assertEquals(List.of(), rule.crew(CAMP, job));
+        assertEquals(1.0, rule.rate(CAMP, hall, job), 1e-9);
     }
 
     @Test
-    void ac11_theSiteIsAskedForEachBuilderBesideTheWorkingCrew() {
+    void aStartedJobIsNeverHeldAgainAndRunsAtItsListedTimeOnceItsCrewIsGone() {
         final PlacedStructure hall = fixture.advancing();
         final Job job = hall.getJob();
-        final Settler first = fixture.builder(3);
-        final Settler second = fixture.builder(2);
-        final Settler striker = fixture.builder(4);
-        striker.changeState(SettlerState.STRIKING, 0);
-        job.getStaff().addAll(List.of(first.getId(), second.getId(), striker.getId()));
+        final Settler first = fixture.worker();
+        final Settler second = fixture.worker();
+        final Settler third = fixture.worker();
+        job.getStaff().add(first.getId());
+        fixture.applyRule(hall);
+        assertTrue(job.isHeld());
+        fixture.now += Duration.ofMinutes(1).toMillis();
+        assertFalse(job.hasStarted(fixture.now), "it still waits for its crew");
 
-        assertEquals(5, rule.workforce(CAMP, hall, job));
-        assertEquals(2, fixture.site.statsCrews.size());
-        fixture.site.statsCrews.forEach(crew -> assertEquals(List.of(first, second), crew));
+        job.getStaff().addAll(List.of(second.getId(), third.getId()));
+        fixture.applyRule(hall);
+        fixture.now += 1;
+        assertTrue(job.hasStarted(fixture.now));
+        assertEquals(1.5, job.getRate(), 1e-9);
+
+        fixture.settlers.remove(CAMP, first.getId());
+        fixture.settlers.remove(CAMP, second.getId());
+        fixture.settlers.remove(CAMP, third.getId());
+        fixture.applyRule(hall);
+        assertFalse(job.isHeld());
+        assertEquals(1.0, job.getRate(), 1e-9);
+
+        fixture.now += Duration.ofHours(1).toMillis();
+        assertTrue(job.isDone(fixture.now));
+    }
+
+    /** The rate of a job needing {@code minimum} Workers, 1 or 2, with a crew of {@code rarities}. */
+    private double rate(int minimum, SettlerRarity... rarities) {
+        final PlacedStructure hall = fixture.hall(0);
+        final Job job = job(JobKind.BUILD, minimum - 1);
+        for (SettlerRarity rarity : rarities) {
+            job.getStaff().add(fixture.worker(rarity).getId());
+        }
+        return rule.rate(CAMP, hall, job);
     }
 
     @Test
-    void ac12_aJobPausesWhenItsCrewFallsShortAndRunsAgainOnceItMeetsTheThreshold() {
-        final PlacedStructure hall = fixture.advancing();
-        final Job job = hall.getJob();
-        final Settler first = fixture.builder(3);
-        final Settler second = fixture.builder(2);
-        job.getStaff().addAll(List.of(first.getId(), second.getId()));
-        fixture.applyRule(hall);
-        assertFalse(job.isHeld());
+    void eachExtraWorkerAddsHalfItsStrengthUpToFourTimesTheSpeed() {
+        fixture.site.numbers = new CrewNumbers(5, 4.0, 0.5, Map.of(SettlerRarity.UNCOMMON, 1.25,
+                SettlerRarity.RARE, 1.6, SettlerRarity.LEGENDARY, 2.2));
 
-        first.changeState(SettlerState.STRIKING, 0);
-        fixture.applyRule(hall);
-        assertTrue(job.isHeld(), "a striker leaves the crew short");
-
-        first.changeState(SettlerState.WORKING, 0);
-        fixture.applyRule(hall);
-        assertFalse(job.isHeld());
-
-        fixture.settlers.remove(CAMP, second.getId(), SettlerLeaveReason.UNHAPPY);
-        fixture.applyRule(hall);
-        assertTrue(job.isHeld(), "a member that leaves the roster leaves the crew short");
-
-        job.getStaff().add(fixture.builder(2).getId());
-        fixture.applyRule(hall);
-        assertFalse(job.isHeld());
-    }
-
-    @Test
-    void ac15_withNoWorkingCrewTheCrewSpeedIsZero() {
-        final PlacedStructure hall = fixture.advancing();
-        assertEquals(0.0, rule.speed(CAMP, hall, hall.getJob()), 1e-9);
-    }
-
-    @Test
-    void ac16_aJobWithAWorkingCrewRunsAtTheCrewSpeed() {
-        final PlacedStructure hall = fixture.advancing();
-        final Job job = hall.getJob();
-        job.getStaff().add(fixture.builder(3, 2.0, 0.5, SettlerRarity.RARE).getId());
-        job.getStaff().add(fixture.builder(2, 1.0, 0.5, SettlerRarity.COMMON).getId());
-
-        assertEquals(2.5, rule.rate(CAMP, hall, job), 1e-9);
-        assertEquals(2.5, rule.speed(CAMP, hall, job), 1e-9);
-        fixture.applyRule(hall);
-        assertEquals(2.5, job.getRate(), 1e-9);
-
-        fixture.site.limits = new CrewLimits(5, 2.0, Map.of(), 0.1);
-        assertEquals(2.0, rule.rate(CAMP, hall, job), 1e-9, "the site's maximum speed caps the pace");
+        assertEquals(1.0, rate(1, SettlerRarity.COMMON), 1e-9);
+        assertEquals(2.0, rate(1, SettlerRarity.COMMON, SettlerRarity.COMMON, SettlerRarity.COMMON), 1e-9);
+        assertEquals(1.0, rate(2, SettlerRarity.COMMON, SettlerRarity.COMMON), 1e-9);
+        assertEquals(1.625, rate(2, SettlerRarity.COMMON, SettlerRarity.UNCOMMON, SettlerRarity.COMMON), 1e-9);
+        assertEquals(1.6, rate(1, SettlerRarity.LEGENDARY), 1e-9, "a rare Worker is faster than a common one alone");
+        assertEquals(4.0, rate(1, SettlerRarity.LEGENDARY, SettlerRarity.LEGENDARY, SettlerRarity.LEGENDARY,
+                SettlerRarity.LEGENDARY, SettlerRarity.LEGENDARY), 1e-9);
     }
 }

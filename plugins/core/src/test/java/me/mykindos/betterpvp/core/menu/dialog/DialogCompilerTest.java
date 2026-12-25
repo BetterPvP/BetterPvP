@@ -65,7 +65,7 @@ class DialogCompilerTest {
 
         assertEquals(2, position[0]);
         assertEquals(37, position[1]);
-        assertEquals(Key.key("betterpvp", "rpg/down_2"), children.get(index).font());
+        assertEquals(Key.key("betterpvp", "vanilla/down_2"), children.get(index).font());
     }
 
     @Test
@@ -141,6 +141,18 @@ class DialogCompilerTest {
 
         assertEquals(button.getWidth(), covered[1]);
         assertEquals(button.getWidth(), covered[2]);
+    }
+
+    @Test
+    @DisplayName("one line is as wide as art that reaches the right edge measures, so the client never wraps that art")
+    void artAtTheRightEdgeHasALineAsWide() {
+        final DialogCanvas canvas = new DialogCanvas(200, 18);
+        final CanvasElement art = canvas.art(100, 0, '\uE004', 100, 9);
+
+        final List<Component> children = DialogCompiler.body(canvas, index -> null).children();
+
+        assertEquals(201, art.getX() + art.getWidth());
+        assertEquals(201, position(children, children.size())[1]);
     }
 
     @Test

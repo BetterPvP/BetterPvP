@@ -6,7 +6,7 @@ import dev.brauw.mapper.region.Region;
 import dev.brauw.mapper.validation.ValidationIssue;
 import me.mykindos.betterpvp.clans.world.content.DataPointValidator;
 import me.mykindos.betterpvp.core.world.site.ArrivalPoints;
-import me.mykindos.betterpvp.core.world.schematic.StructureAnchor;
+import me.mykindos.betterpvp.structure.StructureAnchor;
 import org.bukkit.World;
 
 import java.util.ArrayList;

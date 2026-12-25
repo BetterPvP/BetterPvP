@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.world.settler.Settler;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerTemplate;
@@ -23,13 +24,12 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
- * {@code /settler grant <clan> <rarity> [profession|none] [source] [detail]}: rolls a settler and adds it to a clan's
+ * {@code /settler grant <clan> <rarity> [worker|resident] [source] [detail]}: rolls a settler and adds it to a clan's
  * camp. The detail fills in the source's history line, such as the dungeon a prisoner was freed from.
  */
 @Singleton
 public class SettlerGrantSubCommand extends Command {
 
-    private static final String NONE = "none";
     private static final String DEFAULT_SOURCE = "hiring";
 
     private final SettlerCommands commands;
@@ -67,15 +67,18 @@ public class SettlerGrantSubCommand extends Command {
             return;
         }
 
-        final String profession = args.length > 2 && !args[2].equalsIgnoreCase(NONE) ? args[2].toLowerCase(Locale.ROOT) : null;
-        if (profession != null && !commands.professionIds().contains(profession)) {
-            SettlerCommands.send(player, "clans.command.settler.unknown_profession", Component.text(args[2], NamedTextColor.YELLOW));
+        final SettlerKind kind = args.length < 3 ? SettlerKind.RESIDENT : Arrays.stream(SettlerKind.values())
+                .filter(value -> value.name().equalsIgnoreCase(args[2]))
+                .findFirst()
+                .orElse(null);
+        if (kind == null) {
+            SettlerCommands.send(player, "clans.command.settler.unknown_kind", Component.text(args[2], NamedTextColor.YELLOW));
             return;
         }
 
         final SettlerTemplate.SettlerTemplateBuilder template = SettlerTemplate.builder()
                 .rarity(rarity)
-                .profession(profession)
+                .kind(kind)
                 .source(args.length > 3 ? args[3].toLowerCase(Locale.ROOT) : DEFAULT_SOURCE);
         if (args.length > 4) {
             template.historyArg(String.join(" ", Arrays.copyOfRange(args, 4, args.length)));
@@ -90,7 +93,7 @@ public class SettlerGrantSubCommand extends Command {
             final Settler settler = Objects.requireNonNull(result.getSettler());
             SettlerCommands.send(player, "clans.command.settler.granted", SettlerCommands.name(settler),
                     Component.text(clan.getName(), NamedTextColor.YELLOW));
-            SettlerCommands.send(player, commands.line(settler));
+            SettlerCommands.send(player, SettlerCommands.line(settler));
         });
     }
 
@@ -101,7 +104,7 @@ public class SettlerGrantSubCommand extends Command {
         final Stream<String> options = switch (args.length) {
             case 1 -> commands.clanNames(typed).stream();
             case 2 -> Arrays.stream(SettlerRarity.values()).map(rarity -> rarity.name().toLowerCase(Locale.ROOT));
-            case 3 -> Stream.concat(commands.professionIds().stream(), Stream.of(NONE));
+            case 3 -> Arrays.stream(SettlerKind.values()).map(kind -> kind.name().toLowerCase(Locale.ROOT));
             case 4 -> commands.historySources().stream();
             default -> Stream.empty();
         };

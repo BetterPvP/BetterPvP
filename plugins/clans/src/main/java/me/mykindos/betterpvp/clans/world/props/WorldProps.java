@@ -7,9 +7,6 @@ import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import dev.brauw.mapper.Mapper;
 import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.tag.PatternTag;
-import dev.brauw.mapper.tag.RegionScope;
-import dev.brauw.mapper.tag.TagRegistry;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -38,6 +35,7 @@ import me.mykindos.betterpvp.core.utilities.ModelTint;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.mapper.RegionTags;
+import me.mykindos.betterpvp.datapoint.MapperTags;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -352,58 +350,12 @@ public class WorldProps implements WorldContent {
         tagsRegistered = true;
 
         try {
-            registerTagDefinitions();
+            MapperTags.register(Mapper.get().getTagRegistry(), List.of(PropDatapoints.PROP));
             Mapper.get().getValidationRegistry().register(new PropValidator(archetypes));
         } catch (Throwable throwable) {
             // Editor convenience only - it must never stop props from spawning. Throwable, not Exception: an older
             // Mapper surfaces here as NoClassDefFoundError/NoSuchMethodError.
             log.warn("Could not register prop tags - check the Mapper plugin version", throwable).submit();
         }
-    }
-
-    private void registerTagDefinitions() {
-        final RegionScope prop = RegionScope.names(PROP_POINT);
-        final TagRegistry tags = Mapper.get().getTagRegistry();
-
-        // One entry of a colour tag: a colour, optionally prefixed by the bone it applies to.
-        final String colorEntry = "(?:[A-Za-z0-9_]+=)?(?:#?[0-9A-Fa-f]{6}|[a-z_]+)";
-
-        tags.register(
-                new PatternTag("id", "id:.+", "id:<text>", "Identifies this prop to whatever answers its clicks", true, prop),
-                new PatternTag("type", "type:.+", "type:<archetype>", "Code behind this prop, if it needs any", true, prop),
-
-                new PatternTag("model", "model:.+", "model:<blueprint>", "ModelEngine model; omit for an invisible prop", true, prop),
-                new PatternTag("skin", "skin:.+", "skin:<blueprint>", "Blueprint remapped over the model", true, prop),
-                new PatternTag("idle", "idle:.+", "idle:<animation>", "Animation played while resting", true, prop),
-                new PatternTag("size", "size:[0-9.]+", "size:<number>", "How large the model is rendered", true, prop),
-                new PatternTag("color", "color:" + colorEntry + "(?:," + colorEntry + ")*",
-                        "color:<colour>[,<bone>=<colour>...]",
-                        "Tints the model - hex or a colour name, whole-model and/or per bone", true, prop),
-                new PatternTag("hitbox", "hitbox:[0-9.]+", "hitbox:<number>", "How big the prop is to click", true, prop),
-
-                new PatternTag("name", "name:.+", "name:<text>", "Label floating above the prop", true, prop),
-                new PatternTag("subtitle", "subtitle:.+", "subtitle:<text>", "Smaller line above the label", true, prop),
-                new PatternTag("bone", "bone:.+", "bone:<bone>", "Model bone the label follows", true, prop),
-
-                new PatternTag("interact", "interact:.+", "interact:<action>", "What right-clicking this prop opens", true, prop),
-                new PatternTag("interact_animation", "interact_animation:.+", "interact_animation:<animation>",
-                        "Animation played when clicked", true, prop),
-
-                new PatternTag("radius", "radius:[0-9.]+", "radius:<blocks>",
-                        "How close a player must be for ambient effects to run", true, prop),
-                new PatternTag("sound", "sound:.+", "sound:<[namespace:]key>", "Ambient sound, replayed on a beat", true, prop),
-                new PatternTag("sound_interval", "sound_interval:\\d+", "sound_interval:<ticks>", "Ticks between plays", true, prop),
-                new PatternTag("sound_volume", "sound_volume:[0-9.]+", "sound_volume:<number>", "Ambient sound volume", true, prop),
-                new PatternTag("sound_pitch", "sound_pitch:[0-9.]+", "sound_pitch:<number>", "Ambient sound pitch", true, prop),
-
-                new PatternTag("particle", "particle:.+", "particle:<particle>", "Ambient particle, emitted on a beat", true, prop),
-                new PatternTag("particle_interval", "particle_interval:\\d+", "particle_interval:<ticks>", "Ticks between puffs", true, prop),
-                new PatternTag("particle_count", "particle_count:\\d+", "particle_count:<number>", "Particles per puff", true, prop),
-                new PatternTag("particle_spread", "particle_spread:[0-9.]+", "particle_spread:<blocks>", "How far they scatter", true, prop),
-                new PatternTag("particle_height", "particle_height:[0-9.]+", "particle_height:<blocks>", "Height they come from", true, prop),
-
-                new PatternTag("spin", "spin:-?[0-9.]+", "spin:<degrees per second>", "Turns the prop on the spot", true, prop),
-                new PatternTag("bob", "bob:[0-9.]+", "bob:<blocks>", "How far the prop floats up and down", true, prop),
-                new PatternTag("bob_period", "bob_period:[0-9.]+", "bob_period:<seconds>", "How long one full bob takes", true, prop));
     }
 }

@@ -1,0 +1,20 @@
+name: BuildServer
+main: me.mykindos.betterpvp.buildserver.BuildServerPlugin
+load: POSTWORLD
+version: '1.0'
+api-version: '26.3'
+permissions:
+  betterpvp.build.join:
+    description: Build on the build server
+    default: false
+  betterpvp.build.publish:
+    description: Publish builds and delete uploads
+    default: false
+dependencies:
+  server:
+    FastAsyncWorldEdit:
+      load: BEFORE
+      required: true
+    Mapper:
+      load: BEFORE
+      required: true

@@ -69,10 +69,12 @@ public class StructureStatusTracker {
             return false;
         }
 
+        final boolean started = job.hasStarted(now);
         boolean changed = false;
         double rate = 1.0;
         for (JobRule rule : worksite.getSite().jobRules()) {
-            final boolean holds = rule.holds(worksite.getKey(), structure, job);
+            final boolean holds = !(started && rule.holdsOnlyTheStart())
+                    && rule.holds(worksite.getKey(), structure, job);
             if (holds && !job.getHolds().contains(rule.id())) {
                 job.hold(rule.id(), now);
                 changed = true;

@@ -27,10 +27,12 @@ clan id, so the site framework works in numbers throughout.
   markers tagged `structure:<id>` (the Dock starts broken).
 - `menu/`: `ConstructionMenu` (availability via `ConstructionChecks.unavailable`, hands out blueprints) and
   `CampPermissionsMenu` (leader edits, leader row always allowed). Players reach both only through the Steward.
-- `hall/`: the **Steward**, one NPC on the Great Hall's `steward` point. Right-click opens `GreatHallMenu`, the hub
-  for everything a clan manages: Settlers (roster), Hiring, Wages, Crews, Farm, Construction, Upgrades and
-  Permissions, nested with `BackButton`. **No player commands for camp management.** New features get a page under
-  the Steward.
+- `hall/`: the **Steward**, one NPC on the Great Hall's `steward` point. Right-click opens the Great Hall menu
+  (`HallScreens`, with `HallPages` for what each page shows): a start page that leads to the camp's resources, the
+  structures it can build and its settlers, as dialog screens in `gui/hall_*.json`. Right-click while sneaking opens
+  `GreatHallMenu`, the inventory hub that also has Hiring, Crews, Upgrades and Permissions, nested with `BackButton`.
+  **No player commands for camp management.** New features get a page under the Steward. A settler's portrait is drawn
+  from the texture its skin blueprint wears, which `settlers.yml` `portraits` names where the two differ.
 - `settler/`: the camp's settlers. See **Settlers** below.
 - `protection/`: `CampGrounds` covers the camp world with one zone (priority 1, adventure) whose `CampGroundsRule`
   denies breaking and placing and lets only members open containers, plus one zone over `farm` cuboids (priority 2,
@@ -61,66 +63,46 @@ time, so nothing that has to survive that lives in its blocks.
 
 ## Settlers
 
-`settler/` is the camp side of core's settler framework. Rosters, rolling, crews, wages, morale and bodies work as
-`core-settlers.md` describes. The numbers are in `configs/settlers.yml`, read by `SettlerConfig` (builder numbers, trades, the starter
-crew, working caps) and `RecruitConfig` (arrivals, the hiring board, milestones).
+`settler/` is the camp side of core's settler framework. Rosters, rolling, crews and bodies work as
+`core-settlers.md` describes. The numbers are in `configs/settlers.yml`, read by `SettlerConfig` (caps, crew numbers, looks, the starting
+Worker) and `RecruitConfig` (arrivals, the hiring board, milestones).
 
-- `CampSettlers`: the camp's `SettlerSite`. The roster, wage fund and recruiting state live on the `Camp` record.
+- `CampSettlers`: the camp's `SettlerSite`. The roster and recruiting state live on the `Camp` record.
   - Population follows the Great Hall's highest standing stage (`population.by-hall-stage`, 6, 12, 20). A camp with no
     standing Great Hall has none. A disabled hall or one needing repair still counts.
-  - Working caps per profession follow the hall the same way, plus `per-stage-of` for each stage of a standing
-    structure (Builders get +1 per Workshop stage). A profession with no entry has no working cap.
-  - Settlers gather at the Great Hall's `settler_home` point. Farmers work the middle of the first `farm` cuboid.
-    Builders work at their structure's `settler_work` point. Both fall back to just above the structure.
-  - A Builder's job is running while it is on the crew and the job is neither finished nor held.
+  - The Worker cap is how many of them can be Workers. It follows the hall the same way (`workers-by-hall-stage`, 2, 3,
+    4), plus 1 for each stage of a standing Workshop. A camp already over the cap keeps its Workers.
+  - Settlers gather at the Great Hall's `settler_home` point, or just above the hall without one. Workers work around the structure whose crew they are on.
+  - `WorkRing` places a crew on a rectangle 2.5 blocks outside the structure's bounds. Each Worker
+    keeps its own spot while on the crew, moved along to where there is ground. The way there follows the rectangle, so
+    nobody walks through the build. A Worker with no way round on dry ground wanders instead.
+  - A Worker's job is running while it is on the crew and the job is neither finished nor held.
   - Permissions are `CampPermissions` per rank (`camps.yml` `permissions.settlers`). The leader may do everything and
     allies nothing. Clicking a settler opens its card.
-  - The look is `default`, overridden by the profession's (`none` for no profession), overridden by its rarity's. A
-    look whose model or skin is not installed falls back to `default`.
-- `CampProfessions`: Builder (Construction, trades Mason, Carpenter, Smith, Laborer) and Farmer (works at `farm`).
-- `CampTraits`: who rolls each trait. Builder traits roll on Builders, resident traits on Farmers, camp-wide traits,
-  Loyal and Content on anyone, Prodigy and Homesick on Builders and Farmers.
-- `CampBuilders`: what a Builder brings. Its rarity's Workforce, Speed and efficiency, its trade's Workforce, and the
-  trade's specialty on a job whose cost is mostly its resource (a tie is none). Builder traits add on top. The good
-  part of a trait is times its trait strength, a trade-off's cost never is. Only the strongest Foreman speeds the
-  others. `refund` hands back the best Frugal's share, plus the best Patcher's on a repair, when the crew finishes.
-- `CampMorale`: the `MoraleModel`. The best food (a `FoodSource`, raised by the best Cook, up to `food-max`), the best
-  Bard and every `MoraleBoost` add. Strikes anywhere, idle professionals past the grace time and fading dismissals take
-  away. Beloved bounds idle time and dismissals together, Moody doubles the total, Content floors it, Homesick costs a
-  little and Loyal never leaves.
-- `CampWideTraits`: reads camp-wide traits. Only the strongest holder counts, at its trait strength.
-- `CampWageFund`: the wage fund on the camp record, never below 0. `WageFundPaidEvent` fires when a member pays in.
-  Only Builders are paid under both shipped wage models.
-- `FarmWorkplace` and `FarmBonusListener`: each working Farmer adds growth and extra-drop shares, scaled by its stats,
-  traits and morale and capped for the farm. A crop on the farm grows a stage per whole 100% and one more by chance,
-  and a ripe harvest may drop one more of its first drop.
-- `LookoutWatch`: with a Lookout in the roster, a non-member arriving in the camp world warns the clan's members, once
-  per visitor per camp every 5 minutes. It goes through `ClanAlerts`, which tells the members here at once and
-  publishes topic `clans.alert` (clan id, the message as Gson JSON, an optional sound) so every other server tells its
-  own. A pillage starting also reaches both clans' members on other servers that way, with the goat horn.
-- `StarterCrew`: the first time the world opens with a standing Great Hall, the camp gets `starting-settlers` (two
-  common Builders) and is marked. An unregistered profession there gives none and leaves it unmarked.
-- `CrewNotices`: members in the camp are told when a job is placed or pauses waiting for a crew, with its threshold.
+  - The look is `default`, overridden by the kind's, overridden by its rarity's. A
+    look whose model is not installed falls back to `default`, and one whose skin is not wears the default skin.
+- `StarterCrew`: the first time the world opens with a standing Great Hall, the camp gets `starting-settlers` (one
+  common Worker, enough to repair the Dock) and is marked.
+- `CrewNotices`: members in the camp are told when a job is placed or pauses waiting for a crew, with the Workers it needs.
 - `SettlerModels`: dresses NPCs that look like settlers without being on the roster, such as the Steward and Dock
   candidates.
 - `recruit/`: `CampRecruitment` settles each minute. Boats land at a working Dock every `arrivals.every-hours`, and
   their candidates wait `wait-hours`. Milestone settlers wait at the Dock with no limit. The Steward's hiring board
-  rolls again every `refresh-hours` or for a fee. Hiring checks the Hire permission and room, then takes the price
-  after Haggler through `CampCoins`. `DockArrivals` stands candidates in a ring around the `settler_arrival` point,
+  rolls again every `refresh-hours` or for a fee. Hiring checks the Hire permission and room for the kind, then takes the price
+  through `CampCoins`. `DockArrivals` stands candidates in a ring around the `settler_arrival` point,
   and only members can open their card. Events are `SettlerBoatEvent` and `SettlerHiredEvent`.
-- `prosperity/`: `CampProsperity` is the sum of each settler's rarity value (`prosperity.values`), times 1 + average
-  morale / 200, times 1 + the best Chronicler. `factors` breaks it down as `ProsperityFactors`. It is written to the `ProsperityStore`
-  (`DatabaseProsperityStore`, table `camp_prosperity`) every 10 minutes by the server holding the world, and deleted
-  when the clan disbands. `ProsperityStanding` is a stored value with its daily snapshot. `ProsperityLeaderboard`
-  ranks the top 10 from the store every 10 minutes, so unloaded camps rank too.
-- `menu/`: `SettlerCards` opens a settler's `SettlerCardMenu` (identity, profession and wage, morale, work, traits) and
-  a candidate's `CandidateMenu` (Hire, Reject). Farmers are sent to and taken off the farm there. Builders open their
-  crew, or the job list when they have none, and are taken off it once the job is finished or held. Dismiss needs a shift-click. `CrewMenus` opens `CrewJobsMenu` (every unfinished
-  job) and `CrewMenu` (the crew, free Builders to add, Workforce against threshold, speed, and "Needs N more Workforce", Paused or the time left), only inside the camp.
+- `prosperity/`: `CampProsperity` is the sum of each settler's rarity value (`prosperity.values`). `factors` breaks it
+  down as `ProsperityFactors`. It is written to the `ProsperityStore` (`DatabaseProsperityStore`, table
+  `camp_prosperity`) every 10 minutes by the server holding the world, and deleted when the clan disbands.
+  `ProsperityStanding` is a stored value with its daily snapshot. `ProsperityLeaderboard` ranks the top 10 from the
+  store every 10 minutes, so unloaded camps rank too.
+- `menu/`: `SettlerCards` opens a settler's `SettlerCardMenu` (identity and kind, nothing to
+  click but Back) and a candidate's `CandidateMenu` (Hire, Reject). `CrewMenus` opens `CrewJobsMenu` (every unfinished
+  job) and `CrewMenu` (the crew, free Workers to add, how many it has and needs, speed, and how many are missing, Paused or the time left), only inside the camp.
   `SettlerItems` and `SettlerTags` are the shared items and tag glyphs. Action buttons check the rank's action and
   add the not-allowed line without it. `CandidateMenu`, `CrewJobsMenu`, `CrewMenu` and
   `SettlerCardMenu` are package-private.
-- `command/`: `SettlerCommand` with `/settler list <clan>`, `grant <clan> <rarity> [profession|none] [source] [detail]`
+- `command/`: `SettlerCommand` with `/settler list <clan>`, `grant <clan> <rarity> [worker|resident] [source] [detail]`
   and `dismiss <clan> <id>` for staff (admin by default), helped by `SettlerCommands`. `grant` rolls through core's
   `SettlerGrants`. `dismiss` matches an id prefix and removes as a dismissal, even off a running job.
 

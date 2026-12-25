@@ -10,7 +10,7 @@ public final class CampUpgradesFeature extends BaseFeature {
 
     @Inject
     CampUpgradesFeature(BuildQueue buildQueue, CampLedger campLedger, CasualtyBoard casualtyBoard,
-                        CrewReport crewReport, DeputySteward deputySteward, FeastTable feastTable,
+                        CrewReport crewReport, DeputySteward deputySteward,
                         GreatBell greatBell, Harbourmaster harbourmaster, InfirmaryCot infirmaryCot,
                         ItemFinder itemFinder, JobBoard jobBoard, MusterRoll musterRoll, RankLockbox rankLockbox,
                         RemoteAccess remoteAccess, RivalBoard rivalBoard, SecondDoor secondDoor,

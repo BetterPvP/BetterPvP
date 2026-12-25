@@ -2,6 +2,7 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
 val outputBuckets = mapOf(
     "clans" to setOf(
+        ":buildserver",
         ":champions",
         ":clans",
         ":core",
@@ -223,6 +224,27 @@ tasks.register("coverageFloors") {
         val failed = rows.filter { it.failed }.map { it.name }
         if (failed.isNotEmpty()) {
             throw GradleException("Line coverage is below the floor for: ${failed.joinToString()}")
+        }
+    }
+}
+
+tasks.register("newCodeCoverage") {
+    description = "Fails when tests run too few of the lines added since -PcoverageBase (default: origin/camps/main)."
+    group = "verification"
+    val modules = subprojects.filter { it.name != "private" }
+    dependsOn(modules.map { "${it.path}:jacocoTestReport" })
+    val reports = modules.associate {
+        it.projectDir to it.layout.buildDirectory.file("reports/jacoco/jacocoTestReport.xml").get().asFile
+    }
+    val root = rootDir
+    val base = providers.gradleProperty("coverageBase").getOrElse("origin/camps/main")
+    val summaryFile = layout.buildDirectory.file("reports/coverage/new-code.md").get().asFile
+    doLast {
+        val result = NewCodeCoverage.check(root, reports, base, summaryFile)
+        logger.lifecycle(summaryFile.readText())
+        if (result.failed) {
+            throw GradleException("Tests run ${result.covered} of the ${result.total} new lines, below " +
+                    "${NewCodeCoverage.MINIMUM}%. Boot the plugin with its harness and test the new code's flow.")
         }
     }
 }

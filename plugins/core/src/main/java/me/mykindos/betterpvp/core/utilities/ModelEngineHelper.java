@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.utilities;
 import com.google.common.base.Preconditions;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
+import com.ticxo.modelengine.api.animation.handler.IPriorityHandler;
 import com.ticxo.modelengine.api.animation.property.IAnimationProperty;
 import com.ticxo.modelengine.api.entity.CullType;
 import com.ticxo.modelengine.api.generator.blueprint.BlueprintBone;
@@ -10,6 +11,7 @@ import com.ticxo.modelengine.api.generator.blueprint.ModelBlueprint;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import com.ticxo.modelengine.api.model.bone.ModelBone;
+import com.ticxo.modelengine.api.utils.MiscUtils;
 import lombok.experimental.UtilityClass;
 import org.bukkit.entity.Entity;
 import org.jetbrains.annotations.NotNull;
@@ -102,6 +104,7 @@ public class ModelEngineHelper {
     /**
      * Plays a clip with explicit blend times so it crossfades rather than snapping.
      *
+     * @param animationId a clip of the model, or one of another blueprint as {@code blueprint:clip}
      * @param lerpIn  seconds spent interpolating <i>into</i> the clip (smooth fade-in)
      * @param lerpOut seconds spent interpolating <i>out of</i> the clip when it is later stopped
      * @param force   {@code true} restarts/overrides even if already playing; {@code false} lets
@@ -110,7 +113,31 @@ public class ModelEngineHelper {
     public static void playAnimation(ActiveModel model, String animationId, double lerpIn, double lerpOut, double speed, boolean force) {
         final AnimationHandler animationHandler = model.getAnimationHandler();
         Preconditions.checkNotNull(animationHandler, "Animation handler cannot be null");
-        animationHandler.playAnimation(animationId, lerpIn, lerpOut, speed, force);
+        final ModelBlueprint owner = clipOwner(animationId);
+        if (owner != null && animationHandler instanceof IPriorityHandler handler) {
+            handler.playAnimation(owner, clipName(animationId), lerpIn, lerpOut, speed, force);
+        } else {
+            animationHandler.playAnimation(animationId, lerpIn, lerpOut, speed, force);
+        }
+    }
+
+    /**
+     * Whether {@code model} can play {@code animationId}: a clip of its own, or one of another blueprint written as
+     * {@code blueprint:clip}, which moves the bones the two rigs share by name.
+     */
+    public static boolean hasAnimation(ActiveModel model, String animationId) {
+        final ModelBlueprint owner = animationId.contains(":") ? clipOwner(animationId) : model.getBlueprint();
+        return owner != null && owner.getAnimations().containsKey(clipName(animationId));
+    }
+
+    @Nullable
+    private static ModelBlueprint clipOwner(String animationId) {
+        final int separator = animationId.indexOf(':');
+        return separator < 0 ? null : ModelEngineAPI.getBlueprint(animationId.substring(0, separator));
+    }
+
+    private static String clipName(String animationId) {
+        return animationId.substring(animationId.indexOf(':') + 1);
     }
 
     /**
@@ -121,11 +148,14 @@ public class ModelEngineHelper {
     public static void stopAnimation(ActiveModel model, String animationId, double lerpOut) {
         final AnimationHandler animationHandler = model.getAnimationHandler();
         Preconditions.checkNotNull(animationHandler, "Animation handler cannot be null");
-        final IAnimationProperty playing = animationHandler.getAnimation(animationId);
+        final ModelBlueprint owner = clipOwner(animationId);
+        final String name = owner == null ? animationId
+                : MiscUtils.createAnimationRef(owner.getName(), clipName(animationId));
+        final IAnimationProperty playing = animationHandler.getAnimation(name);
         if (playing != null) {
             playing.setLerpOutTime(lerpOut);
         }
-        animationHandler.stopAnimation(animationId);
+        animationHandler.stopAnimation(name);
     }
 
     public static void randomAnimation(ActiveModel model, String... animationIds) {

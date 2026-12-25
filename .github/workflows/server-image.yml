@@ -107,15 +107,25 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: docker/build-push-action@v6
+      # Pull requests can read this public repository's cache, so only the tools stage goes in it. The layers after it
+      # hold the paid and private jars.
+      - name: Build the tools stage
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ runner.temp }}/image
+          target: tools
+          cache-from: type=gha,scope=server-tools
+          # Builds of other branches would fill the shared cache budget and push out the Gradle dependencies
+          cache-to: ${{ github.ref == 'refs/heads/camps/main' && 'type=gha,scope=server-tools,mode=max' || '' }}
+
+      - name: Build and push the image
+        uses: docker/build-push-action@v6
         with:
           context: ${{ runner.temp }}/image
           push: true
           tags: ${{ env.TAGS }}
           build-args: REVISION=${{ env.SHA }}
-          cache-from: type=gha
-          # Builds of other branches would fill the shared cache budget and push out the Gradle dependencies
-          cache-to: ${{ github.ref == 'refs/heads/camps/main' && 'type=gha,mode=max' || '' }}
+          cache-from: type=gha,scope=server-tools
 
       - name: Summary
         run: |

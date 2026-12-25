@@ -7,12 +7,11 @@ import me.mykindos.betterpvp.clans.world.camp.CampConfig;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
-import me.mykindos.betterpvp.clans.world.camp.settler.recruit.RecruitConfig;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
-import me.mykindos.betterpvp.core.world.settler.recruit.SettlerOdds;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -25,7 +24,7 @@ import java.util.function.LongSupplier;
 
 /**
  * Dock upgrade: once per cooldown a camp may either look at who comes on the next boat, which rolls that boat
- * ahead so it brings exactly them, or choose the profession everyone on the next boat has.
+ * ahead so it brings exactly them, or choose the kind of settler everyone on the next boat is.
  */
 @Singleton
 public class Harbourmaster {
@@ -37,25 +36,22 @@ public class Harbourmaster {
     private final CampConfig config;
     private final CampPermissions permissions;
     private final CampRecruitment recruitment;
-    private final RecruitConfig recruitConfig;
     private final LongSupplier clock;
 
     @Inject
     Harbourmaster(@NotNull CampStore store, @NotNull CampUpgrades upgrades, @NotNull CampConfig config,
-                  @NotNull CampPermissions permissions, @NotNull CampRecruitment recruitment,
-                  @NotNull RecruitConfig recruitConfig) {
-        this(store, upgrades, config, permissions, recruitment, recruitConfig, System::currentTimeMillis);
+                  @NotNull CampPermissions permissions, @NotNull CampRecruitment recruitment) {
+        this(store, upgrades, config, permissions, recruitment, System::currentTimeMillis);
     }
 
     Harbourmaster(@NotNull CampStore store, @NotNull CampUpgrades upgrades, @NotNull CampConfig config,
                   @NotNull CampPermissions permissions, @NotNull CampRecruitment recruitment,
-                  @NotNull RecruitConfig recruitConfig, @NotNull LongSupplier clock) {
+                  @NotNull LongSupplier clock) {
         this.store = store;
         this.upgrades = upgrades;
         this.config = config;
         this.permissions = permissions;
         this.recruitment = recruitment;
-        this.recruitConfig = recruitConfig;
         this.clock = clock;
         upgrades.declare(CampStructures.DOCK, ID, 1);
     }
@@ -85,17 +81,9 @@ public class Harbourmaster {
         return store.cached(key.getOwnerId()).map(Camp::getNextBoat).orElse(List.of());
     }
 
-    /** The profession everyone on the next boat has, if the camp chose one. */
-    public @Nullable String chosen(@NotNull SiteKey key) {
-        return store.cached(key.getOwnerId()).map(Camp::getNextBoatProfession).orElse(null);
-    }
-
-    /** The professions a camp may choose from: every one a boat can bring. */
-    public @NotNull List<String> choices() {
-        return recruitConfig.getArrivalOdds().getProfessions().keySet().stream()
-                .filter(profession -> !SettlerOdds.NONE.equals(profession))
-                .sorted()
-                .toList();
+    /** The kind of settler everyone on the next boat is, if the camp chose one. */
+    public @Nullable SettlerKind chosen(@NotNull SiteKey key) {
+        return store.cached(key.getOwnerId()).map(Camp::getNextBoatKind).orElse(null);
     }
 
     /** Rolls the next boat now so the camp can see who is on it. Returns the reason it was refused, or null. */
@@ -105,26 +93,23 @@ public class Harbourmaster {
         if (refused != null) {
             return refused;
         }
-        camp.setNextBoat(recruitment.boat(camp.getNextBoatProfession(), ThreadLocalRandom.current()));
+        camp.setNextBoat(recruitment.boat(camp.getNextBoatKind(), ThreadLocalRandom.current()));
         camp.setHarbourmasterUsedAt(clock.getAsLong());
         store.changed(key.getOwnerId());
         return null;
     }
 
     /**
-     * Makes everyone on the next boat a {@code profession}, replacing a boat the camp looked at. Returns the reason it
+     * Makes everyone on the next boat a {@code kind}, replacing a boat the camp looked at. Returns the reason it
      * was refused, or null.
      */
-    public @Nullable String choose(@NotNull Player player, @NotNull SiteKey key, @NotNull String profession) {
+    public @Nullable String choose(@NotNull Player player, @NotNull SiteKey key, @NotNull SettlerKind kind) {
         final Camp camp = store.cached(key.getOwnerId()).orElse(null);
         final String refused = refusal(player, key, camp);
         if (refused != null) {
             return refused;
         }
-        if (!choices().contains(profession)) {
-            return "clans.camp.upgrade.harbourmaster.unknown";
-        }
-        camp.setNextBoatProfession(profession);
+        camp.setNextBoatKind(kind);
         camp.setNextBoat(new ArrayList<>());
         camp.setHarbourmasterUsedAt(clock.getAsLong());
         store.changed(key.getOwnerId());

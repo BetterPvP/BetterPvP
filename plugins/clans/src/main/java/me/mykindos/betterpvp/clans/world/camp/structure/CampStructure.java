@@ -107,10 +107,16 @@ public final class CampStructure implements StructureType {
         return upgrades.declared(id).stream().map(declared -> {
             final CampConfig.UpgradeNumbers found = numbers.get(declared.getId());
             return found == null
-                    ? new StructureUpgrade(declared.getId(), declared.getStage(), ResourceCost.NONE, Duration.ZERO, 0, null)
+                    ? new StructureUpgrade(declared.getId(), declared.getStage(), ResourceCost.NONE, Duration.ZERO, null)
                     : new StructureUpgrade(declared.getId(), declared.getStage(), found.getCost(), found.getTime(),
-                    found.getWorkforce(), found.getPiece());
+                    found.getPiece());
         }).toList();
+    }
+
+    /** An upgrade's name, or its id when the structure does not offer it. */
+    public @NotNull Component upgradeName(@NotNull String upgrade) {
+        return upgrade(upgrade).isPresent()
+                ? Translations.component("clans.camp.upgrade." + upgrade + ".name") : Component.text(upgrade);
     }
 
     /** What the menus show an upgrade as. */

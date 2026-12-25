@@ -67,7 +67,7 @@ class StructurePointsTest {
     }
 
     private static StructureUpgrade upgrade(String id, String piece) {
-        return new StructureUpgrade(id, 0, ResourceCost.NONE, Duration.ZERO, 0, piece);
+        return new StructureUpgrade(id, 0, ResourceCost.NONE, Duration.ZERO, piece);
     }
 
     @Test

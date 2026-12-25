@@ -1,0 +1,246 @@
+# The build server
+
+Builders work on a server of its own, apart from the ones players are on. It runs `plugins/buildserver` and none of the
+other BetterPvP plugins, so it holds no player data and has no game rules. `plugins/buildserver` needs
+FastAsyncWorldEdit and Mapper, and carries Dagger, Jackson, `libs/structure-format` and `libs/datapoint-types` in its own jar, since Core is not
+there to load them.
+
+## Who gets in
+
+The proxies only let someone through who has `betterpvp.build.join`, or who an administrator sent. The server reads
+the same permission through Bukkit, so whichever permission plugin runs there answers it. `Builders` is the one place
+that asks.
+
+- A builder arrives in creative.
+- Anyone else was sent to look around, and arrives as a spectator. Operators count as visitors too.
+
+`LastPlaces` remembers where everyone was last. While a player connects, `Arrivals` loads that build, so they arrive in the
+same spot. Someone new starts in `lobby`, an empty world with a small platform that `Lobby` makes at every start, and
+everyone respawns there. A build that takes longer than 10 seconds to load is waited for in the lobby.
+
+The proxies answer `/server build` and `/leave`, and add them to autocomplete: `/server build` for builders on every other
+server, and `/leave` on the build server. The rest of `/server` is part of Core, so on the build server it only points to
+`/leave`.
+
+## The mod
+
+[`mods/build-mod`](../../mods/build-mod/README.md) adds buttons to the escape menu of builders. It says `Hello` on
+every server it joins, as a plugin message on `betterpvp:build`. `BuildModListener` on the proxies answers with the Build
+server button, and on the build server it lets the message through to `ModMessages`, which answers with the buttons
+there. A `Press` names the action of the button. The proxies answer Build server and Leave, since both move the player.
+
+Someone without `betterpvp.build.join` gets no answer, and every `Press` checks it again. The messages are JSON, and
+both sides skip types and fields they don't know. `Hello` carries the mod's protocol number. When it is below
+`Hello.OLDEST`, the proxies answer with an Update the mod button that opens the download, whichever server the player is on.
+
+The Builds button is a `Press` that `ModMessages` answers with `OpenScreen`. The screen asks for the builds with
+`FindBuilds`, which holds the search, and gets 50 at a time in a `BuildPage`. It shows a row for every match at once and asks
+for another page when one of its rows scrolls into view. Picking one sends `EnterBuild`, which does the same as
+`/builds open`. New build sends `CreateBuild` with the name and the build to copy, if any. Buttons get their text from the
+server, and the screens have their own language files.
+
+## Uploads
+
+The Uploads button opens a screen that takes worlds and schematics dropped on the game, and lists everything that was
+uploaded. A schematic is a `.schem` or `.schematic` file, and loading one puts it on the player's WorldEdit clipboard. A
+world is a zip or its folder, which the mod zips with only the files the server uses.
+
+A file travels over the game's own connection, so there is no address to upload to and nobody uploads who isn't on the build
+server with `betterpvp.build.join`. The mod offers it with `StartUpload`, and once `UploadReceiver` accepts it sends the
+bytes on `betterpvp:upload`, a second plugin message channel without JSON. `UploadStatus` tells the mod how far the server
+is, and the mod never gets more than a megabyte ahead of it. It also stays at 3 MB a second, since Velocity ends a connection
+that sends more than 5.
+
+`UploadLibrary` checks each file on a thread of its own, one at a time. `SchematicFile` goes by what is in the file and not
+by its name. It reads all of it with a limit on the unpacked size and on the number of tags, and refuses a file that is
+broken, that isn't a schematic or that comes from a newer Minecraft version. Command blocks become air, and `CommandCleaner`
+drops command blocks in chests, command block minecarts and every click that could run a command. The mod shows the reason
+for a refusal, in the player's language.
+
+`WorldFile` does the same for a zip. It looks for the folder with `level.dat` and uses the overworld's `region` and
+`entities` files and the spawn. Everything else is left out, such as datapacks and players. It refuses a zip with paths that
+lead outside it, never unpacks a file under the name it has there, and stops at a gigabyte. `RegionFile` reads every chunk,
+cleans it and writes the region again. It doesn't read chunks packed with LZ4, which only servers set to it write.
+
+`Visits` takes a builder to an uploaded world, as a spectator. The world is a copy that comes from the store for the first
+visitor and goes when the last one leaves, so the upload never changes. The mod shows the world's name on top meanwhile, as
+told by `Visit`.
+
+"Edit here" makes a build of the world that the builder visits. Its button in the escape menu works only there. The mod asks
+for a name and sends the usual `CreateBuild` with the id of the upload, and the builder goes on at the same spot in the new
+build. The upload stays as it was.
+
+A lead builder can delete an upload at the end of its row, for everyone, but not while someone visits it.
+
+Uploads are in the same store as the builds. The entry of an upload holds its kind, time, size and name, so the list needs
+nothing else. A file can be 500 MB, and there can be 100 uploads. They are saved beside the other calls to the store, so a
+large one doesn't hold up a build. A server that stops first saves the files that have arrived.
+
+## Builds
+
+Each build is a world. `Builds` fetches it when someone opens it, and everyone who opens it is in the same world.
+`/builds open <name>` and `/builds new <name>` do this without the mod. A name can have any characters. World keys and the
+store can't, so `BuildNames` writes the others as a dot and a code: `New spawn` is the world `build:.004eew.0020spawn`.
+
+A copy starts from the newest version in the store. A build that is open is saved first, so nothing is missing. The copy
+gets a world id of its own, since Paper refuses two worlds with the same one.
+
+`BuildStore` keeps the builds, since the server's own disk starts empty every time. `ResticStore` has restic do it, with
+one snapshot for each save and a tag that names the build. Each time the last person leaves the server, it drops old
+versions: every save of the last 2 days stays, then the last one of each day for 30 days, then the last one of each
+month. A save, a load or the server stopping cuts that short, and the next time does the rest. restic reads the
+repository and its logins from `RESTIC_REPOSITORY`, `RESTIC_PASSWORD` and the `AWS_*` variables.
+
+`Autosave` saves the builds that have people in them each `save-minutes`, 5 by default. It also saves a build when the last
+person leaves it, and all of them when the server stops. `OpenBuild` first writes the world out and copies what changed to
+`plugins/BuildServer/builds/<name>` on the main thread, so that restic never reads a file while the server writes it.
+Files that only hold a running clock don't count as a change. `SavedFolder` skips a build with no changes, and tries a
+save that failed again with the next one. A server that stops waits at most 150 seconds for the store, since the cluster
+ends it after 180.
+
+## What is live
+
+Game servers load their worlds from the asset store, a restic repository of its own that the `assets` tool also writes.
+Every server takes the newest version of a world when it starts, unless its image pins the versions (see
+[docker/server/README.md](../../docker/server/README.md)). `ResticAssetStore` reads it with the `ASSETS_*` variables
+that every server has.
+
+`plugins/clans/src/main/resources/places.json` names the places a build can go live as, and the world each one is in
+the store. It lies with the plugin the places belong to, and Gradle copies it into this plugin's jar. `LivePlaces` matches
+it with the newest versions. A version that came from a build has a `build=` tag with its name, and the list shows that
+build as live. A version without the tag is in the list under the name of its place.
+
+Opening one of those makes a build of it, with its blocks, entities, spawn and the files of plugins such as the datapoints.
+`GameWorld` leaves the rules of the live world out, such as `level.dat`. When the asset store can't be read, builds still
+work and the list only misses what is live. It is read again when it is older than a minute.
+
+## Structures
+
+The structures of a set are built in one world, such as all buildings and upgrades of the camp in "Camp structures".
+`plugins/clans/src/main/resources/structure-sets.json` names the sets and the folders their structures are in. The world of a
+set is a build with the name of the set. It is always in the list, and saved and shared like any other.
+
+`StructureWorlds` makes that world of flat grass. When someone opens it while nobody is in it, it takes the structures from
+the asset store that have no plot yet, and gives each one a plot with its blocks and datapoints. The stages of a building stand in a row, and
+the upgrades share one. The block of the anchor stands on the ground, so what is below the anchor is in the ground, like it is in a
+camp. When another version of a structure was
+published from somewhere else, it replaces the one on the plot. A plot with unpublished changes stays, and its next publish goes
+over that version.
+
+`Plots` is the list of plots with the box of each, in `plots.json` in the folder of the world. It also holds a hash of
+what each plot held when it was last published.
+
+The Structures button is there instead of Edit here in the world of a set. `StructureList` sends the mod every structure at
+once, looks at all plots, and sends the list again with the state of each. `PlotReader` copies the chunks of a plot on the
+main thread and does the rest beside it. A structure is changed when the hash of its plot differs from the published one,
+and can't be published without a `structure_anchor` datapoint that has a direction. A datapoint that is only partly in the
+box is left out.
+
+Everyone in the world gets the list when they enter and when a plot changes. `PlotView` in the mod shows the name of each
+structure over its plot, and the box of the plot the player is at. A click in `StructuresScreen` takes the player to a plot.
+`PlotEditor` makes new plots and moves the sides of one, for any builder. A new plot is 16 blocks on every side and stands at the end of
+its row. A building without a number in its name gets stage 1. A side is at most 128 blocks long, and stays a block away from
+other plots.
+
+`StructurePublisher` publishes the structures that are new or changed, for lead builders. The stages of a building are one
+asset, so its new version starts as a copy of the newest one and only gets the files that changed. Assets without a
+change get no new version.
+
+## Datapoint types
+
+A type says what a datapoint is for: the shapes it can have, its name and group, and its properties, such as the name and
+skin of an NPC. Each feature defines the types it reads in a class beside it, such as `ShipDatapoints` beside `ShipService`,
+and each plugin lists its own in one class, such as `ClansDatapoints`. The classes are in `libs/datapoint-types`.
+
+Building the plugins runs those lists (`writeDatapointTypes` in the build server's `build.gradle.kts`) and puts all types in
+the build server's jar as `datapoint-types.json`, so the build server knows them without the plugins. The task runs without
+a server, so a type can only use constants. A new plugin with types has to be added to that task.
+
+A datapoint is saved the way Mapper saves it, as a name with tags. The type isn't saved. `DatapointType.matches` finds it from
+the shape and the name:
+
+- Most types have one name, such as `npc_resident`.
+- With a `regionProperty`, the name holds the value of that property, such as `shops:blacksmith` for the shop.
+- With a `mark`, the type is known by a tag and can have any name, such as a map icon by `icon`.
+
+The game's own checks of saved datapoints don't change, and it ignores tags it doesn't know. `MapperTags` offers the
+properties as tags in Mapper's editor, on the build server and on the game servers.
+
+Quest NPCs are named in the panel and have no type.
+
+### Changing them with the mod
+
+A builder's mod gets every type when it starts (`DatapointTypeList`) and the datapoints of the build when they enter
+it (`Datapoints`). They come again when someone saves with Mapper. `PutDatapoint` places or changes one and
+`RemoveDatapoint` deletes one. `DatapointAnswer` says what is wrong with it, or that it is saved, and everyone in the
+build gets the change.
+
+`DatapointEditor` reads and writes `dataPoints.json` for each change, so what someone saves with Mapper counts as well, and
+two people who change different datapoints lose nothing. The last one to change the same datapoint wins, and one that was
+deleted meanwhile doesn't come back. The other datapoints are written as they were read. A change also goes into the list of
+anyone who is editing that world with Mapper, since Mapper saves that list as a whole.
+
+The mod's `DatapointView` draws every datapoint near the player as its shape, with a color for each shape and gray for one
+without a type. A type with `person` shows a still figure instead, which is only drawn and never in the world. Hiding the
+interface (F1) hides them too.
+
+`DatapointTools` is the bar that B puts in the place of the hotbar. It takes the clicks, the number keys and the scroll wheel
+before the game sees them, so the inventory never changes. The bar knows the five shapes and no types. A left click places a
+corner or a point, Enter finishes a polygon or a path, and a right click takes back the last click or opens the smallest
+datapoint that is aimed at. `DatapointScreen` builds its fields from the properties of the type, `DatapointPicks` has the
+lists it opens, and `DatapointDraft` holds what is filled in, with the properties that no type knows.
+
+A middle click copies the type and properties of a datapoint for the next one. An id has to stay the only one, so it isn't
+copied. `DatapointsScreen` (C) lists what the build still needs and every datapoint by type, and takes someone to one (`GoTo`).
+
+`Movement` on the server decides about everything that moves a builder: noclip (N, `Noclip`), standing in the middle of a block
+(Z on the floor, X halfway up, `Center`) and `GoTo`. None of it works outside a build. With noclip on it allows the moves that
+Paper would undo, and the mod only turns it on when the server says so. `PlayerMixin` then gives the player the game's own
+way of moving through blocks, and `NoclipMode` keeps them flying. Noclip ends when they leave the build.
+
+`DatapointChecks` is what a changed mod can't get around: the shape, required properties, how values are written, an id that
+is used once, and whether the datapoint, item, particle or map icon that a value names exists. It doesn't look at a value
+that was already saved that way, so an old datapoint can still be moved. `PropertyValues` knows Minecraft's own names and
+answers the mod's search for them (`FindChoices`). `AssetNames` adds the structures and models that are in the asset store,
+the way a datapoint writes them: `camps/great_hall_1` for a structure and the name of its file for a model. It
+reads them when someone enters a build and after structures are published, and not for each change, because every read
+downloads from S3. As long as the asset store can't be read, any name is fine.
+
+`Datapoints` also says which types the build can't do without, from `places.json`, for what it is live as. `Publisher`
+refuses a build with a datapoint that lacks a required property.
+
+## Publishing
+
+The Publish button publishes the build the player is in. It is there for players with `betterpvp.build.publish`, when the
+server has a login that can write to the asset store in `ASSETS_PUBLISH_AWS_ACCESS_KEY_ID` and
+`ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY`. `Publisher` checks the permission again for every request.
+
+`PublishOptions` tells the mod which places there are, what is live in each, and which of the datapoints a place needs are
+placed in this build. Those needs come from `places.json`, and what is placed from the `dataPoints.json` Mapper saved. The
+mod greys out its button while one is missing, and the server refuses such a build too.
+
+Going live adds a version of the place's world to the asset store, with who published it as the author and the build in the
+`build=` tag. Older versions stay. The rules of the live world stay too, such as its game rules and difficulty, and
+`GameWorld.replace` moves its spawn to the one of the build. Without a place, the build is published as
+`builds/build-<name>`, a world no server loads by itself.
+
+Two files change on the way. `MapperFiles` takes the game mode out of Mapper's `metadata.json` when it is Build, since game
+servers ignore the datapoints of such a world. The camp's own map, `data/bpvp_map.dat`, stays as it was in the world the
+build was made from, so after big changes `/map reset` in the new world has to draw it again.
+
+What was live before stays in the list as a build. When it didn't come from one, it becomes one first, with a number
+after the name of its place when a build already has that name. Publishing it again brings it back. Game servers load
+what is live when they start, and publishing restarts none. Every cluster that reads the same bucket gets it.
+
+## Starting and stopping
+
+`ServerLifecycle` tells the Agones sidecar that the server is ready once Paper has loaded, which lets Placement hand it
+out. The server image sends the health pings.
+
+`IdleStop` stops the server when no builder has been on for `idle-minutes`, 10 by default, in
+`plugins/BuildServer/config.yml`. Visitors don't keep it on. The time also runs from the start, so a server that nobody
+reaches stops again.
+
+However the server stops, the plugin first kicks everyone with `ServerKicks.CLOSING`, which has the proxy move them on
+instead of disconnecting them. Then it saves every build, and only then tells Agones that the server is done, since
+Agones may end it right away.

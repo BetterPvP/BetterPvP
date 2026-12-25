@@ -18,6 +18,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -97,6 +98,12 @@ public class BlockBatchStore {
                 out.writeInt(block.getZ());
                 out.writeUTF(block.getData().getAsString());
             }
+            // After the blocks, since records without looks end there
+            for (Schematic.PlacedBlock block : batch.blocks) {
+                final byte[] looks = block.getLooks() == null ? new byte[0] : block.getLooks();
+                out.writeInt(looks.length);
+                out.write(looks);
+            }
         }
 
         @Override
@@ -115,8 +122,19 @@ public class BlockBatchStore {
                     blocks.add(new Schematic.PlacedBlock(x, y, z, blockData));
                 } catch (IllegalArgumentException invalid) {
                     log.warn("Dropping unparseable block '{}' from block batch {}", data, id).submit();
+                    blocks.add(null);
                 }
             }
+            if (in.available() > 0) {
+                for (int i = 0; i < count; i++) {
+                    final byte[] looks = in.readNBytes(in.readInt());
+                    final Schematic.PlacedBlock block = blocks.get(i);
+                    if (block != null && looks.length > 0) {
+                        blocks.set(i, new Schematic.PlacedBlock(block.getX(), block.getY(), block.getZ(), block.getData(), looks));
+                    }
+                }
+            }
+            blocks.removeIf(Objects::isNull);
             return new Batch(id, world, blocks);
         }
     }

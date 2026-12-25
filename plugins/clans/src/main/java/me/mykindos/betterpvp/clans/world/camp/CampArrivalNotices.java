@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.settler.SettlerDeparture;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -28,7 +27,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -37,7 +35,7 @@ import me.mykindos.betterpvp.core.utilities.model.ChatIcon;
 
 /**
  * Tells a member arriving at their camp what is waiting for them. Warnings come first, marked with an exclamation mark
- * in red: structures that need repairing, are disabled or wait for a crew, and settlers on strike. Notices follow,
+ * in red: structures that need repairing, are disabled or wait for a crew. Notices follow,
  * marked with a bell in yellow: structures ready to claim and settlers who left in the last day. A single bell rings
  * when there is at least one line. Joining and the world changes that follow it all count as one arrival. Nothing is
  * said when nothing is waiting.
@@ -112,15 +110,9 @@ public class CampArrivalNotices implements Listener {
                 }
             }
             settlers.roster(worksite.getKey()).ifPresent(roster -> {
-                final int striking = roster.inState(SettlerState.STRIKING).size();
-                if (striking > 0) {
-                    warnings.add(warning(Translations.component("clans.camp.notice.striking",
-                            Component.text(striking, NamedTextColor.YELLOW))));
-                }
                 for (SettlerDeparture departure : roster.getDepartures()) {
                     if (now - departure.getAt() <= DAY_MILLIS) {
-                        notices.add(notice(Translations.component("clans.camp.notice.left."
-                                        + departure.getReason().name().toLowerCase(Locale.ROOT),
+                        notices.add(notice(Translations.component("clans.camp.notice.left.dismissed",
                                 Component.text(departure.getName(), NamedTextColor.WHITE))));
                     }
                 }

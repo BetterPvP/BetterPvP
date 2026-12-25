@@ -159,6 +159,20 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
     --dry-run=client -o yaml | kubectl apply -f - >/dev/null
   echo "assets secret set"
 fi
+if [[ -n ${BUILD_STORE_REPOSITORY:-} ]]; then
+  kubectl -n "$NS" create secret generic build-store --from-literal=repository="$BUILD_STORE_REPOSITORY" \
+    --from-literal=access-key-id="${BUILD_STORE_AWS_ACCESS_KEY_ID:?}" \
+    --from-literal=secret-access-key="${BUILD_STORE_AWS_SECRET_ACCESS_KEY:?}" \
+    --from-literal=restic-password="${BUILD_STORE_RESTIC_PASSWORD:?}" \
+    --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+  echo "build-store secret set"
+fi
+if [[ -n ${ASSETS_PUBLISH_AWS_ACCESS_KEY_ID:-} ]]; then
+  kubectl -n "$NS" create secret generic assets-publish --from-literal=access-key-id="$ASSETS_PUBLISH_AWS_ACCESS_KEY_ID" \
+    --from-literal=secret-access-key="${ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY:?}" \
+    --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+  echo "assets-publish secret set"
+fi
 if [[ $postgres == managed ]]; then
   keys=$(kubectl -n "$NS" get secret postgres-managed -o json 2>/dev/null | jq -r '.data // {} | keys | join(" ")') || true
   for key in host port username password; do
@@ -166,6 +180,19 @@ if [[ $postgres == managed ]]; then
   done
   echo "managed Postgres secret found"
 fi
+# LuckPerms' login is made once here for the cluster's Postgres. Its password never leaves the cluster.
+if ! kubectl -n "$NS" get secret luckperms >/dev/null 2>&1; then
+  if [[ $postgres == managed ]]; then
+    echo "there is no luckperms secret, so nobody can use the build server (deploy/README.md)" >&2
+  else
+    kubectl -n "$NS" create secret generic luckperms --type=kubernetes.io/basic-auth \
+      --from-literal=address=postgres-rw:5432 --from-literal=username=luckperms \
+      --from-literal=password="$(head -c 24 /dev/urandom | base64 | tr -d '/+=')" >/dev/null
+    echo "luckperms login made"
+  fi
+fi
+# Without it the operator of a Postgres that already runs doesn't notice the secret, and makes no luckperms role
+[[ $postgres == managed ]] || kubectl -n "$NS" label --overwrite secret luckperms cnpg.io/reload=true >/dev/null
 # Grafana's admin password is made once here and never leaves the cluster.
 if ! kubectl -n monitoring get secret grafana-admin >/dev/null 2>&1; then
   kubectl -n monitoring create secret generic grafana-admin --from-literal=admin-user=admin \

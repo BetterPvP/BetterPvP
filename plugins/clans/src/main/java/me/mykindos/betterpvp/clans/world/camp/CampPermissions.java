@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
@@ -177,10 +178,12 @@ public class CampPermissions {
             case RANK_CONSTRUCTION -> toggle(camp.ownPermissions(config.defaultPermissions())
                             .get(Objects.requireNonNull(grant.getRank())),
                     ConstructionAction.valueOf(grant.getAction()), grant.isAllowed());
-            case RANK_SETTLER -> toggle(camp.ownSettlerPermissions(config.defaultSettlerPermissions())
+            // Stored grants can name an action there is no longer
+            case RANK_SETTLER -> Arrays.stream(SettlerAction.values())
+                    .filter(action -> action.name().equals(grant.getAction()))
+                    .anyMatch(action -> toggle(camp.ownSettlerPermissions(config.defaultSettlerPermissions())
                             .computeIfAbsent(Objects.requireNonNull(grant.getRank()),
-                                    unused -> EnumSet.noneOf(SettlerAction.class)),
-                    SettlerAction.valueOf(grant.getAction()), grant.isAllowed());
+                                    unused -> EnumSet.noneOf(SettlerAction.class)), action, grant.isAllowed()));
             case ALLY_CONSTRUCTION -> toggle(camp.ownAllyActions(config.defaultAllyActions()),
                     ConstructionAction.valueOf(grant.getAction()), grant.isAllowed());
             case ALLY_CONTAINERS -> {

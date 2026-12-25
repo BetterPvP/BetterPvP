@@ -1,0 +1,82 @@
+package me.mykindos.betterpvp.buildserver;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** Reads docker/server/roles.json, which lists the jars each role leaves out of the image's. */
+@DisplayName("Which plugins the server roles run")
+class RoleJarsTest {
+
+    private static final Path ROOT = Path.of(System.getProperty("repo.root"));
+
+    @Test
+    @DisplayName("the build server runs its own plugin and the building ones, and none of our game plugins")
+    void buildServer() throws IOException {
+        assertEquals(Set.of("buildserver", "fastasyncvoxelsniper", "fastasyncworldedit", "luckperms", "mapper",
+                "modelengine", "viaversion"), jarsOf("build"));
+    }
+
+    @Test
+    @DisplayName("no other role runs the build server's plugin or LuckPerms")
+    void otherRoles() throws IOException {
+        for (String role : roles().keySet()) {
+            if (!role.equals("build")) {
+                final Set<String> jars = jarsOf(role);
+                assertTrue(!jars.contains("buildserver") && !jars.contains("luckperms"), role + " runs " + jars);
+                assertTrue(jars.contains("core"), role + " runs " + jars);
+            }
+        }
+    }
+
+    private static Set<String> jarsOf(String role) throws IOException {
+        final Set<String> jars = new TreeSet<>();
+        for (JsonElement plugin : read("docker/server/plugins.json").getAsJsonArray("plugins")) {
+            final JsonObject entry = plugin.getAsJsonObject();
+            keep(role, entry.get("file").getAsString(), entry.get("name").getAsString(), jars);
+        }
+        // Our own jars are the modules build.gradle.kts copies into build/clans. stage.sh skips compatability.
+        final String build = Files.readString(ROOT.resolve("build.gradle.kts"));
+        final Matcher modules = Pattern.compile("\":(?:private:)?(\\w+)\"")
+                .matcher(build.substring(build.indexOf("\"clans\" to setOf("), build.indexOf("\"champions\" to setOf(")));
+        while (modules.find()) {
+            if (!modules.group(1).equals("compatability")) {
+                keep(role, modules.group(1) + ".jar", modules.group(1), jars);
+            }
+        }
+        return jars;
+    }
+
+    /** Matches the way the image's entrypoint does, which ignores case. */
+    private static void keep(String role, String file, String name, Set<String> jars) throws IOException {
+        for (JsonElement glob : roles().getAsJsonArray(role)) {
+            if (FileSystems.getDefault().getPathMatcher("glob:" + glob.getAsString().toLowerCase(Locale.ROOT))
+                    .matches(Path.of(file.toLowerCase(Locale.ROOT)))) {
+                return;
+            }
+        }
+        jars.add(name.toLowerCase(Locale.ROOT));
+    }
+
+    private static JsonObject roles() throws IOException {
+        return read("docker/server/roles.json");
+    }
+
+    private static JsonObject read(String file) throws IOException {
+        return JsonParser.parseString(Files.readString(ROOT.resolve(file))).getAsJsonObject();
+    }
+}

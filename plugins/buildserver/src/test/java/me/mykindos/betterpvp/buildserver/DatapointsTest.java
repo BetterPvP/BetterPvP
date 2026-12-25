@@ -1,0 +1,491 @@
+package me.mykindos.betterpvp.buildserver;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.brauw.mapper.export.JsonExportStrategy;
+import dev.brauw.mapper.region.CuboidRegion;
+import dev.brauw.mapper.region.PathRegion;
+import dev.brauw.mapper.region.PerspectiveRegion;
+import dev.brauw.mapper.region.PointRegion;
+import dev.brauw.mapper.region.PolygonRegion;
+import dev.brauw.mapper.region.Region;
+import dev.brauw.mapper.region.RegionColor;
+import dev.brauw.mapper.region.RegionOptions;
+import dev.brauw.mapper.session.event.RegionsSavedEvent;
+import io.papermc.paper.entity.TeleportFlag;
+import io.papermc.paper.event.player.PlayerFailMoveEvent;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
+import me.mykindos.betterpvp.buildmod.protocol.Center;
+import me.mykindos.betterpvp.buildmod.protocol.Choices;
+import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointAnswer;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointChanged;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointTypeList;
+import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
+import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
+import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
+import me.mykindos.betterpvp.buildmod.protocol.FindDatapoints;
+import me.mykindos.betterpvp.buildmod.protocol.GoTo;
+import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.Noclip;
+import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
+import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
+import me.mykindos.betterpvp.datapoint.Shape;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Vector;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockbukkit.mockbukkit.world.WorldMock;
+
+@DisplayName("Datapoints that builders place with the mod")
+class DatapointsTest {
+
+    @TempDir
+    private Path store;
+    @TempDir
+    private Path assets;
+    @TempDir
+    private Path worlds;
+    private ServerMock server;
+    private BuildServerPlugin plugin;
+    private final List<Object> toMira = new ArrayList<>();
+    private final List<Object> toTheo = new ArrayList<>();
+    private PlayerMock mira;
+    private PlayerMock theo;
+
+    private FolderAssets published;
+
+    @BeforeEach
+    void boot() throws IOException {
+        published = new FolderAssets(assets);
+        Files.createFile(published.publish("ship1", AssetVersion.STRUCTURE, null).resolve("ship1.structure"));
+        Files.createFile(published.publish("camps/barracks", AssetVersion.STRUCTURE, null).resolve("barracks_2.structure"));
+        Files.createFile(published.publish("npcs", AssetVersion.MODEL, null).resolve("Skin_Farmer.bbmodel"));
+        Files.write(published.publish("spawn", "castle").resolve("level.dat"), Worlds.level(1));
+        server = MockBukkit.mock(new ServerMock() {
+            @Override
+            public World createWorld(WorldCreator creator) {
+                final World world = new BuildsTest.SavedWorld(creator, worlds.resolve(creator.key().getKey()));
+                addWorld((WorldMock) world);
+                return world;
+            }
+        });
+        plugin = BuildsTest.StoredPlugin.load(new FolderStore(store), published);
+        mira = join("Mira", toMira);
+        theo = join("Theo", toTheo);
+        mira.addAttachment(plugin, Builders.PERMISSION, true);
+        theo.addAttachment(plugin, Builders.PERMISSION, true);
+        say(mira, new EnterBuild("castle"));
+        assertEquals("castle", BuildNames.of(mira.getWorld()).orElseThrow());
+        theo.teleport(mira.getLocation());
+        toMira.clear();
+        toTheo.clear();
+    }
+
+    @AfterEach
+    void stop() {
+        MockBukkit.unmock();
+    }
+
+    private PlayerMock join(String name, List<Object> sent) {
+        final PlayerMock player = new PlayerMock(server, name) {
+            @Override
+            public void sendPluginMessage(Plugin source, String channel, byte[] message) {
+                sent.add(BuildModCodec.decode(message).orElseThrow());
+            }
+
+            @Override
+            public CompletableFuture<Boolean> teleportAsync(Location location, PlayerTeleportEvent.TeleportCause cause, TeleportFlag... flags) {
+                return CompletableFuture.completedFuture(teleport(location, cause));
+            }
+        };
+        server.addPlayer(player);
+        return player;
+    }
+
+    private void say(PlayerMock player, Object message) {
+        server.getMessenger().dispatchIncomingMessage(player, BuildModCodec.CHANNEL, BuildModCodec.encode(message));
+        server.getScheduler().performTicks(10);
+    }
+
+    private DatapointAnswer put(Datapoint datapoint) {
+        toMira.clear();
+        say(mira, new PutDatapoint(7, datapoint));
+        return last(toMira, DatapointAnswer.class);
+    }
+
+    /** Places one, and answers how it was saved. */
+    private Datapoint place(Datapoint datapoint) {
+        assertEquals(new DatapointAnswer(7, null, null), put(datapoint));
+        return last(toMira, DatapointChanged.class).getDatapoint();
+    }
+
+    private static <T> T last(List<Object> sent, Class<T> type) {
+        return sent.stream().filter(type::isInstance).map(type::cast).reduce((one, other) -> other).orElseThrow();
+    }
+
+    private static Datapoint datapoint(String type, Shape shape, Map<String, String> properties, double... coordinates) {
+        final List<Datapoint.Position> positions = new ArrayList<>();
+        for (int i = 0; i < coordinates.length; i += 3) {
+            positions.add(new Datapoint.Position(coordinates[i], coordinates[i + 1], coordinates[i + 2]));
+        }
+        return new Datapoint(null, type, null, shape, positions, shape == Shape.PERSPECTIVE ? 90 : 0, 0, properties);
+    }
+
+    private static Datapoint berth(String id) {
+        return datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("id", id), -3.5, 64, 2.5);
+    }
+
+    private static Datapoint named(String name) {
+        return new Datapoint(null, null, name, Shape.POINT, List.of(new Datapoint.Position(1, 2, 3)), 0, 0, Map.of("mood", "calm"));
+    }
+
+    private static Datapoint with(Datapoint old, Map<String, String> properties) {
+        return new Datapoint(old.getId(), old.getType(), old.getName(), old.getShape(), old.getPositions(), old.getYaw(), old.getPitch(), properties);
+    }
+
+    private Path file() {
+        return mira.getWorld().getWorldPath().resolve("dataPoints.json");
+    }
+
+    @Test
+    @DisplayName("reach the file that the game reads, and everyone in the build")
+    void placed() {
+        final Datapoint berth = place(berth("north"));
+        assertEquals("ship_berth", berth.getName());
+        assertEquals(new DatapointChanged(berth), toTheo.getLast());
+
+        final PerspectiveRegion saved = (PerspectiveRegion) MapperFiles.allDatapoints(mira.getWorld()).getFirst();
+        assertEquals("ship_berth", saved.getName());
+        assertTrue(saved.getOptions().getTags().contains("id:north"));
+        assertEquals(-3.5, saved.getLocation().getX());
+        assertEquals(90, saved.getYaw());
+
+        say(theo, new FindDatapoints());
+        assertEquals(new Datapoints(true, List.of("arrival", "ship_berth"), List.of(berth)), toTheo.getLast());
+
+        say(theo, new RemoveDatapoint(berth.getId()));
+        assertEquals(new DatapointRemoved(berth.getId()), toMira.getLast());
+        assertTrue(MapperFiles.allDatapoints(mira.getWorld()).isEmpty());
+    }
+
+    @Test
+    @DisplayName("can be gone to, and Go looks at them")
+    void goTo() {
+        final String berth = place(berth("north")).getId();
+        final String area = place(datapoint("dock", Shape.BOX, Map.of(), 100, 10, 100, 120, 14, 110)).getId();
+        theo.setAllowFlight(true);
+        for (String id : List.of(berth, area)) {
+            say(theo, new GoTo(id));
+            final Location at = theo.getEyeLocation();
+            final Vector target = id.equals(berth) ? new Vector(-3.5, 64.5, 2.5) : new Vector(110, 12, 105);
+            assertEquals(0, at.getDirection().angle(target.subtract(at.toVector())), 0.05, () -> at + " to " + id);
+            assertTrue(theo.isFlying());
+        }
+        final Location there = theo.getLocation();
+        say(theo, new GoTo("nothing"));
+        assertEquals(there, theo.getLocation());
+    }
+
+    @Test
+    @DisplayName("can be placed from the middle of a block, with negative coordinates too")
+    void center() {
+        centersOn(3.5, 64, 8.5, 3.2, 64.7, 8.9);
+        centersOn(-3.5, -13, -0.5, -3.2, -12.3, -0.1);
+    }
+
+    private void centersOn(double x, double floor, double z, double fromX, double fromY, double fromZ) {
+        mira.teleport(new Location(mira.getWorld(), fromX, fromY, fromZ, 30, 40));
+        say(mira, new Center(false));
+        assertEquals(new Location(mira.getWorld(), x, floor, z, 30, 40), mira.getLocation());
+        say(mira, new Center(true));
+        assertEquals(new Location(mira.getWorld(), x, floor + 0.5, z, 30, 40), mira.getLocation());
+    }
+
+    @Test
+    @DisplayName("can be reached through blocks by builders in a build, and by nobody else")
+    void noclip() {
+        assertFalse(isLetThrough(mira));
+        say(mira, new Noclip(true));
+        assertEquals(new Noclip(true), toMira.getLast());
+        assertTrue(mira.isFlying());
+        assertTrue(isLetThrough(mira));
+        assertFalse(isLetThrough(theo));
+
+        mira.setGameMode(GameMode.ADVENTURE);
+        assertFalse(isLetThrough(mira));
+        say(mira, new Noclip(true));
+        assertTrue(isLetThrough(mira));
+
+        final World lobby = server.getWorlds().getFirst();
+        mira.teleport(lobby.getSpawnLocation());
+        assertTrue(toMira.contains(new Noclip(false)));
+        assertFalse(isLetThrough(mira));
+        toMira.clear();
+        say(mira, new Noclip(true));
+        final Location there = mira.getLocation();
+        say(mira, new Center(true));
+        assertEquals(List.of(), toMira);
+        assertEquals(there, mira.getLocation());
+
+        final List<Object> toVisitor = new ArrayList<>();
+        final PlayerMock visitor = join("Visitor", toVisitor);
+        visitor.teleport(theo.getLocation());
+        say(visitor, new Noclip(true));
+        assertFalse(isLetThrough(visitor));
+        assertEquals(List.of(), toVisitor);
+    }
+
+    private static boolean isLetThrough(PlayerMock player) {
+        final PlayerFailMoveEvent event = new PlayerFailMoveEvent(player, PlayerFailMoveEvent.FailReason.CLIPPED_INTO_BLOCK, false, true,
+                player.getLocation(), player.getLocation().add(1, 0, 0));
+        event.callEvent();
+        return event.isAllowed();
+    }
+
+    @Test
+    @DisplayName("show again for everyone when someone saves with Mapper")
+    void savedWithMapper() throws IOException {
+        final World world = mira.getWorld();
+        final List<Region> saved = List.of(new PointRegion("note", new Location(world, 1, 2, 3)));
+        MapperFiles.write(world, saved);
+        toTheo.clear();
+        new RegionsSavedEvent(world, file().toFile(), saved, mira).callEvent();
+        assertEquals(List.of("note"), last(toTheo, Datapoints.class).getDatapoints().stream().map(Datapoint::getName).toList());
+    }
+
+    @Test
+    @DisplayName("can have any shape, and a value that is part of the name")
+    void shapes() {
+        final List<Datapoint> placed = Stream.of(
+                datapoint("route", Shape.PATH, Map.of("id", "walk"), 0, 1, 0, 5, 1, 0, 5, 1, 5),
+                datapoint("dock", Shape.BOX, Map.of(), 4, 0, 4, 0, 4, 0),
+                datapoint("map_area", Shape.POLYGON, Map.of("terrain", "beach"), 0, 0, 0, 1, 1, 1, 2, 0, 0, 3, 1, 1),
+                datapoint("shopkeeper", Shape.PERSPECTIVE, Map.of("shop", "farmer"), 0.5, 0, 0.5)).map(this::place).toList();
+        assertEquals(List.of("npc_route", "dock", "force_beach", "shops:farmer"), placed.stream().map(Datapoint::getName).toList());
+        assertEquals(3, placed.getFirst().getPositions().size());
+        assertTrue(MapperFiles.allDatapoints(mira.getWorld()).get(1).contains(new Location(mira.getWorld(), 2, 2, 2)));
+        assertEquals(4, placed.get(2).getPositions().size());
+        assertEquals(Map.of("terrain", "beach"), placed.get(2).getProperties());
+        assertTrue(MapperFiles.allDatapoints(mira.getWorld()).get(2).getOptions().getTags().isEmpty());
+    }
+
+    @Test
+    @DisplayName("are refused by the server when something is missing, wrong or doesn't exist")
+    void refused() {
+        assertProblem("Id is missing", "id", datapoint("ship_berth", Shape.PERSPECTIVE, Map.of(), 0, 0, 0));
+        assertProblem("Shop isn't valid", "shop", datapoint("shopkeeper", Shape.PERSPECTIVE, Map.of("shop", "pirate"), 0, 0, 0));
+        assertProblem("Ship berth can't have this shape", null, datapoint("ship_berth", Shape.BOX, Map.of("id", "a"), 0, 0, 0, 1, 1, 1));
+        assertProblem("Ship berth: there is no south", "ship", datapoint("navigator", Shape.PERSPECTIVE, Map.of("ship", "south"), 0, 0, 0));
+        assertProblem("Icon: there is no smiley", "icon", datapoint("map_icon", Shape.POINT, Map.of("icon", "smiley"), 0, 0, 0));
+        assertProblem("Give the datapoint a name of up to 64 characters", null, named(" "));
+        assertProblem("bad key isn't valid", "bad key", with(named("mine"), Map.of("bad key", "1")));
+        assertProblem("With this name it is a Dock. Pick that type", null, new Datapoint(null, null, "dock", Shape.BOX,
+                List.of(new Datapoint.Position(0, 0, 0), new Datapoint.Position(1, 1, 1)), 0, 0, Map.of()));
+        assertTrue(Files.notExists(file()));
+
+        assertProblem("Ship: there is no ship9", "structure",
+                datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("id", "a", "structure", "ship9"), 0, 0, 0));
+        assertProblem("Ship: there is no Ship1", "structure",
+                datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("id", "a", "structure", "Ship1"), 0, 0, 0));
+        assertProblem("Skin: there is no skin_king", "skin", datapoint("npc", Shape.PERSPECTIVE, Map.of("name", "Ada", "skin", "skin_king"), 0, 0, 0));
+        place(datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("id", "a", "structure", "ship1"), 0, 0, 0));
+        place(datapoint("npc", Shape.PERSPECTIVE, Map.of("name", "Ada", "skin", "skin_farmer"), 0, 0, 0));
+        final Datapoint north = place(berth("north"));
+        assertProblem("Another Ship berth is already called north", "id", berth("north"));
+        assertProblem("Another Ship berth is already called North", "id", datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("ID ", "North "), 0, 0, 0));
+        assertProblem("Id is missing", "id", berth(" "));
+        assertProblem("Particle: there is no dust", "particle", datapoint("prop", Shape.PERSPECTIVE, Map.of("particle", "dust"), 0, 0, 0));
+        place(datapoint("navigator", Shape.PERSPECTIVE, Map.of("ship", "north"), 0, 0, 0));
+        place(with(north, Map.of("id", "north", "note", "ours")));
+    }
+
+    private void assertProblem(String problem, String property, Datapoint datapoint) {
+        assertEquals(new DatapointAnswer(7, problem, property), put(datapoint));
+    }
+
+    @Test
+    @DisplayName("can have no type, with a name and properties of one's own")
+    void withoutType() {
+        final Datapoint placed = place(named("Secret door"));
+        assertNull(placed.getType());
+        assertEquals(Map.of("mood", "calm"), placed.getProperties());
+    }
+
+    @Test
+    @DisplayName("can become another type, also one that goes by a tag")
+    void otherType() {
+        final Datapoint berth = place(berth("north"));
+        final Datapoint icon = place(new Datapoint(berth.getId(), "map_icon", null, Shape.PERSPECTIVE, berth.getPositions(), 0, 0, Map.of("icon", "red_x")));
+        assertEquals("map_icon", icon.getName());
+        assertEquals(berth.getId(), icon.getId());
+    }
+
+    @Test
+    @DisplayName("arrive in several messages when one can't hold them")
+    void many() throws IOException {
+        final World world = mira.getWorld();
+        final RegionOptions options = tags("note:" + "x".repeat(200_000));
+        MapperFiles.write(world, IntStream.range(0, 7).<Region>mapToObj(index -> new PointRegion("note", new Location(world, index, 0, 0), options)).toList());
+        say(mira, new FindDatapoints());
+        final List<Datapoints> parts = toMira.stream().map(Datapoints.class::cast).toList();
+        assertEquals(List.of(true, false), parts.stream().map(Datapoints::isFirst).toList());
+        assertEquals(7, parts.stream().mapToInt(part -> part.getDatapoints().size()).sum());
+
+        final Region huge = new PointRegion("huge", mira.getLocation(), tags("note:" + "x".repeat(2_000_000)));
+        MapperFiles.write(world, List.of(huge, new PointRegion("small", mira.getLocation())));
+        toMira.clear();
+        say(mira, new FindDatapoints());
+        assertEquals(List.of("small"), toMira.stream().flatMap(part -> ((Datapoints) part).getDatapoints().stream()).map(Datapoint::getName).toList());
+    }
+
+    @Test
+    @DisplayName("stay as they were saved when another one changes")
+    void untouched() throws IOException {
+        final World world = mira.getWorld();
+        final Location at = new Location(world, 1, 2, 3, 4, 5);
+        final List<Region> old = List.of(
+                new PerspectiveRegion("Spawnpoint_Red ", at, tags("Mood:Calm", "marker")),
+                new PerspectiveRegion("npc_resident", at, tags("name:Ada", "walk:slow")),
+                new PathRegion("npc_route", List.of(at, at.clone().add(1, 0, 0)), tags("id:ada")),
+                new PolygonRegion("force_ocean", List.of(new CuboidRegion("force_ocean", at, at.clone().add(2, 2, 2)))),
+                new PointRegion("something", at));
+        MapperFiles.write(world, old);
+        final List<String> before = lines(world).subList(1, 5);
+
+        say(mira, new FindDatapoints());
+        final List<Datapoint> shown = last(toMira, Datapoints.class).getDatapoints();
+        assertEquals(List.of("game_team_spawn", "npc", "route", "map_area"), shown.stream().map(Datapoint::getType).limit(4).toList());
+        assertNull(shown.getLast().getType());
+        assertEquals(Map.of("team", "red", "Mood", "Calm", "marker", ""), shown.getFirst().getProperties());
+
+        final Datapoint moved = place(with(shown.getFirst(), Map.of("team", "red", "Mood", "Calm", "marker", "", "new", "1")));
+        assertEquals("Spawnpoint_Red ", moved.getName());
+        assertEquals(before, lines(world).subList(1, 5));
+        final Region changed = MapperFiles.allDatapoints(world).getFirst();
+        assertEquals(old.getFirst().getId(), changed.getId());
+        assertEquals(RegionColor.PURPLE, changed.getOptions().getColor());
+
+        // Its walk needs a route, but it was already that way
+        place(shown.get(1));
+        place(shown.getLast());
+    }
+
+    private static RegionOptions tags(String... tags) {
+        return RegionOptions.builder().color(RegionColor.PURPLE).tags(new LinkedHashSet<>(List.of(tags))).build();
+    }
+
+    /** What each datapoint looks like in the file. */
+    private static List<String> lines(World world) {
+        return MapperFiles.allDatapoints(world).stream().map(datapoint -> new JsonExportStrategy().serialize(List.of(datapoint))).toList();
+    }
+
+    @Test
+    @DisplayName("aren't lost when two people change different ones, or when someone changes one that is gone")
+    void together() {
+        final Datapoint one = place(berth("one"));
+        final Datapoint two = place(berth("two"));
+        say(theo, new PutDatapoint(1, with(two, Map.of("id", "2"))));
+        place(with(one, Map.of("id", "1")));
+        say(mira, new FindDatapoints());
+        assertEquals(List.of("1", "2"), last(toMira, Datapoints.class).getDatapoints().stream().map(placed -> placed.getProperties().get("id")).toList());
+
+        say(theo, new RemoveDatapoint(one.getId()));
+        assertProblem("Someone else deleted this datapoint", null, one);
+    }
+
+    @Test
+    @DisplayName("can only be changed by builders, inside a build")
+    void guarded() throws IOException {
+        final PlayerMock visitor = join("Visitor", new ArrayList<>());
+        visitor.teleport(mira.getLocation());
+        final Datapoint kept = place(berth("north"));
+        say(visitor, new PutDatapoint(1, berth("south")));
+        say(visitor, new RemoveDatapoint(kept.getId()));
+        assertEquals(1, MapperFiles.allDatapoints(mira.getWorld()).size());
+
+        theo.teleport(server.getWorlds().getFirst().getSpawnLocation());
+        toTheo.clear();
+        say(theo, new PutDatapoint(1, berth("south")));
+        say(theo, new RemoveDatapoint(kept.getId()));
+        say(theo, new FindDatapoints());
+        assertEquals(List.of(), toTheo);
+
+        say(mira, new PutDatapoint(1, null));
+        say(mira, new PutDatapoint(1, datapoint("dock", Shape.BOX, Map.of(), 0, 0, 0)));
+        say(mira, new PutDatapoint(1, datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("id", "a"), 1e9, 0, 0)));
+        assertEquals(1, MapperFiles.allDatapoints(mira.getWorld()).size());
+
+        // A broken file would come back without the datapoints that are still in it
+        Files.writeString(file(), "[{");
+        assertProblem("The datapoint could not be saved. Try again in a moment", null, berth("south"));
+        assertEquals("[{", Files.readString(file()));
+        say(mira, new RemoveDatapoint(kept.getId()));
+        assertEquals(Component.translatable("buildserver.datapoint.delete-failed", NamedTextColor.RED), lastMessage());
+    }
+
+    private Component lastMessage() {
+        Component last = null;
+        for (Component message = mira.nextComponentMessage(); message != null; message = mira.nextComponentMessage()) {
+            last = message;
+        }
+        return last;
+    }
+
+    @Test
+    @DisplayName("that Mapper can't read stop every change, since it would drop them")
+    void unreadable() throws IOException {
+        place(berth("north"));
+        final String broken = Files.readString(file()).replace("PerspectiveRegion", "FutureRegion");
+        Files.writeString(file(), broken);
+        assertProblem("The datapoint could not be saved. Try again in a moment", null, berth("south"));
+        assertEquals(broken, Files.readString(file()));
+    }
+
+    @Test
+    @DisplayName("come with their types when the mod starts, and with the values the server knows")
+    void typesAndChoices() {
+        say(mira, new Hello(1));
+        assertTrue(last(toMira, DatapointTypeList.class).getTypes().size() > 40);
+        assertNotNull(last(toMira, Datapoints.class));
+
+        say(mira, new FindChoices("shown_item", "item", "Diamond_S"));
+        final Choices choices = last(toMira, Choices.class);
+        assertEquals(choices.getFound(), choices.getValues().size());
+        assertTrue(choices.getValues().contains("diamond_sword"));
+        say(mira, new FindChoices("ship_berth", "structure", ""));
+        assertEquals(List.of("camps/barracks_2", "ship1"), last(toMira, Choices.class).getValues());
+        say(mira, new FindChoices("npc", "skin", "farmer"));
+        assertEquals(List.of("skin_farmer"), last(toMira, Choices.class).getValues());
+        say(mira, new FindChoices("nothing", "item", ""));
+        assertEquals(0, last(toMira, Choices.class).getFound());
+    }
+}

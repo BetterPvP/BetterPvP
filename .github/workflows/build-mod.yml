@@ -1,0 +1,93 @@
+name: Build mod
+
+on:
+  push:
+    branches: [ "camps/main" ]
+    paths:
+      - "mods/build-mod/**"
+      - "protocol/build-mod-protocol/src/main/**"
+      - "libs/datapoint-types/src/main/**"
+  pull_request:
+    branches: [ "camps/main" ]
+    paths:
+      - "mods/build-mod/**"
+      - "protocol/build-mod-protocol/**"
+      - "libs/datapoint-types/src/main/**"
+      - "gradle/wrapper/**"
+      - ".github/workflows/build-mod.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: build-mod-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  client:
+    name: The build mod starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      - name: Build the mod
+        run: ./gradlew -p mods/build-mod build --console=plain
+
+      - name: Install a screen and a software renderer
+        run: sudo apt-get update -qq && sudo apt-get install -yqq xvfb mesa-vulkan-drivers libgl1-mesa-dri
+
+      - name: Use it in a real client
+        run: ./gradlew -p mods/build-mod runClientGameTest --console=plain
+
+      - name: Upload the mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-mod
+          path: mods/build-mod/build/libs/*.jar
+          retention-days: 14
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-mod-screenshots
+          path: mods/build-mod/build/run/clientGameTest/screenshots/
+          retention-days: 14
+
+  release:
+    name: Offer the mod for download
+    if: github.ref == 'refs/heads/camps/main'
+    needs: client
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-mod
+
+      # One release that always has the newest jar, since the mod's Update button links to it
+      # The tag sits on the default branch, since GitHub may refuse one on a commit with other workflows. The notes name the commit
+      - name: Put the jar on the release
+        run: |
+          mv build-mod-*.jar betterpvp-build.jar
+          notes="The Fabric mod for the build team, for Minecraft 26.3. Needs Fabric API. Built from $GITHUB_SHA."
+          gh release view build-mod > /dev/null 2>&1 \
+            || gh release create build-mod --title "Build mod" --notes "$notes" --latest=false
+          gh release upload build-mod betterpvp-build.jar --clobber
+          gh release edit build-mod --notes "$notes"

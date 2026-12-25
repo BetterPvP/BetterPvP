@@ -38,7 +38,7 @@ Root package:
 | `RetaliateComponent` | TARGET | Targets whoever holds the most threat, decaying threat each tick |
 | `MeleeAttackComponent` | MOVE | Chases the target and swings on a cooldown |
 | `LookAtTargetComponent` | LOOK | Faces the target's eyes |
-| `PostComponent` | MOVE | Walks to a supplied post and holds WORK there |
+| `PostComponent` | MOVE, LOOK | Walks a supplied way to a post and holds WORK there |
 | `LookAtNearbyPlayerComponent` | LOOK | Faces the nearest player in a radius while not pathing |
 | `AttendComponent` | MOVE, LOOK | Stops and faces one player for a set time |
 | `OrderToSpotComponent` | MOVE | Walks to a point near an ordered spot, rests, then lets go |
@@ -93,6 +93,8 @@ A `SceneMob` gets its body in one of the two ways every `SceneObject` does.
 
 Each tick `SceneMob.tick` decides if the mob is active. It is inactive when the body is gone or dead, or while any
 model plays its `death` clip. Otherwise it is active while a player is within `activationRadius` (48 by default).
+Keep it within the server's entity activation range for the body's type (32 for animals and monsters by default). Past
+that range the server stops moving the body while the AI and its clips carry on.
 That proximity check is sampled once every 20 ticks. A mob that was dead or playing its death clip wakes on the next tick it is alive, if the last check found a player in range.
 
 - First active tick: the runtime starts. The body's AI is switched on if it was off (and remembered), vanilla goals
@@ -185,9 +187,9 @@ hit and plays IDLE.
 
 Look at target faces the target's eyes each tick while there is one.
 
-Post takes a `Supplier<Optional<Location>>`. It asks only when deciding: on first start, after a rest, after a
-replan, and after any stop outside a rest. With a post it travels there, and on arrival stops pathing and holds WORK until
-replanned or preempted. When the trip gives up it rests (5 to 15 seconds by default) and asks again. With no post
+Post takes a `Supplier<List<Location>>`, the points to pass with the post last. It asks only when deciding: on first
+start, after a rest, after a replan, and after any stop outside a rest. It travels from point to point, and at the last
+one stops pathing, faces the way that location faces and holds WORK until replanned or preempted. When the trip gives up it rests (5 to 15 seconds by default) and asks again. With no post
 it does not start, and asks again after a rest, leaving lower components free.
 
 Look at nearby player runs while the mob is not pathing. Every 5 ticks it looks for players within `radius` (5) and
@@ -211,7 +213,8 @@ A one-shot state is forced, so it replays on every request and layers over the l
 status 4 (the vanilla swing) to every player tracking the body. Other unmapped states do nothing.
 
 `force(state)` restarts the clip and holds it if it loops. `play(clipId)` plays a raw clip without restarting one
-already playing, and `force(clipId)` restarts it. With no model bound, clip calls do nothing and `hasModel` is false.
+already playing, and `force(clipId)` restarts it. A clip id `blueprint:clip` plays another blueprint's clip on the bones
+both rigs have. With no model bound, clip calls do nothing and `hasModel` is false.
 
 `AnimationProvider.resolve(mob, reentry)` carries the fresh-entry flag. `fixed` always returns its clip. `random`
 and `sequential` pick again only on a fresh entry and return the last pick on a refresh, so a held loop is not

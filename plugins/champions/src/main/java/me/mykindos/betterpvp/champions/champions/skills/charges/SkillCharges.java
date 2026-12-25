@@ -85,6 +85,15 @@ public class SkillCharges implements Listener {
     }
 
     /**
+     * Whether the player has spent some of the skill's charges here, but not all of them.
+     */
+    public boolean hasChargeLeft(@NotNull Player player, @NotNull Skill skill) {
+        final Map<Skill, Pool> own = pools.get(player.getUniqueId());
+        final Pool pool = own == null ? null : own.get(skill);
+        return pool != null && pool.spent < getMaxCharges(player, skill);
+    }
+
+    /**
      * Pays for a use with a charge: refused (telling the player the skill is cooling down) when none is left,
      * otherwise the energy is spent as usual, a charge is used, and the recharge starts if it isn't running yet.
      *

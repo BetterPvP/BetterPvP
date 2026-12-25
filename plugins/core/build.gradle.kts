@@ -30,6 +30,7 @@ dependencies {
     paperweight.paperDevBundle(libs.versions.paper)
     api(project(":ledger"))
     api(project(":structure-format"))
+    api(project(":datapoint-types"))
     implementation(libs.hikari.cp)
     implementation(project(":network-protocol"))
     implementation(project(":sessions"))
@@ -191,6 +192,10 @@ val pluginSources = rootProject.allprojects
     .map { fileTree(it.projectDir.resolve("src/main")) { include("**/*.java") } }
 tasks.test {
     inputs.files(pluginSources).withPropertyName("pluginSources").withPathSensitivity(PathSensitivity.RELATIVE)
+    // RoleAssetsTest, PullAssetsTest and DefaultWorldTest run the scripts that set a server's worlds up
+    inputs.files(listOf("role-assets.sh", "worlds.json", "pull-assets.sh", "default-world.sh", "default-worlds.json")
+        .map { rootProject.file("docker/server/$it") })
+        .withPropertyName("roleAssets").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // Cross-service tests against real NATS, Postgres and network services, run by networkTest instead of test

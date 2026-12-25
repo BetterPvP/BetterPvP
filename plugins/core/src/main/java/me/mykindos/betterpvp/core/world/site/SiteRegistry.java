@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -66,13 +67,15 @@ public class SiteRegistry implements Reloadable {
                 continue;
             }
 
+            final TransitTiming timing = timing(section.getConfigurationSection("voyage"), TransitTiming.DEFAULT);
             sites.put(id.toLowerCase(Locale.ROOT), new Site(
                     id.toLowerCase(Locale.ROOT),
                     Component.text(section.getString("display-name", id)),
                     icon(section.getString("icon", "GRASS_BLOCK")),
                     worldSource,
                     policy(section),
-                    timing(section.getConfigurationSection("voyage")),
+                    timing,
+                    routes(section, timing),
                     arrivalSection(section).getString("marker", ArrivalPoints.DEFAULT_MARKER),
                     ArrivalDistribution.byName(arrivalSection(section).getString("distribution", "random"))));
         }
@@ -129,15 +132,29 @@ public class SiteRegistry implements Reloadable {
                 .build();
     }
 
-    private @NotNull TransitTiming timing(@Nullable ConfigurationSection voyage) {
+    /** Reads crossing times, taking whatever is unset from {@code fallback}. */
+    private @NotNull TransitTiming timing(@Nullable ConfigurationSection voyage, @NotNull TransitTiming fallback) {
         if (voyage == null) {
-            return TransitTiming.DEFAULT;
+            return fallback;
         }
 
-        return TransitTiming.of(
-                voyage.getInt("min-seconds", TransitTiming.DEFAULT.getMinSeconds()),
-                voyage.getInt("max-seconds", TransitTiming.DEFAULT.getMaxSeconds()),
-                voyage.getDouble("chance", TransitTiming.DEFAULT.getChancePerRoll()));
+        return new TransitTiming(
+                voyage.getInt("min-seconds", fallback.getMinSeconds()),
+                voyage.getInt("max-seconds", fallback.getMaxSeconds()),
+                voyage.getDouble("chance", fallback.getChancePerRoll()));
+    }
+
+    /** The crossing times under {@code voyage.from}, one per site departed from. */
+    private @NotNull Map<String, TransitTiming> routes(@NotNull ConfigurationSection section,
+                                                       @NotNull TransitTiming fallback) {
+        final Map<String, TransitTiming> routes = new HashMap<>();
+        final ConfigurationSection from = section.getConfigurationSection("voyage.from");
+        if (from != null) {
+            for (String origin : from.getKeys(false)) {
+                routes.put(origin.toLowerCase(Locale.ROOT), timing(from.getConfigurationSection(origin), fallback));
+            }
+        }
+        return routes;
     }
 
     private @NotNull ConfigurationSection arrivalSection(@NotNull ConfigurationSection section) {

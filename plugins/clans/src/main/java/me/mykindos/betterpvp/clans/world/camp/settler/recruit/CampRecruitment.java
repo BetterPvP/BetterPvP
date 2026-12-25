@@ -9,8 +9,6 @@ import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampTraits;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampWideTraits;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.GuestQuarters;
@@ -18,16 +16,14 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
-import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.SettlerGenerator;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerTemplate;
-import me.mykindos.betterpvp.core.world.settler.TraitGroup;
-import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerOdds;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
@@ -57,7 +53,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 /**
  * How settlers come to a camp. Boats bring candidates to the Dock while it works, and they wait there a while. The
  * Steward keeps a hiring board that turns over on its own or for a fee. Clans reaching a milestone level are sent a
- * settler who waits at the Dock until there is room. Recruiters bring boats sooner and Hagglers bring prices down. A
+ * settler who waits at the Dock until there is room. A
  * candidate kept by {@link GuestQuarters} stays on the board when it turns over.
  * <p>
  * Everything is worked out from timestamps each minute, on the server holding the camp's world, so boats that came
@@ -75,51 +71,47 @@ public class CampRecruitment {
     private final SettlerGenerator generator;
     private final SettlerConfig settlerConfig;
     private final RecruitConfig config;
-    private final TraitRegistry traits;
     private final ConstructionSites sites;
     private final StructureStatusTracker tracker;
     private final SiteInstances instances;
     private final ClanManager clanManager;
     private final CampPermissions permissions;
     private final CampCoins coins;
-    private final CampWideTraits campWide;
     private final GuestQuarters guestQuarters;
     private final LongSupplier clock;
 
     @Inject
     CampRecruitment(@NotNull CampStore store, @NotNull SettlerService settlers,
                     @NotNull SettlerGenerator generator, @NotNull SettlerConfig settlerConfig,
-                    @NotNull RecruitConfig config, @NotNull TraitRegistry traits,
+                    @NotNull RecruitConfig config,
                     @NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
                     @NotNull SiteInstances instances,
                     @NotNull ClanManager clanManager, @NotNull CampPermissions permissions,
-                    @NotNull CampCoins coins, @NotNull CampWideTraits campWide,
+                    @NotNull CampCoins coins,
                     @NotNull GuestQuarters guestQuarters) {
-        this(store, settlers, generator, settlerConfig, config, traits, sites, tracker, instances, clanManager,
-                permissions, coins, campWide, guestQuarters, System::currentTimeMillis);
+        this(store, settlers, generator, settlerConfig, config, sites, tracker, instances, clanManager,
+                permissions, coins, guestQuarters, System::currentTimeMillis);
     }
 
     CampRecruitment(@NotNull CampStore store, @NotNull SettlerService settlers, @NotNull SettlerGenerator generator,
                     @NotNull SettlerConfig settlerConfig, @NotNull RecruitConfig config,
-                    @NotNull TraitRegistry traits, @NotNull ConstructionSites sites,
+                    @NotNull ConstructionSites sites,
                     @NotNull StructureStatusTracker tracker,
                     @NotNull SiteInstances instances, @NotNull ClanManager clanManager,
                     @NotNull CampPermissions permissions, @NotNull CampCoins coins,
-                    @NotNull CampWideTraits campWide, @NotNull GuestQuarters guestQuarters,
+                    @NotNull GuestQuarters guestQuarters,
                     @NotNull LongSupplier clock) {
         this.store = store;
         this.settlers = settlers;
         this.generator = generator;
         this.settlerConfig = settlerConfig;
         this.config = config;
-        this.traits = traits;
         this.sites = sites;
         this.tracker = tracker;
         this.instances = instances;
         this.clanManager = clanManager;
         this.permissions = permissions;
         this.coins = coins;
-        this.campWide = campWide;
         this.guestQuarters = guestQuarters;
         this.clock = clock;
     }
@@ -165,8 +157,9 @@ public class CampRecruitment {
         for (Map.Entry<Integer, RecruitConfig.Milestone> milestone : config.getMilestones().entrySet()) {
             if (milestone.getKey() <= level && camp.getMilestones().add(milestone.getKey())) {
                 sent = true;
+                final SettlerKind kind = milestone.getValue().getKind();
                 camp.getArrivals().add(new SettlerCandidate(roll(milestone.getValue().getRarity(),
-                        milestoneProfession(milestone.getValue().getProfession(), random), "milestone", random), 0, 0));
+                        kind != null ? kind : config.getArrivalOdds().kind(random), "milestone", random), 0, 0));
             }
         }
         if (sent) {
@@ -175,17 +168,10 @@ public class CampRecruitment {
         return sent;
     }
 
-    private @Nullable String milestoneProfession(@NotNull String profession, @NotNull Random random) {
-        if (RecruitConfig.ANY.equals(profession)) {
-            return config.getArrivalOdds().profession(random);
-        }
-        return SettlerOdds.NONE.equals(profession) ? null : profession;
-    }
-
     /** Lands every boat due while the Dock works, and keeps the next one in the future. */
     private void scheduleBoats(@NotNull SiteKey key, @NotNull Camp camp, long now, @NotNull Random random,
                                boolean dockWorking) {
-        final long interval = interval(key);
+        final long interval = config.getArrivalEvery().toMillis();
         if (camp.getNextArrivalAt() != 0 && dockWorking) {
             int boats = 0;
             while (now >= camp.getNextArrivalAt() && boats++ < MAX_BOATS) {
@@ -230,11 +216,6 @@ public class CampRecruitment {
         return store.cached(key.getOwnerId()).flatMap(camp -> find(camp, id));
     }
 
-    /** What {@code candidate} costs this camp now, after any Haggler. */
-    public long price(@NotNull SiteKey key, @NotNull SettlerCandidate candidate) {
-        return Math.round(candidate.getPrice() * (1 - best(key, CampTraits.HAGGLER, "discount", 0.10)));
-    }
-
     /**
      * Takes a candidate on, paid for by {@code player}. Refused, and nothing is paid, if there is no room. The
      * candidate is taken on only once the payment lands, and the coins go back if the candidate is gone by then.
@@ -252,16 +233,11 @@ public class CampRecruitment {
         if (!permissions.allows(player, key.getOwnerId(), SettlerAction.HIRE)) {
             return CompletableFuture.completedFuture(SettlerResult.refused("clans.settler.card.not_allowed"));
         }
-        final Roster roster = settlers.roster(key).orElse(null);
-        if (roster == null) {
-            return CompletableFuture.completedFuture(SettlerResult.refused("core.settler.not_loaded"));
+        final SettlerResult refusal = settlers.refusal(key, candidate.getSettler().getKind());
+        if (refusal != null) {
+            return CompletableFuture.completedFuture(refusal);
         }
-        final int cap = settlers.populationCap(key);
-        if (roster.size() >= cap) {
-            return CompletableFuture.completedFuture(
-                    SettlerResult.refused("core.settler.population_full", Component.text(cap)));
-        }
-        final long price = price(key, candidate);
+        final long price = candidate.getPrice();
         return coins.take(player, price).thenApply(paid -> {
             if (!paid) {
                 return SettlerResult.refused("clans.settler.recruit.cannot_afford",
@@ -334,7 +310,7 @@ public class CampRecruitment {
         final List<SettlerCandidate> board = new ArrayList<>(guestQuarters.carryOver(key, camp).stream().toList());
         for (int i = board.size(); i < config.getBoardSize(); i++) {
             final SettlerRarity rarity = config.getBoardOdds().rarity(random);
-            board.add(new SettlerCandidate(roll(rarity, config.getBoardOdds().profession(random), "hiring", random),
+            board.add(new SettlerCandidate(roll(rarity, config.getBoardOdds().kind(random), "hiring", random),
                     config.getBoardPrices().getOrDefault(rarity, 0L), 0));
         }
         camp.setHiringBoard(board);
@@ -345,10 +321,10 @@ public class CampRecruitment {
     /** The boat landing now: the one rolled ahead for the camp if there is one, else a new one. */
     private @NotNull List<SettlerCandidate> land(@NotNull Camp camp, @NotNull Random random, long leaves) {
         final List<SettlerCandidate> boat = camp.getNextBoat().isEmpty()
-                ? boat(camp.getNextBoatProfession(), random)
+                ? boat(camp.getNextBoatKind(), random)
                 : new ArrayList<>(camp.getNextBoat());
         camp.setNextBoat(new ArrayList<>());
-        camp.setNextBoatProfession(null);
+        camp.setNextBoatKind(null);
         boat.forEach(candidate -> candidate.setExpiresAt(leaves));
         return boat;
     }
@@ -356,46 +332,25 @@ public class CampRecruitment {
     /**
      * Rolls a boat's candidates without landing it, each waiting with no time limit until it lands.
      *
-     * @param profession the profession every candidate has, or null to roll each from the arrival odds
+     * @param kind the kind every candidate is, or null to roll each from the arrival odds
      */
-    public @NotNull List<SettlerCandidate> boat(@Nullable String profession, @NotNull Random random) {
+    public @NotNull List<SettlerCandidate> boat(@Nullable SettlerKind kind, @NotNull Random random) {
         final Integer count = SettlerOdds.pick(config.getArrivalCounts(), random);
         final List<SettlerCandidate> boat = new ArrayList<>();
         for (int i = 0; i < (count == null ? 1 : count); i++) {
             final SettlerRarity rarity = config.getArrivalOdds().rarity(random);
-            final Settler settler = roll(rarity, profession != null ? profession
-                    : config.getArrivalOdds().profession(random), "dock", random);
-            final long price = rarity == SettlerRarity.COMMON
-                    ? (campWide(settler) ? config.getCampWideTraitPrice() : 0)
-                    : config.getArrivalPrices().getOrDefault(rarity, 0L);
+            final Settler settler = roll(rarity, kind != null ? kind
+                    : config.getArrivalOdds().kind(random), "dock", random);
+            final long price = config.getArrivalPrices().getOrDefault(rarity, 0L);
             boat.add(new SettlerCandidate(settler, price, 0));
         }
         return boat;
     }
 
-    private @NotNull Settler roll(@NotNull SettlerRarity rarity, @Nullable String profession, @NotNull String source,
+    private @NotNull Settler roll(@NotNull SettlerRarity rarity, @NotNull SettlerKind kind, @NotNull String source,
                                   @NotNull Random random) {
-        final String known = profession != null && generator.knows(profession) ? profession : null;
-        return generator.roll(SettlerTemplate.builder().rarity(rarity).profession(known).source(source).build(),
+        return generator.roll(SettlerTemplate.builder().rarity(rarity).kind(kind).source(source).build(),
                 settlerConfig.getTable(), random);
-    }
-
-    private boolean campWide(@NotNull Settler settler) {
-        return settler.getTraits().stream()
-                .flatMap(id -> traits.find(id).stream())
-                .anyMatch(trait -> trait.getGroup() == TraitGroup.SITE_WIDE);
-    }
-
-    /** How long between boats, sooner with a Recruiter in the camp. */
-    long interval(@NotNull SiteKey key) {
-        return (long) (config.getArrivalEvery().toMillis() * (1 - best(key, CampTraits.RECRUITER, "sooner", 0.15)));
-    }
-
-    /** The strongest effect any settler in the camp has from {@code trait}, as a share, never above 90%. */
-    private double best(@NotNull SiteKey key, @NotNull String trait, @NotNull String number, double fallback) {
-        return settlers.roster(key)
-                .map(roster -> Math.min(0.9, campWide.best(roster, trait, number, fallback)))
-                .orElse(0.0);
     }
 
     private boolean dockWorking(@NotNull World world) {

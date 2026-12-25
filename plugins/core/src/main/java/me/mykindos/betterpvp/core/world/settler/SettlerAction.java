@@ -4,6 +4,5 @@ package me.mykindos.betterpvp.core.world.settler;
 public enum SettlerAction {
     HIRE,
     ASSIGN,
-    DISMISS,
-    PAY
+    DISMISS
 }

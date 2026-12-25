@@ -1,0 +1,106 @@
+{
+  "canvas": {"width": 460, "height": 271},
+  "name": {"key": "clans.camp.hall.build.name"},
+  "state": {
+    "structures": [
+      {
+        "id": "workshop",
+        "name": "Workshop",
+        "costs": [{"icon": "hall/wood_small", "amount": 150, "short": false}, {"icon": "hall/stone_small", "amount": 100, "short": false}],
+        "time": "20 min",
+        "ready": true
+      },
+      {
+        "id": "storehouse",
+        "name": "Storehouse",
+        "costs": [{"icon": "hall/wood_small", "amount": 120, "short": false}, {"icon": "hall/stone_small", "amount": 60, "short": true}],
+        "time": "15 min",
+        "ready": false
+      }
+    ]
+  },
+  "actions": ["start", "blueprint"],
+  "elements": [
+    {"icon": "hall/page_build", "width": 460, "height": 252},
+    {"icon": "hall/frame_bottom", "y": 252, "width": 460, "height": 19},
+    {
+      "button": "armoury_button",
+      "x": 42,
+      "y": 9,
+      "width": 76,
+      "height": 15,
+      "label": {"key": "clans.camp.hall.back"},
+      "label_style": "armoury_text",
+      "hover": "armoury_light",
+      "pressed": true,
+      "on_click": "start"
+    },
+    {"text": {"key": "clans.camp.hall.build.name"}, "x": 120, "y": 9, "width": 220, "align": "center", "style": "armoury_title"},
+    {
+      "repeat": "structures",
+      "as": "structure",
+      "max": 2,
+      "layout": {"row": {"x": 123, "y": 62, "cell": [102, 156], "gap": 10}},
+      "children": [
+        {"button": "armoury_clear", "width": 102, "height": 128, "tooltip": "{structure.tip}"},
+        {
+          "text": "{structure.name}",
+          "x": 4,
+          "y": 74,
+          "width": 94,
+          "align": "center",
+          "wrap": true,
+          "max_lines": 1,
+          "style": "armoury_name",
+          "tooltip": "{structure.tip}"
+        },
+        {
+          "repeat": "structure.costs",
+          "as": "cost",
+          "max": 2,
+          "layout": {"row": {"x": 9, "y": 87, "cell": [46, 16]}},
+          "children": [
+            {"icon": "{cost.icon}", "width": 16, "height": 16, "tooltip": "{structure.tip}"},
+            {
+              "when": "{cost.short}",
+              "then": [{"text": "{cost.amount}", "x": 20, "y": 5, "style": "armoury_error"}],
+              "else": [{"text": "{cost.amount}", "x": 20, "y": 5, "style": "armoury_text"}]
+            }
+          ]
+        },
+        {"icon": "hall/clock", "x": 9, "y": 108, "width": 16, "height": 16, "tooltip": "{structure.tip}"},
+        {"text": "{structure.time}", "x": 29, "y": 113, "style": "armoury_text", "tooltip": "{structure.tip}"},
+        {
+          "when": "{structure.ready}",
+          "then": [
+            {
+              "button": "armoury_button",
+              "x": 8,
+              "y": 130,
+              "width": 86,
+              "height": 19,
+              "label": {"key": "clans.camp.hall.build.name"},
+              "label_style": "armoury_text",
+              "hover": "armoury_light",
+              "pressed": true,
+              "on_click": {"call": "blueprint", "args": {"structure": "{structure.id}"}}
+            }
+          ],
+          "else": [
+            {
+              "button": "armoury_disabled",
+              "x": 8,
+              "y": 130,
+              "width": 86,
+              "height": 19,
+              "label": {"key": "clans.camp.hall.build.name"},
+              "label_style": "armoury_empty",
+              "tooltip": "{structure.tip}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exit": {"label": {"key": "clans.camp.hall.close"}, "width": 80}
+}

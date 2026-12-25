@@ -110,7 +110,7 @@ public class CampConstruction implements ConstructionSite {
         return salvageBin.refund(site, type.getFlags().getDemolishRefund());
     }
 
-    /** Every job is worked by a crew of Builders. */
+    /** Every job is worked by a crew of Workers. */
     @Override
     public @NotNull List<JobRule> jobRules() {
         return List.of(crews);

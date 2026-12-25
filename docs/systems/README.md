@@ -8,13 +8,15 @@ update it in the same pull request when the code changes. `AGENTS.md` covers the
 |---|---|
 | [core-dependency-injection.md](core-dependency-injection.md) | Dagger components, `CoreServices`, features, content sets and typed config |
 | [core-network.md](core-network.md) | Roles, NATS, the Placement, Sessions, Clans and Ledger services, drains, the image and the cluster |
+| [build-server.md](build-server.md) | The server builders work on: who gets in, and when it starts and stops |
 | [core-sites.md](core-sites.md) | Sites, instances, residency, crews and owned sites |
 | [core-construction.md](core-construction.md) | Structures, jobs, checks, blueprints and structure views |
-| [core-settlers.md](core-settlers.md) | Settlers: rosters, rolling, crews, wages, morale, recruiting and bodies |
+| [core-settlers.md](core-settlers.md) | Settlers: rosters, rolling, crews, recruiting and bodies |
 | [core-mob-ai.md](core-mob-ai.md) | Code-driven mobs: AI components, arbitration, navigation and animation |
 | [core-cutscenes.md](core-cutscenes.md) | Camera and dialogue cutscenes |
 | [core-dialogs.md](core-dialogs.md) | Full-screen custom dialogs: the dialog canvas library |
 | [core-gui-screens.md](core-gui-screens.md) | GUI screen files: the schema, the runtime and pack generation |
+| [core-hud.md](core-hud.md) | The HUD: the frame around the hotbar and the skill slots |
 | [core-item-access.md](core-item-access.md) | Item capability gating by scope |
 | [clans-camps.md](clans-camps.md) | Camps: records, structures, upgrades and settlers |
 | [clans-sailing.md](clans-sailing.md) | Voyages, ships and crews |
@@ -29,5 +31,3 @@ update it in the same pull request when the code changes. `AGENTS.md` covers the
 - A gamer's `BossBarOverlay` and `BossBarQueue` are cleared on quit, but the `Gamer` can outlive a quick rejoin. Re-add
   per-player overlays on `ClientJoinEvent`, not `AsyncClientLoadEvent`, and reuse one `DisplayObject` per feature
   (remove, then add) so a double join still leaves one.
-- `PlayerHeadProvider.head(...)` always returns a painted head: a bundled question mark until the skin loads, and the
-  old head while a refresh runs. Key any memo on the exact `(scale, top)` you paint.

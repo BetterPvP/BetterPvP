@@ -4,7 +4,7 @@
 // Projects
 rootProject.name = "BetterPvP"
 // Projects, grouped by kind. Each keeps its name, so project(":core") works wherever its directory is.
-listOf("core", "clans", "champions", "progression", "shops", "game", "proxy").forEach {
+listOf("core", "clans", "champions", "progression", "shops", "game", "proxy", "buildserver").forEach {
     include(":$it")
     project(":$it").projectDir = file("plugins/$it")
 }
@@ -12,11 +12,11 @@ listOf("placement-service", "sessions-service", "clans-service", "ledger-service
     include(":$it")
     project(":$it").projectDir = file("services/$it")
 }
-listOf("network-protocol", "clans-protocol", "sessions", "ledger").forEach {
+listOf("build-mod-protocol", "network-protocol", "clans-protocol", "sessions", "ledger").forEach {
     include(":$it")
     project(":$it").projectDir = file("protocol/$it")
 }
-listOf("structure-format", "metrics", "service-lease").forEach {
+listOf("structure-format", "datapoint-types", "metrics", "service-lease", "hotswap-agent").forEach {
     include(":$it")
     project(":$it").projectDir = file("libs/$it")
 }
@@ -97,6 +97,7 @@ dependencyResolutionManagement {
             plugin("paperweight-userdev", "io.papermc.paperweight.userdev").versionRef("paperweight")
 
             // Library - Kyori Adventure (does not come with Paper)
+            library("adventure-nbt", "net.kyori:adventure-nbt:5.2.0")
             library("mini-placeholders", "io.github.miniplaceholders:miniplaceholders-api:3.1.0")
 
             // Library - Jackson
@@ -135,6 +136,7 @@ dependencyResolutionManagement {
             // Library - WorldEdit
             library("fawe", "com.fastasyncworldedit", "FastAsyncWorldEdit-Core").version("2.16.1")
             library("fawebukkit", "com.fastasyncworldedit", "FastAsyncWorldEdit-Bukkit").version("2.16.1")
+            library("fawelibs", "com.fastasyncworldedit", "FastAsyncWorldEdit-Libs-Core").version("2.16.1")
 
             // Library - Mythic
             library("mythic", "io.lumine", "Mythic-Dist").version("5.14.0-SNAPSHOT")
@@ -147,7 +149,6 @@ dependencyResolutionManagement {
             // Library - Protocol
             library("libsdisguises", "me.libraryaddict.disguises", "libsdisguises").version("26.9.26")
             library("packetevents", "com.github.retrooper", "packetevents-spigot").version("2.14.0")
-            library("mcprotocollib", "org.geysermc.mcprotocollib", "protocol").version("26.3-4")
 
             // Library - Dagger
             version("dagger", "2.60.1")

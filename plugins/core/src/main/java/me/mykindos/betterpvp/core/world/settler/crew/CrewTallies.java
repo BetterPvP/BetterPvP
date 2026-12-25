@@ -10,10 +10,6 @@ import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureClaimedEvent;
 import me.mykindos.betterpvp.core.world.construction.StructureRemovedEvent;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
-import me.mykindos.betterpvp.core.world.settler.Settler;
-import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.SettlerSite;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -31,7 +27,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -44,7 +39,6 @@ public class CrewTallies implements Listener {
 
     private final ConstructionSites sites;
     private final StructureStatusTracker tracker;
-    private final SettlerService settlers;
     private final SiteInstances instances;
     private final CrewRule rule;
 
@@ -52,11 +46,9 @@ public class CrewTallies implements Listener {
 
     @Inject
     CrewTallies(@NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
-                @NotNull SettlerService settlers,
                 @NotNull SiteInstances instances, @NotNull CrewRule rule) {
         this.sites = sites;
         this.tracker = tracker;
-        this.settlers = settlers;
         this.instances = instances;
         this.rule = rule;
     }
@@ -120,33 +112,23 @@ public class CrewTallies implements Listener {
             entry.job = job;
         }
 
-        final Map<UUID, BuilderStats> crew = crew(key, structure, job);
-        final CrewLimits limits = rule.limits(key);
+        final Map<UUID, Double> crew = strengths(key, job);
         if (done) {
-            entry.running.finish(crew, limits, job.progress(now), now);
+            entry.running.finish(crew, job.progress(now), now);
             entry.last = entry.running;
             entry.running = null;
         } else {
-            entry.running.sample(crew, limits, job.progress(now), job.isHeld(), now);
+            entry.running.sample(crew, job.progress(now), job.isHeld(), now);
         }
     }
 
-    /** What each working Builder on {@code job}'s crew brings, by settler id, leaving out anyone on strike. */
-    private @NotNull Map<UUID, BuilderStats> crew(@NotNull SiteKey key, @NotNull PlacedStructure structure,
-                                                  @NotNull Job job) {
-        final SettlerSite owner = settlers.site(key).orElse(null);
-        if (owner == null) {
-            return Map.of();
-        }
-        final List<Settler> crew = rule.crew(key, job).stream()
-                .filter(settler -> settler.getState() != SettlerState.STRIKING)
-                .toList();
-        final Map<UUID, BuilderStats> stats = new LinkedHashMap<>();
-        for (Settler settler : crew) {
-            final Optional<BuilderStats> brings = owner.builderStats(key, settler, structure, job, crew);
-            brings.ifPresent(found -> stats.put(settler.getId(), found));
-        }
-        return stats;
+    /** The strength of each Worker on {@code job}'s crew, by settler id. */
+    private @NotNull Map<UUID, Double> strengths(@NotNull SiteKey key, @NotNull Job job) {
+        final CrewNumbers numbers = rule.numbers(key);
+        final Map<UUID, Double> strengths = new LinkedHashMap<>();
+        rule.crew(key, job).forEach(worker ->
+                strengths.put(worker.getId(), numbers.strength(worker.getRarity())));
+        return strengths;
     }
 
     /** The job a structure is being tallied for, which stays set once it finishes so it is not tallied again. */

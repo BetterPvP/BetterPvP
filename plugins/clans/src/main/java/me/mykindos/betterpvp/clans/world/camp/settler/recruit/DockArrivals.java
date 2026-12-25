@@ -148,7 +148,7 @@ public class DockArrivals implements Listener {
     private @NotNull ModeledNPC spawn(@NotNull Waiting waiting, @NotNull SettlerCandidate candidate,
                                       @NotNull Location at) {
         final Settler settler = candidate.getSettler();
-        final long price = recruitment.price(waiting.key, candidate);
+        final long price = candidate.getPrice();
         final Component role = price <= 0
                 ? Translations.component("clans.settler.recruit.free").color(NamedTextColor.GREEN)
                 : Translations.component("clans.settler.recruit.price",

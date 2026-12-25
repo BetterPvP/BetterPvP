@@ -2,7 +2,7 @@
 
 Production runs on k3s across several machines, see [NODES.md](NODES.md).
 
-One command sets up a box: a k3d cluster, its secrets and Argo CD. Argo CD then installs everything below from `camps/main` and keeps it in sync, so a merge there rolls out by itself.
+One command sets up a box: a k3d cluster, its secrets and Argo CD. Argo CD then installs everything below from `camps/main` and keeps it in sync, so a change to `deploy/` alone applies once merged there. New images wait for the `Roll out the network` action. `camps/main` stands in for `master` until the camps update merges into it. `BPVP_REVISION` and the workflow triggers move to `master` then.
 
 | Piece | Version |
 |---|---|
@@ -53,10 +53,12 @@ Run it again only to change a setting below. A setting given once stays until a 
 | `FORWARDS` | `1` | `0` to leave out the port forwards that `up.sh` sets up when it runs as root with systemd |
 | `GHCR_USER`, `GHCR_TOKEN` | | A GitHub login that can read the image. Save the token with the team's secrets |
 | `ASSETS_BUCKET`, `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | | Read-only build assets access. Unset, servers start without worlds, structures and models |
+| `BUILD_STORE_REPOSITORY`, `BUILD_STORE_AWS_ACCESS_KEY_ID`, `BUILD_STORE_AWS_SECRET_ACCESS_KEY`, `BUILD_STORE_RESTIC_PASSWORD` | | Where the build server keeps builds, see [The build server](#the-build-server). Unset, no build can be made or opened |
+| `ASSETS_PUBLISH_AWS_ACCESS_KEY_ID`, `ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY` | | The key the build server publishes builds with, see [The build server](#the-build-server). Unset, nobody can publish from the game |
 | `SERVER_MEMORY` | `3Gi` | Memory limit of each Paper server |
 | `SERVER_MEMORY_REQUEST` | `2200Mi` | Memory the scheduler sets aside for each Paper server |
 | `NODE_MEMORY` | host RAM less 6 GB | Memory of the k3d node, for example `24g`. The node evicts pods when less than 1 GB is free. Applies only when `up.sh` creates the cluster |
-| `ROLES` | `spawn resource camp dungeon event` | The role fleets to run. The others are stopped |
+| `ROLES` | `spawn resource camp dungeon event build` | The role fleets to run. The others are stopped |
 | `BUFFER_MAX` | | The most servers any role's autoscaler may run, for a small machine |
 | `PUBLIC_ADDRESS` | `betterpvp.net` | Where players join, as a host or `host:port`. Outdated proxies move their players there instead of disconnecting them, see [Outdated servers](#outdated-servers) |
 | `CLUSTER` | `bpvp` | The k3d cluster name |
@@ -126,11 +128,32 @@ The manifests still come from git. To try a change to them, push the branch and 
 
 To run a box on one commit as a whole, use `deploy/pin.sh <commit>`. It resolves the full SHA, pins the images and the charts to it, and adds a worktree of that commit beside the checkout (`pin-<sha>`), so its own `deploy/check.sh` checks it while the shared checkout stays where it is. `deploy/pin.sh ci` goes back to CI's images and the revision the box followed before, and removes those worktrees. The commit has to be pushed and built by CI.
 
+### One role from your checkout
+
+`deploy/dev.sh` tries uncommitted plugin changes on one role of a k3d box. It runs on your machine and reaches the box over SSH, as `testbox` unless `BPVP_BOX` names another host.
+
+```bash
+deploy/dev.sh push camp     # a new server with your plugins, about 90 seconds
+deploy/dev.sh swap camp     # changed classes into that running server, about 15 seconds
+deploy/dev.sh status        # what each role runs
+deploy/dev.sh reset camp    # back to the jars of the image
+```
+
+`push` builds the plugin jars, where Gradle skips every module that did not change, and sends only the files that differ from what the role's server runs. It mounts the new jars over the image's in the role's fleet, so that role gets a new server the way a roll-out does and the other servers keep running. Later pushes add to earlier ones until `reset`. When a plugin fails to start, the role goes back to what it ran before, also when the push was interrupted.
+
+`swap` changes every server of the role that runs the last push, without a restart or anyone disconnected. Every push loads the agent in `libs/hotswap-agent`, which redefines the changed classes. The JVM only takes new method bodies and new classes in packages that are already loaded. An added or removed method, field, lambda, or nested or anonymous class is refused with the class's name and changes nothing, and needs a `push`. So does code that already ran, such as a constructor or `enable()`, and any file that is not a class, such as a translation.
+
+- Needs Java 25 on both machines and `private/` checked out for the private jars.
+- It leaves out services, the proxy, third-party plugins and `docker/server`. Those still need an image.
+- A new migration is refused, because every role shares the database and `reset` does not take it back. `ALLOW_MIGRATIONS=1` pushes it anyway.
+- Any sync of the `network` app, such as a pin or a roll-out, also puts the role back on its image.
+- It refuses to run on anything but a k3d cluster. Merges still go through CI.
+
 ### Managed Postgres
 
 `POSTGRES=managed` points every service and server at a managed Postgres, and the cluster runs no Postgres of its own. On DigitalOcean:
 
-1. Create the databases `betterpvp` and `ledger` and a user for the network.
+1. Create the databases `betterpvp` and `ledger` and a user for the network. For the build server, also create the database `luckperms` with a user of its own.
 2. Add a connection pool for each database in Transaction mode, named after the database and using that user.
 3. Add the cluster's nodes to the database's trusted sources.
 4. Put the pools' host, port, user and password in the `postgres-managed` secret. Both pools share the host and port.
@@ -143,7 +166,15 @@ kubectl -n bpvp create secret generic postgres-managed --from-literal=host=<pool
 POSTGRES=managed deploy/up.sh
 ```
 
-Save the password with the team's secrets. Every connection uses `sslmode=require` and `prepareThreshold=0`. Data already in the cluster's Postgres is not copied over.
+LuckPerms listens for changes, which a pool in Transaction mode can't pass on, so it connects to the database itself:
+
+```bash
+read -rs LUCKPERMS_PASSWORD
+kubectl -n bpvp create secret generic luckperms --type=kubernetes.io/basic-auth --from-literal=address=<database host>:<port> \
+  --from-literal=username=<luckperms user> --from-literal=password="$LUCKPERMS_PASSWORD"
+```
+
+Save the passwords with the team's secrets. Every other connection uses `sslmode=require` and `prepareThreshold=0`. Data already in the cluster's Postgres is not copied over.
 
 Everything works through the pool, the migrations included. Published content and resource pack releases reach the servers and proxies as notices on NATS, sent by whichever server holds the release watch, which reads Postgres every few seconds.
 
@@ -162,12 +193,15 @@ Everything works through the pool, the migrations included. Published content an
 | `camp` | camp | 1 ready spare, up to 100 |
 | `dungeon` | dungeon | 1 ready spare, up to 20 |
 | `event` | event | 0. Set to 1 when an event is scheduled |
+| `build` | build | 0. Placement starts one when a builder types `/server build` |
 
 ```bash
 kubectl -n bpvp scale fleet event --replicas 1
 ```
 
 Each role has a Shulker `MinecraftServerFleet` named `<role>-template`, kept at no servers, which Shulker builds the server config from. On every sync of the `network` app, the `fleet-sync` Job copies its Agones Fleet into the role's own Fleet with the counters (`players`, `camp-slots`) from `fleets` in `network/values.yaml`, loose health, a 3 minute stop grace and a console. A new Fleet starts with `replicas` from there, and a running one keeps what its autoscaler, Placement or `kubectl scale` gave it. Buffers become FleetAutoscalers. Server settings are in `network/templates/servers.yaml`.
+
+`fleet-sync` also mounts `/var/lib/bpvp-assets` of the node into every server, where servers on that node share the worlds, structures and models they download, see [Shared downloads](../docker/server/README.md#shared-downloads). It holds one version of each. Deleting it is safe, and the next server downloads what it needs.
 
 Servers stay healthy for Agones while Paper runs, so a slow start or a long tick never gets one deleted.
 
@@ -304,6 +338,55 @@ Staff (Helper and up) move with `/server <label or GameServer name>`. Placement 
 ```bash
 kubectl -n bpvp get gameservers -L agones.dev/sdk-label
 ```
+
+## The build server
+
+Builders work on a server of role `build`, see [docs/systems/build-server.md](../docs/systems/build-server.md). LuckPerms on the proxies and on that server decides who gets in, and Core ranks count for nothing there. It has its own database, `luckperms`, and `up.sh` makes its login in the `luckperms` secret.
+
+A proxy installs LuckPerms when it starts, and only when the secret is there and the database answers. So on a box from before the secret, and on a new box once Postgres is up, run `up.sh` and then restart the proxies. That disconnects their players:
+
+```bash
+kubectl -n bpvp delete pods -l app.kubernetes.io/component=proxy
+```
+
+Until then nobody can use the build server, and everything else works as usual.
+
+Set the groups up once, in the console of a build server, since a proxy's console takes no input:
+
+```bash
+kubectl -n bpvp scale fleet build --replicas 1
+kubectl -n bpvp get gameservers -l betterpvp.net/role=build
+kubectl -n bpvp attach -i <server> -c minecraft-server   # Ctrl+C leaves the server running
+```
+
+```
+lp creategroup builder
+lp group builder permission set betterpvp.build.join true
+lp group builder permission set worldedit.* true
+lp group builder permission set fawe.bypass true
+lp group builder permission set voxelsniper.* true
+lp group builder permission set mapper.use true
+lp creategroup leadbuilder
+lp group leadbuilder parent add builder
+lp group leadbuilder permission set betterpvp.build.publish true
+lp creategroup administrator
+lp group administrator parent add leadbuilder
+lp group administrator permission set betterpvp.build.send true
+```
+
+`lp user <name> parent add builder` then lets someone build. It counts at once on every proxy and on the build server. Finish with `kubectl -n bpvp scale fleet build --replicas 0`.
+
+Builds are kept in a restic repository of their own, apart from the published assets. `BUILD_STORE_REPOSITORY` can point beside them in the same bucket, such as `s3:s3.us-east-2.amazonaws.com/<assets bucket>/builds`. Give it an AWS key of its own that can list the bucket and read, write and delete under `builds/` only, so a build server can't change what is published. Make the password with `openssl rand -base64 32` and save it with the team's secrets, since nobody can read the builds without it. The build server makes the repository itself the first time.
+
+`betterpvp.build.publish` lets lead builders publish builds and delete uploads. Publishing adds versions to the build assets, which takes an AWS key of its own in `ASSETS_PUBLISH_AWS_*`, together with the read-only `ASSETS_*` ones. Only the build server gets it. The key needs these actions, on the bucket itself or on the paths in it:
+
+| Action | On |
+|---|---|
+| `s3:GetBucketLocation`, `s3:ListBucket` | the bucket |
+| `s3:GetObject`, `s3:PutObject` | `assets/*` |
+| `s3:DeleteObject` | `assets/locks/*` |
+
+It can't delete a published version that way, but whoever has it can overwrite one, so turn on versioning for the bucket. What is published reaches every cluster that reads the same bucket, when its servers start again. Servers whose image pins the build assets need a new image first.
 
 ## Look around
 

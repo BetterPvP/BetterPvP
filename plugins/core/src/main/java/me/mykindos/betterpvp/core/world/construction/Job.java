@@ -70,6 +70,11 @@ public class Job {
         return Math.clamp(current, 0.0, 1.0);
     }
 
+    /** Whether it has run at all. A job held since it was placed has not. */
+    public boolean hasStarted(long now) {
+        return progress(now) > 0;
+    }
+
     public boolean isDone(long now) {
         return progress(now) >= 1.0;
     }

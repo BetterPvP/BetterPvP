@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
-import me.mykindos.betterpvp.core.world.settler.Trait;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
@@ -25,7 +24,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
@@ -52,23 +50,14 @@ class CandidateMenu extends AbstractGui implements Windowed {
         final CampRecruitment recruitment = cards.getRecruitment();
 
         final ItemView.ItemViewBuilder identity = SettlerItems.identity(settler);
-        identity.lore(price(recruitment.price(site, candidate)));
+        identity.lore(price(candidate.getPrice()));
         if (candidate.getExpiresAt() > 0) {
             final long left = Math.max(0, candidate.getExpiresAt() - System.currentTimeMillis());
             identity.lore(Translations.component("clans.settler.recruit.waits",
                     Component.text(UtilTime.humanReadableFormat(Duration.ofMillis(left)))).color(NamedTextColor.GRAY));
         }
         setItem(4, new SimpleItem(identity.build()));
-        setItem(13, new SimpleItem(SettlerItems.profession(settler, settler.getProfession() == null ? null
-                : cards.getProfessions().find(settler.getProfession()).orElse(null)).build()));
-
-        final List<Trait> traits = settler.getTraits().stream()
-                .flatMap(id -> cards.getTraits().find(id).stream())
-                .toList();
-        final int first = 22 - traits.size() / 2;
-        for (int i = 0; i < traits.size(); i++) {
-            setItem(first + i, new SimpleItem(SettlerItems.trait(traits.get(i))));
-        }
+        setItem(13, new SimpleItem(SettlerItems.kind(settler)));
 
         final boolean allowed = cards.allows(viewer, site, SettlerAction.HIRE);
         setItem(29, button(Material.EMERALD, "clans.settler.recruit.hire", allowed, this::hire));

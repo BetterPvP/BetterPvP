@@ -1,0 +1,69 @@
+package me.mykindos.betterpvp.buildmod.protocol;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import me.mykindos.betterpvp.datapoint.DatapointType;
+import me.mykindos.betterpvp.datapoint.Shape;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+@DisplayName("Messages between the build mod and our servers")
+class BuildModCodecTest {
+
+    @Test
+    @DisplayName("every message arrives as it was sent")
+    void roundTrips() {
+        final Datapoint datapoint = new Datapoint("1", "ship_berth", "ship_berth", Shape.PERSPECTIVE,
+                List.of(new Datapoint.Position(-1.5, 64, 2)), 90, 0, Map.of("id", "north"));
+        final List<Object> messages = List.of(new Hello(3), new Press(Press.LEAVE),
+                new Buttons(List.of(new Buttons.Button(Press.LEAVE, "minecraft:oak_door", "Verlassen"))),
+                new OpenScreen(OpenScreen.BUILDS), new FindBuilds("spawn", 50), new EnterBuild("spawn"),
+                new CreateBuild("New spawn", "spawn"), new CreateBuild("New spawn", null),
+                new StartUpload(1, "ship.schem", 2), new UploadStatus(1, UploadStatus.REFUSED, 2, "Too big"), new FindUploads(),
+                new Uploads(List.of(new Uploads.Upload("a", "ship", Uploads.Upload.SCHEMATIC, 2)), true), new LoadUpload("a"),
+                new PublishOptions("New spawn", List.of(new PublishOptions.Place("Spawn", "Old spawn", List.of(new PublishOptions.Datapoint("arrival", true))))),
+                new PublishBuild("New spawn", "Spawn"), new PublishBuild("New spawn", null),
+                new DatapointTypeList(List.of(DatapointType.builder().id("dock").shape(Shape.BOX).build())),
+                new FindDatapoints(), new Datapoints(true, List.of("dock"), List.of(datapoint)), new PutDatapoint(1, datapoint), new DatapointChanged(datapoint),
+                new DatapointAnswer(1, "Id is missing", "id"), new RemoveDatapoint("1"), new DatapointRemoved("1"),
+                new FindChoices("shown_item", "item", "sword"), new Choices("shown_item", "item", "sword", 1, List.of("iron_sword")),
+                new BuildPage("spawn", 50, 51, "spawn", List.of(new BuildPage.Build("spawn", List.of("Mira"), true, true))));
+        for (Object message : messages) {
+            assertEquals(Optional.of(message), BuildModCodec.decode(BuildModCodec.encode(message)));
+        }
+    }
+
+    @Test
+    @DisplayName("the bytes of a file arrive as they were sent")
+    void fileParts() {
+        final UploadPart part = UploadPart.decode(UploadPart.encode(7, new byte[]{1, -2, 3})).orElseThrow();
+        assertEquals(7, part.getId());
+        assertArrayEquals(new byte[]{1, -2, 3}, part.getBytes());
+        assertEquals(Optional.empty(), UploadPart.decode(new byte[4]));
+    }
+
+    @Test
+    @DisplayName("fields from a newer version are skipped")
+    void skipsNewFields() {
+        assertEquals(Optional.of(new Press("leave")), decode("{'type':'press','action':'leave','new':{'a':1}}"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "x", "[]", "null", "{}", "{'type':'unknown'}", "{'type':[]}", "{'type':{}}", "{'type':null}",
+            "{'type':'hello','protocol':'x'}", "{'type':'press','action':{}}"})
+    @DisplayName("anything else counts as no message")
+    void refusesBrokenOnes(String text) {
+        assertEquals(Optional.empty(), decode(text));
+    }
+
+    private static Optional<Object> decode(String json) {
+        return BuildModCodec.decode(json.getBytes(StandardCharsets.UTF_8));
+    }
+}

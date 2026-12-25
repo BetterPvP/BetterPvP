@@ -48,6 +48,23 @@ because players carry that data between servers. To make a feature camp-only, ad
 The image also leaves out whole plugins a role has no use for (`docker/server/roles.json`). A camp server has no
 MythicMobs, MCPets, Store or Dungeons.
 
+## The build server
+
+Builders work on servers of the role `build`, which run none of the game plugins. The proxies answer for them, since
+Core is not there: `proxy/buildserver` handles `/server build`, `/send <player> build` and `/leave`, and passes every other
+`/server` and `/send` on to the game server. A proxy asks Placement for a `build` server every five seconds until one is
+up, for four minutes at most.
+
+Permissions are Velocity's, so a permission plugin on the proxies grants them. Core ranks do not count.
+
+| Permission | Allows |
+|---|---|
+| `betterpvp.build.join` | `/server build`, and joining the build server any way |
+| `betterpvp.build.send` | `/send <player> build`, which lets that player in for one visit. It takes no `all` |
+
+`BuildListener` checks every connection to a server of that role, so `/server`, a transfer or a reconnect gets nobody
+past it. Without a permission plugin nobody gets in.
+
 ## Transports
 
 `framework/net/` is how servers talk to each other, with nothing above it knowing what carries the messages.
@@ -120,6 +137,11 @@ server holding its lease and a stale or misdirected arrival moves the player the
 put where their arrival says is sent home through `placement.join`, and to Spawn when home is the place that failed.
 On a camp server of a network, a player with no
 arrival is sent home the same way. Everywhere else a player with no arrival is left to `Residency`.
+
+Resource, camp and dungeon servers start on the `void` world, so that is where a player with no other place stands, as
+does one whose world closed under them. `VoidWorldListener` sends them to Spawn once they have been there for 15
+seconds, and tries again every 15 seconds if that fails. Operators and players waiting out a respawn hold stay. The
+world each role starts on is in `docker/server/default-worlds.json`.
 
 `LoginArrivals` claims the arrival while the player is still logging in, so a player sent to a site this server holds
 spawns in it. A login goes through these steps in order:
@@ -240,6 +262,12 @@ still names that server and gives that server nothing new for ten minutes, so th
 Free slots come from the Agones counter named in `[placement.fleets.<role>]` on Allocated GameServers of that fleet,
 as `capacity - count`. Camps count `camp-slots`, hubs count `players`. `[placement.sites]` maps a site id to its role. It
 matches each site's `role` in `sites.yml`, which is where its ready instances are kept.
+
+A fleet with `scale_from_zero`, such as `event`, sits at zero. Placement starts a server when one is asked for and none is
+Ready, and the ask after it has booted gets it. With `unwanted_after_seconds`, Placement stops what it started when
+nobody has asked for that long. A fleet with `replace_on_rollout = false` keeps the server it has through a rollout, and
+the next one started runs the new version. Placement's bundled config sets both for `build`.
+
 Placement needs a service account allowed to `list` `gameservers.agones.dev` and `create`
 `gameserverallocations.allocation.agones.dev` in its namespace. A site is sent to the GameServer's name, so a server's
 name (`core.info.server`) must equal its GameServer name.
@@ -253,6 +281,11 @@ and records an arrival so the camp server puts the player in it. A player in no 
 go, is placed at site `spawn` the same way. A player whose server drains (kicked with a reason keyed `ServerKicks.CLOSING`) or drops (no reason) is asked for
 again and moved there. Any other kick disconnects the player with its reason. When
 Placement has nowhere, the proxy disconnects the player rather than fall back to Velocity's try list.
+
+The proxy sends the resource packs on a player's first join and holds them in the configuration phase until every pack
+has loaded, because the client closes the pack prompt when it enters a world. The hold lasts 100 seconds at most, less
+than the 2 minutes a server keeps its claim on a player who hasn't joined. A player still downloading by then is let in,
+and one who never answered is disconnected.
 
 Each proxy announces who it has as plain publishes:
 
@@ -321,7 +354,7 @@ value, so two kills between the same clans on two servers at the same moment can
 
 **Ledger.** Every coin movement goes through `Ledger` (`core/framework/economy/ledger/`) as a list of `Movement`s with
 a reference. That covers daily rewards, coins dropped and picked up, loot coins, admin give and set, trades, shops, the
-auction house, camp spending and wages, clan banks, pillage and auction proceeds paid to a clan.
+auction house, camp spending, clan banks, pillage and auction proceeds paid to a clan.
 
 - `LedgerModule` is the only place the implementation is chosen. Role `all` uses `InProcessLedger`, which keeps
   balances on the server and journals every movement. Every other role uses `ServiceLedger`, which posts to the
@@ -388,10 +421,9 @@ and only vanish does.
 is local. `LeaderboardSync` announces which leaderboard moved and the servers told re-read it. What travels is the
 name, never the standing.
 
-**Clan alerts.** `ClanAlerts` tells every online member of a clan something. Members on this server hear it at once and
-`clans.alert` carries the clan id, the message as Gson JSON and an optional sound to the rest. `alertElsewhere` skips
-this server, for a caller that has already told everyone here. A pillage starting and a Lookout seeing a visitor land
-both go out this way.
+**Clan alerts.** `ClanAlerts` tells the online members of a clan something on every other server.
+`clans.alert` carries the clan id, the message as Gson JSON and an optional sound. A pillage starting goes out this way,
+after the server it starts on has told everyone there.
 
 **Respawn.** A clan member who dies anywhere respawns at their own camp's Barracks, sent through Placement. Players
 without a clan, and members whose camp cannot open, go to the main spawn (site `spawn`) when this server holds no
@@ -408,8 +440,8 @@ The entrypoint reads `BPVP_ROLE`, `BPVP_SERVER_NAME` (falling back to `SHULKER_S
 `BPVP_DB_HOST`, `BPVP_DB_NAME`, `BPVP_DB_USER`, `BPVP_DB_PASSWORD` or `BPVP_DB_PASSWORD_FILE`, `BPVP_DB_POOL`,
 `JAVA_OPTS`, `SERVER_ARGS` and the `ASSETS_*` variables. Any other config key is set with `BPVP_CONFIG_SET`, one
 `<file> <yq path> <value>` per line. The server lives in `/data`, files in `/config` are copied over it and `${CFG_*}`
-is filled from the environment, which is Shulker's layout. Build assets are pulled before Paper starts: every structure and
-world, and the ModelEngine models `docker/server/models.json` lists for the role.
+is filled from the environment, which is Shulker's layout. Build assets are pulled before Paper starts: every structure,
+and the ModelEngine models and worlds that `docker/server/models.json` and `worlds.json` list for the role.
 
 `.github/workflows/service-images.yml` builds `ghcr.io/betterpvp/<service>` for each service through
 `docker/service/Dockerfile`, and `ghcr.io/betterpvp/proxy`, which is Velocity with the proxy plugin. Its start script

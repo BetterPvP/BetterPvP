@@ -33,6 +33,31 @@ spec:
         env:
           - name: BPVP_ROLE
             value: {{ $role }}
+          {{- if eq $role "build" }}
+          {{- include "network.luckPerms" $ | nindent 10 }}
+          # Where builds are kept. restic reads these itself.
+          - name: RESTIC_REPOSITORY
+            valueFrom:
+              secretKeyRef: {name: build-store, key: repository, optional: true}
+          - name: RESTIC_PASSWORD
+            valueFrom:
+              secretKeyRef: {name: build-store, key: restic-password, optional: true}
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef: {name: build-store, key: access-key-id, optional: true}
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef: {name: build-store, key: secret-access-key, optional: true}
+          # Publishes builds. No other role gets this key.
+          - name: ASSETS_PUBLISH_AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef: {name: assets-publish, key: access-key-id, optional: true}
+          - name: ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef: {name: assets-publish, key: secret-access-key, optional: true}
+          - name: RESTIC_CACHE_DIR
+            value: /tmp/restic
+          {{- else }}
           - name: BPVP_DB_HOST
             valueFrom:
               secretKeyRef:
@@ -57,8 +82,10 @@ spec:
                 key: password
           - name: BPVP_DB_PARAMS
             value: {{ include "network.dbParams" $ }}
+          {{- end }}
           - name: JAVA_OPTS
             value: -XX:MaxRAMPercentage=60 -XX:+UseG1GC
+          {{- if ne $role "build" }}
           - name: BPVP_CONFIG_SET
             value: |
               plugins/Core/config.yml .core.nats.enabled true
@@ -71,6 +98,7 @@ spec:
               {{- range $fleet.config }}
               {{ . }}
               {{- end }}
+          {{- end }}
           - name: ASSETS_BUCKET
             valueFrom:
               secretKeyRef: {name: assets, key: bucket, optional: true}

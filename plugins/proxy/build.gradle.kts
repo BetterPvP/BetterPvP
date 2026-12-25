@@ -15,6 +15,7 @@ dependencies {
     implementation("org.tomlj:tomlj:1.1.1")
     implementation(libs.postgres)
     implementation(project(":network-protocol"))
+    implementation(project(":build-mod-protocol"))
     implementation(project(":sessions"))
     implementation(project(":service-lease"))
     // BouncyCastle is only for NKey and JWT sign-in, which the network does not use

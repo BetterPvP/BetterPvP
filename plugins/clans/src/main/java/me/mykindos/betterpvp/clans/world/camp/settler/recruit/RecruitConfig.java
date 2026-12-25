@@ -7,9 +7,9 @@ import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Value;
 import me.mykindos.betterpvp.clans.Clans;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerOdds;
 import org.bukkit.configuration.ConfigurationSection;
@@ -17,10 +17,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
-import java.util.Collection;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
@@ -31,20 +29,17 @@ import java.util.TreeMap;
 @Getter
 public class RecruitConfig implements Reloadable {
 
-    /** The milestone profession that means one rolled from the arrival odds. */
-    public static final String ANY = "any";
+    /** The milestone kind that means one rolled from the arrival odds. */
+    private static final String ANY = "any";
 
     @Getter(AccessLevel.NONE)
     private final Clans clans;
-    @Getter(AccessLevel.NONE)
-    private final CampProfessions professions;
 
     private Duration arrivalEvery = Duration.ofHours(4);
     private Duration arrivalWait = Duration.ofHours(2);
     private Map<Integer, Double> arrivalCounts = Map.of(1, 1.0);
     private SettlerOdds arrivalOdds = new SettlerOdds(Map.of(), Map.of());
     private Map<SettlerRarity, Long> arrivalPrices = Map.of();
-    private long campWideTraitPrice;
 
     private int boardSize = 4;
     private Duration boardRefresh = Duration.ofHours(12);
@@ -56,9 +51,8 @@ public class RecruitConfig implements Reloadable {
     private Map<Integer, Milestone> milestones = Map.of();
 
     @Inject
-    RecruitConfig(@NotNull Clans clans, @NotNull CampProfessions professions) {
+    RecruitConfig(@NotNull Clans clans) {
         this.clans = clans;
-        this.professions = professions;
         reload();
     }
 
@@ -82,7 +76,6 @@ public class RecruitConfig implements Reloadable {
         arrivalCounts = counts.isEmpty() ? Map.of(1, 1.0) : Map.copyOf(counts);
         arrivalOdds = odds(config, "arrivals");
         arrivalPrices = prices(config.getConfigurationSection("arrivals.prices"));
-        campWideTraitPrice = config.getLong("arrivals.common-with-camp-wide-trait", 2000);
 
         boardSize = config.getInt("hiring.candidates", 4);
         boardRefresh = hours(config.getDouble("hiring.refresh-hours", 12));
@@ -98,42 +91,17 @@ public class RecruitConfig implements Reloadable {
                 if (section == null) {
                     continue;
                 }
+                final String kind = section.getString("kind", ANY);
                 try {
-                    levels.put(Integer.parseInt(level), new Milestone(section.getString("profession", ANY),
+                    levels.put(Integer.parseInt(level), new Milestone(
+                            ANY.equals(kind) ? null : SettlerKind.valueOf(kind.toUpperCase(Locale.ROOT)),
                             SettlerRarity.valueOf(section.getString("rarity", "common").toUpperCase(Locale.ROOT))));
                 } catch (IllegalArgumentException exception) {
-                    log.warn("Milestone '{}' in settlers.yml has an unknown level or rarity", level).submit();
+                    log.warn("Milestone '{}' in settlers.yml has an unknown level, kind or rarity", level).submit();
                 }
             }
         }
         milestones = levels;
-
-        unknownProfessions().forEach((path, unknown) -> log.warn(
-                "{} in settlers.yml names unregistered professions {}, which roll as no profession", path, unknown)
-                .submit());
-    }
-
-    /** The unregistered professions each odds table and milestone names, by config path. */
-    @NotNull Map<String, List<String>> unknownProfessions() {
-        final Map<String, List<String>> unknown = new LinkedHashMap<>();
-        addUnknown(unknown, "arrivals.profession-odds", arrivalOdds.getProfessions().keySet());
-        addUnknown(unknown, "hiring.profession-odds", boardOdds.getProfessions().keySet());
-        milestones.forEach((level, milestone) -> {
-            if (!ANY.equals(milestone.getProfession())) {
-                addUnknown(unknown, "milestones." + level, List.of(milestone.getProfession()));
-            }
-        });
-        return unknown;
-    }
-
-    private void addUnknown(@NotNull Map<String, List<String>> unknown, @NotNull String path,
-                            @NotNull Collection<String> named) {
-        final List<String> names = named.stream()
-                .filter(profession -> !SettlerOdds.NONE.equals(profession) && !professions.isRegistered(profession))
-                .toList();
-        if (!names.isEmpty()) {
-            unknown.put(path, names);
-        }
     }
 
     private static @NotNull SettlerOdds odds(@NotNull ExtendedYamlConfiguration config, @NotNull String section) {
@@ -144,13 +112,11 @@ public class RecruitConfig implements Reloadable {
                 rarities.put(rarity, raritySection.getDouble(rarity.name().toLowerCase(Locale.ROOT), 0));
             }
         }
-        final Map<String, Double> professions = new LinkedHashMap<>();
-        final ConfigurationSection professionSection = config.getConfigurationSection(section + ".profession-odds");
-        if (professionSection != null) {
-            professionSection.getKeys(false).forEach(profession ->
-                    professions.put(profession, professionSection.getDouble(profession)));
+        final Map<SettlerKind, Double> kinds = new EnumMap<>(SettlerKind.class);
+        for (SettlerKind kind : SettlerKind.values()) {
+            kinds.put(kind, config.getDouble(section + ".kind-odds." + kind.name().toLowerCase(Locale.ROOT), 0));
         }
-        return new SettlerOdds(rarities, professions);
+        return new SettlerOdds(rarities, kinds);
     }
 
     private static @NotNull Map<SettlerRarity, Long> prices(@Nullable ConfigurationSection section) {
@@ -170,8 +136,8 @@ public class RecruitConfig implements Reloadable {
     /** The settler a clan is sent at one level. */
     @Value
     public static class Milestone {
-        /** A profession id, {@link #ANY} or "none". */
-        String profession;
+        /** Null for one rolled from the arrival odds. */
+        @Nullable SettlerKind kind;
         SettlerRarity rarity;
     }
 }

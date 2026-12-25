@@ -24,9 +24,9 @@ Root package, the rules and the data:
 | `ConstructionResult` | Done with the structure, or refused with a red translated reason |
 | `StructureCatalogue` | Every `StructureType`, by id |
 | `StructureType` | One kind of building, as code: tier, required structures, required zone tag, stages, flags, move, repair and upgrades |
-| `StructureStage` | One step of the stage chain: schematic, cost, build time, Workforce |
+| `StructureStage` | One step of the stage chain: schematic, cost, build time, minimum Workers |
 | `StructureFlags` | `movable`, `demolishable`, `selfRepairing`, `publicUse`, `startsBroken`, `demolishRefund` |
-| `StructureUpgrade` | One upgrade offered at a stage: cost, time, Workforce and an optional piece |
+| `StructureUpgrade` | One upgrade offered at a stage: cost, time and an optional piece |
 | `Holding` | Every structure one owner has in one place. Data only |
 | `PlacedStructure` | One structure: type, stage, position, condition, job, `disabledAt`, storage, picked upgrades |
 | `StructurePosition` | Anchor block and quarter turns |
@@ -84,7 +84,8 @@ the same reason the action would give.
   stage 0 build fits, the ledger can afford stage 0.
 - Move: allowed, the type is movable, no job, the new spot fits ignoring the structure itself, the move cost.
 - Advance: a next stage, Active with no job, requirements and gate for that stage, the bigger stage fits, its cost.
-- Upgrade: allowed, a known upgrade, its stage reached and not yet picked from, no job, Active, its cost.
+- Upgrade: allowed, a known upgrade, its stage reached and not yet picked from, no job, Active, its cost. A pick the type
+  no longer offers leaves its stage open.
 - `unavailable` and `upgradeUnavailable` take a `SiteKey` and work while the world is unloaded. They skip the fit.
 
 A required structure counts once it stands finished (`Holding.hasBuilt`). A world that is no site instance refuses a
@@ -103,8 +104,9 @@ move and an advance.
 
 A `Job` keeps its progress at a checkpoint and its rate since then. `progress(now)` is worked out from the clock, so a
 job finishes while its world is unloaded. Each `JobRule` from the site can hold a job or set its rate. Holds are named,
-and a job runs only with none. Rates from every rule multiply. Any change of pace takes a checkpoint first. Rules only
-govern running jobs, so a finished job waits to be claimed whatever changes around it.
+and a job runs only with none. Rates from every rule multiply. Any change of pace takes a checkpoint first. A rule with
+`holdsOnlyTheStart` never holds a job that has run at all (`Job.hasStarted`). Rules only govern unfinished jobs, so a
+finished job waits to be claimed whatever changes around it.
 
 `StructureStatusTracker.refresh` applies the rules, brings back self-repaired structures and fires
 `StructureStatusChangeEvent` for every status that changed since it last looked.

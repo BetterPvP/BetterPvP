@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.core.world.settler;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -26,37 +28,23 @@ public class Settler {
     /** What that line fills in. */
     private List<String> historyArgs = new ArrayList<>();
     private SettlerRarity rarity = SettlerRarity.COMMON;
-    /** Its profession id, or null for a settler with none. */
-    private @Nullable String profession;
-    /** Which of its profession's specialties it has, or null when the profession has none. */
-    private @Nullable String specialty;
-    /** Trait ids, in the order they were rolled. */
-    private List<String> traits = new ArrayList<>();
-    /** From -100 to 100, where 0 is neutral. */
-    private int morale;
-    /** When its morale last fell low enough to leave over, or 0 while it is not that low. */
-    private long unhappySince;
+    private SettlerKind kind = SettlerKind.RESIDENT;
     /** The workplace it is assigned to, or null when it has none. */
     private @Nullable String assignment;
-    private SettlerState state = SettlerState.IDLE;
-    /** How many jobs it has seen through to the end. */
-    private int jobsFinished;
     private long joinedAt;
-    /** When {@link #state} last changed. */
-    private long stateSince;
 
-    public boolean hasProfession(@NotNull String profession) {
-        return profession.equals(this.profession);
+    /** Reads a record that names a profession instead of a kind. */
+    @JsonSetter("profession")
+    void readProfession(@Nullable String profession) {
+        kind = "builder".equals(profession) ? SettlerKind.WORKER : SettlerKind.RESIDENT;
     }
 
-    public boolean hasTrait(@NotNull String trait) {
-        return traits.contains(trait);
+    @JsonIgnore
+    public boolean isWorker() {
+        return kind == SettlerKind.WORKER;
     }
 
-    public void changeState(@NotNull SettlerState state, long now) {
-        if (this.state != state) {
-            this.state = state;
-            this.stateSince = now;
-        }
+    public @NotNull SettlerState getState() {
+        return assignment == null ? SettlerState.IDLE : SettlerState.WORKING;
     }
 }

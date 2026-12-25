@@ -15,6 +15,11 @@ public interface JobRule {
     /** Whether the job must wait. */
     boolean holds(@NotNull SiteKey site, @NotNull PlacedStructure structure, @NotNull Job job);
 
+    /** Whether this rule only decides when a job may start. A job that has started is never held by it. */
+    default boolean holdsOnlyTheStart() {
+        return false;
+    }
+
     /** How many times faster than its base duration the job may run. Rates from every rule multiply. */
     default double rate(@NotNull SiteKey site, @NotNull PlacedStructure structure, @NotNull Job job) {
         return 1.0;

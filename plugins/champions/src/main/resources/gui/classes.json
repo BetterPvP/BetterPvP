@@ -1,5 +1,5 @@
 {
-  "canvas": { "width": 460, "height": 256 },
+  "canvas": { "width": 460, "height": 275 },
   "name": { "key": "champions.menu.classes.choose" },
   "state": { "roles": [] },
   "actions": ["role"],
@@ -11,24 +11,34 @@
   },
   "elements": [
     { "icon": "builds/classes_bg", "width": 460, "height": 256 },
+    { "icon": "hall/frame_bottom", "y": 256, "width": 460, "height": 19 },
     { "text": { "key": "champions.menu.classes.choose" }, "x": 60, "y": 9, "width": 340, "align": "center", "style": "armoury_title" },
     {
       "repeat": "roles", "as": "role", "max": 6,
-      "layout": { "row": { "x": 9, "y": 35, "cell": [72, 216], "gap": 2 } },
+      "layout": { "row": { "x": 29, "y": 35, "cell": [66, 207], "gap": 1 } },
       "children": [
-        { "button": "armoury_clear", "width": 72, "height": 216, "hover": "class_arch", "on_click": { "call": "role", "args": { "role": "{role.id}" } } },
-        { "icon": "builds/figure_niche_{role.id}", "x": 3, "y": 19, "width": 65, "height": 148, "frames": 16, "fps": 8, "on_click": { "call": "role", "args": { "role": "{role.id}" } } },
+        { "button": "armoury_clear", "width": 66, "height": 207, "hover": "class_arch", "on_click": { "call": "role", "args": { "role": "{role.id}" } } },
+        { "icon": "builds/figure_niche_{role.id}", "x": 3, "y": 15, "width": 60, "height": 138, "frames": 16, "fps": 8, "on_click": { "call": "role", "args": { "role": "{role.id}" } } },
         {
           "switch": "{role.traitCount}",
           "cases": {
-            "1": [ { "repeat": "role.traits", "as": "badge", "max": 1, "layout": { "row": { "x": 28, "y": 149, "cell": [16, 16], "gap": 2 } }, "children": [ { "use": "trait", "with": { "trait": "{badge}" } } ] } ],
-            "2": [ { "repeat": "role.traits", "as": "badge", "max": 2, "layout": { "row": { "x": 19, "y": 149, "cell": [16, 16], "gap": 2 } }, "children": [ { "use": "trait", "with": { "trait": "{badge}" } } ] } ],
-            "3": [ { "repeat": "role.traits", "as": "badge", "max": 3, "layout": { "row": { "x": 10, "y": 149, "cell": [16, 16], "gap": 2 } }, "children": [ { "use": "trait", "with": { "trait": "{badge}" } } ] } ]
+            "1": [ { "repeat": "role.traits", "as": "badge", "max": 1, "layout": { "row": { "x": 25, "y": 135, "cell": [16, 16], "gap": 2 } }, "children": [ { "use": "trait", "with": { "trait": "{badge}" } } ] } ],
+            "2": [ { "repeat": "role.traits", "as": "badge", "max": 2, "layout": { "row": { "x": 16, "y": 135, "cell": [16, 16], "gap": 2 } }, "children": [ { "use": "trait", "with": { "trait": "{badge}" } } ] } ],
+            "3": [ { "repeat": "role.traits", "as": "badge", "max": 3, "layout": { "row": { "x": 7, "y": 135, "cell": [16, 16], "gap": 2 } }, "children": [ { "use": "trait", "with": { "trait": "{badge}" } } ] } ]
           }
         },
-        { "text": "{role.name}", "x": 1, "y": 172, "width": 70, "align": "center", "wrap": true, "max_lines": 1, "style": "armoury_ribbon", "on_click": { "call": "role", "args": { "role": "{role.id}" } } },
-        { "text": "{role.shared}", "x": 1, "y": 190, "width": 70, "align": "center", "wrap": true, "max_lines": 1, "style": "armoury_quiet", "on_click": { "call": "role", "args": { "role": "{role.id}" } } },
-        { "text": "{role.own}", "x": 1, "y": 202, "width": 70, "align": "center", "wrap": true, "max_lines": 1, "style": "armoury_quiet", "on_click": { "call": "role", "args": { "role": "{role.id}" } } }
+        { "text": "{role.name}", "x": 1, "y": 159, "width": 64, "align": "center", "wrap": true, "max_lines": 1, "style": "armoury_ribbon", "on_click": { "call": "role", "args": { "role": "{role.id}" } } },
+        {
+          "when": "{role.long}",
+          "then": [
+            { "text": "{role.shared}", "x": 2, "y": 175, "width": 62, "align": "center", "wrap": true, "max_lines": 1, "style": "armoury_quiet", "on_click": { "call": "role", "args": { "role": "{role.id}" } } },
+            { "text": "{role.own}", "x": 2, "y": 187, "width": 62, "align": "center", "wrap": true, "max_lines": 2, "style": "armoury_quiet", "on_click": { "call": "role", "args": { "role": "{role.id}" } } }
+          ],
+          "else": [
+            { "text": "{role.shared}", "x": 2, "y": 180, "width": 62, "align": "center", "wrap": true, "max_lines": 1, "style": "armoury_quiet", "on_click": { "call": "role", "args": { "role": "{role.id}" } } },
+            { "text": "{role.own}", "x": 2, "y": 191, "width": 62, "align": "center", "wrap": true, "max_lines": 1, "style": "armoury_quiet", "on_click": { "call": "role", "args": { "role": "{role.id}" } } }
+          ]
+        }
       ]
     }
   ],

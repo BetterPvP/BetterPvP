@@ -267,7 +267,7 @@ class ConstructionServiceTest {
 
         siege[0] = true;
         tracker.refresh(worksite);
-        assertEquals(StructureStatus.PAUSED, hall.status(now.get()));
+        assertEquals(StructureStatus.PAUSED, hall.status(now.get()), "a started job still pauses for a siege");
 
         now.addAndGet(60 * MINUTE);
         siege[0] = false;
@@ -275,6 +275,43 @@ class ConstructionServiceTest {
         assertEquals(StructureStatus.UNDER_CONSTRUCTION, hall.status(now.get()), "time under siege did not count");
         assertTrue(events.stream().anyMatch(event -> event instanceof StructureStatusChangeEvent change
                 && change.getTo() == StructureStatus.PAUSED));
+    }
+
+    @Test
+    void aRuleThatHoldsOnlyTheStartNeverPausesAJobThatHasRun() {
+        final boolean[] shortHanded = {true};
+        site.rules.add(new JobRule() {
+            @Override
+            public @NotNull String id() {
+                return "crew";
+            }
+
+            @Override
+            public boolean holds(@NotNull SiteKey key, @NotNull PlacedStructure structure, @NotNull Job job) {
+                return shortHanded[0];
+            }
+
+            @Override
+            public boolean holdsOnlyTheStart() {
+                return true;
+            }
+        });
+        final PlacedStructure hall = build("hall").getStructure();
+        final Worksite worksite = sites.worksite(world).orElseThrow();
+        now.addAndGet(MINUTE);
+        tracker.refresh(worksite);
+        assertEquals(StructureStatus.PAUSED, hall.status(now.get()), "it has not started");
+
+        shortHanded[0] = false;
+        tracker.refresh(worksite);
+        now.addAndGet(MINUTE);
+        shortHanded[0] = true;
+        tracker.refresh(worksite);
+        assertEquals(StructureStatus.UNDER_CONSTRUCTION, hall.status(now.get()));
+
+        hall.getJob().hold("crew", now.get());
+        tracker.refresh(worksite);
+        assertEquals(StructureStatus.UNDER_CONSTRUCTION, hall.status(now.get()), "a job paused halfway goes on");
     }
 
     @Test
@@ -708,6 +745,15 @@ class ConstructionServiceTest {
         assertTrue(service.upgrade(player, world, hall.getId(), "tower").isSuccess());
         assertTrue(service.upgrade(player, world, hall.getId(), "lantern").isSuccess(), "stage 1 was never picked from");
         assertEquals(2, hall.getUpgrades().size());
+    }
+
+    @Test
+    void aPickTheTypeNoLongerOffersLeavesItsStageOpen() {
+        final PlacedStructure hall = finished("hall");
+        hall.getUpgrades().put(0, "gone");
+
+        assertTrue(service.upgrade(player, world, hall.getId(), "lantern").isSuccess());
+        assertEquals(Optional.of("lantern"), hall.upgradeAt(0));
     }
 
     @Test
@@ -1176,9 +1222,9 @@ class ConstructionServiceTest {
         public @NotNull List<StructureUpgrade> getUpgrades() {
             final ResourceCost five = ResourceCost.of(Map.of("wood", 5));
             return List.of(
-                    new StructureUpgrade("lantern", 0, five, Duration.ZERO, 0, null),
-                    new StructureUpgrade("bell", 0, five, Duration.ofMinutes(5), 0, null),
-                    new StructureUpgrade("tower", 1, five, Duration.ZERO, 0, null));
+                    new StructureUpgrade("lantern", 0, five, Duration.ZERO, null),
+                    new StructureUpgrade("bell", 0, five, Duration.ofMinutes(5), null),
+                    new StructureUpgrade("tower", 1, five, Duration.ZERO, null));
         }
     }
 }

@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "me.mykindos.betterpvp.buildmod.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["PlayerMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,141 +1,35 @@
-# Settler numbers. Every value is a starting point for balance testing. What exists (professions, traits) is code, how
-# much of it is here.
-
-# What each rarity means for a settler. traits: how many it rolls. trait-strength: what its trait effects are multiplied
-# by. stats: what its profession stats are multiplied by. trade-off-chance: the chance, from 0 to 1, that each trait it
-# rolls is a trade-off.
-rarities:
-  common: {traits: 1, trait-strength: 1.0, stats: 1.0, trade-off-chance: 0.30}
-  uncommon: {traits: 1, trait-strength: 1.25, stats: 1.25, trade-off-chance: 0.25}
-  rare: {traits: 2, trait-strength: 1.5, stats: 1.6, trade-off-chance: 0.15}
-  legendary: {traits: 3, trait-strength: 2.0, stats: 2.2, trade-off-chance: 0.05}
+# Settler numbers. Every value is a starting point for balance testing.
 
 population:
   # How many settlers a camp can have, by Great Hall stage. A camp without a finished Great Hall can have none.
   by-hall-stage: [6, 12, 20]
+  # How many of them can be Workers, by Great Hall stage, and how many more for each stage of a finished Workshop.
+  workers-by-hall-stage: [2, 3, 4]
+  workers-per-workshop-stage: 1
 
-# How many settlers of each profession can work at once. by-hall-stage follows the Great Hall like population does.
-# per-stage-of adds that many for every stage of a finished structure, so a Workshop at its second stage adds 2.
-professions:
-  builder:
-    by-hall-stage: [2, 3, 4]
-    per-stage-of:
-      workshop: 1
-  farmer:
-    by-hall-stage: [2, 2, 2]
-
-# What a Builder brings to a job, by rarity. workforce counts toward a job's threshold. speed is how many times faster
-# than its listed time it would run a job alone. efficiency is the share of its speed it adds when it is not the
-# fastest on the crew.
-builders:
-  common: {workforce: 2, speed: 1.0, efficiency: 0.50}
-  uncommon: {workforce: 3, speed: 1.25, efficiency: 0.60}
-  rare: {workforce: 4, speed: 1.6, efficiency: 0.75}
-  legendary: {workforce: 6, speed: 2.2, efficiency: 0.90}
-
-# Builder trades. resource and specialty: extra speed, as a share, on jobs whose cost is mostly that resource.
-# workforce: extra Workforce. compatible: trades it works best beside, counting fully on the crew with a bonus.
-trades:
-  mason: {resource: stone, specialty: 0.5, compatible: [carpenter, smith]}
-  carpenter: {resource: wood, specialty: 0.5, compatible: [mason, laborer]}
-  smith: {resource: iron, specialty: 0.5, compatible: [mason]}
-  laborer: {workforce: 1, compatible: [carpenter]}
-
-# Limits on one job's crew.
+# A job runs at its listed time with the minimum number of common Workers, set per structure stage in camps.yml. All
+# strength on the crew beyond that adds extra-speed for each point, up to max-speed times the listed speed, so two
+# extra common Workers make a job twice as fast.
 crews:
   max-size: 5
   max-speed: 4.0
-  compatible-bonus: 0.10
-  per-rarity: {rare: 2, legendary: 1}
+  extra-speed: 0.5
+  # How many common Workers a Worker of each rarity counts for in speed.
+  strength: {common: 1.0, uncommon: 1.25, rare: 1.6, legendary: 2.2}
 
-# How strong each trait is at common rarity. Rarer settlers multiply the good part by their trait-strength, and never
-# the cost of a trade-off. Shares are fractions, so 0.15 is 15%.
-traits:
-  steady_hands: {workforce: 1}
-  tireless: {speed: 0.15, min-hours: 2}
-  frugal: {refund: 0.05}
-  foreman: {crew-speed: 0.10}
-  quick_study: {speed-per-five-jobs: 0.05, max-speed: 0.25}
-  patcher: {speed: 0.20, refund: 0.20}
-  architects_eye: {speed: 0.15}
-  loner: {alone: 0.40, in-crew: -0.20}
-  greedy: {speed: 0.15, wage: 0.25}
-  brawny: {workforce: 2, speed: -0.10}
-  prodigy: {stats: 0.25}
-  homesick: {stats: 0.10, morale: -10}
-  bard: {morale: 5}
-  cook: {food: 0.25}
-  beloved: {floor: -10}
-  content: {floor: -20}
-  moody: {swing: 2, bonus: 0.30}
-  green_thumb: {growth: 0.10}
-  bountiful: {extra-drop: 0.10}
-  seasoned: {bonus: 0.20}
-  recruiter: {sooner: 0.15}
-  haggler: {discount: 0.10}
-  quartermaster: {capacity: 0.05}
-  chronicler: {prosperity: 0.03}
-
-# What settlers are paid from the camp's wage fund, in coins an hour, by profession and rarity. Professions not listed
-# are not paid. model: 'fixed' pays the fixed rates whatever a settler is doing, 'idle-working' pays the idle rate
-# while it waits for work and the working rate while it works. Unpaid settlers strike at once, and leave after
-# strike-hours still unpaid.
-wages:
-  model: fixed
-  strike-hours: 72
-  fixed:
-    builder: {common: 300, uncommon: 600, rare: 1200, legendary: 2500}
-  idle-working:
-    idle:
-      builder: {common: 150, uncommon: 300, rare: 600, legendary: 1250}
-    working:
-      builder: {common: 450, uncommon: 900, rare: 1800, legendary: 3750}
-
-# How settlers feel. Morale runs from -100 to 100 and sits at 0 when nothing is happening.
-# unpaid: every settler's morale while anyone is on strike over wages.
-# idle-after-hours, idle-per-hour, idle-floor: a settler with a profession and nowhere to work loses idle-per-hour for
-# every hour past idle-after-hours, down to idle-floor.
-# dismissal, dismissal-hours, dismissal-floor: each dismissal costs everyone dismissal, fading to nothing over
-# dismissal-hours. Together they cost no more than dismissal-floor.
-# food-max: the most food can add.
-# leave-below, leave-after-hours: a settler whose morale stays below leave-below that long leaves.
-morale:
-  unpaid: -25
-  idle-after-hours: 24
-  idle-per-hour: -1
-  idle-floor: -30
-  dismissal: -10
-  dismissal-hours: 48
-  dismissal-floor: -30
-  food-max: 30
-  leave-below: -40
-  leave-after-hours: 48
-
-# What Farmers at work do for the camp's farm, each at common strength. growth: crops grow that much faster, as a
-# share. extra-drop: the chance a harvested crop drops one more. Both grow with a Farmer's profession stats and
-# morale, and the whole farm stops at max-growth and max-extra-drop.
-farm:
-  growth: 0.10
-  extra-drop: 0.10
-  max-growth: 1.0
-  max-extra-drop: 0.5
-
-# A camp's Prosperity: each settler is worth its rarity's value, and the total is multiplied by 1 + the camp's
-# average morale / 200 and by any Chronicler. The leaderboard ranks camps by it.
+# A camp's Prosperity: the sum of its settlers' values by rarity. The leaderboard ranks camps by it.
 prosperity:
   values: {common: 10, uncommon: 20, rare: 40, legendary: 80}
 
 # Boats bringing settlers to a camp's Dock, only while the Dock is working. Each boat brings a number of candidates
-# rolled from count-odds, who wait wait-hours at the Dock. Odds are weights. A common candidate joins for free unless
-# it has a camp-wide trait, then it asks common-with-camp-wide-trait.
+# rolled from count-odds, who wait wait-hours at the Dock. Odds are weights.
 arrivals:
   every-hours: 4
   wait-hours: 2
   count-odds: {1: 50, 2: 35, 3: 15}
   rarity-odds: {common: 70, uncommon: 22, rare: 7, legendary: 1}
-  profession-odds: {builder: 40, farmer: 20, none: 40}
+  kind-odds: {worker: 50, resident: 50}
   prices: {common: 0, uncommon: 4500, rare: 15000, legendary: 60000}
-  common-with-camp-wide-trait: 2000
 
 # The hiring board at the Steward: candidates to hire for coins, a new set every refresh-hours or for reroll coins.
 hiring:
@@ -143,41 +37,42 @@ hiring:
   refresh-hours: 12
   reroll: 2000
   rarity-odds: {common: 60, uncommon: 28, rare: 10, legendary: 2}
-  profession-odds: {builder: 50, farmer: 20, none: 30}
+  kind-odds: {worker: 50, resident: 50}
   prices: {common: 5000, uncommon: 15000, rare: 50000, legendary: 200000}
 
-# Settlers a clan is sent when it reaches a clan level, who wait at the Dock until there is room. profession may be
-# 'any' for one rolled from the arrival odds, or 'none'.
+# Settlers a clan is sent when it reaches a clan level, who wait at the Dock until there is room. kind may be
+# 'any' for one rolled from the arrival odds.
 milestones:
-  5: {profession: builder, rarity: uncommon}
-  10: {profession: builder, rarity: rare}
-  25: {profession: farmer, rarity: rare}
-  50: {profession: any, rarity: legendary}
-  100: {profession: builder, rarity: legendary}
+  5: {kind: worker, rarity: uncommon}
+  10: {kind: worker, rarity: rare}
+  25: {kind: resident, rarity: rare}
+  50: {kind: any, rarity: legendary}
+  100: {kind: worker, rarity: legendary}
 
 # Settlers every new camp starts with, so it has a crew for its first jobs.
 starting-settlers:
-  - {profession: builder, rarity: common}
-  - {profession: builder, rarity: common}
+  - {kind: worker, rarity: common}
 
-# How settlers look. 'default' is used for anything a profession does not set, and for any model or skin that is
-# not installed yet, so settlers show up before their own models exist. A profession ('builder', 'farmer', or 'none'
-# for settlers without one) overrides it, and its 'rarities' section overrides that again for one rarity.
+# How settlers look. 'default' is used for anything a kind does not set, and for any model or skin that is not
+# installed yet, so settlers show up before their own models exist. A kind ('worker' or 'resident') overrides it, and
+# its 'rarities' section overrides that again for one rarity.
 # model: the ModelEngine model. skin: a blueprint whose bones replace the model's. idle, walk and work: animations,
-# where work plays while the settler stands at its workplace. size: how large it is shown.
+# where work plays while the settler stands at its workplace. A clip of another model is 'model:clip'. size: how large it is shown.
 looks:
-  default: {model: scene_market_1, skin: skin_farmer, idle: vendor_stand_2, walk: walk, work: vendor_stand_2, size: 1.0}
-  builder:
+  default: {model: scene_market_1, skin: skin_farmer, idle: vendor_stand_2, walk: customer_2_walk, work: vendor_table_1, size: 1.0}
+  worker:
     skin: settler_builder
-    work: work
-  farmer:
-    skin: settler_farmer
-    work: work
-  none:
+    work: 'scene_blacksmith_1:idle'
+  resident:
     skin: settler_wanderer
   # The Steward who runs the Great Hall. Not a settler, but looks like one.
   steward:
     skin: settler_steward
+
+# The texture each skin above wears, which menus draw a settler's portrait from. A skin not listed here wears the
+# texture of its own name.
+portraits:
+  skin_farmer: farmer
 
 # A settler's name is one first name and one byname.
 names:

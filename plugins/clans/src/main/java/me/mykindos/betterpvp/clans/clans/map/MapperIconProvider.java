@@ -37,8 +37,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Singleton
 public class MapperIconProvider implements Listener {
 
-    private static final String ICON_TAG = "icon";
-    private static final String CAPTION_TAG = "caption";
+    static final String ICON_TAG = "icon";
+    static final String CAPTION_TAG = "caption";
     private static final MapCursor.Type DEFAULT_TYPE = MapCursor.Type.RED_MARKER;
 
     private final Map<String, List<PointOfInterest>> iconsByWorld = new ConcurrentHashMap<>();

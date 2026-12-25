@@ -8,8 +8,9 @@ cd "$root" || exit 0
 input="$(cat)"
 stamp=".claude/.compile-stamp"
 
+# The client view is a Gradle build of its own, and compiling it would download Minecraft.
 files="$( { git diff --name-only HEAD; git ls-files --others --exclude-standard; } 2>/dev/null \
-  | grep -E '^(plugins|services|protocol|libs|tests)/[^/]+/src/[^/]+/.*\.(java|kt)$' | sort -u)"
+  | grep -E '^(plugins|services|protocol|libs|tests)/[^/]+/src/[^/]+/.*\.(java|kt)$' | grep -v '^tests/client-view/' | sort -u)"
 [ -z "$files" ] && exit 0
 
 fingerprint="$(for f in $files; do printf '%s %s\n' "$f" "$( [ -f "$f" ] && git hash-object "$f" 2>/dev/null)"; done | git hash-object --stdin)"

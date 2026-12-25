@@ -129,6 +129,12 @@ public class CutsceneManager implements Listener {
             UtilMessage.simpleMessage(player, "Cutscene", "You are already watching something.");
             return false;
         }
+        // Starting it would take the camera and then have its own dialogue refused.
+        if (cutscene.hasDialogue() && conversations.inConversation(player)) {
+            log.warn("Cutscene {} has dialogue, so it can't start while {} is in a conversation", cutscene.getId(),
+                    player.getName()).submit();
+            return false;
+        }
 
         final CutsceneSession session = new CutsceneSession(player.getUniqueId(), cutscene,
                 views.hasSeen(player.getUniqueId(), cutscene.getId()));
@@ -148,8 +154,12 @@ public class CutsceneManager implements Listener {
             // With a camera the player is already gated by spectator and the letterbox owns the screen, so the
             // conversation must not freeze them again, claim the action bar, or draw a second backdrop. Without one
             // there is nothing to composite into, and the conversation presents itself exactly as it always has.
-            conversations.start(player, cutscene.getDialogue(),
+            final boolean started = conversations.start(player, cutscene.getDialogue(),
                     cutscene.hasCamera() ? ConversationOptions.managedByCaller() : ConversationOptions.standalone());
+            if (!started) {
+                finish(session, false);
+                return false;
+            }
         }
         ensureTicking();
         return true;
@@ -258,6 +268,19 @@ public class CutsceneManager implements Listener {
         if (player == null) {
             abandon(session);
             return;
+        }
+
+        if (session.getDefinition().hasDialogue() && !conversations.inConversation(player)) {
+            if (!session.hasCamera()) {
+                finish(session, true);
+                return;
+            }
+            // The viewer took a way out of the dialogue, such as declining a tour. That isn't a completed viewing, so
+            // it doesn't unlock skipping the next time.
+            if (session.isWaitingOnDialogue()) {
+                finish(session, false);
+                return;
+            }
         }
 
         responder.syncResponder(player, session);

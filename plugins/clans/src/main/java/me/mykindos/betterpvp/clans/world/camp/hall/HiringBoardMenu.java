@@ -64,7 +64,7 @@ public class HiringBoardMenu extends AbstractGui implements Windowed {
             final ItemView.ItemViewBuilder view = SettlerItems.identity(candidate.getSettler())
                     .material(Material.PLAYER_HEAD)
                     .lore(Translations.component("clans.settler.recruit.price", CoinsTag.of(Component.text(
-                            UtilFormat.formatNumber((int) recruitment.price(key, candidate)), NamedTextColor.GOLD)))
+                            UtilFormat.formatNumber((int) candidate.getPrice()), NamedTextColor.GOLD)))
                             .color(NamedTextColor.GRAY));
             if (reserved) {
                 view.lore(Translations.component("clans.camp.upgrade.guest_quarters.reserved").color(NamedTextColor.AQUA))

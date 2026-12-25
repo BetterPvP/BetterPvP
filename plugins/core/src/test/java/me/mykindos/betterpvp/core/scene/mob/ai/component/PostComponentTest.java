@@ -9,9 +9,11 @@ import me.mykindos.betterpvp.core.scene.mob.animation.MobAnimation;
 import org.bukkit.Location;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.Optional;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -35,6 +37,7 @@ class PostComponentTest {
 
     private final MobFixture fixture = new MobFixture();
     private final AtomicReference<Location> post = new AtomicReference<>(fixture.at(20, 64, 0));
+    private final List<Location> before = new ArrayList<>();
     private final AtomicInteger asked = new AtomicInteger();
     private final FakeComponent lower = new FakeComponent("lower", AIControl.MOVE);
     private PostComponent component;
@@ -57,7 +60,11 @@ class PostComponentTest {
             created.setAnimation(MobAnimation.WORK, "work");
             component = new PostComponent(created, () -> {
                 asked.incrementAndGet();
-                return Optional.ofNullable(post.get());
+                final List<Location> way = new ArrayList<>(before);
+                if (post.get() != null) {
+                    way.add(post.get());
+                }
+                return way;
             }, fixture.clock()).rest(1000, 2000);
             created.getAi().add(component);
             created.getAi().add(lower);
@@ -71,10 +78,10 @@ class PostComponentTest {
     }
 
     @Test
-    void ac29_claimsMove() {
+    void ac29_claimsMoveAndLook() {
         mob();
 
-        assertEquals(EnumSet.of(AIControl.MOVE), component.getControls());
+        assertEquals(EnumSet.of(AIControl.MOVE, AIControl.LOOK), component.getControls());
     }
 
     @Test
@@ -87,6 +94,58 @@ class PostComponentTest {
         verify(fixture.pathfinder).moveTo(eq(fixture.at(20, 64, 0)), anyDouble());
         verify(fixture.handler, atLeastOnce()).playAnimation(eq("walk"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
         assertEquals(0, lower.starts);
+    }
+
+    @Test
+    void passesEachPointOnTheWayAndWorksOnlyAtTheLast() {
+        before.add(fixture.at(10, 64, 0));
+        final TestMob mob = mob();
+        hasPath(true);
+        mob.tick();
+        verify(fixture.pathfinder).moveTo(eq(fixture.at(10, 64, 0)), anyDouble());
+
+        fixture.moveBodyTo(fixture.at(10, 64, 0));
+        mob.tick();
+        verify(fixture.pathfinder).moveTo(eq(fixture.at(20, 64, 0)), anyDouble());
+        verify(fixture.handler, never()).playAnimation(eq("work"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+
+        fixture.moveBodyTo(fixture.at(20, 64, 0));
+        mob.tick();
+        verify(fixture.handler, atLeastOnce()).playAnimation(eq("work"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+    }
+
+    @Test
+    void asksForTheWayAgainWhenItWasLedOffBeforeItCouldSetOut() {
+        final FakeComponent higher = new FakeComponent("higher", AIControl.MOVE);
+        higher.canStart = false;
+        final TestMob mob = mob(created -> created.getAi().add(higher));
+        hasPath(true);
+        mob.tick();
+        higher.canStart = true;
+        mob.tick();
+        final int whileLedOff = asked.get();
+
+        fixture.moveBodyTo(fixture.at(-20, 64, 0));
+        higher.canStart = false;
+        tick(mob, 2);
+
+        assertEquals(whileLedOff + 1, asked.get());
+    }
+
+    @Test
+    void facesTheWayThePostFacesWhileWorking() {
+        final Location facing = fixture.at(20, 64, 0);
+        facing.setYaw(90);
+        post.set(facing);
+        final TestMob mob = mob();
+        hasPath(true);
+        mob.tick();
+        fixture.moveBodyTo(fixture.at(20, 64, 0));
+        mob.tick();
+
+        final ArgumentCaptor<Location> at = ArgumentCaptor.forClass(Location.class);
+        verify(mob.getBukkitMob(), atLeastOnce()).lookAt(at.capture());
+        assertEquals(19, at.getValue().getX(), 1e-6);
     }
 
     @Test

@@ -34,12 +34,12 @@ deposit:
 
 # The numbers for each structure. What a structure is (its tier, what it needs, whether it can move or be demolished)
 # is code. Each stage names the structure build it uses, what it costs and how long it takes. Stages run in order,
-# the first being what building it produces. Times are in seconds. workforce is how much Workforce a crew of Builders
-# needs for the job that takes the structure to that stage. Repairs and moves need half the stage it stands at.
+# the first being what building it produces. Times are in seconds. workers is how many Workers the
+# job that takes the structure to that stage needs to start. Repairs and moves need those of the stage it stands at.
 #
 # upgrades holds the numbers for each upgrade the structure offers. Which upgrades exist, and at which stage, is code.
-# cost and seconds are what fitting it takes (0 seconds fits it at once), workforce is what a crew needs to fit it,
-# piece is the build placed on the "upgrade:<id>" point in the structure's build, and settings are the upgrade's own.
+# cost and seconds are what fitting it takes (0 seconds fits it at once). It needs the Workers of the stage that offers
+# it. piece is the build placed on the "upgrade:<id>" point in the structure's build, and settings are the upgrade's own.
 structures:
   great_hall:
     icon: BELL
@@ -47,15 +47,15 @@ structures:
       - schematic: camps/great_hall_1
         cost: {}
         build-seconds: 0
-        workforce: 2
+        workers: 1
       - schematic: camps/great_hall_2
         cost: {wood: 400, stone: 300, iron: 50}
         build-seconds: 3600
-        workforce: 5
+        workers: 2
       - schematic: camps/great_hall_3
         cost: {wood: 900, stone: 800, iron: 200}
         build-seconds: 10800
-        workforce: 8
+        workers: 3
     move: {cost: {}, seconds: 0}
     repair: {cost: {wood: 50, stone: 50}, seconds: 300}
     upgrades:
@@ -63,28 +63,16 @@ structures:
         icon: BOOK
         cost: {wood: 120, stone: 60}
         seconds: 900
-        workforce: 2
         piece: camps/upgrades/standing_orders
       guest_quarters:
         icon: WHITE_BED
         cost: {wood: 300, stone: 150}
         seconds: 1800
-        workforce: 4
         piece: camps/upgrades/guest_quarters
-      wage_policy:
-        icon: GOLD_NUGGET
-        cost: {wood: 200, stone: 100, iron: 40}
-        seconds: 1800
-        workforce: 4
-        piece: camps/upgrades/wage_policy
-        settings:
-          # The most coins one member pays toward wages in a real day.
-          daily-cap: 500
       camp_ledger:
         icon: WRITABLE_BOOK
         cost: {wood: 80, stone: 40}
         seconds: 600
-        workforce: 2
         piece: camps/upgrades/camp_ledger
         settings:
           # How many entries a camp keeps, the oldest dropped first.
@@ -93,7 +81,6 @@ structures:
         icon: WHITE_BANNER
         cost: {wood: 500, stone: 400, iron: 100}
         seconds: 3600
-        workforce: 6
         piece: camps/upgrades/rival_board
         settings:
           # How many camps ranked just above and just below this one the board shows.
@@ -103,63 +90,35 @@ structures:
         icon: ARMOR_STAND
         cost: {wood: 600, stone: 500, iron: 150}
         seconds: 3600
-        workforce: 6
         piece: camps/upgrades/deputy_steward
-      feast_table:
-        icon: CAKE
-        cost: {wood: 100, stone: 40}
-        seconds: 600
-        workforce: 2
-        piece: camps/upgrades/feast_table
-        settings:
-          # Food points one feast takes, how long it lasts and the morale it gives every settler meanwhile.
-          cost: 320
-          hours: 24
-          morale: 15
-          # What each item is worth toward a feast, by item key.
-          food:
-            "minecraft:bread": 5
-            "minecraft:baked_potato": 5
-            "minecraft:cooked_cod": 5
-            "minecraft:cooked_salmon": 6
-            "minecraft:cooked_chicken": 6
-            "minecraft:cooked_mutton": 6
-            "minecraft:cooked_porkchop": 8
-            "minecraft:cooked_beef": 8
-            "minecraft:pumpkin_pie": 8
       prosperity_breakdown:
         icon: EMERALD
         cost: {wood: 250, stone: 150}
         seconds: 1800
-        workforce: 3
         piece: camps/upgrades/prosperity_breakdown
       great_bell:
         icon: BELL
         cost: {wood: 300, stone: 200, iron: 80}
         seconds: 2700
-        workforce: 5
         piece: camps/upgrades/great_bell
         settings:
           # How long a camp waits between rings.
           cooldown-hours: 24
-          # The morale every settler gets from a ring, and for how many minutes.
-          morale: 10
-          minutes: 120
   barracks:
     icon: RED_BED
     stages:
       - schematic: camps/barracks_1
         cost: {wood: 100, stone: 50}
         build-seconds: 600
-        workforce: 2
+        workers: 1
       - schematic: camps/barracks_2
         cost: {wood: 200, stone: 100, iron: 30}
         build-seconds: 1200
-        workforce: 4
+        workers: 2
       - schematic: camps/barracks_3
         cost: {wood: 400, stone: 225, iron: 90}
         build-seconds: 2700
-        workforce: 6
+        workers: 3
     move: {cost: {}, seconds: 0}
     repair: {cost: {wood: 30}, seconds: 180}
     upgrades:
@@ -167,7 +126,6 @@ structures:
         icon: BARREL
         cost: {wood: 60}
         seconds: 300
-        workforce: 2
         piece: camps/upgrades/supply_crate
         settings:
           # How often one member can be supplied.
@@ -178,7 +136,6 @@ structures:
         icon: WHITE_BED
         cost: {wood: 120, stone: 40}
         seconds: 600
-        workforce: 3
         piece: camps/upgrades/infirmary_cot
         settings:
           # How long one member waits between tended respawns.
@@ -190,19 +147,16 @@ structures:
         icon: SKELETON_SKULL
         cost: {wood: 60, stone: 20}
         seconds: 300
-        workforce: 2
         piece: camps/upgrades/casualty_board
       muster_roll:
         icon: WRITABLE_BOOK
         cost: {wood: 120, stone: 40, iron: 10}
         seconds: 600
-        workforce: 3
         piece: camps/upgrades/muster_roll
       second_door:
         icon: SPRUCE_DOOR
         cost: {wood: 150, stone: 60}
         seconds: 900
-        workforce: 3
         piece: camps/upgrades/second_door
   dock:
     icon: OAK_BOAT
@@ -210,14 +164,13 @@ structures:
       - schematic: camps/dock_1
         cost: {}
         build-seconds: 0
-        workforce: 2
+        workers: 1
     repair: {cost: {wood: 60}, seconds: 300}
     upgrades:
       harbourmaster:
         icon: SPYGLASS
         cost: {wood: 100, iron: 20}
         seconds: 600
-        workforce: 2
         piece: camps/upgrades/harbourmaster
         settings:
           # How long a camp waits between looking at or choosing the next boat.
@@ -228,30 +181,23 @@ structures:
       - schematic: camps/workshop_1
         cost: {wood: 150, stone: 100}
         build-seconds: 1200
-        workforce: 2
+        workers: 1
       - schematic: camps/workshop_2
         cost: {wood: 300, stone: 200, iron: 40}
         build-seconds: 2400
-        workforce: 4
+        workers: 2
       - schematic: camps/workshop_3
         cost: {wood: 600, stone: 450, iron: 120}
         build-seconds: 5400
-        workforce: 6
+        workers: 3
     move: {cost: {}, seconds: 0}
     repair: {cost: {wood: 40}, seconds: 180}
     demolish-refund: 0.0
     upgrades:
-      tool_rack:
-        icon: IRON_AXE
-        cost: {wood: 80, iron: 20}
-        seconds: 600
-        workforce: 2
-        piece: camps/upgrades/tool_rack
       salvage_bin:
         icon: COMPOSTER
         cost: {wood: 80, stone: 40}
         seconds: 600
-        workforce: 2
         piece: camps/upgrades/salvage_bin
         settings:
           # The share of what a structure cost to reach its stage that demolishing it gives back, when that is more
@@ -261,13 +207,11 @@ structures:
         icon: PAPER
         cost: {wood: 160, stone: 80, iron: 20}
         seconds: 1200
-        workforce: 4
         piece: camps/upgrades/build_queue
       rush_order:
         icon: CLOCK
         cost: {wood: 250, stone: 150, iron: 60}
         seconds: 1800
-        workforce: 6
         piece: camps/upgrades/rush_order
         settings:
           # What rushing a job costs, in coins for every minute it has left. Once a day per camp.
@@ -278,13 +222,11 @@ structures:
         icon: OAK_SIGN
         cost: {wood: 60, stone: 20}
         seconds: 300
-        workforce: 2
         piece: camps/upgrades/job_board
       surveyors_table:
         icon: CARTOGRAPHY_TABLE
         cost: {wood: 140, stone: 80, iron: 10}
         seconds: 900
-        workforce: 4
         piece: camps/upgrades/surveyors_table
         settings:
           # How long a surveyed next stage shows, in seconds.
@@ -293,7 +235,6 @@ structures:
         icon: WRITABLE_BOOK
         cost: {wood: 200, stone: 120, iron: 40}
         seconds: 1500
-        workforce: 6
         piece: camps/upgrades/crew_report
   storehouse:
     icon: CHEST
@@ -301,15 +242,15 @@ structures:
       - schematic: camps/storehouse_1
         cost: {wood: 120, stone: 60}
         build-seconds: 900
-        workforce: 2
+        workers: 1
       - schematic: camps/storehouse_2
         cost: {wood: 240, stone: 120, iron: 30}
         build-seconds: 1800
-        workforce: 4
+        workers: 2
       - schematic: camps/storehouse_3
         cost: {wood: 500, stone: 280, iron: 90}
         build-seconds: 4500
-        workforce: 6
+        workers: 3
     move: {cost: {}, seconds: 0}
     repair: {cost: {wood: 40}, seconds: 180}
     demolish-refund: 0.0
@@ -318,31 +259,26 @@ structures:
         icon: HOPPER
         cost: {wood: 80, stone: 30}
         seconds: 600
-        workforce: 2
         piece: camps/upgrades/sorting_table
       tally_board:
         icon: OAK_SIGN
         cost: {wood: 60}
         seconds: 300
-        workforce: 2
         piece: camps/upgrades/tally_board
       rank_lockbox:
         icon: IRON_BARS
         cost: {wood: 60, iron: 20}
         seconds: 600
-        workforce: 2
         piece: camps/upgrades/rank_lockbox
       item_finder:
         icon: SPYGLASS
         cost: {wood: 160, stone: 80, iron: 20}
         seconds: 1200
-        workforce: 4
         piece: camps/upgrades/item_finder
       remote_access:
         icon: ENDER_CHEST
         cost: {wood: 250, stone: 150, iron: 60}
         seconds: 1800
-        workforce: 6
         piece: camps/upgrades/remote_access
 
 # What each rank may do in its camp, until a clan changes it. RECRUIT, MEMBER, ADMIN, LEADER, and ALLY for members of
@@ -356,7 +292,7 @@ permissions:
   ally-containers: false
   # What each rank may do to the camp's settlers. The leader may always do everything, and allies nothing.
   settlers:
-    LEADER: [HIRE, ASSIGN, DISMISS, PAY]
-    ADMIN: [HIRE, ASSIGN, DISMISS, PAY]
-    MEMBER: [ASSIGN, PAY]
-    RECRUIT: [PAY]
+    LEADER: [HIRE, ASSIGN, DISMISS]
+    ADMIN: [HIRE, ASSIGN, DISMISS]
+    MEMBER: [ASSIGN]
+    RECRUIT: []

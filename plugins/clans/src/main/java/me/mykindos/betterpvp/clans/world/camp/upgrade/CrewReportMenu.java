@@ -68,7 +68,7 @@ public class CrewReportMenu extends AbstractGui implements Windowed {
                 .lore(tally.isFinished()
                         ? Translations.component("clans.camp.upgrade.crew_report.finished").color(NamedTextColor.GRAY)
                         : Translations.component("clans.camp.upgrade.crew_report.running").color(NamedTextColor.GREEN))
-                .lore(Translations.component("clans.camp.upgrade.crew_report.builders",
+                .lore(Translations.component("clans.camp.upgrade.crew_report.workers",
                         Component.text(tally.getShares().size(), NamedTextColor.WHITE)).color(NamedTextColor.GRAY));
     }
 
@@ -78,7 +78,7 @@ public class CrewReportMenu extends AbstractGui implements Windowed {
             return Translations.component(key, type.stageName(tally.getTargetStage()));
         }
         if (tally.getKind() == JobKind.FIT_UPGRADE && tally.getUpgrade() != null) {
-            return Translations.component(key, Translations.component("clans.camp.upgrade." + tally.getUpgrade() + ".name"));
+            return Translations.component(key, type.upgradeName(tally.getUpgrade()));
         }
         return Translations.component(key);
     }
@@ -89,29 +89,23 @@ public class CrewReportMenu extends AbstractGui implements Windowed {
                 .map(CampStructure.class::cast);
     }
 
-    private static @NotNull String format(double value) {
-        return String.format(Locale.ROOT, "%.2f", value);
-    }
-
     @Override
     public @NotNull Component getTitle() {
         return Translations.component("clans.camp.upgrade.crew_report.name");
     }
 
-    /** One job's Builders: each one's share of the work, the Speed the job could not use and how long it worked. */
+    /** One job's Workers: each one's share of the work and how long it worked. */
     private final class JobMenu extends AbstractGui implements Windowed {
 
         private JobMenu(@NotNull CrewTally tally) {
             super(9, 6);
             setItem(4, new SimpleItem(summary(tally)
-                    .lore(Component.empty())
-                    .lore(Translations.component("clans.camp.upgrade.crew_report.explain").color(NamedTextColor.GRAY))
                     .build()));
             final List<Map.Entry<UUID, CrewTally.Share>> shares = List.copyOf(tally.getShares().entrySet());
             if (shares.isEmpty()) {
                 setItem(22, new SimpleItem(ItemView.builder()
                         .material(Material.BARRIER)
-                        .displayName(Translations.component("clans.camp.upgrade.crew_report.no_builders")
+                        .displayName(Translations.component("clans.camp.upgrade.crew_report.no_workers")
                                 .color(NamedTextColor.GRAY))
                         .build()));
             }
@@ -127,10 +121,6 @@ public class CrewReportMenu extends AbstractGui implements Windowed {
                                         .color(NamedTextColor.GRAY)))
                         .lore(Translations.component("clans.camp.upgrade.crew_report.share",
                                 Component.text(Math.round(tally.shareOf(id) * 100) + "%", NamedTextColor.WHITE))
-                                .color(NamedTextColor.GRAY))
-                        .lore(Translations.component("clans.camp.upgrade.crew_report.wasted",
-                                Component.text(format(share.wastedSpeed()) + "x",
-                                        share.wastedSpeed() > 0 ? NamedTextColor.RED : NamedTextColor.GREEN))
                                 .color(NamedTextColor.GRAY))
                         .lore(Translations.component("clans.camp.upgrade.crew_report.worked",
                                 Component.text(UtilTime.humanReadableFormat(Duration.ofMillis(share.getMillis())),

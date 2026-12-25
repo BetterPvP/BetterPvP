@@ -2,15 +2,13 @@ package me.mykindos.betterpvp.core.cutscene.camera;
 
 import dev.brauw.mapper.Mapper;
 import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.tag.PatternTag;
-import dev.brauw.mapper.tag.RegionScope;
-import dev.brauw.mapper.tag.TagRegistry;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.utilities.MapperHelper;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.datapoint.MapperTags;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.event.EventHandler;
@@ -18,6 +16,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.server.ServerLoadEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -69,10 +68,7 @@ public class CameraMarkers implements Reloadable, Listener {
         tagsRegistered = true;
 
         try {
-            final RegionScope camera = RegionScope.names(CAMERA_POINT);
-            final TagRegistry tags = Mapper.get().getTagRegistry();
-            tags.register(new PatternTag("id", "id:.+", "id:<text>",
-                    "Names this camera angle, so a cutscene shot can point at it", true, camera));
+            MapperTags.register(Mapper.get().getTagRegistry(), List.of(CameraDatapoints.CAMERA));
             Mapper.get().getValidationRegistry().register(new CameraValidator());
         } catch (Throwable throwable) {
             // Editor convenience only - it must never stop cutscenes from playing. Throwable, not Exception: an older

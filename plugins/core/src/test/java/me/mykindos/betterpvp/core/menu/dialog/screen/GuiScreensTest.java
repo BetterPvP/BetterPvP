@@ -6,8 +6,11 @@ import me.mykindos.betterpvp.core.menu.dialog.DialogSender;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.ObjectComponent;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.object.PlayerHeadObjectContents;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +25,8 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -123,6 +128,51 @@ class GuiScreensTest {
                 .build();
 
         assertTrue(screens.validate(screen).stream().anyMatch(problem -> problem.contains("with a backdrop")));
+    }
+
+    @Test
+    @DisplayName("a portrait is a player head whose color carries its size and how far down its row it starts")
+    void portraitMarker() {
+        screens.load("golden", Map.of("gui/portrait.json", """
+                {
+                  "canvas": { "width": 100, "height": 100 },
+                  "elements": [
+                    { "custom": "core:portrait", "x": 10, "y": 20, "properties": { "texture": "test:entity/{skin}", "size": 60 } }
+                  ]
+                }
+                """));
+        screens.open(player, "golden:portrait", Map.of("skin", "farmer"), Map.of());
+
+        final ObjectComponent face = lastFace();
+        assertEquals(Key.key("test:entity/farmer"), ((PlayerHeadObjectContents) face.contents()).texture());
+        // Half the size less one, and two pixels below the row that starts at 18, above the 101 that marks a portrait.
+        assertEquals(TextColor.color(0b00000_101, 29 << 3 | 0b101, 2 << 3 | 0b101), face.color());
+    }
+
+    @Test
+    @DisplayName("a portrait has a new profile each time it is drawn, so the client can't reuse a texture it has freed")
+    void portraitProfile() {
+        screens.load("golden", Map.of("gui/portrait.json", """
+                {
+                  "canvas": { "width": 100, "height": 100 },
+                  "elements": [
+                    { "custom": "core:portrait", "x": 10, "y": 20, "properties": { "texture": "test:entity/farmer", "size": 60 } }
+                  ]
+                }
+                """));
+        screens.open(player, "golden:portrait", Map.of(), Map.of());
+        final PlayerHeadObjectContents first = (PlayerHeadObjectContents) lastFace().contents();
+        screens.open(player, "golden:portrait", Map.of(), Map.of());
+        final PlayerHeadObjectContents second = (PlayerHeadObjectContents) lastFace().contents();
+
+        assertNotNull(first.id());
+        assertNotNull(first.name());
+        assertNotEquals(first.id(), second.id());
+    }
+
+    private ObjectComponent lastFace() {
+        return shown.getLast().getBody().children().stream()
+                .filter(ObjectComponent.class::isInstance).map(ObjectComponent.class::cast).findFirst().orElseThrow();
     }
 
     @Test

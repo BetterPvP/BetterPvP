@@ -39,7 +39,7 @@ import java.util.Map;
 @Singleton
 public class HumanCannon implements WorldContent {
 
-    private static final String DATA_POINT = "human_cannon";
+    static final String DATA_POINT = "human_cannon";
 
     /** Destination label to the data-point marking where it lands. Placeholder set until the map is built out. */
     private static final Map<String, String> DESTINATIONS = Map.of(

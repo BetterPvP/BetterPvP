@@ -21,6 +21,8 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.entity.Player;
 
+import java.util.OptionalDouble;
+
 /**
  * Flash: its config, description and charge display. What it does is {@link FlashInteraction}. A player's charges
  * are kept in the actor scope from when they equip it until they unequip it or quit; they survive death, as they
@@ -71,6 +73,12 @@ public class Flash extends Skill {
 
     private ActorStateStore getState() {
         return state;
+    }
+
+    @Override
+    public OptionalDouble getChargeWait(Player player) {
+        final boolean charged = state.get(player.getUniqueId(), CHARGES).filter(data -> data.getCharges() > 0).isPresent();
+        return charged ? OptionalDouble.of(0) : OptionalDouble.empty();
     }
 
     @Override

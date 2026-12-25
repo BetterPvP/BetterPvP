@@ -65,8 +65,10 @@ element each part becomes (`button`, `repeat`, `switch` and so on).
 - **Size**: screens target GUI scale 3 at 1080p (640x360). A full-screen dialog is a canvas of up to 460x290, which
   that screen shows without scrolling with the native Close button kept in the footer. Fill the height, the way a game
   menu fills most of the screen. On a 480x270 screen (GUI scale 4) anything over 189 px tall scrolls and hover art
-  drifts from its button, which the user accepted. The art (panel,
+  stays hidden, which the user accepted. The art (panel,
   wells, cards) is `box` elements in the canvas, so it moves with the canvas at every GUI scale.
+- **Theme**: new menus use Armoury. Its header, buttons, name colours, selection and hover styles are in
+  `references/ui-theme.md` and win over the style names and sizes in the next two points, which are Limestone's.
 - **Proportions**: in game the 1 px outline is inside a box, in the mockups it is outside, so an in-game size is the
   mockup size plus 2. Start from a `panel_header` box at y 5 (a 22 px header band): the title text at y 13 and 16 px
   tabs at y 9, centred in the band on the row after the box, the tabs right after the title. Tabs and buttons take
@@ -140,7 +142,9 @@ Before committing to a dialog technique not yet proven in game, run the spike in
 
 ## 7. Playtest
 
-Ask: Move the issue to Playtest (it gets its own playtest server) · I will test it myself · Not yet. Never test in game yourself. Ask the user for a
+Ask: Put this branch on the test box · I will test it myself · Not yet. For the box, run the
+`Server image` and `Service images` workflows on the pushed branch, then `deploy/pin.sh <full commit>` on it. It holds
+one build at a time, so never replace one that is still being tested. Never move the issue to the Playtest column, which starts a paid server. Never test in game yourself. Ask the user for a
 screenshot at GUI scale 2 and 3 and compare it with the approved mockup. List every visible difference, fix the ones
 the user picks, repeat.
 

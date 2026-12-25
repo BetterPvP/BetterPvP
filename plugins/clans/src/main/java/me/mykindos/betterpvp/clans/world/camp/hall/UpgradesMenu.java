@@ -63,7 +63,7 @@ public class UpgradesMenu extends AbstractGui implements Windowed {
             final int reached = stage;
             final boolean offers = type.getUpgrades().stream().map(StructureUpgrade::getStage)
                     .anyMatch(offered -> offered == reached);
-            if (offers && structure.upgradeAt(stage).isEmpty()) {
+            if (offers && type.pickedAt(structure, stage).isEmpty()) {
                 waiting++;
             }
         }
@@ -74,7 +74,7 @@ public class UpgradesMenu extends AbstractGui implements Windowed {
                 .displayName(type.getDisplayName().color(NamedTextColor.YELLOW).decorate(TextDecoration.BOLD))
                 .lore(type.stageName(structure.getStage()).color(NamedTextColor.GRAY))
                 .lore(Translations.component("clans.camp.upgrade.menu.chosen_count",
-                        Component.text(structure.getUpgrades().size(), NamedTextColor.WHITE)).color(NamedTextColor.GRAY));
+                        Component.text(type.getUpgrades().stream().filter(upgrade -> structure.hasUpgrade(upgrade.getId())).count(), NamedTextColor.WHITE)).color(NamedTextColor.GRAY));
         if (waiting > 0) {
             view.lore(Translations.component("clans.camp.upgrade.menu.waiting",
                     Component.text(waiting, NamedTextColor.WHITE))

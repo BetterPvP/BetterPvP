@@ -39,7 +39,7 @@ import java.util.Optional;
 
 /**
  * The one NPC who runs a camp's Great Hall. Right-clicking the Steward opens everything a clan manages from the hall:
- * wages, crews, construction and permissions. The Steward stands on the Great Hall's {@code steward} point and moves
+ * settlers, crews, construction and permissions. The Steward stands on the Great Hall's {@code steward} point and moves
  * with the hall when it is moved or rebuilt, and is not there while the hall is not standing.
  */
 @Singleton

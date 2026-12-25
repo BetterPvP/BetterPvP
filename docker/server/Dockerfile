@@ -1,6 +1,7 @@
 # The one server image every role runs. Build it from the context stage.sh makes:
 #   docker/server/stage.sh build/image && docker build -t ghcr.io/betterpvp/server:dev build/image
-FROM eclipse-temurin:25-jre-noble
+# The tools, with no jars in them. The Server image workflow caches this stage and nothing after it.
+FROM eclipse-temurin:25-jre-noble AS tools
 
 ARG RESTIC_VERSION=0.19.1
 ARG RESTIC_SHA256=f415415624dcc452f2a02b8c33641791a8c6d6d3b65bbb3543fcf9a25151585c
@@ -24,6 +25,8 @@ RUN sed -i -e "s|http://archive.ubuntu.com/ubuntu|${UBUNTU_MIRROR}|g" -e "s|http
  && echo "${YQ_SHA256}  /usr/local/bin/yq" | sha256sum -c - \
  && chmod 755 /usr/local/bin/yq
 
+# The jars. Some are paid, so these layers must stay out of the Actions cache, which pull requests can read.
+FROM tools
 COPY bpvp/ /opt/bpvp/
 COPY entrypoint.sh /usr/local/bin/bpvp-server
 RUN chmod 755 /usr/local/bin/bpvp-server && mkdir -p /data && chown 1000:1000 /data

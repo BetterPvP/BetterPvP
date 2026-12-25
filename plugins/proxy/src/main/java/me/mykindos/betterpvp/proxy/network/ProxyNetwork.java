@@ -10,6 +10,11 @@ import io.nats.client.Options;
 import me.mykindos.betterpvp.network.protocol.PlayerRoster;
 import me.mykindos.betterpvp.network.protocol.PresenceMessages;
 import me.mykindos.betterpvp.proxy.ProxyConfig;
+import me.mykindos.betterpvp.proxy.buildserver.BuildAccess;
+import me.mykindos.betterpvp.proxy.buildserver.BuildListener;
+import me.mykindos.betterpvp.proxy.buildserver.BuildModListener;
+import me.mykindos.betterpvp.proxy.buildserver.BuildServer;
+import me.mykindos.betterpvp.proxy.buildserver.BuildTrips;
 import me.mykindos.betterpvp.proxy.maintenance.MaintenanceCommand;
 import me.mykindos.betterpvp.proxy.maintenance.MaintenanceListener;
 import me.mykindos.betterpvp.proxy.maintenance.MaintenanceState;
@@ -81,8 +86,17 @@ public final class ProxyNetwork {
         drain.listen(bus);
 
         final ProxyNetwork network = new ProxyNetwork(connection, bus, logins, maintenanceStore);
-        proxy.getEventManager().register(plugin, new NetworkListener(proxy, logins,
-                new FirstServers(bus, logger), logger));
+        final FirstServers firstServers = new FirstServers(bus, logger);
+        proxy.getEventManager().register(plugin, new NetworkListener(proxy, logins, firstServers, logger));
+
+        final BuildAccess buildAccess = new BuildAccess();
+        final BuildTrips buildTrips = new BuildTrips(proxy, bus, presence,
+                new BuildServer(plugin, proxy, bus, logger), buildAccess, firstServers);
+        buildTrips.listen();
+        proxy.getEventManager().register(plugin, new BuildListener(proxy, buildAccess, buildTrips));
+        proxy.getChannelRegistrar().register(BuildModListener.CHANNEL);
+        proxy.getEventManager().register(plugin, new BuildModListener(buildTrips));
+
         proxy.getEventManager().register(plugin, network);
         proxy.getScheduler().buildTask(plugin, logins::heartbeat)
                 .repeat(Duration.ofSeconds(PresenceMessages.ROSTER_INTERVAL_SECONDS))

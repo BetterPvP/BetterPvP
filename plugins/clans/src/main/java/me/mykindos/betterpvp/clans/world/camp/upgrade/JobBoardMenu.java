@@ -69,9 +69,9 @@ public class JobBoardMenu extends AbstractGui implements Windowed {
         view.lore(Component.empty());
         final List<Settler> crew = board.getCrews().crew(camp, job);
         if (crew.isEmpty()) {
-            view.lore(Translations.component("clans.camp.upgrade.job_board.no_builders").color(NamedTextColor.GRAY));
+            view.lore(Translations.component("clans.camp.upgrade.job_board.no_workers").color(NamedTextColor.GRAY));
         } else {
-            view.lore(Translations.component("clans.camp.upgrade.job_board.builders").color(NamedTextColor.GRAY));
+            view.lore(Translations.component("clans.camp.upgrade.job_board.workers").color(NamedTextColor.GRAY));
             crew.forEach(settler -> view.lore(Component.text(" " + settler.getName(), settler.getRarity().getColor())));
         }
         return view;
@@ -83,7 +83,7 @@ public class JobBoardMenu extends AbstractGui implements Windowed {
             return Translations.component(key, type.stageName(job.getTargetStage()));
         }
         if (job.getKind() == JobKind.FIT_UPGRADE && job.getUpgrade() != null) {
-            return Translations.component(key, Translations.component("clans.camp.upgrade." + job.getUpgrade() + ".name"));
+            return Translations.component(key, type.upgradeName(job.getUpgrade()));
         }
         return Translations.component(key);
     }
@@ -101,8 +101,7 @@ public class JobBoardMenu extends AbstractGui implements Windowed {
             case PAUSED -> {
                 if (job.getHolds().contains(CrewRule.ID)) {
                     final CrewRule crews = board.getCrews();
-                    final int missing = crews.threshold(entry.getStructure(), job)
-                            - crews.workforce(camp, entry.getStructure(), job);
+                    final int missing = crews.minimum(entry.getStructure(), job) - crews.crew(camp, job).size();
                     yield Translations.component("clans.camp.upgrade.job_board.paused_crew",
                             Component.text(Math.max(1, missing))).color(NamedTextColor.RED);
                 }

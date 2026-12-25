@@ -43,6 +43,7 @@ import me.mykindos.betterpvp.core.framework.net.NatsConnection;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
+import me.mykindos.betterpvp.core.framework.statusbar.StatusBarController;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
@@ -96,7 +97,6 @@ import me.mykindos.betterpvp.core.supplycrate.item.CarePackageItem;
 import me.mykindos.betterpvp.core.supplycrate.item.RoyalCrateItem;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
-import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
 import me.mykindos.betterpvp.core.world.WorldHandler;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.construction.ConstructionChecks;
@@ -115,16 +115,12 @@ import me.mykindos.betterpvp.core.world.schematic.BlockBatchStore;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
 import me.mykindos.betterpvp.core.world.schematic.ghost.GhostPreviews;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.SettlerGenerator;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewRule;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewTallies;
-import me.mykindos.betterpvp.core.world.settler.morale.MoraleEngine;
 import me.mykindos.betterpvp.core.world.settler.presence.SettlerPresence;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerGrants;
-import me.mykindos.betterpvp.core.world.settler.wage.Payroll;
 import me.mykindos.betterpvp.core.world.site.Places;
 import me.mykindos.betterpvp.core.world.site.PlayerWhereabouts;
 import me.mykindos.betterpvp.core.world.site.SiteLandings;
@@ -280,8 +276,6 @@ public interface CoreServices {
 
     ModelEngineScriptDispatcher modelEngineScriptDispatcher();
 
-    MoraleEngine moraleEngine();
-
     NatsConnection natsConnection();
 
     NetworkChannels networkChannels();
@@ -294,8 +288,6 @@ public interface CoreServices {
 
     PacketHatController packetHatController();
 
-    Payroll payroll();
-
     PersistentCooldownService persistentCooldownService();
 
     Placement placement();
@@ -306,11 +298,7 @@ public interface CoreServices {
 
     PlayerDataFlushes playerDataFlushes();
 
-    PlayerHeadProvider playerHeadProvider();
-
     PlayerWhereabouts playerWhereabouts();
-
-    ProfessionRegistry professionRegistry();
 
     PropertyMapper propertyMapper();
 
@@ -387,6 +375,8 @@ public interface CoreServices {
 
     SoundManager soundManager();
 
+    StatusBarController statusBarController();
+
     StructureCatalogue structureCatalogue();
 
     StructureShapes structureShapes();
@@ -404,8 +394,6 @@ public interface CoreServices {
     ThrowableHandler throwableHandler();
 
     TipManager tipManager();
-
-    TraitRegistry traitRegistry();
 
     TreeFellerInteraction treeFellerInteraction();
 

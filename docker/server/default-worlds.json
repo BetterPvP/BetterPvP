@@ -1,0 +1,9 @@
+{
+  "all": "world",
+  "spawn": "spawn",
+  "resource": "void",
+  "camp": "void",
+  "dungeon": "void",
+  "event": "bossworld",
+  "build": "world"
+}

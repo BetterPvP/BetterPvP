@@ -76,7 +76,17 @@ Each plugin's module binds its features into a map:
 Feature salvage(SalvageFeature feature);
 ```
 
+A feature that runs everywhere has no `@RunsOn` at all. `@RunsOn(ServerRole.ALL)` only widens a class inside a narrower
+package, and the roles tests reject a list of every role. `onAll = false` keeps a feature off the all-in-one `all`
+server, and `@RunsOn({})` puts it only there.
+
 Core's features are split by lane across `Core{Item,World,System}Features`, which `CoreFeaturesModule` includes.
+
+### Sub-commands
+
+A small, fixed set is constructor parameters of the parent command. A large or open-ended set, such as `/clan`'s, goes
+in a module with one `@Binds @IntoSet` per sub-command. The parent sorts the set by name once in its constructor. A
+test asserts that every sub-command class is bound exactly once.
 
 ### Content sets
 
@@ -114,14 +124,23 @@ such as subscribing to a bus topic, adding a packet listener or registering a sc
 `stop()` pair on the service, called from the owning feature's `enable()` and `disable()`. Loading data at startup is a
 reloadable.
 
-`docs/features-by-role.md` in the repository lists where each plugin feature runs. `./gradlew test -PupdateFeatureDocs`
-rewrites it.
+`docs/features-by-role.md` in the repository lists where each plugin feature runs. After changing `@RunsOn` or
+`@PluginAdapter`, rewrite it with `./gradlew test -PupdateFeatureDocs`.
 
-Tests guard the wiring:
+Tests guard the wiring. Every plugin has the first two, built on core's test fixtures
+(`testImplementation(testFixtures(project(":core")))`). Shops' tests are the example:
 
 - `FeatureChecks.unboundHandlers(<package>)` lists listeners and commands no feature registers.
 - `featuresPerRole(featuresIn(<Plugin>Module.class))` is compared with a table of which features run on each role.
 - In core, `CoreFeatureBindingTest` fails when a class implementing `Feature` isn't bound in any of core's feature modules.
+
+## Assisted injection
+
+Assisted injection is for a class that needs services and also values only known when it is built, such as a skill
+override built for an augment tier from the behaviour it rewrites. Mark its constructor `@AssistedInject` and those
+values `@Assisted` (`@Assisted("name")` when two share a type), give it a nested `@AssistedFactory interface Factory`,
+and inject the factory instead of the services. A class built only from such values keeps a plain constructor. Tests can
+pass a lambda as the factory.
 
 ## Typed config
 
@@ -155,6 +174,7 @@ shows in play.
 ## Enforcement
 
 `./gradlew diAllowlist` runs in CI. It fails on any `com.google.inject` or `org.reflections` import, `getInjector()`
-call or service-locator lookup in a main source not listed in `di-allowlist`, and on a plugin looked up with
+call or service-locator lookup (`getPlugin(X.class).getServices()`, a static field set from `getServices()`, or a
+component read outside its main class) in a main source not listed in `di-allowlist`, and on a plugin looked up with
 `getPlugin(X.class)` outside its main class unless `plugin-lookup-allowlist` lists it. Both lists only shrink.
 `di-allowlist` holds only the proxy's Velocity entry point, which stays for good.

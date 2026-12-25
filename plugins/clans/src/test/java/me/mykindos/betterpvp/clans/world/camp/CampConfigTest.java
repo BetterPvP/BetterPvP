@@ -66,7 +66,7 @@ class CampConfigTest {
         assertEquals("camps/great_hall_2", second.getSchematic());
         assertEquals(400, second.getCost().get("wood"));
         assertEquals(Duration.ofHours(1), second.getBuildTime());
-        assertEquals(5, second.getWorkforce());
+        assertEquals(2, second.getWorkers());
         assertTrue(hall.getStages().getFirst().getCost().isFree());
         assertEquals(Material.BELL, hall.getIcon());
         assertEquals(50, hall.getRepairCost().get("stone"));
@@ -106,10 +106,23 @@ class CampConfigTest {
     }
 
     @Test
+    void everyStageNeedsTheSpecsMinimumOfWorkers() {
+        for (String structure : List.of("great_hall", "barracks", "workshop", "storehouse")) {
+            assertEquals(List.of(1, 2, 3), config.structure(structure).orElseThrow().getStages().stream()
+                    .map(StructureStage::getWorkers).toList(), structure);
+        }
+    }
+
+    @Test
+    void theStartingWorkerIsEnoughToRepairTheDock() {
+        assertEquals(1, config.structure("dock").orElseThrow().getStages().getFirst().getWorkers());
+    }
+
+    @Test
     void aMistakeInTheFileFallsBackInsteadOfBreakingCamps() {
         final ExtendedYamlConfiguration yaml = harness.getPlugin().getConfig("camps");
         yaml.set("permissions.MEMBER", List.of("build", "fly"));
-        yaml.set("permissions.settlers.MEMBER", List.of("pay", "juggle"));
+        yaml.set("permissions.settlers.MEMBER", List.of("assign", "juggle"));
         yaml.set("structures.shed.icon", "NOT_A_BLOCK");
         yaml.set("structures.shed.upgrades.roof.icon", "NOT_A_BLOCK");
         yaml.set("structures.shed.upgrades.roof.cost", Map.of("wood", 5));
@@ -119,7 +132,7 @@ class CampConfigTest {
 
         assertEquals(EnumSet.of(ConstructionAction.BUILD), config.defaultPermissions().get(ClanMember.MemberRank.MEMBER),
                 "Unknown actions are left out, and names are read in any case");
-        assertEquals(EnumSet.of(SettlerAction.PAY),
+        assertEquals(EnumSet.of(SettlerAction.ASSIGN),
                 config.defaultSettlerPermissions().get(ClanMember.MemberRank.MEMBER));
         final CampConfig.StructureNumbers shed = config.structure("shed").orElseThrow();
         assertEquals(List.of(new StructureStage("shed", ResourceCost.NONE,

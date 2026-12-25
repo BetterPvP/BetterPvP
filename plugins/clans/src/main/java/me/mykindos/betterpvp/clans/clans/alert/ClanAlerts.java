@@ -23,9 +23,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Tells every online member of a clan something, on whichever server they are. Members here hear it at once and every
- * other server is told over the {@link MessageBus} to tell its own. An alert nobody hears is lost, so it is only ever
- * a notice about something already written down.
+ * Tells the online members of a clan something on every other server, over the {@link MessageBus}. An alert nobody
+ * hears is lost, so it is only ever a notice about something already written down.
  */
 @Singleton
 public class ClanAlerts {
@@ -40,12 +39,6 @@ public class ClanAlerts {
         this.clanManager = clanManager;
         this.bus = bus;
         bus.subscribe("clans.alert", this::receive);
-    }
-
-    /** Tells every member of the clan, here and on every other server. */
-    public void alert(long clanId, @NotNull Component message, @Nullable Sound sound) {
-        deliver(clanId, message, sound);
-        alertElsewhere(clanId, message, sound);
     }
 
     /** Tells the clan's members on every other server, for a caller that has already told everyone here. */

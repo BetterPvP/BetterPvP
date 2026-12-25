@@ -133,6 +133,7 @@ public final class MobFixture implements AutoCloseable {
         when(created.getPathfinder()).thenReturn(createdPathfinder);
         when(created.getWorld()).thenAnswer(invocation -> position.getWorld());
         when(created.getLocation()).thenAnswer(invocation -> position.clone());
+        when(created.getEyeLocation()).thenAnswer(invocation -> position.clone().add(0, 1.8, 0));
         when(created.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
         when(created.getUniqueId()).thenReturn(uuid);
         when(created.getEntityId()).thenReturn(42);

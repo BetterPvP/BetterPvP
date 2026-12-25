@@ -5,21 +5,15 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
-import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
-import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.Trait;
-import me.mykindos.betterpvp.core.world.settler.TraitGroup;
-import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
@@ -63,25 +57,18 @@ class SettlerCommandsTest {
     private final Player player = mock(Player.class);
     private final Clan clan = mock(Clan.class);
     private final Roster roster = new Roster();
-    private final ProfessionRegistry professions = new ProfessionRegistry();
-    private final TraitRegistry traits = new TraitRegistry();
 
     @BeforeEach
     void setUp() {
-        SettlerFixtures.campProfessions(professions);
-        traits.register(Trait.builder().id("tireless").key("clans.settler.trait.tireless")
-                .group(TraitGroup.BUILDER).build());
         when(clan.getId()).thenReturn(CLAN);
         when(clan.getName()).thenReturn("Wolves");
-        when(commands.line(any())).thenAnswer(invocation ->
-                Component.text("line " + invocation.<Settler>getArgument(0).getName()));
         doAnswer(invocation -> {
             invocation.<Consumer<Clan>>getArgument(2).accept(clan);
             return null;
         }).when(commands).withCamp(eq(player), eq("Wolves"), any());
         when(service.roster(SITE)).thenReturn(Optional.of(roster));
         when(service.populationCap(SITE)).thenReturn(6);
-        when(service.remove(eq(SITE), any(), any())).thenAnswer(invocation ->
+        when(service.remove(eq(SITE), any())).thenAnswer(invocation ->
                 SettlerResult.done(roster.find(invocation.getArgument(1)).orElseThrow()));
     }
 
@@ -161,8 +148,8 @@ class SettlerCommandsTest {
         assertTrue(mentions(sent.get(0), "clans.command.settler.list.header"));
         final String header = text(sent.get(0));
         assertTrue(header.contains("Wolves") && header.contains("2") && header.contains("6"));
-        assertTrue(text(sent.get(1)).contains("line Aldric Tanner"));
-        assertTrue(text(sent.get(2)).contains("line Mirel of the Fens"));
+        assertTrue(text(sent.get(1)).contains("Aldric Tanner"));
+        assertTrue(text(sent.get(2)).contains("Mirel of the Fens"));
     }
 
     @Test
@@ -174,27 +161,16 @@ class SettlerCommandsTest {
 
     @Test
     void ac29_aSettlersLineShowsWhoItIsAndWhatItDoes() {
-        final SettlerCommands real = MenuProbe.build(SettlerCommands.class, professions, traits);
         final Settler settler = settler("abcdef12-3456-0000-0000-000000000000", "Tamsin Reed");
-        settler.setProfession(CampProfessions.BUILDER);
-        settler.setSpecialty(CampProfessions.MASON);
-        settler.setTraits(List.of("tireless", "forgotten"));
+        settler.setKind(SettlerKind.WORKER);
 
-        final Component line = real.line(settler);
+        final Component line = SettlerCommands.line(settler);
 
         final String shown = text(line);
         assertTrue(shown.startsWith("Tamsin Reed abcdef12"));
         assertEquals(SettlerRarity.RARE.getColor(), line.color());
         assertTrue(mentions(line, "core.settler.rarity.rare"));
-        final String builder = professions.find(CampProfessions.BUILDER).orElseThrow().getKey();
-        assertTrue(mentions(line, builder));
-        assertTrue(mentions(line, builder + ".specialty." + CampProfessions.MASON));
-        assertTrue(mentions(line, "clans.settler.trait.tireless.name"));
-        assertTrue(shown.contains("forgotten"), "an unknown trait shows by its id");
-
-        settler.setProfession(null);
-        settler.setSpecialty(null);
-        assertTrue(mentions(real.line(settler), "clans.command.settler.no_profession"));
+        assertTrue(mentions(line, "core.settler.kind.worker"));
     }
 
     @Test
@@ -205,7 +181,7 @@ class SettlerCommandsTest {
 
         new SettlerDismissSubCommand(commands, service).execute(player, null, "Wolves", "ABC");
 
-        verify(service).remove(SITE, aldric.getId(), SettlerLeaveReason.DISMISSED);
+        verify(service).remove(SITE, aldric.getId());
         verify(service, never()).dismiss(any(), any());
         assertTrue(told(player, "clans.command.settler.dismissed"));
     }
@@ -219,14 +195,14 @@ class SettlerCommandsTest {
         dismiss.execute(player, null, "Wolves", "ab");
         dismiss.execute(player, null, "Wolves", "ff");
 
-        verify(service, never()).remove(any(), any(), any());
+        verify(service, never()).remove(any(), any());
         assertEquals(2, sent(player).stream().filter(message -> mentions(message, "clans.command.settler.not_found")).count());
     }
 
     @Test
     void ac30_aRefusalFromTheServiceIsShown() {
         roster.getSettlers().add(settler("abc00000-0000-0000-0000-000000000000", "Aldric Tanner"));
-        when(service.remove(eq(SITE), any(), any())).thenReturn(SettlerResult.refused("core.settler.not_loaded"));
+        when(service.remove(eq(SITE), any())).thenReturn(SettlerResult.refused("core.settler.not_loaded"));
 
         new SettlerDismissSubCommand(commands, service).execute(player, null, "Wolves", "abc");
 

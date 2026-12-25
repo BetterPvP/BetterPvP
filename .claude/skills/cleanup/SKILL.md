@@ -51,7 +51,7 @@ issue between columns.
    the initiative has none. Where code and docs disagree, or there is no doc, ask. File it as a `Pin: <subsystem>` issue
    whose `Acceptance criteria` are that behaviour. Link it to the tracking issue with `relates`.
 2. **Pin.** The user works the pin issue through its Agent prompt. Its tests may pass straight away.
-3. **Findings.** After the pin PR merges, run the `slop-reviewer` agent on the subsystem's files, and read its Sonar
+3. **Findings.** After the pin PR merges, run `/code-review medium` on the subsystem's folder, and read its Sonar
    issues. Post one findings list as a comment on the tracking issue, each with `file:line`.
 4. **Choose.** Ask with a card (multi-select) which findings to fix and how to group them.
 5. **Refactor issues.** File one issue per group, at most 400 changed lines each, and one Chore to rewrite the

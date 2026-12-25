@@ -143,7 +143,6 @@ final class CutsceneCamera {
         final Location location = origin.toLocation();
         // Deferred a tick: changing game mode and teleporting inside the join event itself is unreliable.
         UtilServer.runTaskLater(core, () -> {
-            player.setSpectatorTarget(null);
             // A disconnect during a response window leaves these on the saved player, unlike the game mode.
             player.setInvisible(false);
             player.setInvulnerable(false);

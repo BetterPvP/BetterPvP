@@ -24,12 +24,13 @@ public class Resources {
         public static final Key DEFAULT = Key.key("minecraft", "default");
 
         /**
-         * Text in themed menus and dialogs. Digits render in vanilla and missing glyphs fall back to {@link #DEFAULT}.
+         * Text in themed menus and dialogs: the vanilla font, in a copy the pack can also draw shifted down. Glyphs the
+         * vanilla sheets lack fall back to {@link #DEFAULT}.
          */
-        public static final Key UI = Key.key("betterpvp", "rpg");
+        public static final Key UI = Key.key("betterpvp", "vanilla");
 
         /** The menu font at twice the size, for headings. Its glyph tops sit on the line top and grow down. */
-        public static final Key UI_LARGE = Key.key("betterpvp", "rpg_large");
+        public static final Key UI_LARGE = Key.key("betterpvp", "vanilla_large");
 
         /**
          * Used for invisible spacing in menus.

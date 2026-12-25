@@ -4,9 +4,9 @@ import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.clans.world.camp.settler.WageFundPaidEvent;
+import me.mykindos.betterpvp.clans.world.camp.settler.recruit.SettlerHiredEvent;
+import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
-import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.entity.Player;
@@ -64,13 +64,13 @@ class CampLedgerTest {
     }
 
     @Test
-    void paymentsAreRecordedEvenWithoutTheLedgerFitted() {
-        ledger.onWages(new WageFundPaidEvent(SITE, player, 250));
+    void hiresAreRecordedEvenWithoutTheLedgerFitted() {
+        ledger.onHire(hired(SITE, 250));
 
         assertEquals(1, camp.getLedger().size());
         final LedgerEntry entry = camp.getLedger().getFirst();
-        assertEquals(LedgerEntry.Kind.WAGES, entry.getKind());
-        assertEquals(List.of("250"), entry.getArgs());
+        assertEquals(LedgerEntry.Kind.HIRE, entry.getKind());
+        assertEquals(List.of("Ada", "250"), entry.getArgs());
         assertEquals("Steve", entry.getMemberName());
         assertEquals(1_000, entry.getAt());
         verify(store).changed(CLAN);
@@ -80,7 +80,7 @@ class CampLedgerTest {
     void theCampKeepsTheDefaultTwoHundredNewest() {
         for (int i = 0; i < 205; i++) {
             now.set(i);
-            ledger.onWages(new WageFundPaidEvent(SITE, player, i));
+            ledger.onHire(hired(SITE, i));
         }
 
         assertEquals(200, camp.getLedger().size());
@@ -90,9 +90,15 @@ class CampLedgerTest {
 
     @Test
     void otherSitesAreIgnored() {
-        ledger.onWages(new WageFundPaidEvent(SiteKey.of("elsewhere", CLAN), player, 10));
+        ledger.onHire(hired(SiteKey.of("elsewhere", CLAN), 10));
 
         assertTrue(camp.getLedger().isEmpty());
+    }
+
+    private SettlerHiredEvent hired(SiteKey site, long price) {
+        final Settler settler = new Settler();
+        settler.setName("Ada");
+        return new SettlerHiredEvent(site, player, settler, price);
     }
 
     private static LedgerEntry entry(long at) {

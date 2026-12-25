@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.loot.serialization.LootEntryRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
+import me.mykindos.betterpvp.core.world.generator.VoidWorldGenerator;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.ProgressionServices;
@@ -77,6 +78,8 @@ public class Clans extends BPvPPlugin {
             final CoreServices services = core.getServices();
             component = DaggerClansComponent.factory().create(this, services, shops(), champions(), progression());
 
+            services.guiScreens().load("clans", Clans.class);
+
             Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Clans"));
 
             enableFeatures(services, component.features());
@@ -113,7 +116,8 @@ public class Clans extends BPvPPlugin {
     }
 
     private static void setupVoidWorld() {
-        World voidWorld = UtilWorld.createWorld(new WorldCreator(BPvPWorld.VOID_WORLD_NAME));
+        World voidWorld = UtilWorld.createWorld(new WorldCreator(BPvPWorld.VOID_WORLD_NAME)
+                .generator(new VoidWorldGenerator()));
         if (voidWorld != null) {
             voidWorld.setViewDistance(3);
             voidWorld.setSimulationDistance(3);

@@ -7,9 +7,6 @@ import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceChests;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceFixtures;
-import me.mykindos.betterpvp.clans.world.camp.resource.ResourceOverflow;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampTraits;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampWideTraits;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.RankLockbox;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.SalvageBin;
 import me.mykindos.betterpvp.core.components.clans.IClan;
@@ -41,10 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -61,7 +55,6 @@ class CampRulesTest {
     private final ResourceChests chests = mock(ResourceChests.class);
     private final CampConfig config = mock(CampConfig.class);
     private final ClanManager clanManager = mock(ClanManager.class);
-    private final CampWideTraits campWide = mock(CampWideTraits.class);
     private CampResources resources;
     private CampPermissions permissions;
     private CampConstruction construction;
@@ -72,7 +65,7 @@ class CampRulesTest {
         when(config.defaultPermissions()).thenReturn(Map.of(
                 ClanMember.MemberRank.LEADER, EnumSet.allOf(ConstructionAction.class),
                 ClanMember.MemberRank.RECRUIT, EnumSet.of(ConstructionAction.CLAIM)));
-        resources = ResourceFixtures.campResources(store, chests, campWide);
+        resources = ResourceFixtures.campResources(store, chests);
         final ClanWriter writer = mock(ClanWriter.class);
         permissions = new CampPermissions(clanManager, store, config, writer);
         doAnswer(call -> {
@@ -82,15 +75,6 @@ class CampRulesTest {
         construction = new CampConstruction(store, resources, permissions,
                 ResourceFixtures.resourceOverflow(store, resources, config), mock(CrewRule.class), mock(SalvageBin.class),
                 mock(ConstructionSites.class), mock(RankLockbox.class), mock(Camps.class));
-    }
-
-    @Test
-    void aQuartermasterMakesRoomForMore() {
-        when(chests.capacity(any())).thenReturn(250);
-        assertEquals(250, resources.capacity(camp));
-
-        when(campWide.best(any(), eq(CampTraits.QUARTERMASTER), anyString(), anyDouble())).thenReturn(0.10);
-        assertEquals(275, resources.capacity(camp));
     }
 
     @Test
@@ -197,7 +181,7 @@ class CampRulesTest {
     @Test
     void settlerActionsFollowTheRankAndLeaveOutsidersOut() {
         when(config.defaultSettlerPermissions()).thenReturn(Map.of(
-                ClanMember.MemberRank.MEMBER, EnumSet.of(SettlerAction.PAY)));
+                ClanMember.MemberRank.MEMBER, EnumSet.of(SettlerAction.ASSIGN)));
         final Player leader = member(ClanMember.MemberRank.LEADER);
         final Player member = member(ClanMember.MemberRank.MEMBER);
         final Player outsider = mock(Player.class);
@@ -206,14 +190,26 @@ class CampRulesTest {
                 .thenReturn(Optional.empty());
 
         assertTrue(permissions.allows(leader, CLAN, SettlerAction.DISMISS), "the leader may always do everything");
-        assertTrue(permissions.allows(member, CLAN, SettlerAction.PAY));
+        assertTrue(permissions.allows(member, CLAN, SettlerAction.ASSIGN));
         assertFalse(permissions.allows(member, CLAN, SettlerAction.DISMISS));
-        assertFalse(permissions.allows(outsider, CLAN, SettlerAction.PAY));
+        assertFalse(permissions.allows(outsider, CLAN, SettlerAction.ASSIGN));
 
         permissions.set(CLAN, ClanMember.MemberRank.MEMBER, SettlerAction.DISMISS, true);
         assertTrue(permissions.allows(member, CLAN, SettlerAction.DISMISS));
-        assertTrue(camp.getSettlerPermissions().get(ClanMember.MemberRank.MEMBER).contains(SettlerAction.PAY),
+        assertTrue(camp.getSettlerPermissions().get(ClanMember.MemberRank.MEMBER).contains(SettlerAction.ASSIGN),
                 "changing one keeps the defaults it was copied from");
+    }
+
+    @Test
+    void aStoredGrantForAnActionThatIsGoneIsSkipped() {
+        when(config.defaultSettlerPermissions()).thenReturn(Map.of());
+        final Player member = member(ClanMember.MemberRank.MEMBER);
+
+        permissions.applyAll(CLAN, List.of(
+                new CampGrant(CampGrant.Scope.RANK_SETTLER, ClanMember.MemberRank.MEMBER, "PAY", true),
+                new CampGrant(CampGrant.Scope.RANK_SETTLER, ClanMember.MemberRank.MEMBER, "HIRE", true)));
+
+        assertTrue(permissions.allows(member, CLAN, SettlerAction.HIRE));
     }
 
     private Player member(ClanMember.MemberRank rank) {

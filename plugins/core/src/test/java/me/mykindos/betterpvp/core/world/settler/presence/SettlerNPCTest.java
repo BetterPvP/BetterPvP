@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.core.world.settler.presence;
 
 import me.mykindos.betterpvp.core.scene.mob.MobFixture;
 import me.mykindos.betterpvp.core.world.settler.Settler;
+import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
-import me.mykindos.betterpvp.core.world.settler.SettlerState;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.AfterEach;
@@ -46,7 +46,7 @@ class SettlerNPCTest {
      */
     private SettlerNPC spawn() {
         settlers.modelInstalled();
-        final Settler settler = settlers.settler(SettlerRarity.COMMON, "builder", SettlerState.WORKING, POST);
+        final Settler settler = settlers.settler(SettlerRarity.COMMON, SettlerKind.WORKER, POST);
         settlers.install();
         settlers.materialize(settler);
         final SettlerNPC npc = settlers.npc(settler);
@@ -119,25 +119,24 @@ class SettlerNPCTest {
         final Location farm = fixture.at(10, 64, 0);
         post(farm);
         tick(mob, 5);
-        verify(fixture.pathfinder, never()).moveTo(farm, 0.6);
+        verify(fixture.pathfinder, never()).moveTo(farm, 0.8);
 
         fixture.advance(15_001);
         tick(mob, 1);
 
-        verify(fixture.pathfinder).moveTo(farm, 0.6);
+        verify(fixture.pathfinder).moveTo(farm, 0.8);
     }
 
     @Test
-    void ac10_atItsPostItFacesTheNearestPlayerWithin5Blocks() {
+    void atItsPostItFacesItsWorkAndNotAPlayer() {
         post(fixture.position());
         final Player near = fixture.player(fixture.position().add(3, 0, 0));
-        final Player farther = fixture.player(fixture.position().add(4.5, 0, 0));
         final SettlerNPC mob = spawn();
 
         tick(mob, 6);
 
-        verify(fixture.body, atLeastOnce()).lookAt(near.getEyeLocation());
-        verify(fixture.body, never()).lookAt(farther.getEyeLocation());
+        verify(fixture.body, never()).lookAt(near.getEyeLocation());
+        verify(fixture.body, atLeastOnce()).lookAt(any(Location.class));
     }
 
     @Test
@@ -155,9 +154,9 @@ class SettlerNPCTest {
     }
 
     @Test
-    void ac11_withNoPlayerWithin48BlocksItDoesNotMove() {
+    void ac11_withNoPlayerWithin32BlocksItDoesNotMove() {
         post(fixture.at(10, 64, 0));
-        fixture.player(fixture.position().add(49, 0, 0));
+        fixture.player(fixture.position().add(33, 0, 0));
         final SettlerNPC mob = spawn();
 
         tick(mob, 25);
@@ -183,6 +182,6 @@ class SettlerNPCTest {
 
         fixture.advance(200);
         tick(mob, 2);
-        verify(fixture.pathfinder).moveTo(farm, 0.6);
+        verify(fixture.pathfinder).moveTo(farm, 0.8);
     }
 }

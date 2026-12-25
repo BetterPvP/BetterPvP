@@ -40,6 +40,7 @@ public class LedgerEntry {
         DEPOSIT,
         CLAIM,
         HIRE,
+        /** Coins paid to settlers. Only older entries have it. */
         WAGES
     }
 }

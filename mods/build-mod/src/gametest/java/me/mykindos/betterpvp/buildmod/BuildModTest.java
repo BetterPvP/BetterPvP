@@ -141,27 +141,27 @@ public final class BuildModTest implements FabricClientGameTest {
         });
         final DatapointProperty name = DatapointProperty.of("name", DatapointProperty.Kind.TEXT, "Name", "On the nameplate").require();
         send.accept(new DatapointTypeList(List.of(
-                DatapointType.builder().id("npc").name("NPC").group("General").person(true).shape(Shape.PERSPECTIVE).property(name).build(),
+                DatapointType.builder().id("npc").name("NPC").group("General").person(true).shape(Shape.PERSPECTIVE).shape(Shape.POINT).property(name).build(),
                 DatapointType.builder().id("arrival").name("Arrival").group("Ships").shape(Shape.PERSPECTIVE).build(),
                 DatapointType.builder().id("flame").name("Tribal Flame").group("Clans").shape(Shape.POINT).build(),
                 DatapointType.builder().id("peace").name("No fighting").group("Clans").shape(Shape.BOX).shape(Shape.POLYGON).build(),
                 DatapointType.builder().id("route").name("Route").group("General").shape(Shape.PATH).property(DatapointProperty.id("Names it")).build(),
                 DatapointType.builder().id("broken").build())));
         final Datapoint ada = datapoint("1", "npc", Shape.PERSPECTIVE, Map.of("name", "Ada"), at, 3, 0, 6);
-        send.accept(new Datapoints(true, List.of(ada, datapoint("2", "npc", Shape.PERSPECTIVE, Map.of("name", "Tovan"), at, 5, 0, 8),
+        send.accept(new Datapoints(true, List.of(), List.of(ada, datapoint("2", "npc", Shape.POINT, Map.of("name", "Tovan"), at, 5, 0, 8),
                 datapoint("3", "arrival", Shape.PERSPECTIVE, Map.of(), at, -1, 0, 6), datapoint("4", "flame", Shape.POINT, Map.of(), at, 1, 1, 6),
                 datapoint("5", "peace", Shape.BOX, Map.of(), at, -9, 0, 9, -6, 2, 12),
                 datapoint("6", "peace", Shape.POLYGON, Map.of(), at, -3, 0, 12, 0, 1, 14, 1, 0, 13, 4, 1, 15),
                 datapoint("7", "route", Shape.PATH, Map.of("id", "docks"), at, -5, 0.1, 5, -4, 0.1, 8, -2, 0.1, 9),
                 datapoint("8", null, Shape.POINT, Map.of(), at, 6, 0.5, 6), datapoint(null, "npc", Shape.POINT, Map.of(), at, 0, 0, 0))));
-        send.accept(new Datapoints(false, List.of(datapoint("9", "flame", Shape.POINT, Map.of(), at, -3, 1, 6))));
+        send.accept(new Datapoints(false, List.of(), List.of(datapoint("9", "flame", Shape.POINT, Map.of(), at, -3, 1, 6))));
         context.waitTicks(10);
         context.takeScreenshot("datapoints");
         send.accept(new DatapointRemoved("2"));
         send.accept(new DatapointChanged(datapoint("1", "npc", Shape.PERSPECTIVE, Map.of("name", "Oskar"), at, 5, 0, 6)));
         context.waitTicks(5);
         context.takeScreenshot("datapoints-changed");
-        send.accept(new Datapoints(true, List.of()));
+        send.accept(new Datapoints(true, List.of(), List.of()));
     }
 
     /** Faces the player when it faces somewhere. */

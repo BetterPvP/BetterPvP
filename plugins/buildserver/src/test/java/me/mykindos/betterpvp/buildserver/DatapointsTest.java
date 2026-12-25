@@ -14,6 +14,7 @@ import dev.brauw.mapper.region.PolygonRegion;
 import dev.brauw.mapper.region.Region;
 import dev.brauw.mapper.region.RegionColor;
 import dev.brauw.mapper.region.RegionOptions;
+import dev.brauw.mapper.session.event.RegionsSavedEvent;
 import io.papermc.paper.entity.TeleportFlag;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -187,6 +188,17 @@ class DatapointsTest {
         say(theo, new RemoveDatapoint(berth.getId()));
         assertEquals(new DatapointRemoved(berth.getId()), toMira.getLast());
         assertTrue(MapperFiles.allDatapoints(mira.getWorld()).isEmpty());
+    }
+
+    @Test
+    @DisplayName("show again for everyone when someone saves with Mapper")
+    void savedWithMapper() throws IOException {
+        final World world = mira.getWorld();
+        final List<Region> saved = List.of(new PointRegion("note", new Location(world, 1, 2, 3)));
+        MapperFiles.write(world, saved);
+        toTheo.clear();
+        new RegionsSavedEvent(world, file().toFile(), saved, mira).callEvent();
+        assertEquals(List.of("note"), last(toTheo, Datapoints.class).getDatapoints().stream().map(Datapoint::getName).toList());
     }
 
     @Test

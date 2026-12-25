@@ -96,12 +96,14 @@ final class DatapointView {
         final int color = type == null ? PanelScreen.GRAY : colorOf(datapoint.getShape());
         final List<Vec3> positions = placed.positions;
         switch (datapoint.getShape()) {
-            case POINT -> Gizmos.cuboid(placed.bounds, GizmoStyle.strokeAndFill(color, LINE, inside(color)));
-            case PERSPECTIVE -> {
-                // The figure faces that way
-                if (!isPerson(datapoint)) {
-                    final Vec3 from = placed.bounds.getCenter();
-                    Gizmos.cuboid(placed.bounds, GizmoStyle.strokeAndFill(color, LINE, inside(color)));
+            case POINT, PERSPECTIVE -> {
+                // A person shows as a figure, which faces the right way by itself
+                if (isPerson(datapoint)) {
+                    break;
+                }
+                final Vec3 from = placed.bounds.getCenter();
+                Gizmos.cuboid(placed.bounds, GizmoStyle.strokeAndFill(color, LINE, inside(color)));
+                if (datapoint.getShape() == Shape.PERSPECTIVE) {
                     Gizmos.arrow(from, from.add(Vec3.directionFromRotation(datapoint.getPitch(), datapoint.getYaw()).scale(1.2)), color, LINE);
                 }
             }

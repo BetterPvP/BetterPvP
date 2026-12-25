@@ -51,13 +51,22 @@ class DatapointEditor {
 
     /** Sends every datapoint of the build the player is in, if they are in one. */
     void show(Player player) {
-        final World world = player.getWorld();
-        final Optional<String> build = BuildNames.of(world);
-        if (build.isEmpty()) {
-            return;
+        if (BuildNames.of(player.getWorld()).isPresent()) {
+            assets.refresh();
+            show(player.getWorld(), List.of(player));
         }
-        assets.refresh();
-        send(player, new Datapoints(true, neededIn(build.get()), read(world).orElse(List.of()).stream().map(this::toMessage).toList()));
+    }
+
+    /** Sends every datapoint to the builders in a world, if it is a build. */
+    void showAll(World world) {
+        show(world, world.getPlayers().stream().filter(Builders::isBuilder).toList());
+    }
+
+    private void show(World world, List<Player> players) {
+        BuildNames.of(world).ifPresent(build -> {
+            final List<Datapoint> all = read(world).orElse(List.of()).stream().map(this::toMessage).toList();
+            players.forEach(player -> send(player, new Datapoints(true, neededIn(build), all)));
+        });
     }
 
     /** The types that the places this build is live as can't do without. */

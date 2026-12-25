@@ -64,7 +64,7 @@ class StartupTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Core", "Clans", "Champions", "Shops", "Progression"})
+    @ValueSource(strings = {"Core", "Clans", "Champions", "Shops", "Progression", "Golem", "ModelEngine"})
     void pluginEnabled(String plugin) {
         assertTrue(server.log().stream().anyMatch(line -> line.contains("Enabling " + plugin + " v")),
                 plugin + " never enabled");

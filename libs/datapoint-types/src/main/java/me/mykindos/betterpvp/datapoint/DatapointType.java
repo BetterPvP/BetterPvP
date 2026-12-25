@@ -1,0 +1,49 @@
+package me.mykindos.betterpvp.datapoint;
+
+import java.util.List;
+import java.util.Set;
+import lombok.Builder;
+import lombok.Singular;
+import lombok.Value;
+import org.jetbrains.annotations.Nullable;
+
+/** A kind of datapoint that the game reads, defined beside the feature that reads it. */
+@Value
+@Builder
+public class DatapointType {
+
+    /** Never saved in a world, so it can change. */
+    String id;
+    /** What builders call it. */
+    String name;
+    /** Where it belongs, such as {@code Clans / Ships}. Builders can search on it. */
+    String group;
+    /** How it can be drawn, the usual way first. */
+    @Singular List<Shape> shapes;
+    /** The name it is saved with, or what that name starts with when a property holds the rest. */
+    String region;
+    /** The property that is saved in the name, after {@link #region}, and not as a tag. */
+    @Nullable String regionProperty;
+    /** Set for a type that is known by this property, whatever its name is. */
+    @Nullable String mark;
+    @Singular List<DatapointProperty> properties;
+
+    /** Whether a saved datapoint is of this type. */
+    public boolean matches(Shape shape, String region, Set<String> tags) {
+        if (!shapes.contains(shape)) {
+            return false;
+        }
+        if (mark != null) {
+            return tags.stream().anyMatch(tag -> tag.equalsIgnoreCase(mark) || tag.regionMatches(true, 0, mark + ":", 0, mark.length() + 1));
+        }
+        if (regionProperty == null) {
+            return region.equalsIgnoreCase(this.region);
+        }
+        return region.length() > this.region.length() && region.regionMatches(true, 0, this.region, 0, this.region.length())
+                && property(regionProperty).accepts(region.substring(this.region.length()));
+    }
+
+    public DatapointProperty property(String key) {
+        return properties.stream().filter(property -> property.getKey().equals(key)).findAny().orElseThrow();
+    }
+}

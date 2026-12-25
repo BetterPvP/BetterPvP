@@ -610,6 +610,11 @@ class BuildsTest {
             return assets;
         }
 
+        /** Mapper isn't there. */
+        @Override
+        void offerDatapointTags() {
+        }
+
         @Override
         SchematicFormat createStructureFormat() {
             return new TextFormat();

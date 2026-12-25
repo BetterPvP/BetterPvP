@@ -5,19 +5,17 @@ import jakarta.inject.Singleton;
 import dev.brauw.mapper.Mapper;
 import dev.brauw.mapper.region.PerspectiveRegion;
 import dev.brauw.mapper.region.Region;
-import dev.brauw.mapper.tag.PatternTag;
-import dev.brauw.mapper.tag.RegionScope;
-import dev.brauw.mapper.tag.TagRegistry;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.world.content.RegionContributor;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
-import me.mykindos.betterpvp.core.world.site.ArrivalPoints;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.mapper.RegionTags;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
+import me.mykindos.betterpvp.core.world.site.ArrivalDatapoints;
+import me.mykindos.betterpvp.datapoint.MapperTags;
 import me.mykindos.betterpvp.structure.Schematic;
 import me.mykindos.betterpvp.structure.StructureAnchor;
 import org.bukkit.Bukkit;
@@ -380,40 +378,14 @@ public class ShipService implements RegionContributor {
         tagsRegistered = true;
 
         try {
-            registerTagDefinitions();
+            MapperTags.register(Mapper.get().getTagRegistry(), ShipDatapoints.ALL);
+            MapperTags.register(Mapper.get().getTagRegistry(), List.of(ArrivalDatapoints.ARRIVAL));
             Mapper.get().getValidationRegistry().register(new ShipValidator());
         } catch (Throwable throwable) {
             // Editor convenience only - it must never stop ships from being moored. Throwable, not Exception: an older
             // Mapper surfaces here as NoClassDefFoundError/NoSuchMethodError.
             log.warn("Could not register ship tags - check the Mapper plugin version", throwable).submit();
         }
-    }
-
-    private void registerTagDefinitions() {
-        // Exact names rather than a pattern: these data-points take different tags, and a pattern scope would offer a
-        // hull's capacity on a navigator.
-        final RegionScope berth = RegionScope.names(BERTH_POINT);
-        final RegionScope navigator = RegionScope.names(NAVIGATOR_POINT);
-        final RegionScope vessel = RegionScope.names(StructureAnchor.POINT);
-        final RegionScope arrival = RegionScope.names(ArrivalPoints.DEFAULT_MARKER);
-
-        final TagRegistry tags = Mapper.get().getTagRegistry();
-        tags.register(
-                // Berth
-                new PatternTag("id", "id:.+", "id:<text>", "Names this mooring so a navigator can point at it", true, berth),
-                new PatternTag("structure", "structure:.+", "structure:<name>",
-                        "Which .structure is moored here. Omit for an empty mooring, filled at runtime", true, berth),
-
-                // Navigator
-                new PatternTag("ship", "ship:.+", "ship:<berth id>", "The mooring this navigator boards you onto", true, navigator),
-
-                // Authored on the vessel's own anchor, so it travels with the structure rather than with a dock
-                new PatternTag("capacity", "capacity:\\d+", "capacity:<number>",
-                        "How many can sail on this vessel, captain included", true, vessel),
-
-                // Arrival
-                new PatternTag("name", "name:.+", "name:<text>",
-                        "What this landing is called, for a destination that picks a fixed one", true, arrival));
     }
 
     /**

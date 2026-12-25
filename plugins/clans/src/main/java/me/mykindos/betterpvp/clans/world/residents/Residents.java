@@ -9,9 +9,6 @@ import dev.brauw.mapper.Mapper;
 import dev.brauw.mapper.region.PathRegion;
 import dev.brauw.mapper.region.PerspectiveRegion;
 import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.tag.PatternTag;
-import dev.brauw.mapper.tag.RegionScope;
-import dev.brauw.mapper.tag.TagRegistry;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -36,6 +33,7 @@ import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
 import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.mapper.RegionTags;
+import me.mykindos.betterpvp.datapoint.MapperTags;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -164,7 +162,7 @@ public class Residents implements WorldContent {
         tagsRegistered = true;
 
         try {
-            registerTagDefinitions();
+            MapperTags.register(Mapper.get().getTagRegistry(), ResidentDatapoints.ALL);
             Mapper.get().getValidationRegistry().register(new ResidentValidator());
         } catch (Throwable throwable) {
             // Editor convenience - it must never stop residents from spawning. Throwable, not
@@ -172,42 +170,6 @@ public class Residents implements WorldContent {
             // NoClassDefFoundError/NoSuchMethodError, and that used to abort the whole content load.
             log.warn("Could not register resident tags - check the Mapper plugin version", throwable).submit();
         }
-    }
-
-    private void registerTagDefinitions() {
-        // Exact names, not a pattern: these three data-points are fixed and each takes a different set of
-        // tags. A pattern scope would offer every tag on every npc_ region, so a route would advertise a
-        // skin and a resident would advertise an item scale.
-        final RegionScope resident = RegionScope.names(RESIDENT_POINT);
-        final RegionScope display = RegionScope.names(DISPLAY_POINT);
-        final RegionScope named = RegionScope.names(RESIDENT_POINT, ROUTE_POINT);
-
-        final TagRegistry tags = Mapper.get().getTagRegistry();
-        tags.register(
-                // Shared - a resident and a route both carry an id, and that is how they find each other.
-                new PatternTag("id", "id:.+", "id:<text>", "Identifies this resident or route", true, named),
-
-                // Resident
-                new PatternTag("name", "name:.+", "name:<text>", "Name shown on the nameplate", true, resident),
-                new PatternTag("role", "role:.+", "role:<text>", "Role shown above the name", true, resident),
-                new PatternTag("skin", "skin:.+", "skin:<blueprint>", "ModelEngine skin blueprint", true, resident),
-                new PatternTag("model", "model:.+", "model:<blueprint>", "ModelEngine base model", true, resident),
-                new PatternTag("size", "size:[0-9.]+", "size:<number>", "How large the model is rendered", true, resident),
-                new PatternTag("idle", "idle:.+", "idle:<animation>", "Animation played while standing", true, resident),
-                new PatternTag("walk", "walk:.+", "walk:<animation>", "Animation played while walking", true, resident),
-                new PatternTag("route", "route:.+", "route:<id>", "Route this resident walks", true, resident),
-                new PatternTag("speed", "speed:[0-9.]+", "speed:<number>", "Walking speed multiplier", true, resident),
-                new PatternTag("mode", "mode:(circular|backtrack)", "mode:<circular|backtrack>", "How the route cycles", true, resident),
-                new PatternTag("dwell", "dwell:\\d+", "dwell:<millis>", "Pause at each waypoint", true, resident),
-                new PatternTag("nav", "nav:(direct|path)", "nav:<direct|path>",
-                        "Walk the route exactly (direct), or pathfind between its points (path)", true, resident),
-                new PatternTag("interact", "interact:.+", "interact:<action>",
-                        "What right-clicking this resident opens, e.g. trade", true, resident),
-
-                // Display
-                new PatternTag("resident", "resident:.+", "resident:<id>", "Which resident this belongs to", true, display),
-                new PatternTag("item", "item:.+", "item:<material>", "Material shown on this display", true, display),
-                new PatternTag("scale", "scale:[0-9.]+", "scale:<number>", "Size of the shown item", true, display));
     }
 
     /**

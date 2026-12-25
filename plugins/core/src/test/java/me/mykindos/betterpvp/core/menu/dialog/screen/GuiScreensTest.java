@@ -25,6 +25,8 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -141,11 +143,36 @@ class GuiScreensTest {
                 """));
         screens.open(player, "golden:portrait", Map.of("skin", "farmer"), Map.of());
 
-        final ObjectComponent face = shown.getLast().getBody().children().stream()
-                .filter(ObjectComponent.class::isInstance).map(ObjectComponent.class::cast).findFirst().orElseThrow();
+        final ObjectComponent face = lastFace();
         assertEquals(Key.key("test:entity/farmer"), ((PlayerHeadObjectContents) face.contents()).texture());
         // Half the size less one, and two pixels below the row that starts at 18, above the 101 that marks a portrait.
         assertEquals(TextColor.color(0b00000_101, 29 << 3 | 0b101, 2 << 3 | 0b101), face.color());
+    }
+
+    @Test
+    @DisplayName("a portrait has a new profile each time it is drawn, so the client can't reuse a texture it has freed")
+    void portraitProfile() {
+        screens.load("golden", Map.of("gui/portrait.json", """
+                {
+                  "canvas": { "width": 100, "height": 100 },
+                  "elements": [
+                    { "custom": "core:portrait", "x": 10, "y": 20, "properties": { "texture": "test:entity/farmer", "size": 60 } }
+                  ]
+                }
+                """));
+        screens.open(player, "golden:portrait", Map.of(), Map.of());
+        final PlayerHeadObjectContents first = (PlayerHeadObjectContents) lastFace().contents();
+        screens.open(player, "golden:portrait", Map.of(), Map.of());
+        final PlayerHeadObjectContents second = (PlayerHeadObjectContents) lastFace().contents();
+
+        assertNotNull(first.id());
+        assertNotNull(first.name());
+        assertNotEquals(first.id(), second.id());
+    }
+
+    private ObjectComponent lastFace() {
+        return shown.getLast().getBody().children().stream()
+                .filter(ObjectComponent.class::isInstance).map(ObjectComponent.class::cast).findFirst().orElseThrow();
     }
 
     @Test

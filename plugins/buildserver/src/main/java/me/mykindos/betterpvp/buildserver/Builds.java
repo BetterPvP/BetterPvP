@@ -67,13 +67,27 @@ class Builds {
 
     /** Empty when there is no such build. */
     CompletableFuture<Optional<World>> open(String name) {
+        final Optional<StructureSet> set = structures.find(name);
         if (open.containsKey(name)) {
-            return world(open.get(name));
+            return world(set.isPresent() ? addNew(name, set.get()) : open.get(name));
         }
         final CompletableFuture<Optional<World>> saved = loaded(name, store.load(BuildNames.entry(name), copyOf(name)));
-        final Optional<StructureSet> set = structures.find(name);
         return world(track(name, set.isPresent() ? saved.thenComposeAsync(world -> openStructures(set.get(), world), main) : saved
                 .thenComposeAsync(world -> world.isPresent() ? CompletableFuture.completedFuture(world.map(found -> opened(name, found))) : openLive(name), main)));
+    }
+
+    /** The world of a set stays loaded. Whoever enters it while it is empty finds what was published since. */
+    private CompletableFuture<Optional<OpenBuild>> addNew(String name, StructureSet set) {
+        final CompletableFuture<Optional<OpenBuild>> opened = open.get(name);
+        if (!opened.isDone() || opened.isCompletedExceptionally() || !opened.join().orElseThrow().getWorld().getPlayers().isEmpty()) {
+            return opened;
+        }
+        return track(name, structures.addMissing(opened.join().orElseThrow().getWorld(), set).handle((done, error) -> {
+            if (error != null) {
+                plugin.getSLF4JLogger().error("Could not add new structures to {}", name, error);
+            }
+            return opened.join();
+        }));
     }
 
     /** There is always a build for a set of structures, also before the store has it. */

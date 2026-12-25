@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 class LivePlaces {
 
     private static final Duration FRESH = Duration.ofMinutes(1);
-    private static final Duration LONGEST_WAIT = Duration.ofSeconds(10);
+    static final Duration LONGEST_WAIT = Duration.ofSeconds(10);
 
     private final BuildServerPlugin plugin;
     private final AssetStore store;

@@ -203,6 +203,47 @@ class StructureWorldsTest {
     }
 
     @Test
+    @DisplayName("what is published while the world is loaded gets a plot once someone enters it empty, also when the store was down")
+    void reopened() throws IOException {
+        final World lobby = mira.getWorld();
+        assets.down = true;
+        restart();
+        tell(new EnterBuild(SET));
+        assertEquals(0, plots().size());
+
+        assets.down = false;
+        tell(new EnterBuild(SET));
+        assertEquals(0, plots().size(), "someone could be editing datapoints");
+
+        mira.teleport(server.getWorld(lobby.getKey()).getSpawnLocation());
+        tell(new EnterBuild(SET));
+        assertEquals(6, plots().size());
+    }
+
+    @Test
+    @DisplayName("a structure that can't be finished leaves nothing behind, and the datapoints file stays as it is")
+    void unfinished() throws IOException {
+        tell(new EnterBuild(SET));
+        final World world = mira.getWorld();
+        final Plot last = plots().get("camps/great_hall_10");
+        final Path file = world.getWorldPath().resolve("dataPoints.json");
+        final String whole = Files.readString(file);
+        final String cutOff = whole.substring(0, whole.length() / 2);
+        Files.writeString(file, cutOff);
+        publish("camps/great_hall", Map.of("great_hall_11", 4));
+        mira.teleport(server.getWorlds().getFirst().getSpawnLocation());
+        tell(new EnterBuild(SET));
+        assertEquals(6, plots().size());
+        assertEquals(cutOff, Files.readString(file));
+        assertEquals(Material.AIR, world.getType(last.getMaxX() + Plots.GAP + 1, StructureWorlds.GROUND, last.getMinZ()));
+
+        Files.writeString(file, whole);
+        mira.teleport(server.getWorlds().getFirst().getSpawnLocation());
+        tell(new EnterBuild(SET));
+        assertEquals(7, plots().size());
+    }
+
+    @Test
     @DisplayName("a new build can't take the name of a set, and can start as a copy of one that nobody has opened")
     void names() {
         final World lobby = mira.getWorld();

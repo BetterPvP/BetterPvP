@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.buildserver;
 
 import com.google.gson.Gson;
-import dev.brauw.mapper.region.Region;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.IOException;
@@ -21,12 +20,14 @@ import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import me.mykindos.betterpvp.structure.BlockLooks;
 import me.mykindos.betterpvp.structure.Schematic;
 import me.mykindos.betterpvp.structure.SchematicFormat;
 import org.bukkit.GameRules;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
@@ -99,7 +100,10 @@ class StructureWorlds {
 
     /** Puts every structure without a plot on one. A structure that fails doesn't keep the world closed, and is tried again the next time. */
     CompletableFuture<Void> addMissing(World world, StructureSet set) {
-        return live.read().thenComposeAsync(read -> {
+        // Builds open without the asset store too, though without what is new in it
+        final CompletableFuture<Void> known = live.refresh().exceptionally(error -> null)
+                .completeOnTimeout(null, LivePlaces.LONGEST_WAIT.toSeconds(), TimeUnit.SECONDS);
+        return known.thenComposeAsync(read -> {
             final Plots plots = read(world);
             CompletableFuture<Void> added = CompletableFuture.completedFuture(null);
             for (AssetVersion version : live.getStructures().stream().sorted(Comparator.comparing(AssetVersion::getAsset)).toList()) {
@@ -152,6 +156,20 @@ class StructureWorlds {
         // The block of the anchor stands on the ground, like it does in a camp
         final int below = Math.clamp(schematic.getAnchorY(), 0, GROUND - world.getMinHeight() - 1);
         final Plot plot = plots.place(set, structure, asset, GROUND - below, schematic.getWidth(), schematic.getHeight(), schematic.getLength());
+        try {
+            putBlocks(world, plot, schematic);
+            final Location anchor = new Location(world, plot.getMinX() + schematic.getAnchorX(), plot.getMinY() + schematic.getAnchorY(),
+                    plot.getMinZ() + schematic.getAnchorZ());
+            MapperFiles.addDatapoints(world, schematic.getRegions().stream().map(region -> region.rebuild(anchor, 0)).toList());
+        } catch (IOException | RuntimeException e) {
+            clear(world, plot);
+            throw new CompletionException(e);
+        }
+        plots.getPlots().add(plot);
+        write(world, plots);
+    }
+
+    private static void putBlocks(World world, Plot plot, Schematic schematic) {
         for (Schematic.PlacedBlock block : schematic.getBlocks()) {
             final int x = plot.getMinX() + block.getX();
             final int y = plot.getMinY() + block.getY();
@@ -161,17 +179,28 @@ class StructureWorlds {
                 BlockLooks.apply(world, new Schematic.PlacedBlock(x, y, z, block.getData(), block.getLooks()));
             }
         }
-        final Location anchor = new Location(world, plot.getMinX() + schematic.getAnchorX(), plot.getMinY() + schematic.getAnchorY(),
-                plot.getMinZ() + schematic.getAnchorZ());
-        final List<Region> datapoints = schematic.getRegions().stream().map(region -> region.rebuild(anchor, 0)).toList();
-        try {
-            Files.createDirectories(world.getWorldPath());
-            MapperFiles.addDatapoints(world, datapoints);
-            plots.getPlots().add(plot);
-            plots.write(world);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+    }
+
+    /** Makes the box of a plot flat grass again. */
+    private static void clear(World world, Plot plot) {
+        for (int x = plot.getMinX(); x <= plot.getMaxX(); x++) {
+            for (int y = plot.getMinY(); y <= plot.getMaxY(); y++) {
+                for (int z = plot.getMinZ(); z <= plot.getMaxZ(); z++) {
+                    world.getBlockAt(x, y, z).setType(groundAt(y), false);
+                }
+            }
         }
+    }
+
+    /** What the generator puts at a height. */
+    private static Material groundAt(int y) {
+        if (y >= GROUND) {
+            return Material.AIR;
+        }
+        if (y == GROUND - 1) {
+            return Material.GRASS_BLOCK;
+        }
+        return y >= GROUND - 4 ? Material.DIRT : Material.STONE;
     }
 
     private static Plots read(World world) {
@@ -185,6 +214,10 @@ class StructureWorlds {
     /** Has the version left alone from now on. */
     private static void finish(World world, Plots plots, AssetVersion version) {
         plots.getVersions().put(version.getAsset(), version.getId());
+        write(world, plots);
+    }
+
+    private static void write(World world, Plots plots) {
         try {
             Files.createDirectories(world.getWorldPath());
             plots.write(world);

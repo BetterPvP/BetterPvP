@@ -34,7 +34,7 @@ class ChampionItemsBootTest {
         }
     }
 
-    // The katana needs ModelEngine, which a test server doesn't have, so its feature never runs here
+    // The katana needs Golem, which a test server doesn't have, so its feature never runs here
     @ParameterizedTest
     @ValueSource(classes = {ArmorFeature.class, LegendsFeature.class, SuppliesFeature.class, WeaponsFeature.class})
     void everyItemIsRegisteredAndReadsItsConfig(Class<?> featureType) {

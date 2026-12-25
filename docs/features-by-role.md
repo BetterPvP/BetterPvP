@@ -43,7 +43,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | AugmentsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | BuildsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CombatFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| KatanaFeature | ✓ | ✓ | ✓ | ✓ | ✓ | ModelEngine |
+| KatanaFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Golem |
 | LegendsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | RolesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | SettingsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |

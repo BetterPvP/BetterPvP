@@ -22,7 +22,7 @@ another model. `ModelTint` reads and applies colours.
 
 | Mob or object | Drawn by |
 |---|---|
-| Scenes, NPCs, props, cannons, supply crates, settlers and `SceneMob`s | Golem |
+| Scenes, NPCs, props, cannons, supply crates, settlers, `SceneMob`s and weapon effects | Golem |
 | Mobs that come from MythicMobs, with their health bars | ModelEngine |
 
 Both plugins run on one server and read the same model files. An entity only ever wears the models of one of them.

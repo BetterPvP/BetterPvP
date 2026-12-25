@@ -128,7 +128,7 @@ An image build that pins assets fails when `models.json` names a model that is n
 
 `worlds.json` lists the world assets each role downloads. A template counts as a world, and a role that builds a place from one needs it. Role `all` downloads every world. A role with an empty list downloads none, and a role that is not in the file does not start.
 
-To add a world, publish it with the `assets` tool, add its name to the roles that open it, and deploy an image with the new list. A site in `sites.yml` runs on the role in its `role` line, so its template belongs to that role.
+To add a world, publish it with the `assets` tool, add its name to the roles that open it, and deploy an image with the new list. A site in `sites.yml` runs on the role in its `role` line, so its template belongs to that role. A dungeon is published as `dungeons/<name>` with its `config.yml` inside, since a dungeon server finds its dungeons by that file.
 
 An image build that pins assets fails when `worlds.json` names a world that is not published, and prints the published worlds no role loads. A server names the unpublished ones in its log when it starts.
 
@@ -136,7 +136,7 @@ An image build that pins assets fails when `worlds.json` names a world that is n
 
 `default-worlds.json` names the world Paper starts on for each role, which is where players are while nothing else has placed them. It is always loaded and can't be unloaded, so a role that runs one map starts on that map: a spawn server on `spawn`, an event server on `bossworld`. The other roles open their worlds as they are needed and start on `void`, an empty world. Roles `all` and `build` start on `world`. A role that is not in the file does not start.
 
-`default-world.sh` writes the name to `level-name` in `server.properties`. A map in the older folder layout is converted by Paper on its first start, and the script first copies the files Paper would leave behind, such as `dataPoints.json`, to where the converted map is. Paper generates terrain for a map that is not there, so a role that starts on a published map needs it in `worlds.json` too. `bossworld` is not published, so an event server generates it.
+`default-world.sh` writes the name to `level-name` in `server.properties`. A map in the older folder layout is converted by Paper on its first start, and the script first copies the files Paper would leave behind, such as `dataPoints.json`, to where the converted map is. It also removes the map's `datapacks` folder, since the game only loads datapacks from the world it starts on and an outdated one stops the server. Paper generates terrain for a map that is not there, so a role that starts on a published map needs it in `worlds.json` too.
 
 A player who ends up in the void, because the world they were in closed, is sent to the spawn after 15 seconds.
 

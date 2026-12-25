@@ -567,6 +567,7 @@ public final class BuildModTest implements FabricClientGameTest {
         for (int step = 0; step < 4; step++) {
             context.getInput().pressKey(InputConstants.KEY_DOWN);
         }
+        context.waitTicks(3);
         final List<Object> sent = List.copyOf(received);
         expect("the models on the way", List.of(new FindAnimations("bench"), new FindAnimations("sign")), sent.stream().filter(FindAnimations.class::isInstance).toList());
         send.accept(new ModelAnimations("bench", List.of("late")));
@@ -588,6 +589,12 @@ public final class BuildModTest implements FabricClientGameTest {
         expect("what a search finds", List.of("bench"), lines(context));
         expect("the animations of what a search finds", new FindAnimations("bench"), take(context));
         expect("what a search shows", Map.of("model", "bench"), shown(context).getModel().getProperties());
+        context.runOnClient(client -> client.gui.screen().children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).forEach(field -> {
+            field.setValue("la");
+            field.setValue("be");
+        }));
+        context.waitTicks(3);
+        expect("one request for two models in a tick", List.of(new FindAnimations("bench")), received.stream().filter(FindAnimations.class::isInstance).toList());
         context.runOnClient(client -> client.gui.screen().children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).forEach(field -> field.setValue("si")));
         context.runOnClient(client -> client.gui.screen().onClose());
         expect("nothing after the list closed", null, shown(context).getModel());

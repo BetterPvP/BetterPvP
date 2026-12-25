@@ -110,7 +110,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ProgressionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Progression |
 | ProtectionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ResourceNodesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| SailingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| SailingFeature | ✓ | ✓ | ✓ |  |  | |
 | ShipsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | SpawnCannonFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, ModelEngine |
 | TerrainFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |

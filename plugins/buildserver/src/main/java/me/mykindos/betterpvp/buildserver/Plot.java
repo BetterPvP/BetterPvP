@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.buildserver;
 
 import lombok.Value;
+import lombok.With;
+import org.jetbrains.annotations.Nullable;
 
 /** Where a structure stands in the world of its set. Everything in the box belongs to the structure, both corners included. */
 @Value
@@ -16,6 +18,26 @@ class Plot {
     int maxX;
     int maxY;
     int maxZ;
+    /** The hash of the plot when it last held what is published. Null when the structure never was. */
+    @With
+    @Nullable String published;
+    /** The hash of the file that was published then. Another file in a newer version was published from somewhere else. */
+    @With
+    @Nullable String file;
+
+    /** The same box somewhere else. */
+    Plot moveTo(int x, int z) {
+        return new Plot(structure, asset, x, minY, z, x + maxX - minX, maxY, z + maxZ - minZ, published, file);
+    }
+
+    boolean contains(int x, int y, int z) {
+        return x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ;
+    }
+
+    /** The name of its file in the asset. */
+    String fileName() {
+        return structure.substring(structure.lastIndexOf('/') + 1) + StructureWorlds.FILE_END;
+    }
 
     /** Whether there are fewer blocks between two plots than the gap, whatever their heights. */
     boolean isNear(Plot other, int gap) {

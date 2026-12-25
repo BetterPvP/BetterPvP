@@ -16,6 +16,6 @@ interface AssetStore {
     /** Whether this server may publish. */
     boolean isWritable();
 
-    /** Makes a folder's files the newest version of a world. The version keeps the time, who published it and the build it is from. */
-    CompletableFuture<Void> publish(String world, Path folder, String author, String build);
+    /** Makes a folder's files the newest version of an asset. The version keeps the time, who published it and the build it is from. */
+    CompletableFuture<Void> publish(String asset, String type, Path folder, String author, String build);
 }

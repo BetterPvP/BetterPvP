@@ -113,6 +113,11 @@ class LivePlaces {
         return Optional.ofNullable(live.get(world));
     }
 
+    /** The version of a structure that game servers load. */
+    Optional<AssetVersion> structure(String asset) {
+        return structures.stream().filter(version -> version.getAsset().equals(asset)).findAny();
+    }
+
     /** The build that is live as a place. */
     Optional<String> buildOf(Place place) {
         return liveIn(place.getWorld()).map(version -> version.getBuild() == null ? place.getName() : version.getBuild());

@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
@@ -42,7 +43,9 @@ class StructureWorlds {
 
     /** The lowest height above the grass. */
     static final int GROUND = 64;
-    private static final String FILE_END = ".structure";
+    /** How many blocks the ground is deep. */
+    private static final int LAYERS = 128;
+    static final String FILE_END = ".structure";
     /** The stages of a building in order, 10 after 9. */
     private static final Comparator<String> BY_STAGE = Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder());
 
@@ -50,15 +53,17 @@ class StructureWorlds {
     private final AssetStore store;
     private final LivePlaces live;
     private final SchematicFormat format;
+    private final PlotReader reader;
     private final Executor main;
     private final List<StructureSet> sets;
 
     @Inject
-    StructureWorlds(BuildServerPlugin plugin, AssetStore store, LivePlaces live, SchematicFormat format) {
+    StructureWorlds(BuildServerPlugin plugin, AssetStore store, LivePlaces live, SchematicFormat format, PlotReader reader) {
         this.plugin = plugin;
         this.store = store;
         this.live = live;
         this.format = format;
+        this.reader = reader;
         this.main = plugin.getServer().getScheduler().getMainThreadExecutor(plugin);
         this.sets = readSets();
     }
@@ -78,6 +83,23 @@ class StructureWorlds {
 
     Set<String> getNames() {
         return sets.stream().map(StructureSet::getName).collect(Collectors.toUnmodifiableSet());
+    }
+
+    Optional<StructureSet> find(World world) {
+        return BuildNames.of(world).flatMap(this::find);
+    }
+
+    /** Remembers what is published now. The world is saved with its build. */
+    void published(World world, List<Plot> published) {
+        published(world, Plots.read(world), published);
+    }
+
+    private static void published(World world, Plots plots, List<Plot> published) {
+        for (Plot now : published) {
+            plots.getPlots().replaceAll(plot -> plot.getStructure().equals(now.getStructure())
+                    ? plot.withPublished(now.getPublished()).withFile(now.getFile()) : plot);
+        }
+        plots.write(world);
     }
 
     World load(NamespacedKey key) {
@@ -104,7 +126,7 @@ class StructureWorlds {
         final CompletableFuture<Void> known = live.refresh().exceptionally(error -> null)
                 .completeOnTimeout(null, LivePlaces.LONGEST_WAIT.toSeconds(), TimeUnit.SECONDS);
         return known.thenComposeAsync(read -> {
-            final Plots plots = read(world);
+            final Plots plots = Plots.read(world);
             CompletableFuture<Void> added = CompletableFuture.completedFuture(null);
             for (AssetVersion version : live.getStructures().stream().sorted(Comparator.comparing(AssetVersion::getAsset)).toList()) {
                 if (set.groupOf(version.getAsset()).isPresent() && !version.getId().equals(plots.getVersions().get(version.getAsset()))) {
@@ -122,26 +144,60 @@ class StructureWorlds {
         final Path folder = plugin.getDataPath().resolve("structures");
         return store.load(version, folder).thenApply(done -> readAll(folder, version.getAsset())).thenComposeAsync(structures -> {
             CompletableFuture<Void> placed = CompletableFuture.completedFuture(null);
-            for (Map.Entry<String, Schematic> structure : structures.entrySet()) {
-                if (!plots.has(structure.getKey())) {
-                    // Each in a tick of its own, since a large one takes a while
-                    placed = placed.thenRunAsync(() -> place(world, set, plots, structure.getKey(), version.getAsset(), structure.getValue()), main);
-                }
+            for (Map.Entry<Plot, Schematic> structure : structures.entrySet()) {
+                // Each in a tick of its own, since a large one takes a while
+                placed = placed.thenComposeAsync(earlier -> update(world, set, plots, structure.getKey(), structure.getValue()), main);
             }
-            return placed.thenRunAsync(() -> finish(world, plots, version), main);
+            return placed.thenRunAsync(() -> {
+                plots.getVersions().put(version.getAsset(), version.getId());
+                plots.write(world);
+            }, main);
         }, main);
     }
 
-    /** The structures of an asset. Game servers put its files in the folder that the asset is in. */
-    private Map<String, Schematic> readAll(Path folder, String asset) {
-        final Map<String, Schematic> structures = new TreeMap<>(BY_STAGE);
+    /** Places a structure, also over the one on its plot when another was published from somewhere else. A plot with changes stays as it is. */
+    private CompletableFuture<Void> update(World world, StructureSet set, Plots plots, Plot wanted, Schematic schematic) {
+        final Optional<Plot> found = plots.find(wanted.getStructure());
+        if (found.isEmpty()) {
+            return place(world, plots, plots.place(set, wanted), schematic);
+        }
+        final Plot old = found.get();
+        if (Objects.equals(wanted.getFile(), old.getFile())) {
+            return CompletableFuture.completedFuture(null);
+        }
+        return reader.read(world, old, MapperFiles.allDatapoints(world)).thenComposeAsync(content -> {
+            if (!content.getHash().equals(old.getPublished())) {
+                return CompletableFuture.completedFuture(null);
+            }
+            remove(world, plots, old);
+            final Plot same = wanted.moveTo(old.getMinX(), old.getMinZ());
+            return place(world, plots, plots.hasRoomFor(same) ? same : plots.place(set, wanted), schematic);
+        }, main);
+    }
+
+    private static void remove(World world, Plots plots, Plot plot) {
+        try {
+            MapperFiles.removeDatapoints(world, plot);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        clear(world, plot);
+        plots.getPlots().remove(plot);
+        plots.write(world);
+    }
+
+    /** The structures of an asset, and the size of plot that each needs. Game servers put its files in the folder that the asset is in. */
+    private Map<Plot, Schematic> readAll(Path folder, String asset) {
+        final Map<Plot, Schematic> structures = new TreeMap<>(Comparator.comparing(Plot::getStructure, BY_STAGE));
         final String parent = asset.substring(0, asset.lastIndexOf('/') + 1);
         try {
             for (Path file : Folders.files(folder)) {
                 final String name = file.getFileName().toString();
                 if (file.getParent().equals(folder) && name.endsWith(FILE_END)) {
                     try (InputStream in = Files.newInputStream(file)) {
-                        structures.put(parent + name.substring(0, name.length() - FILE_END.length()), format.read(in));
+                        final Schematic schematic = format.read(in);
+                        structures.put(sizeOf(parent + name.substring(0, name.length() - FILE_END.length()), asset, schematic)
+                                .withFile(Folders.hash(file)), schematic);
                     }
                 }
             }
@@ -152,10 +208,13 @@ class StructureWorlds {
         return structures;
     }
 
-    private void place(World world, StructureSet set, Plots plots, String structure, String asset, Schematic schematic) {
-        // The block of the anchor stands on the ground, like it does in a camp
-        final int below = Math.clamp(schematic.getAnchorY(), 0, GROUND - world.getMinHeight() - 1);
-        final Plot plot = plots.place(set, structure, asset, GROUND - below, schematic.getWidth(), schematic.getHeight(), schematic.getLength());
+    /** A plot in the corner of the world. The block of the anchor stands on the ground, like it does in a camp. */
+    private static Plot sizeOf(String structure, String asset, Schematic schematic) {
+        final int minY = GROUND - Math.clamp(schematic.getAnchorY(), 0, LAYERS - 1);
+        return new Plot(structure, asset, 0, minY, 0, schematic.getWidth() - 1, minY + schematic.getHeight() - 1, schematic.getLength() - 1, null, null);
+    }
+
+    private CompletableFuture<Void> place(World world, Plots plots, Plot plot, Schematic schematic) {
         try {
             putBlocks(world, plot, schematic);
             final Location anchor = new Location(world, plot.getMinX() + schematic.getAnchorX(), plot.getMinY() + schematic.getAnchorY(),
@@ -166,7 +225,9 @@ class StructureWorlds {
             throw new CompletionException(e);
         }
         plots.getPlots().add(plot);
-        write(world, plots);
+        plots.write(world);
+        return reader.read(world, plot, MapperFiles.allDatapoints(world))
+                .thenAcceptAsync(content -> published(world, plots, List.of(plot.withPublished(content.getHash()))), main);
     }
 
     private static void putBlocks(World world, Plot plot, Schematic schematic) {
@@ -201,28 +262,5 @@ class StructureWorlds {
             return Material.GRASS_BLOCK;
         }
         return y >= GROUND - 4 ? Material.DIRT : Material.STONE;
-    }
-
-    private static Plots read(World world) {
-        try {
-            return Plots.read(world);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-    }
-
-    /** Has the version left alone from now on. */
-    private static void finish(World world, Plots plots, AssetVersion version) {
-        plots.getVersions().put(version.getAsset(), version.getId());
-        write(world, plots);
-    }
-
-    private static void write(World world, Plots plots) {
-        try {
-            Files.createDirectories(world.getWorldPath());
-            plots.write(world);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
     }
 }

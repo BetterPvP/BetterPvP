@@ -93,9 +93,9 @@ class ResticAssetStore implements AssetStore {
     }
 
     @Override
-    public CompletableFuture<Void> publish(String world, Path folder, String author, String build) {
+    public CompletableFuture<Void> publish(String asset, String type, Path folder, String author, String build) {
         return Restic.run(() -> {
-            writer.run(folder, "backup", ".", "--retry-lock", "1m", "--host", HOST, "--tag", "asset=" + world, "--tag", "type=world",
+            writer.run(folder, "backup", ".", "--retry-lock", "1m", "--host", HOST, "--tag", "asset=" + asset, "--tag", "type=" + type,
                     "--tag", "author=" + encode(author), "--tag", "msg=" + encode("From the build " + build), "--tag", "build=" + BuildNames.encode(build));
             return null;
         }, queue);

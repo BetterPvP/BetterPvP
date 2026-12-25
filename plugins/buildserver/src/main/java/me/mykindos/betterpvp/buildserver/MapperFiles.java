@@ -40,24 +40,42 @@ class MapperFiles {
         return names;
     }
 
+    /** Every datapoint of a world, as Mapper last saved them. */
+    static List<Region> allDatapoints(World world) {
+        final RegionCollection all = new JsonExportStrategy().read(world.getWorldPath().resolve(DATAPOINTS).toFile());
+        all.forEach(datapoint -> datapoint.setWorld(world));
+        return all;
+    }
+
     /** Adds datapoints to a world that nobody is in, since Mapper only reads the file when someone starts to edit. */
     static void addDatapoints(World world, List<Region> datapoints) throws IOException {
-        if (datapoints.isEmpty()) {
-            return;
+        final List<Region> all = readableDatapoints(world);
+        if (all.addAll(datapoints)) {
+            write(world, all);
         }
-        final Path file = world.getWorldPath().resolve(DATAPOINTS);
-        // Mapper takes a file that it can't read for one without datapoints, which would drop them all
+    }
+
+    /** Removes the datapoints of a plot from a world that nobody is in. */
+    static void removeDatapoints(World world, Plot plot) throws IOException {
+        final List<Region> all = readableDatapoints(world);
+        if (all.removeAll(PlotReader.inside(world, plot, all))) {
+            write(world, all);
+        }
+    }
+
+    /** Mapper takes a file that it can't read for one without datapoints. Writing that back would drop them all. */
+    private static List<Region> readableDatapoints(World world) throws IOException {
         datapointsIn(world.getWorldPath());
-        final JsonExportStrategy json = new JsonExportStrategy();
-        final RegionCollection all = json.read(file.toFile());
-        all.forEach(datapoint -> datapoint.setWorld(world));
-        all.addAll(datapoints);
+        return allDatapoints(world);
+    }
+
+    private static void write(World world, List<Region> datapoints) throws IOException {
         Files.createDirectories(world.getWorldPath());
         final Path written = world.getWorldPath().resolve("new-" + DATAPOINTS);
-        if (!json.export(all, written.toFile())) {
+        if (!new JsonExportStrategy().export(datapoints, written.toFile())) {
             throw new IOException("Mapper could not write " + written);
         }
-        Files.move(written, file, StandardCopyOption.REPLACE_EXISTING);
+        Files.move(written, world.getWorldPath().resolve(DATAPOINTS), StandardCopyOption.REPLACE_EXISTING);
     }
 
     /** Game servers ignore the datapoints of a world whose game mode is Build, so a world that goes live loses it. */

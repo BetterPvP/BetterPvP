@@ -64,12 +64,12 @@ class FolderAssets implements AssetStore {
     }
 
     @Override
-    public CompletableFuture<Void> publish(String world, Path folder, String author, String build) {
+    public CompletableFuture<Void> publish(String asset, String type, Path folder, String author, String build) {
         if (down) {
             return CompletableFuture.failedFuture(new IOException("down"));
         }
         try {
-            Folders.mirror(folder, publish(world, build));
+            Folders.mirror(folder, publish(asset, type, build));
         } catch (IOException e) {
             return CompletableFuture.failedFuture(e);
         }

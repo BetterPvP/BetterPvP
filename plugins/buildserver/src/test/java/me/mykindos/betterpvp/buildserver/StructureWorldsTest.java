@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.brauw.mapper.export.JsonExportStrategy;
+import dev.brauw.mapper.export.model.RegionCollection;
 import dev.brauw.mapper.region.PerspectiveRegion;
 import dev.brauw.mapper.region.Region;
 import io.papermc.paper.entity.TeleportFlag;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,18 +18,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
+import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
+import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
+import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
+import me.mykindos.betterpvp.buildmod.protocol.Press;
+import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
+import me.mykindos.betterpvp.buildmod.protocol.Structures;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.Schematic;
+import me.mykindos.betterpvp.structure.StructureAnchor;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.block.Block;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -53,6 +68,7 @@ class StructureWorldsTest {
     private FolderAssets assets;
     private ServerMock server;
     private PlayerMock mira;
+    private final List<Object> sent = new ArrayList<>();
 
     @BeforeEach
     void boot() throws IOException {
@@ -86,11 +102,17 @@ class StructureWorldsTest {
         final BuildServerPlugin plugin = BuildsTest.StoredPlugin.load(new FolderStore(storeFolder), assets);
         mira = new PlayerMock(server, "Mira") {
             @Override
+            public void sendPluginMessage(Plugin source, String channel, byte[] message) {
+                sent.add(BuildModCodec.decode(message).orElseThrow());
+            }
+
+            @Override
             public CompletableFuture<Boolean> teleportAsync(Location location, PlayerTeleportEvent.TeleportCause cause, TeleportFlag... flags) {
                 return CompletableFuture.completedFuture(teleport(location, cause));
             }
         };
         mira.addAttachment(plugin, Builders.PERMISSION, true);
+        mira.addAttachment(plugin, Builders.LEAD_PERMISSION, true);
         server.addPlayer(mira);
     }
 
@@ -125,11 +147,42 @@ class StructureWorldsTest {
     }
 
     private void tell(Object message) {
+        sent.clear();
         server.getMessenger().dispatchIncomingMessage(mira, BuildModCodec.CHANNEL, BuildModCodec.encode(message));
-        server.getScheduler().performTicks(60);
+        settle();
     }
 
-    private Map<String, Plot> plots() throws IOException {
+    /** Some of the work happens beside the main thread. */
+    private void settle() {
+        for (int round = 0; round < 60; round++) {
+            ForkJoinPool.commonPool().awaitQuiescence(5, TimeUnit.SECONDS);
+            server.getScheduler().performOneTick();
+        }
+    }
+
+    private List<Structures.Structure> list() {
+        tell(new FindStructures());
+        return ((Structures) sent.getLast()).getStructures();
+    }
+
+    private Map<String, String> states() {
+        return list().stream().collect(Collectors.toMap(Structures.Structure::getName, Structures.Structure::getState));
+    }
+
+    private Block blockOf(String structure) {
+        final Plot plot = plots().get(structure);
+        return mira.getWorld().getBlockAt(plot.getMaxX(), plot.getMaxY(), plot.getMaxZ());
+    }
+
+    private String lastMessage() {
+        String key = null;
+        for (Component message = mira.nextComponentMessage(); message != null; message = mira.nextComponentMessage()) {
+            key = ((TranslatableComponent) message).key();
+        }
+        return key;
+    }
+
+    private Map<String, Plot> plots() {
         return Plots.read(mira.getWorld()).getPlots().stream().collect(Collectors.toMap(Plot::getStructure, Function.identity()));
     }
 
@@ -171,19 +224,32 @@ class StructureWorldsTest {
     }
 
     @Test
-    @DisplayName("a structure that is published later gets a plot, and those that have one stay as they are")
+    @DisplayName("what is published from somewhere else later gets a plot, or replaces the plot that has no changes")
     void later() throws IOException {
         tell(new EnterBuild(SET));
         final Map<String, Plot> before = plots();
+        blockOf("camps/great_hall_2").setType(Material.DIAMOND_BLOCK);
         publish("camps/barracks", Map.of("barracks_1", 7, "barracks_2", 30));
-        restart();
+        publish("camps/great_hall", Map.of("great_hall_1", 2, "great_hall_2", 4));
+        mira.teleport(server.getWorlds().getFirst().getSpawnLocation());
         tell(new EnterBuild(SET));
         final Map<String, Plot> after = plots();
-        assertEquals(before.get("camps/barracks_1"), after.get("camps/barracks_1"));
         assertEquals(before.size() + 1, after.size());
+
+        assertEquals(before.get("camps/great_hall_2"), after.get("camps/great_hall_2"));
+        assertEquals(Structures.Structure.CHANGED, states().get("Great Hall 2"));
+
+        final Plot larger = after.get("camps/barracks_1");
+        assertEquals(before.get("camps/barracks_1").getMinX(), larger.getMinX());
+        assertEquals(7, larger.getMaxX() - larger.getMinX() + 1);
+        assertEquals(Structures.Structure.PUBLISHED, states().get("Barracks 1"));
+        final Plot smaller = after.get("camps/great_hall_1");
+        assertEquals(Material.AIR, mira.getWorld().getType(smaller.getMaxX() + 1, StructureWorlds.GROUND, smaller.getMinZ()));
+        assertEquals(1, MapperFiles.allDatapoints(mira.getWorld()).stream().filter(datapoint -> datapoint.getName().equals("door_of_great_hall_1")).count());
+
         final Plot added = after.get("camps/barracks_2");
-        assertEquals(before.get("camps/barracks_1").getMinZ(), added.getMinZ());
-        assertTrue(before.values().stream().noneMatch(other -> other.isNear(added, Plots.GAP)));
+        assertEquals(larger.getMinZ(), added.getMinZ());
+        assertTrue(after.values().stream().noneMatch(other -> other != added && other.isNear(added, Plots.GAP)));
     }
 
     @Test
@@ -251,5 +317,116 @@ class StructureWorldsTest {
         assertEquals(lobby, mira.getWorld());
         tell(new CreateBuild("Try", SET));
         assertEquals(BuildNames.world("Try"), mira.getWorld().getKey());
+    }
+
+    @Test
+    @DisplayName("the mod gets the structures row by row, and a click goes to the front of the plot")
+    void lists() {
+        tell(new EnterBuild(SET));
+        assertEquals(List.of(Press.STRUCTURES, Press.BUILDS, Press.UPLOADS, Press.PUBLISH, Press.LEAVE),
+                ((Buttons) sent.getLast()).getButtons().stream().map(Buttons.Button::getAction).toList());
+
+        final List<Structures.Structure> list = list();
+        assertEquals(List.of("Barracks 1", "Great Hall 1", "Great Hall 2", "Great Hall 10", "Camp Ledger", "Great Bell"),
+                list.stream().map(Structures.Structure::getName).toList());
+        assertEquals(List.of("Barracks", "Great Hall", "Great Hall", "Great Hall", "Upgrades", "Upgrades"),
+                list.stream().map(Structures.Structure::getRow).toList());
+        assertEquals(Set.of(Structures.Structure.PUBLISHED), Set.copyOf(states().values()));
+
+        final Plot hall = plots().get("camps/great_hall_2");
+        tell(new EnterStructure("camps/great_hall_2"));
+        assertEquals(new Location(mira.getWorld(), hall.getMinX() + 2.5, StructureWorlds.GROUND, hall.getMinZ() - 4, 0, 0), mira.getLocation());
+    }
+
+    @Test
+    @DisplayName("a plot without changes gives the structure it was made from")
+    void readsBack() throws IOException {
+        tell(new EnterBuild(SET));
+        final Schematic before;
+        try (InputStream in = Files.newInputStream(assetFolder.resolve("version-0/great_hall_2.structure"))) {
+            before = new TextFormat().read(in);
+        }
+        final CompletableFuture<PlotContent> reading = new PlotReader().read(mira.getWorld(), plots().get("camps/great_hall_2"), MapperFiles.allDatapoints(mira.getWorld()));
+        settle();
+        final PlotContent content = reading.join();
+        final Schematic after = content.getSchematic();
+        assertTrue(content.isAnchored());
+        assertEquals(Set.copyOf(before.getBlocks()), Set.copyOf(after.getBlocks()));
+        assertEquals(before.blockCount(), after.blockCount());
+        assertEquals(Set.copyOf(before.getRegions()), Set.copyOf(after.getRegions()));
+        assertEquals(List.of(before.getWidth(), before.getHeight(), before.getLength(), before.getAnchorX(), before.getAnchorY(), before.getAnchorZ(), before.getAnchorYaw()),
+                List.of(after.getWidth(), after.getHeight(), after.getLength(), after.getAnchorX(), after.getAnchorY(), after.getAnchorZ(), after.getAnchorYaw()));
+    }
+
+    @Test
+    @DisplayName("only what changed is published, and the other stages of the building stay in its new version")
+    void publishesChanges() throws IOException {
+        tell(new EnterBuild(SET));
+        tell(new PublishStructures());
+        assertEquals("buildserver.publish.no-changes", lastMessage());
+        assertEquals(5, assets.versions.size());
+
+        blockOf("camps/great_hall_2").setType(Material.DIAMOND_BLOCK);
+        assertEquals(Structures.Structure.CHANGED, states().get("Great Hall 2"));
+        tell(new PublishStructures());
+        assertEquals("buildserver.publish.structures", lastMessage());
+        assertEquals(6, assets.versions.size());
+        final AssetVersion version = assets.versions.getLast();
+        assertEquals(List.of("camps/great_hall", AssetVersion.STRUCTURE, SET, "Mira"), List.of(version.getAsset(), version.getType(), version.getBuild(), assets.authors.getLast()));
+        assertEquals(-1, Files.mismatch(assetFolder.resolve("version-0/great_hall_1.structure"), assets.newest().resolve("great_hall_1.structure")));
+        assertTrue(Files.readString(assets.newest().resolve("great_hall_2.structure")).contains("diamond_block"));
+        assertEquals(Set.of(Structures.Structure.PUBLISHED), Set.copyOf(states().values()));
+
+        // The store has the build with what was published, also when the server is killed right after
+        final Map<String, Plot> published = plots();
+        MockBukkit.unmock();
+        start();
+        tell(new EnterBuild(SET));
+        assertEquals(published, plots());
+    }
+
+    @Test
+    @DisplayName("files that a killed server left are not published")
+    void leftovers() throws IOException {
+        tell(new EnterBuild(SET));
+        final Path left = server.getPluginManager().getPlugin("BuildServer").getDataPath().resolve("publish/changed")
+                .resolve(BuildNames.encode("camps/great_hall")).resolve("great_hall_2.structure");
+        Files.createDirectories(left.getParent());
+        Files.writeString(left, "left");
+        blockOf("camps/great_hall_1").setType(Material.DIAMOND_BLOCK);
+        tell(new PublishStructures());
+        assertEquals(-1, Files.mismatch(assetFolder.resolve("version-0/great_hall_2.structure"), assets.newest().resolve("great_hall_2.structure")));
+    }
+
+    @Test
+    @DisplayName("a structure without an anchor is not published, and the list says so")
+    void withoutAnchor() throws IOException {
+        tell(new EnterBuild(SET));
+        final Plot bell = plots().get("camps/upgrades/great_bell");
+        final Path file = mira.getWorld().getWorldPath().resolve("dataPoints.json");
+        final RegionCollection datapoints = new JsonExportStrategy().read(file.toFile());
+        datapoints.removeIf(datapoint -> datapoint.getName().equals(StructureAnchor.POINT)
+                && ((PerspectiveRegion) datapoint).getLocation().getBlockX() == bell.getMinX() && ((PerspectiveRegion) datapoint).getLocation().getBlockZ() == bell.getMinZ());
+        new JsonExportStrategy().export(datapoints, file.toFile());
+        blockOf("camps/upgrades/great_bell").setType(Material.BELL);
+
+        assertEquals(Structures.Structure.NO_ANCHOR, states().get("Great Bell"));
+        tell(new PublishStructures());
+        assertEquals("buildserver.publish.no-changes", lastMessage());
+        assertEquals(5, assets.versions.size());
+    }
+
+    @Test
+    @DisplayName("a publish that fails says so, and the structure still counts as changed")
+    void failedPublish() {
+        tell(new EnterBuild(SET));
+        blockOf("camps/barracks_1").setType(Material.DIAMOND_BLOCK);
+        assets.down = true;
+        tell(new PublishStructures());
+        assertEquals("buildserver.publish.failed", lastMessage());
+        assets.down = false;
+        assertEquals(Structures.Structure.CHANGED, states().get("Barracks 1"));
+        tell(new PublishStructures());
+        assertEquals("buildserver.publish.structures", lastMessage());
     }
 }

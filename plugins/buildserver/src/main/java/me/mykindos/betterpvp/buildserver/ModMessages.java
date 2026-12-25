@@ -15,23 +15,29 @@ import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
+import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
+import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
+import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 
 /** Talks to the build mod of builders. A visitor's mod gets no answer, so it shows nothing. */
 @Singleton
-class ModMessages implements PluginMessageListener {
+class ModMessages implements PluginMessageListener, Listener {
 
     private static final int PAGE = 50;
 
@@ -44,10 +50,14 @@ class ModMessages implements PluginMessageListener {
     private final Clipboards clipboards;
     private final Visits visits;
     private final Publisher publisher;
+    private final StructureWorlds structures;
+    private final StructureList structureList;
+    private final StructurePublisher structurePublisher;
 
     @Inject
     ModMessages(BuildServerPlugin plugin, Builds builds, LivePlaces live, BuildEntrance entrance, UploadReceiver receiver,
-                UploadLibrary library, Clipboards clipboards, Visits visits, Publisher publisher) {
+                UploadLibrary library, Clipboards clipboards, Visits visits, Publisher publisher,
+                StructureWorlds structures, StructureList structureList, StructurePublisher structurePublisher) {
         this.plugin = plugin;
         this.builds = builds;
         this.live = live;
@@ -57,11 +67,15 @@ class ModMessages implements PluginMessageListener {
         this.clipboards = clipboards;
         this.visits = visits;
         this.publisher = publisher;
+        this.structures = structures;
+        this.structureList = structureList;
+        this.structurePublisher = structurePublisher;
     }
 
     void register() {
         plugin.getServer().getMessenger().registerOutgoingPluginChannel(plugin, BuildModCodec.CHANNEL);
         plugin.getServer().getMessenger().registerIncomingPluginChannel(plugin, BuildModCodec.CHANNEL, this);
+        plugin.getServer().getPluginManager().registerEvents(this, plugin);
         receiver.register();
     }
 
@@ -71,16 +85,15 @@ class ModMessages implements PluginMessageListener {
             return;
         }
         switch (BuildModCodec.decode(bytes).orElse(null)) {
-            case Hello hello -> send(player, new Buttons(Stream.of(
-                    // The mod turns it off outside uploaded worlds
-                    button(player, Press.EDIT_HERE, "minecraft:brush", "buildserver.button.edit-here"),
-                    button(player, Press.BUILDS, "minecraft:grass_block", "buildserver.button.builds"),
-                    button(player, Press.UPLOADS, "minecraft:chest", "buildserver.button.uploads"),
-                    publisher.canPublish(player) ? button(player, Press.PUBLISH, "minecraft:beacon", "buildserver.button.publish") : null,
-                    // The proxies answer this one
-                    button(player, Press.LEAVE, "minecraft:oak_door", "buildserver.button.leave")).filter(Objects::nonNull).toList()));
+            case Hello hello -> sendButtons(player);
+            case Press press when Press.STRUCTURES.equals(press.getAction()) || Press.PUBLISH.equals(press.getAction()) && structures.find(player.getWorld()).isPresent() ->
+                    send(player, new OpenScreen(OpenScreen.STRUCTURES));
             case Press press when Press.PUBLISH.equals(press.getAction()) && publisher.canPublish(player) -> publisher.offer(player);
-            case PublishBuild publish when publish.getBuild() != null && publisher.canPublish(player) -> publisher.publish(player, publish);
+            case FindStructures find -> structureList.send(player);
+            case EnterStructure enter when enter.getId() != null -> structureList.enter(player, enter.getId());
+            case PublishStructures publish when publisher.canPublish(player) -> structurePublisher.publish(player).thenRun(() -> structureList.send(player));
+            case PublishBuild publish when publish.getBuild() != null && publisher.canPublish(player) && structures.find(player.getWorld()).isEmpty() ->
+                    publisher.publish(player, publish);
             case Press press when Press.BUILDS.equals(press.getAction()) -> send(player, new OpenScreen(OpenScreen.BUILDS));
             case Press press when Press.UPLOADS.equals(press.getAction()) -> send(player, new OpenScreen(OpenScreen.UPLOADS));
             case Press press when Press.EDIT_HERE.equals(press.getAction()) && visits.uploadOf(player.getWorld()).isPresent() ->
@@ -94,6 +107,27 @@ class ModMessages implements PluginMessageListener {
             case DeleteUpload delete when delete.getId() != null && Builders.isLead(player) -> Upload.of(delete.getId()).ifPresent(upload -> delete(player, upload));
             case null, default -> { }
         }
+    }
+
+    /** One button is only there in the world of a set of structures. */
+    @EventHandler
+    public void onChangedWorld(PlayerChangedWorldEvent event) {
+        final Player player = event.getPlayer();
+        if (Builders.isBuilder(player) && structures.find(player.getWorld()).isPresent() != structures.find(event.getFrom()).isPresent()) {
+            sendButtons(player);
+        }
+    }
+
+    private void sendButtons(Player player) {
+        send(player, new Buttons(Stream.of(
+                // The mod turns Edit here off outside uploaded worlds
+                structures.find(player.getWorld()).isPresent() ? button(player, Press.STRUCTURES, "minecraft:bricks", "buildserver.button.structures")
+                        : button(player, Press.EDIT_HERE, "minecraft:brush", "buildserver.button.edit-here"),
+                button(player, Press.BUILDS, "minecraft:grass_block", "buildserver.button.builds"),
+                button(player, Press.UPLOADS, "minecraft:chest", "buildserver.button.uploads"),
+                publisher.canPublish(player) ? button(player, Press.PUBLISH, "minecraft:beacon", "buildserver.button.publish") : null,
+                // The proxies answer this one
+                button(player, Press.LEAVE, "minecraft:oak_door", "buildserver.button.leave")).filter(Objects::nonNull).toList()));
     }
 
     private void open(Player player, Upload upload) {

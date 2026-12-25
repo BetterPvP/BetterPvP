@@ -123,7 +123,9 @@ set is a build with the name of the set. It is always in the list, and saved and
 `StructureWorlds` makes that world of flat grass. When someone opens it while nobody is in it, it takes the structures from
 the asset store that have no plot yet, and gives each one a plot with its blocks and datapoints. The stages of a building stand in a row, and
 the upgrades share one. The block of the anchor stands on the ground, so what is below the anchor is in the ground, like it is in a
-camp. A structure that already has a plot is left alone, whatever is published later.
+camp. When another version of a structure was
+published from somewhere else, it replaces the one on the plot. A plot with unpublished changes stays, and its next publish goes
+over that version.
 
 `Plots` is the list of plots with the box of each, in `plots.json` in the folder of the world.
 

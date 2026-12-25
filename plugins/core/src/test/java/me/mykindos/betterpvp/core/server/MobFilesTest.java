@@ -60,12 +60,14 @@ class MobFilesTest {
         installMythicMobs();
         write(mythicMobs.resolve("Mobs/removed.yml"), "removed:");
         write(mythicMobs.resolve("data/global-data.json"), "{}");
+        write(mythicMobs.resolve("Spawners/arena.yml"), "arena:");
 
         run();
 
         assertFalse(Files.exists(mythicMobs.resolve("Mobs/removed.yml")));
         assertTrue(Files.exists(mythicMobs.resolve("Mobs/boss.yml")));
         assertEquals("{}", Files.readString(mythicMobs.resolve("data/global-data.json")));
+        assertEquals("arena:", Files.readString(mythicMobs.resolve("Spawners/arena.yml")));
     }
 
     private void installMythicMobs() throws IOException {

@@ -110,7 +110,7 @@ A `camp` server sets its own player limit when it starts: `core.agones.campSlots
 
 ## Changing a mob
 
-MythicMobs' files are in `plugins/MythicMobs` of BetterPvP-Private, because some are paid. `stage.sh` copies them into the image without the `data` folder, which holds what a server saved about its players. A server that runs MythicMobs replaces its own files with them at every start and keeps its `data`, so a change made on a server is lost unless it is committed. An image built without the private repository has no mob files.
+MythicMobs' files are in `plugins/MythicMobs` of BetterPvP-Private, because some are paid. `stage.sh` copies them into the image without the `data` folder, which holds what a server saved about its players. A server that runs MythicMobs replaces its own files with them at every start and keeps its `data` and `spawners`, so any other change made on a server is lost unless it is committed. An image built without the private repository has no mob files.
 
 A mob with a model also needs that model on the roles that spawn it, see the next section.
 

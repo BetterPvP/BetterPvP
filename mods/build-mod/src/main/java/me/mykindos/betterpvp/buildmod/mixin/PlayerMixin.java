@@ -20,6 +20,8 @@ abstract class PlayerMixin {
     private void passThroughBlocks(CallbackInfo info) {
         if (NoclipMode.isOn() && (Object) this instanceof LocalPlayer player) {
             player.noPhysics = true;
+            // Nothing else changes this without collisions, and nobody flies on the ground
+            player.setOnGround(false);
         }
     }
 

@@ -48,6 +48,7 @@ import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
 import me.mykindos.betterpvp.datapoint.Shape;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
@@ -236,6 +237,11 @@ class DatapointsTest {
         assertTrue(mira.isFlying());
         assertTrue(isLetThrough(mira));
         assertFalse(isLetThrough(theo));
+
+        mira.setGameMode(GameMode.ADVENTURE);
+        assertFalse(isLetThrough(mira));
+        say(mira, new Noclip(true));
+        assertTrue(isLetThrough(mira));
 
         final World lobby = server.getWorlds().getFirst();
         mira.teleport(lobby.getSpawnLocation());

@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
 import me.mykindos.betterpvp.buildmod.protocol.Center;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
@@ -17,8 +18,10 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Pose;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
@@ -71,8 +74,18 @@ class Movement implements Listener {
 
     @EventHandler
     public void onChangedWorld(PlayerChangedWorldEvent event) {
-        if (noclip.contains(event.getPlayer().getUniqueId())) {
-            switchNoclip(event.getPlayer(), false);
+        end(event.getPlayer());
+    }
+
+    /** A game mode says who can fly. */
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
+    public void onChangedGameMode(PlayerGameModeChangeEvent event) {
+        end(event.getPlayer());
+    }
+
+    private void end(Player player) {
+        if (noclip.contains(player.getUniqueId())) {
+            switchNoclip(player, false);
         }
     }
 
@@ -96,15 +109,24 @@ class Movement implements Listener {
     }
 
     void goTo(Player player, String id) {
-        datapoints.find(player.getWorld(), id).ifPresent(datapoint -> player.teleportAsync(lookingAt(player.getWorld(), datapoint)).thenAccept(moved -> {
-            if (player.getAllowFlight()) {
-                player.setFlying(true);
-            }
-        }));
+        final World world = player.getWorld();
+        datapoints.find(world, id).map(datapoint -> spotsAround(world, datapoint)).ifPresent(spots ->
+                // Looking at the blocks of a chunk that isn't loaded would hold up the server
+                CompletableFuture.allOf(spots.stream().map(world::getChunkAtAsync).toArray(CompletableFuture[]::new)).thenCompose(loaded -> player.teleportAsync(
+                        // One in a wall will do when everything around it is solid
+                        spots.stream().filter(Movement::isFree).findFirst().orElse(spots.getFirst()))).thenAccept(moved -> {
+                            if (player.getAllowFlight()) {
+                                player.setFlying(true);
+                            }
+                        }));
     }
 
-    /** A free spot beside a datapoint, or in front of it when it faces somewhere. */
-    private static Location lookingAt(World world, Datapoint datapoint) {
+    private static boolean isFree(Location feet) {
+        return !feet.getBlock().isSolid() && !feet.clone().add(0, 1, 0).getBlock().isSolid();
+    }
+
+    /** Spots beside a datapoint that look at it. The first one is in front of it when it faces somewhere. */
+    private static List<Location> spotsAround(World world, Datapoint datapoint) {
         final boolean isArea = datapoint.getShape() != Shape.POINT && datapoint.getShape() != Shape.PERSPECTIVE;
         final BoundingBox space = datapoint.getPositions().stream().map(at -> new Vector(at.getX(), at.getY(), at.getZ()))
                 .map(at -> BoundingBox.of(at, at)).reduce(BoundingBox::union).orElseThrow();
@@ -113,13 +135,10 @@ class Movement implements Listener {
         final double feet = isArea ? space.getMaxY() + 1 : target.getY();
         // The mod shows one that faces somewhere as a figure or a small box on its feet
         final double height = datapoint.getShape() == Shape.PERSPECTIVE ? 0.5 : 0;
-        final List<Location> spots = IntStream.range(0, DIRECTIONS).mapToObj(turn -> {
+        return IntStream.range(0, DIRECTIONS).mapToObj(turn -> {
             final double angle = Math.toRadians(datapoint.getYaw() + turn * 360.0 / DIRECTIONS);
             final Location spot = new Location(world, target.getX() - Math.sin(angle) * away, feet, target.getZ() + Math.cos(angle) * away);
             return spot.setDirection(target.clone().add(new Vector(0, height, 0)).subtract(spot.toVector().add(new Vector(0, 1.62, 0))));
         }).toList();
-        // One in a wall will do when everything around it is solid
-        return spots.stream().filter(spot -> !spot.getBlock().isSolid() && !spot.clone().add(0, 1, 0).getBlock().isSolid())
-                .findFirst().orElse(spots.getFirst());
     }
 }

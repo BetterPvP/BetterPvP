@@ -130,6 +130,8 @@ final class DatapointTools {
         }
         if (!isOn(client)) {
             reset();
+            // Pressed without the bar, they would all work at once when it shows
+            Stream.of(floor, middle, list, finish).forEach(DatapointTools::forgetClicks);
             return;
         }
         while (floor.consumeClick()) {
@@ -161,7 +163,11 @@ final class DatapointTools {
         }
         client.options.keyUse.setDown(false);
         // These would change the inventory behind the bar
-        while (client.options.keyDrop.consumeClick() || client.options.keySwapOffhand.consumeClick()) {
+        Stream.of(client.options.keyDrop, client.options.keySwapOffhand).forEach(DatapointTools::forgetClicks);
+    }
+
+    private static void forgetClicks(KeyMapping key) {
+        while (key.consumeClick()) {
             // Taking the click is all
         }
     }

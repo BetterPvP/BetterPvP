@@ -183,8 +183,13 @@ public final class BuildModTest implements FabricClientGameTest {
         final Consumer<Object> send = message -> server.runOnServer(running ->
                 ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(message)));
         final int slot = context.computeOnClient(client -> client.player.getInventory().getSelectedSlot());
+        context.getInput().pressKey(InputConstants.KEY_C);
+        context.getInput().pressKey(InputConstants.KEY_Z);
+        context.waitTicks(3);
         context.getInput().pressKey(InputConstants.KEY_B);
         context.waitTicks(3);
+        expect("what keys do that were pressed without the bar", null, context.computeOnClient(client -> client.gui.screen()));
+        expect("what those keys send", List.of(), List.copyOf(received));
         context.takeScreenshot("bar");
         context.getInput().pressKey(InputConstants.KEY_3);
         context.waitTicks(2);

@@ -67,7 +67,7 @@ public final class SchematicPlacement {
         return new Schematic.PlacedBlock(anchor.getBlockX() + rotated[0],
                 anchor.getBlockY() + block.getY() - schematic.getAnchorY(),
                 anchor.getBlockZ() + rotated[1],
-                BlockTransform.rotateData(block.getData(), quarterTurns));
+                BlockTransform.rotateData(block.getData(), quarterTurns), block.getLooks());
     }
 
     /** Every solid block of the schematic, at its world position, in schematic order. */

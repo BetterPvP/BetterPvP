@@ -136,6 +136,7 @@ dependencyResolutionManagement {
             // Library - WorldEdit
             library("fawe", "com.fastasyncworldedit", "FastAsyncWorldEdit-Core").version("2.16.1")
             library("fawebukkit", "com.fastasyncworldedit", "FastAsyncWorldEdit-Bukkit").version("2.16.1")
+            library("fawelibs", "com.fastasyncworldedit", "FastAsyncWorldEdit-Libs-Core").version("2.16.1")
 
             // Library - Mythic
             library("mythic", "io.lumine", "Mythic-Dist").version("5.14.0-SNAPSHOT")

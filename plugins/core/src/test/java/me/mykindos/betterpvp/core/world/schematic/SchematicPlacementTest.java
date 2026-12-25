@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,6 +37,14 @@ class SchematicPlacementTest {
 
         assertEquals(4, placement.getBlocks().size());
         assertEquals(4, placement.getFootprint().getColumns().size());
+    }
+
+    @Test
+    void aTurnedBlockKeepsItsLooks() {
+        final byte[] text = {1, 2, 3};
+        final Schematic sign = new Schematic(1, 1, 1, List.of(new Schematic.PlacedBlock(0, 0, 0, STONE, text)));
+
+        assertArrayEquals(text, SchematicPlacement.of(sign, at(0, 64, 0), 1).getBlocks().getFirst().getLooks());
     }
 
     @ParameterizedTest

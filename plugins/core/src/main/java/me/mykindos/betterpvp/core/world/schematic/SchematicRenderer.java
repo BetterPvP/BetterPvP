@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.world.schematic;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.structure.BlockLooks;
 import me.mykindos.betterpvp.structure.Schematic;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -86,6 +87,9 @@ public class SchematicRenderer {
             final Block target = world.getBlockAt(block.getX(), block.getY(), block.getZ());
             captured.add(new Schematic.PlacedBlock(target.getX(), target.getY(), target.getZ(), target.getBlockData()));
             target.setBlockData(block.getData(), false);
+            if (block.getLooks() != null) {
+                BlockLooks.apply(world, block);
+            }
         }
         return captured;
     }

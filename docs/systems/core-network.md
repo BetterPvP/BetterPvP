@@ -138,6 +138,11 @@ put where their arrival says is sent home through `placement.join`, and to Spawn
 On a camp server of a network, a player with no
 arrival is sent home the same way. Everywhere else a player with no arrival is left to `Residency`.
 
+Resource, camp and dungeon servers start on the `void` world, so that is where a player with no other place stands, as
+does one whose world closed under them. `VoidWorldListener` sends them to Spawn once they have been there for 15
+seconds, and tries again every 15 seconds if that fails. Operators and players waiting out a respawn hold stay. The
+world each role starts on is in `docker/server/default-worlds.json`.
+
 `LoginArrivals` claims the arrival while the player is still logging in, so a player sent to a site this server holds
 spawns in it. A login goes through these steps in order:
 

@@ -143,6 +143,20 @@ class UtilWorldFoldersTest {
     }
 
     @Test
+    void aWorldThatIsLoadedIsReturnedWithItsFilesLeftAlone() throws IOException {
+        // As the default world is, with the folders of every other world beside its level.dat
+        file(container.resolve("void").resolve("level.dat"));
+        file(container.resolve("void").resolve("dimensions").resolve("other").resolve("level.dat"));
+        final World main = world("void", stored("void"));
+        loaded.add(main);
+
+        assertSame(main, UtilWorld.createWorld(WorldCreator.name("void")));
+
+        assertNull(created);
+        assertFalse(Files.exists(stored("void")));
+    }
+
+    @Test
     void importingAWorldKeepsItsOwnFilesAndTheDataPaperDrops() throws IOException {
         final Path imported = container.resolve("island");
         file(imported.resolve("level.dat"));

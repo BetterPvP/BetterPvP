@@ -161,6 +161,19 @@ class WorldRulesTest {
         }
 
         @Test
+        @DisplayName("a spawn point in a world this server doesn't have is left out, and its default world is used")
+        void skipsSpawnPointsOfOtherServers() {
+            final ExtendedYamlConfiguration config = new ExtendedYamlConfiguration();
+            config.set("spawns.elsewhere", "(another_map, 10.5, 64.0, -20.5)");
+            when(core.getConfig()).thenReturn(config);
+
+            handler.loadSpawnLocations();
+
+            assertTrue(handler.getSpawnLocations().isEmpty());
+            assertSame(main, handler.getSpawnLocation().getWorld());
+        }
+
+        @Test
         @DisplayName("configured spawn points are loaded with their facing, and one of them is picked")
         void loadsSpawnPoints() {
             final ExtendedYamlConfiguration config = new ExtendedYamlConfiguration();

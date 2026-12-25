@@ -14,7 +14,7 @@ import me.mykindos.betterpvp.clans.clans.map.renderer.BPvPMapRenderer;
 import me.mykindos.betterpvp.clans.clans.map.terrain.MapTerrainService;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import me.mykindos.betterpvp.core.world.model.BPvPWorld;
+import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -81,12 +81,7 @@ public class MapHandler {
      */
     public synchronized void loadMap() {
         try {
-            final World world = Bukkit.getWorld(BPvPWorld.MAIN_WORLD_NAME);
-            if (world == null) {
-                log.error("Could not load map as main world does not exist").submit();
-                return;
-            }
-
+            final World world = UtilWorld.getDefaultWorld();
             final MapView map = getOrCreateMapView(world);
             if (map.getRenderers().isEmpty() || !(map.getRenderers().getFirst() instanceof BPvPMapRenderer)) {
                 for (MapRenderer renderer : map.getRenderers()) {

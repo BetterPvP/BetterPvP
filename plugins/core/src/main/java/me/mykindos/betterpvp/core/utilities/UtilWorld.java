@@ -38,6 +38,14 @@ public class UtilWorld {
     }
 
     /**
+     * The world the server started on. Players are in it while nothing else has placed them, and it can't be unloaded.
+     * Its name depends on the server: a spawn server starts on the spawn map, others on the void.
+     */
+    public static @NotNull World getDefaultWorld() {
+        return Bukkit.getWorlds().getFirst();
+    }
+
+    /**
      * The folder a world is stored in, whether or not it is loaded: {@code dimensions/<namespace>/<key>} under the
      * main level. A world in the older layout sits at {@code <world container>/<name>} until its first load, when
      * Paper imports it here and deletes that folder.
@@ -103,6 +111,12 @@ public class UtilWorld {
      * so they are there when the world loads, and saved data Paper does not bring across is restored after.
      */
     public static @Nullable World createWorld(@NotNull WorldCreator creator) {
+        // The default world has its level.dat where an import folder would, and it is loaded before any plugin asks
+        final World loaded = Bukkit.getWorld(creator.name());
+        if (loaded != null) {
+            return loaded;
+        }
+
         final File imported = getImportFolder(creator.name());
         if (!new File(imported, "level.dat").isFile()) {
             return creator.createWorld();

@@ -14,10 +14,13 @@ import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.CreatePlot;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointTypeList;
 import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
+import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
+import me.mykindos.betterpvp.buildmod.protocol.FindDatapoints;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
@@ -26,6 +29,8 @@ import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
 import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
+import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
+import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
@@ -56,12 +61,15 @@ class ModMessages implements PluginMessageListener, Listener {
     private final StructureList structureList;
     private final StructurePublisher structurePublisher;
     private final PlotEditor plotEditor;
+    private final DatapointCatalog datapointCatalog;
+    private final DatapointEditor datapoints;
+    private final PropertyValues values;
 
     @Inject
     ModMessages(BuildServerPlugin plugin, Builds builds, LivePlaces live, BuildEntrance entrance, UploadReceiver receiver,
                 UploadLibrary library, Clipboards clipboards, Visits visits, Publisher publisher,
                 StructureWorlds structures, StructureList structureList, StructurePublisher structurePublisher,
-                PlotEditor plotEditor) {
+                PlotEditor plotEditor, DatapointCatalog datapointCatalog, DatapointEditor datapoints, PropertyValues values) {
         this.plugin = plugin;
         this.builds = builds;
         this.live = live;
@@ -75,6 +83,9 @@ class ModMessages implements PluginMessageListener, Listener {
         this.structureList = structureList;
         this.structurePublisher = structurePublisher;
         this.plotEditor = plotEditor;
+        this.datapointCatalog = datapointCatalog;
+        this.datapoints = datapoints;
+        this.values = values;
     }
 
     void register() {
@@ -90,7 +101,15 @@ class ModMessages implements PluginMessageListener, Listener {
             return;
         }
         switch (BuildModCodec.decode(bytes).orElse(null)) {
-            case Hello hello -> sendButtons(player);
+            case Hello hello -> {
+                send(player, new DatapointTypeList(datapointCatalog.getTypes()));
+                datapoints.show(player);
+                sendButtons(player);
+            }
+            case FindDatapoints find -> datapoints.show(player);
+            case PutDatapoint put -> datapoints.put(player, put);
+            case RemoveDatapoint remove -> datapoints.remove(player, remove.getId());
+            case FindChoices find when find.getSearch() != null -> send(player, values.find(find));
             case Press press when Press.STRUCTURES.equals(press.getAction()) || Press.PUBLISH.equals(press.getAction()) && structures.find(player.getWorld()).isPresent() ->
                     send(player, new OpenScreen(OpenScreen.STRUCTURES));
             case Press press when Press.PUBLISH.equals(press.getAction()) && publisher.canPublish(player) -> publisher.offer(player);
@@ -116,11 +135,15 @@ class ModMessages implements PluginMessageListener, Listener {
         }
     }
 
-    /** One button is only there in the world of a set of structures. */
     @EventHandler
     public void onChangedWorld(PlayerChangedWorldEvent event) {
         final Player player = event.getPlayer();
-        if (Builders.isBuilder(player) && structures.find(player.getWorld()).isPresent() != structures.find(event.getFrom()).isPresent()) {
+        if (!Builders.isBuilder(player)) {
+            return;
+        }
+        datapoints.show(player);
+        // One button is only there in the world of a set of structures
+        if (structures.find(player.getWorld()).isPresent() != structures.find(event.getFrom()).isPresent()) {
             sendButtons(player);
         }
     }

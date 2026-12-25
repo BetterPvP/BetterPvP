@@ -6,11 +6,13 @@ on:
     paths:
       - "mods/build-mod/**"
       - "protocol/build-mod-protocol/src/main/**"
+      - "libs/datapoint-types/src/main/**"
   pull_request:
     branches: [ "camps/main" ]
     paths:
       - "mods/build-mod/**"
       - "protocol/build-mod-protocol/**"
+      - "libs/datapoint-types/src/main/**"
       - "gradle/wrapper/**"
       - ".github/workflows/build-mod.yml"
   workflow_dispatch:

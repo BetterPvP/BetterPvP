@@ -134,7 +134,7 @@ The Structures button is there instead of Edit here in the world of a set. `Stru
 once, looks at all plots, and sends the list again with the state of each. `PlotReader` copies the chunks of a plot on the
 main thread and does the rest beside it. A structure is changed when the hash of its plot differs from the published one,
 and can't be published without a `structure_anchor` datapoint that has a direction. A datapoint that is only partly in the
-box is left out. Datapoints count once Mapper has saved them.
+box is left out.
 
 Everyone in the world gets the list when they enter and when a plot changes. `PlotView` in the mod shows the name of each
 structure over its plot, and the box of the plot the player is at. A click in `StructuresScreen` takes the player to a plot.
@@ -167,6 +167,22 @@ The game's own checks of saved datapoints don't change, and it ignores tags it d
 properties as tags in Mapper's editor, on the build server and on the game servers.
 
 Quest NPCs are named in the panel and have no type.
+
+### Changing them with the mod
+
+A builder's mod gets every type when it starts (`DatapointTypeList`) and the datapoints of the build when they enter it
+(`Datapoints`). `PutDatapoint` places or changes one and `RemoveDatapoint` deletes one. `DatapointAnswer` says what is wrong
+with it, or that it is saved, and everyone in the build gets the change.
+
+`DatapointEditor` reads and writes `dataPoints.json` for each change, so what someone saves with Mapper counts as well, and
+two people who change different datapoints lose nothing. The last one to change the same datapoint wins, and one that was
+deleted meanwhile doesn't come back. The other datapoints are written as they were read. A change also goes into the list of
+anyone who is editing that world with Mapper, since Mapper saves that list as a whole.
+
+`DatapointChecks` is what a changed mod can't get around: the shape, required properties, how values are written, an id that
+is used once, and whether the datapoint, item, particle or map icon that a value names exists. It doesn't look at a value
+that was already saved that way, so an old datapoint can still be moved. `PropertyValues` knows Minecraft's own names and
+answers the mod's search for them (`FindChoices`).
 
 ## Publishing
 

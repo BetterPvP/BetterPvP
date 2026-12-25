@@ -64,12 +64,12 @@ class MapperFiles {
     }
 
     /** Mapper takes a file that it can't read for one without datapoints. Writing that back would drop them all. */
-    private static List<Region> readableDatapoints(World world) throws IOException {
+    static List<Region> readableDatapoints(World world) throws IOException {
         datapointsIn(world.getWorldPath());
         return allDatapoints(world);
     }
 
-    private static void write(World world, List<Region> datapoints) throws IOException {
+    static void write(World world, List<Region> datapoints) throws IOException {
         Files.createDirectories(world.getWorldPath());
         final Path written = world.getWorldPath().resolve("new-" + DATAPOINTS);
         if (datapoints.isEmpty()) {

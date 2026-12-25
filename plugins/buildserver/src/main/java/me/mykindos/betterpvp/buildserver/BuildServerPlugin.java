@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.buildserver;
 
 import dev.brauw.mapper.Mapper;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
-import me.mykindos.betterpvp.datapoint.DatapointTypes;
 import me.mykindos.betterpvp.datapoint.MapperTags;
 import me.mykindos.betterpvp.structure.SchematicFormat;
 import me.mykindos.betterpvp.structure.StructureFormat;
@@ -34,7 +33,7 @@ public class BuildServerPlugin extends JavaPlugin {
 
     /** Mapper's own editor offers the properties of a datapoint as tags. */
     void offerDatapointTags() {
-        MapperTags.register(Mapper.get().getTagRegistry(), DatapointTypes.read(getTextResource("datapoint-types.json")));
+        MapperTags.register(Mapper.get().getTagRegistry(), component.datapointCatalog().getTypes());
     }
 
     BuildStore createStore() {

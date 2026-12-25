@@ -20,6 +20,9 @@ java {
 // The protocol's sources, since a jar of them would need the whole repository's build
 sourceSets.main {
     java.srcDir("../../protocol/build-mod-protocol/src/main/java")
+    java.srcDir("../../libs/datapoint-types/src/main/java")
+    // Mapper is a plugin of the server
+    java.exclude("**/MapperTags.java")
 }
 
 fabricApi {

@@ -7,9 +7,9 @@ import lombok.Value;
 public class Hello {
 
     /** The protocol of the mod this is compiled into. Goes up when an older mod or server can't follow a change. */
-    public static final int PROTOCOL = 1;
+    public static final int PROTOCOL = 2;
     /** The oldest one our servers still understand. Raise it only when a mod that old would do something wrong. */
-    private static final int OLDEST = 1;
+    private static final int OLDEST = 2;
 
     int protocol;
 

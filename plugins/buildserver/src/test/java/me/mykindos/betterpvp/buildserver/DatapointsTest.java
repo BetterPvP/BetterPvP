@@ -42,10 +42,12 @@ import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointTypeList;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
+import me.mykindos.betterpvp.buildmod.protocol.FindAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.FindDatapoints;
 import me.mykindos.betterpvp.buildmod.protocol.GoTo;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.ModelAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
@@ -485,6 +487,16 @@ class DatapointsTest {
         assertTrue(PlacedModel.aimedBy(mira).isEmpty());
     }
 
+    @Test
+    @DisplayName("tell which animations they have")
+    void animations() {
+        say(mira, new FindAnimations("skin_farmer"));
+        assertEquals(new ModelAnimations("skin_farmer", List.of()), toMira.getLast());
+        me.mykindos.betterpvp.placedmodel.ModelAnimations.set(plugin, Map.of("skin_farmer", List.of("dance", "idle")));
+        say(mira, new FindAnimations("skin_farmer"));
+        assertEquals(new ModelAnimations("skin_farmer", List.of("dance", "idle")), toMira.getLast());
+    }
+
     private static Datapoint prop(Map<String, String> properties, double x) {
         return datapoint("prop", Shape.PERSPECTIVE, properties, x, 64, 0.5);
     }
@@ -613,7 +625,7 @@ class DatapointsTest {
     @Test
     @DisplayName("come with their types when the mod starts, and with the values the server knows")
     void typesAndChoices() {
-        say(mira, new Hello(1));
+        say(mira, new Hello(Hello.PROTOCOL));
         assertTrue(last(toMira, DatapointTypeList.class).getTypes().size() > 40);
         assertNotNull(last(toMira, Datapoints.class));
 

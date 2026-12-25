@@ -1,9 +1,10 @@
 package me.mykindos.betterpvp.proxy.resourcepack;
 
+import com.velocitypowered.api.event.EventTask;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.player.PlayerResourcePackStatusEvent;
-import com.velocitypowered.api.event.player.configuration.PlayerFinishConfigurationEvent;
+import com.velocitypowered.api.event.player.configuration.PlayerConfigurationEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import net.kyori.adventure.resource.ResourcePackInfo;
@@ -11,6 +12,7 @@ import net.kyori.adventure.resource.ResourcePackRequest;
 import net.kyori.adventure.text.Component;
 import org.slf4j.Logger;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -18,53 +20,82 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Sends the release's packs the first time a player configures through the proxy, so they stay loaded across
- * server switches, and turns the player away when a pack is declined or fails. A new release reaches online players
- * without a rejoin.
+ * server switches, and turns the player away when a pack is declined or fails. The player is held in configuration
+ * until the packs load, because the client closes the pack prompt when it enters a world. A new release reaches online
+ * players without a rejoin.
  */
 public final class ResourcePackSender {
+
+    /** Ends before the 2 minutes after which a game server gives up its claim on a player who hasn't joined. */
+    private static final Duration LONGEST_HOLD = Duration.ofSeconds(100);
 
     private final ProxyServer proxyServer;
     private final Logger logger;
     private final PackReleaseFeed feed;
-    /**
-     * Players sent the packs on this connection, with the ids of the packs still loading at join.
-     */
-    private final Map<UUID, Set<UUID>> pendingAtJoin = new ConcurrentHashMap<>();
+    private final Duration longestHold;
+    /** Players sent the packs, by connection, since a refused second login of the same account also disconnects. */
+    private final Map<Player, PackLoad> loads = new ConcurrentHashMap<>();
 
     public ResourcePackSender(ProxyServer proxyServer, Logger logger, PackReleaseFeed feed) {
+        this(proxyServer, logger, feed, LONGEST_HOLD);
+    }
+
+    ResourcePackSender(ProxyServer proxyServer, Logger logger, PackReleaseFeed feed, Duration longestHold) {
         this.proxyServer = proxyServer;
         this.logger = logger;
         this.feed = feed;
+        this.longestHold = longestHold;
     }
 
     @Subscribe
-    public void onFinishConfiguration(PlayerFinishConfigurationEvent event) {
+    public EventTask onConfiguration(PlayerConfigurationEvent event) {
         final Player player = event.player();
-        if (pendingAtJoin.containsKey(player.getUniqueId())) {
+        final PackRelease release = feed.current().orElse(null);
+        if (release == null || loads.containsKey(player)) {
+            return null;
+        }
+        final PackLoad load = new PackLoad(release.getPacks());
+        loads.put(player, load);
+        if (release.getPacks().isEmpty()) {
+            load.loaded.complete(null);
+            return null;
+        }
+        player.sendResourcePacks(request(release.getPacks(), true));
+        CompletableFuture.delayedExecutor(longestHold.toMillis(), TimeUnit.MILLISECONDS)
+                .execute(() -> endHold(player, load));
+        return EventTask.resumeWhenComplete(load.loaded);
+    }
+
+    /** Lets a player who is still downloading in, and turns away one who never answered the prompt. */
+    private void endHold(Player player, PackLoad load) {
+        if (load.loaded.isDone() || loads.get(player) != load) {
             return;
         }
-        feed.current().ifPresent(release -> {
-            final ResourcePackRequest request = request(release.getPacks(), true);
-            final Set<UUID> pending = ConcurrentHashMap.newKeySet();
-            release.getPacks().forEach(pack -> pending.add(pack.getId()));
-            pendingAtJoin.put(player.getUniqueId(), pending);
-            player.sendResourcePacks(request);
-        });
+        if (load.accepted) {
+            load.loaded.complete(null);
+        } else {
+            player.disconnect(Component.translatable("core.resourcepack.declined"));
+        }
     }
 
     @Subscribe
     public void onStatus(PlayerResourcePackStatusEvent event) {
         final PlayerResourcePackStatusEvent.Status status = event.getStatus();
+        final Player player = event.getPlayer();
+        final PackLoad load = loads.get(player);
         if (status.isIntermediate()) {
+            if (load != null) {
+                load.accepted = true;
+            }
             return;
         }
-        final Player player = event.getPlayer();
-        final Set<UUID> pending = pendingAtJoin.get(player.getUniqueId());
-        if (pending == null || !pending.remove(event.getPackId())) {
+        if (load == null || !load.pending.contains(event.getPackId())) {
             if (status != PlayerResourcePackStatusEvent.Status.SUCCESSFUL) {
                 logger.warn("{} did not load pack {} ({})", player.getUsername(), event.getPackId(), status);
             }
@@ -74,12 +105,14 @@ public final class ResourcePackSender {
             player.disconnect(Component.translatable("core.resourcepack.declined"));
         } else if (status != PlayerResourcePackStatusEvent.Status.SUCCESSFUL) {
             player.disconnect(Component.translatable("core.resourcepack.failed"));
+        } else {
+            load.finish(event.getPackId());
         }
     }
 
     @Subscribe
     public void onDisconnect(DisconnectEvent event) {
-        pendingAtJoin.remove(event.getPlayer().getUniqueId());
+        loads.remove(event.getPlayer());
     }
 
     /**
@@ -99,10 +132,14 @@ public final class ResourcePackSender {
             }
         }
         for (Player player : proxyServer.getAllPlayers()) {
-            if (!pendingAtJoin.containsKey(player.getUniqueId())) {
+            final PackLoad load = loads.get(player);
+            if (load == null) {
                 continue;
             }
-            before.keySet().forEach(player::removeResourcePacks);
+            before.keySet().forEach(id -> {
+                player.removeResourcePacks(id);
+                load.finish(id);
+            });
             if (!changed.isEmpty()) {
                 player.sendResourcePacks(request(changed, false));
             }
@@ -117,6 +154,24 @@ public final class ResourcePackSender {
                 .required(true)
                 .prompt(Component.translatable("core.resourcepack.prompt"))
                 .build();
+    }
+
+    /** The packs a player was sent as they joined. */
+    private static final class PackLoad {
+
+        private final Set<UUID> pending = ConcurrentHashMap.newKeySet();
+        private final CompletableFuture<Void> loaded = new CompletableFuture<>();
+        private volatile boolean accepted;
+
+        private PackLoad(List<ReleasedPack> packs) {
+            packs.forEach(pack -> pending.add(pack.getId()));
+        }
+
+        private void finish(UUID pack) {
+            if (pending.remove(pack) && pending.isEmpty()) {
+                loaded.complete(null);
+            }
+        }
     }
 
 }

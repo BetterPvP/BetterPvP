@@ -277,6 +277,11 @@ go, is placed at site `spawn` the same way. A player whose server drains (kicked
 again and moved there. Any other kick disconnects the player with its reason. When
 Placement has nowhere, the proxy disconnects the player rather than fall back to Velocity's try list.
 
+The proxy sends the resource packs on a player's first join and holds them in the configuration phase until every pack
+has loaded, because the client closes the pack prompt when it enters a world. The hold lasts 100 seconds at most, less
+than the 2 minutes a server keeps its claim on a player who hasn't joined. A player still downloading by then is let in,
+and one who never answered is disconnected.
+
 Each proxy announces who it has as plain publishes:
 
 | Topic | Fields |

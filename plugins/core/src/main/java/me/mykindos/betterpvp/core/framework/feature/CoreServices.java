@@ -275,7 +275,7 @@ public interface CoreServices {
 
     MessageBus messageBus();
 
-    ModelScriptDispatcher modelEngineScriptDispatcher();
+    ModelScriptDispatcher modelScriptDispatcher();
 
     Models models();
 

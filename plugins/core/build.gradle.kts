@@ -81,8 +81,8 @@ dependencies {
     testAnnotationProcessor(libs.lombok)
     // Mapper is compileOnly for the plugin (it is a server dependency), but the schematic tests build real regions.
     testImplementation(libs.mapper)
-    // Mob and structure view tests mock ModelEngine models, the scene registry and PacketEvents packets.
-    testImplementation(libs.modelengine)
+    // The combat features load ModelEngine's classes. Mob and structure view tests mock Golem models and PacketEvents packets.
+    testRuntimeOnly(libs.modelengine)
     testImplementation(libs.golem)
     testImplementation(libs.packetevents)
     testImplementation("org.mockito:mockito-core:5.23.0")

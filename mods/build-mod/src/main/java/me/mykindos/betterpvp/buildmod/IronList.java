@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.buildmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.input.KeyEvent;
@@ -56,6 +57,12 @@ abstract class IronList<R extends IronList<R>.Row> extends ObjectSelectionList<R
     /** The rows draw their own. */
     @Override
     protected void extractSelection(GuiGraphicsExtractor graphics, R row, int color) {
+    }
+
+    static void heading(GuiGraphicsExtractor graphics, String title, int x, int right, int y) {
+        final Font font = Minecraft.getInstance().font;
+        graphics.text(font, title, x + 1, y, PanelScreen.CREAM);
+        graphics.fill(x + font.width(title) + 6, y + 3, right, y + 4, PanelScreen.IRON_SHADE);
     }
 
     /** A row that does something when it is clicked or entered, if it can right now. */

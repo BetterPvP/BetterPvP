@@ -3,6 +3,8 @@ package me.mykindos.betterpvp.buildserver;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -20,12 +22,19 @@ import net.kyori.adventure.nbt.CompoundBinaryTag;
 class UsedModels {
 
     private static final Pattern REGION = Pattern.compile("r\\.(-?\\d+)\\.(-?\\d+)\\.mca");
-    /** How datapoints name one, the ones of placed models in a structure too. */
-    private static final Pattern TAG = Pattern.compile("\\s*(?:model|skin)\\s*:\\s*(\\S|\\S.*\\S)\\s*", Pattern.CASE_INSENSITIVE);
+    /** The datapoints that the game puts a model up for: props, NPCs and the placed models of a structure. */
+    private static final Set<String> SHOWN = Set.of("prop", "npc_resident", PlacedModel.DATAPOINT);
+    private static final Pattern MODEL = tag("model");
+    private static final Pattern SKIN = tag("skin");
+
+    private static Pattern tag(String key) {
+        return Pattern.compile("\\s*" + key + "\\s*:\\s*(\\S|\\S.*\\S)\\s*", Pattern.CASE_INSENSITIVE);
+    }
 
     /** Those in the folder of a build, wherever they are in it. */
     static Set<String> in(Path build) throws IOException {
-        final Set<String> names = MapperFiles.tagsIn(build).flatMap(UsedModels::named).collect(Collectors.toCollection(TreeSet::new));
+        final Set<String> names = MapperFiles.allDatapoints(build).stream()
+                .flatMap(datapoint -> named(datapoint.getName(), SavedDatapoints.tagsOf(datapoint))).collect(Collectors.toCollection(TreeSet::new));
         final Path entities = build.resolve("entities");
         if (!Files.isDirectory(entities)) {
             return names;
@@ -46,14 +55,22 @@ class UsedModels {
         return Stream.of(PlacedModel.MODEL, PlacedModel.SKIN).map(key -> data.getString(key.toString())).filter(name -> !name.isEmpty());
     }
 
-    /** The model in a tag, if it has one. */
-    private static Stream<String> named(String tag) {
-        final Matcher model = TAG.matcher(tag);
-        return model.matches() ? Stream.of(model.group(1)) : Stream.empty();
+    private static Stream<String> named(String name, Set<String> tags) {
+        final String datapoint = name.strip().toLowerCase(Locale.ROOT);
+        if (!SHOWN.contains(datapoint)) {
+            return Stream.empty();
+        }
+        final List<String> models = valuesOf(MODEL, tags);
+        // Without a model a prop is invisible, but an NPC has one by default
+        return models.isEmpty() && datapoint.equals("prop") ? Stream.empty() : Stream.concat(models.stream(), valuesOf(SKIN, tags).stream());
+    }
+
+    private static List<String> valuesOf(Pattern tag, Set<String> tags) {
+        return tags.stream().map(tag::matcher).filter(Matcher::matches).map(found -> found.group(1)).toList();
     }
 
     static Set<String> in(Schematic structure) {
-        return structure.getRegions().stream().flatMap(datapoint -> datapoint.getTags().stream()).flatMap(UsedModels::named)
+        return structure.getRegions().stream().flatMap(datapoint -> named(datapoint.getName(), datapoint.getTags()))
                 .collect(Collectors.toCollection(TreeSet::new));
     }
 }

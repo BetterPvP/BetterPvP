@@ -48,6 +48,13 @@ spec:
           - name: AWS_SECRET_ACCESS_KEY
             valueFrom:
               secretKeyRef: {name: build-store, key: secret-access-key, optional: true}
+          # Publishes builds. No other role gets this key.
+          - name: ASSETS_PUBLISH_AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef: {name: assets-publish, key: access-key-id, optional: true}
+          - name: ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef: {name: assets-publish, key: secret-access-key, optional: true}
           - name: RESTIC_CACHE_DIR
             value: /tmp/restic
           {{- else }}

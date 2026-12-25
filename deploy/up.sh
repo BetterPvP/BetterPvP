@@ -167,6 +167,12 @@ if [[ -n ${BUILD_STORE_REPOSITORY:-} ]]; then
     --dry-run=client -o yaml | kubectl apply -f - >/dev/null
   echo "build-store secret set"
 fi
+if [[ -n ${ASSETS_PUBLISH_AWS_ACCESS_KEY_ID:-} ]]; then
+  kubectl -n "$NS" create secret generic assets-publish --from-literal=access-key-id="$ASSETS_PUBLISH_AWS_ACCESS_KEY_ID" \
+    --from-literal=secret-access-key="${ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY:?}" \
+    --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+  echo "assets-publish secret set"
+fi
 if [[ $postgres == managed ]]; then
   keys=$(kubectl -n "$NS" get secret postgres-managed -o json 2>/dev/null | jq -r '.data // {} | keys | join(" ")') || true
   for key in host port username password; do

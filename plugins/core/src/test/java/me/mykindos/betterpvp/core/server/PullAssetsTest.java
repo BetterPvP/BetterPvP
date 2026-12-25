@@ -131,13 +131,24 @@ class PullAssetsTest {
         final Path broken = Files.createFile(folder.resolve("broken"));
         final String release = "{\"assets\": {\"bossworld\": {\"type\": \"world\", \"version\": \"b1\"}}}";
         assertNotEquals(0, pull("one", release, cache).waitFor());
-        assertFalse(Files.exists(folder.resolve("one/worlds")));
+        assertFalse(Files.exists(cache.resolve("bossworld/version")));
 
         Files.delete(broken);
         assertEquals(0, pull("two", release, cache).waitFor());
 
-        assertEquals(List.of("bossworld b1", "bossworld b1"), downloads());
         assertEquals(List.of("worlds/bossworld/bossworld-b1"), files("two"));
+        assertEquals("b1", Files.readString(cache.resolve("bossworld/version")).strip());
+    }
+
+    @Test
+    @DisplayName("an asset the shared folder can't hold is downloaded by the server itself")
+    void brokenCacheEntry() throws Exception {
+        Files.createFile(cache.resolve("bossworld"));
+
+        assertEquals(0, pull("one", FIRST, cache).waitFor());
+
+        assertEquals(FIRST_FILES, files("one"));
+        assertEquals(FIRST_DOWNLOADS, downloads());
     }
 
     @Test

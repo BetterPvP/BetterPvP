@@ -88,8 +88,9 @@ docker/server/check.sh ghcr.io/betterpvp/server:local
 A server's folder is empty every time one starts, and its worlds can be hundreds of megabytes. `ASSETS_CACHE` names a folder that every server on the machine mounts. `pull-assets.sh` downloads an asset into it once, and each server copies it from there.
 
 - The folder holds one version of each asset. A server that needs another version downloads it over the old one, so a publish is downloaded once per machine.
-- An asset is locked while it is downloaded and copied, so servers that start together wait for one download.
+- An asset is locked while it is downloaded and copied, so servers that start together wait for one download, for up to 2 minutes.
 - A download that is cut off is started again by the next server.
+- A server that can't use the folder for an asset downloads that asset for itself.
 - Servers never run on the shared files, because Paper changes a world while it runs.
 - Deleting the folder is safe. The next server downloads what it needs.
 

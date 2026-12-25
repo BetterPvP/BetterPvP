@@ -85,8 +85,15 @@ done <<<"${BPVP_CONFIG_SET:-}"
 # The players' resource pack was generated with this setting. Models look wrong on a server without it.
 set_yaml plugins/ModelEngine/config.yml '.["Model-Generator"]["Use-New-Rotation"]' true
 
+# Golem draws the models that are placed in worlds, from the same files. Without the second setting it sends every change
+# of a model through PacketEvents, which has no use for them and makes that several times slower.
+mkdir -p plugins/Golem plugins/ModelEngine/blueprints
+ln -sfn ../ModelEngine/blueprints plugins/Golem/models
+set_yaml plugins/Golem/config.yml .forma.skip-handlers '[pe-encoder-packetevents]'
+
 # Build assets: structures into plugins/Core/schematics, the worlds worlds.json lists for the role into worlds/<name>, and
-# the models models.json lists for it into plugins/ModelEngine/blueprints. The image pins a release.
+# the models models.json lists for it into plugins/ModelEngine/blueprints. The image pins a release for every role but
+# build.
 # ASSETS_RELEASE=latest pulls the newest instead. ASSETS_CACHE is a folder the machine's servers share, so each version is
 # downloaded once.
 if [[ -n ${ASSETS_BUCKET:-} ]]; then
@@ -105,7 +112,8 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
   }
   pinned=${ASSETS_RELEASE:-$image/assets-release.json}
   release=$(mktemp)
-  if [[ $pinned != latest && -f $pinned ]]; then cp "$pinned" "$release"; else with_assets_login "$tool" release > "$release"; fi
+  # Builders can pick a model as soon as it is published
+  if [[ $role != build && $pinned != latest && -f $pinned ]]; then cp "$pinned" "$release"; else with_assets_login "$tool" release > "$release"; fi
   role_release=$(mktemp)
   "$image/role-assets.sh" "$role" "$image/models.json" "$image/worlds.json" < "$release" > "$role_release"
   # The templates of a previous start go back first, so the pull finds what it already has.

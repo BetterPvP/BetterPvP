@@ -2,8 +2,8 @@
 
 Builders work on a server of its own, apart from the ones players are on. It runs `plugins/buildserver` and none of the
 other BetterPvP plugins, so it holds no player data and has no game rules. `plugins/buildserver` needs
-FastAsyncWorldEdit and Mapper, and carries Dagger, Jackson, `libs/structure-format` and `libs/datapoint-types` in its own jar, since Core is not
-there to load them.
+FastAsyncWorldEdit and Mapper, and carries Dagger, Jackson, `libs/structure-format`, `libs/datapoint-types` and `libs/placed-models` in its own jar, since
+Core is not there to load them.
 
 ## Who gets in
 
@@ -208,6 +208,25 @@ downloads from S3. As long as the asset store can't be read, any name is fine.
 
 `Datapoints` also says which types the build can't do without, from `places.json`, for what it is live as. `Publisher`
 refuses a build with a datapoint that lacks a required property.
+
+## Placed models
+
+A model that is only there to look at is part of the build, like a block. `PlacedModel` in `libs/placed-models` keeps it in the
+world as a marker, an entity of Minecraft that is never sent to players and has no AI, gravity, collision or health. The
+marker's own data holds the model's name, skin, size, colours and animation, and the marker's position and yaw are those of the
+model. So models are saved, published, copied for each camp and restored with the chunks they stand in, and
+FastAsyncWorldEdit copies, turns and undoes them when it takes entities along.
+
+Nothing in a marker says how a model is drawn. `modeldrawer`, a private plugin that runs on the build server and on every
+game server, watches markers come and go and shows each one with Golem. It logs a model that the server doesn't have once and
+leaves it out. To draw models another way, replace that plugin.
+
+`PlacedModels` lets the mod change them with the messages for datapoints, as a type with the id `model`. Only markers in loaded
+chunks are known, and every builder in the world hears of one when it comes or goes, whatever caused that. A changed model is a
+new marker, so whoever draws it needs no other sign. `DatapointChecks` and the limits on size and colour apply as they do to
+datapoints.
+
+The build server has every model in the asset store. The game servers have those that `docker/server/models.json` lists.
 
 ## Publishing
 

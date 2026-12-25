@@ -51,8 +51,8 @@ class AssetNames {
         final CompletableFuture<List<String>> structures = read(now.getFirst(), StructureWorlds.FILE_END, (version, name) ->
                 version.getAsset().substring(0, version.getAsset().lastIndexOf('/') + 1) + name);
         final CompletableFuture<List<String>> models = read(now.getLast(), MODEL_END, (version, name) ->
-                // ModelEngine's name for it
-                name.toLowerCase(Locale.ROOT));
+                // What the plugins that draw models call it
+                name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]", "_"));
         structures.thenCombine(models, (structure, model) -> Map.of(Kind.STRUCTURE, structure, Kind.MODEL, model)).whenComplete((found, error) -> {
             if (error == null) {
                 names = found;

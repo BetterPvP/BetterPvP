@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointAnswer;
@@ -39,14 +40,17 @@ class DatapointEditor {
     private final DatapointChecks checks;
     private final AssetNames assets;
     private final LivePlaces live;
+    private final PlacedModels models;
 
     @Inject
-    DatapointEditor(BuildServerPlugin plugin, DatapointCatalog catalog, DatapointChecks checks, AssetNames assets, LivePlaces live) {
+    DatapointEditor(BuildServerPlugin plugin, DatapointCatalog catalog, DatapointChecks checks, AssetNames assets, LivePlaces live,
+                    PlacedModels models) {
         this.plugin = plugin;
         this.catalog = catalog;
         this.checks = checks;
         this.assets = assets;
         this.live = live;
+        this.models = models;
     }
 
     /** Sends every datapoint of the build the player is in, if they are in one. */
@@ -64,7 +68,7 @@ class DatapointEditor {
 
     private void show(World world, List<Player> players) {
         BuildNames.of(world).ifPresent(build -> {
-            final List<Datapoint> all = read(world).orElse(List.of()).stream().map(this::toMessage).toList();
+            final List<Datapoint> all = Stream.concat(read(world).orElse(List.of()).stream().map(this::toMessage), models.in(world).stream()).toList();
             players.forEach(player -> send(player, new Datapoints(true, neededIn(build), all)));
         });
     }
@@ -100,6 +104,11 @@ class DatapointEditor {
         }
         final DatapointType type = catalog.find(request.getDatapoint().getType()).orElse(null);
         final Datapoint wanted = SavedDatapoints.tidy(request.getDatapoint(), type);
+        if (PlacedModels.TYPE.equals(type)) {
+            final Optional<DatapointChecks.Problem> problem = models.put(world, wanted);
+            answer(player, request, problem.map(DatapointChecks.Problem::getProperty).orElse(null), problem.map(DatapointChecks.Problem::getMessage).orElse(null));
+            return;
+        }
         final Optional<List<Region>> saved = read(world);
         if (saved.isEmpty()) {
             answer(player, request, null, DatapointChecks.message("failed"));
@@ -138,12 +147,12 @@ class DatapointEditor {
                     .ifPresentOrElse(datapoint -> session.replaceRegion(datapoint, changed), () -> session.addRegion(changed));
         });
         answer(player, request, null, null);
-        tell(world, new DatapointChanged(message));
+        ModMessages.sendAll(plugin, world, new DatapointChanged(message));
     }
 
     void remove(Player player, String id) {
         final World world = player.getWorld();
-        if (BuildNames.of(world).isEmpty()) {
+        if (BuildNames.of(world).isEmpty() || models.remove(world, id)) {
             return;
         }
         final List<Region> all = read(world).orElse(null);
@@ -155,14 +164,15 @@ class DatapointEditor {
         } else {
             inMapper(world, session -> List.copyOf(session.getRegions()).stream()
                     .filter(datapoint -> datapoint.getId().toString().equals(id)).forEach(session::removeRegion));
-            tell(world, new DatapointRemoved(id));
+            ModMessages.sendAll(plugin, world, new DatapointRemoved(id));
         }
     }
 
-    /** One of the datapoints of a build. */
+    /** One of the datapoints or models of a build. */
     Optional<Datapoint> find(World world, String id) {
         return BuildNames.of(world).flatMap(build -> read(world)).stream().flatMap(List::stream)
-                .filter(datapoint -> datapoint.getId().toString().equals(id)).findAny().map(this::toMessage);
+                .filter(datapoint -> datapoint.getId().toString().equals(id)).findAny().map(this::toMessage)
+                .or(() -> models.find(world, id));
     }
 
     private Datapoint toMessage(Region region) {
@@ -171,10 +181,6 @@ class DatapointEditor {
 
     private void answer(Player player, PutDatapoint request, @Nullable String property, @Nullable Component problem) {
         ModMessages.send(plugin, player, new DatapointAnswer(request.getRequest(), problem == null ? null : BuildTranslations.plain(player, problem), property));
-    }
-
-    private void tell(World world, Object message) {
-        world.getPlayers().stream().filter(Builders::isBuilder).forEach(player -> ModMessages.send(plugin, player, message));
     }
 
     /** Someone who edits with Mapper saves the list it holds, so that has to change too. */

@@ -31,6 +31,7 @@ dependencies {
     api(project(":ledger"))
     api(project(":structure-format"))
     api(project(":datapoint-types"))
+    api(project(":placed-models"))
     implementation(libs.hikari.cp)
     implementation(project(":network-protocol"))
     implementation(project(":sessions"))

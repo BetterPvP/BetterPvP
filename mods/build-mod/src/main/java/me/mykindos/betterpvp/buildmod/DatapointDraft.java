@@ -61,6 +61,15 @@ final class DatapointDraft {
         this.name = name;
     }
 
+    /** One that is saved as a model stays one, and nothing else that is saved becomes one. */
+    boolean canBecome(@Nullable DatapointType type) {
+        return id == null || isModel(type) == isModel(this.type);
+    }
+
+    private static boolean isModel(@Nullable DatapointType type) {
+        return type != null && type.getId().equals(Datapoint.MODEL);
+    }
+
     /** What only the old type has goes. A builder's own properties stay. */
     void become(@Nullable DatapointType type) {
         if (this.type != null) {

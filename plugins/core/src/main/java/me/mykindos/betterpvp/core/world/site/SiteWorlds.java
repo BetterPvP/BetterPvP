@@ -308,7 +308,7 @@ public class SiteWorlds {
 
         UtilServer.runTaskAsync(core, () -> {
             try {
-                final File template = new File(Bukkit.getWorldContainer(), templateFolder);
+                final File template = UtilWorld.getTemplateRoot().resolve(templateFolder).toFile();
                 if (!template.isDirectory()) {
                     future.completeExceptionally(new IllegalStateException(
                             "Site template folder does not exist: " + template.getAbsolutePath()));

@@ -146,8 +146,8 @@ counts_at_least() { [[ $(slots "$1" count) -ge $2 ]]; }
 # Without build assets a server has no camp template, so it gets a copy of its own world as one.
 camp_template() {
   MSYS_NO_PATHCONV=1 kubectl -n "$NS" exec "$1" -c minecraft-server -- sh -c '
-    [ -e worlds/templates/camp ] || [ -e worlds/templates/camp.polar ] && exit 0
-    mkdir -p worlds/templates && cp -r worlds/world worlds/templates/camp && rm -f worlds/templates/camp/session.lock
+    [ -e templates/camp ] || [ -e templates/camp.polar ] && exit 0
+    mkdir -p templates && cp -r worlds/world templates/camp && rm -f templates/camp/session.lock
     echo "made a camp template from its own world"' | sed "s/^/note: $1 /"
 }
 

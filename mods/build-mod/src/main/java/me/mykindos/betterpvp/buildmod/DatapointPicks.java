@@ -30,7 +30,7 @@ final class DatapointPicks {
 
     /** Whether a value comes from a list instead of the keyboard. */
     static boolean isPicked(DatapointProperty property) {
-        return property.getChoices() != null || property.getKind() == Kind.DATAPOINT || ON_SERVER.contains(property.getKind());
+        return property.getChoices() != null || property.getKind() == Kind.DATAPOINT || property.getKind() == Kind.ANIMATION || ON_SERVER.contains(property.getKind());
     }
 
     private static Component text(String key, Object... words) {
@@ -107,6 +107,12 @@ final class DatapointPicks {
     PickScreen values(DatapointProperty property) {
         tools.forgetChoices();
         return new PickScreen(screen, Component.literal(property.getName()), text("builds.search"), search -> {
+            if (property.getKind() == Kind.ANIMATION) {
+                final List<String> animations = tools.animationsOf(draft.getProperties().getOrDefault("model", ""));
+                // Without a plugin that draws models, the server knows none
+                return animations.isEmpty() && !search.isEmpty() ? List.of(line(property, search))
+                        : animations.stream().filter(value -> matches(value, search)).map(value -> line(property, value)).toList();
+            }
             if (!ON_SERVER.contains(property.getKind())) {
                 final List<String> values = property.getChoices() != null ? property.getChoices() : tools.getView().idsOf(property.getTarget());
                 return values.stream().filter(value -> matches(value, search)).map(value -> line(property, value)).toList();

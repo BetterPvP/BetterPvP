@@ -36,6 +36,7 @@ import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
 import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
+import me.mykindos.betterpvp.buildmod.protocol.FindAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
@@ -43,6 +44,7 @@ import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.GoTo;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
+import me.mykindos.betterpvp.buildmod.protocol.ModelAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.MissingModel;
@@ -165,6 +167,7 @@ public final class BuildModTest implements FabricClientGameTest {
                 DatapointType.builder().id("route").name("Route").group("General").shape(Shape.PATH).property(DatapointProperty.id("Names it")).build(),
                 DatapointType.builder().id(Datapoint.MODEL).name("Model").group("Models").shape(Shape.PERSPECTIVE)
                         .property(DatapointProperty.of("model", DatapointProperty.Kind.MODEL, "Model", "What it looks like").require())
+                        .property(DatapointProperty.of("animation", DatapointProperty.Kind.ANIMATION, "Animation", "What it does"))
                         .property(DatapointProperty.of("size", DatapointProperty.Kind.NUMBER, "Size", "How large")).build(),
                 DatapointType.builder().id(Datapoint.PROP).name("Prop").group("General").shape(Shape.PERSPECTIVE)
                         .property(DatapointProperty.of("model", DatapointProperty.Kind.MODEL, "Model", "What it looks like"))
@@ -512,6 +515,18 @@ public final class BuildModTest implements FabricClientGameTest {
         context.waitForScreen(DatapointScreen.class);
         context.waitTicks(3);
         context.takeScreenshot("model-form");
+        pressInForm(context, "Add property");
+        context.waitForScreen(PickScreen.class);
+        clickLine(context, "Animation");
+        context.waitForScreen(DatapointScreen.class);
+        pressInForm(context, "Animation");
+        expect("the animations of a placed one", new FindAnimations("lamp"), take(context));
+        send.accept(new ModelAnimations("lamp", List.of("flicker", "swing")));
+        context.waitTicks(5);
+        expect("the animations to pick from", List.of("flicker", "swing"), lines(context));
+        clickLine(context, "flicker");
+        context.waitForScreen(DatapointScreen.class);
+        context.takeScreenshot("model-form-animation");
         press(context, "Move");
         expect("the size of the model that moves", "2", aimed(context).getProperties().get("size"));
         context.getInput().holdControl();

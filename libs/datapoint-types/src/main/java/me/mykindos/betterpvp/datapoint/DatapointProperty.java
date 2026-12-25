@@ -74,6 +74,8 @@ public class DatapointProperty {
         MAP_ICON(".+", "map icon"),
         /** A blueprint among the models of the asset store. */
         MODEL(".+", "blueprint"),
+        /** An animation of the model in the property {@code model}. */
+        ANIMATION(".+", "animation"),
         /** A structure in the asset store. */
         STRUCTURE(".+", "structure");
 

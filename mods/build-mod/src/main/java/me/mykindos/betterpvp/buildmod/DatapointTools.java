@@ -14,8 +14,10 @@ import me.mykindos.betterpvp.buildmod.protocol.Center;
 import me.mykindos.betterpvp.buildmod.protocol.Choices;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointAnswer;
+import me.mykindos.betterpvp.buildmod.protocol.FindAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.GoTo;
+import me.mykindos.betterpvp.buildmod.protocol.ModelAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
@@ -78,6 +80,9 @@ final class DatapointTools {
     private @Nullable DatapointScreen saving;
     private @Nullable FindChoices asked;
     private @Nullable Choices choices;
+    /** The model whose animations the server was last asked for. */
+    private @Nullable String animated;
+    private @Nullable ModelAnimations animations;
 
     private KeyMapping key(String name, int key) {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.betterpvp-build." + name, key, category));
@@ -202,6 +207,8 @@ final class DatapointTools {
     void forgetChoices() {
         asked = null;
         choices = null;
+        animated = null;
+        animations = null;
     }
 
     private void reset() {
@@ -394,6 +401,29 @@ final class DatapointTools {
         asked = null;
         if (Minecraft.getInstance().gui.screen() instanceof PickScreen screen) {
             screen.foot = sent.getFound() <= sent.getValues().size() ? null : Component.translatable("betterpvp-build.pick.first", sent.getValues().size(), sent.getFound());
+            screen.show();
+        }
+    }
+
+    /** The animations of a model. Empty until the server has answered, and then the list shows again. */
+    List<String> animationsOf(String model) {
+        if (animations != null && animations.getModel().equals(model)) {
+            return animations.getAnimations();
+        }
+        if (!model.equals(animated)) {
+            animated = model;
+            ClientPlayNetworking.send(BuildPayload.of(new FindAnimations(model)));
+        }
+        return List.of();
+    }
+
+    void show(ModelAnimations sent) {
+        // Someone who goes through the list fast is past the ones before
+        if (!Objects.equals(sent.getModel(), animated) || sent.getAnimations() == null || sent.getAnimations().stream().anyMatch(Objects::isNull)) {
+            return;
+        }
+        animations = sent;
+        if (Minecraft.getInstance().gui.screen() instanceof PickScreen screen) {
             screen.show();
         }
     }

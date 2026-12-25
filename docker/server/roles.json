@@ -2,7 +2,7 @@
   "all": ["buildserver.jar", "LuckPerms*.jar"],
   "spawn": ["buildserver.jar", "LuckPerms*.jar", "dungeons.jar", "events.jar"],
   "resource": ["buildserver.jar", "LuckPerms*.jar"],
-  "camp": ["buildserver.jar", "LuckPerms*.jar", "dungeons.jar", "events.jar", "store.jar", "MythicMobs*.jar", "MCPets*.jar"],
+  "camp": ["buildserver.jar", "LuckPerms*.jar", "dungeons.jar", "events.jar", "store.jar", "MythicMobs*.jar", "MCPets*.jar", "ModelEngine*.jar"],
   "dungeon": ["buildserver.jar", "LuckPerms*.jar", "events.jar"],
   "event": ["buildserver.jar", "LuckPerms*.jar", "dungeons.jar"],
   "build": [

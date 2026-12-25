@@ -32,8 +32,9 @@ class DefaultWorldTest {
     Path folder;
 
     @ParameterizedTest
-    @CsvSource({"spawn, spawn", "resource, void", "camp, void", "dungeon, void", "event, bossworld", "all, world"})
-    @DisplayName("each role starts on its own world, and only role all on 'world'")
+    @CsvSource({"spawn, spawn", "resource, void", "camp, void", "dungeon, void", "event, bossworld", "all, world",
+            "build, world"})
+    @DisplayName("each role starts on its own world, and only the all-in-one and build servers on 'world'")
     void worldOfARole(String role, String world) throws Exception {
         Files.writeString(folder.resolve("server.properties"), "level-name=world\nmotd=Hello");
 

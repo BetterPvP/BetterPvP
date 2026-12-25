@@ -4,5 +4,6 @@
   "resource": "void",
   "camp": "void",
   "dungeon": "void",
-  "event": "bossworld"
+  "event": "bossworld",
+  "build": "world"
 }

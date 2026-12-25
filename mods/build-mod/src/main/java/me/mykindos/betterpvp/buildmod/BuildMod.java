@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
+import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
 import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
 import me.mykindos.betterpvp.buildmod.protocol.Visit;
@@ -90,6 +91,8 @@ public final class BuildMod implements ClientModInitializer {
             builds.show(page);
         } else if (message instanceof OpenScreen open && OpenScreen.UPLOADS.equals(open.getScreen())) {
             client.gui.setScreen(new UploadsScreen(outbox));
+        } else if (message instanceof PublishOptions options && PublishScreen.isUsable(options)) {
+            client.gui.setScreen(new PublishScreen(options));
         } else if (message instanceof Uploads uploads && client.gui.screen() instanceof UploadsScreen screen) {
             screen.show(uploads);
         } else if (message instanceof Visit visit) {

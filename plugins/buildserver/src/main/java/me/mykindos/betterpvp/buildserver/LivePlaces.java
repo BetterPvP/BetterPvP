@@ -11,10 +11,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -35,8 +36,9 @@ class LivePlaces {
     private final BuildServerPlugin plugin;
     private final AssetStore store;
     private final List<Place> places;
-    /** By the name of the build. A build can be live as several places. */
+    /** The newest version of each world. */
     private volatile Map<String, PublishedWorld> live = Map.of();
+    private volatile Set<String> published = Set.of();
     /** When the asset store was last read. Null until then. */
     private volatile @Nullable Instant known;
     private CompletableFuture<Void> reading;
@@ -57,6 +59,12 @@ class LivePlaces {
         }
     }
 
+    /** Reads again what is live. Done once it is known. */
+    CompletableFuture<Void> refresh() {
+        reading = readLive();
+        return reading;
+    }
+
     /**
      * Done once it is known what is live. That is read again when it is older than a minute, without a wait for it. Builds
      * work without the asset store, so this doesn't fail and never takes long.
@@ -71,8 +79,13 @@ class LivePlaces {
     }
 
     private CompletableFuture<Void> readLive() {
-        return store.newest().thenAccept(newest -> {
-            live = byBuild(newest);
+        return store.versions().thenAccept(versions -> {
+            final Map<String, PublishedWorld> newest = new HashMap<>();
+            for (PublishedWorld version : versions) {
+                newest.merge(version.getWorld(), version, (one, other) -> one.getTime().isAfter(other.getTime()) ? one : other);
+            }
+            live = Map.copyOf(newest);
+            published = versions.stream().map(PublishedWorld::getBuild).filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet());
             known = Instant.now();
         }).whenComplete((done, error) -> {
             if (error != null) {
@@ -81,20 +94,32 @@ class LivePlaces {
         });
     }
 
-    private Map<String, PublishedWorld> byBuild(Collection<PublishedWorld> newest) {
-        final Map<String, String> names = places.stream().collect(Collectors.toMap(Place::getWorld, Place::getName));
-        final Map<String, PublishedWorld> builds = new HashMap<>();
-        for (PublishedWorld version : newest) {
-            if (names.containsKey(version.getWorld())) {
-                builds.put(version.getBuild() == null ? names.get(version.getWorld()) : version.getBuild(), version);
-            }
-        }
-        return Map.copyOf(builds);
+    List<Place> getPlaces() {
+        return places;
+    }
+
+    Optional<Place> find(@Nullable String name) {
+        return places.stream().filter(place -> place.getName().equals(name)).findAny();
+    }
+
+    /** The version of a world that game servers load. */
+    Optional<PublishedWorld> liveIn(String world) {
+        return Optional.ofNullable(live.get(world));
+    }
+
+    /** The build that is live as a place. */
+    Optional<String> buildOf(Place place) {
+        return liveIn(place.getWorld()).map(version -> version.getBuild() == null ? place.getName() : version.getBuild());
     }
 
     /** The builds that are live. */
     Set<String> getBuilds() {
-        return live.keySet();
+        return places.stream().flatMap(place -> buildOf(place).stream()).collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** Whether a build was ever published. */
+    boolean isPublished(String build) {
+        return published.contains(build) || getBuilds().contains(build);
     }
 
     /** Fills the folder of a build with the world that is live under its name. Answers whether there is one. */
@@ -103,12 +128,13 @@ class LivePlaces {
     }
 
     private CompletableFuture<Boolean> fetchLive(String build, Path folder) {
-        final PublishedWorld version = live.get(build);
-        if (version == null) {
+        final Optional<PublishedWorld> version = places.stream().filter(place -> buildOf(place).filter(build::equals).isPresent())
+                .findFirst().flatMap(place -> liveIn(place.getWorld()));
+        if (version.isEmpty()) {
             return CompletableFuture.completedFuture(false);
         }
         final Path world = plugin.getDataPath().resolve("live").resolve(BuildNames.encode(build));
-        return store.load(version, world).thenApply(done -> {
+        return store.load(version.get(), world).thenApply(done -> {
             try {
                 GameWorld.toBuild(world, folder);
                 Folders.delete(world);

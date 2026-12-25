@@ -26,15 +26,17 @@ class Autosave implements Listener, Runnable {
     private final LastPlaces places;
     private final BuildStore store;
     private final UploadLibrary uploads;
+    private final Publisher publisher;
     private CompletableFuture<Void> trim = CompletableFuture.completedFuture(null);
 
     @Inject
-    Autosave(BuildServerPlugin plugin, Builds builds, LastPlaces places, BuildStore store, UploadLibrary uploads) {
+    Autosave(BuildServerPlugin plugin, Builds builds, LastPlaces places, BuildStore store, UploadLibrary uploads, Publisher publisher) {
         this.plugin = plugin;
         this.builds = builds;
         this.places = places;
         this.store = store;
         this.uploads = uploads;
+        this.publisher = publisher;
     }
 
     @Override
@@ -83,6 +85,7 @@ class Autosave implements Listener, Runnable {
         await(uploads.getSaved(), deadline);
         // Ended with the server, it would leave the store locked
         await(trim, deadline);
+        await(publisher.getSending(), deadline);
     }
 
     private static void await(CompletableFuture<Void> work, Instant deadline) {

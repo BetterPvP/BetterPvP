@@ -25,5 +25,7 @@ public class BuildPage {
         List<String> people;
         /** Whether players see it, as one of the places of the game. */
         boolean live;
+        /** Whether it was ever published. */
+        boolean published;
     }
 }

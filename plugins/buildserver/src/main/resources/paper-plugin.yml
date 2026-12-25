@@ -7,6 +7,9 @@ permissions:
   betterpvp.build.join:
     description: Build on the build server
     default: false
+  betterpvp.build.publish:
+    description: Publish builds and delete uploads
+    default: false
 dependencies:
   server:
     FastAsyncWorldEdit:

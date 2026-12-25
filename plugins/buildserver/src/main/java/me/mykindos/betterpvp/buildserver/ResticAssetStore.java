@@ -3,9 +3,12 @@ package me.mykindos.betterpvp.buildserver;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -25,31 +28,37 @@ class ResticAssetStore implements AssetStore {
     private static final String BUCKET = "ASSETS_BUCKET";
 
     private final @Nullable Restic restic;
+    private final @Nullable Restic writer;
     private final Executor queue = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("asset-store").factory());
 
     /** Without a bucket there is nothing in it. */
     ResticAssetStore(String program, Map<String, String> environment) {
-        this.restic = environment.containsKey(BUCKET) ? new Restic(program, Map.of(
+        this.restic = login(program, environment, "ASSETS_AWS_");
+        this.writer = login(program, environment, "ASSETS_PUBLISH_AWS_");
+    }
+
+    private static @Nullable Restic login(String program, Map<String, String> environment, String prefix) {
+        return environment.containsKey(BUCKET) && environment.containsKey(prefix + "ACCESS_KEY_ID") ? new Restic(program, Map.of(
                 "RESTIC_REPOSITORY", "s3:s3.%s.amazonaws.com/%s/assets".formatted(environment.getOrDefault("ASSETS_REGION", "us-east-2"), environment.get(BUCKET)),
                 "RESTIC_PASSWORD", environment.get("ASSETS_RESTIC_PASSWORD"),
-                "AWS_ACCESS_KEY_ID", environment.get("ASSETS_AWS_ACCESS_KEY_ID"),
-                "AWS_SECRET_ACCESS_KEY", environment.get("ASSETS_AWS_SECRET_ACCESS_KEY"))) : null;
+                "AWS_ACCESS_KEY_ID", environment.get(prefix + "ACCESS_KEY_ID"),
+                "AWS_SECRET_ACCESS_KEY", environment.get(prefix + "SECRET_ACCESS_KEY"))) : null;
     }
 
     @Override
-    public CompletableFuture<Collection<PublishedWorld>> newest() {
+    public CompletableFuture<Collection<PublishedWorld>> versions() {
         if (restic == null) {
             return CompletableFuture.completedFuture(List.of());
         }
         return Restic.run(() -> {
-            final Map<String, PublishedWorld> newest = new HashMap<>();
+            final List<PublishedWorld> versions = new ArrayList<>();
             for (JsonElement snapshot : restic.snapshots(HOST)) {
                 final PublishedWorld version = read(snapshot.getAsJsonObject());
                 if (version != null) {
-                    newest.merge(version.getWorld(), version, (one, other) -> one.getTime().isAfter(other.getTime()) ? one : other);
+                    versions.add(version);
                 }
             }
-            return newest.values();
+            return versions;
         }, queue);
     }
 
@@ -75,5 +84,24 @@ class ResticAssetStore implements AssetStore {
             restic.run(null, "restore", version.getId(), "--no-lock", "--target", folder.toString());
             return null;
         }, queue);
+    }
+
+    @Override
+    public boolean isWritable() {
+        return restic != null && writer != null;
+    }
+
+    @Override
+    public CompletableFuture<Void> publish(String world, Path folder, String author, String build) {
+        return Restic.run(() -> {
+            writer.run(folder, "backup", ".", "--retry-lock", "1m", "--host", HOST, "--tag", "asset=" + world, "--tag", "type=world",
+                    "--tag", "author=" + encode(author), "--tag", "msg=" + encode("From the build " + build), "--tag", "build=" + BuildNames.encode(build));
+            return null;
+        }, queue);
+    }
+
+    /** The way the assets tool writes text in a tag, which can't hold commas. */
+    private static String encode(String text) {
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(text.getBytes(StandardCharsets.UTF_8));
     }
 }

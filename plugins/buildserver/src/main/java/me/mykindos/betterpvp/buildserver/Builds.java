@@ -74,6 +74,19 @@ class Builds {
                 .thenApplyAsync(world -> world.map(found -> openedNew(name, arrange(name, found))), main);
     }
 
+    /**
+     * Makes a build of a live world that didn't come from one, even when there is a build with its name, which may have
+     * changed since. It gets a number after its name then.
+     */
+    CompletableFuture<Void> keepLive(String place) {
+        return fetchNames().thenComposeAsync(names -> {
+            final String name = Stream.iterate(1, number -> number + 1).map(number -> number == 1 ? place : place + " " + number)
+                    .filter(free -> !isTaken(free, names) && !isTaken(free, open.keySet())).findFirst().orElseThrow();
+            return track(name, loaded(name, live.fetch(place, copyOf(name)))
+                    .thenApplyAsync(world -> world.map(found -> openedNew(name, arrange(name, found))), main)).thenComposeAsync(kept -> saved(name), main);
+        }, main);
+    }
+
     /** A build that starts as a copy of another one, or empty without one. Answers nothing when the name is taken. */
     CompletableFuture<Optional<World>> create(String name, @Nullable String from) {
         // Before the new build is among them, so that none can wait for itself
@@ -113,7 +126,7 @@ class Builds {
     }
 
     /** Done once the store has a build as it looks now. */
-    private CompletableFuture<Void> saved(@Nullable String name) {
+    CompletableFuture<Void> saved(@Nullable String name) {
         if (name != null && !open.containsKey(name) && !names.contains(name) && live.getBuilds().contains(name)) {
             return open(name).thenCompose(world -> saved(name));
         }

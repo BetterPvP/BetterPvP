@@ -204,7 +204,7 @@ class BuildServerPluginTest {
             final BuildStore store = new FolderStore(Files.createDirectory(folder.resolve("store")));
             final AssetStore assets = new FolderAssets(folder);
             final LivePlaces live = new LivePlaces(plugin, assets);
-            final Builds builds = new Builds(plugin, new Lobby(plugin), store, live, new StructureWorlds(plugin, assets, live, new TextFormat()));
+            final Builds builds = new Builds(plugin, new Lobby(plugin), store, live, new StructureWorlds(plugin, assets, live, new TextFormat(), new PlotReader()));
             builds.create("castle", null);
             server.getScheduler().performTicks(10);
             calls.removeIf("save"::equals);

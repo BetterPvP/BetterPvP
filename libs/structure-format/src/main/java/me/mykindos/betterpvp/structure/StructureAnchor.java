@@ -1,9 +1,8 @@
-package me.mykindos.betterpvp.core.world.schematic;
+package me.mykindos.betterpvp.structure;
 
 import dev.brauw.mapper.region.PerspectiveRegion;
 import dev.brauw.mapper.region.Region;
 import lombok.experimental.UtilityClass;
-import me.mykindos.betterpvp.structure.Schematic;
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,7 +20,7 @@ import java.util.Optional;
  * block above the sea at the destination and the ship floats at the depth it was built at, pointing the right way,
  * with nothing measured by hand.
  * <p>
- * Kept apart from {@link StructureCapture} so the rules can be read — and tested — without dragging in WorldEdit.
+ * Kept apart from the code that captures structures, so the rules can be read — and tested — without dragging in WorldEdit.
  */
 @UtilityClass
 public class StructureAnchor {

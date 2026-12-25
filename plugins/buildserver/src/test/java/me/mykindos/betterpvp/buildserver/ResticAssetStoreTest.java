@@ -76,7 +76,7 @@ class ResticAssetStoreTest {
                 "ASSETS_PUBLISH_AWS_ACCESS_KEY_ID", "writer", "ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY", "pen"));
         assertTrue(store.isWritable());
 
-        store.publish("templates/camp", folder, "Mira", "New").join();
+        store.publish("templates/camp", AssetVersion.WORLD, folder, "Mira", "New").join();
         assertEquals("s3:s3.us-east-2.amazonaws.com/bucket/assets password writer pen", Files.readString(folder.resolve("logins")).strip());
         assertEquals("--json backup . --retry-lock 1m --host assets --tag asset=templates/camp --tag type=world --tag author=TWlyYQ "
                 + "--tag msg=RnJvbSB0aGUgYnVpbGQgTmV3 --tag build=.004eew", Files.readString(folder.resolve("call")).strip());

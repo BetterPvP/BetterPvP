@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 import io.papermc.paper.connection.PlayerConfigurationConnection;
 import io.papermc.paper.entity.TeleportFlag;
@@ -30,10 +31,13 @@ import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.structure.SchematicFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
+import org.bukkit.Chunk;
+import org.bukkit.ChunkSnapshot;
 import org.bukkit.Difficulty;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.block.BlockState;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.Plugin;
@@ -631,6 +635,19 @@ class BuildsTest {
         @Override
         public File getWorldFolder() {
             return folder.toFile();
+        }
+
+        /** MockBukkit loads no chunks, knows no block entities and takes long to copy one. */
+        @Override
+        public CompletableFuture<Chunk> getChunkAtAsync(int x, int z, boolean generate, boolean urgent) {
+            final ChunkSnapshot blocks = mock(ChunkSnapshot.class, withSettings().stubOnly().defaultAnswer(call ->
+                    getBlockData(x << 4 | call.<Integer>getArgument(0), call.getArgument(1), z << 4 | call.<Integer>getArgument(2))));
+            final Chunk chunk = mock(Chunk.class);
+            when(chunk.getX()).thenReturn(x);
+            when(chunk.getZ()).thenReturn(z);
+            when(chunk.getChunkSnapshot(false, false, false)).thenReturn(blocks);
+            when(chunk.getTileEntities(false)).thenReturn(new BlockState[0]);
+            return CompletableFuture.completedFuture(chunk);
         }
 
         @Override

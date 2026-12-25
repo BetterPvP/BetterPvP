@@ -123,9 +123,22 @@ set is a build with the name of the set. It is always in the list, and saved and
 `StructureWorlds` makes that world of flat grass. When someone opens it while nobody is in it, it takes the structures from
 the asset store that have no plot yet, and gives each one a plot with its blocks and datapoints. The stages of a building stand in a row, and
 the upgrades share one. The block of the anchor stands on the ground, so what is below the anchor is in the ground, like it is in a
-camp. A structure that already has a plot is left alone, whatever is published later.
+camp. When another version of a structure was
+published from somewhere else, it replaces the one on the plot. A plot with unpublished changes stays, and its next publish goes
+over that version.
 
-`Plots` is the list of plots with the box of each, in `plots.json` in the folder of the world.
+`Plots` is the list of plots with the box of each, in `plots.json` in the folder of the world. It also holds a hash of
+what each plot held when it was last published.
+
+The Structures button is there instead of Edit here in the world of a set. `StructureList` sends the mod every structure at
+once, looks at all plots, and sends the list again with the state of each. `PlotReader` copies the chunks of a plot on the
+main thread and does the rest beside it. A structure is changed when the hash of its plot differs from the published one,
+and can't be published without a `structure_anchor` datapoint that has a direction. A datapoint that is only partly in the
+box is left out. Datapoints count once Mapper has saved them.
+
+`StructurePublisher` publishes the structures that are new or changed, for lead builders. The stages of a building are one
+asset, so its new version starts as a copy of the newest one and only gets the files that changed. Assets without a
+change get no new version.
 
 ## Publishing
 

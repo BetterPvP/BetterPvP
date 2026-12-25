@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.structure.BlockLooks;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.FaweSchematicFormat;
 import me.mykindos.betterpvp.structure.Schematic;
+import me.mykindos.betterpvp.structure.StructureAnchor;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;

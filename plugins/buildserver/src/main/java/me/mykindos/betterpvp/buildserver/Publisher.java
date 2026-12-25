@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
 import lombok.Getter;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
 import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
@@ -77,27 +78,44 @@ class Publisher {
             tell(player, NamedTextColor.RED, "missing", build, place.orElseThrow().getName(), missing.get());
             return;
         }
+        run(player, build, work -> send(build, place.orElse(null), world.getSpawnLocation(), player.getName(), work)
+                .thenApply(done -> place.isPresent() ? message("live", build, place.get().getName()) : message("done", build)));
+    }
+
+    /**
+     * Publishes something, unless something else still is, and tells the player how it went. Done when it is over, also when it
+     * failed.
+     *
+     * @param work gets an empty folder for its files, and answers what to tell the player
+     */
+    CompletableFuture<Void> run(Player player, String build, Function<Path, CompletableFuture<Component>> work) {
         if (busy) {
             tell(player, NamedTextColor.RED, "busy");
-            return;
+            return CompletableFuture.completedFuture(null);
         }
         busy = true;
         tell(player, NamedTextColor.GREEN, "started", build);
-        send(build, place.orElse(null), world.getSpawnLocation(), player.getName()).whenCompleteAsync((done, error) -> {
+        final Path folder = plugin.getDataPath().resolve("publish");
+        // A server that was killed leaves its files
+        delete(folder);
+        return work.apply(folder).whenComplete((done, error) -> delete(folder)).handleAsync((message, error) -> {
             busy = false;
             if (error != null) {
                 plugin.getSLF4JLogger().error("Could not publish {}", build, error);
                 tell(player, NamedTextColor.RED, "failed", build);
-            } else if (place.isPresent()) {
-                tell(player, NamedTextColor.GREEN, "live", build, place.get().getName());
             } else {
-                tell(player, NamedTextColor.GREEN, "done", build);
+                player.sendMessage(message.colorIfAbsent(NamedTextColor.GREEN));
             }
+            return null;
         }, main);
     }
 
-    private CompletableFuture<Void> send(String build, @Nullable Place place, Location spawn, String author) {
-        final Path work = plugin.getDataPath().resolve("publish");
+    CompletableFuture<Void> toStore(String asset, String type, Path folder, String author, String build) {
+        sending = assets.publish(asset, type, folder, author, build);
+        return sending;
+    }
+
+    private CompletableFuture<Void> send(String build, @Nullable Place place, Location spawn, String author, Path work) {
         final Path files = work.resolve("build");
         final Path world = work.resolve("world");
         final String name = place == null ? "builds/" + BuildNames.plain(build) : place.getWorld();
@@ -114,10 +132,8 @@ class Publisher {
                     } catch (IOException e) {
                         throw new CompletionException(e);
                     }
-                    sending = assets.publish(name, world, author, build);
-                    return sending;
+                    return toStore(name, AssetVersion.WORLD, world, author, build);
                 })
-                .whenComplete((done, error) -> delete(work))
                 // It is published, also when the list can't be read again
                 .thenComposeAsync(done -> live.refresh().exceptionally(error -> null), main);
     }
@@ -159,6 +175,10 @@ class Publisher {
     }
 
     private static void tell(Player player, NamedTextColor color, String key, String... words) {
-        player.sendMessage(Component.translatable("buildserver.publish." + key, color, List.of(words).stream().map(Component::text).toList()));
+        player.sendMessage(message(key, words).color(color));
+    }
+
+    private static Component message(String key, String... words) {
+        return Component.translatable("buildserver.publish." + key, List.of(words).stream().map(Component::text).toList());
     }
 }

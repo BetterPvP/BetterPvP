@@ -8,6 +8,8 @@ public class OpenScreen {
 
     public static final String BUILDS = "builds";
     public static final String UPLOADS = "uploads";
+    /** The structures of the build the player is in. */
+    public static final String STRUCTURES = "structures";
     /** A new build that starts as the world the player is in. */
     public static final String NEW_BUILD = "new-build";
 

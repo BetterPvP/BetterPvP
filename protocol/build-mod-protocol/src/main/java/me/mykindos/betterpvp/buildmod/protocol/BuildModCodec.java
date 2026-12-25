@@ -33,7 +33,11 @@ public final class BuildModCodec {
             Map.entry("delete-upload", DeleteUpload.class),
             Map.entry("visit", Visit.class),
             Map.entry("publish-options", PublishOptions.class),
-            Map.entry("publish-build", PublishBuild.class));
+            Map.entry("publish-build", PublishBuild.class),
+            Map.entry("find-structures", FindStructures.class),
+            Map.entry("structures", Structures.class),
+            Map.entry("enter-structure", EnterStructure.class),
+            Map.entry("publish-structures", PublishStructures.class));
 
     private BuildModCodec() {
     }

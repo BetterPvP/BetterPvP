@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.buildserver;
 
+import com.google.common.hash.Hashing;
+import com.google.common.io.MoreFiles;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,6 +51,11 @@ class Folders {
         try (Stream<Path> paths = Files.walk(folder)) {
             return paths.filter(Files::isRegularFile).toList();
         }
+    }
+
+    /** The same for two files that hold the same. */
+    static String hash(Path file) throws IOException {
+        return MoreFiles.asByteSource(file).hash(Hashing.sha256()).toString();
     }
 
     private static boolean same(Path file, Path copy) throws IOException {

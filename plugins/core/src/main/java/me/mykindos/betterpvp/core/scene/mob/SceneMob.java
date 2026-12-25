@@ -1,13 +1,13 @@
 package me.mykindos.betterpvp.core.scene.mob;
 
 import com.destroystokyo.paper.entity.ai.MobGoals;
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.ModeledEntity;
+import dev.brauw.golem.api.Act;
+import dev.brauw.golem.api.ShownModel;
+import dev.brauw.golem.api.Wearer;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
-import me.mykindos.betterpvp.core.scene.HasModeledEntity;
+import me.mykindos.betterpvp.core.scene.HasModels;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.mob.ai.AIController;
 import me.mykindos.betterpvp.core.scene.mob.ai.Navigator;
@@ -24,7 +24,6 @@ import me.mykindos.betterpvp.core.scene.mob.sound.SoundProvider;
 import me.mykindos.betterpvp.core.scene.mob.sound.SoundProviders;
 import me.mykindos.betterpvp.core.scene.mob.target.ThreatTable;
 import me.mykindos.betterpvp.core.scene.npc.NPC;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -35,6 +34,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -74,7 +74,7 @@ import java.util.function.LongSupplier;
  * <p>
  * The vanilla goals are removed so the components are the sole driver, while {@link Navigator} (manual
  * pathfinding) still works. While the AI runs the body's own AI is on so it can path. Mobs run on a bare vanilla
- * entity; setting a {@link #setModelId(String) modelId} binds a ModelEngine model and hides the
+ * entity; setting a {@link #setModelId(String) modelId} puts a Golem model on it, which hides the
  * vanilla entity. Ticking is gated on player proximity ({@link #getActivationRadius()}).
  * <p>
  * A mob is usually spawned eagerly with {@code factory.spawn(mob, entity)}, and the encounter or spawner that created
@@ -83,9 +83,9 @@ import java.util.function.LongSupplier;
  * {@link #onInit()}, and its AI starts from scratch. On unload its components stop and it stops ticking.
  */
 @Getter
-public class SceneMob extends NPC implements HasModeledEntity {
+public class SceneMob extends NPC implements HasModels {
 
-    /** ModelEngine clip name that signals the mob is dying; while it plays the mob is treated as dead. */
+    /** The clip that signals the mob is dying; while it plays the mob is treated as dead. */
     private static final String DEATH_CLIP = "death";
 
     @Getter(AccessLevel.PROTECTED) private final LongSupplier clock;
@@ -98,10 +98,7 @@ public class SceneMob extends NPC implements HasModeledEntity {
     @Setter @Nullable private String modelId;
     @Setter private double activationRadius = 48.0;
 
-    /**
-     * Colour the model flashes on hurt, applied only when {@link #damageTintEnabled}. Defaults to red
-     * (ModelEngine's own fallback); override with {@code setDamageTint(Color)} to tint per mob.
-     */
+    /** The colour the model flashes when the mob is hurt, or {@code null} for none. */
     @Setter @Nullable private Color damageTint = Color.RED;
 
     /** Owning player/clan member, for FRIENDLY owned mobs. {@code null} for unowned mobs. */
@@ -154,7 +151,7 @@ public class SceneMob extends NPC implements HasModeledEntity {
     }
 
     /**
-     * Maps a logical animation state to a single fixed ModelEngine clip - the common case. Shorthand
+     * Maps a logical animation state to a single fixed clip - the common case. Shorthand
      * for {@code setAnimation(animation, AnimationProviders.fixed(animationId))}. Call in the constructor, or later to
      * change the look of a mob that is already spawned.
      */
@@ -206,32 +203,21 @@ public class SceneMob extends NPC implements HasModeledEntity {
         enabledBodyAi = false;
         ticksUntilProximityCheck = 0;
 
-        boolean bound = false;
-        if (modelId != null) {
-            final ModeledEntity modeledEntity = ModelEngineHelper.bind(getEntity());
-            final ActiveModel activeModel = ModelEngineAPI.createActiveModel(modelId);
-            modeledEntity.addModel(activeModel, true);
-            // ModelEngine flashes the damage tint off the host entity's vanilla hurt ticks, so real
-            // DamageEvents drive it automatically once enabled - no per-hit hook needed.
-            if (damageTint != null) {
-                activeModel.setCanHurt(true);
-                activeModel.setDamageTint(damageTint);
-            }
-            bound = true;
-        }
-
         if (getEntity() instanceof Mob bukkitMob) {
             bukkitMob.setAware(true);
             final MobGoals goals = Bukkit.getMobGoals();
             goals.removeAllGoals(bukkitMob);
-            if (bound) {
-                // The ModelEngine model is the visual - hide the vanilla host entity.
-                bukkitMob.setInvisible(true);
+            // The model is what players see and hear of it.
+            if (modelId != null) {
                 bukkitMob.setSilent(true);
             }
         }
         this.navigator = new Navigator(this);
         this.animations = new AnimationController(this, animationProviders);
+        animations.play(MobAnimation.IDLE);
+        if (modelId != null) {
+            wear(modelId).setHurtColour(damageTint);
+        }
         this.homeAnchor = getEntity().getLocation();
         addBehavior(sounds);
         registerComponents();
@@ -313,15 +299,10 @@ public class SceneMob extends NPC implements HasModeledEntity {
         }
 
         // If the entity is playing the dead animation it is about to die, so treat it as inactive.
-        final ModeledEntity modeledEntity = getModeledEntity();
-        if (modeledEntity != null) {
-            for (ActiveModel model : modeledEntity.getModels().values()) {
-                if (model.getAnimationHandler().isPlayingAnimation(DEATH_CLIP)) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        final Wearer wearer = getWearer();
+        return wearer == null || wearer.getModels().stream()
+                .flatMap(model -> model.getAnimations().playing().stream())
+                .noneMatch(playing -> playing.getAnimation().getName().equalsIgnoreCase(DEATH_CLIP));
     }
 
     public Disposition getDisposition() {
@@ -417,22 +398,26 @@ public class SceneMob extends NPC implements HasModeledEntity {
         return isInitialized() && getEntity() instanceof Mob bukkitMob ? bukkitMob : null;
     }
 
+    /**
+     * Puts a model on the mob. It stands and walks with the clips the mob maps to that. Golem's own for those would play
+     * along with them, so they only stay on where the mob maps none.
+     */
     @Override
-    @Nullable
-    public ModeledEntity getModeledEntity() {
-        if (!isInitialized()) {
-            return null;
+    public @NotNull ShownModel wear(@NotNull String model) {
+        final ShownModel worn = HasModels.super.wear(model);
+        if (animationProviders.containsKey(MobAnimation.IDLE)) {
+            worn.setAct(Act.IDLE, null);
         }
-        return ModelEngineAPI.getModeledEntity(getEntity());
+        if (animationProviders.containsKey(MobAnimation.WALK)) {
+            worn.setAct(Act.WALK, null);
+        }
+        animations.tick();
+        return worn;
     }
 
     @Override
     protected void onDematerialize() {
         stopRuntime();
-        final ModeledEntity modeledEntity = getModeledEntity();
-        if (modeledEntity != null) {
-            modeledEntity.markRemoved();
-        }
         super.onDematerialize();
     }
 

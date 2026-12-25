@@ -38,9 +38,9 @@ import java.util.function.Function;
  * </ul>
  *
  * <h3>Lifecycle hooks</h3>
- * {@link #onInit()} runs every time the entity (re)appears - bind a ModelEngine model, style a display, add behaviours.
+ * {@link #onInit()} runs every time the entity (re)appears - put on a model, style a display, add behaviours.
  * {@link #onDematerialize()} runs every time the entity goes away - the framework already stops behaviours and removes
- * attached children for {@link SceneEntity}; override only to release entity-bound resources (e.g. a ModelEngine model).
+ * attached children for {@link SceneEntity}; override only to release entity-bound resources (e.g. a map entry).
  * It runs both when the chunk unloads and on {@link #remove()}. Override {@link #remove()} for what must only happen when
  * the object is gone for good.
  *

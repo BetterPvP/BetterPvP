@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.scene.mob.ai.component;
 
+import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture.TestMob;
@@ -87,7 +88,7 @@ class BuiltInComponentsTest {
 
         assertNull(mob.getCurrentTarget());
         verify(fixture.pathfinder).moveTo(fixture.at(0.5, 64, 0.5), 1.0);
-        verify(fixture.handler).playAnimation("walk", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations).play(Clips.of("walk", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -101,7 +102,7 @@ class BuiltInComponentsTest {
 
         component.stop();
         verify(fixture.pathfinder).stopPathfinding();
-        verify(fixture.handler).playAnimation("idle", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations).play(Clips.of("idle", 0.2, 0.2, 1.0, false));
     }
 
     @Test

@@ -1,7 +1,5 @@
 package me.mykindos.betterpvp.core.world.settler.presence;
 
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.generator.blueprint.ModelBlueprint;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.behavior.AmbientParticleBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
@@ -9,7 +7,6 @@ import me.mykindos.betterpvp.core.scene.behavior.ScriptEffectBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.behavior.TagBehavior;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContentScope;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
@@ -29,7 +26,6 @@ import org.bukkit.World;
 import org.bukkit.entity.Mob;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -59,7 +55,6 @@ final class SettlerFixture implements AutoCloseable {
     final MobFixture fixture = new MobFixture();
     final MockedStatic<TagBehavior> tags = mockStatic(TagBehavior.class);
     final MockedStatic<BoneTagAnchor> boneTags = mockStatic(BoneTagAnchor.class);
-    final MockedStatic<ModelEngineHelper> helper = mockStatic(ModelEngineHelper.class, Mockito.CALLS_REAL_METHODS);
     final ScriptEffects scriptEffects = mock(ScriptEffects.class, invocation -> mock(ScriptEffectBehavior.class));
     final List<List<?>> particles = new ArrayList<>();
     final MockedConstruction<AmbientParticleBehavior> particleBehaviors = mockConstruction(
@@ -68,7 +63,7 @@ final class SettlerFixture implements AutoCloseable {
     final SettlerService service = new SettlerService();
     final SettlerSite site = mock(SettlerSite.class);
     final SiteInstances instances = mock(SiteInstances.class);
-    final SceneObjectRegistry registry = MobFixture.registry();
+    final SceneObjectRegistry registry = MobFixture.registry(fixture.models);
     final SettlerFactory factory = new SettlerFactory(registry);
     final WorldContentScope scope = mock(WorldContentScope.class);
     final RegionIndex regions = mock(RegionIndex.class);
@@ -109,7 +104,6 @@ final class SettlerFixture implements AutoCloseable {
     @Override
     public void close() {
         particleBehaviors.close();
-        helper.close();
         boneTags.close();
         tags.close();
         fixture.close();
@@ -140,8 +134,8 @@ final class SettlerFixture implements AutoCloseable {
     }
 
     void modelInstalled() {
-        fixture.modelEngine.when(() -> ModelEngineAPI.getBlueprint(MODEL)).thenReturn(mock(ModelBlueprint.class));
-        helper.when(() -> ModelEngineHelper.hasAnimation(any(), anyString())).thenReturn(true);
+        when(fixture.models.exists(MODEL)).thenReturn(true);
+        when(fixture.models.hasClip(any(), anyString())).thenReturn(true);
     }
 
     /** The latest body given to {@code settler}. */

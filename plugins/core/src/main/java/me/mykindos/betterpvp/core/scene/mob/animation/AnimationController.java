@@ -2,10 +2,12 @@ package me.mykindos.betterpvp.core.scene.mob.animation;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityStatus;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.ModeledEntity;
+import dev.brauw.golem.api.Animations;
+import dev.brauw.golem.api.Play;
+import dev.brauw.golem.api.ShownModel;
+import dev.brauw.golem.api.Wearer;
+import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.scene.mob.SceneMob;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
@@ -13,16 +15,16 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Maps a {@link SceneMob}'s logical {@link MobAnimation} states to concrete ModelEngine clips and
- * hands them to ModelEngine's {@code AnimationHandler}. <b>ModelEngine owns the animation state</b> -
+ * Maps a {@link SceneMob}'s logical {@link MobAnimation} states to concrete clips and
+ * hands them to the models it wears. <b>Golem owns the animation state</b> -
  * which clips are playing, blending between them, and per-clip priority (configured in the model) -
  * so this class stays thin: it resolves <i>which</i> clip a state should play (via the state's
  * {@link AnimationProvider}) and holds the current looping state so it can keep re-resolving it.
  * <p>
  * It does track one thing about "what is playing": the concrete clip id the held looping state last
- * resolved to. ModelEngine layers animations and does <b>not</b> stop one clip when another starts,
+ * resolved to. Golem layers animations and does <b>not</b> stop one clip when another starts,
  * so when the resolved looping clip changes (walk &rarr; walk_combat, or walk &rarr; idle) the
- * controller must {@linkplain ModelEngineHelper#stopAnimation stop} the outgoing clip itself -
+ * controller must {@linkplain Animations#stop stop} the outgoing clip itself -
  * otherwise the old locomotion clip keeps looping <i>underneath</i> the new one and the two blend
  * (e.g. the mob appears stuck in its combat walk, or shows attack-pose legs while walking). Swaps
  * crossfade via a short lerp rather than snapping. One-shots layer over the looping base and are
@@ -36,17 +38,17 @@ import java.util.Objects;
  *       provider <i>conditions</i> but does not re-roll a non-deterministic pick (a held
  *       {@code random}/{@code sequential} clip keeps looping rather than restarting every tick); a
  *       fresh pick is only rolled on the next explicit {@code play}. Re-requests are cheap because
- *       ModelEngine ignores a clip already playing. A one-shot state (ATTACK, HURT) fires once.</li>
+ *       Golem ignores a clip already playing. A one-shot state (ATTACK, HURT) fires once.</li>
  *   <li>{@link #force(MobAnimation)} / {@link #force(String)} - play <b>now</b>, restarting/overriding
  *       even if that clip is already playing. Use for reactions that must replay or animations you
- *       want to assert immediately. It still obeys ModelEngine's priority blending, so a held looping
+ *       want to assert immediately. It still obeys the file's order of clips, so a held looping
  *       clip resumes underneath once a higher-priority forced clip finishes.</li>
  *   <li>{@link #play(String)} / {@link #play(String, double)} - play <b>any</b> raw clip cooperatively
  *       (won't restart if already playing). For mob-specific animations (roars, casts, taunts).</li>
  * </ul>
  * Every method is placeholder-friendly: if the mob has no bound model, the call is a no-op, so AI
  * components and interaction code can request animations without checking. You can also bypass this
- * class entirely and drive {@link SceneMob#getModeledEntity()} directly.
+ * class entirely and drive {@link SceneMob#getWearer()} directly.
  */
 public class AnimationController {
 
@@ -96,7 +98,7 @@ public class AnimationController {
      * that depend on live mob state (e.g. walk vs walk_combat once a target is acquired) without
      * re-rolling a non-deterministic variant - the held pick is kept so the clip keeps looping instead
      * of restarting. Driven by {@link SceneMob} each active tick; cheap because unchanged clips are
-     * deduped by ModelEngine.
+     * deduped by Golem.
      */
     public void tick() {
         if (loopingState != null) {
@@ -128,19 +130,19 @@ public class AnimationController {
         playClip(animationId, BLEND_SECONDS, BLEND_SECONDS, speed, true);
     }
 
-    /** Plays any animation by its raw ModelEngine id, cooperatively. No-op if no model is bound. */
+    /** Plays any animation by its raw id, cooperatively. No-op if no model is bound. */
     public void play(String animationId) {
         play(animationId, 1.0);
     }
 
-    /** Plays any animation by its raw ModelEngine id at the given speed, cooperatively. */
+    /** Plays any animation by its raw id at the given speed, cooperatively. */
     public void play(String animationId, double speed) {
         playClip(animationId, BLEND_SECONDS, BLEND_SECONDS, speed, false);
     }
 
     /** @return whether the mob has a model bound (animations will actually play). */
     public boolean hasModel() {
-        return mob.getModeledEntity() != null;
+        return mob.getWearer() != null && !mob.getWearer().getModels().isEmpty();
     }
 
     /** Resolves the state's provider to a clip and plays it, falling back to a built-in cue if unmapped. */
@@ -173,7 +175,7 @@ public class AnimationController {
      * Drives the single held looping clip. When the resolved clip changes, the outgoing clip is
      * stopped (lerping out) so it does not keep looping underneath the incoming one - the two
      * crossfade instead of stacking. An unchanged clip is re-requested cooperatively, which
-     * ModelEngine dedupes to a no-op (or a forced restart when {@code force}).
+     * Golem dedupes to a no-op (or a forced restart when {@code force}).
      */
     private void applyLooping(@Nullable String animationId, boolean force) {
         if (!Objects.equals(animationId, loopingClip) && loopingClip != null) {
@@ -186,22 +188,23 @@ public class AnimationController {
     }
 
     private void playClip(String animationId, double lerpIn, double lerpOut, double speed, boolean force) {
-        final ModeledEntity modeledEntity = mob.getModeledEntity();
-        if (modeledEntity == null) {
+        final Wearer wearer = mob.getWearer();
+        if (wearer == null) {
             return;
         }
-        for (ActiveModel model : modeledEntity.getModels().values()) {
-            ModelEngineHelper.playAnimation(model, animationId, lerpIn, lerpOut, speed, force);
+        final Play play = Clips.of(animationId, lerpIn, lerpOut, speed, force);
+        for (ShownModel model : wearer.getModels()) {
+            model.getAnimations().play(play);
         }
     }
 
     private void stopClip(String animationId) {
-        final ModeledEntity modeledEntity = mob.getModeledEntity();
-        if (modeledEntity == null) {
+        final Wearer wearer = mob.getWearer();
+        if (wearer == null) {
             return;
         }
-        for (ActiveModel model : modeledEntity.getModels().values()) {
-            ModelEngineHelper.stopAnimation(model, animationId, BLEND_SECONDS);
+        for (ShownModel model : wearer.getModels()) {
+            model.getAnimations().stop(Clips.name(animationId));
         }
     }
 

@@ -22,7 +22,6 @@ import static me.mykindos.betterpvp.core.scene.mob.MobFixture.tick;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
@@ -92,7 +91,7 @@ class PostComponentTest {
         mob.tick();
 
         verify(fixture.pathfinder).moveTo(eq(fixture.at(20, 64, 0)), anyDouble());
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("walk"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("walk"));
         assertEquals(0, lower.starts);
     }
 
@@ -107,11 +106,11 @@ class PostComponentTest {
         fixture.moveBodyTo(fixture.at(10, 64, 0));
         mob.tick();
         verify(fixture.pathfinder).moveTo(eq(fixture.at(20, 64, 0)), anyDouble());
-        verify(fixture.handler, never()).playAnimation(eq("work"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, never()).play(MobFixture.clip("work"));
 
         fixture.moveBodyTo(fixture.at(20, 64, 0));
         mob.tick();
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("work"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("work"));
     }
 
     @Test
@@ -215,15 +214,15 @@ class PostComponentTest {
         fixture.moveBodyTo(fixture.at(20, 64, 0));
         mob.tick();
         verify(fixture.pathfinder, atLeastOnce()).stopPathfinding();
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("work"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("work"));
 
-        clearInvocations(fixture.handler);
+        clearInvocations(fixture.animations);
         fixture.advance(60_000);
         tick(mob, 100);
 
         assertEquals(0, lower.starts);
         assertEquals(afterDeciding, asked.get());
-        verify(fixture.handler, never()).playAnimation(eq("walk"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, never()).play(MobFixture.clip("walk"));
         verify(fixture.pathfinder, times(1)).moveTo(any(Location.class), anyDouble());
     }
 
@@ -235,10 +234,10 @@ class PostComponentTest {
         tick(mob, 400);
         verify(fixture.pathfinder, times(20)).moveTo(eq(fixture.at(20, 64, 0)), anyDouble());
         final int afterGivingUp = asked.get();
-        clearInvocations(fixture.handler);
+        clearInvocations(fixture.animations);
         fixture.advance(999);
         tick(mob, 5);
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("idle"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("idle"));
         assertEquals(afterGivingUp, asked.get(), "resting, so not asking yet");
 
         fixture.advance(1002);
@@ -263,15 +262,15 @@ class PostComponentTest {
         assertTrue(higher.isRunning());
         higher.canStart = false;
         tick(mob, 2);
-        clearInvocations(fixture.handler);
+        clearInvocations(fixture.animations);
         fixture.advance(999);
         tick(mob, 3);
 
         assertEquals(0, lower.starts);
         assertEquals(afterGivingUp, asked.get(), "still resting, so not asking yet");
         verify(fixture.pathfinder, times(20)).moveTo(any(Location.class), anyDouble());
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("idle"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
-        verify(fixture.handler, never()).playAnimation(eq("walk"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("idle"));
+        verify(fixture.animations, never()).play(MobFixture.clip("walk"));
 
         fixture.advance(1002);
         tick(mob, 2);

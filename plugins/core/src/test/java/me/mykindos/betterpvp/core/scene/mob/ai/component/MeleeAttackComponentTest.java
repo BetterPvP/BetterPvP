@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.scene.mob.ai.component;
 
+import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture;
@@ -87,7 +88,7 @@ class MeleeAttackComponentTest {
         melee.tick();
 
         verify(fixture.pathfinder).moveTo(far(), 1.0);
-        verify(fixture.handler).playAnimation("walk", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations).play(Clips.of("walk", 0.2, 0.2, 1.0, false));
         assertTrue(hits.isEmpty());
     }
 
@@ -102,7 +103,7 @@ class MeleeAttackComponentTest {
         assertEquals(fixture.body, hits.getFirst().get(1));
         assertEquals(4.0, hits.getFirst().get(hits.getFirst().size() - 1));
         verify(processor).processDamageEvent(damageEvents.constructed().getFirst());
-        verify(fixture.handler).playAnimation("attack", 0.2, 0.2, 1.0, true);
+        verify(fixture.animations).play(Clips.of("attack", 0.2, 0.2, 1.0, true));
         verify(attackSound).resolve(mob);
         verify(fixture.pathfinder, never()).moveTo(any(Location.class), anyDouble());
     }
@@ -170,7 +171,7 @@ class MeleeAttackComponentTest {
         final MeleeAttackComponent melee = melee().windupMillis(200);
 
         melee.tick();
-        verify(fixture.handler).playAnimation("attack", 0.2, 0.2, 1.0, true);
+        verify(fixture.animations).play(Clips.of("attack", 0.2, 0.2, 1.0, true));
         assertTrue(hits.isEmpty());
         fixture.advance(199);
         melee.tick();
@@ -216,7 +217,7 @@ class MeleeAttackComponentTest {
 
         assertTrue(hits.isEmpty());
         verify(fixture.pathfinder, times(1)).stopPathfinding();
-        verify(fixture.handler).playAnimation("idle", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations).play(Clips.of("idle", 0.2, 0.2, 1.0, false));
     }
 
     @Test

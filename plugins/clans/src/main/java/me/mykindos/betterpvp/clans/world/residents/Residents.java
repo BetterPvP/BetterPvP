@@ -1,10 +1,7 @@
 package me.mykindos.betterpvp.clans.world.residents;
 
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.animation.ModelState;
-import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.ModeledEntity;
+import dev.brauw.golem.api.Act;
+import dev.brauw.golem.api.ShownModel;
 import dev.brauw.mapper.Mapper;
 import dev.brauw.mapper.region.PathRegion;
 import dev.brauw.mapper.region.PerspectiveRegion;
@@ -14,6 +11,7 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
+import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
@@ -30,7 +28,6 @@ import me.mykindos.betterpvp.core.scene.behavior.Waypoint;
 import me.mykindos.betterpvp.core.scene.behavior.WaypointPatrolBehavior;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.mapper.RegionTags;
 import me.mykindos.betterpvp.datapoint.MapperTags;
@@ -63,7 +60,7 @@ import java.util.Map;
  * <h3>Data points</h3>
  * <ul>
  *   <li>{@code npc_resident} (perspective) - one villager. {@code id:} names it (only needed if it
- *       has wares), {@code skin:} picks the blueprint, {@code name:}/{@code role:} the nameplate,
+ *       has wares), {@code skin:} picks the model its skin comes from, {@code name:}/{@code role:} the nameplate,
  *       {@code route:} makes it walk, and {@code speed:}/{@code mode:}/{@code dwell:}/{@code nav:}
  *       tune that. {@code interact:} names something for right-clicking to open - {@code interact:trade}
  *       makes this resident a broker.</li>
@@ -201,19 +198,10 @@ public class Residents implements WorldContent {
 
         npc.addDecorator(object -> {
             final ModeledNPC resident = (ModeledNPC) object;
-            final ModeledEntity modeled = resident.getModeledEntity();
-            if (modeled == null) {
-                log.warn("Resident '{}' could not bind a ModeledEntity", displayName).submit();
-                return;
-            }
-
-            final ActiveModel model = ModelEngineAPI.createActiveModel(modelId);
-            model.setScale(size);
-            model.setHitboxScale(1.5);
-            model.getAnimationHandler().setDefaultProperty(
-                    new AnimationHandler.DefaultProperty(ModelState.IDLE, idleAnimation, 0, 0, 1));
-            modeled.addModel(model, true);
-            ModelEngineHelper.remapModel(model, ModelEngineAPI.getBlueprint(skinId));
+            final ShownModel model = resident.wear(modelId, skinId);
+            model.setSize((float) size);
+            model.setHitboxSize((float) (1.5 / size));
+            model.setAct(Act.IDLE, Clips.loop(idleAnimation, 0));
 
             BoneTagAnchor.addNameplate(resident, model, "head", displayName,
                     Component.text(role, NamedTextColor.YELLOW));
@@ -229,7 +217,7 @@ public class Residents implements WorldContent {
             }
 
             resident.setInteractionHandler(player -> {
-                ModelEngineHelper.playAnimation(model, DEFAULT_INTERACT, 0.2, 0.1, 1.0, false);
+                model.getAnimations().play(Clips.of(DEFAULT_INTERACT, 0.2, 0.1, 1.0, false));
                 if (!interaction.isBlank()) {
                     sceneInteractions.run(interaction, player, placement);
                 }

@@ -5,7 +5,7 @@ import lombok.Getter;
 /**
  * Logical animation states a {@link me.mykindos.betterpvp.core.scene.mob.SceneMob} can be in.
  * AI components request these states; the {@link AnimationController} maps each to the concrete
- * ModelEngine animation id via an {@link AnimationProvider} configured on the mob (and no-ops if
+ * animation id via an {@link AnimationProvider} configured on the mob (and no-ops if
  * the mob has no bound model).
  * <p>
  * Each state is either <b>looping</b> or <b>one-shot</b>, which is what tells the controller how to
@@ -26,7 +26,7 @@ public enum MobAnimation {
     WORK(true),
     ATTACK(false),
     HURT(false),
-    DEATH(false); // played when the entity is removed by ModelEngine itself
+    DEATH(false); // played by Golem when the entity dies
 
     /** Whether this state is held and continuously re-resolved (vs. fired once and forgotten). */
     private final boolean looping;

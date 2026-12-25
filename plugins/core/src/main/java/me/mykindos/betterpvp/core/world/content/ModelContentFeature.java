@@ -5,10 +5,10 @@ import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
- * Puts each world's ModelEngine models back as the world loads. Built only where Mapper and ModelEngine are installed.
+ * Puts what wears models into each world once Golem has read them. Built only where Mapper and Golem are installed.
  */
 @PluginAdapter("Mapper")
-@PluginAdapter("ModelEngine")
+@PluginAdapter("Golem")
 public final class ModelContentFeature extends BaseFeature {
 
     @Inject

@@ -21,9 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
@@ -93,7 +91,7 @@ class OrderToSpotComponentTest {
         assertFalse(lowers.getFirst().isRunning());
         final Location point = sentTo(fixture.pathfinder);
         assertTrue(fromSpot(point) >= 1 && fromSpot(point) <= 3, "sent " + fromSpot(point) + " from the spot");
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("walk"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("walk"));
     }
 
     @Test
@@ -106,12 +104,12 @@ class OrderToSpotComponentTest {
 
         fixture.moveBodyTo(sentTo(fixture.pathfinder));
         mob.tick();
-        clearInvocations(fixture.handler);
+        clearInvocations(fixture.animations);
         fixture.advance(999);
         tick(mob, 3);
         assertFalse(lowers.getFirst().isRunning());
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("idle"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
-        verify(fixture.handler, never()).playAnimation(eq("walk"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("idle"));
+        verify(fixture.animations, never()).play(MobFixture.clip("walk"));
 
         fixture.advance(1002);
         tick(mob, 2);

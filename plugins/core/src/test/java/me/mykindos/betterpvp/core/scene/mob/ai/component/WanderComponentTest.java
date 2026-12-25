@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.scene.mob.ai.component;
 
+import me.mykindos.betterpvp.core.models.Clips;
 import com.destroystokyo.paper.entity.Pathfinder;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture.TestMob;
@@ -24,7 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
@@ -139,7 +139,7 @@ class WanderComponentTest {
         verify(fixture.pathfinder).moveTo(point, 0.8);
         assertTrue(across(point, mob.getHomeAnchor()) <= 8.0);
         assertEquals(64.0, point.getY());
-        verify(fixture.handler).playAnimation("walk", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations).play(Clips.of("walk", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -186,7 +186,7 @@ class WanderComponentTest {
         wander.tick();
         wander.tick();
 
-        verify(fixture.handler, times(1)).playAnimation("idle", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations, times(1)).play(Clips.of("idle", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -249,14 +249,14 @@ class WanderComponentTest {
         fixture.watcher();
         mob.tick();
         final int searched = blockQueries.size();
-        clearInvocations(fixture.handler);
+        clearInvocations(fixture.animations);
 
         fixture.advance(999);
         tick(mob, 5);
 
         assertEquals(searched, blockQueries.size(), "resting, so no new search");
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("idle"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
-        verify(fixture.handler, never()).playAnimation(eq("walk"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("idle"));
+        verify(fixture.animations, never()).play(MobFixture.clip("walk"));
 
         fixture.advance(1002);
         tick(mob, 2);
@@ -275,13 +275,13 @@ class WanderComponentTest {
 
         fixture.moveBodyTo(point);
         mob.tick();
-        clearInvocations(fixture.handler);
+        clearInvocations(fixture.animations);
         fixture.advance(999);
         tick(mob, 5);
 
         verify(fixture.pathfinder, times(1)).moveTo(any(Location.class), anyDouble());
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("idle"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
-        verify(fixture.handler, never()).playAnimation(eq("walk"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("idle"));
+        verify(fixture.animations, never()).play(MobFixture.clip("walk"));
 
         fixture.advance(1002);
         tick(mob, 2);
@@ -298,9 +298,9 @@ class WanderComponentTest {
 
         tick(mob, 400);
         verify(fixture.pathfinder, times(20)).moveTo(any(Location.class), anyDouble());
-        clearInvocations(fixture.handler);
+        clearInvocations(fixture.animations);
         tick(mob, 2);
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("idle"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("idle"));
 
         fixture.advance(2001);
         tick(mob, 2);

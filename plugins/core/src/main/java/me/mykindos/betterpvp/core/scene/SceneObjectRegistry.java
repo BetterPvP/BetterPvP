@@ -4,7 +4,9 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.scene.controller.SceneMaterializationController;
 import me.mykindos.betterpvp.core.scene.npc.HumanNpcInteractController;
 import me.mykindos.betterpvp.core.scene.npc.PlayerListPacketController;
@@ -31,6 +33,10 @@ import java.util.concurrent.ConcurrentHashMap;
 @Singleton
 public final class SceneObjectRegistry {
 
+    /** What the objects are dressed with. */
+    @Getter
+    private final Models models;
+
     private final Map<Integer, SceneObject> objects = new ConcurrentHashMap<>();
 
     /**
@@ -48,7 +54,8 @@ public final class SceneObjectRegistry {
     private SceneMaterializationController materializationController;
 
     @Inject
-    SceneObjectRegistry(Core plugin) {
+    SceneObjectRegistry(Core plugin, Models models) {
+        this.models = models;
         PacketEvents.getAPI().getEventManager()
                 .registerListener(new PlayerListPacketController(this), PacketListenerPriority.NORMAL);
         PacketEvents.getAPI().getEventManager()

@@ -97,7 +97,7 @@ public class CannonPlaceAbility extends CooldownInteraction implements Displayed
     
     private boolean canUse(Player player) {
         final PreCannonPlaceEvent event = new PreCannonPlaceEvent(player.getLocation(), player);
-        if (!Compatibility.MODEL_ENGINE) {
+        if (!Compatibility.GOLEM) {
             event.cancel("Cannons are not supported on this server. There are missing dependencies.");
             UtilMessage.message(player, "core.prefix.combat", "core.cannon.not_supported",
                     Translations.component("core.cannon.contact_admin").color(NamedTextColor.RED));

@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.scene.mob.sound;
 
-import com.ticxo.modelengine.api.model.ModeledEntity;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import me.mykindos.betterpvp.core.scene.behavior.SceneBehavior;
@@ -8,7 +7,6 @@ import me.mykindos.betterpvp.core.scene.mob.SceneMob;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.jetbrains.annotations.Range;
 
@@ -102,9 +100,7 @@ public class MobSoundBehavior implements SceneBehavior {
         }
         final SoundEffect effect = provider.resolve(mob);
         if (effect != null) {
-            final ModeledEntity modeledEntity = mob.getModeledEntity();
-            final Location location = modeledEntity == null ? mob.getEntity().getLocation() : modeledEntity.getBase().getLocation();
-            effect.play(location);
+            effect.play(mob.getEntity().getLocation());
         }
     }
 

@@ -86,7 +86,7 @@ import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
+import me.mykindos.betterpvp.core.scene.behavior.ModelScriptDispatcher;
 import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
@@ -275,7 +275,7 @@ public interface CoreServices {
 
     MessageBus messageBus();
 
-    ModelEngineScriptDispatcher modelEngineScriptDispatcher();
+    ModelScriptDispatcher modelEngineScriptDispatcher();
 
     Models models();
 

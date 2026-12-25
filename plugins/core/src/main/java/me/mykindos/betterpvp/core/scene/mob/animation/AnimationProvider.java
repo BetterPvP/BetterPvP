@@ -4,7 +4,7 @@ import me.mykindos.betterpvp.core.scene.mob.SceneMob;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Resolves a logical {@link MobAnimation} request into the concrete ModelEngine clip id to play,
+ * Resolves a logical {@link MobAnimation} request into the concrete clip id to play,
  * evaluated against the mob's <b>live</b> state at the moment {@link AnimationController#play} is
  * called. This is the seam that lets a single logical state ({@code HURT}, {@code WALK}, ...) map to
  * something richer than one fixed clip:
@@ -27,7 +27,7 @@ public interface AnimationProvider {
 
     /**
      * @param mob the mob the animation is being played on, for state-dependent decisions
-     * @return the ModelEngine clip id to play, or {@code null} to play nothing for this request
+     * @return the clip id to play, or {@code null} to play nothing for this request
      *         (the controller then falls back to any built-in cue for the state, e.g. the vanilla
      *         attack flash for {@link MobAnimation#ATTACK}).
      */

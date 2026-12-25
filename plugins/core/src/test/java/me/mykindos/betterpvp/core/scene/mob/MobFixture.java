@@ -1,13 +1,17 @@
 package me.mykindos.betterpvp.core.scene.mob;
 
+import java.util.Arrays;
+import me.mykindos.betterpvp.core.models.Models;
+import dev.brauw.golem.format.Animation;
+import dev.brauw.golem.api.Wearer;
+import dev.brauw.golem.api.ShownModel;
+import dev.brauw.golem.api.PlayingAnimation;
+import dev.brauw.golem.api.Play;
+import dev.brauw.golem.api.Animations;
 import me.mykindos.betterpvp.core.Core;
 import com.destroystokyo.paper.entity.Pathfinder;
 import com.destroystokyo.paper.entity.ai.MobGoals;
 import com.github.retrooper.packetevents.PacketEvents;
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.ModeledEntity;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.mob.animation.AnimationProvider;
@@ -40,25 +44,26 @@ import java.util.function.LongSupplier;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /**
- * A {@link SceneMob} on a mocked body, world, pathfinder and ModelEngine model. Bodies stand at a shared, movable
+ * A {@link SceneMob} on a mocked body, world, pathfinder and Golem model. Bodies stand at a shared, movable
  * position. Close it after each test to release the static mocks.
  */
 public final class MobFixture implements AutoCloseable {
 
     public final MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class);
-    public final MockedStatic<ModelEngineAPI> modelEngine = mockStatic(ModelEngineAPI.class);
     public final MobGoals goals = mock(MobGoals.class);
     public final World world = mock(World.class);
     public final World otherWorld = mock(World.class);
-    public final ModeledEntity modeled = mock(ModeledEntity.class, RETURNS_DEEP_STUBS);
-    public final ActiveModel model = mock(ActiveModel.class);
-    public final AnimationHandler handler = mock(AnimationHandler.class);
+    public final Models models = mock(Models.class);
+    public final Wearer wearer = mock(Wearer.class);
+    public final ShownModel model = mock(ShownModel.class);
+    public final Animations animations = mock(Animations.class);
     public final List<Mob> bodies = new ArrayList<>();
     public final List<Player> players = new ArrayList<>();
     public final Map<UUID, Entity> entities = new HashMap<>();
@@ -82,15 +87,15 @@ public final class MobFixture implements AutoCloseable {
         stubNearbyPlayers(world);
         stubNearbyPlayers(otherWorld);
 
-        modelEngine.when(() -> ModelEngineAPI.getModeledEntity(any(Entity.class)))
-                .thenAnswer(invocation -> modelled.contains(invocation.<Entity>getArgument(0)) ? modeled : null);
-        modelEngine.when(() -> ModelEngineAPI.createModeledEntity(any(Entity.class), any())).thenAnswer(invocation -> {
+        final Wearer bare = mock(Wearer.class);
+        when(models.wearer(any(Entity.class)))
+                .thenAnswer(invocation -> modelled.contains(invocation.<Entity>getArgument(0)) ? wearer : bare);
+        when(models.wear(any(Entity.class), anyString())).thenAnswer(invocation -> {
             modelled.add(invocation.getArgument(0));
-            return modeled;
+            return model;
         });
-        modelEngine.when(() -> ModelEngineAPI.createActiveModel(anyString())).thenReturn(model);
-        when(modeled.getModels()).thenReturn(Map.of("model", model));
-        when(model.getAnimationHandler()).thenReturn(handler);
+        when(wearer.getModels()).thenReturn(List.of(model));
+        when(model.getAnimations()).thenReturn(animations);
     }
 
     private void stubNearbyPlayers(World inWorld) {
@@ -102,6 +107,23 @@ public final class MobFixture implements AutoCloseable {
                     .filter(player -> player.getLocation().distanceSquared(at) <= radius * radius)
                     .toList();
         });
+    }
+
+    /** Matches a request to play {@code name}, however it blends. */
+    public static Play clip(String name) {
+        return argThat(play -> play != null && play.getAnimation().equals(name));
+    }
+
+    /** Makes the model play exactly these clips. */
+    public void nowPlaying(String... clips) {
+        final List<PlayingAnimation> playing = Arrays.stream(clips).map(name -> {
+            final PlayingAnimation clip = mock(PlayingAnimation.class);
+            final Animation animation = mock(Animation.class);
+            when(animation.getName()).thenReturn(name);
+            when(clip.getAnimation()).thenReturn(animation);
+            return clip;
+        }).toList();
+        when(animations.playing()).thenReturn(playing);
     }
 
     /** A clock tests move by hand. */
@@ -216,17 +238,24 @@ public final class MobFixture implements AutoCloseable {
     }
 
     public TestMob create(String modelId, Consumer<TestMob> components) {
-        final TestMob mob = new TestMob(components, clock());
+        final TestMob mob = new TestMob(factory(), components, clock());
         mob.setModelId(modelId);
         return mob;
     }
 
+    /** A factory whose objects wear the fixture's model. */
+    public SceneObjectFactory factory() {
+        final SceneObjectFactory factory = mock(SceneObjectFactory.class);
+        when(factory.getModels()).thenReturn(models);
+        return factory;
+    }
+
     /** A real scene registry, built with PacketEvents stubbed out. */
-    public static SceneObjectRegistry registry() {
+    public static SceneObjectRegistry registry(Models models) {
         try (MockedStatic<PacketEvents> ignored = mockStatic(PacketEvents.class, RETURNS_DEEP_STUBS)) {
-            final Constructor<SceneObjectRegistry> constructor = SceneObjectRegistry.class.getDeclaredConstructor(Core.class);
+            final Constructor<SceneObjectRegistry> constructor = SceneObjectRegistry.class.getDeclaredConstructor(Core.class, Models.class);
             constructor.setAccessible(true);
-            return constructor.newInstance(mock(Core.class));
+            return constructor.newInstance(mock(Core.class), models);
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException(exception);
         }
@@ -241,7 +270,6 @@ public final class MobFixture implements AutoCloseable {
 
     @Override
     public void close() {
-        modelEngine.close();
         bukkit.close();
     }
 
@@ -251,8 +279,8 @@ public final class MobFixture implements AutoCloseable {
         private final Consumer<TestMob> components;
         public int registrations;
 
-        public TestMob(Consumer<TestMob> components, LongSupplier clock) {
-            super(mock(SceneObjectFactory.class), EntityType.ZOMBIE, Disposition.HOSTILE, clock);
+        public TestMob(SceneObjectFactory factory, Consumer<TestMob> components, LongSupplier clock) {
+            super(factory, EntityType.ZOMBIE, Disposition.HOSTILE, clock);
             this.components = components;
         }
 

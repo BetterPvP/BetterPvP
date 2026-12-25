@@ -16,7 +16,7 @@ listOf("build-mod-protocol", "network-protocol", "clans-protocol", "sessions", "
     include(":$it")
     project(":$it").projectDir = file("protocol/$it")
 }
-listOf("structure-format", "datapoint-types", "placed-models", "metrics", "service-lease", "hotswap-agent").forEach {
+listOf("structure-format", "datapoint-types", "datapoints", "placed-models", "metrics", "service-lease", "hotswap-agent").forEach {
     include(":$it")
     project(":$it").projectDir = file("libs/$it")
 }

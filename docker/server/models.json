@@ -3,6 +3,13 @@
   "spawn": ["npcs/librarian", "scenes/blacksmiths", "scenes/guards", "scenes/market", "scenes/skins"],
   "resource": ["altar", "dungeon_dweller", "portals", "scenes/market", "scenes/skins"],
   "camp": ["scenes/blacksmiths", "scenes/market", "scenes/skins"],
-  "dungeon": ["altar", "dungeon_dweller"],
-  "event": ["portals"]
+  "dungeon": [
+    "altar", "bandit", "defender", "devastator", "dungeon_dweller", "fallenhero_shared", "fheroesv1", "fheroesv4",
+    "forgottenterrors", "fsoldier", "goblinsv2", "herobrine", "kur", "loot_chest", "v1em_ef_shared", "v1enchantedforest",
+    "wendigo", "witherton"
+  ],
+  "event": [
+    "deepcreature", "dreadbeard", "loot_chest", "nogs_menagerie", "portals", "soulknight", "turkinator", "undeadcity",
+    "xiddri"
+  ]
 }

@@ -11,7 +11,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import lombok.RequiredArgsConstructor;
 import me.mykindos.betterpvp.buildmod.protocol.Visit;
@@ -70,15 +69,13 @@ class Visits implements Listener {
 
     private CompletableFuture<Location> load(Upload upload) {
         final Path folder = lobby.folderOf(upload.toWorld());
-        return library.fetch(upload, folder).thenApplyAsync(done -> {
+        // Everything that can fail comes before the world
+        return library.fetch(upload, folder).thenApply(done -> WorldFile.spawnOf(folder)).thenApplyAsync(spawn -> {
             final World world = VoidWorld.load(plugin.getServer(), upload.toWorld());
             VoidWorld.calm(world);
             world.setAutoSave(false);
-            try {
-                return WorldFile.spawnIn(world, folder);
-            } catch (IOException e) {
-                throw new CompletionException(e);
-            }
+            spawn.setWorld(world);
+            return spawn;
         }, main);
     }
 

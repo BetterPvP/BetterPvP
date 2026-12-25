@@ -5,6 +5,7 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,7 +25,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import org.bukkit.Location;
-import org.bukkit.World;
 
 /**
  * An uploaded world, in a zip. Of everything in it only the overworld's blocks and entities and the spawn are used. No
@@ -150,9 +150,13 @@ class WorldFile {
     }
 
     /** Where people arrive in a world that {@link #read} wrote. */
-    static Location spawnIn(World world, Path folder) throws IOException {
-        final Spawn spawn = GSON.fromJson(Files.readString(folder.resolve(SPAWN)), Spawn.class);
-        return new Location(world, spawn.x + 0.5, spawn.y, spawn.z + 0.5);
+    static Location spawnOf(Path folder) {
+        try {
+            final Spawn spawn = GSON.fromJson(Files.readString(folder.resolve(SPAWN)), Spawn.class);
+            return new Location(null, spawn.x + 0.5, spawn.y, spawn.z + 0.5);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     @Value

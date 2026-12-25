@@ -7,7 +7,7 @@ import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 
-/** An empty world with a small platform, where people arrive. */
+/** An empty world with a small platform, where people arrive who have no build to go back to. */
 @Singleton
 class Lobby {
 

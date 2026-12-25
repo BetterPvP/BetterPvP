@@ -26,4 +26,7 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // RoleJarsTest reads these, so a change to one reruns the tests
+    inputs.files(rootDir.resolve("docker/server/roles.json"), rootDir.resolve("docker/server/plugins.json"),
+        rootDir.resolve("build.gradle.kts")).withPathSensitivity(PathSensitivity.RELATIVE)
 }

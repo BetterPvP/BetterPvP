@@ -66,6 +66,12 @@ class RoleAssetsTest {
     }
 
     @Test
+    @DisplayName("the build server downloads no worlds")
+    void buildServerHasNoWorlds() throws Exception {
+        assertEquals(Set.of(), assets(run("build", IMAGE.resolve("worlds.json")), "world"));
+    }
+
+    @Test
     @DisplayName("a role gets every structure, and the shared models beside its own")
     void structuresAndModels() throws Exception {
         final Result camp = run("camp", IMAGE.resolve("worlds.json"));

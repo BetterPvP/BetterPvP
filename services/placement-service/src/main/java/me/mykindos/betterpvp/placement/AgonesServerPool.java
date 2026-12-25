@@ -14,6 +14,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -40,11 +41,15 @@ import java.util.function.Supplier;
  * raises the fleet's cap above them by one, and puts it back once the older servers are gone. The cap is the
  * autoscaler's most, the ProxyFleet's replicas for a proxy fleet, or the fleet's replicas otherwise. The value it raised
  * from is kept in the {@value #SURGE_FROM} annotation on whichever of those it raised.
+ * <p>
+ * A fleet with {@link Fleet#getUnwantedAfter()} keeps the time a server was last asked for in {@value #WANTED_AT} while
+ * that server starts. When nobody has asked for that long, the fleet goes back to zero.
  */
 @Log
 public class AgonesServerPool implements ServerPool {
 
     static final String SURGE_FROM = "betterpvp.net/surge-from";
+    static final String WANTED_AT = "betterpvp.net/wanted-at";
     private static final String PROXY_FLEET = "proxyfleet.shulkermc.io/name";
 
     private final ObjectMapper mapper = new ObjectMapper();
@@ -204,6 +209,16 @@ public class AgonesServerPool implements ServerPool {
                 continue;
             }
             final String name = fleet.path("metadata").path("name").asText();
+            final Optional<Fleet> configured = fleets.values().stream()
+                    .filter(role -> role.getName().equals(name)).findFirst();
+            if (configured.isPresent()) {
+                if (configured.get().getUnwantedAfter() != null) {
+                    stopUnwanted(configured.get(), fleet);
+                }
+                if (!configured.get().isReplacedOnRollout()) {
+                    continue;
+                }
+            }
             final JsonNode set = currentSet(fleet, sets.path("items"));
             if (set == null) {
                 continue;
@@ -249,6 +264,19 @@ public class AgonesServerPool implements ServerPool {
             outdated.add(server.path("metadata").path("name").asText());
         }
         return outdated;
+    }
+
+    /** Stops a server that was started for someone who has given up on it since. */
+    private void stopUnwanted(Fleet fleet, JsonNode found) throws IOException {
+        final String wantedAt = found.path("metadata").path("annotations").path(WANTED_AT).asText("");
+        if (!wantedAt.isEmpty() && Instant.parse(wantedAt).isBefore(Instant.now().minus(fleet.getUnwantedAfter()))) {
+            // Kubernetes refuses this when someone asked since the fleet was read, and the next check sees that ask
+            patch(fleetPath(fleet.getName()), Map.of(
+                    "metadata", Map.of("resourceVersion", found.path("metadata").path("resourceVersion").asText(),
+                            "annotations", Collections.singletonMap(WANTED_AT, null)),
+                    "spec", Map.of("replicas", 0)));
+            log.info("Nobody wants the server started in fleet " + fleet.getName() + " any more, stopping it");
+        }
     }
 
     /** Lets the fleet run {@code wanted} servers, so one of the current version starts beside the older ones. */
@@ -411,7 +439,12 @@ public class AgonesServerPool implements ServerPool {
     }
 
     private void scale(Fleet fleet, int replicas) throws IOException {
-        patch(fleetPath(fleet.getName()), Map.of("spec", Map.of("replicas", replicas)));
+        final Map<String, Object> body = new HashMap<>(Map.of("spec", Map.of("replicas", replicas)));
+        if (fleet.getUnwantedAfter() != null) {
+            body.put("metadata", Map.of("annotations",
+                    Collections.singletonMap(WANTED_AT, replicas == 0 ? null : Instant.now().toString())));
+        }
+        patch(fleetPath(fleet.getName()), body);
     }
 
     private Fleet fleet(String role) throws IOException {
@@ -448,7 +481,8 @@ public class AgonesServerPool implements ServerPool {
 
     /**
      * The Agones fleet a role's servers come from, and the counter that holds their slots. A fleet that scales from
-     * zero is started when a server is wanted and none is Ready, and sits at zero otherwise.
+     * zero is started when a server is wanted and none is Ready, and sits at zero otherwise. A rollout replaces the
+     * servers of a fleet, unless it is one whose servers are left to finish on the version they started with.
      */
     @Value
     @AllArgsConstructor
@@ -456,9 +490,12 @@ public class AgonesServerPool implements ServerPool {
         String name;
         String counter;
         boolean scaleFromZero;
+        boolean replacedOnRollout;
+        /** How long after the last ask a server that is still starting is stopped again, or null to leave it running. */
+        Duration unwantedAfter;
 
         public Fleet(String name, String counter) {
-            this(name, counter, false);
+            this(name, counter, false, true, null);
         }
     }
 

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.placement;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,6 +9,8 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.net.http.HttpClient;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,6 +23,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DisplayName("Reading and allocating camp servers through Agones")
 class AgonesServerPoolTest {
 
+    private static final String BACK_TO_ZERO =
+            "{\"metadata\":{\"resourceVersion\":\"7\",\"annotations\":{\"betterpvp.net/wanted-at\":null}},\"spec\":{\"replicas\":0}}";
+
+    private final ObjectMapper mapper = new ObjectMapper();
     private FakeKubernetes kubernetes;
     private AgonesServerPool pool;
 
@@ -28,6 +35,17 @@ class AgonesServerPoolTest {
         kubernetes = new FakeKubernetes();
         pool = new AgonesServerPool(HttpClient.newHttpClient(), kubernetes.url(), "games", () -> "secret-token",
                 Map.of("camp", new AgonesServerPool.Fleet("camp", "camp-slots")));
+    }
+
+    /** A pool with one fleet that scales from zero. */
+    private AgonesServerPool poolOf(String role, boolean replacedOnRollout, Duration unwantedAfter) {
+        return new AgonesServerPool(HttpClient.newHttpClient(), kubernetes.url(), "games", () -> "secret-token",
+                Map.of(role, new AgonesServerPool.Fleet(role, "camp-slots", true, replacedOnRollout, unwantedAfter)));
+    }
+
+    private JsonNode lastFleetPatch() throws IOException {
+        final String patch = kubernetes.fleetPatches.getLast();
+        return mapper.readTree(patch.substring(patch.indexOf(' ')));
     }
 
     @AfterEach
@@ -71,8 +89,7 @@ class AgonesServerPoolTest {
     @Test
     @DisplayName("a fleet that scales from zero starts a server when none is Ready, and goes back to zero once it is taken")
     void scalesFromZero() throws IOException {
-        final AgonesServerPool events = new AgonesServerPool(HttpClient.newHttpClient(), kubernetes.url(), "games",
-                () -> "secret-token", Map.of("event", new AgonesServerPool.Fleet("event", "players", true)));
+        final AgonesServerPool events = poolOf("event", true, null);
 
         assertTrue(events.allocate("event").isEmpty());
         assertEquals(List.of("event {\"spec\":{\"replicas\":1}}"), kubernetes.fleetPatches);
@@ -81,6 +98,41 @@ class AgonesServerPoolTest {
         assertEquals(Optional.of("event-a"), events.allocate("event"));
         assertEquals(List.of("event {\"spec\":{\"replicas\":1}}", "event {\"spec\":{\"replicas\":0}}"),
                 kubernetes.fleetPatches);
+    }
+
+    @Test
+    @DisplayName("a server that was started goes again once nobody has asked for it for a while")
+    void stopsWhatNobodyWants() throws IOException {
+        final AgonesServerPool builds = poolOf("build", false, Duration.ofMinutes(5));
+        builds.allocate("build");
+        final JsonNode started = lastFleetPatch();
+        assertEquals(1, started.path("spec").path("replicas").asInt());
+        assertFalse(started.path("metadata").path("annotations").path(AgonesServerPool.WANTED_AT).asText().isEmpty());
+        kubernetes.fleetPatches.clear();
+
+        kubernetes.addWantedFleet("build", 1, "server:new", Instant.now().minusSeconds(60));
+        builds.outdated();
+        assertTrue(kubernetes.fleetPatches.isEmpty(), "it was stopped while someone waits for it");
+
+        kubernetes.fleets.clear();
+        kubernetes.addWantedFleet("build", 1, "server:new", Instant.now().minusSeconds(301));
+        builds.outdated();
+        assertEquals(mapper.readTree(BACK_TO_ZERO), lastFleetPatch());
+    }
+
+    @Test
+    @DisplayName("a fleet left alone by rollouts keeps its older server in use, and starts none beside it")
+    void rolloutLeavesTheServerInUse() throws IOException {
+        final AgonesServerPool builds = poolOf("build", false, Duration.ofMinutes(5));
+        kubernetes.addFleet("build", 0, "server:new");
+        kubernetes.addSet("build", "build-old", "server:old", "2026-11-28T10:00:00Z", 0, 1);
+        kubernetes.addSet("build", "build-new", "server:new", "2026-11-28T10:05:00Z", 0, 0);
+        kubernetes.addServer("build-a", "Allocated", 1, 50,
+                Map.of("agones.dev/fleet", "build", "agones.dev/gameserverset", "build-old"));
+
+        assertEquals(List.of(), builds.outdated());
+        assertTrue(kubernetes.fleetPatches.isEmpty());
+        assertEquals(List.of(new ServerPool.Slots("build-a", 49)), builds.servers("build"));
     }
 
     @Test
@@ -134,8 +186,7 @@ class AgonesServerPoolTest {
     @Test
     @DisplayName("taking a server from a scale-from-zero fleet keeps the fleet at zero")
     void namedAllocationKeepsScaleFromZeroFleetDown() throws IOException {
-        final AgonesServerPool events = new AgonesServerPool(HttpClient.newHttpClient(), kubernetes.url(), "games",
-                () -> "secret-token", Map.of("event", new AgonesServerPool.Fleet("event", "players", true)));
+        final AgonesServerPool events = poolOf("event", true, null);
         kubernetes.addServer("event-a", "Ready", 0, 200,
                 Map.of("agones.dev/fleet", "event", "agones.dev/sdk-label", "event-1"));
 

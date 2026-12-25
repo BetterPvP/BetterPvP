@@ -6,6 +6,14 @@ plugin=$dir/plugins/betterpvp-proxy
 mkdir -p "$plugin"
 cp /opt/bpvp/betterpvp-proxy.jar "$dir/plugins/betterpvp-proxy.jar"
 
+# LuckPerms decides who may use the build server. It reads its LUCKPERMS_* variables itself. Without its database nobody
+# has a permission, so it is left out.
+if [[ -n ${LUCKPERMS_DATA_ADDRESS:-} ]]; then
+  cp /opt/bpvp/luckperms.jar "$dir/plugins/luckperms.jar"
+else
+  rm -f "$dir/plugins/luckperms.jar"
+fi
+
 # A mounted config.toml wins. Otherwise the settings come from the environment.
 if [[ -f ${BPVP_PROXY_CONFIG:-/config/betterpvp-proxy.toml} ]]; then
   cp "${BPVP_PROXY_CONFIG:-/config/betterpvp-proxy.toml}" "$plugin/config.toml"

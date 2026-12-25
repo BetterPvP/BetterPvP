@@ -42,7 +42,7 @@ Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health 
 
 | Variable | Default | What it is |
 |---|---|---|
-| `BPVP_ROLE` | `all` | `all`, `spawn`, `resource`, `camp`, `dungeon` or `event` |
+| `BPVP_ROLE` | `all` | `all`, `spawn`, `resource`, `camp`, `dungeon`, `event` or `build` |
 | `BPVP_SERVER_NAME` | the pod or host name | `core.info.server` |
 | `BPVP_REALM` | `network` | `core.info.realm`. Servers with the same realm share clans, stats and achievements for the season |
 | `BPVP_DB_HOST` | | Postgres as `host` or `host:port`. Unset, the database settings are left as they are |
@@ -86,6 +86,8 @@ docker/server/check.sh ghcr.io/betterpvp/server:local
 `roles.json` lists, per role, globs of jars to leave out. Case is ignored.
 
 A jar that hard-depends on a dropped one goes too, or Paper refuses to load it. Store needs MCPets, which needs MythicMobs, so camp servers leave out all three.
+
+The `build` role is the server builders work on. It runs `buildserver.jar` and the building plugins, and none of our other jars. Every other role leaves out `buildserver.jar` and LuckPerms. A new plugin in the image has to be added to the `build` list unless builders need it, and `RoleJarsTest` fails until that is decided. LuckPerms takes its database from `LUCKPERMS_STORAGE_METHOD`, `LUCKPERMS_DATA_ADDRESS`, `LUCKPERMS_DATA_DATABASE`, `LUCKPERMS_DATA_USERNAME` and `LUCKPERMS_DATA_PASSWORD`.
 
 A `camp` server sets its own player limit when it starts: `core.agones.campSlots` (6) times `clans.members.max` (8) plus `clans.camp.visitors` (4), which is 72. Every other role keeps the limit in `server.properties`.
 

@@ -257,6 +257,12 @@ still names that server and gives that server nothing new for ten minutes, so th
 Free slots come from the Agones counter named in `[placement.fleets.<role>]` on Allocated GameServers of that fleet,
 as `capacity - count`. Camps count `camp-slots`, hubs count `players`. `[placement.sites]` maps a site id to its role. It
 matches each site's `role` in `sites.yml`, which is where its ready instances are kept.
+
+A fleet with `scale_from_zero`, such as `event`, sits at zero. Placement starts a server when one is asked for and none is
+Ready, and the ask after it has booted gets it. With `unwanted_after_seconds`, Placement stops what it started when
+nobody has asked for that long. A fleet with `replace_on_rollout = false` keeps the server it has through a rollout, and
+the next one started runs the new version. Placement's bundled config sets both for `build`.
+
 Placement needs a service account allowed to `list` `gameservers.agones.dev` and `create`
 `gameserverallocations.allocation.agones.dev` in its namespace. A site is sent to the GameServer's name, so a server's
 name (`core.info.server`) must equal its GameServer name.

@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 import lombok.Getter;
@@ -382,15 +383,19 @@ final class DatapointTools {
 
     /** What a property can be. Empty until the server has answered, and then the list shows again. */
     Choices choices(DatapointType type, DatapointProperty property, String search) {
+        return knownChoices(type, property, search).orElseGet(() -> new Choices(type.getId(), property.getKey(), search, 0, List.of()));
+    }
+
+    Optional<Choices> knownChoices(DatapointType type, DatapointProperty property, String search) {
         final FindChoices wanted = new FindChoices(type.getId(), property.getKey(), search);
         if (choices != null && new FindChoices(choices.getDatapointType(), choices.getProperty(), choices.getSearch()).equals(wanted)) {
-            return choices;
+            return Optional.of(choices);
         }
         if (!wanted.equals(asked)) {
             asked = wanted;
             ClientPlayNetworking.send(BuildPayload.of(wanted));
         }
-        return new Choices(type.getId(), property.getKey(), search, 0, List.of());
+        return Optional.empty();
     }
 
     void show(Choices sent) {
@@ -402,12 +407,14 @@ final class DatapointTools {
         if (Minecraft.getInstance().gui.screen() instanceof PickScreen screen) {
             screen.foot = sent.getFound() <= sent.getValues().size() ? null : Component.translatable("betterpvp-build.pick.first", sent.getValues().size(), sent.getFound());
             screen.show();
+        } else if (Minecraft.getInstance().gui.screen() instanceof ModelScreen screen) {
+            screen.show();
         }
     }
 
     /** The animations of a model. Empty until the server has answered, and then the list shows again. */
     List<String> animationsOf(String model) {
-        if (animations != null && animations.getModel().equals(model)) {
+        if (knowsAnimationsOf(model)) {
             return animations.getAnimations();
         }
         if (!model.equals(animated)) {
@@ -417,6 +424,10 @@ final class DatapointTools {
         return List.of();
     }
 
+    boolean knowsAnimationsOf(String model) {
+        return animations != null && animations.getModel().equals(model);
+    }
+
     void show(ModelAnimations sent) {
         // Someone who goes through the list fast is past the ones before
         if (!Objects.equals(sent.getModel(), animated) || sent.getAnimations() == null || sent.getAnimations().stream().anyMatch(Objects::isNull)) {
@@ -424,6 +435,8 @@ final class DatapointTools {
         }
         animations = sent;
         if (Minecraft.getInstance().gui.screen() instanceof PickScreen screen) {
+            screen.show();
+        } else if (Minecraft.getInstance().gui.screen() instanceof ModelScreen screen) {
             screen.show();
         }
     }

@@ -115,5 +115,9 @@
   "betterpvp-build.pick.model": "Pick a model",
   "betterpvp-build.bar.model": "Scroll turns, Shift changes the size",
   "betterpvp-build.pick.models": "All models",
-  "betterpvp-build.shape.model": "Model"
+  "betterpvp-build.shape.model": "Model",
+  "betterpvp-build.models.place": "Place",
+  "betterpvp-build.models.animations": "Animations",
+  "betterpvp-build.models.still": "No animations",
+  "betterpvp-build.models.turn": "Drag or scroll to turn it"
 }

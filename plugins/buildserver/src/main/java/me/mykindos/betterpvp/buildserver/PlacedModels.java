@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import me.mykindos.betterpvp.buildmod.protocol.AimModel;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointChanged;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
@@ -49,6 +50,7 @@ class PlacedModels implements Listener {
             .build();
     private static final float SMALLEST = 0.05F;
     private static final float LARGEST = 16;
+    private static final double MOST_ROOM = 64;
 
     private final BuildServerPlugin plugin;
     private final DatapointChecks checks;
@@ -121,13 +123,21 @@ class PlacedModels implements Listener {
         return Optional.empty();
     }
 
-    /** Shows a builder what they are about to place, and nothing when it can't be placed. */
-    void aim(Player player, @Nullable Datapoint wanted) {
-        if (wanted == null || BuildNames.of(player.getWorld()).isEmpty() || !checks.isReadable(wanted) || !TYPE.getId().equals(wanted.getType())
+    /** Shows a builder what they are about to place or look at, and nothing when it can't be placed. */
+    void aim(Player player, AimModel aim) {
+        final Datapoint wanted = aim.getModel();
+        if (wanted == null || !(aim.getRoom() >= 0 && aim.getRoom() <= MOST_ROOM) || BuildNames.of(player.getWorld()).isEmpty()
+                || !checks.isReadable(wanted) || !TYPE.getId().equals(wanted.getType())
                 || check(SavedDatapoints.tidy(wanted, TYPE)).isPresent()) {
             PlacedModel.stopAiming(plugin, player);
+            return;
+        }
+        final PlacedModel model = placedOf(SavedDatapoints.tidy(wanted, TYPE));
+        final Location at = placeOf(player.getWorld(), wanted);
+        if (aim.getRoom() == 0) {
+            model.aim(plugin, player, at);
         } else {
-            placedOf(SavedDatapoints.tidy(wanted, TYPE)).aim(plugin, player, placeOf(player.getWorld(), wanted));
+            model.preview(plugin, player, at, aim.getRoom());
         }
     }
 

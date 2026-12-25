@@ -472,16 +472,10 @@ public final class BuildModTest implements FabricClientGameTest {
         expect("the form of a model while another slot is chosen", null, context.computeOnClient(client -> client.gui.screen()));
 
         context.getInput().pressKey(InputConstants.KEY_6);
-        context.waitForScreen(PickScreen.class);
-        expect("the search for models", new FindChoices(Datapoint.MODEL, "model", ""), take(context));
-        send.accept(new Choices(Datapoint.MODEL, "model", "", 3, List.of("bench", "lamp", "sign")));
-        context.waitTicks(5);
-        expect("the models, with those of this build first", List.of("lamp", "bench", "sign"), lines(context));
-        context.takeScreenshot("models");
-        clickLine(context, "sign");
+        browseModels(context, send);
         context.runOnClient(client -> client.player.setXRot(50));
         final Datapoint first = aimed(context);
-        expect("the model that is aimed", Map.of("model", "sign"), first.getProperties());
+        expect("the model that is aimed", Map.of("model", "sign", "animation", "swing"), first.getProperties());
         expect("a model that faces the player", 180F, first.getYaw());
         context.takeScreenshot("model-new");
         context.getInput().scroll(1);
@@ -490,7 +484,7 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().scroll(1);
         final Datapoint larger = aimed(context);
         context.getInput().releaseControl();
-        expect("a larger one", Map.of("model", "sign", "size", "1.1"), larger.getProperties());
+        expect("a larger one", Map.of("model", "sign", "animation", "swing", "size", "1.1"), larger.getProperties());
         context.takeScreenshot("model-aimed");
         for (int click = 0; click < 2; click++) {
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
@@ -552,6 +546,73 @@ public final class BuildModTest implements FabricClientGameTest {
         expect("the model that goes", new RemoveDatapoint("lamp"), take(context));
         send.accept(new Datapoints(true, List.of(), List.of()));
         context.waitTicks(3);
+    }
+
+    /** Goes through the list of models, tries an animation and takes one. */
+    private void browseModels(ClientGameTestContext context, Consumer<Object> send) {
+        context.waitForScreen(ModelScreen.class);
+        expect("the search for models", new FindChoices(Datapoint.MODEL, "model", ""), take(context));
+        send.accept(new Choices(Datapoint.MODEL, "model", "", 3, List.of("bench", "lamp", "sign")));
+        expect("the animations of the first one", new FindAnimations("lamp"), take(context));
+        send.accept(new ModelAnimations("lamp", List.of()));
+        final AimModel lamp = shown(context);
+        expect("the models, with those of this build first", List.of("lamp", "bench", "sign"), lines(context));
+        expect("the first one", Map.of("model", "lamp"), lamp.getModel().getProperties());
+        if (lamp.getRoom() <= 0) {
+            throw new AssertionError("It would be placed instead of looked at");
+        }
+        context.takeScreenshot("models");
+
+        // Through the list with the keys, faster than the server answers
+        for (int step = 0; step < 4; step++) {
+            context.getInput().pressKey(InputConstants.KEY_DOWN);
+        }
+        final List<Object> sent = List.copyOf(received);
+        expect("the models on the way", List.of(new FindAnimations("bench"), new FindAnimations("sign")), sent.stream().filter(FindAnimations.class::isInstance).toList());
+        send.accept(new ModelAnimations("bench", List.of("late")));
+        send.accept(new ModelAnimations("sign", List.of("idle", "swing")));
+        context.waitTicks(5);
+        received.clear();
+        expect("the models and the animations of the last one", List.of("lamp", "bench", "sign", "idle", "swing"), lines(context));
+        clickLine(context, "swing");
+        final AimModel swinging = shown(context);
+        expect("a model that plays an animation", Map.of("model", "sign", "animation", "swing"), swinging.getModel().getProperties());
+        context.takeScreenshot("models-animation");
+        final int[] beside = context.computeOnClient(client -> new int[]{client.getWindow().getScreenWidth() * 3 / 4, client.getWindow().getScreenHeight() / 2});
+        context.getInput().setCursorPos(beside[0], beside[1]);
+        context.getInput().scroll(1);
+        expect("the turn of a model that is looked at", ModelTool.wrap(swinging.getModel().getYaw() + 15), shown(context).getModel().getYaw());
+
+        // Every name is here already, so a search asks the server for nothing but the animations
+        context.runOnClient(client -> client.gui.screen().children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).forEach(field -> field.setValue("be")));
+        expect("what a search finds", List.of("bench"), lines(context));
+        expect("the animations of what a search finds", new FindAnimations("bench"), take(context));
+        expect("what a search shows", Map.of("model", "bench"), shown(context).getModel().getProperties());
+        context.runOnClient(client -> client.gui.screen().children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).forEach(field -> field.setValue("si")));
+        context.runOnClient(client -> client.gui.screen().onClose());
+        expect("nothing after the list closed", null, shown(context).getModel());
+
+        context.getInput().pressKey(InputConstants.KEY_6);
+        context.waitForScreen(ModelScreen.class);
+        expect("the search after opening it again", new FindChoices(Datapoint.MODEL, "model", ""), take(context));
+        send.accept(new Choices(Datapoint.MODEL, "model", "", 3, List.of("bench", "lamp", "sign")));
+        send.accept(new ModelAnimations("sign", List.of("idle", "swing")));
+        context.waitTicks(5);
+        received.clear();
+        clickLine(context, "swing");
+        press(context, "Place");
+        received.clear();
+    }
+
+    private AimModel shown(ClientGameTestContext context) {
+        context.waitTicks(5);
+        AimModel last = null;
+        while (!received.isEmpty()) {
+            if (take(context) instanceof AimModel aim) {
+                last = aim;
+            }
+        }
+        return last;
     }
 
     /** What the server shows once the player holds still. */

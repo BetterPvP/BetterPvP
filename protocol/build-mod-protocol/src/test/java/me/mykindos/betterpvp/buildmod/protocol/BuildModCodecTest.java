@@ -34,7 +34,7 @@ class BuildModCodecTest {
                 new DatapointTypeList(List.of(DatapointType.builder().id("dock").shape(Shape.BOX).build())),
                 new FindDatapoints(), new Datapoints(true, List.of("dock"), List.of(datapoint)), new PutDatapoint(1, datapoint), new DatapointChanged(datapoint),
                 new DatapointAnswer(1, "Id is missing", "id"), new RemoveDatapoint("1"), new DatapointRemoved("1"),
-                new FindAnimations("lamp"), new ModelAnimations("lamp", List.of("swing")),
+                new AimModel(datapoint, 2.5), new AimModel(null, 0), new FindAnimations("lamp"), new ModelAnimations("lamp", List.of("swing")),
                 new FindChoices("shown_item", "item", "sword"), new Choices("shown_item", "item", "sword", 1, List.of("iron_sword")),
                 new BuildPage("spawn", 50, 51, "spawn", List.of(new BuildPage.Build("spawn", List.of("Mira"), true, true))));
         for (Object message : messages) {

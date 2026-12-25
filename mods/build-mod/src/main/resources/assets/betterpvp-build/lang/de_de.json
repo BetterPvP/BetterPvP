@@ -115,5 +115,9 @@
   "betterpvp-build.pick.model": "Modell wählen",
   "betterpvp-build.bar.model": "Mausrad dreht, mit Umschalt Größe",
   "betterpvp-build.pick.models": "Alle Modelle",
-  "betterpvp-build.shape.model": "Modell"
+  "betterpvp-build.shape.model": "Modell",
+  "betterpvp-build.models.place": "Platzieren",
+  "betterpvp-build.models.animations": "Animationen",
+  "betterpvp-build.models.still": "Keine Animationen",
+  "betterpvp-build.models.turn": "Ziehen oder scrollen zum Drehen"
 }

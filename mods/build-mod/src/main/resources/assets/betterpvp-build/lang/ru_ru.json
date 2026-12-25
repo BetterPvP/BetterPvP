@@ -115,5 +115,9 @@
   "betterpvp-build.pick.model": "Выберите модель",
   "betterpvp-build.bar.model": "Колесо: поворот, с Shift: размер",
   "betterpvp-build.pick.models": "Все модели",
-  "betterpvp-build.shape.model": "Модель"
+  "betterpvp-build.shape.model": "Модель",
+  "betterpvp-build.models.place": "Поставить",
+  "betterpvp-build.models.animations": "Анимации",
+  "betterpvp-build.models.still": "Нет анимаций",
+  "betterpvp-build.models.turn": "Тяните или крутите колесо, чтобы повернуть"
 }

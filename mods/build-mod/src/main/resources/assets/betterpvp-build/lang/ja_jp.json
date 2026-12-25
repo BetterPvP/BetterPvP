@@ -115,5 +115,9 @@
   "betterpvp-build.pick.model": "モデルを選ぶ",
   "betterpvp-build.bar.model": "ホイールで回転、Shift で大きさ",
   "betterpvp-build.pick.models": "すべてのモデル",
-  "betterpvp-build.shape.model": "モデル"
+  "betterpvp-build.shape.model": "モデル",
+  "betterpvp-build.models.place": "設置",
+  "betterpvp-build.models.animations": "アニメーション",
+  "betterpvp-build.models.still": "アニメーションなし",
+  "betterpvp-build.models.turn": "ドラッグかスクロールで回転"
 }

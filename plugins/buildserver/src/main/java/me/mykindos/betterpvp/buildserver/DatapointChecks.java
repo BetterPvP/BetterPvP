@@ -101,7 +101,7 @@ class DatapointChecks {
     }
 
     private static boolean isMissing(Datapoint datapoint, DatapointProperty property) {
-        return property.isRequired() && isMeant(datapoint, property) && !datapoint.getProperties().containsKey(property.getKey());
+        return property.isRequired() && property.isMeant(datapoint.getProperties()) && !datapoint.getProperties().containsKey(property.getKey());
     }
 
     private Optional<Component> check(Datapoint datapoint, DatapointType type, DatapointProperty property, @Nullable String before, List<Region> others) {
@@ -121,12 +121,6 @@ class DatapointChecks {
         final boolean exists = property.getKind() == Kind.DATAPOINT
                 ? isTaken(catalog.find(property.getTarget()).orElseThrow(), value, others) : values.exists(property, value);
         return exists ? Optional.empty() : Optional.of(message("unknown", property.getName(), value));
-    }
-
-    /** Whether the property that this one belongs to is filled in the way it asks. */
-    private static boolean isMeant(Datapoint datapoint, DatapointProperty property) {
-        final String needed = property.getNeeds() == null ? null : datapoint.getProperties().get(property.getNeeds());
-        return property.getNeeds() == null || needed != null && (property.getNeedsValue() == null || property.getNeedsValue().equals(needed));
     }
 
     private boolean isTaken(DatapointType type, String id, List<Region> datapoints) {

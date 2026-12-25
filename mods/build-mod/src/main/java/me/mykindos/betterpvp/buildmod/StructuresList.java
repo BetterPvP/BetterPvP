@@ -65,8 +65,7 @@ final class StructuresList extends IronList<StructuresList.StructureRow> {
 
         @Override
         void extractInside(GuiGraphicsExtractor graphics, int right, int textY, boolean marked, int mouseX) {
-            graphics.text(minecraft.font, title, getX() + 1, textY + 2, PanelScreen.CREAM);
-            graphics.fill(getX() + minecraft.font.width(title) + 6, textY + 5, right, textY + 6, PanelScreen.IRON_SHADE);
+            heading(graphics, title, getX(), right, textY + 2);
         }
 
         @Override

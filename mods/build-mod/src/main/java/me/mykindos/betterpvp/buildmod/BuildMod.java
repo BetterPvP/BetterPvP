@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Optional;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
+import me.mykindos.betterpvp.buildmod.protocol.Choices;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointAnswer;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointChanged;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointTypeList;
@@ -47,6 +49,7 @@ public final class BuildMod implements ClientModInitializer {
     private final Outbox outbox = new Outbox();
     private final PlotView plots = new PlotView();
     private final DatapointView datapoints = new DatapointView();
+    private final DatapointTools tools = new DatapointTools(datapoints);
     private List<Buttons.Button> buttons = List.of();
     /** The uploaded world the player looks around in. */
     private @Nullable Visit visiting;
@@ -68,9 +71,11 @@ public final class BuildMod implements ClientModInitializer {
             if (client.player != null) {
                 outbox.tick();
                 plots.tick(client);
+                tools.tick(client);
                 datapoints.tick(client);
             }
         });
+        tools.register();
         LevelRenderEvents.COLLECT_SUBMITS.register(datapoints::drawPeople);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterpvp-build", "visit"), (graphics, delta) -> {
             if (visiting != null) {
@@ -89,6 +94,7 @@ public final class BuildMod implements ClientModInitializer {
         visiting = null;
         plots.clear();
         datapoints.clear();
+        tools.clear();
         outbox.clear();
     }
 
@@ -123,6 +129,10 @@ public final class BuildMod implements ClientModInitializer {
             datapoints.show(client, sent);
         } else if (message instanceof DatapointChanged changed) {
             datapoints.put(changed.getDatapoint());
+        } else if (message instanceof DatapointAnswer answer) {
+            tools.answer(answer);
+        } else if (message instanceof Choices choices) {
+            tools.show(choices);
         } else if (message instanceof DatapointRemoved removed) {
             datapoints.remove(removed.getId());
         } else if (message instanceof Visit visit) {

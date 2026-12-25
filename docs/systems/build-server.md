@@ -184,6 +184,12 @@ The mod's `DatapointView` draws every datapoint near the player as its shape, wi
 without a type. A type with `person` shows a still figure instead, which is only drawn and never in the world. Hiding the
 interface (F1) hides them too.
 
+`DatapointTools` is the bar that B puts in the place of the hotbar. It takes the clicks, the number keys and the scroll wheel
+before the game sees them, so the inventory never changes. The bar knows the five shapes and no types. A left click places a
+corner or a point, Enter finishes a polygon or a path, and a right click takes back the last click or opens the smallest
+datapoint that is aimed at. `DatapointScreen` builds its fields from the properties of the type, `DatapointPicks` has the
+lists it opens, and `DatapointDraft` holds what is filled in, with the properties that no type knows.
+
 `DatapointChecks` is what a changed mod can't get around: the shape, required properties, how values are written, an id that
 is used once, and whether the datapoint, item, particle or map icon that a value names exists. It doesn't look at a value
 that was already saved that way, so an old datapoint can still be moved. `PropertyValues` knows Minecraft's own names and

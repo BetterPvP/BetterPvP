@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
@@ -21,6 +23,7 @@ import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,6 +41,8 @@ final class DatapointView {
     private final Map<String, Placed> datapoints = new LinkedHashMap<>();
     /** The world they are in. The player can have left it since. */
     private @Nullable ClientLevel level;
+    /** The id of the one that the player aims at with the tools. */
+    @Nullable String marked;
     /** Stands in for everyone, one after the other. It isn't in the world, so nothing can touch it. */
     private @Nullable ClientMannequin figure;
 
@@ -75,7 +80,7 @@ final class DatapointView {
         figure = null;
     }
 
-    private boolean isShown(Minecraft client) {
+    boolean isShown(Minecraft client) {
         return client.level != null && client.level == level && client.player != null && !client.gui.hud.isHidden();
     }
 
@@ -83,17 +88,61 @@ final class DatapointView {
         return datapoints.values().stream().filter(placed -> placed.bounds.distanceToSqr(eye) < FURTHEST * FURTHEST).toList();
     }
 
+    Collection<DatapointType> getTypes() {
+        return types.values();
+    }
+
+    @Nullable DatapointType typeOf(Datapoint datapoint) {
+        return types.get(datapoint.getType());
+    }
+
+    /** Whether the build has one of a type. */
+    boolean isUsed(DatapointType type) {
+        return datapoints.values().stream().anyMatch(placed -> type.getId().equals(placed.datapoint.getType()));
+    }
+
+    /** The ids of the datapoints of a type, which other datapoints name them by. */
+    List<String> idsOf(String type) {
+        return datapoints.values().stream().filter(placed -> placed.datapoint.getType() != null && placed.datapoint.getType().equals(type))
+                .map(placed -> placed.datapoint.getProperties().get("id")).filter(Objects::nonNull).distinct().sorted().toList();
+    }
+
+    /** What the player looks at or stands in. The smallest part counts, so that a corner of a path inside an area can be reached. */
+    Optional<Datapoint> aimedAt(Minecraft client) {
+        final Vec3 eye = client.player.getEyePosition();
+        final HitResult hit = client.player.pick(FURTHEST, 1, false);
+        // Something in a wall can be aimed at as well
+        final Vec3 end = hit.getLocation().add(client.player.getLookAngle());
+        return near(eye).stream().flatMap(placed -> placed.space(isPerson(placed.datapoint)).filter(box -> box.contains(eye) || box.clip(eye, end).isPresent())
+                        .map(box -> Map.entry(placed.datapoint, box.getSize())))
+                .min(Map.Entry.comparingByValue()).map(Map.Entry::getKey);
+    }
+
     /** What is drawn in a tick shows until the next one. */
     void tick(Minecraft client) {
         if (isShown(client)) {
-            near(client.player.getEyePosition()).forEach(this::draw);
+            near(client.player.getEyePosition()).forEach(placed -> {
+                draw(placed);
+                label(placed);
+            });
         }
+    }
+
+    /** Draws a shape that isn't placed yet. */
+    void preview(Shape shape, List<Vec3> positions) {
+        draw(new Placed(new Datapoint(null, null, "", shape, positions.stream().map(at -> new Datapoint.Position(at.x, at.y, at.z)).toList(), 0, 0, Map.of())));
+    }
+
+    private int colorOf(Datapoint datapoint) {
+        if (datapoint.getId() == null || datapoint.getId().equals(marked)) {
+            return PanelScreen.WHITE;
+        }
+        return types.containsKey(datapoint.getType()) ? colorOf(datapoint.getShape()) : PanelScreen.GRAY;
     }
 
     private void draw(Placed placed) {
         final Datapoint datapoint = placed.datapoint;
-        final DatapointType type = types.get(datapoint.getType());
-        final int color = type == null ? PanelScreen.GRAY : colorOf(datapoint.getShape());
+        final int color = colorOf(datapoint);
         final List<Vec3> positions = placed.positions;
         switch (datapoint.getShape()) {
             case POINT, PERSPECTIVE -> {
@@ -118,9 +167,13 @@ final class DatapointView {
                 }
             }
         }
+    }
+
+    private void label(Placed placed) {
+        final Datapoint datapoint = placed.datapoint;
         final Vec3 middle = placed.bounds.getCenter();
-        final double top = isPerson(datapoint) ? positions.getFirst().y + PERSON_HEIGHT : placed.bounds.maxY;
-        Gizmos.billboardText(nameOf(datapoint), new Vec3(middle.x, top + 0.4, middle.z), TextGizmo.Style.forColorAndCentered(color).withScale(NAME_SCALE))
+        final double top = isPerson(datapoint) ? placed.positions.getFirst().y + PERSON_HEIGHT : placed.bounds.maxY;
+        Gizmos.billboardText(nameOf(datapoint), new Vec3(middle.x, top + 0.4, middle.z), TextGizmo.Style.forColorAndCentered(colorOf(datapoint)).withScale(NAME_SCALE))
                 .setAlwaysOnTop();
     }
 
@@ -225,6 +278,16 @@ final class DatapointView {
                 case PERSPECTIVE -> AABB.ofSize(positions.getFirst(), 0.6, 0.6, 0.6).move(0, 0.3, 0);
                 case BOX, POLYGON -> positions.stream().map(at -> blocks(at, at)).reduce(AABB::minmax).orElseThrow();
                 case PATH -> positions.stream().map(at -> new AABB(at, at)).reduce(AABB::minmax).orElseThrow();
+            };
+        }
+
+        /** What can be aimed at. */
+        private Stream<AABB> space(boolean person) {
+            return switch (datapoint.getShape()) {
+                case POINT, PERSPECTIVE -> Stream.of(person ? AABB.ofSize(positions.getFirst(), 0.6, 0, 0.6).expandTowards(0, PERSON_HEIGHT, 0) : bounds);
+                case BOX, POLYGON -> IntStream.range(0, positions.size() / 2).mapToObj(index -> blocks(positions.get(index * 2), positions.get(index * 2 + 1)));
+                // A line is too thin to aim at, but its corners aren't
+                case PATH -> positions.stream().map(at -> AABB.ofSize(at, 0.6, 0.6, 0.6));
             };
         }
     }

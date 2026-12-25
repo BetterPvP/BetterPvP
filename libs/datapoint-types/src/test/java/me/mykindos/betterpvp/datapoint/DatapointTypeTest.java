@@ -9,6 +9,7 @@ import dev.brauw.mapper.tag.TagRegistry;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import me.mykindos.betterpvp.datapoint.DatapointProperty.Kind;
 import org.junit.jupiter.api.DisplayName;
@@ -49,6 +50,16 @@ class DatapointTypeTest {
         assertTrue(matches(2, Shape.POINT, "dock", "icon:red_marker"));
         assertTrue(matches(2, Shape.POINT, "dock", "ICON"));
         assertFalse(matches(2, Shape.POINT, "dock", "icons:red_marker"));
+    }
+
+    @Test
+    @DisplayName("asks for a property only when what it belongs to is filled in that way")
+    void isMeant() {
+        final DatapointProperty hidden = TYPES.get(2).property("hidden");
+        assertTrue(hidden.isMeant(Map.of("icon", "red_marker")));
+        assertFalse(hidden.isMeant(Map.of("icon", "player")));
+        assertFalse(hidden.isMeant(Map.of()));
+        assertTrue(TYPES.get(2).property("icon").isMeant(Map.of()));
     }
 
     @Test

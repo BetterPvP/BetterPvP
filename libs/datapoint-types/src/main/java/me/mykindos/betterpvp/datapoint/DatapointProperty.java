@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.datapoint;
 
 import java.util.List;
+import java.util.Map;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
@@ -80,6 +81,12 @@ public class DatapointProperty {
         private final String pattern;
         /** What a value is, for people. */
         private final String hint;
+    }
+
+    /** Whether what this one belongs to is filled in the way it asks. */
+    public boolean isMeant(Map<String, String> filledIn) {
+        final String needed = needs == null ? null : filledIn.get(needs);
+        return needs == null || needed != null && (needsValue == null || needsValue.equals(needed));
     }
 
     /** Whether a value is written the right way. */

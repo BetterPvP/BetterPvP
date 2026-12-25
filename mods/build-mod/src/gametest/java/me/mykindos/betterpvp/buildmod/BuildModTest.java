@@ -17,13 +17,16 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
+import me.mykindos.betterpvp.buildmod.protocol.Choices;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.CreatePlot;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointAnswer;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointChanged;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointTypeList;
@@ -32,6 +35,7 @@ import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
+import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
@@ -41,6 +45,8 @@ import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
 import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
 import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
+import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
+import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
 import me.mykindos.betterpvp.buildmod.protocol.Structures;
@@ -60,6 +66,8 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -106,6 +114,7 @@ public final class BuildModTest implements FabricClientGameTest {
                 expect("an open screen after the press", null, context.computeOnClient(client -> client.gui.screen()));
 
                 seeDatapoints(context, server, connection);
+                placeDatapoints(context, server, connection);
                 useTheList(context, server, connection);
                 upload(context, server, connection);
 
@@ -141,7 +150,9 @@ public final class BuildModTest implements FabricClientGameTest {
         });
         final DatapointProperty name = DatapointProperty.of("name", DatapointProperty.Kind.TEXT, "Name", "On the nameplate").require();
         send.accept(new DatapointTypeList(List.of(
-                DatapointType.builder().id("npc").name("NPC").group("General").person(true).shape(Shape.PERSPECTIVE).shape(Shape.POINT).property(name).build(),
+                DatapointType.builder().id("npc").name("NPC").group("General").person(true).shape(Shape.PERSPECTIVE).shape(Shape.POINT).property(name)
+                        .property(DatapointProperty.of("model", DatapointProperty.Kind.MODEL, "Model", "What it looks like"))
+                        .property(DatapointProperty.of("talk", DatapointProperty.Kind.FLAG, "Talks", "Says hello to who comes near")).build(),
                 DatapointType.builder().id("arrival").name("Arrival").group("Ships").shape(Shape.PERSPECTIVE).build(),
                 DatapointType.builder().id("flame").name("Tribal Flame").group("Clans").shape(Shape.POINT).build(),
                 DatapointType.builder().id("peace").name("No fighting").group("Clans").shape(Shape.BOX).shape(Shape.POLYGON).build(),
@@ -162,6 +173,201 @@ public final class BuildModTest implements FabricClientGameTest {
         context.waitTicks(5);
         context.takeScreenshot("datapoints-changed");
         send.accept(new Datapoints(true, List.of(), List.of()));
+    }
+
+    /** The bar, a new datapoint with every kind of field, what the server says about it, and changing what is there. */
+    private void placeDatapoints(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+        final Consumer<Object> send = message -> server.runOnServer(running ->
+                ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(message)));
+        final int slot = context.computeOnClient(client -> client.player.getInventory().getSelectedSlot());
+        context.getInput().pressKey(InputConstants.KEY_B);
+        context.waitTicks(3);
+        context.takeScreenshot("bar");
+        context.getInput().pressKey(InputConstants.KEY_3);
+        context.waitTicks(2);
+        context.getInput().scroll(-1);
+        context.waitTicks(2);
+        context.getInput().scroll(1);
+        context.runOnClient(client -> client.player.setXRot(40));
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        context.runOnClient(client -> client.player.setYRot(25));
+        context.waitTicks(5);
+        context.takeScreenshot("bar-box");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitForScreen(PickScreen.class);
+        context.waitTicks(3);
+        context.takeScreenshot("types-box");
+        expect("the types that can be a box", List.of("No fighting"), lines(context));
+        press(context, "No type");
+        context.waitTicks(3);
+        press(context, "Cancel");
+        context.waitTicks(3);
+
+        // A person, with a new property that nobody defined
+        context.getInput().pressKey(InputConstants.KEY_2);
+        context.waitTicks(2);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitForScreen(PickScreen.class);
+        context.getInput().typeChars("npc");
+        context.waitTicks(3);
+        context.takeScreenshot("types-search");
+        expect("the types with that name", List.of("NPC"), lines(context));
+        clickLine(context, "NPC");
+        context.waitForScreen(DatapointScreen.class);
+        context.waitTicks(3);
+        context.takeScreenshot("properties-new");
+        press(context, "1 left to fill in");
+        expect("a datapoint without its name", List.of(), List.copyOf(received));
+        typeInto(context, 0, "Ada");
+        pressInForm(context, "Add property");
+        context.waitForScreen(PickScreen.class);
+        context.getInput().typeChars("Mood");
+        context.waitTicks(3);
+        context.takeScreenshot("add-property");
+        clickLine(context, "Mood");
+        context.waitForScreen(DatapointScreen.class);
+        typeInto(context, 1, "happy");
+        pressInForm(context, "Add property");
+        context.waitForScreen(PickScreen.class);
+        clickLine(context, "Model");
+        context.waitForScreen(DatapointScreen.class);
+        pressInForm(context, "Model");
+        expect("the models", new FindChoices("npc", "model", ""), take(context));
+        send.accept(new Choices("npc", "model", "", 300, List.of("guard", "smith")));
+        context.waitTicks(5);
+        context.takeScreenshot("choices");
+        press(context, "Back");
+        pressInForm(context, "Model");
+        expect("the models once more", new FindChoices("npc", "model", ""), take(context));
+        send.accept(new Choices("npc", "model", "", 2, List.of("guard", "smith")));
+        context.waitTicks(5);
+        clickLine(context, "smith");
+        context.waitForScreen(DatapointScreen.class);
+        context.waitTicks(3);
+        context.takeScreenshot("properties");
+        press(context, "Save");
+        final PutDatapoint put = (PutDatapoint) take(context);
+        expect("the properties", Map.of("name", "Ada", "Mood", "happy", "model", "smith"), put.getDatapoint().getProperties());
+        expect("the id of a new one", null, put.getDatapoint().getId());
+        send.accept(new DatapointAnswer(put.getRequest(), "There is no model called smith.", "model"));
+        context.waitTicks(5);
+        context.takeScreenshot("properties-refused");
+        press(context, "Save");
+        final PutDatapoint again = (PutDatapoint) take(context);
+        send.accept(new DatapointAnswer(again.getRequest(), null, null));
+        context.waitFor(client -> client.gui.screen() == null);
+
+        // In front of the eyes of the player
+        final int[] at = context.computeOnClient(client -> {
+            client.player.setYRot(0);
+            client.player.setXRot(10);
+            return new int[]{client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ()};
+        });
+        send.accept(new DatapointChanged(datapoint("1", "npc", Shape.PERSPECTIVE, Map.of("name", "Ada", "old", "kept"), at, 0, 0, 4)));
+        context.waitTicks(5);
+        context.takeScreenshot("aimed-at");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitForScreen(DatapointScreen.class);
+        context.waitTicks(3);
+        context.takeScreenshot("properties-existing");
+        press(context, "Move");
+        context.waitTicks(3);
+        context.takeScreenshot("moving");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        final PutDatapoint moved = (PutDatapoint) take(context);
+        expect("the id after a move", "1", moved.getDatapoint().getId());
+        expect("the properties after a move", Map.of("name", "Ada", "old", "kept"), moved.getDatapoint().getProperties());
+        send.accept(new DatapointAnswer(moved.getRequest(), "Someone else deleted it.", null));
+        context.waitForScreen(DatapointScreen.class);
+        press(context, "Delete");
+        expect("one click on delete", List.of(), List.copyOf(received));
+        press(context, "Really delete");
+        expect("the deletion", new RemoveDatapoint("1"), take(context));
+
+        // The corner of a long path inside an area
+        send.accept(new DatapointRemoved("1"));
+        send.accept(new Datapoints(true, List.of(), List.of(datapoint("area", "peace", Shape.BOX, Map.of(), at, -4, -1, -4, 4, 4, 8),
+                datapoint("way", "route", Shape.PATH, Map.of("id", "docks"), at, 0, 1, 4, 30, 1, 30))));
+        context.waitTicks(5);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitForScreen(DatapointScreen.class);
+        expect("what was aimed at", "Path", context.computeOnClient(client -> client.gui.screen().getTitle().getString()));
+        press(context, "Cancel");
+        send.accept(new Datapoints(true, List.of(), List.of()));
+
+        // A path takes as many points as someone wants
+        context.getInput().pressKey(InputConstants.KEY_5);
+        context.runOnClient(client -> client.player.setXRot(40));
+        context.waitTicks(3);
+        for (int point = 0; point < 3; point++) {
+            final float turn = point * 20;
+            context.runOnClient(client -> client.player.setYRot(turn));
+            context.waitTicks(2);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(2);
+        }
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(3);
+        context.takeScreenshot("bar-path");
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitForScreen(PickScreen.class);
+        clickLine(context, "Route");
+        context.waitForScreen(DatapointScreen.class);
+        press(context, "Save");
+        final PutDatapoint route = (PutDatapoint) take(context);
+        expect("the points of the path", 2, route.getDatapoint().getPositions().size());
+        send.accept(new DatapointAnswer(route.getRequest(), null, null));
+        context.waitFor(client -> client.gui.screen() == null);
+
+        context.getInput().pressKey(InputConstants.KEY_B);
+        context.waitTicks(3);
+        context.takeScreenshot("bar-off");
+        expect("the slot of the hotbar", slot, context.<Integer, RuntimeException>computeOnClient(client -> client.player.getInventory().getSelectedSlot()));
+        context.runOnClient(client -> {
+            client.player.setYRot(0);
+            client.player.setXRot(0);
+        });
+        send.accept(new Datapoints(true, List.of(), List.of()));
+        context.waitTicks(2);
+    }
+
+    /** What can be picked. */
+    private static List<String> lines(ClientGameTestContext context) {
+        return context.computeOnClient(client -> client.gui.screen().children().stream().filter(PickList.class::isInstance).map(PickList.class::cast)
+                .flatMap(list -> list.children().stream()).filter(PickList.LineRow::isUsable).map(row -> row.getNarration().getString()).toList());
+    }
+
+    private static void clickLine(ClientGameTestContext context, String name) {
+        context.runOnClient(client -> client.gui.screen().children().stream().filter(PickList.class::isInstance).map(PickList.class::cast)
+                .flatMap(list -> list.children().stream()).filter(row -> row.isUsable() && row.getNarration().getString().equals(name)).findFirst().orElseThrow().use());
+        context.waitTicks(3);
+    }
+
+    private static Stream<AbstractWidget> fields(Minecraft client) {
+        return client.gui.screen().children().stream().filter(DatapointForm.class::isInstance).map(DatapointForm.class::cast)
+                .flatMap(form -> form.children().stream()).flatMap(row -> row.children().stream()).map(AbstractWidget.class::cast);
+    }
+
+    private static void pressInForm(ClientGameTestContext context, String label) {
+        context.runOnClient(client -> fields(client).filter(AbstractButton.class::isInstance).map(AbstractButton.class::cast)
+                .filter(button -> button.getMessage().getString().equals(label)).findFirst().orElseThrow()
+                .onPress(new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)));
+        context.waitTicks(3);
+    }
+
+    /** Clicks a text field and types. */
+    private static void typeInto(ClientGameTestContext context, int index, String text) {
+        final double[] at = context.computeOnClient(client -> {
+            final AbstractWidget field = fields(client).filter(EditBox.class::isInstance).toList().get(index);
+            final double scale = client.getWindow().getGuiScale();
+            return new double[]{(field.getX() + 20) * scale, (field.getY() + 10) * scale};
+        });
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.getInput().typeChars(text);
+        context.waitTicks(3);
     }
 
     /** Faces the player when it faces somewhere. */

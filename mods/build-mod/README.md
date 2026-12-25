@@ -4,6 +4,8 @@ The Fabric mod builders use on Minecraft 26.3. It adds square buttons to the bot
 
 The mod holds no list of buttons and no rules. It says hello to every server it joins. When the player may build, our proxy answers with the Build server button, and the build server answers with its own buttons. Anywhere else nothing answers, so the mod shows nothing. A pressed button goes back as its action, and whoever receives it checks the permission again.
 
+In a build, B swaps the hotbar for a bar with the five shapes of a datapoint. Both keys it uses can be changed under Controls.
+
 The messages are in [`protocol/build-mod-protocol`](../../protocol/build-mod-protocol), whose sources the mod compiles itself. [The build server](../../docs/systems/build-server.md) has the other side.
 
 It is a Gradle build of its own, so nothing else in the repository fetches Fabric or the client's files. From the root of the repository:

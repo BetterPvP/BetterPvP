@@ -17,6 +17,7 @@ public class BuildServerPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(component.lifecycle(), this);
         getServer().getPluginManager().registerEvents(component.autosave(), this);
         getServer().getPluginManager().registerEvents(component.command(), this);
+        component.modMessages().register();
         getServer().getScheduler().runTaskTimer(this, component.idleStop(), 20L, 20L);
         final long saveTicks = getConfig().getLong("save-minutes") * 60 * 20;
         getServer().getScheduler().runTaskTimer(this, component.autosave(), saveTicks, saveTicks);

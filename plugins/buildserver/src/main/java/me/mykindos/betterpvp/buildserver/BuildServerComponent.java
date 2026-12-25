@@ -18,6 +18,8 @@ interface BuildServerComponent {
 
     ServerLifecycle lifecycle();
 
+    ModMessages modMessages();
+
     @Component.Factory
     interface Factory {
         BuildServerComponent create(@BindsInstance BuildServerPlugin plugin, @BindsInstance BuildStore store);

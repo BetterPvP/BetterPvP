@@ -41,12 +41,14 @@ Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, 
 | | `ledger-service` | Balances and postings, each call all or nothing |
 | | `files-service` | The files page: browse and download the files of the network's pods |
 | `protocol/` | `network-protocol`, `clans-protocol`, `sessions`, `ledger` | Message types and topics shared between plugins and services |
+| | `build-mod-protocol` | What the build mod says to the proxies and the build server |
 | `libs/` | `structure-format` | Schematic capture and loading |
 | | `metrics` | Prometheus exporter and NATS metrics |
 | | `service-lease` | The lease a service holds so only one instance does the work |
 | | `hotswap-agent` | The Java agent that swaps changed classes into a test box server for `deploy/dev.sh` |
 | `tests/` | `smoke-test` | Starts a real server with every public plugin and checks its startup against `startup-baseline.properties` |
 | | `client-view` | A real client that plays a scene on the smoke server and takes screenshots. A Gradle build of its own |
+| `mods/` | `build-mod` | The Fabric mod builders use. A Gradle build of its own |
 | `deploy/` | | Helm charts, Argo CD apps and scripts for the cluster. Read `deploy/README.md` and `deploy/NODES.md` before changing anything there |
 | `docker/` | | The server and proxy images |
 | `private/` | | Paid and private modules (dungeons, events, store). Only present when that repository is checked out there |

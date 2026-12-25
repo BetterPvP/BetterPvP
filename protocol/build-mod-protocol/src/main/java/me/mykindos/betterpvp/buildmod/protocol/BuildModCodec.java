@@ -1,0 +1,47 @@
+package me.mykindos.betterpvp.buildmod.protocol;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Turns messages into the bytes of a plugin message on {@link #CHANNEL} and back. Each is JSON with a {@code type}.
+ * Readers skip types and fields they don't know, so a mod and a server of different ages still understand each other.
+ */
+public final class BuildModCodec {
+
+    public static final String CHANNEL = "betterpvp:build";
+
+    private static final Gson GSON = new Gson();
+    private static final Map<String, Class<?>> TYPES = Map.of(
+            "hello", Hello.class,
+            "buttons", Buttons.class,
+            "press", Press.class);
+
+    private BuildModCodec() {
+    }
+
+    public static byte[] encode(Object message) {
+        final JsonObject json = GSON.toJsonTree(message).getAsJsonObject();
+        json.addProperty("type", TYPES.entrySet().stream()
+                .filter(type -> type.getValue() == message.getClass()).findAny().orElseThrow().getKey());
+        return GSON.toJson(json).getBytes(StandardCharsets.UTF_8);
+    }
+
+    /** The message, or empty when it is broken or of a type this side doesn't know. Its fields can be null. */
+    public static Optional<Object> decode(byte[] bytes) {
+        try {
+            final JsonObject json = GSON.fromJson(new String(bytes, StandardCharsets.UTF_8), JsonObject.class);
+            if (json == null || !json.has("type")) {
+                return Optional.empty();
+            }
+            final Class<?> type = TYPES.get(json.get("type").getAsString());
+            return type == null ? Optional.empty() : Optional.of(GSON.fromJson(json, type));
+        } catch (JsonParseException | IllegalStateException | UnsupportedOperationException broken) {
+            return Optional.empty();
+        }
+    }
+}

@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.network.protocol.PresenceMessages;
 import me.mykindos.betterpvp.proxy.ProxyConfig;
 import me.mykindos.betterpvp.proxy.buildserver.BuildAccess;
 import me.mykindos.betterpvp.proxy.buildserver.BuildListener;
+import me.mykindos.betterpvp.proxy.buildserver.BuildModListener;
 import me.mykindos.betterpvp.proxy.buildserver.BuildServer;
 import me.mykindos.betterpvp.proxy.buildserver.BuildTrips;
 import me.mykindos.betterpvp.proxy.maintenance.MaintenanceCommand;
@@ -93,6 +94,8 @@ public final class ProxyNetwork {
                 new BuildServer(plugin, proxy, bus, logger), buildAccess, firstServers);
         buildTrips.listen();
         proxy.getEventManager().register(plugin, new BuildListener(proxy, buildAccess, buildTrips));
+        proxy.getChannelRegistrar().register(BuildModListener.CHANNEL);
+        proxy.getEventManager().register(plugin, new BuildModListener(buildTrips));
 
         proxy.getEventManager().register(plugin, network);
         proxy.getScheduler().buildTask(plugin, logins::heartbeat)

@@ -14,6 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
+import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
+import me.mykindos.betterpvp.buildmod.protocol.Buttons;
+import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.network.protocol.ServerKicks;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
@@ -22,6 +26,7 @@ import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.player.PlayerKickEvent;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -211,5 +216,35 @@ class BuildServerPluginTest {
         final List<String> commands = new ArrayList<>(List.of("builds", "buildserver:builds", "worldedit:wand"));
         new PlayerCommandSendEvent(join("Mira", true), commands).callEvent();
         assertEquals(List.of("builds"), commands);
+    }
+
+    @Test
+    @DisplayName("a builder's mod is told which buttons to show, and a visitor's hears nothing")
+    void answersTheMod() {
+        final List<Object> sent = new ArrayList<>();
+        final PlayerMock builder = joinWithMod("Mira", true, sent);
+        sayHello(builder);
+        assertEquals(List.of(new Buttons(List.of(new Buttons.Button(Press.LEAVE, "minecraft:oak_door", "Leave")))), sent);
+
+        sent.clear();
+        sayHello(joinWithMod("Guest", false, sent));
+        assertEquals(List.of(), sent);
+    }
+
+    private PlayerMock joinWithMod(String name, boolean builder, List<Object> sent) {
+        final PlayerMock player = new PlayerMock(server, name) {
+            @Override
+            public void sendPluginMessage(Plugin source, String channel, byte[] message) {
+                sent.add(BuildModCodec.decode(message).orElseThrow());
+            }
+        };
+        player.addAttachment(plugin, Builders.PERMISSION, builder);
+        server.addPlayer(player);
+        return player;
+    }
+
+    private void sayHello(PlayerMock player) {
+        server.getMessenger().dispatchIncomingMessage(player, BuildModCodec.CHANNEL,
+                BuildModCodec.encode(new Hello(Hello.PROTOCOL)));
     }
 }

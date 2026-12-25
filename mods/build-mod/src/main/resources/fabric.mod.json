@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "betterpvp-build",
+  "version": "${version}",
+  "name": "BetterPvP Build",
+  "description": "Buttons and menus for the BetterPvP build team.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["me.mykindos.betterpvp.buildmod.BuildMod"]
+  },
+  "depends": {
+    "minecraft": "~26.3",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*"
+  }
+}

@@ -4,7 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
+import me.mykindos.betterpvp.core.scene.behavior.ModelScriptDispatcher;
 import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
@@ -37,13 +37,13 @@ public class ShopkeeperNPCFactory extends SceneObjectFactory {
     private final RuneSlotDistributionRegistry runeDistributionRegistry;
     private final PurityReforgeBiasRegistry biasRegistry;
 
-    private final Provider<ModelEngineScriptDispatcher> dispatcher;
+    private final Provider<ModelScriptDispatcher> dispatcher;
     private final Shops plugin;
 
     @Inject
     ShopkeeperNPCFactory(SceneObjectRegistry registry, ShopManager shopManager, AuctionManager auctionManager,
                          ItemFactory itemFactory, RuneSlotDistributionRegistry runeDistributionRegistry,
-                         PurityReforgeBiasRegistry biasRegistry, Provider<ModelEngineScriptDispatcher> dispatcher,
+                         PurityReforgeBiasRegistry biasRegistry, Provider<ModelScriptDispatcher> dispatcher,
                          Shops plugin) {
         this.dispatcher = dispatcher;
         super("shops", registry);

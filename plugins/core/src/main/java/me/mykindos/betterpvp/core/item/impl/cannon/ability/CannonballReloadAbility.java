@@ -109,7 +109,7 @@ public class CannonballReloadAbility extends AbstractInteraction implements Disp
     }
 
     private boolean canUse(Player player) {
-        if (!Compatibility.MODEL_ENGINE) {
+        if (!Compatibility.GOLEM) {
             UtilMessage.message(player, "core.prefix.combat", "core.cannon.not_supported",
                     Translations.component("core.cannon.contact_admin").color(NamedTextColor.RED));
             return false;

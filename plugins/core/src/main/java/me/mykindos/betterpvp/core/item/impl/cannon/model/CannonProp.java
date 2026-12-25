@@ -1,10 +1,8 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.model;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.ModeledEntity;
-import com.ticxo.modelengine.api.model.bone.ModelBone;
+import dev.brauw.golem.api.ShownBone;
+import dev.brauw.golem.api.ShownModel;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;
@@ -64,6 +62,9 @@ public class CannonProp extends ModeledProp implements SoundProvider {
 
     public static final long COOLDOWN_LERP_OUT = 5_000L;
 
+    /** In blocks, much further than models usually show. */
+    private static final float VIEW_DISTANCE = 512;
+
     private final @NotNull CannonService service;
     private final @NotNull UUID cannonId;
     private final @Nullable UUID placedBy;
@@ -76,6 +77,8 @@ public class CannonProp extends ModeledProp implements SoundProvider {
     /** Authoritative health, mirrored onto the golem each materialization and read back after damage. */
     @Setter private double health;
 
+    /** What the body wears, or {@code null} while there is no body. */
+    private @Nullable ShownModel shownModel;
     private @Nullable CannonCycle cycle;
     private @Nullable TagBehavior healthTag;
     private @Nullable TagBehavior instructionTag;
@@ -135,22 +138,11 @@ public class CannonProp extends ModeledProp implements SoundProvider {
 
     @Override
     protected void onInit() {
-        super.onInit(); // wraps the golem in ModelEngine
-
-        final ModeledEntity modeled = getModeledEntity();
-        if (modeled != null && modeled.getModel(archetype.getModelId()).isEmpty()) {
-            final ActiveModel model = ModelEngineAPI.createActiveModel(archetype.getModelId());
-            model.setScale(properties.getSize());
-            model.setHitboxScale(properties.getSize() + 0.4);
-            model.setShadowVisible(true);
-            modeled.addModel(model, true);
-            modeled.setBaseEntityVisible(false);
-            modeled.setModelRotationLocked(false);
-            modeled.getBase().setRenderRadius(512);
-            // The backing entity is non-persistent and rebuilt from the store, so letting ModelEngine save the model
-            // would resurrect orphaned bodies the cannon record no longer knows about.
-            modeled.setSaved(false);
-        }
+        super.onInit();
+        this.shownModel = wear(archetype.getModelId());
+        shownModel.setSize((float) properties.getSize());
+        shownModel.setHitboxSize((float) (hitboxScale() / properties.getSize()));
+        shownModel.setDistance(VIEW_DISTANCE);
 
         refreshFromConfig();
 
@@ -177,6 +169,7 @@ public class CannonProp extends ModeledProp implements SoundProvider {
         // Captures whatever changed while the body existed - notably rotation, which aiming mutates every tick and so
         // is deliberately not written through on each change.
         service.persist(this);
+        this.shownModel = null;
         this.cycle = null;
         this.healthTag = null;
         this.instructionTag = null;
@@ -189,9 +182,7 @@ public class CannonProp extends ModeledProp implements SoundProvider {
             if (!isInitialized()) {
                 return null;
             }
-            final ActiveModel model = getActiveModel();
-            final double top = model == null ? getEntity().getHeight() : model.getHitboxScale().y();
-            return getEntity().getLocation().add(0, top + heightOffset, 0);
+            return getEntity().getLocation().add(0, hitboxScale() + heightOffset, 0);
         };
     }
 
@@ -240,19 +231,18 @@ public class CannonProp extends ModeledProp implements SoundProvider {
         golem.setHealth(Math.min(Math.max(health, 1), service.getCannonHealth()));
     }
 
-    public @Nullable ActiveModel getActiveModel() {
-        final ModeledEntity modeled = getModeledEntity();
-        return modeled == null ? null : modeled.getModel(archetype.getModelId()).orElse(null);
+    /** How many times its file's size the hitbox is, a little more than the model so it's easier to hit. */
+    private double hitboxScale() {
+        return properties.getSize() + 0.4;
+    }
+
+    private @NotNull Optional<Location> bone(@NotNull String id) {
+        return Optional.ofNullable(shownModel).flatMap(model -> model.getBone(id)).flatMap(ShownBone::getLocation);
     }
 
     /** Where a shot leaves the barrel, or the cannon's own location if the model has no muzzle bone. */
     public @NotNull Location getMuzzle() {
-        final ActiveModel model = getActiveModel();
-        if (model == null) {
-            return getLocation();
-        }
-        final Optional<ModelBone> bone = model.getBone("tnt_start");
-        return bone.map(modelBone -> modelBone.getLocation().clone()).orElseGet(this::getLocation);
+        return bone("tnt_start").orElseGet(this::getLocation);
     }
 
     /**
@@ -272,16 +262,11 @@ public class CannonProp extends ModeledProp implements SoundProvider {
      * @param viewer the only player to render it for, or {@code null} to render it for everyone in range
      */
     public void emitFuse(@Nullable Player viewer) {
-        final ActiveModel model = getActiveModel();
-        if (model == null) {
-            return;
-        }
-        final Optional<ModelBone> bone = model.getBone("fuse");
-        if (bone.isEmpty()) {
+        final Location location = bone("fuse").orElse(null);
+        if (location == null) {
             return;
         }
 
-        final Location location = bone.get().getLocation();
         final SoundEffect crackle = new SoundEffect("betterpvp", "prop.cannon.fuse", 1f, 1.3f);
         final ParticleBuilder flame = Particle.SMALL_FLAME.builder()
                 .location(location)

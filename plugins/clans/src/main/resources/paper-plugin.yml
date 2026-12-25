@@ -19,7 +19,7 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: true
-    ModelEngine:
+    Golem:
       load: BEFORE
       required: false
       join-classpath: true

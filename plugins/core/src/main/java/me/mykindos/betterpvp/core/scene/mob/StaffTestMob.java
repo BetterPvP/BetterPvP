@@ -4,7 +4,7 @@ import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.mob.ai.component.LookAtTargetComponent;
 import me.mykindos.betterpvp.core.scene.mob.ai.component.MeleeAttackComponent;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
+import me.mykindos.betterpvp.core.scene.behavior.ModelScriptDispatcher;
 import jakarta.inject.Provider;
 import me.mykindos.betterpvp.core.scene.mob.ai.component.RetaliateComponent;
 import me.mykindos.betterpvp.core.scene.mob.ai.component.ReturnHomeComponent;
@@ -22,15 +22,15 @@ import java.util.function.LongSupplier;
  */
 public class StaffTestMob extends SceneMob {
 
-    private final Provider<ModelEngineScriptDispatcher> dispatcher;
+    private final Provider<ModelScriptDispatcher> dispatcher;
     private final DamageEventProcessor damageEventProcessor;
 
-    public StaffTestMob(SceneObjectFactory factory, Provider<ModelEngineScriptDispatcher> dispatcher,
+    public StaffTestMob(SceneObjectFactory factory, Provider<ModelScriptDispatcher> dispatcher,
                         DamageEventProcessor damageEventProcessor) {
         this(factory, System::currentTimeMillis, dispatcher, damageEventProcessor);
     }
 
-    StaffTestMob(SceneObjectFactory factory, LongSupplier clock, Provider<ModelEngineScriptDispatcher> dispatcher,
+    StaffTestMob(SceneObjectFactory factory, LongSupplier clock, Provider<ModelScriptDispatcher> dispatcher,
                  DamageEventProcessor damageEventProcessor) {
         super(factory, EntityType.VINDICATOR, Disposition.HOSTILE, clock);
         this.dispatcher = dispatcher;

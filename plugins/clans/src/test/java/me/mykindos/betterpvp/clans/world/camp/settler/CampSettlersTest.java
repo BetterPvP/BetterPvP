@@ -1,8 +1,6 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.generator.blueprint.ModelBlueprint;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -10,6 +8,7 @@ import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.SettlerCards;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
+import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.world.construction.Job;
 import me.mykindos.betterpvp.core.world.construction.JobKind;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
@@ -32,8 +31,6 @@ import org.bukkit.util.BoundingBox;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -66,6 +63,7 @@ class CampSettlersTest {
     private final World world = mock(World.class);
     private final RegionIndex regions = mock(RegionIndex.class);
     private final StructureStatusTracker construction = mock(StructureStatusTracker.class);
+    private final Models models = mock(Models.class);
     private final AtomicLong now = new AtomicLong(1_000);
     private CampSettlers settlers;
 
@@ -73,7 +71,7 @@ class CampSettlersTest {
     void setUp() {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
         when(construction.now()).thenAnswer(invocation -> now.get());
-        settlers = new CampSettlers(store, config, service, permissions, shapes, cards, construction);
+        settlers = new CampSettlers(store, config, service, permissions, shapes, cards, construction, models);
     }
 
     private PlacedStructure place(String type, int stage, StructureCondition condition) {
@@ -288,16 +286,14 @@ class CampSettlersTest {
     void ac44_aMissingModelMeansTheDefaultLookAndAMissingSkinTheDefaultSkin() {
         final Settler worker = settler(SettlerKind.WORKER);
         final SettlerLook own = config.look(SettlerKind.WORKER, SettlerRarity.COMMON);
-        try (MockedStatic<ModelEngineAPI> modelEngine = Mockito.mockStatic(ModelEngineAPI.class)) {
-            modelEngine.when(() -> ModelEngineAPI.getBlueprint(anyString())).thenReturn(mock(ModelBlueprint.class));
-            assertEquals(own, settlers.look(SITE, worker));
+        when(models.exists(anyString())).thenReturn(true);
+        assertEquals(own, settlers.look(SITE, worker));
 
-            modelEngine.when(() -> ModelEngineAPI.getBlueprint("settler_builder")).thenReturn(null);
-            assertEquals(own.withSkin(config.defaultLook().getSkin()), settlers.look(SITE, worker), "skin missing");
+        when(models.exists("settler_builder")).thenReturn(false);
+        assertEquals(own.withSkin(config.defaultLook().getSkin()), settlers.look(SITE, worker), "skin missing");
 
-            modelEngine.when(() -> ModelEngineAPI.getBlueprint("settler_builder")).thenReturn(mock(ModelBlueprint.class));
-            modelEngine.when(() -> ModelEngineAPI.getBlueprint("scene_market_1")).thenReturn(null);
-            assertEquals(config.defaultLook(), settlers.look(SITE, worker), "model missing");
-        }
+        when(models.exists("settler_builder")).thenReturn(true);
+        when(models.exists("scene_market_1")).thenReturn(false);
+        assertEquals(config.defaultLook(), settlers.look(SITE, worker), "model missing");
     }
 }

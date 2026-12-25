@@ -1,18 +1,16 @@
 package me.mykindos.betterpvp.core.world.settler.presence;
 
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.generator.blueprint.ModelBlueprint;
-import com.ticxo.modelengine.api.model.ActiveModel;
+import dev.brauw.golem.api.ShownModel;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
+import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.scene.behavior.AmbientParticleBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.behavior.TagBehavior;
 import me.mykindos.betterpvp.core.scene.mob.animation.MobAnimation;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.content.WorldContentScope;
@@ -195,7 +193,7 @@ public class SettlerPresence implements Listener {
         npc.setAnimation(MobAnimation.WALK, look.getWalkAnimation());
         npc.setAnimation(MobAnimation.WORK, look.getWorkAnimation());
 
-        final ActiveModel model = model(npc, look);
+        final ShownModel model = model(npc, look);
         if (model != null) {
             BoneTagAnchor.addNameplate(npc, model, "head", name, kind);
             npc.addBehavior(scriptEffects.on(npc, model));
@@ -208,25 +206,22 @@ public class SettlerPresence implements Listener {
     }
 
     /** Puts the look's model on the body, or nothing when its model is not installed yet. */
-    private @Nullable ActiveModel model(@NotNull SettlerNPC npc, @NotNull SettlerLook look) {
-        if (ModelEngineAPI.getBlueprint(look.getModel()) == null) {
+    private @Nullable ShownModel model(@NotNull SettlerNPC npc, @NotNull SettlerLook look) {
+        final Models models = factory.getModels();
+        if (!models.exists(look.getModel())) {
             warnOnce("Settler model '" + look.getModel() + "' is not installed, so settlers using it show no model");
             return null;
         }
 
-        final ActiveModel model = ModelEngineAPI.createActiveModel(look.getModel());
-        model.setScale(look.getSize());
-        model.setHitboxScale(1.5);
-        model.setCanHurt(false);
-        ModelEngineHelper.bind(npc.getEntity()).addModel(model, true);
-        final ModelBlueprint skin = look.getSkin() == null ? null : ModelEngineAPI.getBlueprint(look.getSkin());
-        if (skin != null) {
-            ModelEngineHelper.remapModel(model, skin);
-        } else if (look.getSkin() != null) {
+        final ShownModel model = npc.wear(look.getModel());
+        model.setSize((float) look.getSize());
+        model.setHitboxSize((float) (1.5 / look.getSize()));
+        model.setHurtColour(null);
+        if (look.getSkin() != null && !model.setSkin(look.getSkin())) {
             warnOnce("Settler skin '" + look.getSkin() + "' is not installed, so settlers using it keep their model's own");
         }
         for (String clip : List.of(look.getIdleAnimation(), look.getWalkAnimation(), look.getWorkAnimation())) {
-            if (!ModelEngineHelper.hasAnimation(model, clip)) {
+            if (!models.hasClip(model, clip)) {
                 warnOnce("Settler model '" + look.getModel() + "' has no clip '" + clip + "', so settlers stand still for it");
             }
         }

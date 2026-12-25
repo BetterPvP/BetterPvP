@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.clans.scene;
 
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.animation.ModelState;
-import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import com.ticxo.modelengine.api.model.ActiveModel;
+import dev.brauw.golem.api.Act;
+import dev.brauw.golem.api.ShownModel;
 import me.mykindos.betterpvp.clans.clans.transport.TravelHub;
+import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
@@ -32,13 +31,11 @@ public class TravelerNPC extends ModeledNPC {
 
     @Override
     protected void onInit() {
-        super.onInit(); // ModeledNPC.onInit() wraps the entity in ModelEngine first
+        super.onInit();
 
-        final ActiveModel model = ModelEngineAPI.createActiveModel(modelName);
-        model.setHitboxScale(1.5);
-        model.getAnimationHandler().setDefaultProperty(
-                new AnimationHandler.DefaultProperty(ModelState.IDLE, "idle", 0, 0, 1));
-        getModeledEntity().addModel(model, true);
+        final ShownModel model = wear(modelName);
+        model.setHitboxSize(1.5f);
+        model.setAct(Act.IDLE, Clips.loop("idle", 0));
 
         BoneTagAnchor.addNameplate(this,
                 model,

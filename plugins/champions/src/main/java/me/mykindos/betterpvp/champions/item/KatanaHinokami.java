@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.item;
 
+import com.ticxo.modelengine.api.model.ActiveModel;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -27,7 +28,7 @@ import me.mykindos.betterpvp.core.item.component.impl.TooltipSpriteComponent;
 import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.item.config.ConfigEntry;
 import me.mykindos.betterpvp.core.item.model.WeaponItem;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
+import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.selector.entity.EntityFilters;
@@ -134,7 +135,7 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
         vfx.setLocationMutator((actor, context) ->
                 actor.getEntity().getLocation().add(actor.getEntity().getLocation().getDirection().multiply(0.5)));
         vfx.setModelConsumer(model ->
-                ModelEngineHelper.randomAnimation(model, "slash_1", "slash_2", "slash_3", "slash_4"));
+                playAnimation(model, "slash_" + UtilMath.randomInt(1, 5), 1));
         return vfx;
     }
 
@@ -146,7 +147,7 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
             return damagee.getLocation().add(direction.multiply(-0.5));
         });
         vfx.setModelConsumer(model ->
-                ModelEngineHelper.randomAnimation(model, "hit_1", "hit_2", "hit_3", "hit_4"));
+                playAnimation(model, "hit_" + UtilMath.randomInt(1, 5), 1));
         return vfx;
     }
 
@@ -154,7 +155,7 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
         final VFXInteraction vfx = new VFXInteraction(champions, "lsi_kaen_hard_slash", 15L);
         vfx.setModelConsumer(model -> {
             model.setScale(1.2);
-            ModelEngineHelper.playAnimation(model, "animation");
+            playAnimation(model, "animation", 1);
         });
         return vfx;
     }
@@ -163,9 +164,13 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
         final VFXInteraction vfx = new VFXInteraction(champions, "lsi_kaen_batto", 20L);
         vfx.setModelConsumer(model -> {
             model.setScale(1.0);
-            ModelEngineHelper.playAnimation(model, "animation", 0.2f);
+            playAnimation(model, "animation", 0.2);
         });
         return vfx;
+    }
+
+    private static void playAnimation(ActiveModel model, String animation, double speed) {
+        model.getAnimationHandler().playAnimation(animation, 0, 0, speed, true);
     }
 
     private void slashDamage(InteractionActor actor, InteractionContext context, LivingEntity target) {

@@ -9,8 +9,8 @@ Repository containing all of BetterPvP's plugins and services. [AGENTS.md](AGENT
 - [ProtocolLib](https://www.spigotmc.org/resources/protocollib.1997/) (required for some plugins)
 - [Nexo](https://www.spigotmc.org/resources/nexo.123456/) (soft, used by: Clans)
 - [MythicMobs](https://www.spigotmc.org/resources/mythicmobs.5702/) (soft, used by: Clans)
-- [Golem](https://github.com/BetterPvP/Golem) (soft, used by: Core)
-- [ModelEngine](https://www.spigotmc.org/resources/modelengine.79477/) (soft, used by: Clans, Game)
+- [Golem](https://github.com/BetterPvP/Golem) (soft, used by: Core, Clans, Shops)
+- [ModelEngine](https://www.spigotmc.org/resources/modelengine.79477/) (soft, used by: Core, Champions)
 
 - A Postgres server ([Bundled](docker))
 ## Development Setup

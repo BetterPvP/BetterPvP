@@ -13,7 +13,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | Feature | spawn | resource | camp | dungeon | event | Needs |
 |---|:-:|:-:|:-:|:-:|:-:|---|
 | AuctionHouseFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| ShopkeeperNpcFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, ModelEngine |
+| ShopkeeperNpcFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, Golem |
 | ShopsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 <!-- /shops -->
 
@@ -95,11 +95,11 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ClanWritingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanZonesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansAdminFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| ClansCannonFeature | ✓ | ✓ | ✓ | ✓ | ✓ | ModelEngine |
+| ClansCannonFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Golem |
 | ClansChampionsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Champions |
 | ClansCombatFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansItemsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| ClansSceneFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, ModelEngine |
+| ClansSceneFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, Golem |
 | ClansSettingsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansWorldContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | ExplosionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
@@ -112,7 +112,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ResourceNodesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | SailingFeature | ✓ | ✓ | ✓ |  |  | |
 | ShipsFeature | ✓ | ✓ | ✓ |  |  | |
-| SpawnCannonFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, ModelEngine |
+| SpawnCannonFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, Golem |
 | TerrainFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | TrainingMineFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | TravelHubOnJoinFeature |  |  |  |  |  | |

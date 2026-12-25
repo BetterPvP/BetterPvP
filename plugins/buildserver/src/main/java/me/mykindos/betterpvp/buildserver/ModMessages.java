@@ -240,7 +240,7 @@ class ModMessages implements PluginMessageListener, Listener {
                 .collect(Collectors.groupingBy(player -> BuildNames.of(player.getWorld()).orElseThrow(),
                         Collectors.mapping(Player::getName, Collectors.toList())));
         return new BuildPage(search, offset, found.size(), hereOf(viewer), found.stream().skip(offset).limit(PAGE)
-                .map(name -> new BuildPage.Build(name, people.getOrDefault(name, List.of()), live.getBuilds().contains(name), live.isPublished(name)))
+                .map(name -> new BuildPage.Build(name, people.getOrDefault(name, List.of()), live.getBuilds().contains(name), live.isPublished(name), structures.find(name).isPresent()))
                 .toList());
     }
 

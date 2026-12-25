@@ -4,8 +4,11 @@ import java.util.List;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
 import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -84,9 +87,24 @@ final class PublishScreen extends PanelScreen {
         }
     }
 
-    /** Back to the game, where the server says how it goes. */
+    /** Asks first, since players see it. */
     private void publish() {
-        onClose();
-        ClientPlayNetworking.send(BuildPayload.of(new PublishBuild(options.getBuild(), place == null ? null : place.getName())));
+        final Component title = place == null ? Component.translatable("betterpvp-build.publish.sure", options.getBuild())
+                : Component.translatable("betterpvp-build.publish.sure-as", options.getBuild(), place.getName());
+        final Component effect = place == null ? Component.translatable("betterpvp-build.publish.unseen")
+                : place.getLive() == null || place.getLive().equals(options.getBuild()) ? Component.translatable("betterpvp-build.publish.seen")
+                : Component.translatable("betterpvp-build.publish.replaces", place.getLive());
+        confirm(this, title, effect, new PublishBuild(options.getBuild(), place == null ? null : place.getName()));
+    }
+
+    /** Goes back to the game when it is sent, where the server says how it goes. */
+    static void confirm(Screen from, Component title, Component effect, Object message) {
+        final Minecraft client = Minecraft.getInstance();
+        client.gui.setScreen(new ConfirmScreen(sure -> {
+            client.gui.setScreen(sure ? null : from);
+            if (sure) {
+                ClientPlayNetworking.send(BuildPayload.of(message));
+            }
+        }, title, effect, Component.translatable("betterpvp-build.publish.publish"), Component.translatable("betterpvp-build.cancel")));
     }
 }

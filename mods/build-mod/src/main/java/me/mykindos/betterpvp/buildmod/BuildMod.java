@@ -34,6 +34,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -45,8 +46,10 @@ import org.jetbrains.annotations.Nullable;
 /** Says hello to every server and shows the buttons that one of ours answers with. */
 public final class BuildMod implements ClientModInitializer {
 
-    private static final int MARGIN = 8;
     private static final int GAP = 4;
+    /** Of the game's own buttons in the escape menu. */
+    private static final int MENU_WIDTH = 204;
+    private static final int HALF_WIDTH = 98;
 
     private final Outbox outbox = new Outbox();
     private final PlotView plots = new PlotView();
@@ -183,14 +186,21 @@ public final class BuildMod implements ClientModInitializer {
     }
 
     private void addButtons(Screen screen) {
-        int x = MARGIN;
-        for (Buttons.Button button : buttons) {
-            final IconButton added = new IconButton(x, screen.height - MARGIN - IconButton.SIZE,
-                    button.getIcon(), button.getLabel(), () -> press(screen, button));
+        final List<AbstractWidget> widgets = Screens.getWidgets(screen);
+        final int rows = (buttons.size() + 1) / 2;
+        final int bottom = widgets.stream().mapToInt(AbstractWidget::getBottom).max().orElse(0);
+        // In a small window the whole menu moves up
+        final int over = Math.max(0, bottom + rows * (GAP + IconButton.HEIGHT) + GAP - screen.height);
+        widgets.forEach(widget -> widget.setY(widget.getY() - over));
+        for (int index = 0; index < buttons.size(); index++) {
+            final Buttons.Button button = buttons.get(index);
+            // The last one takes the whole row when it's alone there
+            final boolean whole = index % 2 == 0 && index == buttons.size() - 1;
+            final IconButton added = new IconButton((screen.width - MENU_WIDTH) / 2 + index % 2 * (MENU_WIDTH - HALF_WIDTH),
+                    bottom - over + GAP + index / 2 * (GAP + IconButton.HEIGHT), whole ? MENU_WIDTH : HALF_WIDTH, button.getIcon(), button.getLabel(), () -> press(screen, button));
             // A build can be changed already
             added.active = visiting != null || !Press.EDIT_HERE.equals(button.getAction());
-            Screens.getWidgets(screen).add(added);
-            x += IconButton.SIZE + GAP;
+            widgets.add(added);
         }
     }
 

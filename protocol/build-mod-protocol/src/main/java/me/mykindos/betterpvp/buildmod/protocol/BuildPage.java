@@ -27,5 +27,7 @@ public class BuildPage {
         boolean live;
         /** Whether it was ever published. */
         boolean published;
+        /** Whether it holds a set of structures, each on its own plot. */
+        boolean structures;
     }
 }

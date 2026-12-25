@@ -19,7 +19,8 @@ final class BuildsList extends IronList<BuildsList.BuildRow> {
 
     private final IntConsumer request;
     private final Consumer<String> enter;
-    private final ItemStack icon = new ItemStack(Items.GRASS_BLOCK);
+    private final ItemStack world = new ItemStack(Items.GRASS_BLOCK);
+    private final ItemStack structures = new ItemStack(Items.BRICKS);
     /** The offsets asked for so far. */
     private final Set<Integer> asked = new HashSet<>();
     private int pageSize;
@@ -90,7 +91,7 @@ final class BuildsList extends IronList<BuildsList.BuildRow> {
                 requestPageOf(index);
                 return;
             }
-            graphics.fakeItem(icon, getX() + 3, getY() + 2);
+            graphics.fakeItem(build.isStructures() ? structures : world, getX() + 3, getY() + 2);
             graphics.text(minecraft.font, build.getName(), getX() + 24, textY, PanelScreen.WHITE);
             final Component state = Component.translatable("betterpvp-build.builds."
                     + (build.isLive() ? "live" : build.isPublished() ? "published" : "not-published"));

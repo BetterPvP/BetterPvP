@@ -6,6 +6,10 @@ import java.util.List;
 import java.util.Optional;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointChanged;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointTypeList;
+import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
@@ -19,6 +23,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -41,6 +46,7 @@ public final class BuildMod implements ClientModInitializer {
 
     private final Outbox outbox = new Outbox();
     private final PlotView plots = new PlotView();
+    private final DatapointView datapoints = new DatapointView();
     private List<Buttons.Button> buttons = List.of();
     /** The uploaded world the player looks around in. */
     private @Nullable Visit visiting;
@@ -62,8 +68,10 @@ public final class BuildMod implements ClientModInitializer {
             if (client.player != null) {
                 outbox.tick();
                 plots.tick(client);
+                datapoints.tick(client);
             }
         });
+        LevelRenderEvents.COLLECT_SUBMITS.register(datapoints::drawPeople);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterpvp-build", "visit"), (graphics, delta) -> {
             if (visiting != null) {
                 extractVisit(graphics, visiting.getName());
@@ -80,6 +88,7 @@ public final class BuildMod implements ClientModInitializer {
         buttons = List.of();
         visiting = null;
         plots.clear();
+        datapoints.clear();
         outbox.clear();
     }
 
@@ -108,6 +117,14 @@ public final class BuildMod implements ClientModInitializer {
             }
         } else if (message instanceof OpenScreen open && OpenScreen.STRUCTURES.equals(open.getScreen()) && plots.isIn(client)) {
             client.gui.setScreen(new StructuresScreen(plots));
+        } else if (message instanceof DatapointTypeList list) {
+            datapoints.setTypes(list.getTypes());
+        } else if (message instanceof Datapoints sent) {
+            datapoints.show(client, sent);
+        } else if (message instanceof DatapointChanged changed) {
+            datapoints.put(changed.getDatapoint());
+        } else if (message instanceof DatapointRemoved removed) {
+            datapoints.remove(removed.getId());
         } else if (message instanceof Visit visit) {
             visiting = visit.getId() == null || visit.getName() == null ? null : visit;
         } else if (message instanceof UploadStatus status) {

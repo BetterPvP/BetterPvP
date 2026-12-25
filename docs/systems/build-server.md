@@ -170,14 +170,19 @@ Quest NPCs are named in the panel and have no type.
 
 ### Changing them with the mod
 
-A builder's mod gets every type when it starts (`DatapointTypeList`) and the datapoints of the build when they enter it
-(`Datapoints`). `PutDatapoint` places or changes one and `RemoveDatapoint` deletes one. `DatapointAnswer` says what is wrong
-with it, or that it is saved, and everyone in the build gets the change.
+A builder's mod gets every type when it starts (`DatapointTypeList`) and the datapoints of the build when they enter
+it (`Datapoints`). They come again when someone saves with Mapper. `PutDatapoint` places or changes one and
+`RemoveDatapoint` deletes one. `DatapointAnswer` says what is wrong with it, or that it is saved, and everyone in the
+build gets the change.
 
 `DatapointEditor` reads and writes `dataPoints.json` for each change, so what someone saves with Mapper counts as well, and
 two people who change different datapoints lose nothing. The last one to change the same datapoint wins, and one that was
 deleted meanwhile doesn't come back. The other datapoints are written as they were read. A change also goes into the list of
 anyone who is editing that world with Mapper, since Mapper saves that list as a whole.
+
+The mod's `DatapointView` draws every datapoint near the player as its shape, with a color for each shape and gray for one
+without a type. A type with `person` shows a still figure instead, which is only drawn and never in the world. Hiding the
+interface (F1) hides them too.
 
 `DatapointChecks` is what a changed mod can't get around: the shape, required properties, how values are written, an id that
 is used once, and whether the datapoint, item, particle or map icon that a value names exists. It doesn't look at a value

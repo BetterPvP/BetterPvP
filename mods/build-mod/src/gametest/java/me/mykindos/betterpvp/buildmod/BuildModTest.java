@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -22,6 +23,11 @@ import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.CreatePlot;
+import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointChanged;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
+import me.mykindos.betterpvp.buildmod.protocol.DatapointTypeList;
+import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
 import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
@@ -42,6 +48,9 @@ import me.mykindos.betterpvp.buildmod.protocol.UploadPart;
 import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
 import me.mykindos.betterpvp.buildmod.protocol.Visit;
+import me.mykindos.betterpvp.datapoint.DatapointProperty;
+import me.mykindos.betterpvp.datapoint.DatapointType;
+import me.mykindos.betterpvp.datapoint.Shape;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
@@ -96,6 +105,7 @@ public final class BuildModTest implements FabricClientGameTest {
                 expect("the press", new Press("two"), take(context));
                 expect("an open screen after the press", null, context.computeOnClient(client -> client.gui.screen()));
 
+                seeDatapoints(context, server, connection);
                 useTheList(context, server, connection);
                 upload(context, server, connection);
 
@@ -118,6 +128,47 @@ public final class BuildModTest implements FabricClientGameTest {
                 expect("buttons after joining again", List.of(), labels(context));
             }
         }
+    }
+
+    /** One of each shape in front of the player, with two people. */
+    private static void seeDatapoints(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+        final Consumer<Object> send = message -> server.runOnServer(running ->
+                ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(message)));
+        final int[] at = context.computeOnClient(client -> {
+            client.player.setYRot(0);
+            client.player.setXRot(15);
+            return new int[]{client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ()};
+        });
+        final DatapointProperty name = DatapointProperty.of("name", DatapointProperty.Kind.TEXT, "Name", "On the nameplate").require();
+        send.accept(new DatapointTypeList(List.of(
+                DatapointType.builder().id("npc").name("NPC").group("General").person(true).shape(Shape.PERSPECTIVE).shape(Shape.POINT).property(name).build(),
+                DatapointType.builder().id("arrival").name("Arrival").group("Ships").shape(Shape.PERSPECTIVE).build(),
+                DatapointType.builder().id("flame").name("Tribal Flame").group("Clans").shape(Shape.POINT).build(),
+                DatapointType.builder().id("peace").name("No fighting").group("Clans").shape(Shape.BOX).shape(Shape.POLYGON).build(),
+                DatapointType.builder().id("route").name("Route").group("General").shape(Shape.PATH).property(DatapointProperty.id("Names it")).build(),
+                DatapointType.builder().id("broken").build())));
+        final Datapoint ada = datapoint("1", "npc", Shape.PERSPECTIVE, Map.of("name", "Ada"), at, 3, 0, 6);
+        send.accept(new Datapoints(true, List.of(), List.of(ada, datapoint("2", "npc", Shape.POINT, Map.of("name", "Tovan"), at, 5, 0, 8),
+                datapoint("3", "arrival", Shape.PERSPECTIVE, Map.of(), at, -1, 0, 6), datapoint("4", "flame", Shape.POINT, Map.of(), at, 1, 1, 6),
+                datapoint("5", "peace", Shape.BOX, Map.of(), at, -9, 0, 9, -6, 2, 12),
+                datapoint("6", "peace", Shape.POLYGON, Map.of(), at, -3, 0, 12, 0, 1, 14, 1, 0, 13, 4, 1, 15),
+                datapoint("7", "route", Shape.PATH, Map.of("id", "docks"), at, -5, 0.1, 5, -4, 0.1, 8, -2, 0.1, 9),
+                datapoint("8", null, Shape.POINT, Map.of(), at, 6, 0.5, 6), datapoint(null, "npc", Shape.POINT, Map.of(), at, 0, 0, 0))));
+        send.accept(new Datapoints(false, List.of(), List.of(datapoint("9", "flame", Shape.POINT, Map.of(), at, -3, 1, 6))));
+        context.waitTicks(10);
+        context.takeScreenshot("datapoints");
+        send.accept(new DatapointRemoved("2"));
+        send.accept(new DatapointChanged(datapoint("1", "npc", Shape.PERSPECTIVE, Map.of("name", "Oskar"), at, 5, 0, 6)));
+        context.waitTicks(5);
+        context.takeScreenshot("datapoints-changed");
+        send.accept(new Datapoints(true, List.of(), List.of()));
+    }
+
+    /** Faces the player when it faces somewhere. */
+    private static Datapoint datapoint(String id, String type, Shape shape, Map<String, String> properties, int[] at, double... positions) {
+        final List<Datapoint.Position> placed = IntStream.range(0, positions.length / 3).mapToObj(index -> new Datapoint.Position(
+                at[0] + positions[index * 3] + 0.5, at[1] + positions[index * 3 + 1], at[2] + positions[index * 3 + 2] + 0.5)).toList();
+        return new Datapoint(id, type, "spawn_" + id, shape, placed, 160, 0, properties);
     }
 
     /** Two hundred builds, of which the client only asks for the pages it shows. */

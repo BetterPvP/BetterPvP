@@ -27,7 +27,7 @@ dependencies {
     compileOnly(project(":shops"))
     compileOnly(libs.mapper)
     compileOnly(libs.packetevents)
-    compileOnly(libs.modelengine)
+    compileOnly(libs.golem)
 
     // Core loads the Dagger runtime for every plugin
     compileOnly(libs.dagger)
@@ -51,7 +51,7 @@ dependencies {
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.dagger)
     testImplementation(libs.mapper)
-    testImplementation(libs.modelengine)
+    testImplementation(libs.golem)
     testImplementation("org.mockito:mockito-core:5.23.0")
     testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

@@ -47,7 +47,7 @@ public class PointerEffect implements ShotEffect {
 
     /**
      * @param target where to hang it, resolved when the shot begins and again every tick
-     * @param model  what to show - any item, so a custom model or a ModelEngine-skinned item both work
+     * @param model  what to show - any item, so a custom model or a skinned item both work
      * @param height blocks above {@code target}
      */
     public PointerEffect(@NotNull Supplier<Location> target, @NotNull ItemStack model, double height) {

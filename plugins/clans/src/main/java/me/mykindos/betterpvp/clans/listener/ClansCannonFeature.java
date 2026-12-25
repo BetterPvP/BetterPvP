@@ -6,9 +6,9 @@ import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
  * A cannon tagged to a clan can only be placed, aimed, loaded, fired or boarded by that clan's members. Built only
- * where ModelEngine, which draws the cannons, is installed.
+ * where Golem, which draws the cannons, is installed.
  */
-@PluginAdapter("ModelEngine")
+@PluginAdapter("Golem")
 public final class ClansCannonFeature extends BaseFeature {
 
     @Inject

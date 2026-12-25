@@ -1,16 +1,14 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.animation.ModelState;
-import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.ModeledEntity;
+import dev.brauw.golem.api.Act;
+import dev.brauw.golem.api.ShownModel;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.models.Clips;
+import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.behavior.TagBehavior;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
@@ -24,16 +22,18 @@ import org.jetbrains.annotations.Nullable;
 public class SettlerModels {
 
     private final SettlerConfig config;
+    private final Models models;
 
     @Inject
-    SettlerModels(@NotNull SettlerConfig config) {
+    SettlerModels(@NotNull SettlerConfig config, @NotNull Models models) {
         this.config = config;
+        this.models = models;
     }
 
     /** Puts {@code look} on {@code npc} with a nameplate. Call from a decorator, so it is redone each time it spawns. */
     public void dress(@NotNull ModeledNPC npc, @NotNull SettlerLook look, @NotNull Component name,
                       @NotNull Component role) {
-        final ActiveModel model = model(npc, look);
+        final ShownModel model = model(npc, look);
         if (model != null) {
             BoneTagAnchor.addNameplate(npc, model, "head", name, role);
         } else {
@@ -41,25 +41,19 @@ public class SettlerModels {
         }
     }
 
-    private @Nullable ActiveModel model(@NotNull ModeledNPC npc, @NotNull SettlerLook wanted) {
-        final ModeledEntity modeled = npc.getModeledEntity();
-        if (modeled == null) {
-            return null;
-        }
-        final boolean installed = ModelEngineAPI.getBlueprint(wanted.getModel()) != null
-                && (wanted.getSkin() == null || ModelEngineAPI.getBlueprint(wanted.getSkin()) != null);
+    private @Nullable ShownModel model(@NotNull ModeledNPC npc, @NotNull SettlerLook wanted) {
+        final boolean installed = models.exists(wanted.getModel())
+                && (wanted.getSkin() == null || models.exists(wanted.getSkin()));
         final SettlerLook look = installed ? wanted : config.defaultLook();
-        if (ModelEngineAPI.getBlueprint(look.getModel()) == null) {
+        if (!models.exists(look.getModel())) {
             return null;
         }
-        final ActiveModel model = ModelEngineAPI.createActiveModel(look.getModel());
-        model.setScale(look.getSize());
-        model.setHitboxScale(1.5);
-        model.getAnimationHandler().setDefaultProperty(
-                new AnimationHandler.DefaultProperty(ModelState.IDLE, look.getIdleAnimation(), 0, 0, 1));
-        modeled.addModel(model, true);
-        if (look.getSkin() != null && ModelEngineAPI.getBlueprint(look.getSkin()) != null) {
-            ModelEngineHelper.remapModel(model, ModelEngineAPI.getBlueprint(look.getSkin()));
+        final ShownModel model = npc.wear(look.getModel());
+        model.setSize((float) look.getSize());
+        model.setHitboxSize((float) (1.5 / look.getSize()));
+        model.setAct(Act.IDLE, Clips.loop(look.getIdleAnimation(), 0));
+        if (look.getSkin() != null) {
+            model.setSkin(look.getSkin());
         }
         return model;
     }

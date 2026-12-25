@@ -6,10 +6,10 @@ import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
- * The launcher cannons at Spawn. They are drawn with ModelEngine, so a server without it builds Spawn without them.
+ * The launcher cannons at Spawn. They are drawn with Golem, so a server without it builds Spawn without them.
  */
 @PluginAdapter("Mapper")
-@PluginAdapter("ModelEngine")
+@PluginAdapter("Golem")
 public final class SpawnCannonFeature extends BaseFeature {
 
     private final HumanCannon humanCannon;

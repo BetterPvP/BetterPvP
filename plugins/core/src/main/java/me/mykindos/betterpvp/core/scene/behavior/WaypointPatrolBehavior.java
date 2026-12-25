@@ -1,12 +1,12 @@
 package me.mykindos.betterpvp.core.scene.behavior;
 
-import com.ticxo.modelengine.api.animation.ModelState;
-import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.ModeledEntity;
+import dev.brauw.golem.api.Act;
+import dev.brauw.golem.api.ShownModel;
+import dev.brauw.golem.api.Wearer;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import me.mykindos.betterpvp.core.scene.HasModeledEntity;
+import me.mykindos.betterpvp.core.models.Clips;
+import me.mykindos.betterpvp.core.scene.HasModels;
 import me.mykindos.betterpvp.core.scene.npc.NPC;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -40,9 +40,9 @@ import java.util.List;
  * entity on {@link #stop()}. Callers therefore do not need a special entity factory.
  *
  * <h3>Animation</h3>
- * Walk/idle clips are optional and are registered as ModelEngine {@link ModelState} clips, so the
- * engine drives them from the entity's own movement and only ever runs one at a time. They apply to
- * any {@link HasModeledEntity} NPC and no-op when no model is bound.
+ * Walk/idle clips are optional and are set as {@link Act}s of the models, so
+ * Golem drives them from the entity's own movement and only ever runs one at a time. They apply to
+ * any {@link HasModels} NPC and no-op when no model is bound.
  */
 public class WaypointPatrolBehavior implements SceneBehavior {
 
@@ -116,8 +116,8 @@ public class WaypointPatrolBehavior implements SceneBehavior {
      * @param waypoints     Ordered route. Must contain at least 2 entries.
      * @param mode          How to cycle after reaching the last waypoint.
      * @param speed         Movement speed multiplier (1.0 = normal walk speed).
-     * @param walkAnimation ModelEngine animation ID to play while walking, or {@code null}.
-     * @param idleAnimation ModelEngine animation ID to play while standing, or {@code null}.
+     * @param walkAnimation animation ID to play while walking, or {@code null}.
+     * @param idleAnimation animation ID to play while standing, or {@code null}.
      */
     public WaypointPatrolBehavior(NPC npc, List<Waypoint> waypoints, PatrolMode mode, double speed,
                                   @Nullable String walkAnimation, @Nullable String idleAnimation) {
@@ -322,27 +322,24 @@ public class WaypointPatrolBehavior implements SceneBehavior {
     }
 
     /**
-     * Registers walk and idle as ModelEngine <i>state</i> clips instead of playing them by hand.
-     * State clips live in the priority handler's lowest tier and are mutually exclusive - the engine
-     * picks one per tick from the entity's real movement - so idle takes over the moment the NPC stops
-     * and neither clip has to be stopped explicitly. Played by hand, walk would sit in a higher tier
-     * and mask the idle state for as long as it looped. No-op without a bound model.
+     * Makes walk and idle what the models play by themselves instead of playing them by hand. Golem picks one of the two
+     * from the entity's real movement, so idle takes over the moment the NPC stops and neither clip has to be stopped.
+     * Does nothing without a model.
      */
     private void registerStateAnimations() {
-        if (!(npc instanceof HasModeledEntity modeled)) {
+        if (!(npc instanceof HasModels modeled)) {
             return;
         }
-        final ModeledEntity modeledEntity = modeled.getModeledEntity();
-        if (modeledEntity == null) {
+        final Wearer wearer = modeled.getWearer();
+        if (wearer == null) {
             return;
         }
-        for (ActiveModel model : modeledEntity.getModels().values()) {
-            final AnimationHandler handler = model.getAnimationHandler();
+        for (ShownModel model : wearer.getModels()) {
             if (walkAnimation != null) {
-                handler.setDefaultProperty(new AnimationHandler.DefaultProperty(ModelState.WALK, walkAnimation, 0.2, 0.2, 1));
+                model.setAct(Act.WALK, Clips.loop(walkAnimation, 0.2));
             }
             if (idleAnimation != null) {
-                handler.setDefaultProperty(new AnimationHandler.DefaultProperty(ModelState.IDLE, idleAnimation, 0.2, 0.2, 1));
+                model.setAct(Act.IDLE, Clips.loop(idleAnimation, 0.2));
             }
         }
     }

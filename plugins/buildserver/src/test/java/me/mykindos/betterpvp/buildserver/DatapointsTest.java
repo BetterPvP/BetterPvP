@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.buildserver;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,6 +17,7 @@ import dev.brauw.mapper.region.RegionColor;
 import dev.brauw.mapper.region.RegionOptions;
 import dev.brauw.mapper.session.event.RegionsSavedEvent;
 import io.papermc.paper.entity.TeleportFlag;
+import io.papermc.paper.event.player.PlayerFailMoveEvent;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,6 +29,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
+import me.mykindos.betterpvp.buildmod.protocol.Center;
 import me.mykindos.betterpvp.buildmod.protocol.Choices;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointAnswer;
@@ -37,7 +40,9 @@ import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.FindDatapoints;
+import me.mykindos.betterpvp.buildmod.protocol.GoTo;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
 import me.mykindos.betterpvp.datapoint.Shape;
@@ -48,6 +53,7 @@ import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Vector;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -188,6 +194,73 @@ class DatapointsTest {
         say(theo, new RemoveDatapoint(berth.getId()));
         assertEquals(new DatapointRemoved(berth.getId()), toMira.getLast());
         assertTrue(MapperFiles.allDatapoints(mira.getWorld()).isEmpty());
+    }
+
+    @Test
+    @DisplayName("can be gone to, and Go looks at them")
+    void goTo() {
+        final String berth = place(berth("north")).getId();
+        final String area = place(datapoint("dock", Shape.BOX, Map.of(), 100, 10, 100, 120, 14, 110)).getId();
+        theo.setAllowFlight(true);
+        for (String id : List.of(berth, area)) {
+            say(theo, new GoTo(id));
+            final Location at = theo.getEyeLocation();
+            final Vector target = id.equals(berth) ? new Vector(-3.5, 64.5, 2.5) : new Vector(110, 12, 105);
+            assertEquals(0, at.getDirection().angle(target.subtract(at.toVector())), 0.05, () -> at + " to " + id);
+            assertTrue(theo.isFlying());
+        }
+        final Location there = theo.getLocation();
+        say(theo, new GoTo("nothing"));
+        assertEquals(there, theo.getLocation());
+    }
+
+    @Test
+    @DisplayName("can be placed from the middle of a block, with negative coordinates too")
+    void center() {
+        for (double[] at : new double[][]{{3.2, 64.7, 8.9}, {-3.2, -12.3, -0.1}}) {
+            mira.teleport(new Location(mira.getWorld(), at[0], at[1], at[2], 30, 40));
+            say(mira, new Center(false));
+            final Location floor = new Location(mira.getWorld(), Math.floor(at[0]) + 0.5, Math.floor(at[1]), Math.floor(at[2]) + 0.5, 30, 40);
+            assertEquals(floor, mira.getLocation());
+            say(mira, new Center(true));
+            assertEquals(floor.add(0, 0.5, 0), mira.getLocation());
+        }
+    }
+
+    @Test
+    @DisplayName("can be reached through blocks by builders in a build, and by nobody else")
+    void noclip() {
+        assertFalse(isLetThrough(mira));
+        say(mira, new Noclip(true));
+        assertEquals(new Noclip(true), toMira.getLast());
+        assertTrue(mira.isFlying());
+        assertTrue(isLetThrough(mira));
+        assertFalse(isLetThrough(theo));
+
+        final World lobby = server.getWorlds().getFirst();
+        mira.teleport(lobby.getSpawnLocation());
+        assertTrue(toMira.contains(new Noclip(false)));
+        assertFalse(isLetThrough(mira));
+        toMira.clear();
+        say(mira, new Noclip(true));
+        final Location there = mira.getLocation();
+        say(mira, new Center(true));
+        assertEquals(List.of(), toMira);
+        assertEquals(there, mira.getLocation());
+
+        final List<Object> toVisitor = new ArrayList<>();
+        final PlayerMock visitor = join("Visitor", toVisitor);
+        visitor.teleport(theo.getLocation());
+        say(visitor, new Noclip(true));
+        assertFalse(isLetThrough(visitor));
+        assertEquals(List.of(), toVisitor);
+    }
+
+    private static boolean isLetThrough(PlayerMock player) {
+        final PlayerFailMoveEvent event = new PlayerFailMoveEvent(player, PlayerFailMoveEvent.FailReason.CLIPPED_INTO_BLOCK, false, true,
+                player.getLocation(), player.getLocation().add(1, 0, 0));
+        event.callEvent();
+        return event.isAllowed();
     }
 
     @Test

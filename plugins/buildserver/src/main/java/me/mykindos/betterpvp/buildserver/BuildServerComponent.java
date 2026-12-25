@@ -23,6 +23,8 @@ interface BuildServerComponent {
 
     ModMessages modMessages();
 
+    Movement movement();
+
     Visits visits();
 
     @Component.Factory

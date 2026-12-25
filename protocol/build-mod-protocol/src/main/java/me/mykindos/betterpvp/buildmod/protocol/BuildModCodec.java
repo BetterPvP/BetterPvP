@@ -49,7 +49,10 @@ public final class BuildModCodec {
             Map.entry("remove-datapoint", RemoveDatapoint.class),
             Map.entry("datapoint-removed", DatapointRemoved.class),
             Map.entry("find-choices", FindChoices.class),
-            Map.entry("choices", Choices.class));
+            Map.entry("choices", Choices.class),
+            Map.entry("go-to", GoTo.class),
+            Map.entry("center", Center.class),
+            Map.entry("noclip", Noclip.class));
 
     private BuildModCodec() {
     }

@@ -92,5 +92,18 @@
   "key.category.betterpvp-build.datapoints": "データポイント",
   "key.betterpvp-build.bar": "データポイントバー",
   "key.betterpvp-build.finish": "形を完了",
-  "betterpvp-build.datapoint.too-long": "長すぎて保存できません"
+  "betterpvp-build.datapoint.too-long": "長すぎて保存できません",
+  "betterpvp-build.datapoints.title": "データポイント",
+  "betterpvp-build.datapoints.all": "すべて",
+  "betterpvp-build.datapoints.points": "点",
+  "betterpvp-build.datapoints.areas": "範囲",
+  "betterpvp-build.datapoints.needed": "まだ必要",
+  "betterpvp-build.datapoints.place": "設置",
+  "betterpvp-build.datapoints.go": "移動",
+  "betterpvp-build.datapoints.away": "%s ブロック先",
+  "betterpvp-build.bar.next": "次：%s",
+  "key.betterpvp-build.noclip": "ブロックをすり抜けて飛ぶ",
+  "key.betterpvp-build.floor": "床の中央に立つ",
+  "key.betterpvp-build.middle": "ブロックの中央に立つ",
+  "key.betterpvp-build.list": "データポイント一覧"
 }

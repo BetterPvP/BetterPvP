@@ -39,6 +39,18 @@ final class DatapointDraft {
         place(saved.getPositions(), saved.getYaw(), saved.getPitch());
     }
 
+    /** A new one with the same type and properties. An id has to stay the only one, so it isn't copied. */
+    DatapointDraft copy() {
+        final DatapointDraft copy = new DatapointDraft(shape);
+        copy.type = type;
+        copy.name = name;
+        copy.properties.putAll(properties);
+        if (type != null) {
+            type.getProperties().stream().filter(property -> property.getKind() == DatapointProperty.Kind.ID).map(DatapointProperty::getKey).forEach(copy.properties::remove);
+        }
+        return copy;
+    }
+
     void place(List<Datapoint.Position> positions, float yaw, float pitch) {
         this.positions = positions;
         this.yaw = yaw;

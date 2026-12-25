@@ -8,6 +8,7 @@
   "entrypoints": {
     "client": ["me.mykindos.betterpvp.buildmod.BuildMod"]
   },
+  "mixins": ["betterpvp-build.mixins.json"],
   "depends": {
     "minecraft": "~26.3",
     "fabricloader": ">=0.20.1",

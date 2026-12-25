@@ -92,5 +92,18 @@
   "key.category.betterpvp-build.datapoints": "Titik data",
   "key.betterpvp-build.bar": "Bar titik data",
   "key.betterpvp-build.finish": "Selesaikan bentuk",
-  "betterpvp-build.datapoint.too-long": "Ini terlalu panjang untuk disimpan"
+  "betterpvp-build.datapoint.too-long": "Ini terlalu panjang untuk disimpan",
+  "betterpvp-build.datapoints.title": "Titik data",
+  "betterpvp-build.datapoints.all": "Semua",
+  "betterpvp-build.datapoints.points": "Titik",
+  "betterpvp-build.datapoints.areas": "Kawasan",
+  "betterpvp-build.datapoints.needed": "Masih diperlukan",
+  "betterpvp-build.datapoints.place": "Letak",
+  "betterpvp-build.datapoints.go": "Pergi",
+  "betterpvp-build.datapoints.away": "%s blok jauhnya",
+  "betterpvp-build.bar.next": "Seterusnya: %s",
+  "key.betterpvp-build.noclip": "Terbang menembusi blok",
+  "key.betterpvp-build.floor": "Pusatkan di lantai",
+  "key.betterpvp-build.middle": "Pusatkan dalam blok",
+  "key.betterpvp-build.list": "Senarai titik data"
 }

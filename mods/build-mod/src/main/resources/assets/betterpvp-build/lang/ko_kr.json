@@ -92,5 +92,18 @@
   "key.category.betterpvp-build.datapoints": "데이터 포인트",
   "key.betterpvp-build.bar": "데이터 포인트 바",
   "key.betterpvp-build.finish": "도형 완료",
-  "betterpvp-build.datapoint.too-long": "너무 길어서 저장할 수 없습니다"
+  "betterpvp-build.datapoint.too-long": "너무 길어서 저장할 수 없습니다",
+  "betterpvp-build.datapoints.title": "데이터 포인트",
+  "betterpvp-build.datapoints.all": "전체",
+  "betterpvp-build.datapoints.points": "점",
+  "betterpvp-build.datapoints.areas": "영역",
+  "betterpvp-build.datapoints.needed": "아직 필요함",
+  "betterpvp-build.datapoints.place": "배치",
+  "betterpvp-build.datapoints.go": "이동",
+  "betterpvp-build.datapoints.away": "%s블록 거리",
+  "betterpvp-build.bar.next": "다음: %s",
+  "key.betterpvp-build.noclip": "블록 통과 비행",
+  "key.betterpvp-build.floor": "바닥 중앙에 서기",
+  "key.betterpvp-build.middle": "블록 중앙에 서기",
+  "key.betterpvp-build.list": "데이터 포인트 목록"
 }

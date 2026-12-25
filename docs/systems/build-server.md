@@ -190,6 +190,14 @@ corner or a point, Enter finishes a polygon or a path, and a right click takes b
 datapoint that is aimed at. `DatapointScreen` builds its fields from the properties of the type, `DatapointPicks` has the
 lists it opens, and `DatapointDraft` holds what is filled in, with the properties that no type knows.
 
+A middle click copies the type and properties of a datapoint for the next one. An id has to stay the only one, so it isn't
+copied. `DatapointsScreen` (C) lists what the build still needs and every datapoint by type, and takes someone to one (`GoTo`).
+
+`Movement` on the server decides about everything that moves a builder: noclip (N, `Noclip`), standing in the middle of a block
+(Z on the floor, X halfway up, `Center`) and `GoTo`. None of it works outside a build. With noclip on it allows the moves that
+Paper would undo, and the mod only turns it on when the server says so. `PlayerMixin` then gives the player the game's own
+way of moving through blocks, and `NoclipMode` keeps them flying. Noclip ends when they leave the build.
+
 `DatapointChecks` is what a changed mod can't get around: the shape, required properties, how values are written, an id that
 is used once, and whether the datapoint, item, particle or map icon that a value names exists. It doesn't look at a value
 that was already saved that way, so an old datapoint can still be moved. `PropertyValues` knows Minecraft's own names and

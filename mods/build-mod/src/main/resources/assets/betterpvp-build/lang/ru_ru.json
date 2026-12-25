@@ -92,5 +92,18 @@
   "key.category.betterpvp-build.datapoints": "Точки данных",
   "key.betterpvp-build.bar": "Панель точек данных",
   "key.betterpvp-build.finish": "Завершить фигуру",
-  "betterpvp-build.datapoint.too-long": "Слишком длинно для сохранения"
+  "betterpvp-build.datapoint.too-long": "Слишком длинно для сохранения",
+  "betterpvp-build.datapoints.title": "Точки данных",
+  "betterpvp-build.datapoints.all": "Все",
+  "betterpvp-build.datapoints.points": "Точки",
+  "betterpvp-build.datapoints.areas": "Области",
+  "betterpvp-build.datapoints.needed": "Ещё нужно",
+  "betterpvp-build.datapoints.place": "Разместить",
+  "betterpvp-build.datapoints.go": "Перейти",
+  "betterpvp-build.datapoints.away": "Расстояние в блоках: %s",
+  "betterpvp-build.bar.next": "Далее: %s",
+  "key.betterpvp-build.noclip": "Полёт сквозь блоки",
+  "key.betterpvp-build.floor": "По центру на полу",
+  "key.betterpvp-build.middle": "По центру блока",
+  "key.betterpvp-build.list": "Список точек данных"
 }

@@ -159,6 +159,12 @@ class DatapointEditor {
         }
     }
 
+    /** One of the datapoints of a build. */
+    Optional<Datapoint> find(World world, String id) {
+        return BuildNames.of(world).flatMap(build -> read(world)).stream().flatMap(List::stream)
+                .filter(datapoint -> datapoint.getId().toString().equals(id)).findAny().map(this::toMessage);
+    }
+
     private Datapoint toMessage(Region region) {
         return SavedDatapoints.read(region, catalog.of(region).orElse(null));
     }

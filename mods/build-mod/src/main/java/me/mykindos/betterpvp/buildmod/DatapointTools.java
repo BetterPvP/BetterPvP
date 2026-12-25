@@ -2,16 +2,21 @@ package me.mykindos.betterpvp.buildmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import me.mykindos.betterpvp.buildmod.protocol.Center;
 import me.mykindos.betterpvp.buildmod.protocol.Choices;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointAnswer;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
+import me.mykindos.betterpvp.buildmod.protocol.GoTo;
+import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
 import me.mykindos.betterpvp.datapoint.DatapointProperty;
@@ -46,23 +51,33 @@ final class DatapointTools {
     @Getter
     private final DatapointView view;
     private final KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("betterpvp-build", "datapoints"));
-    private final KeyMapping swap = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.betterpvp-build.bar", InputConstants.KEY_B, category));
-    private final KeyMapping finish = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.betterpvp-build.finish", InputConstants.KEY_RETURN, category));
+    private final KeyMapping swap = key("bar", InputConstants.KEY_B);
+    private final KeyMapping noclip = key("noclip", InputConstants.KEY_N);
+    private final KeyMapping floor = key("floor", InputConstants.KEY_Z);
+    private final KeyMapping middle = key("middle", InputConstants.KEY_X);
+    private final KeyMapping list = key("list", InputConstants.KEY_C);
+    private final KeyMapping finish = key("finish", InputConstants.KEY_RETURN);
     /** The types that were placed last, the newest first. */
     @Getter
     private final List<DatapointType> recent = new ArrayList<>();
+    /** The groups of the list that stay unfolded. What the build needs is one of them. */
+    private final Set<String> unfolded = new HashSet<>(Set.of(DatapointsScreen.NEEDED));
     private boolean on;
     @Getter
     private Shape shape = Shape.POINT;
     /** The spots clicked so far, for a shape that takes more than one. */
     private final List<Vec3> drawn = new ArrayList<>();
-    /** The datapoint that gets another place. */
-    private @Nullable DatapointDraft moving;
+    /** What the next place is for: one that moves, or a copy. Null for a new datapoint. */
+    private @Nullable DatapointDraft pending;
     private int request;
     /** What the last request was sent from. */
     private @Nullable DatapointScreen saving;
     private @Nullable FindChoices asked;
     private @Nullable Choices choices;
+
+    private KeyMapping key(String name, int key) {
+        return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.betterpvp-build." + name, key, category));
+    }
 
     void register() {
         // Before the game looks at the keys
@@ -84,6 +99,7 @@ final class DatapointTools {
         HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, hotbar -> (graphics, delta) -> {
             if (isOn(Minecraft.getInstance())) {
                 DatapointBar.extract(graphics, shape, label());
+                DatapointBar.extractTools(graphics, List.of(noclip, floor, middle, list));
             } else {
                 hotbar.extractRenderState(graphics, delta);
             }
@@ -95,8 +111,8 @@ final class DatapointTools {
     }
 
     private Component label() {
-        if (moving != null) {
-            return Component.translatable("betterpvp-build.bar.move", view.nameOf(moving.toMessage()));
+        if (pending != null) {
+            return Component.translatable("betterpvp-build.bar." + (pending.getId() == null ? "next" : "move"), view.nameOf(pending.toMessage()));
         }
         final Component name = Component.translatable("betterpvp-build.shape." + shape.name().toLowerCase(Locale.ROOT));
         return canFinish() ? Component.translatable("betterpvp-build.bar.finish", name, finish.getTranslatedKeyMessage()) : name;
@@ -107,9 +123,26 @@ final class DatapointTools {
             on = !on && view.isShown(client);
             reset();
         }
+        while (noclip.consumeClick()) {
+            if (view.isShown(client)) {
+                ClientPlayNetworking.send(BuildPayload.of(new Noclip(!NoclipMode.isOn())));
+            }
+        }
         if (!isOn(client)) {
             reset();
             return;
+        }
+        while (floor.consumeClick()) {
+            ClientPlayNetworking.send(BuildPayload.of(new Center(false)));
+        }
+        while (middle.consumeClick()) {
+            ClientPlayNetworking.send(BuildPayload.of(new Center(true)));
+        }
+        while (list.consumeClick()) {
+            client.gui.setScreen(new DatapointsScreen(this, unfolded));
+        }
+        while (client.options.keyPickItem.consumeClick()) {
+            view.aimedAt(client).ifPresent(datapoint -> prepare(new DatapointDraft(datapoint, view.typeOf(datapoint)).copy()));
         }
         for (int slot = 0; slot < client.options.keyHotbarSlots.length; slot++) {
             while (client.options.keyHotbarSlots[slot].consumeClick()) {
@@ -128,7 +161,7 @@ final class DatapointTools {
         }
         client.options.keyUse.setDown(false);
         // These would change the inventory behind the bar
-        while (client.options.keyPickItem.consumeClick() || client.options.keyDrop.consumeClick() || client.options.keySwapOffhand.consumeClick()) {
+        while (client.options.keyDrop.consumeClick() || client.options.keySwapOffhand.consumeClick()) {
             // Taking the click is all
         }
     }
@@ -148,7 +181,7 @@ final class DatapointTools {
 
     private void reset() {
         drawn.clear();
-        moving = null;
+        pending = null;
     }
 
     private void choose(int index) {
@@ -182,18 +215,20 @@ final class DatapointTools {
 
     /** Opens the properties of a new datapoint. One that moves keeps what it has. */
     private void place(Minecraft client) {
-        final DatapointDraft draft = moving == null ? new DatapointDraft(shape) : moving;
+        final DatapointDraft draft = pending == null ? new DatapointDraft(shape) : pending;
         final boolean faces = shape == Shape.PERSPECTIVE;
         draft.place(drawn.stream().map(at -> new Datapoint.Position(round(at.x), round(at.y), round(at.z))).toList(),
                 faces ? client.player.getYRot() % 360 : 0, faces ? client.player.getXRot() : 0);
         final DatapointScreen screen = new DatapointScreen(this, draft);
-        final boolean isNew = moving == null;
+        final boolean isNew = pending == null;
         reset();
-        if (isNew) {
-            client.gui.setScreen(screen);
-            screen.pickType();
-        } else {
+        if (draft.getId() != null) {
             screen.save();
+            return;
+        }
+        client.gui.setScreen(screen);
+        if (isNew) {
+            screen.pickType();
         }
     }
 
@@ -205,8 +240,8 @@ final class DatapointTools {
     private void useAt(Minecraft client) {
         if (!drawn.isEmpty()) {
             drawn.removeLast();
-        } else if (moving != null) {
-            moving = null;
+        } else if (pending != null) {
+            pending = null;
         } else {
             view.aimedAt(client).ifPresent(datapoint -> client.gui.setScreen(new DatapointScreen(this, new DatapointDraft(datapoint, view.typeOf(datapoint)))));
         }
@@ -218,7 +253,7 @@ final class DatapointTools {
             view.marked = null;
             return;
         }
-        view.marked = drawn.isEmpty() && moving == null ? view.aimedAt(client).map(Datapoint::getId).orElse(null) : null;
+        view.marked = drawn.isEmpty() && pending == null ? view.aimedAt(client).map(Datapoint::getId).orElse(null) : null;
         final List<Vec3> positions = Stream.concat(drawn.stream(), Stream.of(spot(client))).toList();
         if (shape != Shape.PERSPECTIVE) {
             view.preview(shape, positions);
@@ -226,9 +261,26 @@ final class DatapointTools {
     }
 
     void move(DatapointDraft draft) {
-        choose(draft.getShape().ordinal());
-        moving = draft;
+        prepare(draft);
         Minecraft.getInstance().gui.setScreen(null);
+    }
+
+    /** Makes the next place one for this draft. */
+    private void prepare(DatapointDraft draft) {
+        choose(draft.getShape().ordinal());
+        pending = draft;
+    }
+
+    /** Makes the next datapoint one of a type, in the shape that is chosen if it can have that. */
+    void placeNext(DatapointType type) {
+        final DatapointDraft draft = new DatapointDraft(type.getShapes().contains(shape) ? shape : type.getShapes().iterator().next());
+        draft.become(type);
+        move(draft);
+    }
+
+    void goTo(Datapoint datapoint) {
+        Minecraft.getInstance().gui.setScreen(null);
+        ClientPlayNetworking.send(BuildPayload.of(new GoTo(datapoint.getId())));
     }
 
     void save(DatapointScreen screen, DatapointDraft draft) {

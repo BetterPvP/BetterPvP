@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
+import me.mykindos.betterpvp.buildmod.protocol.Center;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.CreatePlot;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointTypeList;
@@ -24,8 +25,10 @@ import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.FindDatapoints;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
+import me.mykindos.betterpvp.buildmod.protocol.GoTo;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
+import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
@@ -65,12 +68,14 @@ class ModMessages implements PluginMessageListener, Listener {
     private final DatapointCatalog datapointCatalog;
     private final DatapointEditor datapoints;
     private final PropertyValues values;
+    private final Movement movement;
 
     @Inject
     ModMessages(BuildServerPlugin plugin, Builds builds, LivePlaces live, BuildEntrance entrance, UploadReceiver receiver,
                 UploadLibrary library, Clipboards clipboards, Visits visits, Publisher publisher,
                 StructureWorlds structures, StructureList structureList, StructurePublisher structurePublisher,
-                PlotEditor plotEditor, DatapointCatalog datapointCatalog, DatapointEditor datapoints, PropertyValues values) {
+                PlotEditor plotEditor, DatapointCatalog datapointCatalog, DatapointEditor datapoints, PropertyValues values,
+                Movement movement) {
         this.plugin = plugin;
         this.builds = builds;
         this.live = live;
@@ -87,6 +92,7 @@ class ModMessages implements PluginMessageListener, Listener {
         this.datapointCatalog = datapointCatalog;
         this.datapoints = datapoints;
         this.values = values;
+        this.movement = movement;
     }
 
     void register() {
@@ -111,6 +117,9 @@ class ModMessages implements PluginMessageListener, Listener {
             case PutDatapoint put -> datapoints.put(player, put);
             case RemoveDatapoint remove -> datapoints.remove(player, remove.getId());
             case FindChoices find when find.getSearch() != null -> send(player, values.find(find));
+            case GoTo go when go.getId() != null -> movement.goTo(player, go.getId());
+            case Center center -> movement.center(player, center);
+            case Noclip noclip -> movement.switchNoclip(player, noclip.isOn());
             case Press press when Press.STRUCTURES.equals(press.getAction()) || Press.PUBLISH.equals(press.getAction()) && structures.find(player.getWorld()).isPresent() ->
                     send(player, new OpenScreen(OpenScreen.STRUCTURES));
             case Press press when Press.PUBLISH.equals(press.getAction()) && publisher.canPublish(player) -> publisher.offer(player);

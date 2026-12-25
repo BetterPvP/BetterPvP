@@ -92,5 +92,18 @@
   "key.category.betterpvp-build.datapoints": "Datenpunkte",
   "key.betterpvp-build.bar": "Datenpunktleiste",
   "key.betterpvp-build.finish": "Form abschließen",
-  "betterpvp-build.datapoint.too-long": "Das ist zu lang zum Speichern"
+  "betterpvp-build.datapoint.too-long": "Das ist zu lang zum Speichern",
+  "betterpvp-build.datapoints.title": "Datenpunkte",
+  "betterpvp-build.datapoints.all": "Alle",
+  "betterpvp-build.datapoints.points": "Punkte",
+  "betterpvp-build.datapoints.areas": "Bereiche",
+  "betterpvp-build.datapoints.needed": "Noch nötig",
+  "betterpvp-build.datapoints.place": "Platzieren",
+  "betterpvp-build.datapoints.go": "Hin",
+  "betterpvp-build.datapoints.away": "%s Blöcke entfernt",
+  "betterpvp-build.bar.next": "Nächster: %s",
+  "key.betterpvp-build.noclip": "Durch Blöcke fliegen",
+  "key.betterpvp-build.floor": "Auf dem Boden zentrieren",
+  "key.betterpvp-build.middle": "Im Block zentrieren",
+  "key.betterpvp-build.list": "Liste der Datenpunkte"
 }

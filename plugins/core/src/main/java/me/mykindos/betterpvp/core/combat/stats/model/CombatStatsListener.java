@@ -73,6 +73,8 @@ public abstract class CombatStatsListener<T extends CombatData> implements Liste
                     return null;
                 });
             } else {
+                // Queued first, so whoever waits for the save promise finds the attackers in the next periodic save
+                statsRepositories.forEach((player, repository) -> repository.saveAsync(player));
                 getAssignedRepository().saveNowAsync(victim.getUniqueId()).whenComplete((v, t) -> {
                     if (t != null) {
                         event.getSavePromise().completeExceptionally(t);
@@ -83,7 +85,6 @@ public abstract class CombatStatsListener<T extends CombatData> implements Liste
                     log.error("Failed to save combat stats", ex).submit();
                     return null;
                 });
-                statsRepositories.forEach((player, repository) -> repository.saveAsync(player));
             }
 
             // Update leaderboard

@@ -105,5 +105,9 @@
   "key.betterpvp-build.noclip": "الطيران عبر الكتل",
   "key.betterpvp-build.floor": "التوسيط على الأرض",
   "key.betterpvp-build.middle": "التوسيط داخل الكتلة",
-  "key.betterpvp-build.list": "قائمة نقاط البيانات"
+  "key.betterpvp-build.list": "قائمة نقاط البيانات",
+  "betterpvp-build.pick.model": "اختر نموذجًا",
+  "betterpvp-build.bar.model": "التمرير للتدوير، مع Shift للحجم",
+  "betterpvp-build.pick.models": "كل النماذج",
+  "betterpvp-build.shape.model": "نموذج"
 }

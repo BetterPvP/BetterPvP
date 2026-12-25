@@ -105,5 +105,9 @@
   "key.betterpvp-build.noclip": "Volar a través de bloques",
   "key.betterpvp-build.floor": "Centrar en el suelo",
   "key.betterpvp-build.middle": "Centrar en el bloque",
-  "key.betterpvp-build.list": "Lista de puntos de datos"
+  "key.betterpvp-build.list": "Lista de puntos de datos",
+  "betterpvp-build.pick.model": "Elige un modelo",
+  "betterpvp-build.bar.model": "Rueda: girar, con Mayús: tamaño",
+  "betterpvp-build.pick.models": "Todos los modelos",
+  "betterpvp-build.shape.model": "Modelo"
 }

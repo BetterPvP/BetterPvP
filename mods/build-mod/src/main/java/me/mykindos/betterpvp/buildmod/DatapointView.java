@@ -45,6 +45,8 @@ final class DatapointView {
     private @Nullable ClientLevel level;
     /** The id of the one that the player aims at with the tools. */
     @Nullable String marked;
+    /** Whether models are marked, and can be aimed at instead of datapoints. */
+    boolean modelsShown;
     /** Stands in for everyone, one after the other. It isn't in the world, so nothing can touch it. */
     private @Nullable ClientMannequin figure;
 
@@ -87,8 +89,10 @@ final class DatapointView {
         return client.level != null && client.level == level && client.player != null && !client.gui.hud.isHidden();
     }
 
+    /** Models show by themselves, so they are only marked for who works on them. */
     private Collection<Placed> near(Vec3 eye) {
-        return datapoints.values().stream().filter(placed -> placed.bounds.distanceToSqr(eye) < FURTHEST * FURTHEST).toList();
+        return datapoints.values().stream().filter(placed -> modelsShown || !isModel(placed))
+                .filter(placed -> placed.bounds.distanceToSqr(eye) < FURTHEST * FURTHEST).toList();
     }
 
     Collection<DatapointType> getTypes() {
@@ -96,7 +100,15 @@ final class DatapointView {
     }
 
     @Nullable DatapointType typeOf(Datapoint datapoint) {
-        return types.get(datapoint.getType());
+        return typeOf(datapoint.getType());
+    }
+
+    @Nullable DatapointType typeOf(@Nullable String id) {
+        return types.get(id);
+    }
+
+    private static boolean isModel(Placed placed) {
+        return Datapoint.MODEL.equals(placed.datapoint.getType());
     }
 
     /** Whether the build has one of a type. */
@@ -117,8 +129,13 @@ final class DatapointView {
 
     /** The ids of the datapoints of a type, which other datapoints name them by. */
     List<String> idsOf(String type) {
+        return valuesOf(type, "id");
+    }
+
+    /** What the datapoints of a type have as a property. */
+    List<String> valuesOf(String type, String property) {
         return datapoints.values().stream().filter(placed -> placed.datapoint.getType() != null && placed.datapoint.getType().equals(type))
-                .map(placed -> placed.datapoint.getProperties().get("id")).filter(Objects::nonNull).distinct().sorted().toList();
+                .map(placed -> placed.datapoint.getProperties().get(property)).filter(Objects::nonNull).distinct().sorted().toList();
     }
 
     /** What the player looks at or stands in. The smallest part counts, so that a corner of a path inside an area can be reached. */
@@ -127,7 +144,7 @@ final class DatapointView {
         final HitResult hit = client.player.pick(FURTHEST, 1, false);
         // Something in a wall can be aimed at as well
         final Vec3 end = hit.getLocation().add(client.player.getLookAngle());
-        return near(eye).stream().flatMap(placed -> placed.space(isPerson(placed.datapoint)).filter(box -> box.contains(eye) || box.clip(eye, end).isPresent())
+        return near(eye).stream().filter(placed -> isModel(placed) == modelsShown).flatMap(placed -> placed.space(isPerson(placed.datapoint)).filter(box -> box.contains(eye) || box.clip(eye, end).isPresent())
                         .map(box -> Map.entry(placed.datapoint, box.getSize())))
                 .min(Map.Entry.comparingByValue()).map(Map.Entry::getKey);
     }
@@ -137,7 +154,10 @@ final class DatapointView {
         if (isShown(client)) {
             near(client.player.getEyePosition()).forEach(placed -> {
                 draw(placed);
-                label(placed);
+                // A build can have hundreds of models
+                if (!isModel(placed) || placed.datapoint.getId().equals(marked)) {
+                    label(placed);
+                }
             });
         }
     }
@@ -165,7 +185,8 @@ final class DatapointView {
                     break;
                 }
                 final Vec3 from = placed.bounds.getCenter();
-                Gizmos.cuboid(placed.bounds, GizmoStyle.strokeAndFill(color, LINE, inside(color)));
+                // The real model stands in its box
+                Gizmos.cuboid(placed.bounds, isModel(placed) ? GizmoStyle.stroke(color, LINE) : GizmoStyle.strokeAndFill(color, LINE, inside(color)));
                 if (datapoint.getShape() == Shape.PERSPECTIVE) {
                     Gizmos.arrow(from, from.add(Vec3.directionFromRotation(datapoint.getPitch(), datapoint.getYaw()).scale(1.2)), color, LINE);
                 }
@@ -213,7 +234,8 @@ final class DatapointView {
             return datapoint.getName();
         }
         return type.getProperties().stream()
-                .filter(property -> property.getKind() == DatapointProperty.Kind.ID || property.getKey().equals("name") || property.getKey().equals(type.getRegionProperty()))
+                .filter(property -> property.getKind() == DatapointProperty.Kind.ID || property.getKey().equals("name")
+                        || property.getKey().equals("model") && type.getId().equals(Datapoint.MODEL) || property.getKey().equals(type.getRegionProperty()))
                 .map(property -> datapoint.getProperties().get(property.getKey())).filter(Objects::nonNull).findFirst()
                 .map(value -> type.getName() + ": " + value).orElse(type.getName());
     }
@@ -289,7 +311,10 @@ final class DatapointView {
             this.positions = datapoint.getPositions().stream().map(at -> new Vec3(at.getX(), at.getY(), at.getZ())).toList();
             this.bounds = switch (datapoint.getShape()) {
                 case POINT -> AABB.ofSize(positions.getFirst(), 0.3, 0.3, 0.3);
-                case PERSPECTIVE -> AABB.ofSize(positions.getFirst(), 0.6, 0.6, 0.6).move(0, 0.3, 0);
+                case PERSPECTIVE -> {
+                    final double wide = isModel(this) ? ModelTool.sizeOf(datapoint.getProperties()) : 0.6;
+                    yield AABB.ofSize(positions.getFirst(), wide, wide, wide).move(0, wide / 2, 0);
+                }
                 case BOX, POLYGON -> positions.stream().map(at -> blocks(at, at)).reduce(AABB::minmax).orElseThrow();
                 case PATH -> positions.stream().map(at -> new AABB(at, at)).reduce(AABB::minmax).orElseThrow();
             };

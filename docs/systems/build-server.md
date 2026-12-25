@@ -185,7 +185,8 @@ without a type. A type with `person` shows a still figure instead, which is only
 interface (F1) hides them too.
 
 `DatapointTools` is the bar that B puts in the place of the hotbar. It takes the clicks, the number keys and the scroll wheel
-before the game sees them, so the inventory never changes. The bar knows the five shapes and no types. A left click places a
+before the game sees them, so the inventory never changes. The bar knows the five shapes and no types, and has a sixth slot for
+models (see [Placed models](#placed-models)). A left click places a
 corner or a point, Enter finishes a polygon or a path, and a right click takes back the last click or opens the smallest
 datapoint that is aimed at. `DatapointScreen` builds its fields from the properties of the type, `DatapointPicks` has the
 lists it opens, and `DatapointDraft` holds what is filled in, with the properties that no type knows.
@@ -225,6 +226,16 @@ leaves it out. To draw models another way, replace that plugin.
 chunks are known, and every builder in the world hears of one when it comes or goes, whatever caused that. A changed model is a
 new marker, so whoever draws it needs no other sign. `DatapointChecks` and the limits on size and colour apply as they do to
 datapoints.
+
+The sixth slot of the mod's bar is `ModelTool`. Its key opens the list of models, and the one that is picked stays in the
+builder's hand: the scroll wheel turns it in steps of 15 degrees, Shift or Control with the wheel changes its size, a left
+click places one on the surface that is aimed at, and a right click puts it away. With an empty hand a left click removes the
+model that is aimed at, a right click opens its form and a middle click takes a copy. The mod only marks models while this
+slot is chosen, and never draws them itself.
+
+The mod tells the server what is in the hand and where it is aimed (`AimModel`), at most once a tick. The server keeps that as
+a marker in the player's metadata that is never added to the world (`PlacedModel#aim`), so it can't be saved or copied.
+`modeldrawer` shows it to that player alone, with a white outline.
 
 The build server has every model in the asset store. The game servers have those that `docker/server/models.json` lists.
 

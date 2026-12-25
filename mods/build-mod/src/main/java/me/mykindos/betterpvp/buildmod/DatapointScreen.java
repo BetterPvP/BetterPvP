@@ -34,7 +34,7 @@ final class DatapointScreen extends PanelScreen {
     private boolean sure;
 
     DatapointScreen(DatapointTools tools, DatapointDraft draft) {
-        super(Component.translatable("betterpvp-build.shape." + draft.getShape().name().toLowerCase(Locale.ROOT)), 338, 312);
+        super(Component.translatable("betterpvp-build.shape." + (draft.isModel() ? "model" : draft.getShape().name().toLowerCase(Locale.ROOT))), 338, 312);
         this.tools = tools;
         this.draft = draft;
         this.picks = new DatapointPicks(this, tools, draft);

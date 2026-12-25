@@ -4,14 +4,14 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
-/** The worlds that game servers load. A server that starts takes the newest version of each. */
+/** The worlds and structures that game servers load. A server that starts takes the newest version of each. */
 interface AssetStore {
 
-    /** Every version of every world. */
-    CompletableFuture<Collection<PublishedWorld>> versions();
+    /** Every version of every world and structure. */
+    CompletableFuture<Collection<AssetVersion>> versions();
 
     /** Fills a folder with a version's files. */
-    CompletableFuture<Void> load(PublishedWorld version, Path folder);
+    CompletableFuture<Void> load(AssetVersion version, Path folder);
 
     /** Whether this server may publish. */
     boolean isWritable();

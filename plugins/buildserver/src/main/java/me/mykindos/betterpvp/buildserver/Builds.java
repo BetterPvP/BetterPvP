@@ -16,6 +16,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,17 +34,19 @@ class Builds {
     private final Lobby lobby;
     private final BuildStore store;
     private final LivePlaces live;
+    private final StructureWorlds structures;
     private final Executor main;
     private final Map<String, CompletableFuture<Optional<OpenBuild>>> open = new HashMap<>();
     private volatile Set<String> names = Set.of();
     private CompletableFuture<Set<String>> listing;
 
     @Inject
-    Builds(BuildServerPlugin plugin, Lobby lobby, BuildStore store, LivePlaces live) {
+    Builds(BuildServerPlugin plugin, Lobby lobby, BuildStore store, LivePlaces live, StructureWorlds structures) {
         this.plugin = plugin;
         this.lobby = lobby;
         this.store = store;
         this.live = live;
+        this.structures = structures;
         this.main = plugin.getServer().getScheduler().getMainThreadExecutor(plugin);
         this.listing = readNames();
     }
@@ -58,14 +61,43 @@ class Builds {
 
     /** The builds' names as last read, for tab completion. */
     Collection<String> getNames() {
-        return Stream.of(names, open.keySet(), live.getBuilds()).flatMap(Set::stream).distinct()
+        return Stream.of(names, open.keySet(), live.getBuilds(), structures.getNames()).flatMap(Set::stream).distinct()
                 .sorted(String.CASE_INSENSITIVE_ORDER).toList();
     }
 
     /** Empty when there is no such build. */
     CompletableFuture<Optional<World>> open(String name) {
-        return world(open.containsKey(name) ? open.get(name) : track(name, loaded(name, store.load(BuildNames.entry(name), copyOf(name)))
+        final Optional<StructureSet> set = structures.find(name);
+        if (open.containsKey(name)) {
+            return world(set.isPresent() ? addNew(name, set.get()) : open.get(name));
+        }
+        final CompletableFuture<Optional<World>> saved = loaded(name, store.load(BuildNames.entry(name), copyOf(name)));
+        return world(track(name, set.isPresent() ? saved.thenComposeAsync(world -> openStructures(set.get(), world), main) : saved
                 .thenComposeAsync(world -> world.isPresent() ? CompletableFuture.completedFuture(world.map(found -> opened(name, found))) : openLive(name), main)));
+    }
+
+    /** The world of a set stays loaded. Whoever enters it while it is empty finds what was published since. */
+    private CompletableFuture<Optional<OpenBuild>> addNew(String name, StructureSet set) {
+        final CompletableFuture<Optional<OpenBuild>> opened = open.get(name);
+        if (!opened.isDone() || opened.isCompletedExceptionally() || !opened.join().orElseThrow().getWorld().getPlayers().isEmpty()) {
+            return opened;
+        }
+        return track(name, structures.addMissing(opened.join().orElseThrow().getWorld(), set).handle((done, error) -> {
+            if (error != null) {
+                plugin.getSLF4JLogger().error("Could not add new structures to {}", name, error);
+            }
+            return opened.join();
+        }));
+    }
+
+    /** There is always a build for a set of structures, also before the store has it. */
+    private CompletableFuture<Optional<OpenBuild>> openStructures(StructureSet set, Optional<World> saved) {
+        final World world = saved.orElseGet(() -> {
+            delete(folderOf(set.getName()));
+            return structures.create(BuildNames.world(set.getName()));
+        });
+        return structures.addMissing(world, set)
+                .thenApplyAsync(done -> Optional.of(saved.isPresent() ? opened(set.getName(), world) : openedNew(set.getName(), world)), main);
     }
 
     /** Makes a build of a live world that didn't come from one. */
@@ -113,7 +145,7 @@ class Builds {
             return CompletableFuture.completedFuture(Optional.empty());
         }
         return world(track(name, fetchNames().thenCombine(live.read(), (names, read) -> names).thenComposeAsync(names -> {
-            if (isTaken(name, names) || isTaken(name, live.getBuilds())) {
+            if (isTaken(name, names) || isTaken(name, live.getBuilds()) || isTaken(name, structures.getNames())) {
                 return CompletableFuture.completedFuture(Optional.empty());
             }
             return source.thenCompose(done -> maker.get()).thenApplyAsync(world -> Optional.of(openedNew(name, world)), main);
@@ -127,7 +159,8 @@ class Builds {
 
     /** Done once the store has a build as it looks now. */
     CompletableFuture<Void> saved(@Nullable String name) {
-        if (name != null && !open.containsKey(name) && !names.contains(name) && live.getBuilds().contains(name)) {
+        if (name != null && !open.containsKey(name) && !names.contains(name)
+                && (live.getBuilds().contains(name) || structures.find(name).isPresent())) {
             return open(name).thenCompose(world -> saved(name));
         }
         return open.containsKey(name)
@@ -160,7 +193,12 @@ class Builds {
                 copyToWorld(name);
             }
             return found;
-        }).thenApplyAsync(found -> found ? Optional.of(VoidWorld.load(plugin.getServer(), BuildNames.world(name))) : Optional.empty(), main);
+        }).thenApplyAsync(found -> found ? Optional.of(load(name)) : Optional.empty(), main);
+    }
+
+    private World load(String name) {
+        final NamespacedKey key = BuildNames.world(name);
+        return structures.find(name).isPresent() ? structures.load(key) : VoidWorld.load(plugin.getServer(), key);
     }
 
     /** Every build that is loaded. */

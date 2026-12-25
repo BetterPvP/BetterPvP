@@ -14,4 +14,7 @@ dependencies:
   server:
     FastAsyncWorldEdit:
       load: BEFORE
-      required: false
+      required: true
+    Mapper:
+      load: BEFORE
+      required: true

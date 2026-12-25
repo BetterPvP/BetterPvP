@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.buildserver;
 
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import me.mykindos.betterpvp.structure.SchematicFormat;
+import me.mykindos.betterpvp.structure.StructureFormat;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Runs the build server, which has none of the other BetterPvP plugins, Core included. */
@@ -12,7 +14,7 @@ public class BuildServerPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         BuildTranslations.register();
-        component = DaggerBuildServerComponent.factory().create(this, createStore(), createAssetStore());
+        component = DaggerBuildServerComponent.factory().create(this, createStore(), createAssetStore(), createStructureFormat());
         getServer().getPluginManager().registerEvents(component.arrivals(), this);
         getServer().getPluginManager().registerEvents(component.lifecycle(), this);
         getServer().getPluginManager().registerEvents(component.autosave(), this);
@@ -32,6 +34,10 @@ public class BuildServerPlugin extends JavaPlugin {
 
     AssetStore createAssetStore() {
         return new ResticAssetStore("restic", System.getenv());
+    }
+
+    SchematicFormat createStructureFormat() {
+        return new StructureFormat();
     }
 
     @Override

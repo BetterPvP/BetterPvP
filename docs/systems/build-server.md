@@ -1,8 +1,9 @@
 # The build server
 
 Builders work on a server of its own, apart from the ones players are on. It runs `plugins/buildserver` and none of the
-other BetterPvP plugins, so it holds no player data and has no game rules. `plugins/buildserver` depends on nothing but
-Paper, and carries Dagger in its own jar, since Core is not there to load it.
+other BetterPvP plugins, so it holds no player data and has no game rules. `plugins/buildserver` needs
+FastAsyncWorldEdit and Mapper, and carries Dagger, Jackson and `libs/structure-format` in its own jar, since Core is not
+there to load them.
 
 ## Who gets in
 
@@ -112,6 +113,19 @@ build as live. A version without the tag is in the list under the name of its pl
 Opening one of those makes a build of it, with its blocks, entities, spawn and the files of plugins such as the datapoints.
 `GameWorld` leaves the rules of the live world out, such as `level.dat`. When the asset store can't be read, builds still
 work and the list only misses what is live. It is read again when it is older than a minute.
+
+## Structures
+
+The structures of a set are built in one world, such as all buildings and upgrades of the camp in "Camp structures".
+`plugins/clans/src/main/resources/structure-sets.json` names the sets and the folders their structures are in. The world of a
+set is a build with the name of the set. It is always in the list, and saved and shared like any other.
+
+`StructureWorlds` makes that world of flat grass. When someone opens it while nobody is in it, it takes the structures from
+the asset store that have no plot yet, and gives each one a plot with its blocks and datapoints. The stages of a building stand in a row, and
+the upgrades share one. The block of the anchor stands on the ground, so what is below the anchor is in the ground, like it is in a
+camp. A structure that already has a plot is left alone, whatever is published later.
+
+`Plots` is the list of plots with the box of each, in `plots.json` in the folder of the world.
 
 ## Publishing
 

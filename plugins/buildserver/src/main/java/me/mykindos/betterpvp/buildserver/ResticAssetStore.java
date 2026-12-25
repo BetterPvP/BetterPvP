@@ -46,14 +46,14 @@ class ResticAssetStore implements AssetStore {
     }
 
     @Override
-    public CompletableFuture<Collection<PublishedWorld>> versions() {
+    public CompletableFuture<Collection<AssetVersion>> versions() {
         if (restic == null) {
             return CompletableFuture.completedFuture(List.of());
         }
         return Restic.run(() -> {
-            final List<PublishedWorld> versions = new ArrayList<>();
+            final List<AssetVersion> versions = new ArrayList<>();
             for (JsonElement snapshot : restic.snapshots(HOST)) {
-                final PublishedWorld version = read(snapshot.getAsJsonObject());
+                final AssetVersion version = read(snapshot.getAsJsonObject());
                 if (version != null) {
                     versions.add(version);
                 }
@@ -62,22 +62,23 @@ class ResticAssetStore implements AssetStore {
         }, queue);
     }
 
-    private static @Nullable PublishedWorld read(JsonObject snapshot) {
+    private static @Nullable AssetVersion read(JsonObject snapshot) {
         final Map<String, String> tags = new HashMap<>();
         for (JsonElement tag : snapshot.getAsJsonArray("tags")) {
             final String[] parts = tag.getAsString().split("=", 2);
             tags.put(parts[0], parts[parts.length - 1]);
         }
-        if (!"world".equals(tags.get("type"))) {
+        final String type = tags.get("type");
+        if (!AssetVersion.WORLD.equals(type) && !AssetVersion.STRUCTURE.equals(type)) {
             return null;
         }
         final String build = tags.get("build");
-        return new PublishedWorld(snapshot.get("id").getAsString(), tags.get("asset"),
+        return new AssetVersion(snapshot.get("id").getAsString(), tags.get("asset"), type,
                 OffsetDateTime.parse(snapshot.get("time").getAsString()).toInstant(), build == null ? null : BuildNames.decode(build));
     }
 
     @Override
-    public CompletableFuture<Void> load(PublishedWorld version, Path folder) {
+    public CompletableFuture<Void> load(AssetVersion version, Path folder) {
         return Restic.run(() -> {
             Folders.delete(folder);
             Files.createDirectories(folder);

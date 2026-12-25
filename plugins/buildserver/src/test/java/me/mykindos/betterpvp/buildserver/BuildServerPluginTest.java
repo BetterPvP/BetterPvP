@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.network.protocol.ServerKicks;
+import me.mykindos.betterpvp.structure.SchematicFormat;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -78,7 +79,9 @@ class BuildServerPluginTest {
                 return world;
             }
         });
-        plugin = MockBukkit.load(BuildServerPlugin.class);
+        plugin = MockBukkit.loadWith(TextPlugin.class, TextPlugin.class.getResourceAsStream("/paper-plugin.yml"));
+        // MockBukkit only does this for a plugin it finds by its class
+        plugin.getDescription().getPermissions().forEach(server.getPluginManager()::addPermission);
     }
 
     @AfterEach
@@ -201,7 +204,7 @@ class BuildServerPluginTest {
             final BuildStore store = new FolderStore(Files.createDirectory(folder.resolve("store")));
             final AssetStore assets = new FolderAssets(folder);
             final LivePlaces live = new LivePlaces(plugin, assets);
-            final Builds builds = new Builds(plugin, new Lobby(plugin), store, live);
+            final Builds builds = new Builds(plugin, new Lobby(plugin), store, live, new StructureWorlds(plugin, assets, live, new TextFormat()));
             builds.create("castle", null);
             server.getScheduler().performTicks(10);
             calls.removeIf("save"::equals);
@@ -253,5 +256,13 @@ class BuildServerPluginTest {
     private void sayHello(PlayerMock player) {
         server.getMessenger().dispatchIncomingMessage(player, BuildModCodec.CHANNEL,
                 BuildModCodec.encode(new Hello(Hello.PROTOCOL)));
+    }
+
+    public static class TextPlugin extends BuildServerPlugin {
+
+        @Override
+        SchematicFormat createStructureFormat() {
+            return new TextFormat();
+        }
     }
 }

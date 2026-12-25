@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.HashMap;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -21,6 +21,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -31,13 +32,16 @@ import org.jetbrains.annotations.Nullable;
 class LivePlaces {
 
     private static final Duration FRESH = Duration.ofMinutes(1);
-    private static final Duration LONGEST_WAIT = Duration.ofSeconds(10);
+    static final Duration LONGEST_WAIT = Duration.ofSeconds(10);
 
     private final BuildServerPlugin plugin;
     private final AssetStore store;
     private final List<Place> places;
     /** The newest version of each world. */
-    private volatile Map<String, PublishedWorld> live = Map.of();
+    private volatile Map<String, AssetVersion> live = Map.of();
+    /** The newest version of each structure. */
+    @Getter
+    private volatile Collection<AssetVersion> structures = List.of();
     private volatile Set<String> published = Set.of();
     /** When the asset store was last read. Null until then. */
     private volatile @Nullable Instant known;
@@ -80,18 +84,20 @@ class LivePlaces {
 
     private CompletableFuture<Void> readLive() {
         return store.versions().thenAccept(versions -> {
-            final Map<String, PublishedWorld> newest = new HashMap<>();
-            for (PublishedWorld version : versions) {
-                newest.merge(version.getWorld(), version, (one, other) -> one.getTime().isAfter(other.getTime()) ? one : other);
-            }
-            live = Map.copyOf(newest);
-            published = versions.stream().map(PublishedWorld::getBuild).filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet());
+            live = newest(versions, AssetVersion.WORLD);
+            structures = newest(versions, AssetVersion.STRUCTURE).values();
+            published = versions.stream().map(AssetVersion::getBuild).filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet());
             known = Instant.now();
         }).whenComplete((done, error) -> {
             if (error != null) {
                 plugin.getSLF4JLogger().error("Could not read what is live", error);
             }
         });
+    }
+
+    private static Map<String, AssetVersion> newest(Collection<AssetVersion> versions, String type) {
+        return versions.stream().filter(version -> version.getType().equals(type)).collect(Collectors.toUnmodifiableMap(
+                AssetVersion::getAsset, version -> version, (one, other) -> one.getTime().isAfter(other.getTime()) ? one : other));
     }
 
     List<Place> getPlaces() {
@@ -103,7 +109,7 @@ class LivePlaces {
     }
 
     /** The version of a world that game servers load. */
-    Optional<PublishedWorld> liveIn(String world) {
+    Optional<AssetVersion> liveIn(String world) {
         return Optional.ofNullable(live.get(world));
     }
 
@@ -128,7 +134,7 @@ class LivePlaces {
     }
 
     private CompletableFuture<Boolean> fetchLive(String build, Path folder) {
-        final Optional<PublishedWorld> version = places.stream().filter(place -> buildOf(place).filter(build::equals).isPresent())
+        final Optional<AssetVersion> version = places.stream().filter(place -> buildOf(place).filter(build::equals).isPresent())
                 .findFirst().flatMap(place -> liveIn(place.getWorld()));
         if (version.isEmpty()) {
             return CompletableFuture.completedFuture(false);

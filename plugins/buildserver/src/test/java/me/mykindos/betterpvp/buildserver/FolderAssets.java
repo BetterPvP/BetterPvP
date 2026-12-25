@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
 class FolderAssets implements AssetStore {
 
     private final Path root;
-    final List<PublishedWorld> versions = new ArrayList<>();
+    final List<AssetVersion> versions = new ArrayList<>();
     /** Who published each version. */
     final List<String> authors = new ArrayList<>();
     boolean down;
@@ -28,7 +28,12 @@ class FolderAssets implements AssetStore {
 
     /** Publishes an empty world, and answers its folder. */
     Path publish(String world, @Nullable String build) {
-        final PublishedWorld version = new PublishedWorld("version-" + versions.size(), world, Instant.EPOCH.plusSeconds(versions.size()), build);
+        return publish(world, AssetVersion.WORLD, build);
+    }
+
+    /** Publishes a version without files, and answers its folder. */
+    Path publish(String asset, String type, @Nullable String build) {
+        final AssetVersion version = new AssetVersion("version-" + versions.size(), asset, type, Instant.EPOCH.plusSeconds(versions.size()), build);
         versions.add(version);
         authors.add(null);
         try {
@@ -39,12 +44,12 @@ class FolderAssets implements AssetStore {
     }
 
     @Override
-    public CompletableFuture<Collection<PublishedWorld>> versions() {
+    public CompletableFuture<Collection<AssetVersion>> versions() {
         return down ? CompletableFuture.failedFuture(new IOException("down")) : CompletableFuture.completedFuture(List.copyOf(versions));
     }
 
     @Override
-    public CompletableFuture<Void> load(PublishedWorld version, Path folder) {
+    public CompletableFuture<Void> load(AssetVersion version, Path folder) {
         try {
             Folders.mirror(root.resolve(version.getId()), folder);
             return CompletableFuture.completedFuture(null);

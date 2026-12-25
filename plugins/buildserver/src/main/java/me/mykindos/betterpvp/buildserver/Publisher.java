@@ -124,12 +124,12 @@ class Publisher {
 
     /** What is live as the place becomes a build if it didn't come from one, so that it can go live again. */
     private CompletableFuture<Void> keepLive(@Nullable Place place) {
-        final Optional<PublishedWorld> version = Optional.ofNullable(place).flatMap(chosen -> live.liveIn(chosen.getWorld()));
+        final Optional<AssetVersion> version = Optional.ofNullable(place).flatMap(chosen -> live.liveIn(chosen.getWorld()));
         return version.isPresent() && version.get().getBuild() == null ? builds.keepLive(place.getName()) : CompletableFuture.completedFuture(null);
     }
 
     /** Fills a folder with the version whose rules stay. */
-    private CompletableFuture<Void> rules(Optional<PublishedWorld> version, Path world) {
+    private CompletableFuture<Void> rules(Optional<AssetVersion> version, Path world) {
         if (version.isPresent()) {
             return assets.load(version.get(), world);
         }

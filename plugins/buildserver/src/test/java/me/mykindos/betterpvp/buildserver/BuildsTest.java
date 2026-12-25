@@ -168,10 +168,10 @@ class BuildsTest {
         final BuildPage first = (BuildPage) ask(mira, sent, new FindBuilds("Tower", 0));
         assertEquals(60, first.getTotal());
         assertEquals(50, first.getBuilds().size());
-        assertEquals(new BuildPage.Build("tower-10", List.of(), false), first.getBuilds().getFirst());
+        assertEquals(new BuildPage.Build("tower-10", List.of(), false, false), first.getBuilds().getFirst());
         final BuildPage second = (BuildPage) ask(mira, sent, new FindBuilds("Tower", 50));
         assertEquals(10, second.getBuilds().size());
-        assertEquals(new BuildPage.Build("tower-69", List.of("Mira"), false), second.getBuilds().getLast());
+        assertEquals(new BuildPage.Build("tower-69", List.of("Mira"), false, false), second.getBuilds().getLast());
 
         ask(mira, sent, new EnterBuild("castle"));
         assertEquals("castle", BuildNames.of(mira.getWorld()).orElseThrow());
@@ -194,7 +194,7 @@ class BuildsTest {
         assertEquals("buildserver.build.list-failed", lastMessage(mira));
 
         store.down = false;
-        assertEquals(new BuildPage("", 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false))),
+        assertEquals(new BuildPage("", 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false, false))),
                 ask(mira, sent, new FindBuilds("", 0)));
     }
 
@@ -211,7 +211,7 @@ class BuildsTest {
         final List<Object> sent = new ArrayList<>();
         final PlayerMock mira = join("Mira", sent);
 
-        assertEquals(List.of(new BuildPage.Build("Spawn", List.of(), true)), ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getBuilds());
+        assertEquals(List.of(new BuildPage.Build("Spawn", List.of(), true, true)), ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getBuilds());
         ask(mira, sent, new CreateBuild("spawn", null));
         assertEquals("buildserver.build.taken", lastMessage(mira));
 
@@ -247,7 +247,7 @@ class BuildsTest {
         settle();
         assertEquals("camp", Files.readString(file(mira.getWorld())));
         assertEquals("points", Files.readString(mira.getWorld().getWorldPath().resolve("dataPoints.json")));
-        assertEquals(List.of(new BuildPage.Build("castle", List.of(), true), new BuildPage.Build("tower", List.of("Mira"), false)),
+        assertEquals(List.of(new BuildPage.Build("castle", List.of(), true, true), new BuildPage.Build("tower", List.of("Mira"), false, false)),
                 ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getBuilds());
     }
 

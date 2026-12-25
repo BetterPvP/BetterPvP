@@ -28,6 +28,8 @@ import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
+import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
+import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
 import me.mykindos.betterpvp.buildmod.protocol.UploadPart;
 import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
@@ -137,13 +139,13 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().typeChars("a");
         expect("the search", new FindBuilds("a", 0), take(context));
         send.accept(page("", 0, 200));
-        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("broken", null, false))));
+        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("broken", null, false, false))));
         send.accept(new BuildPage("a", 0, 0, null, List.of()));
         context.waitTicks(5);
         context.takeScreenshot("builds-none");
         expect("rows without a match", 0, context.<Integer, RuntimeException>computeOnClient(client -> list(client).children().size()));
 
-        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false))));
+        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false, false))));
         context.waitTicks(5);
         final double[] row = context.computeOnClient(client -> {
             final double scale = client.getWindow().getGuiScale();
@@ -199,12 +201,12 @@ public final class BuildModTest implements FabricClientGameTest {
 
         send.accept(new OpenScreen(OpenScreen.UPLOADS));
         expect("the request for the uploads", new FindUploads(), take(context));
-        send.accept(new Uploads(List.of()));
+        send.accept(new Uploads(List.of(), true));
         context.waitTicks(5);
         context.takeScreenshot("uploads-none");
         send.accept(new Uploads(List.of(new Uploads.Upload("w", "spawn_final", Uploads.Upload.WORLD, 173_000_000),
                 new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1_300_000),
-                new Uploads.Upload("b", "a gate with a very long name of 40 letters", Uploads.Upload.SCHEMATIC, 90_000))));
+                new Uploads.Upload("b", "a gate with a very long name of 40 letters", Uploads.Upload.SCHEMATIC, 90_000)), true));
         context.runOnClient(client -> client.gui.screen().onFilesDrop(files));
 
         expect("the offer", new StartUpload(1, "ship_v3.schem", ship.length), take(context));
@@ -236,8 +238,8 @@ public final class BuildModTest implements FabricClientGameTest {
         press(context, "Back");
         send.accept(new OpenScreen(OpenScreen.UPLOADS));
         take(context);
-        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1), new Uploads.Upload("b", null, null, 0))));
-        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1))));
+        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1), new Uploads.Upload("b", null, null, 0)), true));
+        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1)), true));
         context.waitTicks(5);
         context.runOnClient(client -> {
             final IronList<?> rows = client.gui.screen().children().stream().filter(IronList.class::isInstance).map(widget -> (IronList<?>) widget)
@@ -251,6 +253,43 @@ public final class BuildModTest implements FabricClientGameTest {
         uploadWorld(context, send);
         delete(context, send);
         editHere(context, send);
+        publish(context, send);
+    }
+
+    /** Off while something is missing. Another place is a click away. */
+    private void publish(ClientGameTestContext context, Consumer<Object> send) {
+        final PublishOptions.Datapoint arrival = new PublishOptions.Datapoint("ship_arrive", true);
+        send.accept(new PublishOptions("New spawn", List.of(new PublishOptions.Place("broken", null, null))));
+        context.waitTicks(3);
+        expect("a screen for broken options", null, context.computeOnClient(client -> client.gui.screen()));
+
+        send.accept(new PublishOptions("New spawn", List.of(
+                new PublishOptions.Place("Spawn", "Old spawn", List.of(arrival, new PublishOptions.Datapoint("ship_berth", false))),
+                new PublishOptions.Place("Camp", "New spawn", List.of(arrival)))));
+        context.waitTicks(5);
+        context.takeScreenshot("publish");
+        press(context, "Publish");
+        expect("the build and where it is live", new PublishBuild("New spawn", "Camp"), take(context));
+
+        send.accept(new PublishOptions("New spawn", List.of(
+                new PublishOptions.Place("Spawn", "Old spawn", List.of(arrival, new PublishOptions.Datapoint("ship_berth", false))))));
+        context.waitTicks(5);
+        press(context, "Change");
+        context.waitTicks(3);
+        context.takeScreenshot("publish-places");
+        context.runOnClient(client -> {
+            final IronList<?> rows = client.gui.screen().children().stream().filter(IronList.class::isInstance)
+                    .map(widget -> (IronList<?>) widget).findAny().orElseThrow();
+            // Below the row for no place
+            client.gui.screen().mouseClicked(new MouseButtonEvent(rows.getX() + 60, rows.getY() + IronList.ROW + 12,
+                    new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+        });
+        context.waitTicks(3);
+        context.takeScreenshot("publish-missing");
+        press(context, "Publish");
+        context.waitTicks(3);
+        expect("a publish without what the place needs", List.of(), List.copyOf(received));
+        press(context, "Back");
     }
 
     /** The button works in an uploaded world only. */
@@ -286,7 +325,7 @@ public final class BuildModTest implements FabricClientGameTest {
     private void delete(ClientGameTestContext context, Consumer<Object> send) {
         send.accept(new OpenScreen(OpenScreen.UPLOADS));
         take(context);
-        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1))));
+        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1)), true));
         context.waitTicks(5);
         for (String answer : List.of("Cancel", "Delete")) {
             context.runOnClient(client -> {
@@ -320,7 +359,7 @@ public final class BuildModTest implements FabricClientGameTest {
         }
         send.accept(new OpenScreen(OpenScreen.UPLOADS));
         take(context);
-        send.accept(new Uploads(List.of()));
+        send.accept(new Uploads(List.of(), true));
         context.runOnClient(client -> client.gui.screen().onFilesDrop(folders));
 
         final StartUpload offer = (StartUpload) take(context);
@@ -356,7 +395,7 @@ public final class BuildModTest implements FabricClientGameTest {
 
     private static BuildPage page(String search, int offset, int total) {
         return new BuildPage(search, offset, total, "build-7", IntStream.range(offset, Math.min(offset + 50, total))
-                .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : List.of(), index % 5 == 0))
+                .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : List.of(), index % 5 == 0, index % 3 == 0))
                 .toList());
     }
 

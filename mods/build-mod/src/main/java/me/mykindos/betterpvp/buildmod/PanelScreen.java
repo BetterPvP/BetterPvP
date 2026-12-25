@@ -14,6 +14,8 @@ abstract class PanelScreen extends Screen {
     static final int IRON_SHADE = 0xFF332D2B;
     static final int FILL = 0xFF171312;
     static final int GRAY = 0xFF968C88;
+    static final int GREEN = 0xFF7BC96F;
+    static final int ORANGE = 0xFFE8963C;
     static final int WHITE = 0xFFFFFFFF;
     static final int CREAM = 0xFFFFE3B8;
     /** How far each corner steps in. */

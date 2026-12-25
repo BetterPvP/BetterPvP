@@ -6,7 +6,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
@@ -19,6 +21,7 @@ import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
+import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
 import net.kyori.adventure.text.Component;
@@ -40,10 +43,11 @@ class ModMessages implements PluginMessageListener {
     private final UploadLibrary library;
     private final Clipboards clipboards;
     private final Visits visits;
+    private final Publisher publisher;
 
     @Inject
     ModMessages(BuildServerPlugin plugin, Builds builds, LivePlaces live, BuildEntrance entrance, UploadReceiver receiver,
-                UploadLibrary library, Clipboards clipboards, Visits visits) {
+                UploadLibrary library, Clipboards clipboards, Visits visits, Publisher publisher) {
         this.plugin = plugin;
         this.builds = builds;
         this.live = live;
@@ -52,6 +56,7 @@ class ModMessages implements PluginMessageListener {
         this.library = library;
         this.clipboards = clipboards;
         this.visits = visits;
+        this.publisher = publisher;
     }
 
     void register() {
@@ -66,13 +71,16 @@ class ModMessages implements PluginMessageListener {
             return;
         }
         switch (BuildModCodec.decode(bytes).orElse(null)) {
-            case Hello hello -> send(player, new Buttons(List.of(
+            case Hello hello -> send(player, new Buttons(Stream.of(
                     // The mod turns it off outside uploaded worlds
                     button(player, Press.EDIT_HERE, "minecraft:brush", "buildserver.button.edit-here"),
                     button(player, Press.BUILDS, "minecraft:grass_block", "buildserver.button.builds"),
                     button(player, Press.UPLOADS, "minecraft:chest", "buildserver.button.uploads"),
+                    publisher.canPublish(player) ? button(player, Press.PUBLISH, "minecraft:beacon", "buildserver.button.publish") : null,
                     // The proxies answer this one
-                    button(player, Press.LEAVE, "minecraft:oak_door", "buildserver.button.leave"))));
+                    button(player, Press.LEAVE, "minecraft:oak_door", "buildserver.button.leave")).filter(Objects::nonNull).toList()));
+            case Press press when Press.PUBLISH.equals(press.getAction()) && publisher.canPublish(player) -> publisher.offer(player);
+            case PublishBuild publish when publish.getBuild() != null && publisher.canPublish(player) -> publisher.publish(player, publish);
             case Press press when Press.BUILDS.equals(press.getAction()) -> send(player, new OpenScreen(OpenScreen.BUILDS));
             case Press press when Press.UPLOADS.equals(press.getAction()) -> send(player, new OpenScreen(OpenScreen.UPLOADS));
             case Press press when Press.EDIT_HERE.equals(press.getAction()) && visits.uploadOf(player.getWorld()).isPresent() ->
@@ -83,7 +91,7 @@ class ModMessages implements PluginMessageListener {
             case FindUploads find -> findUploads(player);
             case StartUpload start when start.getName() != null -> receiver.start(player, start);
             case LoadUpload load when load.getId() != null -> Upload.of(load.getId()).ifPresent(upload -> open(player, upload));
-            case DeleteUpload delete when delete.getId() != null -> Upload.of(delete.getId()).ifPresent(upload -> delete(player, upload));
+            case DeleteUpload delete when delete.getId() != null && Builders.isLead(player) -> Upload.of(delete.getId()).ifPresent(upload -> delete(player, upload));
             case null, default -> { }
         }
     }
@@ -125,7 +133,7 @@ class ModMessages implements PluginMessageListener {
     private void findUploads(Player player) {
         library.list().whenComplete((uploads, error) -> {
             if (error == null) {
-                send(player, new Uploads(uploads.stream().map(Upload::toMessage).toList()));
+                send(player, new Uploads(uploads.stream().map(Upload::toMessage).toList(), Builders.isLead(player)));
             } else {
                 plugin.getSLF4JLogger().error("Could not read the list of uploads", error);
                 player.sendMessage(Component.translatable("buildserver.upload.list-failed", NamedTextColor.RED));
@@ -141,7 +149,7 @@ class ModMessages implements PluginMessageListener {
                 .collect(Collectors.groupingBy(player -> BuildNames.of(player.getWorld()).orElseThrow(),
                         Collectors.mapping(Player::getName, Collectors.toList())));
         return new BuildPage(search, offset, found.size(), hereOf(viewer), found.stream().skip(offset).limit(PAGE)
-                .map(name -> new BuildPage.Build(name, people.getOrDefault(name, List.of()), live.getBuilds().contains(name)))
+                .map(name -> new BuildPage.Build(name, people.getOrDefault(name, List.of()), live.getBuilds().contains(name), live.isPublished(name)))
                 .toList());
     }
 

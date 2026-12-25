@@ -69,7 +69,7 @@ told by `Visit`.
 for a name and sends the usual `CreateBuild` with the id of the upload, and the builder goes on at the same spot in the new
 build. The upload stays as it was.
 
-Any builder can delete an upload at the end of its row, for everyone, but not while someone visits it.
+A lead builder can delete an upload at the end of its row, for everyone, but not while someone visits it.
 
 Uploads are in the same store as the builds. The entry of an upload holds its kind, time, size and name, so the list needs
 nothing else. A file can be 500 MB, and there can be 100 uploads. They are saved beside the other calls to the store, so a
@@ -112,6 +112,29 @@ build as live. A version without the tag is in the list under the name of its pl
 Opening one of those makes a build of it, with its blocks, entities, spawn and the files of plugins such as the datapoints.
 `GameWorld` leaves the rules of the live world out, such as `level.dat`. When the asset store can't be read, builds still
 work and the list only misses what is live. It is read again when it is older than a minute.
+
+## Publishing
+
+The Publish button publishes the build the player is in. It is there for players with `betterpvp.build.publish`, when the
+server has a login that can write to the asset store in `ASSETS_PUBLISH_AWS_ACCESS_KEY_ID` and
+`ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY`. `Publisher` checks the permission again for every request.
+
+`PublishOptions` tells the mod which places there are, what is live in each, and which of the datapoints a place needs are
+placed in this build. Those needs come from `places.json`, and what is placed from the `dataPoints.json` Mapper saved. The
+mod greys out its button while one is missing, and the server refuses such a build too.
+
+Going live adds a version of the place's world to the asset store, with who published it as the author and the build in the
+`build=` tag. Older versions stay. The rules of the live world stay too, such as its game rules and difficulty, and
+`GameWorld.replace` moves its spawn to the one of the build. Without a place, the build is published as
+`builds/build-<name>`, a world no server loads by itself.
+
+Two files change on the way. `MapperFiles` takes the game mode out of Mapper's `metadata.json` when it is Build, since game
+servers ignore the datapoints of such a world. The camp's own map, `data/bpvp_map.dat`, stays as it was in the world the
+build was made from, so after big changes `/map reset` in the new world has to draw it again.
+
+What was live before stays in the list as a build. When it didn't come from one, it becomes one first, with a number
+after the name of its place when a build already has that name. Publishing it again brings it back. Game servers load
+what is live when they start, and publishing restarts none. Every cluster that reads the same bucket gets it.
 
 ## Starting and stopping
 

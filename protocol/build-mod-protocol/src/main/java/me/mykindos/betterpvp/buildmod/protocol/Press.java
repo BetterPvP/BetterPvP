@@ -17,5 +17,8 @@ public class Press {
     /** Opens the list of uploads. Answered by the build server. */
     public static final String UPLOADS = "uploads";
 
+    /** Asks what the build the player is in can go live as. Answered by the build server. */
+    public static final String PUBLISH = "publish";
+
     String action;
 }

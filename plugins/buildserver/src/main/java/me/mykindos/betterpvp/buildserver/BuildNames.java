@@ -51,6 +51,11 @@ class BuildNames {
                 .collect(Collectors.joining()));
     }
 
+    /** For the asset store, which takes no dots. Two names never get the same one. */
+    static String plain(String name) {
+        return "build-" + encode(name).replace("-", "--").replace('.', '-');
+    }
+
     static String decode(String plain) {
         return CODE.matcher(plain).replaceAll(code -> Matcher.quoteReplacement(
                 String.valueOf((char) Integer.parseInt(code.group(1), 16))));

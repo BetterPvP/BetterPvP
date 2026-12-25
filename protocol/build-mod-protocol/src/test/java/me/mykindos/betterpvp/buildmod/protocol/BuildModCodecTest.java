@@ -22,8 +22,10 @@ class BuildModCodecTest {
                 new OpenScreen(OpenScreen.BUILDS), new FindBuilds("spawn", 50), new EnterBuild("spawn"),
                 new CreateBuild("New spawn", "spawn"), new CreateBuild("New spawn", null),
                 new StartUpload(1, "ship.schem", 2), new UploadStatus(1, UploadStatus.REFUSED, 2, "Too big"), new FindUploads(),
-                new Uploads(List.of(new Uploads.Upload("a", "ship", Uploads.Upload.SCHEMATIC, 2))), new LoadUpload("a"),
-                new BuildPage("spawn", 50, 51, "spawn", List.of(new BuildPage.Build("spawn", List.of("Mira"), true))));
+                new Uploads(List.of(new Uploads.Upload("a", "ship", Uploads.Upload.SCHEMATIC, 2)), true), new LoadUpload("a"),
+                new PublishOptions("New spawn", List.of(new PublishOptions.Place("Spawn", "Old spawn", List.of(new PublishOptions.Datapoint("arrival", true))))),
+                new PublishBuild("New spawn", "Spawn"), new PublishBuild("New spawn", null),
+                new BuildPage("spawn", 50, 51, "spawn", List.of(new BuildPage.Build("spawn", List.of("Mira"), true, true))));
         for (Object message : messages) {
             assertEquals(Optional.of(message), BuildModCodec.decode(BuildModCodec.encode(message)));
         }

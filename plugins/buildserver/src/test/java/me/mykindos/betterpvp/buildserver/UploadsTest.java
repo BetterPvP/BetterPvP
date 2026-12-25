@@ -116,6 +116,7 @@ class UploadsTest {
         // The mock leaves this out for creative players
         player.setAllowFlight(true);
         player.addAttachment(plugin, Builders.PERMISSION, mayBuild);
+        player.addAttachment(plugin, Builders.LEAD_PERMISSION, mayBuild);
         server.addPlayer(player);
         return player;
     }
@@ -308,7 +309,7 @@ class UploadsTest {
     }
 
     @Test
-    @DisplayName("a deleted upload is gone from the list and the store")
+    @DisplayName("an upload that a lead builder deletes is gone from the list and the store")
     void deletes() throws IOException {
         final byte[] file = file("", ship(1));
         upload("a.schem", file);
@@ -318,8 +319,11 @@ class UploadsTest {
         tell(builder, new DeleteUpload(upload.getId()));
         assertEquals("Could not delete a. Try again in a moment", plain(builder.nextComponentMessage()));
         store.down = false;
+        builder.addAttachment(plugin, Builders.LEAD_PERMISSION, false);
+        tell(builder, new DeleteUpload(upload.getId()));
         assertEquals(2, list().size());
 
+        builder.addAttachment(plugin, Builders.LEAD_PERMISSION, true);
         tell(builder, new DeleteUpload(upload.getId()));
         assertEquals(List.of("b"), ((Uploads) sent.getLast()).getUploads().stream().map(Uploads.Upload::getName).toList());
         assertFalse(Files.exists(storeFolder.resolve(upload.getId())));

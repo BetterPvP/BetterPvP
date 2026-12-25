@@ -12,7 +12,14 @@ class Builders {
 
     static final String PERMISSION = "betterpvp.build.join";
 
+    /** For publishing and deleting. */
+    static final String LEAD_PERMISSION = "betterpvp.build.publish";
+
     static boolean isBuilder(Player player) {
         return player.hasPermission(PERMISSION);
+    }
+
+    static boolean isLead(Player player) {
+        return isBuilder(player) && player.hasPermission(LEAD_PERMISSION);
     }
 }

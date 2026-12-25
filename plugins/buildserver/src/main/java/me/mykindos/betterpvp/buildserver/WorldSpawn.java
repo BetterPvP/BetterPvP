@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.Value;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
+import net.kyori.adventure.nbt.IntArrayBinaryTag;
 import org.bukkit.Location;
 
 /** Where people arrive in a world from outside, in a file beside the world's own until the world is loaded. */
@@ -28,6 +29,15 @@ class WorldSpawn {
                 // Before Minecraft 1.21.9
                 : new WorldSpawn(level.getInt("SpawnX"), level.getInt("SpawnY"), level.getInt("SpawnZ"));
         Files.writeString(folder.resolve(FILE), GSON.toJson(spawn));
+    }
+
+    /** Puts it into the data of a level.dat, the way that one holds it. */
+    static CompoundBinaryTag move(CompoundBinaryTag level, Location spawn) {
+        if (level.contains("spawn")) {
+            return level.put("spawn", level.getCompound("spawn")
+                    .put("pos", IntArrayBinaryTag.intArrayBinaryTag(spawn.getBlockX(), spawn.getBlockY(), spawn.getBlockZ())));
+        }
+        return level.putInt("SpawnX", spawn.getBlockX()).putInt("SpawnY", spawn.getBlockY()).putInt("SpawnZ", spawn.getBlockZ());
     }
 
     static Location read(Path folder) {

@@ -8,6 +8,8 @@ import lombok.Value;
 public class Uploads {
 
     List<Upload> uploads;
+    /** Whether this player may delete them. */
+    boolean canDelete;
 
     @Value
     public static class Upload {

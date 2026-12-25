@@ -1,8 +1,8 @@
 [
-  {"name": "Spawn", "world": "spawn"},
-  {"name": "Camp", "world": "templates/camp"},
-  {"name": "Fishing Isle", "world": "templates/islands/fishing"},
-  {"name": "Mining Isle", "world": "templates/islands/mining"},
-  {"name": "Woodcutting Isle", "world": "templates/islands/woodcutting"},
-  {"name": "Ocean", "world": "templates/islands/ocean"}
+  {"name": "Spawn", "world": "spawn", "datapoints": ["ship_arrive", "ship_berth"]},
+  {"name": "Camp", "world": "templates/camp", "datapoints": ["ship_arrive", "ship_berth", "camp_start"]},
+  {"name": "Fishing Isle", "world": "templates/islands/fishing", "datapoints": ["ship_arrive", "ship_berth"]},
+  {"name": "Mining Isle", "world": "templates/islands/mining", "datapoints": ["ship_arrive", "ship_berth"]},
+  {"name": "Woodcutting Isle", "world": "templates/islands/woodcutting", "datapoints": ["ship_arrive", "ship_berth"]},
+  {"name": "Ocean", "world": "templates/islands/ocean", "datapoints": ["ship_berth"]}
 ]

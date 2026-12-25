@@ -29,6 +29,7 @@ final class UploadsScreen extends PanelScreen {
     private final ItemStack world = new ItemStack(Items.GRASS_BLOCK);
     private final ItemStack schematic = new ItemStack(Items.STRUCTURE_BLOCK);
     private List<Uploads.Upload> uploads = List.of();
+    private boolean canDelete;
     private UploadsList list;
 
     UploadsScreen(Outbox outbox) {
@@ -72,13 +73,14 @@ final class UploadsScreen extends PanelScreen {
         if (message.getUploads() != null && message.getUploads().stream().allMatch(upload ->
                 upload != null && upload.getId() != null && upload.getName() != null)) {
             uploads = message.getUploads();
+            canDelete = message.isCanDelete();
             refresh();
         }
     }
 
     /** Shows the files that are on their way now. */
     void refresh() {
-        list.show(outbox.getFiles(), uploads);
+        list.show(outbox.getFiles(), uploads, canDelete);
     }
 
     private void load(Uploads.Upload upload) {

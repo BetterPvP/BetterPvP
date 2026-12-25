@@ -19,10 +19,11 @@ final class UploadsList extends IronList<UploadsList.UploadRow> {
 
     private static final int BUTTON = 0xFF4A3F38;
     private static final int DELETE = 18;
-    private static final int PROBLEM = 0xFFE8963C;
 
     private final Consumer<Uploads.Upload> load;
     private final Consumer<Uploads.Upload> delete;
+    /** Without it the rows have no button for it. */
+    private boolean canDelete;
     private final ItemStack world = new ItemStack(Items.GRASS_BLOCK);
     private final ItemStack schematic = new ItemStack(Items.STRUCTURE_BLOCK);
 
@@ -33,7 +34,8 @@ final class UploadsList extends IronList<UploadsList.UploadRow> {
         this.delete = delete;
     }
 
-    void show(List<OutgoingFile> files, List<Uploads.Upload> uploads) {
+    void show(List<OutgoingFile> files, List<Uploads.Upload> uploads, boolean canDelete) {
+        this.canDelete = canDelete;
         final double scrolled = scrollAmount();
         replaceEntries(Stream.concat(files.stream().map(FileRow::new), uploads.stream().map(KeptRow::new)).toList());
         setScrollAmount(scrolled);
@@ -67,7 +69,7 @@ final class UploadsList extends IronList<UploadsList.UploadRow> {
         void extractInside(GuiGraphicsExtractor graphics, int right, int textY, boolean marked, int mouseX) {
             final Component text = file.getProblem() == null ? file.getProgress() : file.getProblem();
             final int textX = right - 6 - minecraft.font.width(text);
-            graphics.text(minecraft.font, text, textX, textY, file.getProblem() == null ? PanelScreen.GRAY : PROBLEM);
+            graphics.text(minecraft.font, text, textX, textY, file.getProblem() == null ? PanelScreen.GRAY : PanelScreen.ORANGE);
             extractName(graphics, file.isWorld(), file.getName(), textX - 6, textY);
         }
 
@@ -100,7 +102,9 @@ final class UploadsList extends IronList<UploadsList.UploadRow> {
             final int buttonX = deleteX - 14 - Math.max(40, minecraft.font.width(action));
             final boolean deleting = marked && isOnDelete(mouseX);
             button(graphics, buttonX, deleteX - 1, action, textY, marked && !deleting);
-            button(graphics, deleteX, right - 2, Component.literal("x"), textY, deleting);
+            if (canDelete) {
+                button(graphics, deleteX, right - 2, Component.literal("x"), textY, deleting);
+            }
             final String size = sizeOf(upload.getSize());
             final int nameEnd = Math.min(getX() + 24 + minecraft.font.width(upload.getName()), buttonX - 14 - minecraft.font.width(size));
             extractName(graphics, isWorld, upload.getName(), nameEnd, textY);
@@ -114,11 +118,11 @@ final class UploadsList extends IronList<UploadsList.UploadRow> {
         }
 
         private int deleteX() {
-            return getX() + getWidth() - 2 - DELETE;
+            return getX() + getWidth() - 2 - (canDelete ? DELETE : -1);
         }
 
         private boolean isOnDelete(double mouseX) {
-            return mouseX >= deleteX();
+            return canDelete && mouseX >= deleteX();
         }
 
         @Override
@@ -132,7 +136,7 @@ final class UploadsList extends IronList<UploadsList.UploadRow> {
 
         @Override
         public boolean keyPressed(KeyEvent event) {
-            if (event.key() == InputConstants.KEY_DELETE) {
+            if (canDelete && event.key() == InputConstants.KEY_DELETE) {
                 delete.accept(upload);
                 return true;
             }

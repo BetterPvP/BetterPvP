@@ -1,6 +1,9 @@
 package me.mykindos.betterpvp.buildmod;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Optional;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
@@ -13,9 +16,11 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 /** Says hello to every server and shows the buttons that one of ours answers with. */
 public final class BuildMod implements ClientModInitializer {
@@ -58,7 +63,17 @@ public final class BuildMod implements ClientModInitializer {
     /** Any server can send buttons, and a broken one would crash the game each time the menu opens. */
     private static boolean isUsable(Buttons.Button button) {
         return button != null && button.getAction() != null && button.getLabel() != null
-                && button.getIcon() != null && Identifier.tryParse(button.getIcon()) != null;
+                && button.getIcon() != null && Identifier.tryParse(button.getIcon()) != null
+                && (button.getLink() == null || link(button).isPresent());
+    }
+
+    /** Only web addresses. */
+    private static Optional<URI> link(Buttons.Button button) {
+        try {
+            return Optional.of(Util.parseAndValidateUntrustedUri(button.getLink()));
+        } catch (URISyntaxException e) {
+            return Optional.empty();
+        }
     }
 
     private void addButtons(Screen screen) {
@@ -70,8 +85,12 @@ public final class BuildMod implements ClientModInitializer {
         }
     }
 
-    /** Back to the game, where the server's answer shows. */
+    /** Back to the game, where the server's answer shows. The game shows a link before it opens it, with a warning. */
     private static void press(Screen screen, Buttons.Button button) {
+        if (button.getLink() != null) {
+            ConfirmLinkScreen.confirmLinkNow(screen, link(button).orElseThrow(), false);
+            return;
+        }
         screen.onClose();
         ClientPlayNetworking.send(BuildPayload.of(new Press(button.getAction())));
     }

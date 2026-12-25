@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -66,6 +67,20 @@ public final class BuildModTest implements FabricClientGameTest {
                 expect("an open screen after the press", null, context.computeOnClient(client -> client.gui.screen()));
 
                 useTheList(context, server, connection);
+
+                server.runOnServer(running -> ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(
+                        new Buttons(List.of(new Buttons.Button("file", "minecraft:brush", "File", "file:///etc/passwd"),
+                                new Buttons.Button("update", "minecraft:hopper", "Update the mod", "https://example.com/mod.jar"))))));
+                connection.waitForClientboundPackets();
+                expect("buttons with a web address", List.of("Update the mod"), labels(context));
+                context.runOnClient(client -> client.gui.setScreen(new PauseScreen(true)));
+                hover(context, 0);
+                context.takeScreenshot("update");
+                context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                context.waitForScreen(ConfirmLinkScreen.class);
+                context.takeScreenshot("update-link");
+                expect("what a link tells the server", List.of(), List.copyOf(received));
+                context.runOnClient(client -> client.gui.setScreen(null));
             }
             try (TestDedicatedServerConnection connection = server.connect()) {
                 connection.waitForChunksDownload();

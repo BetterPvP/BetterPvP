@@ -29,7 +29,8 @@ server button, and on the build server it lets the message through to `ModMessag
 there. A `Press` names the action of the button. The proxies answer Build server and Leave, since both move the player.
 
 Someone without `betterpvp.build.join` gets no answer, and every `Press` checks it again. The messages are JSON, and
-both sides skip types and fields they don't know. `Hello` carries the mod's protocol number.
+both sides skip types and fields they don't know. `Hello` carries the mod's protocol number. When it is below
+`Hello.OLDEST`, the proxies answer with an Update the mod button that opens the download, whichever server the player is on.
 
 The Builds button is a `Press` that `ModMessages` answers with `OpenScreen`. The screen asks for the builds with
 `FindBuilds`, which holds the search, and gets 50 at a time in a `BuildPage`. It shows a row for every match at once and asks

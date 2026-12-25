@@ -16,6 +16,10 @@ that asks.
 Everyone arrives and respawns in `lobby`, an empty world with a small platform that `Lobby` makes at every start. A
 builder goes on from there to the place they were last, once that build is open. `LastPlaces` remembers it.
 
+The proxies answer `/server build` and `/leave`, and add them to autocomplete: `/server build` for builders on every other
+server, and `/leave` on the build server. The rest of `/server` is part of Core, so on the build server it only points to
+`/leave`.
+
 ## Builds
 
 Each build is a world `build:<name>`. `Builds` fetches it when someone opens it, and everyone who opens it is in the same

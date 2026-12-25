@@ -21,6 +21,11 @@ dependencies {
     // Core is not there to load Dagger, so the jar carries it
     implementation(libs.dagger)
     implementation(libs.jakarta.inject)
+    // Mapper is a plugin there, and nothing else has Jackson
+    implementation(project(":structure-format"))
+    implementation(libs.jackson.databind)
+    implementation(libs.jackson.annotations)
+    compileOnly(libs.mapper)
     // Reads the files builders upload. Paper has the libraries it needs
     implementation(libs.adventure.nbt) {
         isTransitive = false
@@ -28,14 +33,17 @@ dependencies {
     annotationProcessor(libs.dagger.compiler)
 
     testImplementation(libs.bundles.test)
+    testImplementation(libs.mapper)
     testImplementation(project(":network-protocol"))
     testImplementation("org.mockito:mockito-core:5.23.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-// The places builds can go live as, from the plugin they belong to
+// The places builds can go live as and the sets of structures, from the plugin they belong to
 tasks.processResources {
-    from(rootDir.resolve("plugins/clans/src/main/resources/places.json"))
+    from(rootDir.resolve("plugins/clans/src/main/resources")) {
+        include("places.json", "structure-sets.json")
+    }
 }
 
 tasks.test {

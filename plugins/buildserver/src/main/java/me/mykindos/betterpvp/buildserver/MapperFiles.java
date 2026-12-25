@@ -3,13 +3,19 @@ package me.mykindos.betterpvp.buildserver;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.brauw.mapper.export.JsonExportStrategy;
+import dev.brauw.mapper.export.model.RegionCollection;
+import dev.brauw.mapper.region.Region;
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import lombok.experimental.UtilityClass;
+import org.bukkit.World;
 
 /** The files Mapper keeps in the folder of a world. */
 @UtilityClass
@@ -32,6 +38,21 @@ class MapperFiles {
             }
         }
         return names;
+    }
+
+    /** Adds datapoints to a world that nobody is in, since Mapper only reads the file when someone starts to edit. */
+    static void addDatapoints(World world, List<Region> datapoints) {
+        if (datapoints.isEmpty()) {
+            return;
+        }
+        final File file = world.getWorldPath().resolve(DATAPOINTS).toFile();
+        final JsonExportStrategy json = new JsonExportStrategy();
+        final RegionCollection all = json.read(file);
+        all.forEach(datapoint -> datapoint.setWorld(world));
+        all.addAll(datapoints);
+        if (!json.export(all, file)) {
+            throw new IllegalStateException("Mapper could not write " + file);
+        }
     }
 
     /** Game servers ignore the datapoints of a world whose game mode is Build, so a world that goes live loses it. */

@@ -31,7 +31,8 @@ class ResticAssetStoreTest {
             [{"id":"1","time":"2026-12-01T10:00:00.5Z","tags":["asset=spawn","type=world","author=TWlyYQ","msg=Rmlyc3Q"]},
              {"id":"2","time":"2026-12-02T09:00:00+01:00","tags":["asset=spawn","type=world","build=.004eew"]},
              {"id":"3","time":"2026-12-01T10:00:00Z","tags":["asset=templates/camp","type=world"]},
-             {"id":"4","time":"2026-12-01T10:00:00Z","tags":["asset=plugins/x","type=file"]}]
+             {"id":"4","time":"2026-12-01T10:00:00Z","tags":["asset=camps/barracks","type=structure"]},
+             {"id":"5","time":"2026-12-01T10:00:00Z","tags":["model=ship","type=model"]}]
             END
               ;;
               restore) echo "$3" > "${@: -1}/restored" ;;
@@ -42,7 +43,7 @@ class ResticAssetStoreTest {
     private Path folder;
 
     @Test
-    @DisplayName("gives the versions of each world, with the build it came from, and its files")
+    @DisplayName("gives the versions of each world and structure, with the build it came from, and its files")
     void versions() throws IOException {
         final Path restic = Files.writeString(folder.resolve("restic"), RESTIC);
         Files.setPosixFilePermissions(restic, PosixFilePermissions.fromString("rwx------"));
@@ -50,8 +51,9 @@ class ResticAssetStoreTest {
                 "ASSETS_AWS_ACCESS_KEY_ID", "id", "ASSETS_AWS_SECRET_ACCESS_KEY", "key"));
         assertFalse(store.isWritable());
 
-        final PublishedWorld spawn = new PublishedWorld("2", "spawn", Instant.parse("2026-12-02T08:00:00Z"), "New");
-        assertEquals(Set.of(spawn, new PublishedWorld("1", "spawn", Instant.parse("2026-12-01T10:00:00.5Z"), null), new PublishedWorld("3", "templates/camp", Instant.parse("2026-12-01T10:00:00Z"), null)),
+        final AssetVersion spawn = new AssetVersion("2", "spawn", AssetVersion.WORLD, Instant.parse("2026-12-02T08:00:00Z"), "New");
+        assertEquals(Set.of(spawn, new AssetVersion("1", "spawn", AssetVersion.WORLD, Instant.parse("2026-12-01T10:00:00.5Z"), null), new AssetVersion("3", "templates/camp", AssetVersion.WORLD, Instant.parse("2026-12-01T10:00:00Z"), null),
+                        new AssetVersion("4", "camps/barracks", AssetVersion.STRUCTURE, Instant.parse("2026-12-01T10:00:00Z"), null)),
                 Set.copyOf(store.versions().join()));
         assertEquals("s3:s3.us-east-2.amazonaws.com/bucket/assets password id key", Files.readString(folder.resolve("logins")).strip());
 

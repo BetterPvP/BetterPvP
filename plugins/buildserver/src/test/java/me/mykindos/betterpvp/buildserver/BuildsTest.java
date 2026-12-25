@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import io.papermc.paper.connection.PlayerConfigurationConnection;
 import io.papermc.paper.entity.TeleportFlag;
 import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
+import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -26,6 +27,7 @@ import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
+import me.mykindos.betterpvp.structure.SchematicFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.Difficulty;
@@ -50,6 +52,8 @@ import org.mockbukkit.mockbukkit.world.WorldMock;
 class BuildsTest {
 
     private static final int MINUTE = 60 * 20;
+    /** In every list, since there is always a build for a set of structures. */
+    private static final BuildPage.Build CAMP_STRUCTURES = new BuildPage.Build("Camp structures", List.of(), false, false);
 
     @TempDir
     private Path storeFolder;
@@ -194,7 +198,7 @@ class BuildsTest {
         assertEquals("buildserver.build.list-failed", lastMessage(mira));
 
         store.down = false;
-        assertEquals(new BuildPage("", 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false, false))),
+        assertEquals(new BuildPage("", 0, 2, null, List.of(CAMP_STRUCTURES, new BuildPage.Build("castle", List.of(), false, false))),
                 ask(mira, sent, new FindBuilds("", 0)));
     }
 
@@ -211,7 +215,7 @@ class BuildsTest {
         final List<Object> sent = new ArrayList<>();
         final PlayerMock mira = join("Mira", sent);
 
-        assertEquals(List.of(new BuildPage.Build("Spawn", List.of(), true, true)), ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getBuilds());
+        assertEquals(List.of(CAMP_STRUCTURES, new BuildPage.Build("Spawn", List.of(), true, true)), ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getBuilds());
         ask(mira, sent, new CreateBuild("spawn", null));
         assertEquals("buildserver.build.taken", lastMessage(mira));
 
@@ -247,7 +251,7 @@ class BuildsTest {
         settle();
         assertEquals("camp", Files.readString(file(mira.getWorld())));
         assertEquals("points", Files.readString(mira.getWorld().getWorldPath().resolve("dataPoints.json")));
-        assertEquals(List.of(new BuildPage.Build("castle", List.of(), true, true), new BuildPage.Build("tower", List.of("Mira"), false, false)),
+        assertEquals(List.of(CAMP_STRUCTURES, new BuildPage.Build("castle", List.of(), true, true), new BuildPage.Build("tower", List.of("Mira"), false, false)),
                 ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getBuilds());
     }
 
@@ -259,9 +263,9 @@ class BuildsTest {
         restart();
         final List<Object> sent = new ArrayList<>();
         final PlayerMock mira = join("Mira", sent);
-        assertEquals(0, ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getTotal());
-        assets.down = false;
         assertEquals(1, ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getTotal());
+        assets.down = false;
+        assertEquals(2, ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getTotal());
     }
 
     @Test
@@ -289,7 +293,7 @@ class BuildsTest {
         final PlayerMock theo = join("Theo", sent);
         ask(theo, sent, new CreateBuild("Third", "New spawn 新"));
         assertEquals("walls", Files.readString(file(theo.getWorld())));
-        assertEquals(List.of("New spawn 新", "Old spawn, 1.", "Third"), ((BuildPage) ask(theo, sent, new FindBuilds("", 0)))
+        assertEquals(List.of("Camp structures", "New spawn 新", "Old spawn, 1.", "Third"), ((BuildPage) ask(theo, sent, new FindBuilds("", 0)))
                 .getBuilds().stream().map(BuildPage.Build::getName).toList());
 
         restart();
@@ -601,6 +605,11 @@ class BuildsTest {
         AssetStore createAssetStore() {
             return assets;
         }
+
+        @Override
+        SchematicFormat createStructureFormat() {
+            return new TextFormat();
+        }
     }
 
     /** MockBukkit's own worlds have no folder and can't be saved. */
@@ -617,6 +626,11 @@ class BuildsTest {
         @Override
         public Path getWorldPath() {
             return folder;
+        }
+
+        @Override
+        public File getWorldFolder() {
+            return folder.toFile();
         }
 
         @Override

@@ -1,0 +1,6 @@
+[
+  {"name": "Camp structures", "groups": [
+    {"name": "Buildings", "folder": "camps", "stages": true},
+    {"name": "Upgrades", "folder": "camps/upgrades", "stages": false}
+  ]}
+]

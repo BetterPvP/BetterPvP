@@ -22,8 +22,10 @@ Each build is a world `build:<name>`. `Builds` fetches it when someone opens it,
 world. `/builds open <name>` and `/builds new <name>` do this without the mod.
 
 `BuildStore` keeps the builds, since the server's own disk starts empty every time. `ResticStore` has restic do it, with
-one snapshot for each save and a tag that names the build. Every version stays. restic reads the repository and its logins
-from `RESTIC_REPOSITORY`, `RESTIC_PASSWORD` and the `AWS_*` variables.
+one snapshot for each save and a tag that names the build. Each time the last person leaves the server, it drops old
+versions: every save of the last 2 days stays, then the last one of each day for 30 days, then the last one of each
+month. A save, a load or the server stopping cuts that short, and the next time does the rest. restic reads the
+repository and its logins from `RESTIC_REPOSITORY`, `RESTIC_PASSWORD` and the `AWS_*` variables.
 
 `Autosave` saves the builds that have people in them each `save-minutes`, 5 by default. It also saves a build when the last
 person leaves it, and all of them when the server stops. `OpenBuild` first writes the world out and copies what changed to

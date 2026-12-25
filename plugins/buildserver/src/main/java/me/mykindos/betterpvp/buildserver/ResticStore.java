@@ -16,10 +16,11 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Keeps every version of an entry as a restic snapshot tagged with its name. restic reads the repository, its password
+ * Keeps the versions of an entry as restic snapshots tagged with its name. restic reads the repository, its password
  * and the AWS login from the environment.
  */
 class ResticStore implements BuildStore {
@@ -30,8 +31,14 @@ class ResticStore implements BuildStore {
     /** restic keeps trying for long when the network fails, and the calls behind it wait. */
     private static final Duration LONGEST_CALL = Duration.ofMinutes(5);
 
+    private static final Duration LONGEST_END = Duration.ofSeconds(10);
+    /** Keeps one trim short. The rest is left for the next one. */
+    private static final String MOST_REPACKED = "200M";
+
     private final String restic;
     private final Executor queue = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("build-store").factory());
+    /** The newest one. */
+    private volatile Trim trim = new Trim();
 
     ResticStore(String restic) {
         this.restic = restic;
@@ -39,11 +46,13 @@ class ResticStore implements BuildStore {
 
     @Override
     public CompletableFuture<Set<String>> entries() {
+        cancelTrim();
         return run(this::list);
     }
 
     @Override
     public CompletableFuture<Boolean> load(String entry, Path folder) {
+        cancelTrim();
         return run(() -> {
             if (!list().contains(entry)) {
                 return false;
@@ -57,11 +66,52 @@ class ResticStore implements BuildStore {
 
     @Override
     public CompletableFuture<Void> save(String entry, Path folder) {
+        cancelTrim();
         return run(() -> {
-            // From inside the folder, so the snapshot holds the files at its top level
-            restic(folder, "backup", ".", "--host", HOST, "--tag", entry);
+            try {
+                backup(entry, folder);
+            } catch (IOException e) {
+                unlock();
+                backup(entry, folder);
+            }
             return null;
         });
+    }
+
+    private void backup(String entry, Path folder) throws IOException, InterruptedException {
+        // From inside the folder, so the snapshot holds the files at its top level
+        restic(folder, "backup", ".", "--retry-lock", "1m", "--host", HOST, "--tag", entry);
+    }
+
+    @Override
+    public CompletableFuture<Void> trim() {
+        cancelTrim();
+        final Trim trim = new Trim();
+        this.trim = trim;
+        return run(() -> {
+            try {
+                unlock();
+                restic(trim::started, null, "forget", "--host", HOST, "--group-by", "host,tags",
+                        "--keep-within", "2d", "--keep-within-daily", "30d", "--keep-monthly", "unlimited");
+                // Not part of forget, which skips it when there is nothing new to forget and an earlier trim was cut short
+                restic(trim::started, null, "prune", "--max-repack-size", MOST_REPACKED);
+            } catch (IOException e) {
+                if (!trim.isCancelled()) {
+                    throw e;
+                }
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public void cancelTrim() {
+        trim.cancel();
+    }
+
+    /** A server that was killed leaves its lock behind. restic drops only the ones nobody has refreshed for 30 minutes. */
+    private void unlock() throws IOException, InterruptedException {
+        restic(null, "unlock");
     }
 
     private Set<String> list() throws IOException, InterruptedException {
@@ -73,6 +123,10 @@ class ResticStore implements BuildStore {
     }
 
     private String restic(@Nullable Path folder, String... arguments) throws IOException, InterruptedException {
+        return restic(process -> { }, folder, arguments);
+    }
+
+    private String restic(Consumer<Process> started, @Nullable Path folder, String... arguments) throws IOException, InterruptedException {
         final List<String> command = new ArrayList<>(List.of(restic, "--json"));
         command.addAll(List.of(arguments));
         final Path output = Files.createTempFile("restic", ".json");
@@ -83,9 +137,14 @@ class ResticStore implements BuildStore {
                     .redirectOutput(output.toFile())
                     .redirectError(errors.toFile())
                     .start();
+            started.accept(process);
             process.getOutputStream().close();
             if (!process.waitFor(LONGEST_CALL.toSeconds(), TimeUnit.SECONDS)) {
+                // The next call would run into its lock
                 process.destroy();
+                if (!process.waitFor(LONGEST_END.toSeconds(), TimeUnit.SECONDS)) {
+                    process.destroyForcibly().waitFor();
+                }
                 throw new IOException("restic " + arguments[0] + " took longer than " + LONGEST_CALL);
             }
             final int exit = process.exitValue();
@@ -111,5 +170,32 @@ class ResticStore implements BuildStore {
                 throw new CompletionException(e);
             }
         }, queue);
+    }
+
+    /** Lets another thread end a trim that waits its turn or runs. */
+    private static class Trim {
+
+        private boolean cancelled;
+        private @Nullable Process process;
+
+        synchronized void started(Process process) {
+            this.process = process;
+            if (cancelled) {
+                process.destroy();
+            }
+        }
+
+        synchronized void cancel() {
+            cancelled = true;
+            if (process != null) {
+                // restic gives its lock back before it ends
+                process.destroy();
+                CompletableFuture.delayedExecutor(LONGEST_END.toSeconds(), TimeUnit.SECONDS).execute(process::destroyForcibly);
+            }
+        }
+
+        synchronized boolean isCancelled() {
+            return cancelled;
+        }
     }
 }

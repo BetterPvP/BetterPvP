@@ -9,8 +9,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,6 +31,7 @@ class ResticStoreTest {
             repo=$(dirname "$0")/repo
             shift
             command=$1
+            echo "$*" >> "$(dirname "$0")/calls"
             for ((i = 1; i <= $#; i++)); do
               case ${!i} in
                 --tag) next=$((i + 1)); tag=${!next} ;;
@@ -38,7 +42,9 @@ class ResticStoreTest {
             [[ -d $repo ]] || { echo "no repository" >&2; exit 10; }
             case $command in
               snapshots) echo "[$(ls "$repo" | sed 's/.*/{"tags":["&"]}/' | paste -sd,)]" ;;
-              backup) mkdir -p "$repo/$tag" && cp -r . "$repo/$tag" ;;
+              unlock) rm -f "$repo/../locked" ;;
+              backup) [[ ! -e $repo/../locked ]] || { echo "locked" >&2; exit 11; }; mkdir -p "$repo/$tag" && cp -r . "$repo/$tag" ;;
+              prune) [[ ! -e $repo/../slow ]] || { touch "$repo/../pruning"; exec sleep 60; } ;;
               restore) cp -r "$repo/$tag/." "$target" ;;
             esac
             """;
@@ -69,6 +75,45 @@ class ResticStoreTest {
         assertEquals("walls", Files.readString(loaded.resolve("region.mca")));
         assertFalse(Files.exists(loaded.resolve("old.mca")));
         assertFalse(store.load("build=tower", loaded).join());
+    }
+
+    @Test
+    @DisplayName("trims each build on its own, after dropping a lock that a killed server left")
+    void trim() throws IOException {
+        store.entries().join();
+        store.trim().join();
+        final List<String> calls = Files.readAllLines(folder.resolve("calls"));
+        assertEquals(List.of("unlock",
+                "forget --host builds --group-by host,tags --keep-within 2d --keep-within-daily 30d --keep-monthly unlimited",
+                "prune --max-repack-size 200M"), calls.subList(calls.size() - 3, calls.size()));
+    }
+
+    @Test
+    @DisplayName("saves although a killed server left its lock behind")
+    void saveClearsLock() throws IOException {
+        store.entries().join();
+        Files.createFile(folder.resolve("locked"));
+        store.save("build=castle", Files.createDirectories(folder.resolve("saved"))).join();
+        assertEquals(Set.of("build=castle"), store.entries().join());
+    }
+
+    @Test
+    @DisplayName("ends a trim at once when there is something to save, and only that one")
+    void saveCancelsTrim() throws Exception {
+        store.entries().join();
+        Files.createFile(folder.resolve("slow"));
+        final CompletableFuture<Void> trim = store.trim();
+        while (!Files.exists(folder.resolve("pruning"))) {
+            assertFalse(trim.isDone());
+            Thread.sleep(10);
+        }
+        final Path saved = Files.createDirectories(folder.resolve("saved"));
+        store.save("build=castle", saved).get(20, TimeUnit.SECONDS);
+        trim.join();
+
+        Files.delete(folder.resolve("slow"));
+        store.trim().join();
+        assertEquals("prune --max-repack-size 200M", Files.readAllLines(folder.resolve("calls")).getLast());
     }
 
     @Test

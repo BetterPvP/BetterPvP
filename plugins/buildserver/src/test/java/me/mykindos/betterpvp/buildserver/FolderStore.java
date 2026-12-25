@@ -17,6 +17,10 @@ class FolderStore implements BuildStore {
     private final Path root;
     /** Entries in the order they were saved. */
     final List<String> saves = new ArrayList<>();
+    /** How many saves there were at each trim. */
+    final List<Integer> trims = new ArrayList<>();
+    /** Runs until it is cancelled. */
+    private CompletableFuture<Void> trim = new CompletableFuture<>();
     boolean down;
     /** While set, saves only finish once it does. */
     CompletableFuture<Void> hold = CompletableFuture.completedFuture(null);
@@ -50,6 +54,18 @@ class FolderStore implements BuildStore {
         saves.add(entry);
         copy(folder, root.resolve(entry));
         return hold.copy();
+    }
+
+    @Override
+    public CompletableFuture<Void> trim() {
+        trims.add(saves.size());
+        trim = new CompletableFuture<>();
+        return trim;
+    }
+
+    @Override
+    public void cancelTrim() {
+        trim.complete(null);
     }
 
     private static boolean copy(Path from, Path to) {

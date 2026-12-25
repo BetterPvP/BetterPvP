@@ -203,7 +203,8 @@ class BuildServerPluginTest {
             builds.create("castle", null);
             server.getScheduler().performTicks(10);
             calls.removeIf("save"::equals);
-            new ServerLifecycle(plugin, agones, new Autosave(plugin, builds, new LastPlaces(plugin, store), store)).close();
+            new ServerLifecycle(plugin, agones, new Autosave(plugin, builds, new LastPlaces(plugin, store), store,
+                    new UploadLibrary(plugin, store))).close();
         } finally {
             sidecar.stop(0);
         }
@@ -226,6 +227,7 @@ class BuildServerPluginTest {
         sayHello(builder);
         assertEquals(List.of(new Buttons(List.of(
                 new Buttons.Button(Press.BUILDS, "minecraft:grass_block", "Builds"),
+                new Buttons.Button(Press.UPLOADS, "minecraft:chest", "Uploads"),
                 new Buttons.Button(Press.LEAVE, "minecraft:oak_door", "Leave")))), sent);
 
         sent.clear();

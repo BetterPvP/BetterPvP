@@ -8,6 +8,10 @@ description = "The plugin the build server runs. It uses none of the other plugi
 
 dependencies {
     compileOnly(libs.bundles.paper)
+    compileOnly(libs.fawe)
+    compileOnly(libs.fawebukkit) {
+        exclude(group = "org.lz4", module = "lz4-java")
+    }
     // Only string constants, which the compiler copies in
     compileOnly(project(":network-protocol"))
     compileOnly(libs.lombok)
@@ -17,6 +21,10 @@ dependencies {
     // Core is not there to load Dagger, so the jar carries it
     implementation(libs.dagger)
     implementation(libs.jakarta.inject)
+    // Reads the files builders upload. Paper has the libraries it needs
+    implementation(libs.adventure.nbt) {
+        isTransitive = false
+    }
     annotationProcessor(libs.dagger.compiler)
 
     testImplementation(libs.bundles.test)

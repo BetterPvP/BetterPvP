@@ -97,6 +97,7 @@ dependencyResolutionManagement {
             plugin("paperweight-userdev", "io.papermc.paperweight.userdev").versionRef("paperweight")
 
             // Library - Kyori Adventure (does not come with Paper)
+            library("adventure-nbt", "net.kyori:adventure-nbt:5.2.0")
             library("mini-placeholders", "io.github.miniplaceholders:miniplaceholders-api:3.1.0")
 
             // Library - Jackson

@@ -527,7 +527,7 @@ class BuildsTest {
     }
 
     /** MockBukkit's own worlds have no folder and can't be saved. */
-    private static class SavedWorld extends WorldMock {
+    static class SavedWorld extends WorldMock {
 
         private final Path folder;
         private boolean broken;

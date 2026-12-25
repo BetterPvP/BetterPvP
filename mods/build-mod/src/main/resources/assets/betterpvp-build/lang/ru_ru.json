@@ -11,5 +11,13 @@
   "betterpvp-build.new.create": "Создать",
   "betterpvp-build.new.pick": "Какую постройку копировать",
   "betterpvp-build.back": "Назад",
-  "betterpvp-build.cancel": "Отмена"
+  "betterpvp-build.cancel": "Отмена",
+  "betterpvp-build.uploads.title": "Загрузки",
+  "betterpvp-build.uploads.drop": "Перетащите схему сюда",
+  "betterpvp-build.uploads.none": "Пока ничего не загружено",
+  "betterpvp-build.uploads.load": "Вставить",
+  "betterpvp-build.uploads.waiting": "Ожидание",
+  "betterpvp-build.uploads.sending": "Отправка %s%%",
+  "betterpvp-build.uploads.checking": "Проверка",
+  "betterpvp-build.uploads.unreadable": "Не удалось прочитать файл"
 }

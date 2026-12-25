@@ -11,5 +11,13 @@
   "betterpvp-build.new.create": "إنشاء",
   "betterpvp-build.new.pick": "المبنى المراد نسخه",
   "betterpvp-build.back": "رجوع",
-  "betterpvp-build.cancel": "إلغاء"
+  "betterpvp-build.cancel": "إلغاء",
+  "betterpvp-build.uploads.title": "الملفات المرفوعة",
+  "betterpvp-build.uploads.drop": "أفلت مخططًا هنا",
+  "betterpvp-build.uploads.none": "لم يُرفع شيء بعد",
+  "betterpvp-build.uploads.load": "تحميل",
+  "betterpvp-build.uploads.waiting": "في الانتظار",
+  "betterpvp-build.uploads.sending": "جارٍ الإرسال %s%%",
+  "betterpvp-build.uploads.checking": "جارٍ الفحص",
+  "betterpvp-build.uploads.unreadable": "تعذرت قراءة الملف"
 }

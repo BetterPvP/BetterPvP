@@ -9,7 +9,10 @@ import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
+import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
+import me.mykindos.betterpvp.buildmod.protocol.Uploads;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -28,25 +31,37 @@ public final class BuildMod implements ClientModInitializer {
     private static final int MARGIN = 8;
     private static final int GAP = 4;
 
+    private final Outbox outbox = new Outbox();
     private List<Buttons.Button> buttons = List.of();
 
     @Override
     public void onInitializeClient() {
         PayloadTypeRegistry.serverboundPlay().register(BuildPayload.TYPE, BuildPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(BuildPayload.TYPE, BuildPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(UploadPayload.TYPE, UploadPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(BuildPayload.TYPE, (payload, context) ->
                 payload.read().ifPresent(this::receive));
         // Moving between servers behind a proxy joins again without a disconnect
         ClientPlayConnectionEvents.JOIN.register((connection, sender, client) -> {
-            buttons = List.of();
+            leave();
             ClientPlayNetworking.send(BuildPayload.of(new Hello(Hello.PROTOCOL)));
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((connection, client) -> client.execute(() -> buttons = List.of()));
+        ClientPlayConnectionEvents.DISCONNECT.register((connection, client) -> client.execute(this::leave));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player != null) {
+                outbox.tick();
+            }
+        });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof PauseScreen menu && menu.showsPauseMenu()) {
                 addButtons(screen);
             }
         });
+    }
+
+    private void leave() {
+        buttons = List.of();
+        outbox.clear();
     }
 
     private void receive(Object message) {
@@ -57,6 +72,16 @@ public final class BuildMod implements ClientModInitializer {
             client.gui.setScreen(BuildsScreen.toEnter());
         } else if (message instanceof BuildPage page && client.gui.screen() instanceof BuildsScreen builds) {
             builds.show(page);
+        } else if (message instanceof OpenScreen open && OpenScreen.UPLOADS.equals(open.getScreen())) {
+            client.gui.setScreen(new UploadsScreen(outbox));
+        } else if (message instanceof Uploads uploads && client.gui.screen() instanceof UploadsScreen screen) {
+            screen.show(uploads);
+        } else if (message instanceof UploadStatus status) {
+            final boolean arrived = outbox.show(status);
+            if (client.gui.screen() instanceof UploadsScreen screen && arrived) {
+                screen.refresh();
+                screen.find();
+            }
         }
     }
 

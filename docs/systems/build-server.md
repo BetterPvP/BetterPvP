@@ -38,6 +38,28 @@ for another page when one of its rows scrolls into view. Picking one sends `Ente
 `/builds open`. New build sends `CreateBuild` with the name and the build to copy, if any. Buttons get their text from the
 server, and the screens have their own language files.
 
+## Uploads
+
+The Uploads button opens a screen that takes schematics dropped on the game, `.schem` or `.schematic`, and lists everything
+that was uploaded. Loading one puts it on the player's WorldEdit clipboard.
+
+A file travels over the game's own connection, so there is no address to upload to and nobody uploads who isn't on the
+build server with `betterpvp.build.join`. The mod offers it with `StartUpload`, and once `UploadReceiver` accepts it sends the
+bytes on `betterpvp:upload`, a second plugin message channel without JSON. `UploadStatus` tells the mod how far the server is,
+and the mod never gets more than half a megabyte ahead of it. It also stays at 3 MB a second, since Velocity ends a
+connection that sends more than 5.
+
+`UploadLibrary` checks each file on a thread of its own, one at a time. `SchematicFile` goes by what is in the file and not by
+its name. It reads all of it with a limit on the unpacked size and on
+the number of tags, and refuses a file that is broken, that isn't a schematic or
+that comes from a newer Minecraft version. Command blocks become air, and `CommandCleaner` drops command blocks in chests,
+command block minecarts and
+every click that could run a command. The mod shows the reason for a refusal, in the player's language.
+
+Uploads are in the same store as the builds. The entry of an upload holds its kind, time, size and name, so the list needs
+nothing else. A file can be 50 MB, and there can be 100 uploads. A server
+that stops first saves the files that have arrived.
+
 ## Builds
 
 Each build is a world. `Builds` fetches it when someone opens it, and everyone who opens it is in the same world.

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.buildmod.protocol;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.charset.StandardCharsets;
@@ -20,10 +21,21 @@ class BuildModCodecTest {
                 new Buttons(List.of(new Buttons.Button(Press.LEAVE, "minecraft:oak_door", "Verlassen"))),
                 new OpenScreen(OpenScreen.BUILDS), new FindBuilds("spawn", 50), new EnterBuild("spawn"),
                 new CreateBuild("New spawn", "spawn"), new CreateBuild("New spawn", null),
+                new StartUpload(1, "ship.schem", 2), new UploadStatus(1, UploadStatus.REFUSED, 2, "Too big"), new FindUploads(),
+                new Uploads(List.of(new Uploads.Upload("a", "ship", Uploads.Upload.SCHEMATIC, 2))), new LoadUpload("a"),
                 new BuildPage("spawn", 50, 51, "spawn", List.of(new BuildPage.Build("spawn", List.of("Mira")))));
         for (Object message : messages) {
             assertEquals(Optional.of(message), BuildModCodec.decode(BuildModCodec.encode(message)));
         }
+    }
+
+    @Test
+    @DisplayName("the bytes of a file arrive as they were sent")
+    void fileParts() {
+        final UploadPart part = UploadPart.decode(UploadPart.encode(7, new byte[]{1, -2, 3})).orElseThrow();
+        assertEquals(7, part.getId());
+        assertArrayEquals(new byte[]{1, -2, 3}, part.getBytes());
+        assertEquals(Optional.empty(), UploadPart.decode(new byte[4]));
     }
 
     @Test

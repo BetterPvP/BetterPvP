@@ -16,15 +16,20 @@ public final class BuildModCodec {
     public static final String CHANNEL = "betterpvp:build";
 
     private static final Gson GSON = new Gson();
-    private static final Map<String, Class<?>> TYPES = Map.of(
-            "hello", Hello.class,
-            "buttons", Buttons.class,
-            "press", Press.class,
-            "open-screen", OpenScreen.class,
-            "find-builds", FindBuilds.class,
-            "build-page", BuildPage.class,
-            "enter-build", EnterBuild.class,
-            "create-build", CreateBuild.class);
+    private static final Map<String, Class<?>> TYPES = Map.ofEntries(
+            Map.entry("hello", Hello.class),
+            Map.entry("buttons", Buttons.class),
+            Map.entry("press", Press.class),
+            Map.entry("open-screen", OpenScreen.class),
+            Map.entry("find-builds", FindBuilds.class),
+            Map.entry("build-page", BuildPage.class),
+            Map.entry("enter-build", EnterBuild.class),
+            Map.entry("create-build", CreateBuild.class),
+            Map.entry("start-upload", StartUpload.class),
+            Map.entry("upload-status", UploadStatus.class),
+            Map.entry("find-uploads", FindUploads.class),
+            Map.entry("uploads", Uploads.class),
+            Map.entry("load-upload", LoadUpload.class));
 
     private BuildModCodec() {
     }

@@ -45,13 +45,13 @@ class BuildNames {
         return entry.startsWith(ENTRY) ? Optional.of(decode(entry.substring(ENTRY.length()))) : Optional.empty();
     }
 
-    private static String encode(String name) {
+    static String encode(String name) {
         return NOT_PLAIN.matcher(name).replaceAll(other -> other.group().chars()
                 .mapToObj(".%04x"::formatted)
                 .collect(Collectors.joining()));
     }
 
-    private static String decode(String plain) {
+    static String decode(String plain) {
         return CODE.matcher(plain).replaceAll(code -> Matcher.quoteReplacement(
                 String.valueOf((char) Integer.parseInt(code.group(1), 16))));
     }

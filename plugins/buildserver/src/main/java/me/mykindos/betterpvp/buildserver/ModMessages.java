@@ -13,13 +13,15 @@ import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
+import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
+import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
+import me.mykindos.betterpvp.buildmod.protocol.Uploads;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 
@@ -32,17 +34,25 @@ class ModMessages implements PluginMessageListener {
     private final BuildServerPlugin plugin;
     private final Builds builds;
     private final BuildEntrance entrance;
+    private final UploadReceiver receiver;
+    private final UploadLibrary library;
+    private final Clipboards clipboards;
 
     @Inject
-    ModMessages(BuildServerPlugin plugin, Builds builds, BuildEntrance entrance) {
+    ModMessages(BuildServerPlugin plugin, Builds builds, BuildEntrance entrance, UploadReceiver receiver,
+                UploadLibrary library, Clipboards clipboards) {
         this.plugin = plugin;
         this.builds = builds;
         this.entrance = entrance;
+        this.receiver = receiver;
+        this.library = library;
+        this.clipboards = clipboards;
     }
 
     void register() {
         plugin.getServer().getMessenger().registerOutgoingPluginChannel(plugin, BuildModCodec.CHANNEL);
         plugin.getServer().getMessenger().registerIncomingPluginChannel(plugin, BuildModCodec.CHANNEL, this);
+        receiver.register();
     }
 
     @Override
@@ -53,12 +63,17 @@ class ModMessages implements PluginMessageListener {
         switch (BuildModCodec.decode(bytes).orElse(null)) {
             case Hello hello -> send(player, new Buttons(List.of(
                     button(player, Press.BUILDS, "minecraft:grass_block", "buildserver.button.builds"),
+                    button(player, Press.UPLOADS, "minecraft:chest", "buildserver.button.uploads"),
                     // The proxies answer this one
                     button(player, Press.LEAVE, "minecraft:oak_door", "buildserver.button.leave"))));
             case Press press when Press.BUILDS.equals(press.getAction()) -> send(player, new OpenScreen(OpenScreen.BUILDS));
+            case Press press when Press.UPLOADS.equals(press.getAction()) -> send(player, new OpenScreen(OpenScreen.UPLOADS));
             case FindBuilds find when find.getSearch() != null -> find(player, find.getSearch(), Math.max(0, find.getOffset()));
             case EnterBuild enter when enter.getName() != null -> entrance.open(player, enter.getName());
             case CreateBuild create when create.getName() != null -> entrance.create(player, create.getName(), create.getFrom());
+            case FindUploads find -> findUploads(player);
+            case StartUpload start when start.getName() != null -> receiver.start(player, start);
+            case LoadUpload load when load.getId() != null -> Upload.of(load.getId()).ifPresent(upload -> clipboards.load(player, upload));
             case null, default -> { }
         }
     }
@@ -69,6 +84,17 @@ class ModMessages implements PluginMessageListener {
                 send(player, page(player, names, search, offset));
             } else {
                 player.sendMessage(Component.translatable("buildserver.build.list-failed", NamedTextColor.RED));
+            }
+        });
+    }
+
+    private void findUploads(Player player) {
+        library.list().whenComplete((uploads, error) -> {
+            if (error == null) {
+                send(player, new Uploads(uploads.stream().map(Upload::toMessage).toList()));
+            } else {
+                plugin.getSLF4JLogger().error("Could not read the list of uploads", error);
+                player.sendMessage(Component.translatable("buildserver.upload.list-failed", NamedTextColor.RED));
             }
         });
     }
@@ -90,7 +116,6 @@ class ModMessages implements PluginMessageListener {
     }
 
     private static Buttons.Button button(Player player, String action, String icon, String label) {
-        return new Buttons.Button(action, icon, PlainTextComponentSerializer.plainText().serialize(
-                GlobalTranslator.render(Component.translatable(label), player.locale())));
+        return new Buttons.Button(action, icon, BuildTranslations.plain(player, Component.translatable(label)));
     }
 }

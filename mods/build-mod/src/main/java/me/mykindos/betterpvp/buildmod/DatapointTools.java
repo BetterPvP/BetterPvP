@@ -361,7 +361,7 @@ final class DatapointTools {
             } else if (client.gui.screen() != screen) {
                 client.player.sendSystemMessage(Component.literal(answer.getProblem()).withColor(PanelScreen.ORANGE));
             }
-        } else if (client.gui.screen() == screen || client.gui.screen() instanceof PickScreen) {
+        } else if (client.gui.screen() == screen || client.gui.screen() instanceof PickScreen pick && pick.getParent() == screen) {
             client.gui.setScreen(null);
         }
     }

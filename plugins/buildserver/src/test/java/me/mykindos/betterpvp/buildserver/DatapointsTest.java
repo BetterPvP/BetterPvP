@@ -468,7 +468,7 @@ class DatapointsTest {
     @Test
     @DisplayName("aren't placed while a builder only aims a model, which ends when they leave")
     void aiming() {
-        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer", "size", "2.0"))));
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer", "size", "2.0", "skin", ""))));
         final Marker aimed = PlacedModel.aimedBy(mira).orElseThrow();
         assertEquals(PlacedModel.builder().model("skin_farmer").size(2).build(), PlacedModel.of(aimed).orElseThrow());
         assertEquals(-45, aimed.getYaw());

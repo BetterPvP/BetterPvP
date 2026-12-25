@@ -31,6 +31,7 @@ final class ModelTool {
     private static final double REACH = 96;
     private static final int TURN = 15;
     private static final int FACING = 45;
+    private static final int REST = 10;
     private static final float SMALLEST = 0.1F;
     private static final float LARGEST = 16;
 
@@ -40,6 +41,8 @@ final class ModelTool {
     private float yaw;
     /** What the server was last told to show. */
     private @Nullable Datapoint aimed;
+    /** How many ticks a click does nothing, so that a double click doesn't remove what just moved. */
+    private int rest;
     /** Whether they know how to turn it. */
     private boolean turned;
 
@@ -84,6 +87,10 @@ final class ModelTool {
                     names.forEach(name -> lines.add(new PickList.Line(name, "", () -> choose(client, type, name))));
                 }
             });
+            if (lines.isEmpty() && !search.isEmpty()) {
+                // The server takes any name while it can't read the asset store
+                lines.add(new PickList.Line(search, "", () -> choose(client, type, search)));
+            }
             return lines;
         }, null, null));
     }
@@ -113,9 +120,10 @@ final class ModelTool {
         turned = true;
         // Flying down is on shift as well, so control does the same
         if (client.hasShiftDown() || client.hasControlDown()) {
-            final float size = sizeOf(hand.getProperties());
-            final float changed = Math.clamp(size + steps * (size + steps * 0.1F < 2 ? 0.1F : 0.5F), SMALLEST, LARGEST);
-            hand.getProperties().put("size", String.format(Locale.ROOT, "%.1f", changed));
+            final int tenths = Math.round(sizeOf(hand.getProperties()) * 10);
+            // Large ones take larger steps
+            final int changed = tenths + steps * (tenths < 20 || tenths == 20 && steps < 0 ? 1 : 5);
+            hand.getProperties().put("size", String.format(Locale.ROOT, "%.1f", Math.clamp(changed / 10F, SMALLEST, LARGEST)));
         } else {
             yaw = wrap(yaw + steps * TURN);
         }
@@ -136,6 +144,9 @@ final class ModelTool {
     }
 
     void click(Minecraft client) {
+        if (rest > 0) {
+            return;
+        }
         if (hand == null) {
             tools.getView().aimedAt(client).ifPresentOrElse(model -> tools.delete(new DatapointDraft(model, null)), () -> pick(client));
             return;
@@ -146,13 +157,18 @@ final class ModelTool {
         }
         final DatapointDraft placed = hand;
         placed.place(List.of(spot.get()), yaw, 0);
-        // One that moved is where it should be
-        hand = placed.getId() == null ? placed.copy() : null;
+        if (placed.getId() == null) {
+            hand = placed.copy();
+        } else {
+            hand = null;
+            rest = REST;
+        }
         new DatapointScreen(tools, placed).save();
     }
 
     /** Lets the server show what is aimed. */
     void tick(Minecraft client, boolean isChosen) {
+        rest = Math.max(0, rest - 1);
         final Datapoint model = !isChosen || hand == null ? null : spot(client).map(at -> {
             hand.place(List.of(at), yaw, 0);
             return hand.toMessage();

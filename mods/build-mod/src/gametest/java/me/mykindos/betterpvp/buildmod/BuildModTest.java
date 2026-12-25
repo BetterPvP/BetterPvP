@@ -470,12 +470,26 @@ public final class BuildModTest implements FabricClientGameTest {
         context.waitTicks(3);
         context.takeScreenshot("model-form");
         press(context, "Move");
+        expect("the size of the model that moves", "2", aimed(context).getProperties().get("size"));
+        context.getInput().holdControl();
+        for (int step = 0; step < 4; step++) {
+            context.getInput().scroll(step < 2 ? -1 : 1);
+        }
+        expect("a size that went down and up again", "2.0", aimed(context).getProperties().get("size"));
+        context.getInput().releaseControl();
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        expect("an empty hand after changing its mind", null, aimed(context));
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitForScreen(DatapointScreen.class);
+        press(context, "Move");
         expect("the model that moves", "lamp", aimed(context).getId());
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         final PutDatapoint moved = (PutDatapoint) take(context);
         expect("the id of the model that moved", "lamp", moved.getDatapoint().getId());
         send.accept(new DatapointAnswer(moved.getRequest(), null, null));
-        expect("an empty hand after a move", null, aimed(context));
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        expect("an empty hand after a move, and no removal by a double click", null, aimed(context));
+        context.waitTicks(10);
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         expect("the model that goes", new RemoveDatapoint("lamp"), take(context));
         send.accept(new Datapoints(true, List.of(), List.of()));

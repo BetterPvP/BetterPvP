@@ -123,10 +123,10 @@ class PlacedModels implements Listener {
     /** Shows a builder what they are about to place, and nothing when it can't be placed. */
     void aim(Player player, @Nullable Datapoint wanted) {
         if (wanted == null || BuildNames.of(player.getWorld()).isEmpty() || !checks.isReadable(wanted) || !TYPE.getId().equals(wanted.getType())
-                || check(wanted).isPresent()) {
+                || check(SavedDatapoints.tidy(wanted, TYPE)).isPresent()) {
             PlacedModel.stopAiming(plugin, player);
         } else {
-            modelOf(wanted).aim(plugin, player, placeOf(player.getWorld(), wanted));
+            modelOf(SavedDatapoints.tidy(wanted, TYPE)).aim(plugin, player, placeOf(player.getWorld(), wanted));
         }
     }
 

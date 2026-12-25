@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.buildmod;
 
 import java.util.List;
 import java.util.function.Function;
+import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -17,6 +18,7 @@ final class PickScreen extends PanelScreen {
     /** What can be typed can become a value. */
     private static final int LONGEST = 256;
 
+    @Getter
     private final Screen parent;
     private final Component hint;
     private final Function<String, List<PickList.Line>> lines;

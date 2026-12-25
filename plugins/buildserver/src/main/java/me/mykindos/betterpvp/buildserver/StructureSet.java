@@ -24,7 +24,12 @@ class StructureSet {
     /** The title of the row a structure's plot is in. The stages of a building have a row of their own. */
     String rowOf(String structure) {
         final Group group = groupOf(structure).orElseThrow();
-        return group.isStages() ? titleOf(STAGE.matcher(structure).replaceFirst("")) : group.getName();
+        return group.isStages() ? titleOf(assetOf(structure)) : group.getName();
+    }
+
+    /** The asset that a structure is published in. The stages of a building share one. */
+    String assetOf(String structure) {
+        return groupOf(structure).orElseThrow().isStages() ? STAGE.matcher(structure).replaceFirst("") : structure;
     }
 
     /** What people call a structure, such as Great Hall 1 for {@code camps/great_hall_1}. */
@@ -45,5 +50,14 @@ class StructureSet {
         String folder;
         /** Whether the number at the end of a structure's name is its stage. */
         boolean stages;
+
+        /** The structure that people call something. Empty when files can't have that name. A building without a stage gets its first. */
+        Optional<String> structureOf(String title) {
+            final String name = title.strip().toLowerCase(Locale.ROOT).replaceAll("[ _]+", "_");
+            if (!name.matches("[a-z0-9][a-z0-9_]{0,40}")) {
+                return Optional.empty();
+            }
+            return Optional.of(folder + "/" + name + (stages && !STAGE.matcher(name).find() ? "_1" : ""));
+        }
     }
 }

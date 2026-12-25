@@ -49,6 +49,17 @@ class StructureList {
         });
     }
 
+    /** Sends the list with the states as last known, if the player is in the world of a set. */
+    void show(Player player) {
+        structures.find(player.getWorld()).ifPresent(set -> sendNow(player, player.getWorld(), set));
+    }
+
+    /** Shows everyone in a world a plot that is new or has another size. */
+    void showChanged(World world, String structure) {
+        states.remove(structure);
+        world.getPlayers().stream().filter(Builders::isBuilder).forEach(this::show);
+    }
+
     /** Takes a player to the front of a plot. */
     void enter(Player player, String structure) {
         final World world = player.getWorld();
@@ -59,7 +70,7 @@ class StructureList {
     }
 
     private void sendNow(Player player, World world, StructureSet set) {
-        ModMessages.send(plugin, player, new Structures(set.getName(), Plots.read(world).inRows().stream()
+        ModMessages.send(plugin, player, new Structures(set.getName(), set.getGroups().stream().map(StructureSet.Group::getName).toList(), Plots.read(world).inRows().stream()
                 .map(plot -> new Structures.Structure(plot.getStructure(), StructureSet.titleOf(plot.getStructure()), set.rowOf(plot.getStructure()),
                         states.get(plot.getStructure()), plot.getMinX(), plot.getMinY(), plot.getMinZ(), plot.getMaxX(), plot.getMaxY(), plot.getMaxZ()))
                 .toList(), publisher.canPublish(player)));

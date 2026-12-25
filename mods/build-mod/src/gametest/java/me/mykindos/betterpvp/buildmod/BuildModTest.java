@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.BlockingQueue;
@@ -20,9 +21,12 @@ import java.util.zip.ZipInputStream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
+import me.mykindos.betterpvp.buildmod.protocol.CreatePlot;
 import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
+import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
+import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
@@ -30,7 +34,10 @@ import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
 import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
+import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
+import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
+import me.mykindos.betterpvp.buildmod.protocol.Structures;
 import me.mykindos.betterpvp.buildmod.protocol.UploadPart;
 import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
@@ -254,6 +261,94 @@ public final class BuildModTest implements FabricClientGameTest {
         delete(context, send);
         editHere(context, send);
         publish(context, send);
+        structures(context, send);
+    }
+
+    /** Two hundred plots around the player, who is at the first one. */
+    private void structures(ClientGameTestContext context, Consumer<Object> send) {
+        send.accept(new OpenScreen(OpenScreen.STRUCTURES));
+        context.waitTicks(3);
+        expect("a list without structures", null, context.computeOnClient(client -> client.gui.screen()));
+        send.accept(plots(context, 8, null));
+        context.waitTicks(10);
+        context.takeScreenshot("plots");
+
+        send.accept(new Structures("Camp structures", List.of("Buildings"), Collections.singletonList(null), true));
+        send.accept(new OpenScreen(OpenScreen.STRUCTURES));
+        expect("the request for the states", new FindStructures(), take(context));
+        context.waitTicks(3);
+        send.accept(plots(context, 8, "changed"));
+        context.waitTicks(5);
+        context.takeScreenshot("structures");
+        press(context, "Changed");
+        context.waitTicks(3);
+        context.takeScreenshot("structures-changed");
+        press(context, "Problems");
+        press(context, "All");
+        context.getInput().typeChars("hall 200");
+        context.waitTicks(3);
+        context.takeScreenshot("structures-search");
+        clickRow(context, 1);
+        expect("the structure that was clicked", new EnterStructure("camps/hall_200"), take(context));
+
+        openStructures(context, send);
+        press(context, "Publish 67");
+        expect("what is published", new PublishStructures(), take(context));
+
+        openStructures(context, send);
+        press(context, "New plot");
+        context.getInput().typeChars("War Drum");
+        press(context, "Upgrades");
+        context.waitTicks(3);
+        context.takeScreenshot("new-plot");
+        press(context, "Create");
+        expect("the new plot", new CreatePlot("War Drum", "Upgrades"), take(context));
+
+        openStructures(context, send);
+        press(context, "Resize");
+        context.waitTicks(3);
+        final double[] row = context.computeOnClient(client -> {
+            final double scale = client.getWindow().getGuiScale();
+            final AbstractButton button = client.gui.screen().children().stream().filter(AbstractButton.class::isInstance)
+                    .map(AbstractButton.class::cast).findFirst().orElseThrow();
+            return new double[]{(button.getX() + 5) * scale, (button.getY() + 5) * scale};
+        });
+        context.getInput().setCursorPos(row[0], row[1]);
+        context.waitTicks(5);
+        context.takeScreenshot("resize");
+        press(context, "-10");
+        expect("the side that moves", new ResizePlot("camps/hall_1", ResizePlot.Side.NORTH, -10), take(context));
+        send.accept(plots(context, 12, "changed"));
+        context.waitTicks(5);
+        context.takeScreenshot("resized");
+        press(context, "Back");
+    }
+
+    private void openStructures(ClientGameTestContext context, Consumer<Object> send) {
+        send.accept(new OpenScreen(OpenScreen.STRUCTURES));
+        expect("the request for the states", new FindStructures(), take(context));
+        context.waitTicks(3);
+    }
+
+    /** In rows of five in front of the player. Every third has a state. */
+    private static Structures plots(ClientGameTestContext context, int size, String state) {
+        final int[] at = context.computeOnClient(client -> new int[]{client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ()});
+        return new Structures("Camp structures", List.of("Buildings", "Upgrades"), IntStream.range(0, 200).mapToObj(index -> {
+            final int x = at[0] - 4 + index % 5 * 20;
+            final int z = at[2] + 4 + index / 5 * 20;
+            return new Structures.Structure("camps/hall_" + (index + 1), "Hall " + (index + 1), "Row " + (index / 5 + 1),
+                    state == null ? null : index % 3 == 0 ? state : index % 7 == 0 ? "no-anchor" : index % 11 == 0 ? "later" : "published",
+                    x, at[1], z, x + size - 1, at[1] + size - 1, z + size - 1);
+        }).toList(), true);
+    }
+
+    private static void clickRow(ClientGameTestContext context, int index) {
+        context.runOnClient(client -> {
+            final IronList<?> rows = client.gui.screen().children().stream().filter(IronList.class::isInstance)
+                    .map(widget -> (IronList<?>) widget).findAny().orElseThrow();
+            client.gui.screen().mouseClicked(new MouseButtonEvent(rows.getX() + 60, rows.getY() + index * IronList.ROW + 12,
+                    new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+        });
     }
 
     /** Off while something is missing. Another place is a click away. */

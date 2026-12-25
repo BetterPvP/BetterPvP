@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
+import me.mykindos.betterpvp.buildmod.protocol.Structures;
 import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
 import me.mykindos.betterpvp.buildmod.protocol.Visit;
@@ -39,6 +40,7 @@ public final class BuildMod implements ClientModInitializer {
     private static final int GAP = 4;
 
     private final Outbox outbox = new Outbox();
+    private final PlotView plots = new PlotView();
     private List<Buttons.Button> buttons = List.of();
     /** The uploaded world the player looks around in. */
     private @Nullable Visit visiting;
@@ -59,6 +61,7 @@ public final class BuildMod implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player != null) {
                 outbox.tick();
+                plots.tick(client);
             }
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterpvp-build", "visit"), (graphics, delta) -> {
@@ -76,6 +79,7 @@ public final class BuildMod implements ClientModInitializer {
     private void leave() {
         buttons = List.of();
         visiting = null;
+        plots.clear();
         outbox.clear();
     }
 
@@ -95,6 +99,15 @@ public final class BuildMod implements ClientModInitializer {
             client.gui.setScreen(new PublishScreen(options));
         } else if (message instanceof Uploads uploads && client.gui.screen() instanceof UploadsScreen screen) {
             screen.show(uploads);
+        } else if (message instanceof Structures structures && PlotView.isUsable(structures)) {
+            plots.show(client, structures);
+            if (client.gui.screen() instanceof StructuresScreen screen) {
+                screen.show();
+            } else if (client.gui.screen() instanceof ResizeScreen screen) {
+                screen.show();
+            }
+        } else if (message instanceof OpenScreen open && OpenScreen.STRUCTURES.equals(open.getScreen()) && plots.isIn(client)) {
+            client.gui.setScreen(new StructuresScreen(plots));
         } else if (message instanceof Visit visit) {
             visiting = visit.getId() == null || visit.getName() == null ? null : visit;
         } else if (message instanceof UploadStatus status) {

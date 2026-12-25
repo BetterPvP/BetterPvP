@@ -16,9 +16,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -66,13 +68,22 @@ class SupplyCrateTest {
     }
 
     @Test
-    @DisplayName("becomes a crate where it lands, and each click takes out one piece of loot")
+    @DisplayName("becomes a crate where it lands, facing the same way, and each click takes out one piece of loot")
     void lands() {
         final SupplyCrate crate = controller.spawnSupplyCrate(new Type(), sky, player);
         click(falling, false);
         assertFalse(crate.hasLoot());
 
+        crate.tick();
         crate.impact();
+        crate.tick();
+
+        final ArgumentCaptor<Location> places = ArgumentCaptor.forClass(Location.class);
+        verify(models).place(eq("parachute"), places.capture());
+        verify(falling).setLocation(places.capture());
+        verify(models).place(eq("supply_crate"), places.capture());
+        verify(landed).setLocation(places.capture());
+        assertEquals(List.of(0f, 0f, 0f, 0f), places.getAllValues().stream().map(Location::getYaw).toList());
 
         verify(falling).remove();
         verify(landed).setSize(2);

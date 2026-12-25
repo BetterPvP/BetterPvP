@@ -47,8 +47,7 @@ repositories {
 
 val jacocoVersion = libs.versions.jacoco.get()
 
-val golemToken: String = providers.environmentVariable("GOLEM_PACKAGES_TOKEN")
-    .orElse(providers.gradleProperty("golemPackagesToken")).getOrElse("")
+val golemToken: String = providers.environmentVariable("GOLEM_PACKAGES_TOKEN").getOrElse("")
 
 subprojects {
     if (project.name == "private") {

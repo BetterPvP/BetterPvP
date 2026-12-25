@@ -51,6 +51,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 | `BPVP_SKIP_BUILD` | | `1` with `BPVP_BUILD_LOCAL` to reuse the images it built last |
 | `PLUGIN_DIR` | | With `BPVP_BUILD_LOCAL`, a folder holding the `plugins.json` jars that have no url |
 | `FORWARDS` | `1` | `0` to leave out the port forwards that `up.sh` sets up when it runs as root with systemd |
+| `GOLEM_PACKAGES_TOKEN` | | With `BPVP_BUILD_LOCAL`, a GitHub token with `read:packages` that can read Golem's package |
 | `GHCR_USER`, `GHCR_TOKEN` | | A GitHub login that can read the image. Save the token with the team's secrets |
 | `ASSETS_BUCKET`, `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | | Read-only build assets access. Unset, servers start without worlds, structures and models |
 | `BUILD_STORE_REPOSITORY`, `BUILD_STORE_AWS_ACCESS_KEY_ID`, `BUILD_STORE_AWS_SECRET_ACCESS_KEY`, `BUILD_STORE_RESTIC_PASSWORD` | | Where the build server keeps builds, see [The build server](#the-build-server). Unset, no build can be made or opened |
@@ -122,7 +123,7 @@ With `ROLLOUT=instant`, Argo CD always follows the newest commit, so run `Roll o
 BPVP_BUILD_LOCAL=1 PLUGIN_DIR=~/Downloads/plugins deploy/up.sh
 ```
 
-`deploy/build-local.sh` builds the suite, the proxy and every service with Gradle, then their images, and the cluster runs those under a new tag each time. It needs no registry and no secrets. `BPVP_TAG=ci` goes back to the images CI pushed.
+`deploy/build-local.sh` builds the suite, the proxy and every service with Gradle, then their images, and the cluster runs those under a new tag each time. It needs no registry, and one secret: `GOLEM_PACKAGES_TOKEN`, a GitHub token with `read:packages` for our model plugin. `BPVP_TAG=ci` goes back to the images CI pushed.
 
 The manifests still come from git. To try a change to them, push the branch and run `BPVP_REVISION=<branch> deploy/up.sh`, then `BPVP_REVISION=camps/main deploy/up.sh` to go back.
 

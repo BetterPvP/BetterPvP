@@ -20,11 +20,9 @@ Repository containing all of BetterPvP's plugins and services. [AGENTS.md](AGENT
     ```
     Then run `git switch camps/main`. Work happens there until the camps update merges into `master`, the branch a clone starts on.
 2. Create your Postgres server. If you have Docker installed, you can use the bundled `docker-compose.yml` file to create both servers by running the `setup.sh` script in the `docker` folder
-3. Our model plugin, Golem, is in a private GitHub package. Create a classic GitHub token that has only `read:packages`, with an account that can read the Golem repository, and add it to `~/.gradle/gradle.properties`:
-    ```properties
-    golemPackagesToken=<token>
-    ```
-    With a clone of Golem you need no token: run `./gradlew publishToMavenLocal -Pversion=<version>` there, with the version of `golem-api` in `settings.gradle.kts`. Its commit is the last part of the version.
+3. Our model plugin, Golem, is in a private GitHub package. Create a classic GitHub token that has only `read:packages`, with an account that can read the Golem repository, and set it as the environment variable `GOLEM_PACKAGES_TOKEN`. Without it Gradle fails with status 401 from `maven.pkg.github.com`, which is also what the checks of a pull request from a fork do.
+
+    With a clone of Golem you need no token to compile: run `./gradlew publishToMavenLocal -Pversion=<version>` there, with the version of `golem-api` in `settings.gradle.kts`. Its commit is the last part of the version.
 4. Compile the project using the Gradle task `assemble` to properly shade all project dependencies:
     ```bash
     ./gradlew assemble

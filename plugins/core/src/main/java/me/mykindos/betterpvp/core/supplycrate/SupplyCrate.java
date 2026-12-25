@@ -76,12 +76,17 @@ public class SupplyCrate extends Projectile {
     }
 
     private ShownModel show(String name) {
-        final ShownModel shown = models.place(name, location);
+        final ShownModel shown = models.place(name, standing());
         shown.setSize((float) type.getSize());
         shown.setDistance(VIEW_DISTANCE);
         shown.getAnimations().play(Act.SPAWN.getPlay());
         shown.getAnimations().play(Act.IDLE.getPlay());
         return shown;
+    }
+
+    /** Every crate faces the same way, also after it landed, when the location no longer has the yaw of its caller. */
+    private Location standing() {
+        return new Location(location.getWorld(), location.getX(), location.getY() + 0.01, location.getZ());
     }
 
     @Override
@@ -107,7 +112,7 @@ public class SupplyCrate extends Projectile {
             this.location.getChunk().load();
         }
 
-        this.model.setLocation(location.clone().add(0, 0.01, 0));
+        this.model.setLocation(standing());
         if (!impacted) {
             Particle.CAMPFIRE_COSY_SMOKE.builder()
                     .count(2)

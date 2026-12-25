@@ -55,7 +55,7 @@ class LastPlaces {
         if (!isRead()) {
             return;
         }
-        Builds.nameOf(player.getWorld()).ifPresent(build -> {
+        BuildNames.of(player.getWorld()).ifPresent(build -> {
             final Location at = player.getLocation();
             final Place place = new Place(build, at.getX(), at.getY(), at.getZ(), at.getYaw(), at.getPitch());
             changed |= !place.equals(places.join().put(player.getUniqueId(), place));

@@ -2,5 +2,14 @@
   "betterpvp-build.builds.title": "Bouwwerken",
   "betterpvp-build.builds.search": "Zoeken",
   "betterpvp-build.builds.none": "Geen bouwwerken gevonden",
-  "betterpvp-build.back": "Terug"
+  "betterpvp-build.new.title": "Nieuw bouwwerk",
+  "betterpvp-build.new.name": "Naam",
+  "betterpvp-build.new.start": "Beginnen met",
+  "betterpvp-build.new.empty": "Leeg",
+  "betterpvp-build.new.world": "Deze wereld",
+  "betterpvp-build.new.copy": "Een kopie",
+  "betterpvp-build.new.create": "Maken",
+  "betterpvp-build.new.pick": "Bouwwerk om te kopiëren",
+  "betterpvp-build.back": "Terug",
+  "betterpvp-build.cancel": "Annuleren"
 }

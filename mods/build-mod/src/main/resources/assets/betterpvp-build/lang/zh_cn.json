@@ -2,5 +2,14 @@
   "betterpvp-build.builds.title": "建筑",
   "betterpvp-build.builds.search": "搜索",
   "betterpvp-build.builds.none": "未找到建筑",
-  "betterpvp-build.back": "返回"
+  "betterpvp-build.new.title": "新建筑",
+  "betterpvp-build.new.name": "名称",
+  "betterpvp-build.new.start": "起始内容",
+  "betterpvp-build.new.empty": "空白",
+  "betterpvp-build.new.world": "当前世界",
+  "betterpvp-build.new.copy": "副本",
+  "betterpvp-build.new.create": "创建",
+  "betterpvp-build.new.pick": "要复制的建筑",
+  "betterpvp-build.back": "返回",
+  "betterpvp-build.cancel": "取消"
 }

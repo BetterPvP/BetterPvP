@@ -34,12 +34,17 @@ both sides skip types and fields they don't know. `Hello` carries the mod's prot
 The Builds button is a `Press` that `ModMessages` answers with `OpenScreen`. The screen asks for the builds with
 `FindBuilds`, which holds the search, and gets 50 at a time in a `BuildPage`. It shows a row for every match at once and asks
 for another page when one of its rows scrolls into view. Picking one sends `EnterBuild`, which does the same as
-`/builds open`. Buttons get their text from the server, and the screens have their own language files.
+`/builds open`. New build sends `CreateBuild` with the name and the build to copy, if any. Buttons get their text from the
+server, and the screens have their own language files.
 
 ## Builds
 
-Each build is a world `build:<name>`. `Builds` fetches it when someone opens it, and everyone who opens it is in the same
-world. `/builds open <name>` and `/builds new <name>` do this without the mod.
+Each build is a world. `Builds` fetches it when someone opens it, and everyone who opens it is in the same world.
+`/builds open <name>` and `/builds new <name>` do this without the mod. A name can have any characters. World keys and the
+store can't, so `BuildNames` writes the others as a dot and a code: `New spawn` is the world `build:.004eew.0020spawn`.
+
+A copy starts from the newest version in the store. A build that is open is saved first, so nothing is missing. The copy
+gets a world id of its own, since Paper refuses two worlds with the same one.
 
 `BuildStore` keeps the builds, since the server's own disk starts empty every time. `ResticStore` has restic do it, with
 one snapshot for each save and a tag that names the build. Each time the last person leaves the server, it drops old

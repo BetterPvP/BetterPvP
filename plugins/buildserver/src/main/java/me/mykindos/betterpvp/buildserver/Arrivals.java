@@ -59,7 +59,7 @@ class Arrivals implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         final Player player = event.getPlayer();
         player.setGameMode(Builders.isBuilder(player) ? GameMode.CREATIVE : GameMode.SPECTATOR);
-        if (Builds.nameOf(player.getWorld()).isPresent()) {
+        if (BuildNames.of(player.getWorld()).isPresent()) {
             // They may have left in the air
             player.setFlying(true);
         } else {
@@ -81,7 +81,7 @@ class Arrivals implements Listener {
 
     /** Someone who already went to a build of their choice stays there. */
     private void returnTo(Player player, Location place) {
-        if (player.isOnline() && Builds.nameOf(player.getWorld()).isEmpty()) {
+        if (player.isOnline() && BuildNames.of(player.getWorld()).isEmpty()) {
             player.teleportAsync(place).thenAccept(moved -> player.setFlying(true));
         }
     }

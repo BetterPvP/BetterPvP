@@ -19,7 +19,8 @@ class BuildModCodecTest {
         final List<Object> messages = List.of(new Hello(3), new Press(Press.LEAVE),
                 new Buttons(List.of(new Buttons.Button(Press.LEAVE, "minecraft:oak_door", "Verlassen"))),
                 new OpenScreen(OpenScreen.BUILDS), new FindBuilds("spawn", 50), new EnterBuild("spawn"),
-                new BuildPage("spawn", 50, 51, List.of(new BuildPage.Build("spawn", List.of("Mira")))));
+                new CreateBuild("New spawn", "spawn"), new CreateBuild("New spawn", null),
+                new BuildPage("spawn", 50, 51, "spawn", List.of(new BuildPage.Build("spawn", List.of("Mira")))));
         for (Object message : messages) {
             assertEquals(Optional.of(message), BuildModCodec.decode(BuildModCodec.encode(message)));
         }

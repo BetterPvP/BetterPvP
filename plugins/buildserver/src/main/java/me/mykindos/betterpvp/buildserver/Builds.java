@@ -12,11 +12,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The builds, each a world of its own. A build is fetched from the store when someone opens it, and everyone who opens
@@ -25,9 +24,8 @@ import org.bukkit.World;
 @Singleton
 class Builds {
 
-    private static final String NAMESPACE = "build";
-    private static final String ENTRY = "build=";
-    private static final Pattern NAME = Pattern.compile("[a-z0-9_-]{1,32}");
+    /** Holds the world's id. Two loaded worlds can't have the same one. */
+    private static final Path IDENTITY = Path.of("data", "paper", "metadata.dat");
 
     private final BuildServerPlugin plugin;
     private final Lobby lobby;
@@ -46,15 +44,6 @@ class Builds {
         this.listing = readNames();
     }
 
-    static boolean isName(String name) {
-        return NAME.matcher(name).matches();
-    }
-
-    /** The name of the build a world belongs to. */
-    static Optional<String> nameOf(World world) {
-        return Optional.of(world.getKey()).filter(key -> key.getNamespace().equals(NAMESPACE)).map(NamespacedKey::getKey);
-    }
-
     /** The names once the store has been read. Reads it again when that failed. */
     CompletableFuture<Collection<String>> list() {
         if (listing.isCompletedExceptionally()) {
@@ -65,34 +54,68 @@ class Builds {
 
     /** The builds' names as last read, for tab completion. */
     Collection<String> getNames() {
-        return Stream.concat(names.stream(), open.keySet().stream()).distinct().sorted().toList();
+        return Stream.concat(names.stream(), open.keySet().stream()).distinct()
+                .sorted(String.CASE_INSENSITIVE_ORDER).toList();
     }
 
     /** Empty when there is no such build. */
     CompletableFuture<Optional<World>> open(String name) {
-        return world(open.containsKey(name) ? open.get(name) : track(name, store.load(ENTRY + name, copyOf(name))
+        return world(open.containsKey(name) ? open.get(name) : track(name, store.load(BuildNames.entry(name), copyOf(name))
                 .thenApply(found -> {
                     if (found) {
                         copyToWorld(name);
                     }
                     return found;
                 })
-                .thenApplyAsync(found -> found ? Optional.of(opened(name, VoidWorld.load(plugin.getServer(), key(name)))) : Optional.empty(), main)));
+                .thenApplyAsync(found -> found ? Optional.of(opened(name, VoidWorld.load(plugin.getServer(), BuildNames.world(name)))) : Optional.empty(), main)));
     }
 
-    /** Empty when the name is taken. */
-    CompletableFuture<Optional<World>> create(String name) {
-        if (open.containsKey(name)) {
+    /** A build that starts as a copy of another one, or empty without one. Answers nothing when the name is taken. */
+    CompletableFuture<Optional<World>> create(String name, @Nullable String from) {
+        if (isTaken(name, open.keySet())) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
-        return world(track(name, fetchNames().thenApplyAsync(taken -> {
-            if (taken.contains(name)) {
-                return Optional.empty();
+        // Before the new build is among them, so that none can wait for itself
+        final CompletableFuture<Void> source = saved(from);
+        return world(track(name, fetchNames().thenComposeAsync(names -> {
+            if (isTaken(name, names)) {
+                return CompletableFuture.completedFuture(Optional.empty());
             }
-            final OpenBuild build = opened(name, VoidWorld.create(plugin.getServer(), key(name)));
-            build.getFolder().save();
-            return Optional.of(build);
+            return source.thenCompose(done -> newWorld(name, from)).thenApplyAsync(world -> {
+                final OpenBuild build = opened(name, world);
+                build.getFolder().saveAsNew();
+                return Optional.of(build);
+            }, main);
         }, main)));
+    }
+
+    /** Names that only differ in capitals are too easy to mix up. */
+    private static boolean isTaken(String name, Collection<String> names) {
+        return names.stream().anyMatch(name::equalsIgnoreCase);
+    }
+
+    /** Done once the store has a build as it looks now. */
+    private CompletableFuture<Void> saved(@Nullable String name) {
+        return open.containsKey(name)
+                ? open.get(name).thenComposeAsync(build -> build.orElseThrow().getFolder().saveFully(), main)
+                : CompletableFuture.completedFuture(null);
+    }
+
+    private CompletableFuture<World> newWorld(String name, @Nullable String from) {
+        if (from == null) {
+            return CompletableFuture.supplyAsync(() -> {
+                // An earlier try that failed may have left something
+                delete(folderOf(name));
+                return VoidWorld.create(plugin.getServer(), BuildNames.world(name));
+            }, main);
+        }
+        return store.load(BuildNames.entry(from), copyOf(name)).thenAccept(found -> {
+            if (!found) {
+                throw new IllegalArgumentException("There is no build called " + from);
+            }
+            delete(copyOf(name).resolve(IDENTITY));
+            copyToWorld(name);
+        }).thenApplyAsync(copied -> VoidWorld.load(plugin.getServer(), BuildNames.world(name)), main);
     }
 
     /** Every build that is loaded. */
@@ -118,7 +141,7 @@ class Builds {
     }
 
     private OpenBuild opened(String name, World world) {
-        return new OpenBuild(world, ENTRY + name, copyOf(name), store, main, plugin.getSLF4JLogger());
+        return new OpenBuild(world, BuildNames.entry(name), copyOf(name), store, main, plugin.getSLF4JLogger());
     }
 
     private CompletableFuture<Set<String>> readNames() {
@@ -131,8 +154,7 @@ class Builds {
 
     private CompletableFuture<Set<String>> fetchNames() {
         return store.entries().thenApply(entries -> names = entries.stream()
-                .filter(entry -> entry.startsWith(ENTRY))
-                .map(entry -> entry.substring(ENTRY.length()))
+                .flatMap(entry -> BuildNames.of(entry).stream())
                 .collect(Collectors.toUnmodifiableSet()));
     }
 
@@ -144,16 +166,20 @@ class Builds {
         }
     }
 
+    private static void delete(Path path) {
+        try {
+            Folders.delete(path);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     private Path copyOf(String name) {
-        return plugin.getDataPath().resolve("builds").resolve(name);
+        return plugin.getDataPath().resolve("builds").resolve(BuildNames.world(name).getKey());
     }
 
     /** Where the server keeps the world: dimensions/<namespace>/<name>, beside the lobby's namespace. */
     private Path folderOf(String name) {
-        return lobby.getFolder().getParent().resolveSibling(NAMESPACE).resolve(name);
-    }
-
-    private static NamespacedKey key(String name) {
-        return new NamespacedKey(NAMESPACE, name);
+        return lobby.getFolder().getParent().resolveSibling(BuildNames.NAMESPACE).resolve(BuildNames.world(name).getKey());
     }
 }

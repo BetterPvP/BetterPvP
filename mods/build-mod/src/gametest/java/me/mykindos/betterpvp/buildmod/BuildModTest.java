@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
+import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
@@ -21,7 +22,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.gui.screens.Screen;
 
 /** Starts the game with the mod, joins a server that plays the part of ours and uses what it sends. */
@@ -96,13 +100,13 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().typeChars("a");
         expect("the search", new FindBuilds("a", 0), take(context));
         send.accept(page("", 0, 200));
-        send.accept(new BuildPage("a", 0, 1, List.of(new BuildPage.Build("broken", null))));
-        send.accept(new BuildPage("a", 0, 0, List.of()));
+        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("broken", null))));
+        send.accept(new BuildPage("a", 0, 0, null, List.of()));
         context.waitTicks(5);
         context.takeScreenshot("builds-none");
         expect("rows without a match", 0, context.<Integer, RuntimeException>computeOnClient(client -> list(client).children().size()));
 
-        send.accept(new BuildPage("a", 0, 1, List.of(new BuildPage.Build("castle", List.of()))));
+        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("castle", List.of()))));
         context.waitTicks(5);
         final double[] row = context.computeOnClient(client -> {
             final double scale = client.getWindow().getGuiScale();
@@ -116,10 +120,44 @@ public final class BuildModTest implements FabricClientGameTest {
         expect("what a right click does", List.of(), List.copyOf(received));
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         expect("the build that was clicked", new EnterBuild("castle"), take(context));
+
+        send.accept(new OpenScreen(OpenScreen.BUILDS));
+        take(context);
+        send.accept(page("", 0, 40));
+        context.waitTicks(5);
+        press(context, "New build");
+        press(context, "Create");
+        expect("a build without a name", List.of(), List.copyOf(received));
+        context.getInput().typeChars("New spawn");
+        press(context, "This world");
+        context.waitTicks(3);
+        context.takeScreenshot("new-build");
+        press(context, "A copy");
+        expect("the builds to copy", new FindBuilds("", 0), take(context));
+        send.accept(page("", 0, 40));
+        context.waitTicks(5);
+        context.takeScreenshot("build-to-copy");
+        context.runOnClient(client -> client.gui.screen().mouseClicked(new MouseButtonEvent(
+                list(client).getX() + 60, list(client).getY() + 12, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
+        context.waitTicks(3);
+        context.takeScreenshot("new-build-copy");
+        press(context, "Create");
+        expect("the new build", new CreateBuild("New spawn", "build-0"), take(context));
+    }
+
+    private static void press(ClientGameTestContext context, String label) {
+        context.runOnClient(client -> {
+            final AbstractButton button = client.gui.screen().children().stream()
+                    .filter(AbstractButton.class::isInstance).map(AbstractButton.class::cast)
+                    .filter(widget -> widget.getMessage().getString().equals(label))
+                    .findAny().orElseThrow();
+            client.gui.screen().mouseClicked(new MouseButtonEvent(button.getX() + 5, button.getY() + 5,
+                    new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+        });
     }
 
     private static BuildPage page(String search, int offset, int total) {
-        return new BuildPage(search, offset, total, IntStream.range(offset, Math.min(offset + 50, total))
+        return new BuildPage(search, offset, total, "build-7", IntStream.range(offset, Math.min(offset + 50, total))
                 .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : List.of()))
                 .toList());
     }

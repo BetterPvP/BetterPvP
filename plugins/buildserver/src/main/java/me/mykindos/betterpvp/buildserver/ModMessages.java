@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
+import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
@@ -57,6 +58,7 @@ class ModMessages implements PluginMessageListener {
             case Press press when Press.BUILDS.equals(press.getAction()) -> send(player, new OpenScreen(OpenScreen.BUILDS));
             case FindBuilds find when find.getSearch() != null -> find(player, find.getSearch(), Math.max(0, find.getOffset()));
             case EnterBuild enter when enter.getName() != null -> entrance.open(player, enter.getName());
+            case CreateBuild create when create.getName() != null -> entrance.create(player, create.getName(), create.getFrom());
             case null, default -> { }
         }
     }
@@ -64,21 +66,21 @@ class ModMessages implements PluginMessageListener {
     private void find(Player player, String search, int offset) {
         builds.list().whenComplete((names, error) -> {
             if (error == null) {
-                send(player, page(names, search, offset));
+                send(player, page(player, names, search, offset));
             } else {
                 player.sendMessage(Component.translatable("buildserver.build.list-failed", NamedTextColor.RED));
             }
         });
     }
 
-    private BuildPage page(Collection<String> names, String search, int offset) {
+    private BuildPage page(Player viewer, Collection<String> names, String search, int offset) {
         final String wanted = search.toLowerCase(Locale.ROOT);
-        final List<String> found = names.stream().filter(name -> name.contains(wanted)).toList();
+        final List<String> found = names.stream().filter(name -> name.toLowerCase(Locale.ROOT).contains(wanted)).toList();
         final Map<String, List<String>> people = plugin.getServer().getOnlinePlayers().stream()
-                .filter(player -> Builds.nameOf(player.getWorld()).isPresent())
-                .collect(Collectors.groupingBy(player -> Builds.nameOf(player.getWorld()).orElseThrow(),
+                .filter(player -> BuildNames.of(player.getWorld()).isPresent())
+                .collect(Collectors.groupingBy(player -> BuildNames.of(player.getWorld()).orElseThrow(),
                         Collectors.mapping(Player::getName, Collectors.toList())));
-        return new BuildPage(search, offset, found.size(), found.stream().skip(offset).limit(PAGE)
+        return new BuildPage(search, offset, found.size(), BuildNames.of(viewer.getWorld()).orElse(null), found.stream().skip(offset).limit(PAGE)
                 .map(name -> new BuildPage.Build(name, people.getOrDefault(name, List.of())))
                 .toList());
     }

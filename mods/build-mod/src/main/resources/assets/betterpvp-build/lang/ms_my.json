@@ -2,5 +2,14 @@
   "betterpvp-build.builds.title": "Binaan",
   "betterpvp-build.builds.search": "Cari",
   "betterpvp-build.builds.none": "Tiada binaan dijumpai",
-  "betterpvp-build.back": "Kembali"
+  "betterpvp-build.new.title": "Binaan baharu",
+  "betterpvp-build.new.name": "Nama",
+  "betterpvp-build.new.start": "Mula dengan",
+  "betterpvp-build.new.empty": "Kosong",
+  "betterpvp-build.new.world": "Dunia ini",
+  "betterpvp-build.new.copy": "Salinan",
+  "betterpvp-build.new.create": "Cipta",
+  "betterpvp-build.new.pick": "Binaan untuk disalin",
+  "betterpvp-build.back": "Kembali",
+  "betterpvp-build.cancel": "Batal"
 }

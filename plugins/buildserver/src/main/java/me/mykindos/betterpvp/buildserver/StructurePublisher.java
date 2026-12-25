@@ -34,12 +34,13 @@ class StructurePublisher {
     private final Publisher publisher;
     private final AssetStore store;
     private final LivePlaces live;
+    private final AssetNames names;
     private final SchematicFormat format;
     private final Executor main;
 
     @Inject
     StructurePublisher(BuildServerPlugin plugin, Builds builds, StructureWorlds structures, PlotReader reader, Publisher publisher,
-                       AssetStore store, LivePlaces live, SchematicFormat format) {
+                       AssetStore store, LivePlaces live, AssetNames names, SchematicFormat format) {
         this.plugin = plugin;
         this.builds = builds;
         this.structures = structures;
@@ -47,6 +48,7 @@ class StructurePublisher {
         this.publisher = publisher;
         this.store = store;
         this.live = live;
+        this.names = names;
         this.format = format;
         this.main = plugin.getServer().getScheduler().getMainThreadExecutor(plugin);
     }
@@ -67,6 +69,10 @@ class StructurePublisher {
                         .thenRunAsync(() -> structures.published(world, asset.getValue()), main);
             }
             final int count = changed.values().stream().mapToInt(List::size).sum();
+            if (count > 0) {
+                // They are published, also when their names can't be read again
+                sent = sent.thenComposeAsync(done -> live.refresh().thenRun(names::refresh).exceptionally(error -> null), main);
+            }
             return sent.thenComposeAsync(done -> builds.saved(set.getName()), main).thenApply(done -> count == 0 ? Component.translatable("buildserver.publish.no-changes")
                     : Component.translatable("buildserver.publish.structures", Component.text(count)));
         }, main);

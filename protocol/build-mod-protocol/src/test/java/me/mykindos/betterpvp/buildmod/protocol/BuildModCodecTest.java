@@ -31,7 +31,7 @@ class BuildModCodecTest {
                 new PublishOptions("New spawn", List.of(new PublishOptions.Place("Spawn", "Old spawn", List.of(new PublishOptions.Datapoint("arrival", true))))),
                 new PublishBuild("New spawn", "Spawn"), new PublishBuild("New spawn", null),
                 new DatapointTypeList(List.of(DatapointType.builder().id("dock").shape(Shape.BOX).build())),
-                new FindDatapoints(), new Datapoints(true, List.of(datapoint)), new PutDatapoint(1, datapoint), new DatapointChanged(datapoint),
+                new FindDatapoints(), new Datapoints(true, List.of("dock"), List.of(datapoint)), new PutDatapoint(1, datapoint), new DatapointChanged(datapoint),
                 new DatapointAnswer(1, "Id is missing", "id"), new RemoveDatapoint("1"), new DatapointRemoved("1"),
                 new FindChoices("shown_item", "item", "sword"), new Choices("shown_item", "item", "sword", 1, List.of("iron_sword")),
                 new BuildPage("spawn", 50, 51, "spawn", List.of(new BuildPage.Build("spawn", List.of("Mira"), true, true))));

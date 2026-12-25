@@ -16,7 +16,7 @@ public class ResidentDatapoints {
             .shape(Shape.PATH).region(Residents.ROUTE_POINT)
             .property(DatapointProperty.id("Names this route, so an NPC can walk it").require()).build();
 
-    public static final DatapointType NPC = DatapointType.builder().id("npc").name("NPC").group("General")
+    public static final DatapointType NPC = DatapointType.builder().id("npc").person(true).name("NPC").group("General")
             .shape(Shape.PERSPECTIVE).region(Residents.RESIDENT_POINT)
             .property(DatapointProperty.of("name", Kind.TEXT, "Name", "Name shown on the nameplate").require())
             .property(DatapointProperty.of("skin", Kind.MODEL, "Skin", "ModelEngine skin blueprint. Without one it looks like a farmer"))

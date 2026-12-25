@@ -27,13 +27,13 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.Choices;
-import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointAnswer;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointChanged;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointTypeList;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
+import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.FindDatapoints;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
@@ -73,8 +73,15 @@ class DatapointsTest {
     private PlayerMock mira;
     private PlayerMock theo;
 
+    private FolderAssets published;
+
     @BeforeEach
-    void boot() {
+    void boot() throws IOException {
+        published = new FolderAssets(assets);
+        Files.createFile(published.publish("ship1", AssetVersion.STRUCTURE, null).resolve("ship1.structure"));
+        Files.createFile(published.publish("camps/barracks", AssetVersion.STRUCTURE, null).resolve("barracks_2.structure"));
+        Files.createFile(published.publish("npcs", AssetVersion.MODEL, null).resolve("Skin_Farmer.bbmodel"));
+        Files.write(published.publish("spawn", "castle").resolve("level.dat"), Worlds.level(1));
         server = MockBukkit.mock(new ServerMock() {
             @Override
             public World createWorld(WorldCreator creator) {
@@ -83,12 +90,12 @@ class DatapointsTest {
                 return world;
             }
         });
-        plugin = BuildsTest.StoredPlugin.load(new FolderStore(store), new FolderAssets(assets));
+        plugin = BuildsTest.StoredPlugin.load(new FolderStore(store), published);
         mira = join("Mira", toMira);
         theo = join("Theo", toTheo);
         mira.addAttachment(plugin, Builders.PERMISSION, true);
         theo.addAttachment(plugin, Builders.PERMISSION, true);
-        say(mira, new CreateBuild("castle", null));
+        say(mira, new EnterBuild("castle"));
         assertEquals("castle", BuildNames.of(mira.getWorld()).orElseThrow());
         theo.teleport(mira.getLocation());
         toMira.clear();
@@ -175,7 +182,7 @@ class DatapointsTest {
         assertEquals(90, saved.getYaw());
 
         say(theo, new FindDatapoints());
-        assertEquals(new Datapoints(true, List.of(berth)), toTheo.getLast());
+        assertEquals(new Datapoints(true, List.of("arrival", "ship_berth"), List.of(berth)), toTheo.getLast());
 
         say(theo, new RemoveDatapoint(berth.getId()));
         assertEquals(new DatapointRemoved(berth.getId()), toMira.getLast());
@@ -212,6 +219,13 @@ class DatapointsTest {
                 List.of(new Datapoint.Position(0, 0, 0), new Datapoint.Position(1, 1, 1)), 0, 0, Map.of()));
         assertTrue(Files.notExists(file()));
 
+        assertProblem("Ship: there is no ship9", "structure",
+                datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("id", "a", "structure", "ship9"), 0, 0, 0));
+        assertProblem("Ship: there is no Ship1", "structure",
+                datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("id", "a", "structure", "Ship1"), 0, 0, 0));
+        assertProblem("Skin: there is no skin_king", "skin", datapoint("npc", Shape.PERSPECTIVE, Map.of("name", "Ada", "skin", "skin_king"), 0, 0, 0));
+        place(datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("id", "a", "structure", "ship1"), 0, 0, 0));
+        place(datapoint("npc", Shape.PERSPECTIVE, Map.of("name", "Ada", "skin", "skin_farmer"), 0, 0, 0));
         final Datapoint north = place(berth("north"));
         assertProblem("Another Ship berth is already called north", "id", berth("north"));
         assertProblem("Another Ship berth is already called North", "id", datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("ID ", "North "), 0, 0, 0));
@@ -374,6 +388,10 @@ class DatapointsTest {
         final Choices choices = last(toMira, Choices.class);
         assertEquals(choices.getFound(), choices.getValues().size());
         assertTrue(choices.getValues().contains("diamond_sword"));
+        say(mira, new FindChoices("ship_berth", "structure", ""));
+        assertEquals(List.of("camps/barracks_2", "ship1"), last(toMira, Choices.class).getValues());
+        say(mira, new FindChoices("npc", "skin", "farmer"));
+        assertEquals(List.of("skin_farmer"), last(toMira, Choices.class).getValues());
         say(mira, new FindChoices("nothing", "item", ""));
         assertEquals(0, last(toMira, Choices.class).getFound());
     }

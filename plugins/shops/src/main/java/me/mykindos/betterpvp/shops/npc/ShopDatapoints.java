@@ -15,7 +15,7 @@ public class ShopDatapoints {
     static final List<String> KEEPERS = List.of("fisherman", "resource_merchant", "blacksmith", "block_merchant", "farmer",
             "lumberjack", "auctioneer", "attuner", "reforger");
 
-    public static final List<DatapointType> TYPES = List.of(DatapointType.builder().id("shopkeeper").name("Shopkeeper").group("Shops")
+    public static final List<DatapointType> TYPES = List.of(DatapointType.builder().id("shopkeeper").person(true).name("Shopkeeper").group("Shops")
             .shape(Shape.PERSPECTIVE).region("shops:").regionProperty("shop")
             .property(DatapointProperty.of("shop", Kind.CHOICE, "Shop", "Who stands here").withChoices(KEEPERS).require()).build());
 }

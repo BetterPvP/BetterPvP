@@ -27,6 +27,8 @@ public class DatapointType {
     @Nullable String regionProperty;
     /** Set for a type that is known by this property, whatever its name is. */
     @Nullable String mark;
+    /** Whether someone stands there in the game. Builders see a figure in their place. */
+    boolean person;
     @Singular List<DatapointProperty> properties;
 
     /** Whether a saved datapoint is of this type. Spaces around its name don't count, as the minigames ignore them. */

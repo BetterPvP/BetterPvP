@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.papermc.paper.entity.TeleportFlag;
+import dev.brauw.mapper.region.PathRegion;
+import dev.brauw.mapper.region.Region;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -228,6 +230,16 @@ class PublisherTest {
 
         tell(new PublishBuild("New spawn", "Spawn"));
         assertEquals("buildserver.publish.missing", lastMessage());
+        assertEquals(1, assets.versions.size());
+    }
+
+    @Test
+    @DisplayName("a datapoint that lacks what the game needs from it stops the build from going live")
+    void needsProperties() throws IOException {
+        final Region route = new PathRegion("npc_route", List.of(mira.getLocation(), mira.getLocation()));
+        MapperFiles.write(mira.getWorld(), List.of(route));
+        tell(new PublishBuild("New spawn", null));
+        assertEquals("buildserver.publish.incomplete", lastMessage());
         assertEquals(1, assets.versions.size());
     }
 

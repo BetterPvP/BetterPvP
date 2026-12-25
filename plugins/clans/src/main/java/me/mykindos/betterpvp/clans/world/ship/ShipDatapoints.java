@@ -18,7 +18,7 @@ public class ShipDatapoints {
             .property(DatapointProperty.id("Names this mooring so a navigator can point at it").require())
             .property(DatapointProperty.of("structure", Kind.STRUCTURE, "Ship", "Which ship is moored here. Without one it is filled while the game runs")).build();
 
-    public static final DatapointType NAVIGATOR = DatapointType.builder().id("navigator").name("Navigator").group("Clans / Ships")
+    public static final DatapointType NAVIGATOR = DatapointType.builder().id("navigator").person(true).name("Navigator").group("Clans / Ships")
             .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region(ShipService.NAVIGATOR_POINT)
             .property(DatapointProperty.pointingAt(BERTH, "ship", "Ship berth", "The mooring this navigator boards you onto").require()).build();
 

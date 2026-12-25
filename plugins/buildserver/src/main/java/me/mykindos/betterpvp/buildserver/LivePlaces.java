@@ -42,9 +42,14 @@ class LivePlaces {
     /** The newest version of each structure. */
     @Getter
     private volatile Collection<AssetVersion> structures = List.of();
+    /** The newest version of each group of models. */
+    @Getter
+    private volatile Collection<AssetVersion> models = List.of();
     private volatile Set<String> published = Set.of();
     /** When the asset store was last read. Null until then. */
     private volatile @Nullable Instant known;
+    /** The last look at the asset store, which may still go on. */
+    @Getter
     private CompletableFuture<Void> reading;
 
     @Inject
@@ -86,6 +91,7 @@ class LivePlaces {
         return store.versions().thenAccept(versions -> {
             live = newest(versions, AssetVersion.WORLD);
             structures = newest(versions, AssetVersion.STRUCTURE).values();
+            models = newest(versions, AssetVersion.MODEL).values();
             published = versions.stream().map(AssetVersion::getBuild).filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet());
             known = Instant.now();
         }).whenComplete((done, error) -> {

@@ -34,7 +34,7 @@ public class CampDatapoints {
     public static final DatapointType RESPAWN = DatapointType.builder().id("respawn").name("Respawn point").group("Clans / Camps")
             .shape(Shape.PERSPECTIVE).shape(Shape.POINT).region(CampRespawn.MARKER).build();
 
-    public static final DatapointType STEWARD = DatapointType.builder().id("steward").name("Steward").group("Clans / Camps")
+    public static final DatapointType STEWARD = DatapointType.builder().id("steward").person(true).name("Steward").group("Clans / Camps")
             .shape(Shape.PERSPECTIVE).shape(Shape.POINT).region(Steward.POINT).build();
 
     public static final DatapointType SETTLER_HOME = DatapointType.builder().id("settler_home").name("Settler home").group("Clans / Camps")

@@ -15,7 +15,7 @@ public class SceneDatapoints {
             .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region(ClansTextDisplayContent.PREFIX).regionProperty("text")
             .property(DatapointProperty.choice("text", "Text", "Which text floats here", "build_editor", "class_selector").require()).build();
 
-    public static final DatapointType TRAVELER = DatapointType.builder().id("traveler").name("Travel Hub").group("Clans / Spawn")
+    public static final DatapointType TRAVELER = DatapointType.builder().id("traveler").person(true).name("Travel Hub").group("Clans / Spawn")
             .shape(Shape.PERSPECTIVE).region("clans:traveler").build();
 
     public static final List<DatapointType> ALL = List.of(TEXT, TRAVELER);

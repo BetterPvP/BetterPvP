@@ -182,7 +182,13 @@ anyone who is editing that world with Mapper, since Mapper saves that list as a 
 `DatapointChecks` is what a changed mod can't get around: the shape, required properties, how values are written, an id that
 is used once, and whether the datapoint, item, particle or map icon that a value names exists. It doesn't look at a value
 that was already saved that way, so an old datapoint can still be moved. `PropertyValues` knows Minecraft's own names and
-answers the mod's search for them (`FindChoices`).
+answers the mod's search for them (`FindChoices`). `AssetNames` adds the structures and models that are in the asset store,
+the way a datapoint writes them: `camps/great_hall_1` for a structure and the name of its file for a model. It
+reads them when someone enters a build and after structures are published, and not for each change, because every read
+downloads from S3. As long as the asset store can't be read, any name is fine.
+
+`Datapoints` also says which types the build can't do without, from `places.json`, for what it is live as. `Publisher`
+refuses a build with a datapoint that lacks a required property.
 
 ## Publishing
 

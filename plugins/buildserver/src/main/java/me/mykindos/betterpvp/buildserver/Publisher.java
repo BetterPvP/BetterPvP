@@ -30,6 +30,7 @@ class Publisher {
     private final BuildStore store;
     private final AssetStore assets;
     private final LivePlaces live;
+    private final DatapointChecks checks;
     private final Executor main;
     private boolean busy;
     /** Ended with the server, it would leave the asset store locked. */
@@ -37,12 +38,13 @@ class Publisher {
     private CompletableFuture<Void> sending = CompletableFuture.completedFuture(null);
 
     @Inject
-    Publisher(BuildServerPlugin plugin, Builds builds, BuildStore store, AssetStore assets, LivePlaces live) {
+    Publisher(BuildServerPlugin plugin, Builds builds, BuildStore store, AssetStore assets, LivePlaces live, DatapointChecks checks) {
         this.plugin = plugin;
         this.builds = builds;
         this.store = store;
         this.assets = assets;
         this.live = live;
+        this.checks = checks;
         this.main = plugin.getServer().getScheduler().getMainThreadExecutor(plugin);
     }
 
@@ -76,6 +78,11 @@ class Publisher {
                 .filter(name -> !placed.contains(name)).findFirst();
         if (missing.isPresent()) {
             tell(player, NamedTextColor.RED, "missing", build, place.orElseThrow().getName(), missing.get());
+            return;
+        }
+        final Optional<Component> incomplete = MapperFiles.allDatapoints(world).stream().flatMap(datapoint -> checks.missingIn(datapoint).stream()).findFirst();
+        if (incomplete.isPresent()) {
+            player.sendMessage(Component.translatable("buildserver.publish.incomplete", NamedTextColor.RED, Component.text(build), incomplete.get()));
             return;
         }
         run(player, build, work -> send(build, place.orElse(null), world.getSpawnLocation(), player.getName(), work)

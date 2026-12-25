@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.buildserver;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -26,6 +27,7 @@ class ResticAssetStore implements AssetStore {
 
     private static final String HOST = "assets";
     private static final String BUCKET = "ASSETS_BUCKET";
+    private static final List<String> TYPES = List.of(AssetVersion.WORLD, AssetVersion.STRUCTURE, AssetVersion.MODEL);
 
     private final @Nullable Restic restic;
     private final @Nullable Restic writer;
@@ -68,13 +70,32 @@ class ResticAssetStore implements AssetStore {
             final String[] parts = tag.getAsString().split("=", 2);
             tags.put(parts[0], parts[parts.length - 1]);
         }
-        final String type = tags.get("type");
-        if (!AssetVersion.WORLD.equals(type) && !AssetVersion.STRUCTURE.equals(type)) {
+        final String type = tags.getOrDefault("type", "");
+        if (!TYPES.contains(type)) {
             return null;
         }
         final String build = tags.get("build");
-        return new AssetVersion(snapshot.get("id").getAsString(), tags.get("asset"), type,
+        return new AssetVersion(snapshot.get("id").getAsString(), tags.get(AssetVersion.MODEL.equals(type) ? "model" : "asset"), type,
                 OffsetDateTime.parse(snapshot.get("time").getAsString()).toInstant(), build == null ? null : BuildNames.decode(build));
+    }
+
+    @Override
+    public CompletableFuture<Map<String, List<String>>> files(Collection<AssetVersion> versions, String end) {
+        // Without a version it would look in all of them
+        if (restic == null || versions.isEmpty()) {
+            return CompletableFuture.completedFuture(Map.of());
+        }
+        return Restic.run(() -> {
+            final List<String> arguments = new ArrayList<>(List.of("find", "--no-lock"));
+            versions.forEach(version -> arguments.addAll(List.of("--snapshot", version.getId())));
+            arguments.add("*" + end);
+            final Map<String, List<String>> files = new HashMap<>();
+            for (JsonElement found : JsonParser.parseString(restic.run(null, arguments.toArray(String[]::new))).getAsJsonArray()) {
+                files.put(found.getAsJsonObject().get("snapshot").getAsString(), found.getAsJsonObject().getAsJsonArray("matches").asList().stream()
+                        .map(match -> Path.of(match.getAsJsonObject().get("path").getAsString()).getFileName().toString()).toList());
+            }
+            return files;
+        }, queue);
     }
 
     @Override

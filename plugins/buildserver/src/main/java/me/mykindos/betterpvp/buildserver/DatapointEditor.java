@@ -54,8 +54,14 @@ class DatapointEditor {
 
     private void send(Player player, Datapoints message) {
         final List<Datapoint> all = message.getDatapoints();
-        if (all.size() < 2 || BuildModCodec.encode(message).length <= Messenger.MAX_MESSAGE_SIZE) {
+        if (BuildModCodec.encode(message).length <= Messenger.MAX_MESSAGE_SIZE) {
             ModMessages.send(plugin, player, message);
+            return;
+        }
+        if (all.size() == 1) {
+            // The mod can't make one this large, but Mapper can
+            plugin.getSLF4JLogger().warn("The datapoint {} is too large for the mod", all.getFirst().getId());
+            ModMessages.send(plugin, player, new Datapoints(message.isFirst(), List.of()));
             return;
         }
         send(player, new Datapoints(message.isFirst(), all.subList(0, all.size() / 2)));

@@ -252,6 +252,12 @@ class DatapointsTest {
         final List<Datapoints> parts = toMira.stream().map(Datapoints.class::cast).toList();
         assertEquals(List.of(true, false), parts.stream().map(Datapoints::isFirst).toList());
         assertEquals(7, parts.stream().mapToInt(part -> part.getDatapoints().size()).sum());
+
+        final Region huge = new PointRegion("huge", mira.getLocation(), tags("note:" + "x".repeat(2_000_000)));
+        MapperFiles.write(world, List.of(huge, new PointRegion("small", mira.getLocation())));
+        toMira.clear();
+        say(mira, new FindDatapoints());
+        assertEquals(List.of("small"), toMira.stream().flatMap(part -> ((Datapoints) part).getDatapoints().stream()).map(Datapoint::getName).toList());
     }
 
     @Test

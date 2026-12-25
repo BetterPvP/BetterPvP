@@ -79,7 +79,8 @@ public final class BuildMod implements ClientModInitializer {
             }
         });
         tools.register();
-        LevelRenderEvents.COLLECT_SUBMITS.register(datapoints::drawPeople);
+        LevelRenderEvents.COLLECT_SUBMITS.register(datapoints::drawInWorld);
+        LevelRenderEvents.COLLECT_SUBMITS.register(plots::drawNames);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterpvp-build", "visit"), (graphics, delta) -> {
             if (visiting != null) {
                 extractVisit(graphics, visiting.getName());

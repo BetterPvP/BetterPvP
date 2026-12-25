@@ -82,6 +82,7 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.util.ARGB;
 
 /** Starts the game with the mod, joins a server that plays the part of ours and uses what it sends. */
 public final class BuildModTest implements FabricClientGameTest {
@@ -161,7 +162,7 @@ public final class BuildModTest implements FabricClientGameTest {
             return new int[]{client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ()};
         });
         final DatapointProperty name = DatapointProperty.of("name", DatapointProperty.Kind.TEXT, "Name", "On the nameplate").require();
-        send.accept(new DatapointTypeList(List.of(
+        final List<DatapointType> types = List.of(
                 DatapointType.builder().id("npc").name("NPC").group("General").person(true).shape(Shape.PERSPECTIVE).shape(Shape.POINT).property(name)
                         .property(DatapointProperty.of("model", DatapointProperty.Kind.MODEL, "Model", "What it looks like"))
                         .property(DatapointProperty.of("talk", DatapointProperty.Kind.FLAG, "Talks", "Says hello to who comes near")).build(),
@@ -177,7 +178,14 @@ public final class BuildModTest implements FabricClientGameTest {
                         .property(DatapointProperty.of("model", DatapointProperty.Kind.MODEL, "Model", "What it looks like"))
                         .property(DatapointProperty.of("size", DatapointProperty.Kind.NUMBER, "Size", "How large"))
                         .property(DatapointProperty.of("name", DatapointProperty.Kind.TEXT, "Name", "Label above it")).build(),
-                DatapointType.builder().id("broken").build())));
+                DatapointType.builder().id("broken").build());
+        send.accept(new DatapointTypeList(types));
+        final DatapointView view = new DatapointView();
+        view.setTypes(types);
+        final List<Integer> colors = Stream.of(datapoint("any", "arrival", Shape.PERSPECTIVE, Map.of(), at, 0, 0, 0), datapoint("any", "flame", Shape.POINT, Map.of(), at, 0, 0, 0),
+                datapoint("any", Datapoint.MODEL, Shape.PERSPECTIVE, Map.of(), at, 0, 0, 0)).map(view::colorOf).toList();
+        expect("a color of its own for each", 3L, colors.stream().distinct().count());
+        expect("colors that are green like the ground", List.of(), colors.stream().filter(color -> ARGB.green(color) > ARGB.red(color) && ARGB.green(color) > ARGB.blue(color) + 40).toList());
         final Datapoint ada = datapoint("1", "npc", Shape.PERSPECTIVE, Map.of("name", "Ada"), at, 3, 0, 6);
         send.accept(new Datapoints(true, List.of(), List.of(ada, datapoint("2", "npc", Shape.POINT, Map.of("name", "Tovan"), at, 5, 0, 8),
                 datapoint("3", "arrival", Shape.PERSPECTIVE, Map.of(), at, -1, 0, 6), datapoint("4", "flame", Shape.POINT, Map.of(), at, 1, 1, 6),
@@ -348,6 +356,7 @@ public final class BuildModTest implements FabricClientGameTest {
 
         useTools(context, send, at);
         placeModels(context, send, at);
+        seeGrounds(context, server, send, at);
         turnProps(context, send, at);
 
         context.getInput().pressKey(InputConstants.KEY_B);
@@ -465,6 +474,28 @@ public final class BuildModTest implements FabricClientGameTest {
         expect("all props", new TurnIntoModels(null), take(context));
         send.accept(new Datapoints(true, List.of(), List.of()));
         context.waitTicks(3);
+    }
+
+    /** Boxes, arrows and names on bright, dark and green ground, with models among them. */
+    private static void seeGrounds(ClientGameTestContext context, TestDedicatedServerContext server, Consumer<Object> send, int[] at) {
+        final List<String> grounds = List.of("snow_block", "black_concrete", "lime_concrete");
+        final List<Datapoint> marks = new ArrayList<>();
+        for (int index = 0; index < grounds.size(); index++) {
+            final int left = 10 - 7 * index;
+            server.runCommand("fill %d %d %d %d %d %d minecraft:%s".formatted(at[0] + left - 6, at[1] - 1, at[2] + 4, at[0] + left, at[1] - 1, at[2] + 13, grounds.get(index)));
+            server.runCommand("fill %d %d %d %d %d %d minecraft:%s".formatted(at[0] + left - 6, at[1], at[2] + 13, at[0] + left, at[1] + 5, at[2] + 13, grounds.get(index)));
+            marks.addAll(List.of(datapoint("arrival" + index, "arrival", Shape.PERSPECTIVE, Map.of(), at, left - 1, 0, 9),
+                    datapoint("flame" + index, "flame", Shape.POINT, Map.of(), at, left - 3, 0.2, 7),
+                    datapoint("sign" + index, Datapoint.MODEL, Shape.PERSPECTIVE, Map.of("model", "sign"), at, left - 5, 0, 9),
+                    datapoint("docks" + index, "route", Shape.PATH, Map.of("id", "docks"), at, left - 1, 2.5, 12, left - 5, 2.5, 12)));
+        }
+        context.runOnClient(client -> client.player.setXRot(15));
+        send.accept(new Datapoints(true, List.of(), marks));
+        context.waitTicks(20);
+        context.takeScreenshot("datapoints-grounds");
+        send.accept(new Datapoints(true, List.of(), List.of()));
+        server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(at[0] - 10, at[1], at[2] + 13, at[0] + 10, at[1] + 5, at[2] + 13));
+        server.runCommand("fill %d %d %d %d %d %d minecraft:grass_block".formatted(at[0] - 10, at[1] - 1, at[2] + 4, at[0] + 10, at[1] - 1, at[2] + 13));
     }
 
     /** Choosing a model, turning and sizing it, placing two, and changing one that stands there. */

@@ -180,9 +180,10 @@ two people who change different datapoints lose nothing. The last one to change 
 deleted meanwhile doesn't come back. The other datapoints are written as they were read. A change also goes into the list of
 anyone who is editing that world with Mapper, since Mapper saves that list as a whole.
 
-The mod's `DatapointView` draws every datapoint near the player as its shape, with a color for each shape and gray for one
-without a type. A type with `person` shows a still figure instead, which is only drawn and never in the world. Hiding the
-interface (F1) hides them too.
+The mod's `DatapointView` draws every datapoint near the player as its shape, with a color for each shape, another for placed
+models and gray for one without a type. None of them is green, since most ground is. `WorldMarks` gives lines a dark edge and
+names a dark backdrop, so they stand out on bright ground as well. The names over structure plots look the same. A type with
+`person` shows a still figure instead, which is only drawn and never in the world. Hiding the interface (F1) hides them too.
 
 `DatapointTools` is the bar that B puts in the place of the hotbar. It takes the clicks, the number keys and the scroll wheel
 before the game sees them, so the inventory never changes. The bar knows the five shapes and no types, and has a sixth slot for

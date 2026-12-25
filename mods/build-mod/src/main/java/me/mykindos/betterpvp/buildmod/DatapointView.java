@@ -19,9 +19,6 @@ import net.minecraft.client.entity.ClientMannequin;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.gizmos.GizmoStyle;
-import net.minecraft.gizmos.Gizmos;
-import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -32,10 +29,9 @@ final class DatapointView {
 
     private static final double FURTHEST = 96;
     private static final float NAME_SCALE = 0.5F;
-    private static final float LINE = 3;
-    /** How much shows of the inside of a box. */
-    private static final int INSIDE = 0x26000000;
     private static final double PERSON_HEIGHT = 1.8;
+    /** Of a model that stands in the build. No color is green, since most of the ground is. */
+    private static final int MODEL = 0xFF4DEBE0;
 
     private final Map<String, DatapointType> types = new LinkedHashMap<>();
     private final Map<String, Placed> datapoints = new LinkedHashMap<>();
@@ -162,13 +158,7 @@ final class DatapointView {
     /** What is drawn in a tick shows until the next one. */
     void tick(Minecraft client) {
         if (isShown(client)) {
-            near(client.player.getEyePosition()).forEach(placed -> {
-                draw(placed);
-                // A build can have hundreds of models
-                if (!isModel(placed) || placed.datapoint.getId().equals(marked)) {
-                    label(placed);
-                }
-            });
+            near(client.player.getEyePosition()).forEach(this::draw);
         }
     }
 
@@ -177,9 +167,12 @@ final class DatapointView {
         draw(new Placed(new Datapoint(null, null, "", shape, positions.stream().map(at -> new Datapoint.Position(at.x, at.y, at.z)).toList(), 0, 0, Map.of())));
     }
 
-    private int colorOf(Datapoint datapoint) {
+    int colorOf(Datapoint datapoint) {
         if (datapoint.getId() == null || datapoint.getId().equals(marked)) {
             return PanelScreen.WHITE;
+        }
+        if (Datapoint.MODEL.equals(datapoint.getType())) {
+            return MODEL;
         }
         return types.containsKey(datapoint.getType()) ? colorOf(datapoint.getShape()) : PanelScreen.GRAY;
     }
@@ -196,41 +189,36 @@ final class DatapointView {
                 }
                 final Vec3 from = placed.bounds.getCenter();
                 // The real model stands in its box
-                Gizmos.cuboid(placed.bounds, hasModel(datapoint) ? GizmoStyle.stroke(color, LINE) : GizmoStyle.strokeAndFill(color, LINE, inside(color)));
+                WorldMarks.box(placed.bounds, color, !hasModel(datapoint));
                 if (datapoint.getShape() == Shape.PERSPECTIVE) {
-                    Gizmos.arrow(from, from.add(Vec3.directionFromRotation(datapoint.getPitch(), datapoint.getYaw()).scale(1.2)), color, LINE);
+                    WorldMarks.arrow(from, from.add(Vec3.directionFromRotation(datapoint.getPitch(), datapoint.getYaw()).scale(1.2)), color);
                 }
             }
             case BOX, POLYGON -> {
                 for (int index = 0; index + 1 < positions.size(); index += 2) {
-                    Gizmos.cuboid(blocks(positions.get(index), positions.get(index + 1)), GizmoStyle.strokeAndFill(color, LINE, inside(color)));
+                    WorldMarks.box(blocks(positions.get(index), positions.get(index + 1)), color, true);
                 }
             }
             case PATH -> {
                 for (int index = 0; index + 1 < positions.size(); index++) {
-                    Gizmos.arrow(positions.get(index), positions.get(index + 1), color, LINE);
+                    WorldMarks.arrow(positions.get(index), positions.get(index + 1), color);
                 }
             }
         }
     }
 
-    private void label(Placed placed) {
+    private WorldMarks.Label label(Placed placed) {
         final Datapoint datapoint = placed.datapoint;
         final Vec3 middle = placed.bounds.getCenter();
         final double top = isPerson(datapoint) ? placed.positions.getFirst().y + PERSON_HEIGHT : placed.bounds.maxY;
-        Gizmos.billboardText(nameOf(datapoint), new Vec3(middle.x, top + 0.4, middle.z), TextGizmo.Style.forColorAndCentered(colorOf(datapoint)).withScale(NAME_SCALE))
-                .setAlwaysOnTop();
-    }
-
-    private static int inside(int color) {
-        return color & 0xFFFFFF | INSIDE;
+        return new WorldMarks.Label(nameOf(datapoint), new Vec3(middle.x, top + 0.4, middle.z), colorOf(datapoint), NAME_SCALE);
     }
 
     /** Shapes are told apart by their color as well. */
     private static int colorOf(Shape shape) {
         return switch (shape) {
             case POINT -> 0xFFFFD75E;
-            case PERSPECTIVE -> 0xFF5FD98A;
+            case PERSPECTIVE -> 0xFFFF8AD8;
             case BOX -> 0xFF55B4FF;
             case POLYGON -> 0xFFC79BFF;
             case PATH -> PanelScreen.ORANGE;
@@ -255,8 +243,8 @@ final class DatapointView {
         return type != null && type.isPerson();
     }
 
-    /** Draws a figure where someone stands in the game. */
-    void drawPeople(LevelRenderContext context) {
+    /** Draws the names, and a figure where someone stands in the game. */
+    void drawInWorld(LevelRenderContext context) {
         final Minecraft client = Minecraft.getInstance();
         if (!isShown(client)) {
             return;
@@ -282,6 +270,8 @@ final class DatapointView {
                         context.poseStack(), context.submitNodeCollector());
             }
         }
+        // A build can have hundreds of models
+        WorldMarks.labels(context, near(camera).stream().filter(placed -> !isModel(placed) || placed.datapoint.getId().equals(marked)).map(this::label).toList());
     }
 
     /** Any server can send types, and a broken one would crash the game. */

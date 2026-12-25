@@ -19,6 +19,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -67,6 +68,15 @@ class StartupTest {
     void pluginEnabled(String plugin) {
         assertTrue(server.log().stream().anyMatch(line -> line.contains("Enabling " + plugin + " v")),
                 plugin + " never enabled");
+    }
+
+    @Test
+    void onlyTheOverworldLoads() {
+        assertTrue(server.log().stream().anyMatch(line -> line.contains("minecraft:overworld")),
+                "The log names no worlds, so it can't show which ones load");
+        assertEquals(List.of(), server.log().stream()
+                .filter(line -> line.contains("minecraft:the_nether") || line.contains("minecraft:the_end"))
+                .toList());
     }
 
     @Test

@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.Identifier;
 
 /** Says hello to every server and shows the buttons that one of ours answers with. */
 public final class BuildMod implements ClientModInitializer {
@@ -41,9 +42,15 @@ public final class BuildMod implements ClientModInitializer {
     }
 
     private void receive(Object message) {
-        if (message instanceof Buttons shown) {
-            buttons = shown.getButtons();
+        if (message instanceof Buttons shown && shown.getButtons() != null) {
+            buttons = shown.getButtons().stream().filter(BuildMod::isUsable).toList();
         }
+    }
+
+    /** Any server can send buttons, and a broken one would crash the game each time the menu opens. */
+    private static boolean isUsable(Buttons.Button button) {
+        return button != null && button.getAction() != null && button.getLabel() != null
+                && button.getIcon() != null && Identifier.tryParse(button.getIcon()) != null;
     }
 
     private void addButtons(Screen screen) {

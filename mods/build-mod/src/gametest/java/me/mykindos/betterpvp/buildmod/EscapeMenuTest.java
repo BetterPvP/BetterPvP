@@ -42,7 +42,8 @@ public final class EscapeMenuTest implements FabricClientGameTest {
 
                 server.runOnServer(running -> ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(
                         new Buttons(List.of(new Buttons.Button("one", "minecraft:brush", "Build server"),
-                                new Buttons.Button("two", "minecraft:oak_door", "Leave"))))));
+                                new Buttons.Button("two", "minecraft:oak_door", "Leave"),
+                                new Buttons.Button("broken", "Oak Door", "Broken"), new Buttons.Button(null, null, null))))));
                 connection.waitForClientboundPackets();
                 expect("buttons", List.of("Build server", "Leave"), labels(context));
 

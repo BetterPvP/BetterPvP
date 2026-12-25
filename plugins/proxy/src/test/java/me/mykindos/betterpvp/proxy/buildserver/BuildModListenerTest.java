@@ -11,13 +11,17 @@ import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.proxy.ProxyTranslations;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,6 +30,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -34,7 +39,13 @@ class BuildModListenerTest {
 
     private final BuildTrips trips = mock(BuildTrips.class);
     private final Player player = mock(Player.class);
-    private final BuildModListener listener = new BuildModListener(trips);
+    private final AtomicLong clock = new AtomicLong();
+    private final BuildModListener listener = new BuildModListener(trips, clock::get);
+
+    @BeforeEach
+    void setUp() {
+        when(player.getUniqueId()).thenReturn(UUID.randomUUID());
+    }
 
     @BeforeAll
     static void translate() throws IOException {
@@ -75,6 +86,20 @@ class BuildModListenerTest {
         makeBuilder();
         assertFalse(send(new Press(Press.BUILD_SERVER)));
         verify(trips).go(player);
+    }
+
+    @Test
+    @DisplayName("presses in quick succession count once")
+    void limitsPresses() {
+        makeBuilder();
+        for (int i = 0; i < 100; i++) {
+            send(new Press(Press.BUILD_SERVER));
+        }
+        verify(trips, times(1)).go(player);
+
+        clock.addAndGet(Duration.ofSeconds(1).toNanos());
+        send(new Press(Press.BUILD_SERVER));
+        verify(trips, times(2)).go(player);
     }
 
     @Test

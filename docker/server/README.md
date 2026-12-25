@@ -33,7 +33,8 @@ The entrypoint prepares `/data` and starts Paper:
 5. Turns on ModelEngine's `Use-New-Rotation`, which the players' resource pack was generated with.
 6. Turns the nether and the end off. `BPVP_CONFIG_SET` can turn them back on.
 7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role.
-8. Starts Paper with `--world-container worlds`.
+8. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
+9. Starts Paper with `--world-container worlds`.
 
 Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health every 5 seconds while Paper runs.
 

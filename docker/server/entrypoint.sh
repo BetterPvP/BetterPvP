@@ -107,7 +107,18 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
   if [[ $pinned != latest && -f $pinned ]]; then cp "$pinned" "$release"; else run_assets release > "$release"; fi
   role_release=$(mktemp)
   "$image/role-assets.sh" "$role" "$image/models.json" "$image/worlds.json" < "$release" > "$role_release"
+  # The templates of a previous start go back first, so the pull finds what it already has.
+  if [[ -d templates ]]; then
+    mkdir -p worlds
+    rm -rf worlds/templates
+    mv templates worlds/templates
+  fi
   run_assets pull . --release "$role_release"
+fi
+
+# The server lists and can load anything under worlds, so the templates it only copies are kept beside it.
+if [[ -d worlds/templates && ! -e templates ]]; then
+  mv worlds/templates templates
 fi
 
 echo "Starting $role on build ${BPVP_REVISION:-dev} with $(wc -l < .bpvp-jars) plugin jars"

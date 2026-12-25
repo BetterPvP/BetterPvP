@@ -177,6 +177,26 @@ class PublisherTest {
     }
 
     @Test
+    @DisplayName("the datapoints are where a default world has them and where a template has them, in the newer folder layout")
+    void newerLayout() throws IOException {
+        final Path spawn = assets.publish("spawn", null);
+        final Path overworld = spawn.resolve("dimensions/minecraft/overworld");
+        Files.write(spawn.resolve("level.dat"), Worlds.level(1));
+        Files.writeString(Files.createDirectories(overworld.resolve("region")).resolve("r.0.0.mca"), "old spawn");
+        Files.writeString(folder().resolve("dataPoints.json"), SPAWN_DATAPOINTS);
+        Files.writeString(folder().resolve("metadata.json"), "{\"gameMode\":\"Build\"}");
+        Files.writeString(Files.createDirectories(folder().resolve("region")).resolve("r.0.0.mca"), "new spawn");
+        tell(new PublishBuild("New spawn", "Spawn"));
+
+        assertEquals("new spawn", Files.readString(assets.newest().resolve("dimensions/minecraft/overworld/region/r.0.0.mca")));
+        assertFalse(Files.exists(assets.newest().resolve("region")));
+        for (Path world : List.of(assets.newest(), assets.newest().resolve("dimensions/minecraft/overworld"))) {
+            assertEquals(SPAWN_DATAPOINTS, Files.readString(world.resolve("dataPoints.json")));
+            assertEquals("{}", Files.readString(world.resolve("metadata.json")));
+        }
+    }
+
+    @Test
     @DisplayName("a build that went live is not reported as failed when the list can't be read after it")
     void listFailsAfterwards() {
         assets.downAfterPublish = true;

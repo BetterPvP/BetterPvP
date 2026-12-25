@@ -109,8 +109,8 @@ class Publisher {
                 .thenCompose(loaded -> rules(live.liveIn(name), world))
                 .thenCompose(rules -> {
                     try {
+                        MapperFiles.finish(files);
                         GameWorld.replace(world, files, spawn);
-                        MapperFiles.finish(world);
                     } catch (IOException e) {
                         throw new CompletionException(e);
                     }

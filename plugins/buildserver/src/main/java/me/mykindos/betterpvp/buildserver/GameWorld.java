@@ -25,6 +25,7 @@ class GameWorld {
     /** Beside level.dat and Minecraft's own. Every other file is from a plugin, such as the datapoints. */
     private static final Set<String> RULES = Set.of("level.dat", "level.dat_old", "session.lock", "uid.dat", "paper-world.yml", "icon.png",
             "data", "poi", "DIM-1", "DIM1", "dimensions", "datapacks", "playerdata", "players", "stats", "advancements");
+    private static final Set<String> TERRAIN = Set.of("region", "entities");
     /** The camp's map, which goes with its blocks. */
     private static final Path MAP = Path.of("data", "bpvp_map.dat");
     /** Has the spawn too, in worlds of Minecraft 26.1 and newer. */
@@ -46,10 +47,27 @@ class GameWorld {
         final Path terrain = terrainOf(world);
         clear(terrain);
         clear(world);
+        if (!terrain.equals(world)) {
+            copyPluginFiles(build, world);
+        }
         move(build, terrain);
         moveSpawn(world.resolve(LEVEL), "Data", spawn);
         if (Files.exists(terrain.resolve(OVERRIDES))) {
             moveSpawn(terrain.resolve(OVERRIDES), "data", spawn);
+        }
+    }
+
+    /**
+     * A world a server starts on has its plugins' files in the overworld. In one it imports, such as a template, Paper
+     * drops those, and only the ones beside level.dat stay.
+     */
+    private static void copyPluginFiles(Path build, Path world) throws IOException {
+        for (Path file : Folders.files(build)) {
+            final Path name = build.relativize(file);
+            if (name.equals(MAP) || !TERRAIN.contains(name.getName(0).toString()) && !RULES.contains(name.getName(0).toString())) {
+                Files.createDirectories(world.resolve(name).getParent());
+                Files.copy(file, world.resolve(name));
+            }
         }
     }
 

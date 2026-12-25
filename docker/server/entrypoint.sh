@@ -30,6 +30,7 @@ for jar in "$image"/plugins/*.jar; do
 done
 cp "$image/paper.jar" paper.jar
 echo "eula=true" > eula.txt
+"$image/mob-files.sh" "$image/mob-files" .
 
 # Mounted files, such as a ConfigMap or Secret, are copied over the folder as they are.
 config_dir=${BPVP_CONFIG_DIR:-/config}

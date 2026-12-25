@@ -218,14 +218,16 @@ class DatapointsTest {
     @Test
     @DisplayName("can be placed from the middle of a block, with negative coordinates too")
     void center() {
-        for (double[] at : new double[][]{{3.2, 64.7, 8.9}, {-3.2, -12.3, -0.1}}) {
-            mira.teleport(new Location(mira.getWorld(), at[0], at[1], at[2], 30, 40));
-            say(mira, new Center(false));
-            final Location floor = new Location(mira.getWorld(), Math.floor(at[0]) + 0.5, Math.floor(at[1]), Math.floor(at[2]) + 0.5, 30, 40);
-            assertEquals(floor, mira.getLocation());
-            say(mira, new Center(true));
-            assertEquals(floor.add(0, 0.5, 0), mira.getLocation());
-        }
+        centersOn(3.5, 64, 8.5, 3.2, 64.7, 8.9);
+        centersOn(-3.5, -13, -0.5, -3.2, -12.3, -0.1);
+    }
+
+    private void centersOn(double x, double floor, double z, double fromX, double fromY, double fromZ) {
+        mira.teleport(new Location(mira.getWorld(), fromX, fromY, fromZ, 30, 40));
+        say(mira, new Center(false));
+        assertEquals(new Location(mira.getWorld(), x, floor, z, 30, 40), mira.getLocation());
+        say(mira, new Center(true));
+        assertEquals(new Location(mira.getWorld(), x, floor + 0.5, z, 30, 40), mira.getLocation());
     }
 
     @Test

@@ -24,6 +24,7 @@ dependencies {
     // Mapper is a plugin there, and nothing else has Jackson
     implementation(project(":structure-format"))
     implementation(project(":datapoint-types"))
+    implementation(project(":placed-models"))
     implementation(libs.jackson.databind)
     implementation(libs.jackson.annotations)
     compileOnly(libs.mapper)

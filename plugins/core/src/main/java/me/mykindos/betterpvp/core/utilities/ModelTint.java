@@ -3,13 +3,12 @@ package me.mykindos.betterpvp.core.utilities;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.bone.ModelBone;
 import lombok.Value;
-import net.kyori.adventure.text.format.NamedTextColor;
+import me.mykindos.betterpvp.placedmodel.ModelColors;
 import org.bukkit.Color;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -40,35 +39,7 @@ public class ModelTint {
      * @return the tint, or empty if {@code spec} is blank or any entry is not a colour
      */
     public static @NotNull Optional<ModelTint> parse(@NotNull String spec) {
-        if (spec.isBlank()) {
-            return Optional.empty();
-        }
-
-        Color overall = null;
-        final Map<String, Color> byBone = new LinkedHashMap<>();
-        for (String entry : spec.split(",")) {
-            final String trimmed = entry.trim();
-            if (trimmed.isEmpty()) {
-                continue;
-            }
-
-            final int equals = trimmed.indexOf('=');
-            final Optional<Color> color = parseColor(equals < 0 ? trimmed : trimmed.substring(equals + 1).trim());
-            if (color.isEmpty()) {
-                return Optional.empty();
-            }
-
-            if (equals < 0) {
-                overall = color.get();
-            } else {
-                byBone.put(trimmed.substring(0, equals).trim().toLowerCase(Locale.ROOT), color.get());
-            }
-        }
-
-        if (overall == null && byBone.isEmpty()) {
-            return Optional.empty();
-        }
-        return Optional.of(new ModelTint(overall, byBone));
+        return ModelColors.parse(spec).map(colors -> new ModelTint(colors.getOverall(), colors.getByBone()));
     }
 
     /**
@@ -102,22 +73,5 @@ public class ModelTint {
             }
         }
         return unmatched;
-    }
-
-    private static @NotNull Optional<Color> parseColor(@NotNull String value) {
-        final NamedTextColor named = NamedTextColor.NAMES.value(value.toLowerCase(Locale.ROOT));
-        if (named != null) {
-            return Optional.of(Color.fromRGB(named.value()));
-        }
-
-        final String hex = value.startsWith("#") ? value.substring(1) : value;
-        if (hex.length() != 6) {
-            return Optional.empty();
-        }
-        try {
-            return Optional.of(Color.fromRGB(Integer.parseInt(hex, 16)));
-        } catch (NumberFormatException exception) {
-            return Optional.empty();
-        }
     }
 }

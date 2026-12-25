@@ -85,6 +85,12 @@ done <<<"${BPVP_CONFIG_SET:-}"
 # The players' resource pack was generated with this setting. Models look wrong on a server without it.
 set_yaml plugins/ModelEngine/config.yml '.["Model-Generator"]["Use-New-Rotation"]' true
 
+# Golem draws the models that are placed in worlds, from the same files. Without the second setting it sends every change
+# of a model through PacketEvents, which has no use for them and makes that several times slower.
+mkdir -p plugins/Golem plugins/ModelEngine/blueprints
+ln -sfn ../ModelEngine/blueprints plugins/Golem/models
+set_yaml plugins/Golem/config.yml .forma.skip-handlers '[pe-encoder-packetevents]'
+
 # Build assets: structures into plugins/Core/schematics, the worlds worlds.json lists for the role into worlds/<name>, and
 # the models models.json lists for it into plugins/ModelEngine/blueprints. The image pins a release.
 # ASSETS_RELEASE=latest pulls the newest instead. ASSETS_CACHE is a folder the machine's servers share, so each version is

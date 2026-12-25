@@ -23,6 +23,7 @@ public class BuildServerPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(component.command(), this);
         getServer().getPluginManager().registerEvents(component.visits(), this);
         getServer().getPluginManager().registerEvents(component.movement(), this);
+        getServer().getPluginManager().registerEvents(component.placedModels(), this);
         component.modMessages().register();
         offerDatapointTags();
         getServer().getScheduler().runTaskTimer(this, component.idleStop(), 20L, 20L);

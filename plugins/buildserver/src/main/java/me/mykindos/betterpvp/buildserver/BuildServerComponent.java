@@ -25,6 +25,8 @@ interface BuildServerComponent {
 
     Movement movement();
 
+    PlacedModels placedModels();
+
     Visits visits();
 
     @Component.Factory

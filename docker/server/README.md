@@ -17,9 +17,9 @@ The image holds paid plugins, so its package stays private.
 | Path | What it is |
 |---|---|
 | `/opt/bpvp/paper.jar` | The Paper jar `docker/server/plugins.json` pins |
-| `/opt/bpvp/plugins/` | The BetterPvP jars and every third-party plugin `plugins.json` pins |
+| `/opt/bpvp/plugins/` | The BetterPvP jars, Golem from the private repository, and every third-party plugin `plugins.json` pins |
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
-| `/opt/bpvp/models.json`, `worlds.json`, `role-assets.sh` | The ModelEngine models and the worlds each role loads, and the script that picks them out of a release |
+| `/opt/bpvp/models.json`, `worlds.json`, `role-assets.sh` | The models and the worlds each role loads, and the script that picks them out of a release |
 | `/opt/bpvp/pull-assets.sh` | The script that downloads those assets, or copies them from the folder the machine's servers share |
 | `/opt/bpvp/default-worlds.json`, `default-world.sh` | The world each role starts on, and the script that sets it up |
 | `/opt/bpvp/assets`, `assets-release.json` | The `assets` tool and the build asset versions this image pins, when the build could read the build-assets bucket |
@@ -32,7 +32,7 @@ The entrypoint prepares `/data` and starts Paper:
 2. Copies every file mounted under `/config` over `/data`. `${CFG_NAME}` in a text file becomes the value of `CFG_NAME`. A `server.properties` that runtime commands such as `whitelist off` changed is replaced on every start.
 3. Adds `white-list=false` to `server.properties` when it has no `white-list` line.
 4. Writes the database, server name and realm into `plugins/Core/config.yml`.
-5. Turns on ModelEngine's `Use-New-Rotation`, which the players' resource pack was generated with.
+5. Turns on ModelEngine's `Use-New-Rotation`, which the players' resource pack was generated with, and lets Golem read the same model files as ModelEngine.
 6. Turns the nether and the end off. `BPVP_CONFIG_SET` can turn them back on.
 7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
 8. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
@@ -108,7 +108,7 @@ A `camp` server sets its own player limit when it starts: `core.agones.campSlots
 
 ## Changing which models a role loads
 
-Every model a server loads takes memory, and all of them together do not fit in a network server. `models.json` lists the model assets each role loads, and `shared` the ones every role loads. Role `all` loads the models of every role. Assets no list names are still versioned in build-assets, and playtest servers get them.
+Every model a server loads takes memory, and all of them together do not fit in a network server. `models.json` lists the model assets each role loads, and `shared` the ones every role loads. Role `all` loads the models of every role, and `build` every model there is, since builders can place any of them. Assets no list names are still versioned in build-assets, and playtest servers get them.
 
 To add a model:
 

@@ -40,6 +40,7 @@ import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -244,6 +245,11 @@ class ModMessages implements PluginMessageListener, Listener {
 
     static void send(BuildServerPlugin plugin, Player player, Object message) {
         player.sendPluginMessage(plugin, BuildModCodec.CHANNEL, BuildModCodec.encode(message));
+    }
+
+    /** Tells every builder in a world. */
+    static void sendAll(BuildServerPlugin plugin, World world, Object message) {
+        world.getPlayers().stream().filter(Builders::isBuilder).forEach(player -> send(plugin, player, message));
     }
 
     private static Buttons.Button button(Player player, String action, String icon, String label) {

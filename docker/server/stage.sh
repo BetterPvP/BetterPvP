@@ -30,6 +30,10 @@ for jar in "$jars"/*.jar; do
   cp "$jar" "$out/bpvp/plugins/"
   found=$((found + 1))
 done
+# Golem isn't published anywhere, so its jar is kept with the private modules.
+if [[ -d private/golem ]]; then
+  cp private/golem/*.jar "$out/bpvp/plugins/"
+fi
 (( found > 0 )) || { echo "no BetterPvP jars in $jars, run ./gradlew shadowJar first" >&2; exit 1; }
 
 # Copies the jar in PLUGIN_DIR with <sha256>, by its own name first, to <dest>.

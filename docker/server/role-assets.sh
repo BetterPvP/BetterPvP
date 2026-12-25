@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Filters an assets release manifest (stdin) down to what one role needs: every structure, the models models.json lists
 # under "shared" or the role, and the worlds worlds.json lists for the role. Role all gets every world, and the models
-# of every role.
+# of every role. Role build gets every model, since builders can place any of them.
 #   role-assets.sh <role> <models.json> <worlds.json> < release.json
 # Models and worlds listed for the role that the release does not have are named on stderr.
 #   role-assets.sh --check <models.json> <worlds.json> < release.json
@@ -33,7 +33,7 @@ else
     def published($type): [.assets | to_entries[] | select(.value.type == $type) | .key];
     def warn($file; $kind; $missing):
       if $missing != [] then ("\($file) lists \($kind) that are not published: " + ($missing | join(", ")) + "\n" | stderr) as $_ | . else . end;
-    (if $role == "all" then [$models[0][][]] else $models[0].shared + ($models[0][$role] // []) end) as $wantedModels
+    (if $role == "all" then [$models[0][][]] elif $role == "build" then published("model") else $models[0].shared + ($models[0][$role] // []) end) as $wantedModels
     | (if $role == "all" then published("world")
        else $worlds[0][$role] // error("worlds.json has no list for role " + $role) end) as $wantedWorlds
     | warn("models.json"; "models"; $wantedModels - published("model") | unique)

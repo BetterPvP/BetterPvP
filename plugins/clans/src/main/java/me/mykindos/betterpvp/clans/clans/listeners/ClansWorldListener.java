@@ -24,6 +24,7 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -82,6 +83,7 @@ public class ClansWorldListener extends ClanListener {
     private final EffectManager effectManager;
     private final EnergyService energyService;
     private final ItemFactory itemFactory;
+    private final ItemTrail itemTrail;
     private final ZoneManager zoneManager;
     private final ClanInventories clanInventories;
     private final ClanVaultRestrictions clanVaultRestrictions;
@@ -90,13 +92,14 @@ public class ClansWorldListener extends ClanListener {
     @Inject
     ClansWorldListener(final ClanManager clanManager, final ClientManager clientManager, final Clans clans,
                        final EffectManager effectManager, final EnergyService energyService,
-                       final ItemFactory itemFactory, final ZoneManager zoneManager,
+                       final ItemFactory itemFactory, final ItemTrail itemTrail, final ZoneManager zoneManager,
                        final ClanInventories clanInventories, final ClanVaultRestrictions clanVaultRestrictions) {
         super(clanManager, clientManager);
         this.clans = clans;
         this.effectManager = effectManager;
         this.energyService = energyService;
         this.itemFactory = itemFactory;
+        this.itemTrail = itemTrail;
         this.zoneManager = zoneManager;
         this.clanInventories = clanInventories;
         this.clanVaultRestrictions = clanVaultRestrictions;
@@ -181,7 +184,7 @@ public class ClansWorldListener extends ClanListener {
             return;
         }
 
-        new CoreMenu(clan, event.getPlayer(), itemFactory, clientManager, clanInventories, clanVaultRestrictions).show(event.getPlayer());
+        new CoreMenu(clan, event.getPlayer(), itemFactory, itemTrail, clientManager, clanInventories, clanVaultRestrictions).show(event.getPlayer());
     }
 
     /*

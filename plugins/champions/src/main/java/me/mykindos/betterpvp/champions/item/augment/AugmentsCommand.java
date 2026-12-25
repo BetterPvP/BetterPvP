@@ -7,9 +7,10 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
@@ -31,14 +32,14 @@ import java.util.Optional;
 public class AugmentsCommand extends Command {
 
     private final SkillAugmentRegistry registry;
-    private final ItemRegistry itemRegistry;
     private final ItemFactory itemFactory;
+    private final ItemTrail itemTrail;
 
     @Inject
-    AugmentsCommand(SkillAugmentRegistry registry, ItemRegistry itemRegistry, ItemFactory itemFactory) {
+    AugmentsCommand(SkillAugmentRegistry registry, ItemFactory itemFactory, ItemTrail itemTrail) {
         this.registry = registry;
-        this.itemRegistry = itemRegistry;
         this.itemFactory = itemFactory;
+        this.itemTrail = itemTrail;
     }
 
     @Override
@@ -80,14 +81,11 @@ public class AugmentsCommand extends Command {
 
         for (AugmentCrystalItem crystal : crystals) {
             final ItemInstance item = itemFactory.create(crystal);
-            item.getComponent(UUIDProperty.class).ifPresent(uuidProperty ->
-                    log.info("{} spawned and gave ({}) to {}", player.getName(), uuidProperty.getUniqueId(),
-                                    target.getName())
-                            .setAction("ITEM_SPAWN")
-                            .addClientContext(player)
-                            .addClientContext(target, true)
-                            .addItemContext(itemRegistry, item)
-                            .submit());
+            item.getComponent(UUIDProperty.class).ifPresent(uuidProperty -> {
+                log.info("{} spawned and gave ({}) to {}", player.getName(), uuidProperty.getUniqueId(),
+                        target.getName()).submit();
+                itemTrail.step(ItemAction.SPAWN, item).by(player).to(target).record();
+            });
             target.getInventory().addItem(item.createItemStack()).values()
                     .forEach(leftover -> target.getWorld().dropItemNaturally(target.getLocation(), leftover));
         }

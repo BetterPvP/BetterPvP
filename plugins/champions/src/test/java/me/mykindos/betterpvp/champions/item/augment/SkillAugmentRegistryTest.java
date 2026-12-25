@@ -13,6 +13,10 @@ import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
+import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemEvent;
+import me.mykindos.betterpvp.core.logging.item.RecordedItemTrail;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterAll;
@@ -29,6 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -51,6 +56,10 @@ class SkillAugmentRegistryTest {
     @BeforeAll
     void boot() {
         harness = ChampionsHarness.bootBindings(AugmentsFeature.class);
+        // Core's UUIDBuilder gives these items their id, but only when they don't stack. Paper reads a crystal's stack
+        // size as 1 and MockBukkit reads it as 64, so the ids are handed out here by rarity alone
+        harness.getServices().itemFactory().registerPersistentBuilder(instance ->
+                instance.getRarity().isImportant() ? instance.withComponent(new UUIDProperty()) : instance);
         registry = harness.getComponent().skillAugmentRegistry();
         final ChampionsSkillManager manager = harness.getComponent().skillManager();
         manager.loadSkills();
@@ -194,8 +203,8 @@ class SkillAugmentRegistryTest {
     void commandGivesEveryTier() {
         final PlayerMock admin = harness.join("AugmentAdmin");
         final PlayerMock target = harness.join("AugmentTarget");
-        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemRegistry(),
-                harness.getServices().itemFactory());
+        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemFactory(),
+                new RecordedItemTrail(harness.getServices().itemRegistry()).trail());
 
         command.execute(admin, harness.client(admin), target.getName(), "swiftness");
 
@@ -208,12 +217,38 @@ class SkillAugmentRegistryTest {
     }
 
     @Test
+    @DisplayName("records who spawned each crystal that has an id, and for whom")
+    void commandRecordsTheSpawn() {
+        final PlayerMock admin = harness.join("AugmentAdmin4");
+        final PlayerMock target = harness.join("AugmentTarget4");
+        final RecordedItemTrail trail = new RecordedItemTrail(harness.getServices().itemRegistry());
+        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemFactory(),
+                trail.trail());
+
+        command.execute(admin, harness.client(admin), target.getName(), "meteor");
+
+        final List<UUID> given = Arrays.stream(target.getInventory().getContents())
+                .filter(Objects::nonNull)
+                .flatMap(stack -> harness.getServices().itemFactory().fromItemStack(stack).stream())
+                .flatMap(item -> item.getComponent(UUIDProperty.class).stream())
+                .map(UUIDProperty::getUniqueId)
+                .toList();
+        assertEquals(1, given.size(), "Meteor's one crystal is legendary, so it has an id");
+        assertEquals(given, trail.steps().stream().map(ItemEvent::getItem).toList());
+        for (ItemEvent step : trail.steps()) {
+            assertEquals(ItemAction.SPAWN, step.getAction());
+            assertEquals(admin.getUniqueId(), step.getPlayer());
+            assertEquals(target.getUniqueId(), step.getOtherPlayer());
+        }
+    }
+
+    @Test
     @DisplayName("gives nothing for an augment it doesn't know")
     void commandRejectsUnknownAugment() {
         final PlayerMock admin = harness.join("AugmentAdmin2");
         final PlayerMock target = harness.join("AugmentTarget2");
-        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemRegistry(),
-                harness.getServices().itemFactory());
+        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemFactory(),
+                new RecordedItemTrail(harness.getServices().itemRegistry()).trail());
 
         command.execute(admin, harness.client(admin), target.getName(), "not-an-augment");
 
@@ -242,8 +277,8 @@ class SkillAugmentRegistryTest {
     void commandStillGivesUnimplemented() {
         final PlayerMock admin = harness.join("AugmentAdmin3");
         final PlayerMock target = harness.join("AugmentTarget3");
-        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemRegistry(),
-                harness.getServices().itemFactory());
+        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemFactory(),
+                new RecordedItemTrail(harness.getServices().itemRegistry()).trail());
 
         command.execute(admin, harness.client(admin), target.getName(), "cluster-bomb");
 

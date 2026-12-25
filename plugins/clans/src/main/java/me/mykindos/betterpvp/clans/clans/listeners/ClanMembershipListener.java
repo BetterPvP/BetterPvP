@@ -13,7 +13,9 @@ import me.mykindos.betterpvp.clans.clans.events.MemberDemoteEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberJoinClanEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberLeaveClanEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberPromoteEvent;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
+import me.mykindos.betterpvp.clans.protocol.ClanEventType;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -26,7 +28,6 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.inviting.InviteHandler;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -96,8 +97,9 @@ public class ClanMembershipListener extends ClanListener {
         final Gamer targetGamer = this.clientManager.search().online(target).getGamer();
         this.inviteHandler.createInvite(clan, targetGamer, "Invite", 20);
         log.info("{} ({}) invited {} ({}) to {} ({})", player.getName(), player.getUniqueId(),
-                        target.getName(), target.getUniqueId(), clan.getName(), clan.getId()).setAction("CLAN_INVITE")
-                .addClientContext(target, true).addClientContext(event.getPlayer()).addClanContext(clan).submit();
+                        target.getName(), target.getUniqueId(), clan.getName(), clan.getId()).submit();
+        this.writer.record(ClanEventEntry.of(ClanEventType.INVITE, clan, player.getUniqueId())
+                .targetMember(target.getUniqueId()).build());
 
     }
 
@@ -176,10 +178,7 @@ public class ClanMembershipListener extends ClanListener {
 
         UtilMessage.message(player, "clans.prefix", "clans.command.clan.join.success-self", Component.text(clan.getName(), NamedTextColor.YELLOW));
 
-        log.info("{} ({}) joined {} ({})", player.getName(), player.getUniqueId(), clan.getName(), clan.getId()).setAction("CLAN_JOIN")
-                .addClientContext(player)
-                .addClanContext(clan)
-                .submit();
+        log.info("{} ({}) joined {} ({})", player.getName(), player.getUniqueId(), clan.getName(), clan.getId()).submit();
 
         client.getStatContainer().incrementStat(ClientStat.CLANS_CLAN_JOIN, 1);
 
@@ -198,7 +197,7 @@ public class ClanMembershipListener extends ClanListener {
         if (memberOptional.isPresent()) {
             final ClanMember clanMember = memberOptional.get();
 
-            this.writer.removeMember(clan, clanMember);
+            this.writer.removeMember(clan, clanMember, player.getUniqueId());
             clan.getMembers().remove(clanMember);
 
             UtilMessage.message(player, "clans.prefix", "clans.command.clan.leave.success-self", Component.text(clan.getName(), NamedTextColor.YELLOW));
@@ -215,8 +214,7 @@ public class ClanMembershipListener extends ClanListener {
             clan.setOnline(isOnline);
         }
 
-        log.info("{} ({}) left {} ({})", player.getName(), player.getUniqueId(), clan.getName(), clan.getId())
-                .setAction("CLAN_LEAVE").addClientContext(player).addClanContext(clan).submit();
+        log.info("{} ({}) left {} ({})", player.getName(), player.getUniqueId(), clan.getName(), clan.getId()).submit();
 
         clientManager.incrementStat(player, ClientStat.CLANS_CLAN_LEAVE, 1);
 
@@ -236,7 +234,7 @@ public class ClanMembershipListener extends ClanListener {
         if (memberOptional.isPresent()) {
             final ClanMember clanMember = memberOptional.get();
 
-            this.writer.removeMember(clan, clanMember);
+            this.writer.removeMember(clan, clanMember, player.getUniqueId());
             clan.getMembers().remove(clanMember);
 
             UtilMessage.message(player, "clans.prefix", "clans.command.clan.kick.success-self", Component.text(target.getName(), NamedTextColor.YELLOW));
@@ -259,8 +257,7 @@ public class ClanMembershipListener extends ClanListener {
         }
 
         log.info("{} ({}) was kicked by {} ({}) from {} ({})", target.getName(), target.getUuid(),
-                        player.getName(), player.getUniqueId(), clan.getName(), clan.getId()).
-                setAction("CLAN_KICK").addClientContext(player).addClientContext(target, true).addClanContext(clan).submit();
+                        player.getName(), player.getUniqueId(), clan.getName(), clan.getId()).submit();
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -280,7 +277,7 @@ public class ClanMembershipListener extends ClanListener {
             clan.getMemberByUUID(player.getUniqueId())
                     .ifPresent(leader -> this.writer.transferLeadership(clan, leader, member));
         } else {
-            this.writer.promote(clan, member);
+            this.writer.promote(clan, member, player.getUniqueId());
         }
 
         this.clientManager.search().offline(member.getUuid()).thenAcceptAsync(result -> {
@@ -290,9 +287,7 @@ public class ClanMembershipListener extends ClanListener {
                         Component.text(member.getRank().getName(), NamedTextColor.YELLOW));
 
                 log.info("{} ({}) was promoted by {} ({}) to {} in {} ({})", clientFound.getName(), member.getUuid(), player.getName(),
-                                player.getUniqueId(), member.getRank().getName(), clan.getName(), clan.getId()).setAction("CLAN_PROMOTE")
-                        .addClientContext(player).addClientContext(clientFound, true).addClanContext(clan)
-                        .addContext(LogContext.CURRENT_CLAN_RANK, rank.getName()).addContext(LogContext.NEW_CLAN_RANK, member.getRank().getName()).submit();
+                                player.getUniqueId(), member.getRank().getName(), clan.getName(), clan.getId()).submit();
 
             });
         });
@@ -317,7 +312,7 @@ public class ClanMembershipListener extends ClanListener {
 
         member.setRank(ClanMember.MemberRank.getRankByPrivilege(Math.max(1, member.getRank().getPrivilege() - 1)));
         if (!event.isLeadershipTransfer()) {
-            this.writer.demote(clan, member);
+            this.writer.demote(clan, member, player.getUniqueId());
         }
 
         this.clientManager.search().offline(member.getUuid()).thenAcceptAsync(result -> {
@@ -326,9 +321,7 @@ public class ClanMembershipListener extends ClanListener {
                         Component.text(clientFound.getName(), NamedTextColor.AQUA),
                         Component.text(member.getRank().getName(), NamedTextColor.YELLOW));
                 log.info("{} ({}) was demoted by {} ({}) to {} in {} ({})", clientFound.getName(), member.getUuid(),
-                                player.getName(), player.getUniqueId(), member.getRank().getName(), clan.getName(), clan.getId())
-                        .setAction("CLAN_DEMOTE").addClientContext(player).addClientContext(clientFound, true).addClanContext(clan)
-                        .addContext(LogContext.CURRENT_CLAN_RANK, rank.getName()).addContext(LogContext.NEW_CLAN_RANK, member.getRank().getName()).submit();
+                                player.getName(), player.getUniqueId(), member.getRank().getName(), clan.getName(), clan.getId()).submit();
 
             });
         });

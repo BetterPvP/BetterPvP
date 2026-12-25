@@ -4,8 +4,11 @@ import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanDrains;
+import me.mykindos.betterpvp.clans.protocol.ClanEventType;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.protocol.ClanRanks;
@@ -51,11 +54,12 @@ class ServiceClanWriterTest {
 
     private final ServiceBus bus = new ServiceBus();
     private final ClanChangeFeed feed = mock(ClanChangeFeed.class);
+    private final ClanEventStore events = mock(ClanEventStore.class);
     private ServiceClanWriter writer;
 
     @BeforeEach
     void setUp() {
-        writer = WriterFixtures.serviceClanWriter(mock(Clans.class), bus, feed, mock(ClanRepository.class));
+        writer = WriterFixtures.serviceClanWriter(mock(Clans.class), bus, feed, mock(ClanRepository.class), events);
     }
 
     @Test
@@ -68,7 +72,7 @@ class ServiceClanWriterTest {
         // The caller has already raised the member from recruit
         final ClanMember member = new ClanMember(UUID.randomUUID(), ClanMember.MemberRank.MEMBER, "Steve");
 
-        writer.promote(clan(5L), member);
+        writer.promote(clan(5L), member, null);
 
         final ClanMutation sent = bus.lastMutation();
         assertEquals(ClanOp.MEMBER_PROMOTE, sent.getOp());
@@ -76,7 +80,7 @@ class ServiceClanWriterTest {
         assertEquals(member.getUuid(), sent.getMember());
         assertEquals("RECRUIT", sent.getRank());
 
-        writer.demote(clan(5L), new ClanMember(member.getUuid(), ClanMember.MemberRank.MEMBER, "Steve"));
+        writer.demote(clan(5L), new ClanMember(member.getUuid(), ClanMember.MemberRank.MEMBER, "Steve"), null);
         assertEquals("ADMIN", bus.lastMutation().getRank());
     }
 
@@ -92,11 +96,12 @@ class ServiceClanWriterTest {
         assertEquals(ClanOp.LEADER_TRANSFER, sent.getOp());
         assertEquals(heir.getUuid(), sent.getMember());
         assertEquals(leader.getUuid().toString(), sent.getValue());
+        assertEquals(leader.getUuid(), sent.getActor());
     }
 
     @Test
     void anAllianceNamesBothClans() {
-        writer.ally(clan(1L), clan(2L));
+        writer.ally(clan(1L), clan(2L), null);
 
         final ClanMutation sent = bus.lastMutation();
         assertEquals(ClanOp.ALLY, sent.getOp());
@@ -107,7 +112,7 @@ class ServiceClanWriterTest {
     void anAppliedWriteLeavesTheLocalCopyAlone() {
         bus.answer = ClanReply.applied(1L);
 
-        writer.enemy(clan(1L), clan(2L));
+        writer.enemy(clan(1L), clan(2L), null);
 
         verify(feed, never()).refresh(anyCollection(), anySet());
     }
@@ -116,7 +121,7 @@ class ServiceClanWriterTest {
     void aRefusedWriteRereadsTheClansItTouched() {
         bus.answer = ClanReply.refused("not allied");
 
-        writer.setTrust(clan(1L), clan(2L), true);
+        writer.setTrust(clan(1L), clan(2L), true, null);
 
         verify(feed).refresh(List.of(1L, 2L), EnumSet.of(ClanChangeFeed.Part.CLAN));
     }
@@ -191,21 +196,21 @@ class ServiceClanWriterTest {
         when(clan.getName()).thenReturn("Wolves");
         when(clan.getCore().getPosition()).thenReturn(null);
 
-        writer.rename(clan);
+        writer.rename(clan, null);
         assertSent(ClanOp.RENAME, 1L, null, "Wolves", null);
-        writer.removeAlliance(clan, clan(2L));
+        writer.removeAlliance(clan, clan(2L), null);
         assertSent(ClanOp.UNALLY, 1L, 2L, null, null);
-        writer.removeEnemy(clan, clan(2L));
+        writer.removeEnemy(clan, clan(2L), null);
         assertSent(ClanOp.UNENEMY, 1L, 2L, null, null);
-        writer.claim(clan, "world/ 1/ 2");
+        writer.claim(clan, "world/ 1/ 2", null);
         assertSent(ClanOp.CLAIM, 1L, null, null, "world/ 1/ 2");
-        writer.unclaim(clan, "world/ 1/ 2");
+        writer.unclaim(clan, "world/ 1/ 2", null);
         assertSent(ClanOp.UNCLAIM, 1L, null, null, "world/ 1/ 2");
-        writer.setCore(clan);
+        writer.setCore(clan, null);
         assertSent(ClanOp.CORE, 1L, null, null, "");
         writer.saveMailbox(clan).join();
         assertEquals(ClanOp.MAILBOX, bus.lastMutation().getOp());
-        writer.disband(clan);
+        writer.disband(clan, null);
         assertSent(ClanOp.DISBAND, 1L, null, null, null);
     }
 
@@ -219,12 +224,51 @@ class ServiceClanWriterTest {
     }
 
     @Test
+    void eachChangeAPlayerMakesNamesThemAsItsActor() {
+        final UUID steve = UUID.randomUUID();
+        final Clan clan = mock(Clan.class, RETURNS_DEEP_STUBS);
+        when(clan.getId()).thenReturn(1L);
+        when(clan.getName()).thenReturn("Wolves");
+        when(clan.getCore().getPosition()).thenReturn(null);
+        final ClanMember member = new ClanMember(UUID.randomUUID(), ClanMember.MemberRank.MEMBER, "Alex");
+
+        final List<Runnable> changes = List.of(
+                () -> writer.disband(clan, steve),
+                () -> writer.rename(clan, steve),
+                () -> writer.removeMember(clan, member, steve),
+                () -> writer.promote(clan, member, steve),
+                () -> writer.demote(clan, member, steve),
+                () -> writer.ally(clan, clan(2L), steve),
+                () -> writer.removeAlliance(clan, clan(2L), steve),
+                () -> writer.setTrust(clan, clan(2L), false, steve),
+                () -> writer.enemy(clan, clan(2L), steve),
+                () -> writer.removeEnemy(clan, clan(2L), steve),
+                () -> writer.setCore(clan, steve),
+                () -> writer.claim(clan, "world/ 1/ 2", steve),
+                () -> writer.unclaim(clan, "world/ 1/ 2", steve));
+        for (Runnable change : changes) {
+            change.run();
+            assertEquals(steve, bus.lastMutation().getActor(), bus.lastMutation().getOp().name());
+        }
+    }
+
+    @Test
+    void anEventThatIsNotAnOpIsRecordedByThisServer() {
+        final ClanEventEntry invite = ClanEventEntry.of(ClanEventType.INVITE, clan(1L), UUID.randomUUID()).build();
+
+        writer.record(invite);
+
+        verify(events).record(invite);
+        assertTrue(bus.requests.isEmpty());
+    }
+
+    @Test
     void aDisbandedClansQueuedPropertiesAreNeverSent() {
         final Clan clan = clan(4L);
         writer.saveProperty(clan, ClanProperty.POINTS.name(), 7);
         writer.addToProperty(clan, ClanProperty.EXPERIENCE.name(), BigDecimal.TEN);
 
-        writer.disband(clan);
+        writer.disband(clan, null);
         writer.flushProperties(false);
 
         assertEquals(List.of(ClanOp.DISBAND), bus.requests.stream()

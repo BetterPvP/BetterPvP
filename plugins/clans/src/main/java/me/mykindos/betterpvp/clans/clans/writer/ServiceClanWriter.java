@@ -7,6 +7,8 @@ import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanDrains;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
@@ -22,6 +24,7 @@ import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -48,7 +51,8 @@ import java.util.function.Consumer;
  * it refuses, or never answers, is undone by reading the clans again, so this server's copy goes back to what is stored.
  * <p>
  * Property writes for a clan are gathered for a few ticks and sent together, as one mutation. A clan's balance is never
- * sent: the ledger keeps it.
+ * sent: the ledger keeps it. The service records each op's clan event, and this server records the events that are
+ * not ops.
  */
 @CustomLog
 @Singleton
@@ -59,17 +63,19 @@ public class ServiceClanWriter implements ClanWriter {
     private final ClanChangeFeed feed;
     private final ClanRepository repository;
     private final Consumer<BusMessage> changes;
+    private final ClanEventStore events;
     private final Map<Long, Map<String, String>> queuedProperties = new ConcurrentHashMap<>();
     private final Map<Long, Map<String, BigDecimal>> queuedAmounts = new ConcurrentHashMap<>();
 
     @Inject
     ServiceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus, @NotNull ClanChangeFeed feed,
-                      @NotNull ClanRepository repository) {
+                      @NotNull ClanRepository repository, @NotNull ClanEventStore events) {
         this.clans = clans;
         this.bus = bus;
         this.feed = feed;
         this.repository = repository;
         this.changes = feed::onChange;
+        this.events = events;
     }
 
     @Override
@@ -104,16 +110,16 @@ public class ServiceClanWriter implements ClanWriter {
     }
 
     @Override
-    public void disband(@NotNull Clan clan) {
+    public void disband(@NotNull Clan clan, @Nullable UUID actor) {
         repository.forgetQueuedProperties(clan);
         queuedProperties.remove(clan.getId());
         queuedAmounts.remove(clan.getId());
-        send(mutation(ClanOp.DISBAND, clan).build());
+        send(mutation(ClanOp.DISBAND, clan).actor(actor).build());
     }
 
     @Override
-    public void rename(@NotNull Clan clan) {
-        send(mutation(ClanOp.RENAME, clan).name(clan.getName()).build());
+    public void rename(@NotNull Clan clan, @Nullable UUID actor) {
+        send(mutation(ClanOp.RENAME, clan).name(clan.getName()).actor(actor).build());
     }
 
     @Override
@@ -124,53 +130,54 @@ public class ServiceClanWriter implements ClanWriter {
     }
 
     @Override
-    public void removeMember(@NotNull Clan clan, @NotNull ClanMember member) {
+    public void removeMember(@NotNull Clan clan, @NotNull ClanMember member, @Nullable UUID actor) {
         feed.expectLeave(clan.getId(), member.getUuid());
-        send(mutation(ClanOp.MEMBER_REMOVE, clan).member(member.getUuid()).build(),
+        send(mutation(ClanOp.MEMBER_REMOVE, clan).member(member.getUuid()).actor(actor).build(),
                 () -> feed.settle(clan.getId(), member.getUuid()));
     }
 
     @Override
-    public void promote(@NotNull Clan clan, @NotNull ClanMember member) {
+    public void promote(@NotNull Clan clan, @NotNull ClanMember member, @Nullable UUID actor) {
         // Sent with the rank the issuer saw, so two promotions from it raise the member once
         send(mutation(ClanOp.MEMBER_PROMOTE, clan).member(member.getUuid())
-                .rank(ClanRanks.step(member.getRank().name(), -1)).build());
+                .rank(ClanRanks.step(member.getRank().name(), -1)).actor(actor).build());
     }
 
     @Override
-    public void demote(@NotNull Clan clan, @NotNull ClanMember member) {
+    public void demote(@NotNull Clan clan, @NotNull ClanMember member, @Nullable UUID actor) {
         send(mutation(ClanOp.MEMBER_DEMOTE, clan).member(member.getUuid())
-                .rank(ClanRanks.step(member.getRank().name(), 1)).build());
+                .rank(ClanRanks.step(member.getRank().name(), 1)).actor(actor).build());
     }
 
     @Override
     public void transferLeadership(@NotNull Clan clan, @NotNull ClanMember leader, @NotNull ClanMember heir) {
-        send(mutation(ClanOp.LEADER_TRANSFER, clan).member(heir.getUuid()).value(leader.getUuid().toString()).build());
+        send(mutation(ClanOp.LEADER_TRANSFER, clan).member(heir.getUuid()).value(leader.getUuid().toString())
+                .actor(leader.getUuid()).build());
     }
 
     @Override
-    public void ally(@NotNull Clan clan, @NotNull Clan other) {
-        send(mutation(ClanOp.ALLY, clan).other(other.getId()).build());
+    public void ally(@NotNull Clan clan, @NotNull Clan other, @Nullable UUID actor) {
+        send(mutation(ClanOp.ALLY, clan).other(other.getId()).actor(actor).build());
     }
 
     @Override
-    public void removeAlliance(@NotNull Clan clan, @NotNull Clan other) {
-        send(mutation(ClanOp.UNALLY, clan).other(other.getId()).build());
+    public void removeAlliance(@NotNull Clan clan, @NotNull Clan other, @Nullable UUID actor) {
+        send(mutation(ClanOp.UNALLY, clan).other(other.getId()).actor(actor).build());
     }
 
     @Override
-    public void setTrust(@NotNull Clan clan, @NotNull Clan other, boolean trusted) {
-        send(mutation(ClanOp.TRUST, clan).other(other.getId()).flag(trusted).build());
+    public void setTrust(@NotNull Clan clan, @NotNull Clan other, boolean trusted, @Nullable UUID actor) {
+        send(mutation(ClanOp.TRUST, clan).other(other.getId()).flag(trusted).actor(actor).build());
     }
 
     @Override
-    public void enemy(@NotNull Clan clan, @NotNull Clan other) {
-        send(mutation(ClanOp.ENEMY, clan).other(other.getId()).build());
+    public void enemy(@NotNull Clan clan, @NotNull Clan other, @Nullable UUID actor) {
+        send(mutation(ClanOp.ENEMY, clan).other(other.getId()).actor(actor).build());
     }
 
     @Override
-    public void removeEnemy(@NotNull Clan clan, @NotNull Clan other) {
-        send(mutation(ClanOp.UNENEMY, clan).other(other.getId()).build());
+    public void removeEnemy(@NotNull Clan clan, @NotNull Clan other, @Nullable UUID actor) {
+        send(mutation(ClanOp.UNENEMY, clan).other(other.getId()).actor(actor).build());
     }
 
     @Override
@@ -257,8 +264,8 @@ public class ServiceClanWriter implements ClanWriter {
     }
 
     @Override
-    public void setCore(@NotNull Clan clan) {
-        send(mutation(ClanOp.CORE, clan).value(ClanRepository.encodeHome(clan)).build());
+    public void setCore(@NotNull Clan clan, @Nullable UUID actor) {
+        send(mutation(ClanOp.CORE, clan).value(ClanRepository.encodeHome(clan)).actor(actor).build());
     }
 
     @Override
@@ -286,13 +293,13 @@ public class ServiceClanWriter implements ClanWriter {
     }
 
     @Override
-    public void claim(@NotNull Clan clan, @NotNull String chunk) {
-        send(mutation(ClanOp.CLAIM, clan).value(chunk).build());
+    public void claim(@NotNull Clan clan, @NotNull String chunk, @Nullable UUID actor) {
+        send(mutation(ClanOp.CLAIM, clan).value(chunk).actor(actor).build());
     }
 
     @Override
-    public void unclaim(@NotNull Clan clan, @NotNull String chunk) {
-        send(mutation(ClanOp.UNCLAIM, clan).value(chunk).build());
+    public void unclaim(@NotNull Clan clan, @NotNull String chunk, @Nullable UUID actor) {
+        send(mutation(ClanOp.UNCLAIM, clan).value(chunk).actor(actor).build());
     }
 
     @Override
@@ -320,6 +327,11 @@ public class ServiceClanWriter implements ClanWriter {
                 .value(Long.toString(pillage.getPillageFinishTime()))
                 .build())
                 .thenApply(answer -> answer.map(ClanReply::isApplied).orElse(false));
+    }
+
+    @Override
+    public void record(@NotNull ClanEventEntry event) {
+        events.record(event);
     }
 
     private static @NotNull ClanMutation.ClanMutationBuilder mutation(@NotNull ClanOp op, @NotNull Clan clan) {

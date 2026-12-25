@@ -23,6 +23,8 @@ import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
 import me.mykindos.betterpvp.core.framework.feature.ConstructorGraph;
 import me.mykindos.betterpvp.core.framework.feature.TestPostgres;
+import me.mykindos.betterpvp.core.logging.PendingLog;
+import me.mykindos.betterpvp.core.logging.SubmittedLogs;
 import me.mykindos.betterpvp.core.utilities.search.SearchEngineBase;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
@@ -392,6 +394,29 @@ class PunishmentsTest {
         awaitCondition(() -> targetClient.getPunishments().size() == 2);
         assertEquals(-1, targetClient.getPunishments().get(1).getExpiryTime());
         assertEquals(List.of("mute"), custom.processTabComplete(staff, new String[]{"mu"}));
+    }
+
+    @Test
+    @DisplayName("Punishing and revoking, by hand or by command, leave a console line")
+    void punishingLeavesAConsoleLine() {
+        when(search.offline("Target")).thenReturn(CompletableFuture.completedFuture(Optional.of(targetClient)));
+
+        try (SubmittedLogs logs = SubmittedLogs.capture()) {
+            handler.punish(staffClient, targetClient, "clicking", rules.getObject("autoclicking").orElseThrow());
+            handler.punish(targetClient, "spam", PunishmentTypes.WARN, 0);
+            command(PunishmentAddCommand.class).execute(staff, staffClient, "Target", "x-ray", "xray");
+            awaitCondition(() -> targetClient.getPunishments().size() == 3);
+            command(PunishmentCustomCommand.class).execute(staff, staffClient, "mute", "Target", "2", "h", "rude");
+            awaitCondition(() -> targetClient.getPunishments().size() == 4);
+            command(PunishmentRemoveCommand.class).execute(staff, staffClient, "mute", "Target", "appeal", "served");
+            // The command logs before it revokes, so the mute ending means its line was submitted
+            awaitCondition(() -> !targetClient.hasPunishment(PunishmentTypes.MUTE));
+
+            final List<PendingLog> punished = logs.startingWith("Target was ");
+            final List<PendingLog> revoked = logs.startingWith("Target had 1 Mute revoked by Staff");
+            assertEquals(4, punished.size(), punished.toString());
+            assertEquals(1, revoked.size());
+        }
     }
 
     private <T> T command(Class<T> type) {

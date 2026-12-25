@@ -13,6 +13,9 @@ import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestric
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageTrackedEvent;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
+import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
+import me.mykindos.betterpvp.clans.protocol.ClanEventType;
 import me.mykindos.betterpvp.clans.utilities.ClansNamespacedKeys;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
@@ -20,6 +23,7 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -51,16 +55,21 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
     private final ItemFactory itemFactory;
     private final ClanInventories clanInventories;
     private final ClanVaultRestrictions clanVaultRestrictions;
+    private final ItemTrail itemTrail;
+    private final ClanWriter writer;
 
     @Inject
     ClanCoreCrystalListener(final ClanManager clanManager, final ClientManager clientManager, ItemFactory itemFactory,
+                            ItemTrail itemTrail,
                             TypedConfig<CoreCrystalConfig> coreCrystalConfig, ClanInventories clanInventories,
-                            ClanVaultRestrictions clanVaultRestrictions) {
+                            ClanVaultRestrictions clanVaultRestrictions, ClanWriter writer) {
         super(clanManager, clientManager);
         this.itemFactory = itemFactory;
         this.clanInventories = clanInventories;
         this.clanVaultRestrictions = clanVaultRestrictions;
+        this.itemTrail = itemTrail;
         this.coreCrystalConfig = coreCrystalConfig;
+        this.writer = writer;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -120,9 +129,9 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
             }
             core.despawnCrystal();
             log.info("{} ({}) of {} ({}) destroyed {}'s ({}) clan core",
-                    damager, damager.getUniqueId(), other, other != null ? other.getId() : null, clan, clan.getId())
-                            .setAction("CLAN_CORE_DESTROY").addClientContext(damager).addClanContext(other)
-                            .addClanContext(clan, true).submit();
+                    damager, damager.getUniqueId(), other, other != null ? other.getId() : null, clan, clan.getId()).submit();
+            writer.record(ClanEventEntry.of(ClanEventType.CORE_DESTROY, clan, damager.getUniqueId())
+                    .toward(Objects.requireNonNull(other)).build());
             UtilServer.callEvent(new ClanCoreDestroyedEvent(clan));
             clan.getMembers().stream()
                     .map(clanMember -> clientManager.search().offline(clanMember.getUuid()))
@@ -162,7 +171,7 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
             return;
         }
 
-        new CoreMenu(clan, event.getPlayer(), itemFactory, clientManager, clanInventories, clanVaultRestrictions).show(event.getPlayer());
+        new CoreMenu(clan, event.getPlayer(), itemFactory, itemTrail, clientManager, clanInventories, clanVaultRestrictions).show(event.getPlayer());
     }
 
     @EventHandler

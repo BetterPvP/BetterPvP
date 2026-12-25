@@ -82,10 +82,9 @@ public class RenameSubCommand extends ClanSubCommand {
             clientManager.getPlayersOfRank(Rank.ADMIN).forEach(target -> {
                 UtilMessage.message(target, Translations.component(CLANS_PREFIX), notification);
             });
-            writer.rename(clan);
+            writer.rename(clan, player.getUniqueId());
 
-            log.info("{} has renamed a clan from {} to {}!", client.getName(), oldName, clanName)
-                    .setAction("CLAN_RENAME").addClientContext(client, false).addClanContext(clan).submit();
+            log.info("{} has renamed a clan from {} to {}!", client.getName(), oldName, clanName).submit();
         } else {
             UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.rename.already-exists");
         }

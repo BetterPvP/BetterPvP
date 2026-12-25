@@ -4,6 +4,8 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.controlitem.ControlItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
@@ -20,7 +22,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 @CustomLog
@@ -30,11 +31,13 @@ public class ClanMailboxItem extends ControlItem<GuiClanMailbox> {
     private final ItemStack itemStack;
 
     private final ItemFactory itemFactory;
+    private final ItemTrail itemTrail;
 
-    public ClanMailboxItem(ClanMailbox clanMailbox, ItemStack itemStack, ItemFactory itemFactory) {
+    public ClanMailboxItem(ClanMailbox clanMailbox, ItemStack itemStack, ItemFactory itemFactory, ItemTrail itemTrail) {
         this.clanMailbox = clanMailbox;
         this.itemStack = itemStack;
         this.itemFactory = itemFactory;
+        this.itemTrail = itemTrail;
     }
 
     @Override
@@ -80,15 +83,12 @@ public class ClanMailboxItem extends ControlItem<GuiClanMailbox> {
                         final UUID uuid = uuidProperty.getUniqueId();
                         Location location = clanMailbox.getClan().getCore().getPosition();
                         log.info("{} retrieved ({}) from {} at {}", player.getName(), uuid, "Clan Mailbox", UtilWorld.locationToString(location))
-                                .setAction("ITEM_RETRIEVE")
-                                .addClientContext(player)
-                                .addLocationContext(location)
-                                .addItemContext(itemFactory.getItemRegistry(), itemInstance)
-                                .addBlockContext(Objects.requireNonNull(location).getBlock()).submit();
+                                .submit();
+                        itemTrail.step(ItemAction.RETRIEVE, itemInstance).by(player).at(location).container("MAILBOX").record();
                     });
                 });
 
-                new GuiClanMailbox(clanMailbox, itemFactory, null).show(player);
+                new GuiClanMailbox(clanMailbox, itemFactory, itemTrail, null).show(player);
                 //new GuiClanMailbox(clanMailbox, itemHandler, null).show(player);
             } else {
                 log.warn("Failed to remove item from mailbox for {} ({}).", player.getName(), player.getUniqueId()).submit();

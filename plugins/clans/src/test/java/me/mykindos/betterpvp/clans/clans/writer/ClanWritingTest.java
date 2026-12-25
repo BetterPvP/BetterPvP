@@ -2,9 +2,11 @@ package me.mykindos.betterpvp.clans.clans.writer;
 
 import jakarta.inject.Provider;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.core.ClanCore;
 import me.mykindos.betterpvp.clans.clans.core.storage.LocalClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.storage.ServiceClanInventories;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
@@ -84,18 +86,18 @@ class ClanWritingTest {
         final ClanRelationStore relations = mock(ClanRelationStore.class);
         final ClanTerritoryStore territories = mock(ClanTerritoryStore.class);
         final LocalClanWriter writer = new LocalClanWriter(repository, mock(ClanMemberStore.class), relations,
-                territories, mock(ClanPillageStore.class), mock(Provider.class), mock(PillageHandler.class));
+                territories, mock(ClanPillageStore.class), mock(Provider.class), mock(PillageHandler.class), mock(ClanEventStore.class));
         final Clan clan = clan(1L);
         final ClanEnemy enemy = new ClanEnemy(clan(2L), 40);
 
         writer.saveProperty(clan, "ENERGY", 1200);
         writer.flushProperties(false);
-        writer.setCore(clan);
+        writer.setCore(clan, null);
         writer.setBanner(clan);
         writer.saveVault(clan);
         writer.saveMailbox(clan);
-        writer.claim(clan, "world/ 1/ 2");
-        writer.unclaim(clan, "world/ 1/ 2");
+        writer.claim(clan, "world/ 1/ 2", null);
+        writer.unclaim(clan, "world/ 1/ 2", null);
         writer.setDominance(clan, enemy);
         final ClanEnemy killedEnemy = new ClanEnemy(clan, 0);
         writer.killDominance(clan, enemy, enemy.getClan(), killedEnemy, 6);
@@ -147,6 +149,8 @@ class ClanWritingTest {
     private static Clan clan(long id) {
         final Clan clan = mock(Clan.class);
         when(clan.getId()).thenReturn(id);
+        // A core that hasn't been placed, which the writer records as removed
+        when(clan.getCore()).thenReturn(mock(ClanCore.class));
         return clan;
     }
 

@@ -15,8 +15,10 @@ import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDItem;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.logging.LogContext;
-import me.mykindos.betterpvp.core.logging.menu.CachedLogMenu;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
+import me.mykindos.betterpvp.core.logging.menu.ItemTrailMenu;
+import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
+import me.mykindos.betterpvp.core.logging.item.RecordedItemTrail;
 import me.mykindos.betterpvp.core.utilities.search.SearchEngineBase;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
@@ -46,6 +48,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -88,7 +91,7 @@ class ItemCommandsTest {
     @Test
     @DisplayName("Give needs a player and an item, checks the amount, and tells staff once the stacks are handed over")
     void give() {
-        final CustomGiveCommand command = new CustomGiveCommand(factory, registry, clientManager);
+        final CustomGiveCommand command = new CustomGiveCommand(factory, registry, clientManager, new RecordedItemTrail(registry).trail());
         final PlayerMock admin = join("Admin", Rank.ADMIN);
         final PlayerMock target = join("Alex", Rank.PLAYER);
         sword(ItemRarity.COMMON);
@@ -119,7 +122,7 @@ class ItemCommandsTest {
     @Test
     @DisplayName("A short item name gives the one item it matches, says when it matches several, and important items are logged")
     void giveByShortName() {
-        final CustomGiveCommand command = new CustomGiveCommand(factory, registry, clientManager);
+        final CustomGiveCommand command = new CustomGiveCommand(factory, registry, clientManager, new RecordedItemTrail(registry).trail());
         final PlayerMock admin = join("Admin", Rank.ADMIN);
         final PlayerMock target = join("Alex", Rank.PLAYER);
         final BaseItem sword = sword(ItemRarity.LEGENDARY);
@@ -140,7 +143,7 @@ class ItemCommandsTest {
     @Test
     @DisplayName("Completing give offers players, then item keys containing what was typed")
     void giveCompletion() {
-        final CustomGiveCommand command = new CustomGiveCommand(factory, registry, clientManager);
+        final CustomGiveCommand command = new CustomGiveCommand(factory, registry, clientManager, new RecordedItemTrail(registry).trail());
         final PlayerMock admin = join("Admin", Rank.ADMIN);
         final Map<NamespacedKey, BaseItem> sorted = new LinkedHashMap<>();
         sorted.put(SWORD_KEY, mock(BaseItem.class));
@@ -158,13 +161,13 @@ class ItemCommandsTest {
     @DisplayName("Searching shows usage, rejects a short or impossible id, says when nothing matches, and asks who holds tracked items")
     void search() {
         final UUIDController controller = mock(UUIDController.class);
-        final LogRepository logs = inlineLogs();
-        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(logs);
-        final SearchCommand.SearchPlayerSubCommand byPlayer = new SearchCommand.SearchPlayerSubCommand(mock(Core.class), clientManager, logs);
+        final ItemEventRepository events = inlineEvents();
+        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(events);
+        final SearchCommand.SearchPlayerSubCommand byPlayer = new SearchCommand.SearchPlayerSubCommand(mock(Core.class), clientManager, events);
         final SearchCommand.SearchOnlineSubCommand online = new SearchCommand.SearchOnlineSubCommand(clientManager, controller);
         final SearchCommand command = new SearchCommand(item, byPlayer, online);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
-        when(logs.findItems(anyString(), anyInt())).thenReturn(List.of());
+        when(events.findItems(anyString(), anyInt())).thenReturn(List.of());
 
         command.execute(mod, client(mod));
         item.execute(mod, client(mod));
@@ -175,7 +178,7 @@ class ItemCommandsTest {
         assertEquals(List.of("core.command.search.usage", "core.command.search.item.usage",
                 "core.command.search.item.too_short", "core.command.search.item.invalid_id",
                 "core.command.search.item.not_found", "core.command.search.player.usage"), keys(mod));
-        verify(logs).findItems("abcd", SearchCommand.SearchItemSubCommand.MAX_MATCHES + 1);
+        verify(events).findItems("abcd", SearchCommand.SearchItemSubCommand.MAX_MATCHES + 1);
 
         byPlayer.execute(mod, client(mod), "Nobody");
         eventually(() -> assertEquals(List.of("core.command.search.player.invalid_player"), keys(mod)));
@@ -192,29 +195,29 @@ class ItemCommandsTest {
     }
 
     @Test
-    @DisplayName("An id that matches one item in the logs opens its history, titled with its name, and a full id does too")
+    @DisplayName("An id that matches one item in the trail opens its history, titled with its name, and a full id does too")
     void searchOneMatch() {
-        final LogRepository logs = inlineLogs();
-        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(logs);
+        final ItemEventRepository events = inlineEvents();
+        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(events);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
         final String id = UUID.randomUUID().toString();
-        final LogRepository.ItemMatch match = new LogRepository.ItemMatch(id, "champions:giants_broadsword");
-        when(logs.findItems(anyString(), anyInt())).thenReturn(List.of(match));
-        when(logs.getLogsWithContextAndAction(anyString(), anyString(), any())).thenReturn(new ArrayList<>());
+        final ItemEventRepository.ItemMatch match = new ItemEventRepository.ItemMatch(id, "champions:giants_broadsword");
+        when(events.findItems(anyString(), anyInt())).thenReturn(List.of(match));
 
         for (String typed : List.of(id.substring(0, 8).toUpperCase(), id)) {
-            final List<CachedLogMenu> opened = new ArrayList<>();
-            try (MockedConstruction<CachedLogMenu> menus = Mockito.mockConstruction(CachedLogMenu.class,
+            final List<ItemTrailMenu> opened = new ArrayList<>();
+            try (MockedConstruction<ItemTrailMenu> menus = Mockito.mockConstruction(ItemTrailMenu.class,
                     (menu, context) -> {
-                        assertEquals(List.of("champions:giants_broadsword", LogContext.ITEM, id, "ITEM_"),
-                                context.arguments().subList(0, 4));
+                        assertEquals(List.of("champions:giants_broadsword", LogContext.ITEM, id),
+                                context.arguments().subList(0, 3));
+                        assertSame(events, context.arguments().get(3));
                         opened.add(menu);
                     })) {
                 item.execute(mod, client(mod), typed);
                 assertEquals(1, opened.size(), "one history opens for " + typed);
                 verify(opened.getFirst()).show(mod);
             }
-            verify(logs).findItems(typed, SearchCommand.SearchItemSubCommand.MAX_MATCHES + 1);
+            verify(events).findItems(typed, SearchCommand.SearchItemSubCommand.MAX_MATCHES + 1);
         }
         assertEquals(List.of(), keys(mod));
     }
@@ -222,14 +225,14 @@ class ItemCommandsTest {
     @Test
     @DisplayName("An id that matches several items lists them to click, and says when there are more than it shows")
     void searchSeveralMatches() {
-        final LogRepository logs = inlineLogs();
-        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(logs);
+        final ItemEventRepository events = inlineEvents();
+        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(events);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
-        final List<LogRepository.ItemMatch> eleven = new ArrayList<>();
+        final List<ItemEventRepository.ItemMatch> eleven = new ArrayList<>();
         for (int i = 0; i < 11; i++) {
-            eleven.add(new LogRepository.ItemMatch("abcd-" + i, i == 0 ? null : "core:item_" + i));
+            eleven.add(new ItemEventRepository.ItemMatch("abcd-" + i, i == 0 ? null : "core:item_" + i));
         }
-        when(logs.findItems("abcd", 11)).thenReturn(eleven.subList(0, 3), eleven);
+        when(events.findItems("abcd", 11)).thenReturn(eleven.subList(0, 3), eleven);
 
         item.execute(mod, client(mod), "abcd");
         Component listed = mod.nextComponentMessage();
@@ -244,15 +247,15 @@ class ItemCommandsTest {
     }
 
     @Test
-    @DisplayName("The item id is not completed, since that would read the logs on every key")
+    @DisplayName("The item id is not completed, since that would read the trail on every key")
     void searchCompletion() {
-        final LogRepository logs = inlineLogs();
-        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(logs);
+        final ItemEventRepository events = inlineEvents();
+        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(events);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
 
         assertEquals(List.of(), item.processTabComplete(mod, new String[]{"ABC"}));
         assertEquals("NONE", item.getArgumentType(1));
-        Mockito.verifyNoInteractions(logs);
+        Mockito.verifyNoInteractions(events);
         assertEquals("PLAYER", new SearchCommand.SearchPlayerSubCommand(mock(Core.class), clientManager, null).getArgumentType(1));
     }
 
@@ -273,7 +276,7 @@ class ItemCommandsTest {
     @Test
     @DisplayName("Viewing an inventory needs a name, and an unknown player is reported")
     void invSee() {
-        final InvSeeCommand command = new InvSeeCommand(mock(Core.class), clientManager, registry, mock(ComponentLookupService.class));
+        final InvSeeCommand command = new InvSeeCommand(mock(Core.class), clientManager, mock(ItemTrail.class), mock(ComponentLookupService.class));
         final PlayerMock admin = join("Admin", Rank.ADMIN);
 
         command.execute(admin, client(admin));
@@ -301,9 +304,9 @@ class ItemCommandsTest {
         return sword;
     }
 
-    /** A log repository whose off-thread and main-thread hops run at once, so a search answers before it returns. */
-    private static LogRepository inlineLogs() {
-        final LogRepository logs = mock(LogRepository.class);
+    /** An item event repository whose off-thread and main-thread hops run at once, so a search answers before it returns. */
+    private static ItemEventRepository inlineEvents() {
+        final ItemEventRepository logs = mock(ItemEventRepository.class);
         Mockito.doAnswer(call -> {
             call.<Runnable>getArgument(0).run();
             return null;

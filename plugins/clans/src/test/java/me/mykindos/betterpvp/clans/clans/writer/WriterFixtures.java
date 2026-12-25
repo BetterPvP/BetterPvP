@@ -2,7 +2,9 @@ package me.mykindos.betterpvp.clans.clans.writer;
 
 import jakarta.inject.Provider;
 import me.mykindos.betterpvp.clans.Clans;
+import me.mykindos.betterpvp.clans.ClansComponent;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
@@ -57,9 +59,23 @@ public final class WriterFixtures {
     public static @NotNull ServiceClanWriter serviceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus,
                                                                @NotNull ClanChangeFeed feed,
                                                                @NotNull ClanRepository repository) {
-        final ServiceClanWriter writer = new ServiceClanWriter(clans, bus, feed, repository);
+        return serviceClanWriter(clans, bus, feed, repository, mock(ClanEventStore.class));
+    }
+
+    public static @NotNull ServiceClanWriter serviceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus,
+                                                               @NotNull ClanChangeFeed feed,
+                                                               @NotNull ClanRepository repository,
+                                                               @NotNull ClanEventStore events) {
+        final ServiceClanWriter writer = new ServiceClanWriter(clans, bus, feed, repository, events);
         writer.start();
         return writer;
+    }
+
+    /** The writer of a network of one server, over the component's own stores. */
+    public static @NotNull LocalClanWriter localClanWriter(@NotNull ClansComponent component) {
+        return new LocalClanWriter(component.clanRepository(), component.clanMemberStore(),
+                component.clanRelationStore(), component.clanTerritoryStore(), component.clanPillageStore(),
+                component::campPermissions, component.pillageHandler(), component.clanEventStore());
     }
 
 }

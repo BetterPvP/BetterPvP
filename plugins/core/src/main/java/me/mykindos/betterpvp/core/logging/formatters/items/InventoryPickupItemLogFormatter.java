@@ -2,13 +2,13 @@ package me.mykindos.betterpvp.core.logging.formatters.items;
 
 import me.mykindos.betterpvp.core.framework.annotations.WithReflection;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
-import me.mykindos.betterpvp.core.logging.CachedLog;
+import me.mykindos.betterpvp.core.logging.item.ItemTrailStep;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.formatters.ILogFormatter;
-import me.mykindos.betterpvp.core.logging.menu.LogRepositoryMenu;
+import me.mykindos.betterpvp.core.logging.menu.ItemStepMenu;
 import me.mykindos.betterpvp.core.logging.menu.button.LocationButton;
 import me.mykindos.betterpvp.core.logging.menu.button.UUIDItemButton;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
+import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.PreviousableButton;
 import me.mykindos.betterpvp.core.menu.Windowed;
@@ -43,12 +43,12 @@ public class InventoryPickupItemLogFormatter implements ILogFormatter {
     }
 
     @Override
-    public Description getDescription(CachedLog cachedLog, LogRepository logRepository, Windowed previous) {
-        HashMap<String, String> context = cachedLog.getContext();
+    public Description getDescription(ItemTrailStep step, ItemEventRepository itemEvents, Windowed previous) {
+        HashMap<String, String> context = step.getContext();
         List<Component> lore = List.of(
                 UtilMessage.DIVIDER,
-                cachedLog.getRelativeTimeComponent(),
-                cachedLog.getAbsoluteTimeComponent(),
+                step.getRelativeTimeComponent(),
+                step.getAbsoluteTimeComponent(),
                 UtilMessage.DIVIDER,
                 Component.text(context.get(LogContext.ITEM_NAME), NamedTextColor.GREEN),
                 UtilMessage.deserialize("(<light_purple>%s</light_purple>)",
@@ -61,7 +61,7 @@ public class InventoryPickupItemLogFormatter implements ILogFormatter {
         );
 
         List<? extends PreviousableButton> buttons = List.of(
-                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), logRepository, previous),
+                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), itemEvents, previous),
                 new LocationButton(UtilWorld.stringToLocation(context.get(LogContext.LOCATION)), true, previous)
         );
 
@@ -80,7 +80,7 @@ public class InventoryPickupItemLogFormatter implements ILogFormatter {
         return Description.builder()
                 .icon(itemProvider)
                 .clickFunction((click) -> {
-                    new LogRepositoryMenu(getAction(), buttons, previous).show(click.getPlayer());
+                    new ItemStepMenu(getAction(), buttons, previous).show(click.getPlayer());
                 })
                 .build();
     }

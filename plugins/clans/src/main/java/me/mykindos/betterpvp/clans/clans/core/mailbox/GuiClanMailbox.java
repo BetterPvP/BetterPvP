@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.inventory.gui.structure.Markers;
 import me.mykindos.betterpvp.core.inventory.gui.structure.Structure;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
@@ -21,7 +22,7 @@ import java.util.List;
 
 public class GuiClanMailbox extends AbstractPagedGui<Item> implements Windowed {
 
-    public GuiClanMailbox(ClanMailbox clanMailbox, ItemFactory itemFactory, @Nullable Windowed previous) {
+    public GuiClanMailbox(ClanMailbox clanMailbox, ItemFactory itemFactory, ItemTrail itemTrail, @Nullable Windowed previous) {
         super(9, 6, false, new Structure(
                 "# # # # # # # # #",
                 "# x x x x x x x #",
@@ -34,7 +35,7 @@ public class GuiClanMailbox extends AbstractPagedGui<Item> implements Windowed {
                 .addIngredient('<', new PageBackwardButton())
                 .addIngredient('-', new BackButton(previous))
                 .addIngredient('>', new PageForwardButton()));
-        List<Item> mailboxItems = clanMailbox.getContents().stream().map(item -> new ClanMailboxItem(clanMailbox, item, itemFactory))
+        List<Item> mailboxItems = clanMailbox.getContents().stream().map(item -> new ClanMailboxItem(clanMailbox, item, itemFactory, itemTrail))
                 .map(Item.class::cast)
                 .toList();
         setContent(mailboxItems);

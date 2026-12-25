@@ -11,8 +11,8 @@ import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDController;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDItem;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.logging.LogContext;
-import me.mykindos.betterpvp.core.logging.menu.CachedLogMenu;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
+import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
+import me.mykindos.betterpvp.core.logging.menu.ItemTrailMenu;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
@@ -58,11 +58,11 @@ public class SearchCommand extends Command {
         static final int MAX_MATCHES = 10;
         private static final Pattern ID_PART = Pattern.compile("[0-9a-fA-F-]+");
 
-        private final LogRepository logRepository;
+        private final ItemEventRepository itemEvents;
 
         @Inject
-        SearchItemSubCommand(LogRepository logRepository) {
-            this.logRepository = logRepository;
+        SearchItemSubCommand(ItemEventRepository itemEvents) {
+            this.itemEvents = itemEvents;
         }
 
         @Override
@@ -80,8 +80,8 @@ public class SearchCommand extends Command {
         }
 
         /**
-         * Finds the items in the logs whose id contains what was typed. One match opens its history, several are
-         * listed to pick from. The id is not completed as it is typed, which would read the logs on every key.
+         * Finds the items in the item trail whose id contains what was typed. One match opens its history, several
+         * are listed to pick from. The id is not completed as it is typed, which would read the trail on every key.
          */
         @Override
         public void execute(Player player, Client client, String... args) {
@@ -102,9 +102,9 @@ public class SearchCommand extends Command {
                 return;
             }
 
-            logRepository.runAsync(() -> {
-                final List<LogRepository.ItemMatch> matches = logRepository.findItems(part, MAX_MATCHES + 1);
-                logRepository.runSync(() -> {
+            itemEvents.runAsync(() -> {
+                final List<ItemEventRepository.ItemMatch> matches = itemEvents.findItems(part, MAX_MATCHES + 1);
+                itemEvents.runSync(() -> {
                     if (player.isOnline()) {
                         show(player, part, matches);
                     }
@@ -112,7 +112,7 @@ public class SearchCommand extends Command {
             });
         }
 
-        private void show(Player player, String part, List<LogRepository.ItemMatch> matches) {
+        private void show(Player player, String part, List<ItemEventRepository.ItemMatch> matches) {
             if (matches.isEmpty()) {
                 UtilMessage.message(player, "core.prefix.search", "core.command.search.item.not_found",
                         Component.text(part));
@@ -120,10 +120,10 @@ public class SearchCommand extends Command {
             }
 
             if (matches.size() == 1) {
-                final LogRepository.ItemMatch match = matches.getFirst();
-                final String title = Objects.requireNonNullElse(match.name(), match.id());
-                new CachedLogMenu(title, LogContext.ITEM, match.id(), "ITEM_", CachedLogMenu.ITEM,
-                        logRepository, null).show(player);
+                final ItemEventRepository.ItemMatch match = matches.getFirst();
+                final String title = Objects.requireNonNullElse(match.getName(), match.getId());
+                new ItemTrailMenu(title, LogContext.ITEM, match.getId(), itemEvents, null)
+                        .show(player);
                 return;
             }
 
@@ -131,11 +131,11 @@ public class SearchCommand extends Command {
             Component list = more
                     ? Translations.component("core.command.search.item.too_many", Component.text(MAX_MATCHES))
                     : Translations.component("core.command.search.item.several", Component.text(matches.size()));
-            for (LogRepository.ItemMatch match : matches.subList(0, Math.min(matches.size(), MAX_MATCHES))) {
+            for (ItemEventRepository.ItemMatch match : matches.subList(0, Math.min(matches.size(), MAX_MATCHES))) {
                 list = list.appendNewline().append(Translations.component("core.command.search.item.match",
-                                Component.text(Objects.requireNonNullElse(match.name(), "?"), NamedTextColor.GREEN),
-                                Component.text(match.id(), NamedTextColor.LIGHT_PURPLE))
-                        .clickEvent(ClickEvent.runCommand("/search item " + match.id()))
+                                Component.text(Objects.requireNonNullElse(match.getName(), "?"), NamedTextColor.GREEN),
+                                Component.text(match.getId(), NamedTextColor.LIGHT_PURPLE))
+                        .clickEvent(ClickEvent.runCommand("/search item " + match.getId()))
                         .hoverEvent(HoverEvent.showText(Translations.component("core.item.uuid.search_by_uuid",
                                 Translations.component("core.item.uuid.click").color(NamedTextColor.WHITE)))));
             }
@@ -153,13 +153,13 @@ public class SearchCommand extends Command {
 
         private final Core plugin;
         private final ClientManager clientManager;
-        private final LogRepository logRepository;
+        private final ItemEventRepository itemEvents;
 
         @Inject
-        SearchPlayerSubCommand(Core plugin, ClientManager clientManager, LogRepository logRepository) {
+        SearchPlayerSubCommand(Core plugin, ClientManager clientManager, ItemEventRepository itemEvents) {
             this.plugin = plugin;
             this.clientManager = clientManager;
-            this.logRepository = logRepository;
+            this.itemEvents = itemEvents;
         }
 
         @Override
@@ -191,9 +191,10 @@ public class SearchCommand extends Command {
                     }
 
                     Client targetClient = clientOptional.get();
-                    CachedLogMenu cachedLogMenu = new CachedLogMenu(targetClient.getName(), LogContext.CLIENT, targetClient.getUniqueId().toString(), "ITEM_", CachedLogMenu.ITEM, logRepository, null);
+                    ItemTrailMenu trail = new ItemTrailMenu(targetClient.getName(), LogContext.CLIENT,
+                            targetClient.getUniqueId().toString(), itemEvents, null);
                     UtilServer.runTask(plugin, () -> {
-                        cachedLogMenu.show(player);
+                        trail.show(player);
                     });
                 });
             });

@@ -3,8 +3,7 @@ package me.mykindos.betterpvp.core.logging.menu.button;
 
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.logging.LogContext;
-import me.mykindos.betterpvp.core.logging.menu.CachedLogMenu;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
+import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -14,12 +13,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class PlayerItemButton extends LogRepositoryButton {
+public class PlayerItemButton extends ItemTrailButton {
     private final String uuid;
     private final String relation;
 
-    public PlayerItemButton(String name, @Nullable String uuid, String relation, LogRepository logRepository, Windowed previous) {
-        super(name, LogContext.CLIENT, uuid, "ITEM_", CachedLogMenu.ITEM, logRepository, previous);
+    public PlayerItemButton(String name, @Nullable String uuid, String relation, ItemEventRepository itemEvents, Windowed previous) {
+        super(name, LogContext.CLIENT, uuid, itemEvents, previous);
         this.uuid = uuid;
         this.relation = relation;
     }

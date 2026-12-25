@@ -13,7 +13,9 @@ import me.mykindos.betterpvp.clans.clans.events.ClanRequestNeutralEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanRequestTrustEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanTrustEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanUntrustEvent;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
+import me.mykindos.betterpvp.clans.protocol.ClanEventType;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
@@ -76,8 +78,9 @@ public class ClanRelationsListener extends ClanListener {
         });
 
         log.info("{} ({}) of {} ({}) requested alliance with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                        clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_ALLIANCE_REQUEST")
-                .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+                        clan.getName(), clan.getId(), target.getName(), target.getId()).submit();
+        this.writer.record(ClanEventEntry.of(ClanEventType.ALLIANCE_REQUEST, clan, event.getPlayer().getUniqueId())
+                .toward(target).build());
 
     }
 
@@ -110,11 +113,10 @@ public class ClanRelationsListener extends ClanListener {
             }
         });
 
-        this.writer.ally(clan, target);
+        this.writer.ally(clan, target, event.getPlayer().getUniqueId());
 
         log.info("{} ({}) of {} ({}) accepted alliance with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                        clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_ALLIANCE_ACCEPT")
-                .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+                        clan.getName(), clan.getId(), target.getName(), target.getId()).submit();
 
     }
 
@@ -148,8 +150,9 @@ public class ClanRelationsListener extends ClanListener {
         });
 
         log.info("{} ({}) of {} ({}) requested trust with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                        clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_TRUST_REQUEST")
-                .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+                        clan.getName(), clan.getId(), target.getName(), target.getId()).submit();
+        this.writer.record(ClanEventEntry.of(ClanEventType.TRUST_REQUEST, clan, event.getPlayer().getUniqueId())
+                .toward(target).build());
 
     }
 
@@ -182,11 +185,10 @@ public class ClanRelationsListener extends ClanListener {
             }
         });
 
-        this.writer.setTrust(clan, target, true);
+        this.writer.setTrust(clan, target, true, event.getPlayer().getUniqueId());
 
         log.info("{} ({}) of {} ({}) accepted trust with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                        clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_TRUST_ACCEPT")
-                .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+                        clan.getName(), clan.getId(), target.getName(), target.getId()).submit();
 
     }
 
@@ -216,11 +218,10 @@ public class ClanRelationsListener extends ClanListener {
             }
         });
 
-        this.writer.setTrust(clan, target, false);
+        this.writer.setTrust(clan, target, false, event.getPlayer().getUniqueId());
 
         log.info("{} ({}) of {} ({}) removed trust with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                        clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_TRUST_REMOVE")
-                .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+                        clan.getName(), clan.getId(), target.getName(), target.getId()).submit();
 
     }
 
@@ -256,8 +257,9 @@ public class ClanRelationsListener extends ClanListener {
             });
 
             log.info("{} ({}) of {} ({}) requested neutral with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                            clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_NEUTRAL_REQUEST")
-                    .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+                            clan.getName(), clan.getId(), target.getName(), target.getId()).submit();
+            this.writer.record(ClanEventEntry.of(ClanEventType.NEUTRAL_REQUEST, clan, event.getPlayer().getUniqueId())
+                    .toward(target).build());
 
         } else {
             UtilServer.callEvent(new ClanNeutralEvent(event.getPlayer(), clan, target));
@@ -277,16 +279,14 @@ public class ClanRelationsListener extends ClanListener {
         this.inviteHandler.removeInvite(target, clan, "Neutral");
 
         if (clan.isAllied(target)) {
-            this.removeAlliance(clan, target);
+            this.removeAlliance(clan, target, event.getPlayer());
             log.info("{} ({}) of {} ({}) removed alliance with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                            clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_ALLIANCE_REMOVE")
-                    .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+                            clan.getName(), clan.getId(), target.getName(), target.getId()).submit();
 
         } else if (clan.isEnemy(target)) {
-            this.removeEnemy(clan, target);
+            this.removeEnemy(clan, target, event.getPlayer());
             log.info("{} ({}) of {} ({}) accepted neutral with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                            clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_NEUTRAL_ACCEPT")
-                    .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+                            clan.getName(), clan.getId(), target.getName(), target.getId()).submit();
 
         }
 
@@ -305,18 +305,18 @@ public class ClanRelationsListener extends ClanListener {
 
     }
 
-    private void removeAlliance(final Clan clan, final Clan target) {
+    private void removeAlliance(final Clan clan, final Clan target, final Player player) {
         final ClanAlliance clanAlliance = clan.getAlliance(target).orElseThrow();
         final ClanAlliance targetAlliance = target.getAlliance(clan).orElseThrow();
-        this.writer.removeAlliance(clan, target);
+        this.writer.removeAlliance(clan, target, player.getUniqueId());
         clan.getAlliances().remove(clanAlliance);
         target.getAlliances().remove(targetAlliance);
     }
 
-    private void removeEnemy(final Clan clan, final Clan target) {
+    private void removeEnemy(final Clan clan, final Clan target, final Player player) {
         final ClanEnemy clanEnemy = clan.getEnemy(target).orElseThrow();
         final ClanEnemy targetEnemy = target.getEnemy(clan).orElseThrow();
-        this.writer.removeEnemy(clan, target);
+        this.writer.removeEnemy(clan, target, player.getUniqueId());
         clan.getEnemies().remove(clanEnemy);
         target.getEnemies().remove(targetEnemy);
     }
@@ -334,10 +334,9 @@ public class ClanRelationsListener extends ClanListener {
         }
 
         if (clan.isAllied(target)) {
-            this.removeAlliance(clan, target);
+            this.removeAlliance(clan, target, event.getPlayer());
             log.info("{} ({}) of {} ({}) removed alliance with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                            clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_ALLIANCE_REMOVE")
-                    .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+                            clan.getName(), clan.getId(), target.getName(), target.getId()).submit();
 
         }
 
@@ -347,7 +346,7 @@ public class ClanRelationsListener extends ClanListener {
         clan.getEnemies().add(clanEnemy);
         target.getEnemies().add(targetEnemy);
 
-        this.writer.enemy(clan, target);
+        this.writer.enemy(clan, target, event.getPlayer().getUniqueId());
 
         clan.getMembers().forEach(member -> {
             Player p = Bukkit.getPlayer(member.getUuid());
@@ -363,8 +362,7 @@ public class ClanRelationsListener extends ClanListener {
         });
 
         log.info("{} ({}) of {} ({}) enemied with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                        clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_ENEMY")
-                .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+                        clan.getName(), clan.getId(), target.getName(), target.getId()).submit();
 
     }
 }

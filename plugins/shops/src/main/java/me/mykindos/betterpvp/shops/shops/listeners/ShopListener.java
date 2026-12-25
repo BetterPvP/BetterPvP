@@ -21,7 +21,8 @@ import me.mykindos.betterpvp.core.inventory.inventory.Inventory;
 import me.mykindos.betterpvp.core.inventory.inventory.VirtualInventory;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilInventory;
@@ -58,7 +59,7 @@ import java.util.concurrent.TimeUnit;
 @CustomLog
 public class ShopListener implements Listener {
 
-    private final ItemRegistry registry;
+    private final ItemTrail itemTrail;
     private final ItemFactory itemFactory;
     private final ClientManager clientManager;
     private final ShopItemSellService shopItemSellService;
@@ -67,11 +68,11 @@ public class ShopListener implements Listener {
     private final Shops plugin;
 
     @Inject
-    ShopListener(ItemRegistry registry, ItemFactory itemFactory, ClientManager clientManager,
+    ShopListener(ItemTrail itemTrail, ItemFactory itemFactory, ClientManager clientManager,
                         ShopItemSellService shopItemSellService, ShopManager shopManager, Ledger ledger, Shops plugin) {
         this.ledger = ledger;
         this.plugin = plugin;
-        this.registry = registry;
+        this.itemTrail = itemTrail;
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;
         this.shopItemSellService = shopItemSellService;
@@ -118,7 +119,8 @@ public class ShopListener implements Listener {
         int amount = event.getRequestedAmount();
         int cost = amount * shopItem.getBuyPrice();
         if (event.getCurrency() == ShopCurrency.COINS) {
-            ledger.move(LedgerParty.of(event.getGamer()), LedgerParty.system(LedgerAccounts.SHOP), cost, "shop.buy").thenAccept(receipt -> {
+            ledger.move(new Movement(LedgerParty.of(event.getGamer()), LedgerParty.system(LedgerAccounts.SHOP), cost,
+                    "shop.buy", shopItem.getItemKey(), amount)).thenAccept(receipt -> {
                 if (!receipt.isPosted()) {
                     UtilMessage.message(event.getPlayer(), "shops.prefix", receipt.getStatus() == LedgerStatus.INSUFFICIENT_FUNDS
                             ? "shops.purchase.insufficient-funds" : "core.ledger.unavailable");
@@ -148,11 +150,9 @@ public class ShopListener implements Listener {
                 Component.text(shopItemSellService.getItemName(event.getShopItem()), NamedTextColor.YELLOW),
                 Component.text(NumberFormat.getInstance().format(cost), NamedTextColor.YELLOW),
                 Component.text(event.getCurrency().name().toLowerCase(), NamedTextColor.YELLOW));
-        log.info("{} purchased {}x {} for {} {}",
-                        event.getPlayer().getName(), amount, shopItemSellService.getItemName(event.getShopItem()), cost, event.getCurrency().name().toLowerCase())
-                .setAction("SHOP_BUY").addClientContext(event.getPlayer())
-                .addContext("ShopItem", shopItemSellService.getItemName(event.getShopItem())).addContext("Amount", amount + "")
-                .addContext("Price", cost + "").submit();
+        // Console only: coin trades are on their ledger entry, with the item and quantity
+        log.info("{} purchased {}x {} for {} {}", event.getPlayer().getName(), amount,
+                event.getShopItem().getItemKey(), cost, event.getCurrency().name().toLowerCase()).submit();
 
         // Log the item purchase with UUID
         instanceResult.getComponent(UUIDProperty.class).ifPresent(uuidProperty -> {
@@ -160,11 +160,8 @@ public class ShopListener implements Listener {
             Player player = event.getPlayer();
             Location location = player.getLocation();
             log.info("{} purchased ({}) at {}", player.getName(), uuid,
-                            UtilWorld.locationToString((location))).setAction("ITEM_BUY")
-                    .addClientContext(player)
-                    .addItemContext(registry, instanceResult)
-                    .addLocationContext(location)
-                    .submit();
+                            UtilWorld.locationToString((location))).submit();
+            itemTrail.step(ItemAction.BUY, instanceResult).by(player).at(location).record();
         });
 
         new FinalPlayerBuyItemEvent(event.getPlayer(), event.getGamer(), event.getShopItem(), event.getItem(), event.getCurrency(), amount, cost).callEvent();
@@ -261,7 +258,7 @@ public class ShopListener implements Listener {
      */
     private void settle(Sale sale) {
         final Movement payment = new Movement(LedgerParty.system(LedgerAccounts.SHOP), LedgerParty.of(sale.event.getGamer()),
-                sale.earned, "shop.sell");
+                sale.earned, "shop.sell", sale.shopItem.getItemKey(), sale.amount);
         ledger.post(List.of(payment), sale.reference,
                 () -> UtilMessage.message(sale.player, "shops.prefix", "core.ledger.waiting")).thenAccept(receipt -> {
             if (receipt.isPosted()) {
@@ -315,10 +312,9 @@ public class ShopListener implements Listener {
                 Component.text(UtilFormat.formatNumber(sale.earned), NamedTextColor.YELLOW),
                 Component.text(currency, NamedTextColor.YELLOW));
 
-        log.info("{} sold {}x {} for {} {}", sale.player.getName(), sale.amount, sale.itemName, sale.earned, currency)
-                .setAction("SHOP_SELL").addClientContext(sale.player)
-                .addContext("ShopItem", sale.itemName).addContext("Amount", sale.amount + "")
-                .addContext("Price", sale.earned + "").submit();
+        // Console only: the sale is on its ledger entry, with the item and quantity
+        log.info("{} sold {}x {} for {} {}", sale.player.getName(), sale.amount, sale.shopItem.getItemKey(), sale.earned,
+                currency).submit();
 
         new FinalPlayerSellItemEvent(sale.player, sale.event.getGamer(), sale.event.getShopItem(), sale.representative,
                 sale.event.getCurrency(), sale.amount, sale.earned).callEvent();

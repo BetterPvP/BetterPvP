@@ -5,6 +5,8 @@ import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.controlitem.ControlItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import me.mykindos.betterpvp.core.utilities.model.item.ClickActions;
@@ -18,7 +20,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Objects;
 import java.util.UUID;
 
 @CustomLog
@@ -28,11 +29,13 @@ public class RewardBoxItem extends ControlItem<GuiRewardBox> {
     private final ItemStack itemStack;
 
     private final ItemFactory itemFactory;
+    private final ItemTrail itemTrail;
 
-    public RewardBoxItem(RewardBox rewardBox, ItemStack itemStack, ItemFactory itemFactory) {
+    public RewardBoxItem(RewardBox rewardBox, ItemStack itemStack, ItemFactory itemFactory, ItemTrail itemTrail) {
         this.rewardBox = rewardBox;
         this.itemStack = itemStack;
         this.itemFactory = itemFactory;
+        this.itemTrail = itemTrail;
     }
 
     @Override
@@ -65,9 +68,8 @@ public class RewardBoxItem extends ControlItem<GuiRewardBox> {
                                         player.getName(),
                                         uuid,
                                         "Reward Box",
-                                        UtilWorld.locationToString(location))
-                                .setAction("ITEM_RETRIEVE").addClientContext(player).addLocationContext(location).addItemContext(itemFactory.getItemRegistry(), item)
-                                .addBlockContext(Objects.requireNonNull(location).getBlock()).submit();
+                                        UtilWorld.locationToString(location)).submit();
+                        itemTrail.step(ItemAction.RETRIEVE, item).by(player).at(location).container("REWARD_BOX").record();
                     });
                 });
             } else {

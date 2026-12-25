@@ -136,6 +136,12 @@ main thread and does the rest beside it. A structure is changed when the hash of
 and can't be published without a `structure_anchor` datapoint that has a direction. A datapoint that is only partly in the
 box is left out. Datapoints count once Mapper has saved them.
 
+Everyone in the world gets the list when they enter and when a plot changes. `PlotView` in the mod shows the name of each
+structure over its plot, and the box of the plot the player is at. A click in `StructuresScreen` takes the player to a plot.
+`PlotEditor` makes new plots and moves the sides of one, for any builder. A new plot is 16 blocks on every side and stands at the end of
+its row. A building without a number in its name gets stage 1. A side is at most 128 blocks long, and stays a block away from
+other plots.
+
 `StructurePublisher` publishes the structures that are new or changed, for lead builders. The stages of a building are one
 asset, so its new version starts as a copy of the newest one and only gets the files that changed. Assets without a
 change get no new version.

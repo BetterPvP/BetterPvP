@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
+import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.display.title.TitleComponent;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
@@ -270,16 +271,15 @@ public class RespawnHoldService implements Listener {
 
     /**
      * Called by the countdown when it completes (and the failsafe). Returns the
-     * player to the home we captured at respawn. The fallback should never be
-     * needed — vanilla/bed/clan respawn is never the void — but guards against a
-     * lost capture so we can never strand anyone.
+     * player to the home we captured at respawn. On a server that starts on the
+     * void that home can be the void itself, and they stay in it for
+     * {@code CampRespawn}, which sends them on once the hold ends.
      */
     private void release(Player player, HoldSession session) {
         Location destination = session.returnLocation;
-        if (destination == null || destination.getWorld() == null
-                || destination.getWorld().equals(voidWorld)) {
-            destination = plugin.getServer().getWorlds().get(0).getSpawnLocation();
+        if (destination == null || destination.getWorld() == null) {
+            destination = UtilWorld.getDefaultWorld().getSpawnLocation();
         }
-        release(player, session, destination);
+        release(player, session, destination.getWorld().equals(voidWorld) ? null : destination);
     }
 }

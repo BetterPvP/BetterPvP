@@ -16,7 +16,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -52,10 +51,11 @@ public class WorldHandler {
             return spawnLocations.values().stream().toList().get(UtilMath.randomInt(spawnLocations.size()));
         } else {
             // return default spawn location
-            return Objects.requireNonNull(Bukkit.getWorld(BPvPWorld.MAIN_WORLD_NAME)).getSpawnLocation();
+            return UtilWorld.getDefaultWorld().getSpawnLocation();
         }
     }
 
+    /** Reads the configured spawns. One in a world this server doesn't have is left out. */
     public void loadSpawnLocations() {
         spawnLocations.clear();
 
@@ -64,6 +64,9 @@ public class WorldHandler {
 
         configSection.getKeys(false).forEach(key -> {
             Location spawnPoint = UtilWorld.stringToLocation(configSection.getString(key));
+            if (spawnPoint.getWorld() == null) {
+                return;
+            }
             spawnLocations.put(key, spawnPoint);
             log.info("Loaded spawn point {} at {}", key, spawnPoint).submit();
         });

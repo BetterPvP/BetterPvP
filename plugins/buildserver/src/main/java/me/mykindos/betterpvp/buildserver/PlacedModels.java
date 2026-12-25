@@ -44,12 +44,14 @@ class PlacedModels implements Listener {
     static final DatapointType TYPE = DatapointType.builder().id(Datapoint.MODEL).name("Model").group("Models").shape(Shape.PERSPECTIVE).region("")
             .property(DatapointProperty.of("model", Kind.MODEL, "Model", "What it looks like").require())
             .property(DatapointProperty.of("size", Kind.NUMBER, "Size", "How many times as large as it was made, up to 16"))
+            .property(DatapointProperty.of("animation", Kind.ANIMATION, "Animation", "What it plays all the time, idle if this is empty"))
+            .property(DatapointProperty.of("speed", Kind.NUMBER, "Speed", "How many times as fast it moves, up to 10, and 0 to stand still"))
             .property(DatapointProperty.of("skin", Kind.MODEL, "Skin", "The model whose look it takes"))
             .property(DatapointProperty.of("color", Kind.COLOR, "Colour", "Hex or a colour name, for all of it or as bone=colour"))
-            .property(DatapointProperty.of("animation", Kind.ANIMATION, "Animation", "What it plays all the time, idle if this is empty"))
             .build();
     private static final float SMALLEST = 0.05F;
     private static final float LARGEST = 16;
+    private static final float FASTEST = 10;
     private static final double MOST_ROOM = 64;
 
     private final BuildServerPlugin plugin;
@@ -89,6 +91,9 @@ class PlacedModels implements Listener {
             final Map<String, String> properties = new LinkedHashMap<>(Map.of("model", model.getModel()));
             if (model.getSize() != 1) {
                 properties.put("size", String.valueOf(model.getSize()));
+            }
+            if (model.getSpeed() != 1) {
+                properties.put("speed", String.valueOf(model.getSpeed()));
             }
             put(properties, "skin", model.getSkin());
             put(properties, "color", model.getColor());
@@ -162,12 +167,12 @@ class PlacedModels implements Listener {
 
     static PlacedModel placedOf(Datapoint model) {
         final Map<String, String> properties = model.getProperties();
-        return PlacedModel.builder().model(properties.get("model")).size(sizeOf(properties)).skin(properties.get("skin"))
+        return PlacedModel.builder().model(properties.get("model")).size(number(properties, "size")).speed(number(properties, "speed")).skin(properties.get("skin"))
                 .color(properties.get("color")).animation(properties.get("animation")).build();
     }
 
-    private static float sizeOf(Map<String, String> properties) {
-        return Float.parseFloat(properties.getOrDefault("size", "1"));
+    private static float number(Map<String, String> properties, String key) {
+        return Float.parseFloat(properties.getOrDefault(key, "1"));
     }
 
     /** What keeps a model from being placed. */
@@ -177,9 +182,12 @@ class PlacedModels implements Listener {
             return problem;
         }
         final Map<String, String> properties = model.getProperties();
-        final float size = sizeOf(properties);
+        final float size = number(properties, "size");
         if (size < SMALLEST || size > LARGEST) {
             return invalid("size");
+        }
+        if (number(properties, "speed") > FASTEST) {
+            return invalid("speed");
         }
         if (properties.containsKey("color") && ModelColors.parse(properties.get("color")).isEmpty()) {
             return invalid("color");

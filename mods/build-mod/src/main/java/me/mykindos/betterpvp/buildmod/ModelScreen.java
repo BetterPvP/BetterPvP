@@ -1,7 +1,9 @@
 package me.mykindos.betterpvp.buildmod;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.AimModel;
 import me.mykindos.betterpvp.buildmod.protocol.Choices;
@@ -29,7 +31,6 @@ public final class ModelScreen extends PanelScreen {
     private static final int LONGEST = 256;
     /** What a model does when it isn't told to do anything else. */
     private static final String IDLE = "idle";
-    private static final int TURN = 15;
     /** How many blocks away it stands when there is room for that. */
     private static final double FAR = 4;
     private static final double NEAR = 0.5;
@@ -43,6 +44,8 @@ public final class ModelScreen extends PanelScreen {
     private @Nullable Choices all;
     private @Nullable String model;
     private @Nullable String animation;
+    /** Holds the size, once it is another than 1. It shows as text, since the model fills the window at any size. */
+    private final Map<String, String> size = new HashMap<>();
     /** A little to the side, which shows more of it than its front alone. */
     private float turn = 30;
     /** Whether the drag began beside the panel. One that began on a scrollbar often ends up there. */
@@ -131,6 +134,7 @@ public final class ModelScreen extends PanelScreen {
         if (!names.contains(model)) {
             model = names.isEmpty() ? null : names.getFirst();
             animation = null;
+            size.clear();
         }
         if (found.getFound() > found.getValues().size()) {
             lines.add(new PickList.Line(Component.translatable("betterpvp-build.pick.first", found.getValues().size(), found.getFound()).getString(), "", null));
@@ -160,6 +164,7 @@ public final class ModelScreen extends PanelScreen {
     private void look(String name) {
         model = name;
         animation = null;
+        size.clear();
         list.choose(name);
         animations.setScrollAmount(0);
         showAnimations();
@@ -181,6 +186,7 @@ public final class ModelScreen extends PanelScreen {
         final DatapointDraft draft = new DatapointDraft(Shape.PERSPECTIVE);
         draft.become(type);
         draft.getProperties().put("model", model);
+        draft.getProperties().putAll(size);
         if (animation != null) {
             draft.getProperties().put("animation", animation);
         }
@@ -229,7 +235,7 @@ public final class ModelScreen extends PanelScreen {
         if (!isBeside(x)) {
             return super.mouseScrolled(x, y, horizontal, vertical);
         }
-        turn += TURN * (float) Math.signum(vertical);
+        ModelTool.resize(size, (int) Math.signum(vertical));
         return true;
     }
 
@@ -254,6 +260,7 @@ public final class ModelScreen extends PanelScreen {
         IronList.heading(graphics, Component.translatable("betterpvp-build.models.animations").getString(), left + PADDING, left + panelWidth - PADDING, animations.getY() - HEADING + 2);
         if (model != null) {
             graphics.centeredText(font, Component.translatable("betterpvp-build.models.turn"), (left + panelWidth + width) / 2, top + PADDING, WHITE);
+            graphics.centeredText(font, "x" + ModelTool.sizeText(size), (left + panelWidth + width) / 2, top + PADDING + 14, CREAM);
         }
     }
 

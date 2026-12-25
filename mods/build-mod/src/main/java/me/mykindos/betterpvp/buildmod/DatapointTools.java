@@ -107,7 +107,7 @@ final class DatapointTools {
             final double amount = vertical == 0 ? -horizontal : vertical;
             if (modelsChosen && models.isHolding()) {
                 models.scroll(Minecraft.getInstance(), (int) Math.signum(amount));
-            } else {
+            } else if (!modelsChosen || !models.scrollPlaced(Minecraft.getInstance(), (int) Math.signum(amount))) {
                 choose(Math.floorMod(chosen() - (int) Math.signum(amount), DatapointBar.SLOTS));
             }
             return false;
@@ -115,7 +115,8 @@ final class DatapointTools {
         HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, hotbar -> (graphics, delta) -> {
             if (isOn(Minecraft.getInstance())) {
                 DatapointBar.extract(graphics, chosen(), label());
-                DatapointBar.extractTools(graphics, List.of(noclip, floor, middle, list));
+                DatapointBar.extractTools(graphics, models.isHolding() ? List.of(noclip, floor, middle, list, Minecraft.getInstance().options.keySwapOffhand)
+                        : List.of(noclip, floor, middle, list));
             } else {
                 hotbar.extractRenderState(graphics, delta);
             }
@@ -189,7 +190,10 @@ final class DatapointTools {
         }
         client.options.keyUse.setDown(false);
         // These would change the inventory behind the bar
-        Stream.of(client.options.keyDrop, client.options.keySwapOffhand).forEach(DatapointTools::forgetClicks);
+        while (client.options.keySwapOffhand.consumeClick()) {
+            models.settle(client);
+        }
+        forgetClicks(client.options.keyDrop);
     }
 
     private static void forgetClicks(KeyMapping key) {

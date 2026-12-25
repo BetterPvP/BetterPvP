@@ -447,7 +447,7 @@ class DatapointsTest {
         assertEquals(new Location(world, 0.25, 64, -7.5, -45, 0), marker(world, placed).getLocation());
         assertTrue(Files.notExists(file()));
 
-        final Map<String, String> all = Map.of("model", "skin_farmer", "skin", "skin_farmer", "size", "1.5", "color", "red,head=ffffff", "animation", "wave");
+        final Map<String, String> all = Map.of("model", "skin_farmer", "skin", "skin_farmer", "size", "1.5", "speed", "0.5", "color", "red,head=ffffff", "animation", "wave");
         final Datapoint changed = place(model(placed.getId(), all));
         assertEquals(all, changed.getProperties());
         assertNull(marker(world, placed));

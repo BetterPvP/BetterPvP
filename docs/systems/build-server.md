@@ -215,7 +215,7 @@ refuses a build with a datapoint that lacks a required property.
 
 A model that is only there to look at is part of the build, like a block. `PlacedModel` in `libs/placed-models` keeps it in the
 world as a marker, an entity of Minecraft that is never sent to players and has no AI, gravity, collision or health. The
-marker's own data holds the model's name, skin, size, colours and animation, and the marker's position and yaw are those of the
+marker's own data holds the model's name, skin, size, colours, animation and its speed, and the marker's position and yaw are those of the
 model. So models are saved, published, copied for each camp and restored with the chunks they stand in, and
 FastAsyncWorldEdit copies, turns and undoes them when it takes entities along. It only does that with the flag `-e`, which
 `WorldEditEntities` adds to its commands on the build server.
@@ -226,12 +226,14 @@ leaves it out. To draw models another way, replace that plugin.
 
 `PlacedModels` lets the mod change them with the messages for datapoints, as a type with the id `model`. Only markers in loaded
 chunks are known, and every builder in the world hears of one when it comes or goes, whatever caused that. A changed model is a
-new marker, so whoever draws it needs no other sign. `DatapointChecks` and the limits on size and colour apply as they do to
+new marker, so whoever draws it needs no other sign. `DatapointChecks` and the limits on size, speed and colour apply as they do to
 datapoints.
 
 The sixth slot of the mod's bar is `ModelTool`. Its key opens the list of models, and the one that is picked stays in the
 builder's hand: the scroll wheel turns it in steps of 15 degrees, Shift or Control with the wheel changes its size, a left
-click places one on the surface that is aimed at, and a right click puts it away. With an empty hand a left click removes the
+click places one on the surface that is aimed at, and a right click puts it away. The key that swaps hands (F) opens
+the properties of the one in the hand, and the next ones keep them. With an empty hand, Shift or Control with the wheel changes
+the size of the model that is aimed at, sent at most once a tick, a left click removes the
 model that is aimed at, a right click opens its form and a middle click takes a copy. The mod only marks models while this
 slot is chosen, and never draws them itself.
 
@@ -239,8 +241,8 @@ The mod tells the server what is in the hand and where it is aimed (`AimModel`),
 a marker in the player's metadata that is never added to the world (`PlacedModel#aim`), so it can't be saved or copied.
 `modeldrawer` shows it to that player alone, with a white outline.
 
-The list is `ModelScreen`, a panel beside the world. The model that is chosen stands in the free part of the window, where scrolling
-or dragging turns it, and its animations are listed under the models. The mod works out where that is and how much room there is,
+The list is `ModelScreen`, a panel beside the world. The model that is chosen stands in the free part of the window, where dragging
+turns it and scrolling changes the size it is taken in, and its animations are listed under the models. The mod works out where that is and how much room there is,
 closer by when there are blocks in the way, and sends it with the same message (`AimModel#room`). `modeldrawer` measures the
 model and gives it the size that fits. The mod asks for every model when the list opens, so a search needs no answer from the
 server unless there are more than `PropertyValues` sends at once.

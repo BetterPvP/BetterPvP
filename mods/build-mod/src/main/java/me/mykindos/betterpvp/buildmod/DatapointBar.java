@@ -30,7 +30,7 @@ class DatapointBar {
     private static final int LABEL_FILL = 0xD7120E0E;
 
     private static final int TOOL = 20;
-    private static final List<String> TOOL_ICONS = List.of("noclip", "floor", "mid", "list");
+    private static final List<String> TOOL_ICONS = List.of("noclip", "floor", "mid", "list", "edit");
     /** The hearts are as wide as the hotbar. */
     private static final int HALF_HOTBAR = 91;
 

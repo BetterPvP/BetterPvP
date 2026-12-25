@@ -175,7 +175,8 @@ public final class BuildModTest implements FabricClientGameTest {
                 DatapointType.builder().id(Datapoint.MODEL).name("Model").group("Models").shape(Shape.PERSPECTIVE)
                         .property(DatapointProperty.of("model", DatapointProperty.Kind.MODEL, "Model", "What it looks like").require())
                         .property(DatapointProperty.of("animation", DatapointProperty.Kind.ANIMATION, "Animation", "What it does"))
-                        .property(DatapointProperty.of("size", DatapointProperty.Kind.NUMBER, "Size", "How large")).build(),
+                        .property(DatapointProperty.of("size", DatapointProperty.Kind.NUMBER, "Size", "How large"))
+                        .property(DatapointProperty.of("speed", DatapointProperty.Kind.NUMBER, "Speed", "How fast")).build(),
                 DatapointType.builder().id(Datapoint.PROP).name("Prop").group("General").shape(Shape.PERSPECTIVE)
                         .property(DatapointProperty.of("model", DatapointProperty.Kind.MODEL, "Model", "What it looks like"))
                         .property(DatapointProperty.of("size", DatapointProperty.Kind.NUMBER, "Size", "How large"))
@@ -523,10 +524,17 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().releaseControl();
         expect("a larger one", Map.of("model", "sign", "animation", "swing", "size", "1.1"), larger.getProperties());
         context.takeScreenshot("model-aimed");
+        context.getInput().pressKey(InputConstants.KEY_F);
+        context.waitForScreen(DatapointScreen.class);
+        typeInto(context, 1, "5");
+        final Datapoint fast = aimed(context);
+        expect("the model in the hand while its form is open", "5", fast.getProperties().get("speed"));
+        context.takeScreenshot("model-hand-form");
+        press(context, "Done");
         for (int click = 0; click < 2; click++) {
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             final PutDatapoint placed = (PutDatapoint) take(context);
-            expect("what is placed", larger, placed.getDatapoint());
+            expect("what is placed", fast, placed.getDatapoint());
             send.accept(new DatapointAnswer(placed.getRequest(), null, null));
             context.waitTicks(3);
         }
@@ -536,6 +544,17 @@ public final class BuildModTest implements FabricClientGameTest {
         context.runOnClient(client -> client.player.setXRot(10));
         context.waitTicks(3);
         context.takeScreenshot("model-marked");
+        context.getInput().holdControl();
+        context.getInput().scroll(1);
+        context.getInput().scroll(1);
+        final PutDatapoint resized = (PutDatapoint) take(context);
+        expect("the placed model that is scrolled at", "lamp", resized.getDatapoint().getId());
+        // The first step can have gone on its own
+        final PutDatapoint last = "3.0".equals(resized.getDatapoint().getProperties().get("size")) ? resized : (PutDatapoint) take(context);
+        expect("its size after two steps", "3.0", last.getDatapoint().getProperties().get("size"));
+        context.takeScreenshot("model-resized");
+        context.getInput().releaseControl();
+        context.waitTicks(2);
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_MIDDLE);
         final Datapoint copy = aimed(context);
         expect("the copy of a model", Map.of("model", "lamp", "size", "2"), copy.getProperties());
@@ -546,10 +565,6 @@ public final class BuildModTest implements FabricClientGameTest {
         context.waitForScreen(DatapointScreen.class);
         context.waitTicks(3);
         context.takeScreenshot("model-form");
-        pressInForm(context, "Add property");
-        context.waitForScreen(PickScreen.class);
-        clickLine(context, "Animation");
-        context.waitForScreen(DatapointScreen.class);
         pressInForm(context, "Animation");
         expect("the animations of a placed one", new FindAnimations("lamp"), take(context));
         send.accept(new ModelAnimations("lamp", List.of("flicker", "swing")));
@@ -619,7 +634,8 @@ public final class BuildModTest implements FabricClientGameTest {
         final int[] beside = context.computeOnClient(client -> new int[]{client.getWindow().getScreenWidth() * 3 / 4, client.getWindow().getScreenHeight() / 2});
         context.getInput().setCursorPos(beside[0], beside[1]);
         context.getInput().scroll(1);
-        expect("the turn of a model that is looked at", ModelTool.wrap(swinging.getModel().getYaw() + 15), shown(context).getModel().getYaw());
+        expect("the size it is taken in", Map.of("model", "sign", "animation", "swing", "size", "1.1"), shown(context).getModel().getProperties());
+        context.takeScreenshot("models-size");
 
         // Every name is here already, so a search asks the server for nothing but the animations
         context.runOnClient(client -> client.gui.screen().children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).forEach(field -> field.setValue("be")));

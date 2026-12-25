@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,6 +33,8 @@ final class DatapointScreen extends PanelScreen {
     private @Nullable String problem;
     private @Nullable String wrong;
     private boolean saving;
+    /** Whether it is the one in the hand, which has no place yet and keeps every change at once. */
+    private boolean inHand;
     /** Deleting takes a second click. */
     private boolean sure;
 
@@ -40,6 +43,12 @@ final class DatapointScreen extends PanelScreen {
         this.tools = tools;
         this.draft = draft;
         this.picks = new DatapointPicks(this, tools, draft);
+    }
+
+    static DatapointScreen ofHand(DatapointTools tools, DatapointDraft hand) {
+        final DatapointScreen screen = new DatapointScreen(tools, hand);
+        screen.inHand = true;
+        return screen;
     }
 
     @Override
@@ -52,13 +61,21 @@ final class DatapointScreen extends PanelScreen {
         final double scrolled = form == null ? 0 : form.scrollAmount();
         form = new DatapointForm(minecraft, x, first, inside, last - first - GAP - 14);
         addRenderableWidget(form);
-        save = Button.builder(Component.empty(), button -> save()).build();
+        save = Button.builder(Component.empty(), button -> {
+            if (inHand) {
+                onClose();
+            } else {
+                save();
+            }
+        }).build();
         final List<Button> buttons = new ArrayList<>(List.of(save));
-        if (draft.getId() != null) {
+        if (!inHand && draft.getId() != null) {
             buttons.add(Button.builder(Component.translatable("betterpvp-build.datapoint.move"), button -> tools.move(draft)).build());
             buttons.add(Button.builder(Component.translatable("betterpvp-build.datapoint." + (sure ? "delete-sure" : "delete")), button -> delete()).build());
         }
-        buttons.add(Button.builder(Component.translatable("betterpvp-build.cancel"), button -> onClose()).build());
+        if (!inHand) {
+            buttons.add(Button.builder(Component.translatable("betterpvp-build.cancel"), button -> onClose()).build());
+        }
         for (int index = 0; index < buttons.size(); index++) {
             final int start = x + (inside + GAP) * index / buttons.size();
             buttons.get(index).setRectangle(x + (inside + GAP) * (index + 1) / buttons.size() - GAP - start, ROW, start, last);
@@ -85,16 +102,21 @@ final class DatapointScreen extends PanelScreen {
                     List.of(field(property.getKey(), DatapointForm.FIELD)))));
         }
         rows.add(new DatapointForm.Row(Component.translatable("betterpvp-build.datapoint.optional"), CREAM, List.of()));
-        for (String key : draft.extras()) {
+        // A model has few enough to show them all
+        final List<String> optional = draft.isModel() ? type.getProperties().stream().filter(property -> !property.isRequired()).map(DatapointProperty::getKey).toList()
+                : draft.extras();
+        for (String key : optional) {
             rows.add(new DatapointForm.Row(Component.literal(draft.find(key).map(DatapointProperty::getName).orElse(key)), colorOf(key), List.of(
                     field(key, DatapointForm.FIELD - ROW - 4), new ChoiceButton(0, 0, ROW, ROW, Component.literal("x"), false, () -> {
                         draft.getProperties().remove(key);
                         rebuildWidgets();
                     }))));
         }
-        final Component add = Component.translatable("betterpvp-build.datapoint.add");
-        rows.add(new DatapointForm.Row(Component.empty(), WHITE, List.of(Button.builder(add, button -> minecraft.gui.setScreen(picks.properties()))
-                .size(DatapointForm.FIELD, ROW).build())));
+        if (!draft.isModel()) {
+            final Component add = Component.translatable("betterpvp-build.datapoint.add");
+            rows.add(new DatapointForm.Row(Component.empty(), WHITE, List.of(Button.builder(add, button -> minecraft.gui.setScreen(picks.properties()))
+                    .size(DatapointForm.FIELD, ROW).build())));
+        }
         turn = draft.getSaved() == null || !draft.getSaved().canBecomeModel() ? null
                 : Button.builder(Component.translatable("betterpvp-build.datapoint.turn"), button -> tools.turnIntoModels(draft.getId())).size(DatapointForm.FIELD, ROW).build();
         if (turn != null) {
@@ -121,7 +143,16 @@ final class DatapointScreen extends PanelScreen {
                 update();
             });
         }
-        final EditBox field = textField(label, draft.getProperties().getOrDefault(key, ""), LONGEST_VALUE, text -> draft.getProperties().put(key, text));
+        final EditBox field = textField(label, draft.getProperties().getOrDefault(key, ""), LONGEST_VALUE, text -> {
+            if (text.isBlank() && draft.isModel()) {
+                draft.getProperties().remove(key);
+            } else {
+                draft.getProperties().put(key, text);
+            }
+        });
+        if (property != null && property.getKind() == DatapointProperty.Kind.NUMBER && draft.isModel()) {
+            field.setHint(Component.literal("1").withColor(GRAY));
+        }
         field.setWidth(width);
         return field;
     }
@@ -145,7 +176,7 @@ final class DatapointScreen extends PanelScreen {
             // The server turns what is saved
             turn.active = draft.toMessage().equals(draft.getSaved());
         }
-        save.setMessage(left == 0 ? Component.translatable("betterpvp-build.datapoint.save") : Component.translatable("betterpvp-build.datapoint.left", left));
+        save.setMessage(left == 0 ? inHand ? CommonComponents.GUI_DONE : Component.translatable("betterpvp-build.datapoint.save") : Component.translatable("betterpvp-build.datapoint.left", left));
     }
 
     void pickType() {

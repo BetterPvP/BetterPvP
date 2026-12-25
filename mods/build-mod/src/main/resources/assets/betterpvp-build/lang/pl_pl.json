@@ -120,10 +120,11 @@
   "key.betterpvp-build.list": "Lista punktów danych",
   "betterpvp-build.pick.model": "Wybierz model",
   "betterpvp-build.bar.model": "Kółko obraca, z Shiftem rozmiar",
+  "betterpvp-build.bar.resize": "Shift i kółko zmienia rozmiar",
   "betterpvp-build.pick.models": "Wszystkie modele",
   "betterpvp-build.shape.model": "Model",
   "betterpvp-build.models.place": "Postaw",
   "betterpvp-build.models.animations": "Animacje",
   "betterpvp-build.models.still": "Brak animacji",
-  "betterpvp-build.models.turn": "Przeciągnij lub przewiń, aby obrócić"
+  "betterpvp-build.models.turn": "Przeciągnij, aby obrócić, kółko zmienia rozmiar"
 }

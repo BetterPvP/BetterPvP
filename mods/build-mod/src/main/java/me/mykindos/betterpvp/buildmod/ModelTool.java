@@ -43,6 +43,10 @@ final class ModelTool {
     @Nullable String looked;
     /** How many ticks a click does nothing, so that a double click doesn't remove what just moved. */
     private int rest;
+    /** The placed one whose size changes for as long as Shift or Control is held. */
+    private @Nullable DatapointDraft resized;
+    /** Whether the server doesn't have its size yet. */
+    private boolean resizes;
     /** Whether they know how to turn it. */
     private boolean turned;
 
@@ -62,10 +66,10 @@ final class ModelTool {
 
     Component label() {
         if (hand == null) {
-            return Component.translatable("betterpvp-build.shape.model");
+            return resized != null ? Component.literal(resized.getProperties().get("model") + "  x" + sizeText(resized.getProperties()))
+                    : Component.translatable(tools.getView().marked == null ? "betterpvp-build.shape.model" : "betterpvp-build.bar.resize");
         }
-        final String size = String.format(Locale.ROOT, "%.1f", sizeOf(hand.getProperties()));
-        final Component holding = Component.literal(hand.getProperties().get("model") + "  " + Math.round(yaw) + "°  x" + size);
+        final Component holding = Component.literal(hand.getProperties().get("model") + "  " + Math.round(yaw) + "°  x" + sizeText(hand.getProperties()));
         return turned ? holding : Component.translatable("betterpvp-build.bar.model");
     }
 
@@ -96,14 +100,50 @@ final class ModelTool {
         }
     }
 
+    static String sizeText(Map<String, String> properties) {
+        return String.format(Locale.ROOT, "%.1f", sizeOf(properties));
+    }
+
+    static void resize(Map<String, String> properties, int steps) {
+        final int tenths = Math.round(sizeOf(properties) * 10);
+        // Large ones take larger steps
+        final int changed = tenths + steps * (tenths < 20 || tenths == 20 && steps < 0 ? 1 : 5);
+        properties.put("size", String.format(Locale.ROOT, "%.1f", Math.clamp(changed / 10F, SMALLEST, LARGEST)));
+    }
+
+    /** Flying down is on shift as well, so control does the same. */
+    private static boolean isSizing(Minecraft client) {
+        return client.hasShiftDown() || client.hasControlDown();
+    }
+
+    /** Changes the size of the placed model that is aimed at. Answers whether that is what the scroll was for. */
+    boolean scrollPlaced(Minecraft client, int steps) {
+        if (!isSizing(client)) {
+            return false;
+        }
+        if (resized == null) {
+            resized = tools.getView().aimedAt(client).map(model -> new DatapointDraft(model, tools.getView().typeOf(model))).orElse(null);
+        }
+        if (resized == null) {
+            return false;
+        }
+        resize(resized.getProperties(), steps);
+        resizes = true;
+        return true;
+    }
+
+    /** Opens the properties of the one in the hand, which the next ones keep. */
+    void settle(Minecraft client) {
+        if (hand != null) {
+            tools.forgetChoices();
+            client.gui.setScreen(DatapointScreen.ofHand(tools, hand));
+        }
+    }
+
     void scroll(Minecraft client, int steps) {
         turned = true;
-        // Flying down is on shift as well, so control does the same
-        if (client.hasShiftDown() || client.hasControlDown()) {
-            final int tenths = Math.round(sizeOf(hand.getProperties()) * 10);
-            // Large ones take larger steps
-            final int changed = tenths + steps * (tenths < 20 || tenths == 20 && steps < 0 ? 1 : 5);
-            hand.getProperties().put("size", String.format(Locale.ROOT, "%.1f", Math.clamp(changed / 10F, SMALLEST, LARGEST)));
+        if (isSizing(client)) {
+            resize(hand.getProperties(), steps);
         } else {
             yaw = wrap(yaw + steps * TURN);
         }
@@ -149,6 +189,14 @@ final class ModelTool {
     /** Lets the server show what is aimed. */
     void tick(Minecraft client, boolean isChosen) {
         rest = Math.max(0, rest - 1);
+        if (resizes) {
+            // However often the wheel turned since the last tick
+            resizes = false;
+            new DatapointScreen(tools, resized).save();
+        }
+        if (!isChosen || !isSizing(client)) {
+            resized = null;
+        }
         final AimModel model = !isChosen ? NOTHING : client.gui.screen() instanceof ModelScreen screen ? screen.preview() : aim(client);
         if (!model.equals(aimed)) {
             aimed = model;
@@ -165,6 +213,8 @@ final class ModelTool {
 
     void clear() {
         hand = null;
+        resized = null;
+        resizes = false;
         aimed = NOTHING;
         looked = null;
     }

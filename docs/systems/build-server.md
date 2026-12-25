@@ -13,8 +13,9 @@ that asks.
 - A builder arrives in creative.
 - Anyone else was sent to look around, and arrives as a spectator. Operators count as visitors too.
 
-Everyone arrives and respawns in `lobby`, an empty world with a small platform that `Lobby` makes at every start. A
-builder goes on from there to the place they were last, once that build is open. `LastPlaces` remembers it.
+`LastPlaces` remembers where everyone was last. While a player connects, `Arrivals` loads that build, so they arrive in the
+same spot. Someone new starts in `lobby`, an empty world with a small platform that `Lobby` makes at every start, and
+everyone respawns there. A build that takes longer than 10 seconds to load is waited for in the lobby.
 
 The proxies answer `/server build` and `/leave`, and add them to autocomplete: `/server build` for builders on every other
 server, and `/leave` on the build server. The rest of `/server` is part of Core, so on the build server it only points to

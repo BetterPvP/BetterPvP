@@ -5,8 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import io.papermc.paper.connection.PlayerConfigurationConnection;
 import io.papermc.paper.entity.TeleportFlag;
+import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -34,6 +38,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -216,6 +221,32 @@ class BuildsTest {
         assertEquals("castle", Builds.nameOf(again.getWorld()).orElseThrow());
         assertEquals(new Location(again.getWorld(), 10, 80, -5, 90, 0), again.getLocation());
         assertEquals("walls", Files.readString(file(again.getWorld())));
+    }
+
+    @Test
+    @DisplayName("someone who connects again starts in their build, and someone new in the lobby")
+    @Timeout(20)
+    void startsInTheBuild() {
+        builds(join("Mira"), "new castle");
+        restart();
+        assertEquals("castle", spawnOf("Mira").getWorld().getKey().getKey());
+        assertEquals(Lobby.WORLD, spawnOf("Theo").getWorld().getKey().getKey());
+    }
+
+    /** Where the server puts a player who is still connecting. It asks on a thread of its own. */
+    private Location spawnOf(String name) {
+        final PlayerConfigurationConnection connection = mock();
+        when(connection.getProfile()).thenReturn(server.createProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
+        final Location elsewhere = new Location(server.addSimpleWorld("elsewhere-" + name), 0, 0, 0);
+        final CompletableFuture<Location> spawn = CompletableFuture.supplyAsync(() -> {
+            final AsyncPlayerSpawnLocationEvent event = new AsyncPlayerSpawnLocationEvent(connection, elsewhere, true);
+            event.callEvent();
+            return event.getSpawnLocation();
+        });
+        while (!spawn.isDone()) {
+            settle();
+        }
+        return spawn.join();
     }
 
     @Test

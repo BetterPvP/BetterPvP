@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.buildmod;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.Consumer;
 import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
@@ -10,6 +11,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -53,11 +55,11 @@ final class UploadsScreen extends PanelScreen {
         final int boxWidth = boxWidth();
         final int half = (boxWidth - 2 * GAP - 4) / 2;
         final int browse = boxTop() + BOX - ROW - GAP;
-        addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.uploads.folder"), button -> FileWindow.folder(this::pick))
+        addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.uploads.folder"), button -> FileWindow.folder(sameServer()))
                 .bounds(x + GAP, browse, half, ROW).build());
-        addRenderableWidget(Button.builder(Component.literal(".zip…"), button -> FileWindow.files("zip", this::pick))
+        addRenderableWidget(Button.builder(Component.literal(".zip…"), button -> FileWindow.files("zip", sameServer()))
                 .bounds(x + boxWidth - GAP - half, browse, half, ROW).build());
-        addRenderableWidget(Button.builder(Component.literal(".schem…"), button -> FileWindow.files("schem;schematic", this::pick))
+        addRenderableWidget(Button.builder(Component.literal(".schem…"), button -> FileWindow.files("schem;schematic", sameServer()))
                 .bounds(x + inside - boxWidth + GAP, browse, boxWidth - 2 * GAP, ROW).build());
         // What was there before, until the server answers
         if (!uploads.isEmpty()) {
@@ -72,6 +74,16 @@ final class UploadsScreen extends PanelScreen {
 
     private int boxTop() {
         return top + HEADER + 9;
+    }
+
+    /** The game goes on while the window is open, so the player can be on another server when they pick something. */
+    private Consumer<@Nullable List<Path>> sameServer() {
+        final ClientPacketListener connection = minecraft.getConnection();
+        return files -> {
+            if (minecraft.getConnection() == connection) {
+                pick(files);
+            }
+        };
     }
 
     /** Null when there is no window to pick in. */

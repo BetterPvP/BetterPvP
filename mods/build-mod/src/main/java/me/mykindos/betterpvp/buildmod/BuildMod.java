@@ -50,6 +50,7 @@ public final class BuildMod implements ClientModInitializer {
     /** Of the game's own buttons in the escape menu. */
     private static final int MENU_WIDTH = 204;
     private static final int HALF_WIDTH = 98;
+    private static final int MOST_BUTTONS = 8;
 
     private final Outbox outbox = new Outbox();
     private final PlotView plots = new PlotView();
@@ -109,7 +110,7 @@ public final class BuildMod implements ClientModInitializer {
     private void receive(Object message) {
         final Minecraft client = Minecraft.getInstance();
         if (message instanceof Buttons shown && shown.getButtons() != null) {
-            buttons = shown.getButtons().stream().filter(BuildMod::isUsable).toList();
+            buttons = shown.getButtons().stream().filter(BuildMod::isUsable).limit(MOST_BUTTONS).toList();
         } else if (message instanceof OpenScreen open && OpenScreen.BUILDS.equals(open.getScreen())) {
             client.gui.setScreen(BuildsScreen.toEnter());
         } else if (message instanceof OpenScreen open && OpenScreen.NEW_BUILD.equals(open.getScreen()) && visiting != null) {
@@ -186,17 +187,24 @@ public final class BuildMod implements ClientModInitializer {
     }
 
     private void addButtons(Screen screen) {
+        if (buttons.isEmpty()) {
+            return;
+        }
         final List<AbstractWidget> widgets = Screens.getWidgets(screen);
+        final int left = (screen.width - MENU_WIDTH) / 2;
+        // Other mods can have theirs beside it
+        final List<AbstractWidget> menu = widgets.stream().filter(widget -> widget.getX() >= left && widget.getRight() <= left + MENU_WIDTH).toList();
+        final int top = menu.stream().mapToInt(AbstractWidget::getY).min().orElse(0);
+        final int bottom = menu.stream().mapToInt(AbstractWidget::getBottom).max().orElse(0);
         final int rows = (buttons.size() + 1) / 2;
-        final int bottom = widgets.stream().mapToInt(AbstractWidget::getBottom).max().orElse(0);
-        // In a small window the whole menu moves up
-        final int over = Math.max(0, bottom + rows * (GAP + IconButton.HEIGHT) + GAP - screen.height);
-        widgets.forEach(widget -> widget.setY(widget.getY() - over));
+        // In a small window the menu moves up, as far as there is room
+        final int over = Math.clamp(bottom + rows * (GAP + IconButton.HEIGHT) + GAP - screen.height, 0, Math.max(0, top - GAP));
+        menu.forEach(widget -> widget.setY(widget.getY() - over));
         for (int index = 0; index < buttons.size(); index++) {
             final Buttons.Button button = buttons.get(index);
             // The last one takes the whole row when it's alone there
             final boolean whole = index % 2 == 0 && index == buttons.size() - 1;
-            final IconButton added = new IconButton((screen.width - MENU_WIDTH) / 2 + index % 2 * (MENU_WIDTH - HALF_WIDTH),
+            final IconButton added = new IconButton(left + index % 2 * (MENU_WIDTH - HALF_WIDTH),
                     bottom - over + GAP + index / 2 * (GAP + IconButton.HEIGHT), whole ? MENU_WIDTH : HALF_WIDTH, button.getIcon(), button.getLabel(), () -> press(screen, button));
             // A build can be changed already
             added.active = visiting != null || !Press.EDIT_HERE.equals(button.getAction());

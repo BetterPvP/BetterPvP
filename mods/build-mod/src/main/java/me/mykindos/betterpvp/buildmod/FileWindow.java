@@ -3,7 +3,9 @@ package me.mykindos.betterpvp.buildmod;
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.Minecraft;
@@ -17,9 +19,20 @@ import org.lwjgl.system.MemoryUtil;
 @UtilityClass
 class FileWindow {
 
+    /** One for every window, since it can't be freed while the thread it was called on is still in it. */
+    private static final SDL_DialogFileCallback ANSWER = SDL_DialogFileCallback.create((window, list, filter) -> {
+        final List<Path> paths = list == MemoryUtil.NULL ? null : read(list);
+        // It can come from any thread
+        Minecraft.getInstance().schedule(() -> FileWindow.OPEN.remove(window).accept(paths));
+    });
+    /** What waits for each open window, by its number. */
+    private static final Map<Long, Consumer<@Nullable List<Path>>> OPEN = new HashMap<>();
+    private static long last;
+
     /** What is picked is null when the computer has no such window, and empty when nothing was picked. */
     static void folder(Consumer<@Nullable List<Path>> picked) {
-        SDLDialog.SDL_ShowOpenFolderDialog(answer(picked, () -> { }), MemoryUtil.NULL, window(), (CharSequence) null, false);
+        OPEN.put(++last, picked);
+        SDLDialog.SDL_ShowOpenFolderDialog(ANSWER, last, game(), (CharSequence) null, false);
     }
 
     /** The endings are without a dot and apart by a semicolon. */
@@ -28,28 +41,16 @@ class FileWindow {
         final ByteBuffer pattern = MemoryUtil.memUTF8(endings);
         final SDL_DialogFileFilter.Buffer filter = SDL_DialogFileFilter.calloc(1);
         filter.get(0).name(pattern).pattern(pattern);
-        SDLDialog.SDL_ShowOpenFileDialog(answer(picked, () -> {
+        OPEN.put(++last, paths -> {
             filter.free();
             MemoryUtil.memFree(pattern);
-        }), MemoryUtil.NULL, window(), filter, (CharSequence) null, true);
-    }
-
-    private static long window() {
-        return Minecraft.getInstance().getWindow().handle();
-    }
-
-    private static SDL_DialogFileCallback answer(Consumer<@Nullable List<Path>> picked, Runnable free) {
-        final SDL_DialogFileCallback[] self = new SDL_DialogFileCallback[1];
-        self[0] = SDL_DialogFileCallback.create((data, list, filter) -> {
-            final List<Path> paths = list == MemoryUtil.NULL ? null : read(list);
-            // It can come from any thread, and can't be freed while it runs
-            Minecraft.getInstance().schedule(() -> {
-                self[0].free();
-                free.run();
-                picked.accept(paths);
-            });
+            picked.accept(paths);
         });
-        return self[0];
+        SDLDialog.SDL_ShowOpenFileDialog(ANSWER, last, game(), filter, (CharSequence) null, true);
+    }
+
+    private static long game() {
+        return Minecraft.getInstance().getWindow().handle();
     }
 
     /** The list ends with a null. */

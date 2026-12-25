@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.buildmod;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -35,12 +34,12 @@ final class IconButton extends AbstractButton {
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         extractDefaultSprite(graphics);
-        final Font font = Minecraft.getInstance().font;
-        final String label = font.plainSubstrByWidth(getMessage().getString(), getWidth() - ICON - 3 * GAP);
-        final int x = getX() + (getWidth() - ICON - GAP - font.width(label)) / 2;
+        final int label = Math.min(Minecraft.getInstance().font.width(getMessage()), getWidth() - ICON - 3 * GAP);
+        final int x = getX() + (getWidth() - ICON - GAP - label) / 2;
         graphics.fakeItem(icon, x, getY() + (HEIGHT - ICON) / 2);
-        // Capitals are 7 high
-        graphics.text(font, label, x + ICON + GAP, getY() + (HEIGHT - 7 + 1) / 2, active ? PanelScreen.WHITE : PanelScreen.GRAY);
+        // One that doesn't fit scrolls
+        graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE)
+                .acceptScrollingWithDefaultCenter(getMessage(), x + ICON + GAP, x + ICON + GAP + label, getY(), getY() + HEIGHT);
     }
 
     @Override

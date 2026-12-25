@@ -26,5 +26,8 @@
   "betterpvp-build.uploads.unreadable": "Impossible de lire le fichier",
   "betterpvp-build.uploads.no-world": "Aucun monde dans ce dossier",
   "betterpvp-build.visit": "Visite de %s",
-  "betterpvp-build.visit.kind": "Monde envoyé"
+  "betterpvp-build.visit.kind": "Monde envoyé",
+  "betterpvp-build.uploads.delete": "Supprimer %s ?",
+  "betterpvp-build.uploads.delete.everyone": "Il disparaît pour tout le monde. Les constructions créées à partir de lui restent.",
+  "betterpvp-build.uploads.delete.yes": "Supprimer"
 }

@@ -41,9 +41,10 @@ class ResticStoreTest {
             if [[ $command == init ]]; then mkdir "$repo"; exit; fi
             [[ -d $repo ]] || { echo "no repository" >&2; exit 10; }
             case $command in
-              snapshots) echo "[$(ls "$repo" | sed 's/.*/{"tags":["&"]}/' | paste -sd,)]" ;;
+              snapshots) echo "[$(ls "$repo" | sed 's/.*/{"id":"&-1","tags":["&"]}/' | paste -sd,)]" ;;
               unlock) rm -f "$repo/../locked" ;;
               backup) [[ ! -e $repo/../locked ]] || { echo "locked" >&2; exit 11; }; mkdir -p "$repo/$tag" && cp -r . "$repo/$tag" ;;
+              forget) [[ ! -e $repo/../locked ]] || { echo "locked" >&2; exit 11; }; for id in "$@"; do rm -rf "$repo/${id%-1}"; done ;;
               prune) [[ ! -e $repo/../slow ]] || { touch "$repo/../pruning"; exec sleep 60; } ;;
               restore) cp -r "$repo/$tag/." "$target" ;;
             esac
@@ -78,6 +79,19 @@ class ResticStoreTest {
     }
 
     @Test
+    @DisplayName("deletes only the entry it is asked to")
+    void delete() throws IOException {
+        store.entries().join();
+        final Path saved = Files.createDirectories(folder.resolve("saved"));
+        store.save("upload=a", saved).join();
+        store.saveLarge("upload=b", saved).join();
+        store.delete("upload=a").join();
+        assertEquals(Set.of("upload=b"), store.entries().join());
+        store.delete("upload=gone").join();
+        assertEquals(1, Files.readAllLines(folder.resolve("calls")).stream().filter(call -> call.startsWith("forget")).count());
+    }
+
+    @Test
     @DisplayName("trims each build on its own, after dropping a lock that a killed server left")
     void trim() throws IOException {
         store.entries().join();
@@ -95,6 +109,15 @@ class ResticStoreTest {
         Files.createFile(folder.resolve("locked"));
         store.save("build=castle", Files.createDirectories(folder.resolve("saved"))).join();
         assertEquals(Set.of("build=castle"), store.entries().join());
+    }
+
+    @Test
+    @DisplayName("deletes although a killed server left its lock behind")
+    void deleteClearsLock() throws IOException {
+        store.save("upload=a", Files.createDirectories(folder.resolve("saved"))).join();
+        Files.createFile(folder.resolve("locked"));
+        store.delete("upload=a").join();
+        assertEquals(Set.of(), store.entries().join());
     }
 
     @Test

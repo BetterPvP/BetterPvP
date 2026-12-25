@@ -30,6 +30,7 @@ public final class BuildModCodec {
             Map.entry("find-uploads", FindUploads.class),
             Map.entry("uploads", Uploads.class),
             Map.entry("load-upload", LoadUpload.class),
+            Map.entry("delete-upload", DeleteUpload.class),
             Map.entry("visit", Visit.class));
 
     private BuildModCodec() {

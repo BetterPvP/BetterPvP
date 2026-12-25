@@ -35,7 +35,7 @@ class UploadLibrary {
     private final Executor main;
     private final Executor checks = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("upload-checks").factory());
     private CompletableFuture<Set<Upload>> uploads;
-    /** Done once every file that arrived is in the store or refused. */
+    /** Done once every file that arrived is in the store or refused, and the deleted ones are gone. */
     @Getter
     private CompletableFuture<Void> saved = CompletableFuture.completedFuture(null);
 
@@ -78,6 +78,15 @@ class UploadLibrary {
                 throw new IllegalStateException("The store has no " + upload.entry());
             }
         });
+    }
+
+    CompletableFuture<Void> remove(Upload upload) {
+        final CompletableFuture<Void> deleted = store.delete(upload.entry());
+        saved = CompletableFuture.allOf(saved, deleted.handle((done, error) -> null));
+        return deleted.thenCombineAsync(known(), (done, known) -> {
+            known.remove(upload);
+            return null;
+        }, main);
     }
 
     /** Fails with an {@link UploadRefusedException} when there are too many already. */

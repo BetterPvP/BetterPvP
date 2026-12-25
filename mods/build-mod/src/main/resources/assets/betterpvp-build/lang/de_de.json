@@ -26,5 +26,8 @@
   "betterpvp-build.uploads.unreadable": "Datei konnte nicht gelesen werden",
   "betterpvp-build.uploads.no-world": "In diesem Ordner ist keine Welt",
   "betterpvp-build.visit": "Besuch in %s",
-  "betterpvp-build.visit.kind": "Hochgeladene Welt"
+  "betterpvp-build.visit.kind": "Hochgeladene Welt",
+  "betterpvp-build.uploads.delete": "%s löschen?",
+  "betterpvp-build.uploads.delete.everyone": "Der Upload verschwindet für alle. Daraus erstellte Builds bleiben.",
+  "betterpvp-build.uploads.delete.yes": "Löschen"
 }

@@ -18,17 +18,20 @@ final class NewBuildScreen extends PanelScreen {
     private static final int LABEL = 12;
     private static final int LONGEST_NAME = 32;
 
-    private final Screen parent;
-    /** The build the player is in. */
+    private final @Nullable Screen parent;
+    /** The build or uploaded world the player is in. */
     private final @Nullable String here;
-    /** The build to start as a copy of. */
+    /** What to start as a copy of. */
     private @Nullable String from;
+    private final String suggestion;
     private EditBox name;
 
-    NewBuildScreen(Screen parent, @Nullable String here) {
+    NewBuildScreen(@Nullable Screen parent, @Nullable String here, @Nullable String from, String suggestion) {
         super(Component.translatable("betterpvp-build.new.title"), 260, 158);
         this.parent = parent;
         this.here = here;
+        this.from = from;
+        this.suggestion = suggestion;
     }
 
     @Override
@@ -41,9 +44,11 @@ final class NewBuildScreen extends PanelScreen {
         final Button create = Button.builder(Component.translatable("betterpvp-build.new.create"), button -> create())
                 .bounds(x, last, half, ROW).build();
 
-        // Kept when the window changes size, with what was typed
-        name = new EditBox(font, x, nameLabel() + LABEL, inside, ROW, name, Component.translatable("betterpvp-build.new.name"));
+        final EditBox before = name;
+        name = new EditBox(font, x, nameLabel() + LABEL, inside, ROW, Component.translatable("betterpvp-build.new.name"));
         name.setMaxLength(LONGEST_NAME);
+        // Kept when the window changes size, with what was typed
+        name.setValue(before == null ? suggestion : before.getValue());
         name.setResponder(text -> create.active = !text.isBlank());
         create.active = !name.getValue().isBlank();
         addRenderableWidget(name);

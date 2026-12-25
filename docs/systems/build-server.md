@@ -65,6 +65,12 @@ cleans it and writes the region again. It doesn't read chunks packed with LZ4, w
 visitor and goes when the last one leaves, so the upload never changes. The mod shows the world's name on top meanwhile, as
 told by `Visit`.
 
+"Edit here" makes a build of the world that the builder visits. Its button in the escape menu works only there. The mod asks
+for a name and sends the usual `CreateBuild` with the id of the upload, and the builder goes on at the same spot in the new
+build. The upload stays as it was.
+
+Any builder can delete an upload at the end of its row, for everyone, but not while someone visits it.
+
 Uploads are in the same store as the builds. The entry of an upload holds its kind, time, size and name, so the list needs
 nothing else. A file can be 500 MB, and there can be 100 uploads. They are saved beside the other calls to the store, so a
 large one doesn't hold up a build. A server that stops first saves the files that have arrived.

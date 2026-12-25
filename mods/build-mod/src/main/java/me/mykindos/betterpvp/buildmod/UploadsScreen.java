@@ -2,12 +2,14 @@ package me.mykindos.betterpvp.buildmod;
 
 import java.nio.file.Path;
 import java.util.List;
+import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -41,9 +43,13 @@ final class UploadsScreen extends PanelScreen {
         final int inside = panelWidth - 2 * PADDING;
         final int first = boxTop() + BOX + GAP + 3;
         final int last = top + panelHeight - PADDING - ROW;
-        list = addRenderableWidget(new UploadsList(minecraft, x, first, inside, last - first - GAP, this::load));
+        list = addRenderableWidget(new UploadsList(minecraft, x, first, inside, last - first - GAP, this::load, this::delete));
         addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.back"), button -> onClose())
                 .bounds(x, last, inside, ROW).build());
+        // What was there before, until the server answers
+        if (!uploads.isEmpty()) {
+            refresh();
+        }
         find();
     }
 
@@ -78,6 +84,18 @@ final class UploadsScreen extends PanelScreen {
     private void load(Uploads.Upload upload) {
         onClose();
         ClientPlayNetworking.send(BuildPayload.of(new LoadUpload(upload.getId())));
+    }
+
+    /** Asks first, since it is gone for everyone. */
+    private void delete(Uploads.Upload upload) {
+        minecraft.gui.setScreen(new ConfirmScreen(sure -> {
+            minecraft.gui.setScreen(this);
+            if (sure) {
+                ClientPlayNetworking.send(BuildPayload.of(new DeleteUpload(upload.getId())));
+            }
+        }, Component.translatable("betterpvp-build.uploads.delete", upload.getName()),
+                Component.translatable("betterpvp-build.uploads.delete.everyone"),
+                Component.translatable("betterpvp-build.uploads.delete.yes"), Component.translatable("betterpvp-build.cancel")));
     }
 
     @Override

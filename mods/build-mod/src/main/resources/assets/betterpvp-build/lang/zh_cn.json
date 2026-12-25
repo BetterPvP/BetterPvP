@@ -26,5 +26,8 @@
   "betterpvp-build.uploads.unreadable": "无法读取文件",
   "betterpvp-build.uploads.no-world": "此文件夹中没有世界",
   "betterpvp-build.visit": "正在参观 %s",
-  "betterpvp-build.visit.kind": "已上传的世界"
+  "betterpvp-build.visit.kind": "已上传的世界",
+  "betterpvp-build.uploads.delete": "删除 %s？",
+  "betterpvp-build.uploads.delete.everyone": "所有人都将无法再使用它。由它创建的建筑会保留。",
+  "betterpvp-build.uploads.delete.yes": "删除"
 }

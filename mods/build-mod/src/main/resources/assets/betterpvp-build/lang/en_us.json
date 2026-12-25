@@ -26,5 +26,8 @@
   "betterpvp-build.uploads.unreadable": "Could not read the file",
   "betterpvp-build.uploads.no-world": "There is no world in this folder",
   "betterpvp-build.visit": "Visiting %s",
-  "betterpvp-build.visit.kind": "Uploaded world"
+  "betterpvp-build.visit.kind": "Uploaded world",
+  "betterpvp-build.uploads.delete": "Delete %s?",
+  "betterpvp-build.uploads.delete.everyone": "It is gone for everyone. Builds made from it stay.",
+  "betterpvp-build.uploads.delete.yes": "Delete"
 }

@@ -226,6 +226,7 @@ class BuildServerPluginTest {
         final PlayerMock builder = joinWithMod("Mira", true, sent);
         sayHello(builder);
         assertEquals(List.of(new Buttons(List.of(
+                new Buttons.Button(Press.EDIT_HERE, "minecraft:brush", "Edit here"),
                 new Buttons.Button(Press.BUILDS, "minecraft:grass_block", "Builds"),
                 new Buttons.Button(Press.UPLOADS, "minecraft:chest", "Uploads"),
                 new Buttons.Button(Press.LEAVE, "minecraft:oak_door", "Leave")))), sent);

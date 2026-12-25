@@ -26,5 +26,8 @@
   "betterpvp-build.uploads.unreadable": "Nie udało się odczytać pliku",
   "betterpvp-build.uploads.no-world": "W tym folderze nie ma świata",
   "betterpvp-build.visit": "Odwiedzasz %s",
-  "betterpvp-build.visit.kind": "Przesłany świat"
+  "betterpvp-build.visit.kind": "Przesłany świat",
+  "betterpvp-build.uploads.delete": "Usunąć %s?",
+  "betterpvp-build.uploads.delete.everyone": "Zniknie dla wszystkich. Utworzone z niego budowle zostaną.",
+  "betterpvp-build.uploads.delete.yes": "Usuń"
 }

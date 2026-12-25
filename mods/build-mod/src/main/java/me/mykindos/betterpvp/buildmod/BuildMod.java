@@ -40,7 +40,7 @@ public final class BuildMod implements ClientModInitializer {
     private final Outbox outbox = new Outbox();
     private List<Buttons.Button> buttons = List.of();
     /** The uploaded world the player looks around in. */
-    private @Nullable String visiting;
+    private @Nullable Visit visiting;
 
     @Override
     public void onInitializeClient() {
@@ -62,7 +62,7 @@ public final class BuildMod implements ClientModInitializer {
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterpvp-build", "visit"), (graphics, delta) -> {
             if (visiting != null) {
-                extractVisit(graphics, visiting);
+                extractVisit(graphics, visiting.getName());
             }
         });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
@@ -84,6 +84,8 @@ public final class BuildMod implements ClientModInitializer {
             buttons = shown.getButtons().stream().filter(BuildMod::isUsable).toList();
         } else if (message instanceof OpenScreen open && OpenScreen.BUILDS.equals(open.getScreen())) {
             client.gui.setScreen(BuildsScreen.toEnter());
+        } else if (message instanceof OpenScreen open && OpenScreen.NEW_BUILD.equals(open.getScreen()) && visiting != null) {
+            client.gui.setScreen(new NewBuildScreen(null, visiting.getId(), visiting.getId(), visiting.getName()));
         } else if (message instanceof BuildPage page && client.gui.screen() instanceof BuildsScreen builds) {
             builds.show(page);
         } else if (message instanceof OpenScreen open && OpenScreen.UPLOADS.equals(open.getScreen())) {
@@ -91,7 +93,7 @@ public final class BuildMod implements ClientModInitializer {
         } else if (message instanceof Uploads uploads && client.gui.screen() instanceof UploadsScreen screen) {
             screen.show(uploads);
         } else if (message instanceof Visit visit) {
-            visiting = visit.getName();
+            visiting = visit.getId() == null || visit.getName() == null ? null : visit;
         } else if (message instanceof UploadStatus status) {
             final boolean arrived = outbox.show(status);
             if (client.gui.screen() instanceof UploadsScreen screen && arrived) {
@@ -131,8 +133,11 @@ public final class BuildMod implements ClientModInitializer {
     private void addButtons(Screen screen) {
         int x = MARGIN;
         for (Buttons.Button button : buttons) {
-            Screens.getWidgets(screen).add(new IconButton(x, screen.height - MARGIN - IconButton.SIZE,
-                    button.getIcon(), button.getLabel(), () -> press(screen, button)));
+            final IconButton added = new IconButton(x, screen.height - MARGIN - IconButton.SIZE,
+                    button.getIcon(), button.getLabel(), () -> press(screen, button));
+            // A build can be changed already
+            added.active = visiting != null || !Press.EDIT_HERE.equals(button.getAction());
+            Screens.getWidgets(screen).add(added);
             x += IconButton.SIZE + GAP;
         }
     }

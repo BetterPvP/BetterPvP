@@ -85,7 +85,7 @@ final class BuildsList extends IronList<BuildsList.BuildRow> {
         }
 
         @Override
-        void extractInside(GuiGraphicsExtractor graphics, int right, int textY, boolean marked) {
+        void extractInside(GuiGraphicsExtractor graphics, int right, int textY, boolean marked, int mouseX) {
             if (build == null) {
                 requestPageOf(index);
                 return;

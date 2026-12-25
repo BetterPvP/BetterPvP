@@ -6,6 +6,8 @@ import lombok.Value;
 @Value
 public class Visit {
 
-    /** What the upload is called. Null when the visit is over. */
+    /** The upload's, for {@link CreateBuild}. Null when the visit is over. */
+    String id;
+    /** What the upload is called. */
     String name;
 }

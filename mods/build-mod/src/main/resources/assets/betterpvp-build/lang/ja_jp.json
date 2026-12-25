@@ -26,5 +26,8 @@
   "betterpvp-build.uploads.unreadable": "ファイルを読み込めませんでした",
   "betterpvp-build.uploads.no-world": "このフォルダーにワールドはありません",
   "betterpvp-build.visit": "%s を訪問中",
-  "betterpvp-build.visit.kind": "アップロードされたワールド"
+  "betterpvp-build.visit.kind": "アップロードされたワールド",
+  "betterpvp-build.uploads.delete": "%s を削除しますか？",
+  "betterpvp-build.uploads.delete.everyone": "全員の一覧から消えます。これから作った建築は残ります。",
+  "betterpvp-build.uploads.delete.yes": "削除"
 }

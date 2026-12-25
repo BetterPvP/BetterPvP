@@ -1,7 +1,9 @@
 package me.mykindos.betterpvp.buildserver;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -93,6 +95,34 @@ class ResticStore implements BuildStore {
         restic(folder, "backup", ".", "--retry-lock", "1m", "--host", HOST, "--tag", entry);
     }
 
+    /** The next trim frees the space. restic can't do it during a save, so it waits in line with the large ones. */
+    @Override
+    public CompletableFuture<Void> delete(String entry) {
+        cancelTrim();
+        return run(() -> {
+            try {
+                forget(entry);
+            } catch (IOException e) {
+                unlock();
+                forget(entry);
+            }
+            return null;
+        }, large);
+    }
+
+    private void forget(String entry) throws IOException, InterruptedException {
+        final List<String> command = new ArrayList<>(List.of("forget", "--retry-lock", "1m"));
+        for (JsonElement snapshot : snapshots()) {
+            if (snapshot.getAsJsonObject().getAsJsonArray("tags").contains(new JsonPrimitive(entry))) {
+                command.add(snapshot.getAsJsonObject().get("id").getAsString());
+            }
+        }
+        // Without an id restic goes by its own rules
+        if (command.size() > 3) {
+            restic(null, command.toArray(String[]::new));
+        }
+    }
+
     @Override
     public CompletableFuture<Void> trim() {
         cancelTrim();
@@ -126,10 +156,14 @@ class ResticStore implements BuildStore {
 
     private Set<String> list() throws IOException, InterruptedException {
         final Set<String> entries = new HashSet<>();
-        for (JsonElement snapshot : JsonParser.parseString(restic(null, "snapshots", "--no-lock", "--host", HOST)).getAsJsonArray()) {
+        for (JsonElement snapshot : snapshots()) {
             snapshot.getAsJsonObject().getAsJsonArray("tags").forEach(tag -> entries.add(tag.getAsString()));
         }
         return entries;
+    }
+
+    private JsonArray snapshots() throws IOException, InterruptedException {
+        return JsonParser.parseString(restic(null, "snapshots", "--no-lock", "--host", HOST)).getAsJsonArray();
     }
 
     private String restic(@Nullable Path folder, String... arguments) throws IOException, InterruptedException {

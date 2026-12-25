@@ -11,6 +11,7 @@ import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
@@ -34,10 +35,13 @@ class BuildEntrance {
         enter(player, name, builds::open, "buildserver.build.missing", World::getSpawnLocation);
     }
 
-    /** In a copy of the build they are in, the player stays where they are. */
+    /** From a build, an uploaded world or nothing. In a copy of the world they are in, the player stays where they are. */
     void create(Player player, String name, @Nullable String from) {
-        enter(player, name, wanted -> builds.create(wanted, from), "buildserver.build.taken", world -> {
-            if (from == null || !BuildNames.of(player.getWorld()).equals(Optional.of(from))) {
+        final Optional<Upload> upload = Optional.ofNullable(from).flatMap(Upload::of).filter(Upload::isWorld);
+        final NamespacedKey source = from == null ? null : upload.map(Upload::toWorld).orElseGet(() -> BuildNames.world(from));
+        enter(player, name, wanted -> upload.isPresent() ? builds.createFrom(wanted, upload.get()) : builds.create(wanted, from),
+                "buildserver.build.taken", world -> {
+            if (!player.getWorld().getKey().equals(source)) {
                 return world.getSpawnLocation();
             }
             final Location place = player.getLocation();

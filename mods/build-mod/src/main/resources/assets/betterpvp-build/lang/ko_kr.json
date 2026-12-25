@@ -26,5 +26,8 @@
   "betterpvp-build.uploads.unreadable": "파일을 읽을 수 없습니다",
   "betterpvp-build.uploads.no-world": "이 폴더에 월드가 없습니다",
   "betterpvp-build.visit": "%s 방문 중",
-  "betterpvp-build.visit.kind": "업로드된 월드"
+  "betterpvp-build.visit.kind": "업로드된 월드",
+  "betterpvp-build.uploads.delete": "%s을(를) 삭제할까요?",
+  "betterpvp-build.uploads.delete.everyone": "모두에게서 사라집니다. 이것으로 만든 건축물은 남습니다.",
+  "betterpvp-build.uploads.delete.yes": "삭제"
 }

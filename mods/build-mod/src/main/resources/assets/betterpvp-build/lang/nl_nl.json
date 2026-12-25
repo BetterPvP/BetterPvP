@@ -26,5 +26,8 @@
   "betterpvp-build.uploads.unreadable": "Kon het bestand niet lezen",
   "betterpvp-build.uploads.no-world": "Er zit geen wereld in deze map",
   "betterpvp-build.visit": "%s bezoeken",
-  "betterpvp-build.visit.kind": "Geüploade wereld"
+  "betterpvp-build.visit.kind": "Geüploade wereld",
+  "betterpvp-build.uploads.delete": "%s verwijderen?",
+  "betterpvp-build.uploads.delete.everyone": "Het verdwijnt voor iedereen. Builds die ervan gemaakt zijn blijven.",
+  "betterpvp-build.uploads.delete.yes": "Verwijderen"
 }

@@ -66,7 +66,7 @@ abstract class IronList<R extends IronList<R>.Row> extends ObjectSelectionList<R
         abstract void use();
 
         /** What is in the row. */
-        abstract void extractInside(GuiGraphicsExtractor graphics, int right, int textY, boolean marked);
+        abstract void extractInside(GuiGraphicsExtractor graphics, int right, int textY, boolean marked, int mouseX);
 
         @Override
         public final void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
@@ -76,7 +76,7 @@ abstract class IronList<R extends IronList<R>.Row> extends ObjectSelectionList<R
             graphics.fill(getX(), getY(), right, bottom, marked ? HOVER_EDGE : PanelScreen.EDGE);
             graphics.fill(getX() + 1, getY() + 1, right - 1, bottom - 1, marked ? HOVER_FILL : ROW_FILL);
             // Capitals are 7 high
-            extractInside(graphics, right, getY() + (ROW - 3 - 7) / 2, marked);
+            extractInside(graphics, right, getY() + (ROW - 3 - 7) / 2, marked, mouseX);
         }
 
         @Override

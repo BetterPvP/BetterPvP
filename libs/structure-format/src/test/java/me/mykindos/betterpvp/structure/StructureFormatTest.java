@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.structure;
 
 import dev.brauw.mapper.region.Region;
+import org.bukkit.block.data.BlockData;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ import java.util.zip.ZipOutputStream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 class StructureFormatTest {
 
@@ -198,5 +200,17 @@ class StructureFormatTest {
     @DisplayName("the format claims the .structure extension so the service resolves it by file name")
     void claimsExtension() {
         assertTrue(format.extensions().contains("structure"));
+    }
+
+    @Test
+    @DisplayName("adding data-points to a structure keeps its blocks")
+    void regionsKeepBlocks() {
+        final Schematic.PlacedBlock block = new Schematic.PlacedBlock(0, 0, 0, mock(BlockData.class));
+        final Schematic withRegions = new Schematic(1, 1, 1, List.of(block))
+                .withRegions(schematicWithRegions().getRegions(), 90f);
+
+        assertEquals(List.of(block), withRegions.getBlocks());
+        assertEquals(1, withRegions.blockCount());
+        assertEquals("prop", withRegions.getRegions().getFirst().getName());
     }
 }

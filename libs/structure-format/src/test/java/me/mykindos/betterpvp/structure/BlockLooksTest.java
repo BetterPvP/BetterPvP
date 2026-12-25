@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.structure;
 
+import com.sk89q.worldedit.util.concurrency.LazyReference;
+import com.sk89q.worldedit.world.block.BaseBlock;
 import org.enginehub.linbus.format.snbt.LinStringIO;
 import org.enginehub.linbus.tree.LinCompoundTag;
 import org.junit.jupiter.api.Test;
@@ -7,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class BlockLooksTest {
 
@@ -39,6 +43,17 @@ class BlockLooksTest {
         assertNull(looks("{id:'minecraft:sign'}"));
         assertEquals(tag("{id:'minecraft:decorated_pot',sherds:['minecraft:brick']}"), BlockLooks.read(
                 looks("{id:'minecraft:decorated_pot',sherds:['minecraft:brick'],item:{id:'minecraft:diamond',count:1}}")));
+    }
+
+    @Test
+    void aBlockWithoutDataHasNone() {
+        final BaseBlock stone = mock(BaseBlock.class);
+        assertNull(BlockLooks.of(stone));
+
+        final LinCompoundTag tag = tag("{id:'minecraft:sign',is_waxed:1b}");
+        final BaseBlock sign = mock(BaseBlock.class);
+        when(sign.getNbtReference()).thenReturn(LazyReference.computed(tag));
+        assertEquals(tag, BlockLooks.read(BlockLooks.of(sign)));
     }
 
     private static byte[] looks(String block) {

@@ -164,7 +164,8 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
 
     private VFXInteraction createBattoDoVFX(Champions champions, Models models) {
         final VFXInteraction vfx = new VFXInteraction(champions, models, "lsi_kaen_batto", 20L);
-        vfx.setModelConsumer(model -> playAnimation(model, "animation", 0.2));
+        // The clip is half a second long, so at half speed it fills the 20 ticks that the model stays
+        vfx.setModelConsumer(model -> playAnimation(model, "animation", 0.5));
         return vfx;
     }
 

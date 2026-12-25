@@ -10,6 +10,8 @@ level=$(jq -er --arg r "$role" '.[$r]' "$list") ||
   { echo "default-worlds.json has no world for role $role" >&2; exit 1; }
 
 touch server.properties
+# Ends the last line, so what is added after it is a line of its own
+sed -i '$a\' server.properties
 set_property() {
   sed -i "/^$1=/d" server.properties
   echo "$1=$2" >> server.properties
@@ -21,20 +23,21 @@ if [[ $level == void ]]; then
 fi
 
 # A map in the older folder layout has its region folder at the top, and Paper converts it on the first start. It leaves
-# files behind that are not Minecraft's own, such as Mapper's data points, so those go where the converted map will be.
+# files behind that are not Minecraft's own, such as Mapper's data points, so those are copied to where the converted map
+# will be. The old region folder is still there after a conversion that was cut short, which then starts over.
 map=worlds/$level
 if [[ -d $map/region ]]; then
   converted=$map/dimensions/minecraft/overworld
-  rm -rf "$map/dimensions"
+  rm -rf "$map"/dimensions/minecraft/{overworld,the_nether,the_end}
   mkdir -p "$converted/data"
   for file in "$map"/*; do
     case ${file##*/} in
       region|entities|poi|data|DIM-1|DIM1|level.dat|level.dat_old|session.lock|uid.dat|paper-world.yml) ;;
       playerdata|stats|advancements|datapacks|dimensions) ;;
-      *) mv "$file" "$converted/" ;;
+      *) cp -r "$file" "$converted/" ;;
     esac
   done
   if [[ -f $map/data/bpvp_map.dat ]]; then
-    mv "$map/data/bpvp_map.dat" "$converted/data/"
+    cp "$map/data/bpvp_map.dat" "$converted/data/"
   fi
 fi

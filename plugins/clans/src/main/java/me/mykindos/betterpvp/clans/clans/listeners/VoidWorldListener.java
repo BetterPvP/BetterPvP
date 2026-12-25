@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans.clans.listeners;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.fatigue.RespawnHoldService;
@@ -14,7 +13,7 @@ import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
+import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import me.mykindos.betterpvp.core.world.site.Party;
 import me.mykindos.betterpvp.core.world.site.Placement;
@@ -27,25 +26,30 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.event.player.PlayerTeleportEvent;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 @CustomLog
 @Singleton
 public class VoidWorldListener implements Listener {
 
-    private final Clans clans;
+    private static final int SECONDS_BEFORE_SPAWN = 15;
+
     private final ClientManager clientManager;
     private final ClanManager clanManager;
     private final World voidWorld;
     private final RespawnHoldService respawnHoldService;
     private final Placement placement;
+    /** How long each player in the void has gone without anything moving them on. */
+    private final Map<UUID, Integer> secondsStranded = new HashMap<>();
 
     @Inject
-    VoidWorldListener(Clans clans, ClientManager clientManager, ClanManager clanManager,
+    VoidWorldListener(ClientManager clientManager, ClanManager clanManager,
                       RespawnHoldService respawnHoldService, Placement placement) {
-        this.clans = clans;
         this.clientManager = clientManager;
         this.clanManager = clanManager;
         this.respawnHoldService = respawnHoldService;
@@ -100,25 +104,29 @@ public class VoidWorldListener implements Listener {
     }
 
     /**
-     * Sends a player put in the void on to the spawn, as when the world they were in closed on a server that starts on
-     * the void. A second goes by first, so a player already leaving this server isn't sent twice.
+     * Sends players nothing else has moved on to the spawn, on a server that starts on the void. They get there when
+     * the world they were in closes, or by joining without a place to be. The wait leaves time for whatever is already
+     * moving them, such as a camp opening elsewhere, and a player who could not be sent is tried again after it.
      */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onTeleport(PlayerTeleportEvent event) {
-        if (isLeftInVoid(event.getPlayer(), event.getTo().getWorld())) {
-            UtilServer.runTaskLater(clans, () -> sendToSpawn(event.getPlayer()), 20L);
-        }
-    }
-
-    private boolean isLeftInVoid(Player player, World world) {
-        return world.getName().equals(BPvPWorld.VOID_WORLD_NAME) && !player.isOp() && !respawnHoldService.isHeld(player);
-    }
-
-    private void sendToSpawn(Player player) {
-        if (!player.isOnline() || !isLeftInVoid(player, player.getWorld())) {
+    @UpdateEvent(delay = 1000)
+    public void sendStrandedToSpawn() {
+        if (!voidWorld.equals(UtilWorld.getDefaultWorld())) {
             return;
         }
 
+        final List<Player> stranded = voidWorld.getPlayers().stream()
+                .filter(player -> !player.isOp() && !respawnHoldService.isHeld(player))
+                .toList();
+        secondsStranded.keySet().retainAll(stranded.stream().map(Player::getUniqueId).toList());
+        for (Player player : stranded) {
+            if (secondsStranded.merge(player.getUniqueId(), 1, Integer::sum) >= SECONDS_BEFORE_SPAWN) {
+                secondsStranded.remove(player.getUniqueId());
+                sendToSpawn(player);
+            }
+        }
+    }
+
+    private void sendToSpawn(Player player) {
         placement.locate(SiteKey.of(Spawn.SITE_ID), Party.solo(player.getUniqueId()))
                 .thenCompose(handle -> placement.send(player, handle))
                 .whenComplete((sent, error) -> {

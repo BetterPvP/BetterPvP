@@ -35,7 +35,7 @@ class DefaultWorldTest {
     @CsvSource({"spawn, spawn", "resource, void", "camp, void", "dungeon, void", "event, bossworld", "all, world"})
     @DisplayName("each role starts on its own world, and only role all on 'world'")
     void worldOfARole(String role, String world) throws Exception {
-        Files.writeString(folder.resolve("server.properties"), "motd=Hello\nlevel-name=world\n");
+        Files.writeString(folder.resolve("server.properties"), "level-name=world\nmotd=Hello");
 
         assertEquals(0, run(role), errors());
 
@@ -71,10 +71,15 @@ class DefaultWorldTest {
         write("worlds/spawn/data/raids.dat");
         write("worlds/spawn/dimensions/minecraft/overworld/stale.json");
 
+        write("worlds/spawn/dimensions/minecraft/sites/other/level.dat");
+
+        // The second run is a start after one that was stopped before Paper had converted the map
+        assertEquals(0, run("spawn"), errors());
         assertEquals(0, run("spawn"), errors());
 
         assertTrue(exists("worlds/spawn/dimensions/minecraft/overworld/dataPoints.json"));
         assertTrue(exists("worlds/spawn/dimensions/minecraft/overworld/data/bpvp_map.dat"));
+        assertTrue(exists("worlds/spawn/dimensions/minecraft/sites/other/level.dat"));
         assertTrue(exists("worlds/spawn/region/r.0.0.mca"));
         assertTrue(exists("worlds/spawn/level.dat"));
         assertTrue(exists("worlds/spawn/data/raids.dat"));

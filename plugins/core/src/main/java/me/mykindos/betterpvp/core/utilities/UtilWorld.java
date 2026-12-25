@@ -111,6 +111,12 @@ public class UtilWorld {
      * so they are there when the world loads, and saved data Paper does not bring across is restored after.
      */
     public static @Nullable World createWorld(@NotNull WorldCreator creator) {
+        // The default world has its level.dat where an import folder would, and it is loaded before any plugin asks
+        final World loaded = Bukkit.getWorld(creator.name());
+        if (loaded != null) {
+            return loaded;
+        }
+
         final File imported = getImportFolder(creator.name());
         if (!new File(imported, "level.dat").isFile()) {
             return creator.createWorld();

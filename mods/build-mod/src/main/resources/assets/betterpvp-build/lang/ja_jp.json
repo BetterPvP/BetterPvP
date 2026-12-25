@@ -13,11 +13,18 @@
   "betterpvp-build.back": "戻る",
   "betterpvp-build.cancel": "キャンセル",
   "betterpvp-build.uploads.title": "アップロード",
-  "betterpvp-build.uploads.drop": "スケマティックをここにドロップ",
+  "betterpvp-build.uploads.drop-world": "ワールドをドロップ",
+  "betterpvp-build.uploads.folder-or-zip": "フォルダーまたは .zip",
+  "betterpvp-build.uploads.drop-schematic": "スケマティックをドロップ",
   "betterpvp-build.uploads.none": "まだ何もアップロードされていません",
   "betterpvp-build.uploads.load": "読み込む",
+  "betterpvp-build.uploads.visit": "訪問",
   "betterpvp-build.uploads.waiting": "待機中",
+  "betterpvp-build.uploads.packing": "圧縮中",
   "betterpvp-build.uploads.sending": "送信中 %s%%",
   "betterpvp-build.uploads.checking": "確認中",
-  "betterpvp-build.uploads.unreadable": "ファイルを読み込めませんでした"
+  "betterpvp-build.uploads.unreadable": "ファイルを読み込めませんでした",
+  "betterpvp-build.uploads.no-world": "このフォルダーにワールドはありません",
+  "betterpvp-build.visit": "%s を訪問中",
+  "betterpvp-build.visit.kind": "アップロードされたワールド"
 }

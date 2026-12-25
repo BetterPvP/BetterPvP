@@ -24,6 +24,7 @@ import net.kyori.adventure.nbt.StringBinaryTag;
 @UtilityClass
 class CommandCleaner {
 
+    private static final String AIR = "minecraft:air";
     /** What a click may do. Everything else can run a command, a dialog included. */
     private static final Set<String> HARMLESS_CLICKS = Set.of("open_url", "copy_to_clipboard", "suggest_command", "change_page");
     /** The last two are what Minecraft 1.10 and older called them. */
@@ -42,17 +43,37 @@ class CommandCleaner {
         return COMMANDS.contains(state < 0 ? name : name.substring(0, state));
     }
 
+    /** The same for blocks from before Minecraft 1.13, which are numbers. */
+    static byte[] withoutNumbers(byte[] blocks) {
+        final byte[] cleaned = blocks.clone();
+        for (int i = 0; i < cleaned.length; i++) {
+            switch (Byte.toUnsignedInt(cleaned[i])) {
+                case 137, 210, 211 -> cleaned[i] = 0;
+                default -> { }
+            }
+        }
+        return cleaned;
+    }
+
     static CompoundBinaryTag clean(CompoundBinaryTag tag) {
         if (isCommand(tag.getString("Name"))) {
-            return CompoundBinaryTag.builder().putString("Name", "minecraft:air").build();
+            return CompoundBinaryTag.builder().putString("Name", AIR).build();
         }
         final CompoundBinaryTag.Builder cleaned = CompoundBinaryTag.builder(tag.size());
         for (Map.Entry<String, ? extends BinaryTag> entry : tag) {
             if (!CLICKS.contains(entry.getKey()) || isHarmless(entry.getValue())) {
-                cleanValue(entry.getValue()).ifPresent(value -> cleaned.put(entry.getKey(), value));
+                cleanValue(entry.getKey().equals("palette") ? withoutStates(entry.getValue()) : entry.getValue()).ifPresent(value -> cleaned.put(entry.getKey(), value));
             }
         }
         return cleaned.build();
+    }
+
+    /** Blocks go by their place in a palette, so each state has to keep it. */
+    private static BinaryTag withoutStates(BinaryTag palette) {
+        return palette instanceof ListBinaryTag states && states.elementType() == BinaryTagTypes.COMPOUND
+                ? ListBinaryTag.from(states.stream().map(state -> isCommand((CompoundBinaryTag) state)
+                        ? CompoundBinaryTag.builder().putString("id", AIR).build() : state).toList())
+                : palette;
     }
 
     /** Empty when the value itself has to go. */
@@ -74,16 +95,21 @@ class CommandCleaner {
     }
 
     private static boolean holdsCommand(BinaryTag element) {
-        return element instanceof CompoundBinaryTag compound && HELD.stream().anyMatch(held -> isCommand(compound.getCompound(held)));
+        return element instanceof CompoundBinaryTag compound && HELD.stream()
+                .anyMatch(held -> isCommand(compound.getCompound(held)) || isCommand(compound.getString(held)));
     }
 
     private static boolean isHarmless(BinaryTag click) {
         return click instanceof CompoundBinaryTag compound && HARMLESS_CLICKS.contains(compound.getString("action"));
     }
 
-    /** Before Minecraft 1.21.5 text was JSON in a string. */
+    /** Before Minecraft 1.21.5 text was JSON in a string. Since 26.3 a block can be only its id. */
     private static StringBinaryTag cleanText(StringBinaryTag tag) {
         final String text = tag.value();
+        // Without the namespace it can be any word
+        if (text.startsWith("minecraft:") && isCommand(text)) {
+            return StringBinaryTag.stringBinaryTag(AIR);
+        }
         // A backslash can hide the word
         if (CLICKS.stream().noneMatch(text::contains) && !text.contains("\\u")) {
             return tag;

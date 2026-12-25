@@ -13,11 +13,18 @@
   "betterpvp-build.back": "Kembali",
   "betterpvp-build.cancel": "Batal",
   "betterpvp-build.uploads.title": "Muat naik",
-  "betterpvp-build.uploads.drop": "Lepaskan skema di sini",
+  "betterpvp-build.uploads.drop-world": "Lepaskan dunia",
+  "betterpvp-build.uploads.folder-or-zip": "Folder atau .zip",
+  "betterpvp-build.uploads.drop-schematic": "Lepaskan skema",
   "betterpvp-build.uploads.none": "Belum ada muat naik",
   "betterpvp-build.uploads.load": "Muatkan",
+  "betterpvp-build.uploads.visit": "Lawat",
   "betterpvp-build.uploads.waiting": "Menunggu",
+  "betterpvp-build.uploads.packing": "Memampatkan",
   "betterpvp-build.uploads.sending": "Menghantar %s%%",
   "betterpvp-build.uploads.checking": "Memeriksa",
-  "betterpvp-build.uploads.unreadable": "Fail tidak dapat dibaca"
+  "betterpvp-build.uploads.unreadable": "Fail tidak dapat dibaca",
+  "betterpvp-build.uploads.no-world": "Tiada dunia dalam folder ini",
+  "betterpvp-build.visit": "Melawat %s",
+  "betterpvp-build.visit.kind": "Dunia yang dimuat naik"
 }

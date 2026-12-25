@@ -37,16 +37,18 @@ class ModMessages implements PluginMessageListener {
     private final UploadReceiver receiver;
     private final UploadLibrary library;
     private final Clipboards clipboards;
+    private final Visits visits;
 
     @Inject
     ModMessages(BuildServerPlugin plugin, Builds builds, BuildEntrance entrance, UploadReceiver receiver,
-                UploadLibrary library, Clipboards clipboards) {
+                UploadLibrary library, Clipboards clipboards, Visits visits) {
         this.plugin = plugin;
         this.builds = builds;
         this.entrance = entrance;
         this.receiver = receiver;
         this.library = library;
         this.clipboards = clipboards;
+        this.visits = visits;
     }
 
     void register() {
@@ -73,8 +75,16 @@ class ModMessages implements PluginMessageListener {
             case CreateBuild create when create.getName() != null -> entrance.create(player, create.getName(), create.getFrom());
             case FindUploads find -> findUploads(player);
             case StartUpload start when start.getName() != null -> receiver.start(player, start);
-            case LoadUpload load when load.getId() != null -> Upload.of(load.getId()).ifPresent(upload -> clipboards.load(player, upload));
+            case LoadUpload load when load.getId() != null -> Upload.of(load.getId()).ifPresent(upload -> open(player, upload));
             case null, default -> { }
+        }
+    }
+
+    private void open(Player player, Upload upload) {
+        if (upload.isWorld()) {
+            visits.visit(player, upload);
+        } else {
+            clipboards.load(player, upload);
         }
     }
 
@@ -112,6 +122,10 @@ class ModMessages implements PluginMessageListener {
     }
 
     private void send(Player player, Object message) {
+        send(plugin, player, message);
+    }
+
+    static void send(BuildServerPlugin plugin, Player player, Object message) {
         player.sendPluginMessage(plugin, BuildModCodec.CHANNEL, BuildModCodec.encode(message));
     }
 

@@ -13,11 +13,18 @@
   "betterpvp-build.back": "Retour",
   "betterpvp-build.cancel": "Annuler",
   "betterpvp-build.uploads.title": "Fichiers envoyés",
-  "betterpvp-build.uploads.drop": "Déposez un schéma ici",
+  "betterpvp-build.uploads.drop-world": "Déposez un monde",
+  "betterpvp-build.uploads.folder-or-zip": "Dossier ou .zip",
+  "betterpvp-build.uploads.drop-schematic": "Déposez un schéma",
   "betterpvp-build.uploads.none": "Rien n'a encore été envoyé",
   "betterpvp-build.uploads.load": "Charger",
+  "betterpvp-build.uploads.visit": "Visiter",
   "betterpvp-build.uploads.waiting": "En attente",
+  "betterpvp-build.uploads.packing": "Compression",
   "betterpvp-build.uploads.sending": "Envoi %s%%",
   "betterpvp-build.uploads.checking": "Vérification",
-  "betterpvp-build.uploads.unreadable": "Impossible de lire le fichier"
+  "betterpvp-build.uploads.unreadable": "Impossible de lire le fichier",
+  "betterpvp-build.uploads.no-world": "Aucun monde dans ce dossier",
+  "betterpvp-build.visit": "Visite de %s",
+  "betterpvp-build.visit.kind": "Monde envoyé"
 }

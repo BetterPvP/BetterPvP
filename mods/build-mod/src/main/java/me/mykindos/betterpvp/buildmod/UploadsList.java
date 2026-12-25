@@ -18,7 +18,8 @@ final class UploadsList extends IronList<UploadsList.UploadRow> {
     private static final int PROBLEM = 0xFFE8963C;
 
     private final Consumer<Uploads.Upload> load;
-    private final ItemStack icon = new ItemStack(Items.STRUCTURE_BLOCK);
+    private final ItemStack world = new ItemStack(Items.GRASS_BLOCK);
+    private final ItemStack schematic = new ItemStack(Items.STRUCTURE_BLOCK);
 
     UploadsList(Minecraft client, int x, int y, int width, int height, Consumer<Uploads.Upload> load) {
         super(client, x, y, width, height);
@@ -34,8 +35,8 @@ final class UploadsList extends IronList<UploadsList.UploadRow> {
 
     abstract class UploadRow extends IronList<UploadRow>.Row {
 
-        final void extractName(GuiGraphicsExtractor graphics, String name, int right, int textY) {
-            graphics.fakeItem(icon, getX() + 3, getY() + 2);
+        final void extractName(GuiGraphicsExtractor graphics, boolean isWorld, String name, int right, int textY) {
+            graphics.fakeItem(isWorld ? world : schematic, getX() + 3, getY() + 2);
             graphics.text(minecraft.font, minecraft.font.plainSubstrByWidth(name, right - getX() - 24), getX() + 24, textY, PanelScreen.WHITE);
         }
     }
@@ -60,7 +61,7 @@ final class UploadsList extends IronList<UploadsList.UploadRow> {
             final Component text = file.getProblem() == null ? file.getProgress() : file.getProblem();
             final int textX = right - 6 - minecraft.font.width(text);
             graphics.text(minecraft.font, text, textX, textY, file.getProblem() == null ? PanelScreen.GRAY : PROBLEM);
-            extractName(graphics, file.getName(), textX - 6, textY);
+            extractName(graphics, file.isWorld(), file.getName(), textX - 6, textY);
         }
 
         @Override
@@ -86,14 +87,15 @@ final class UploadsList extends IronList<UploadsList.UploadRow> {
 
         @Override
         void extractInside(GuiGraphicsExtractor graphics, int right, int textY, boolean marked) {
-            final Component action = Component.translatable("betterpvp-build.uploads.load");
+            final boolean isWorld = Uploads.Upload.WORLD.equals(upload.getKind());
+            final Component action = Component.translatable("betterpvp-build.uploads." + (isWorld ? "visit" : "load"));
             final int buttonX = right - 14 - Math.max(40, minecraft.font.width(action));
             graphics.fill(buttonX, getY() + 2, right - 2, getY() + ROW - 5, PanelScreen.EDGE);
             graphics.fill(buttonX + 1, getY() + 3, right - 3, getY() + ROW - 6, marked ? PanelScreen.IRON : BUTTON);
             graphics.centeredText(minecraft.font, action, (buttonX + right - 2) / 2, textY, PanelScreen.WHITE);
             final String size = sizeOf(upload.getSize());
             final int nameEnd = Math.min(getX() + 24 + minecraft.font.width(upload.getName()), buttonX - 14 - minecraft.font.width(size));
-            extractName(graphics, upload.getName(), nameEnd, textY);
+            extractName(graphics, isWorld, upload.getName(), nameEnd, textY);
             graphics.text(minecraft.font, size, nameEnd + 7, textY, PanelScreen.GRAY);
         }
 

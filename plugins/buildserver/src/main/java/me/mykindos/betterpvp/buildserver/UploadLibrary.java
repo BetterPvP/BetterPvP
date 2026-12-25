@@ -55,7 +55,7 @@ class UploadLibrary {
     CompletableFuture<Void> add(String name, Path file) {
         final int version = plugin.getServer().getUnsafe().getDataVersion();
         final CompletableFuture<Upload> kept = CompletableFuture.supplyAsync(() -> check(name, file, version), checks)
-                .thenCompose(upload -> store.save(upload.entry(), folderOf(upload)).thenApply(done -> upload)
+                .thenCompose(upload -> store.saveLarge(upload.entry(), folderOf(upload)).thenApply(done -> upload)
                         .whenComplete((done, error) -> delete(folderOf(upload))))
                 .whenComplete((upload, error) -> delete(file));
         saved = CompletableFuture.allOf(saved, kept.handle((upload, error) -> null));
@@ -68,11 +68,15 @@ class UploadLibrary {
     /** The schematic of an upload, or a failure when there is none. Its folder is for the caller to delete. */
     CompletableFuture<Path> fetch(Upload upload) {
         final Path folder = folderOf(upload);
-        return store.load(upload.entry(), folder).thenApply(found -> {
+        return fetch(upload, folder).thenApply(done -> folder.resolve(SCHEMATIC));
+    }
+
+    /** Fills a folder with an upload's files, or fails when there is none. */
+    CompletableFuture<Void> fetch(Upload upload, Path folder) {
+        return store.load(upload.entry(), folder).thenAccept(found -> {
             if (!found) {
                 throw new IllegalStateException("The store has no " + upload.entry());
             }
-            return folder.resolve(SCHEMATIC);
         });
     }
 
@@ -87,9 +91,19 @@ class UploadLibrary {
 
     private Upload check(String name, Path file, int version) {
         try {
-            final Upload upload = new Upload(Uploads.Upload.SCHEMATIC, System.currentTimeMillis(), Files.size(file), Upload.nameOf(name));
-            final SchematicFile cleaned = SchematicFile.read(file, version);
-            cleaned.write(Files.createDirectories(folderOf(upload)).resolve(SCHEMATIC));
+            final String kind = WorldFile.isZip(file) ? Uploads.Upload.WORLD : Uploads.Upload.SCHEMATIC;
+            final Upload upload = new Upload(kind, System.currentTimeMillis(), Files.size(file), Upload.nameOf(name));
+            final Path folder = Files.createDirectories(folderOf(upload));
+            try {
+                if (upload.isWorld()) {
+                    WorldFile.read(file, folder, version);
+                } else {
+                    SchematicFile.read(file, version).write(folder.resolve(SCHEMATIC));
+                }
+            } catch (IOException | RuntimeException e) {
+                delete(folder);
+                throw e;
+            }
             return upload;
         } catch (IOException e) {
             throw new CompletionException(e);

@@ -2,7 +2,11 @@ package me.mykindos.betterpvp.buildserver;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.papermc.paper.entity.TeleportFlag;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -16,18 +20,25 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
+import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
 import me.mykindos.betterpvp.buildmod.protocol.UploadPart;
 import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
+import me.mykindos.betterpvp.buildmod.protocol.Visit;
 import net.kyori.adventure.nbt.BinaryTagIO;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
+import net.kyori.adventure.text.Component;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -71,7 +82,8 @@ class UploadsTest {
         server = MockBukkit.mock(new ServerMock() {
             @Override
             public World createWorld(WorldCreator creator) {
-                final WorldMock world = new BuildsTest.SavedWorld(creator, disk.resolve(creator.key().getKey()));
+                final WorldMock world = new BuildsTest.SavedWorld(creator, disk.resolve("dimensions")
+                        .resolve(creator.key().getNamespace()).resolve(creator.key().getKey()));
                 addWorld(world);
                 return world;
             }
@@ -85,6 +97,11 @@ class UploadsTest {
             @Override
             public void sendPluginMessage(Plugin source, String channel, byte[] message) {
                 sent.add(BuildModCodec.decode(message).orElseThrow());
+            }
+
+            @Override
+            public CompletableFuture<Boolean> teleportAsync(Location location, PlayerTeleportEvent.TeleportCause cause, TeleportFlag... flags) {
+                return CompletableFuture.completedFuture(teleport(location, cause));
             }
         };
         player.addAttachment(plugin, Builders.PERMISSION, mayBuild);
@@ -218,12 +235,59 @@ class UploadsTest {
         assertEquals(1, store.saves.stream().filter(entry -> Upload.of(entry).isPresent()).count());
     }
 
+    @Test
+    @DisplayName("a world is visited as a spectator, and is fetched again for the next visitor")
+    void visitsWorld() throws IOException {
+        final byte[] region = Worlds.region(0, 2, Worlds.pack(Worlds.chunk(1)));
+        assertEquals(UploadStatus.DONE, upload("spawn_final.zip", Worlds.zip(Map.of("level.dat", Worlds.level(1), "region/r.0.0.mca", region))).getState());
+        final Uploads.Upload upload = list().getFirst();
+        assertEquals(Uploads.Upload.WORLD, upload.getKind());
+        final World lobby = builder.getWorld();
+
+        visit(upload);
+        final World world = builder.getWorld();
+        assertEquals(Upload.WORLDS, world.getKey().getNamespace());
+        assertEquals(new Location(world, 8.5, 70, -2.5), builder.getLocation());
+        assertEquals(GameMode.SPECTATOR, builder.getGameMode());
+        assertEquals(new Visit("spawn_final"), sent.getLast());
+        Files.writeString(world.getWorldPath().resolve("region/r.0.0.mca"), "changed");
+
+        builder.teleport(lobby.getSpawnLocation());
+        server.getScheduler().performTicks(3);
+        assertEquals(GameMode.CREATIVE, builder.getGameMode());
+        assertEquals(new Visit(null), sent.getLast());
+        assertNull(server.getWorld(world.getKey()));
+        assertFalse(Files.exists(world.getWorldPath()));
+
+        visit(upload);
+        assertTrue(Files.size(builder.getWorld().getWorldPath().resolve("region/r.0.0.mca")) > 8192);
+    }
+
+    @Test
+    @DisplayName("an upload that is gone can't be visited")
+    void visitsNothing() {
+        final World lobby = builder.getWorld();
+        tell(builder, new LoadUpload(new Upload(Uploads.Upload.WORLD, 1, 2, "gone").entry()));
+        assertEquals(lobby, builder.getWorld());
+        assertEquals("Opening gone", plain(builder.nextComponentMessage()));
+        assertEquals("Could not open gone. Try again in a moment", plain(builder.nextComponentMessage()));
+    }
+
+    private void visit(Uploads.Upload upload) {
+        tell(builder, new LoadUpload(upload.getId()));
+        server.getScheduler().performTicks(3);
+    }
+
+    private String plain(Component message) {
+        return BuildTranslations.plain(builder, message);
+    }
+
     static Stream<Arguments> refused() {
         final CompoundBinaryTag ship = ship(1).getCompound("Schematic");
         return Stream.of(
                 Arguments.of("a file that is no NBT", "Hello".getBytes(StandardCharsets.UTF_8), "Broken or too large"),
                 Arguments.of("half a file", Arrays.copyOf(file("", ship(1)), 60), "Broken or too large"),
-                Arguments.of("other NBT", file("", CompoundBinaryTag.builder().putString("a", "b").build()), "Not a schematic"),
+                Arguments.of("other NBT", file("", CompoundBinaryTag.builder().putString("a", "b").build()), "Not a world or a schematic"),
                 Arguments.of("a newer version", file("", ship(Integer.MAX_VALUE)), "From a newer Minecraft version"),
                 Arguments.of("less blocks than it says", file("", CompoundBinaryTag.builder()
                         .put("Schematic", ship.putShort("Width", (short) 5)).build()), "Broken or too large"),
@@ -250,8 +314,8 @@ class UploadsTest {
     @Test
     @DisplayName("the size is limited")
     void largest() {
-        tell(builder, new StartUpload(1, "ship.schem", (50L << 20) + 1));
-        assertEquals("Larger than 50 MB", ((UploadStatus) sent.getLast()).getProblem());
+        tell(builder, new StartUpload(1, "ship.schem", (500L << 20) + 1));
+        assertEquals("Larger than 500 MB", ((UploadStatus) sent.getLast()).getProblem());
     }
 
     @Test

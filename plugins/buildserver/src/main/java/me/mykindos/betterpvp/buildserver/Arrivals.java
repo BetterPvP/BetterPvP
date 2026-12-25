@@ -79,9 +79,9 @@ class Arrivals implements Listener {
                 });
     }
 
-    /** Someone who already went to a build of their choice stays there. */
+    /** Someone who already went somewhere stays there. */
     private void returnTo(Player player, Location place) {
-        if (player.isOnline() && BuildNames.of(player.getWorld()).isEmpty()) {
+        if (player.isOnline() && player.getWorld().equals(lobby.getSpawn().getWorld())) {
             player.teleportAsync(place).thenAccept(moved -> player.setFlying(true));
         }
     }

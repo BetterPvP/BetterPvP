@@ -13,6 +13,7 @@ public class Uploads {
     public static class Upload {
 
         public static final String SCHEMATIC = "schematic";
+        public static final String WORLD = "world";
 
         /** What {@link LoadUpload} names it by. Two uploads can have the same name. */
         String id;

@@ -2,10 +2,12 @@ package me.mykindos.betterpvp.buildserver;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.zip.GZIPInputStream;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.nbt.BinaryTagIO;
@@ -28,7 +30,7 @@ class SchematicFile {
     }
 
     static SchematicFile read(Path upload, int newestVersion) throws UploadRefusedException {
-        final CompoundBinaryTag file = BoundedNbt.read(upload);
+        final CompoundBinaryTag file = BoundedNbt.read(() -> new GZIPInputStream(Files.newInputStream(upload), 1 << 16));
         // The newest format has an unnamed tag around it
         final boolean wrapped = file.contains(ROOT, BinaryTagTypes.COMPOUND);
         final CompoundBinaryTag schematic = wrapped ? file.getCompound(ROOT) : file;
@@ -59,13 +61,7 @@ class SchematicFile {
         if (blocks.length != volume) {
             throw new UploadRefusedException("broken");
         }
-        for (int i = 0; i < blocks.length; i++) {
-            switch (Byte.toUnsignedInt(blocks[i])) {
-                case 137, 210, 211 -> blocks[i] = 0;
-                default -> { }
-            }
-        }
-        return blocks;
+        return CommandCleaner.withoutNumbers(blocks);
     }
 
     /** The palette gives each block state a number, and the data lists those numbers. */

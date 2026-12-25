@@ -12,18 +12,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Takes files that are dropped on the game, and lists what was uploaded. */
+/** Takes files and folders that are dropped on the game, and lists what was uploaded. */
 final class UploadsScreen extends PanelScreen {
 
     private static final int ROW = 20;
     private static final int GAP = 6;
     private static final int BOX = 62;
+    private static final int BOX_GAP = 10;
     private static final int DASH = 6;
     private static final int BOX_FILL = 0xFF0B0909;
     private static final int BOX_EDGE = 0xFFBE652C;
 
     private final Outbox outbox;
-    private final ItemStack icon = new ItemStack(Items.STRUCTURE_BLOCK);
+    private final ItemStack world = new ItemStack(Items.GRASS_BLOCK);
+    private final ItemStack schematic = new ItemStack(Items.STRUCTURE_BLOCK);
     private List<Uploads.Upload> uploads = List.of();
     private UploadsList list;
 
@@ -81,10 +83,19 @@ final class UploadsScreen extends PanelScreen {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractBackground(graphics, mouseX, mouseY, delta);
-        final int x = left + PADDING;
-        final int right = left + panelWidth - PADDING;
+        final int boxWidth = (panelWidth - 2 * PADDING - BOX_GAP) / 2;
+        box(graphics, left + PADDING, boxWidth, world, "betterpvp-build.uploads.drop-world",
+                Component.translatable("betterpvp-build.uploads.folder-or-zip"));
+        box(graphics, left + panelWidth - PADDING - boxWidth, boxWidth, schematic, "betterpvp-build.uploads.drop-schematic",
+                Component.literal(".schem, .schematic"));
+    }
+
+    /** They only say what can be dropped, which works anywhere on the screen. */
+    private void box(GuiGraphicsExtractor graphics, int x, int boxWidth, ItemStack icon, String title, Component files) {
+        final int right = x + boxWidth;
         final int y = boxTop();
         final int bottom = y + BOX;
+        final int middle = x + boxWidth / 2;
         graphics.fill(x, y, right, bottom, BOX_FILL);
         for (int dash = x; dash < right; dash += 2 * DASH) {
             graphics.fill(dash, y, Math.min(right, dash + DASH), y + 1, BOX_EDGE);
@@ -94,8 +105,8 @@ final class UploadsScreen extends PanelScreen {
             graphics.fill(x, dash, x + 1, Math.min(bottom, dash + DASH), BOX_EDGE);
             graphics.fill(right - 1, dash, right, Math.min(bottom, dash + DASH), BOX_EDGE);
         }
-        graphics.fakeItem(icon, width / 2 - 8, y + 8);
-        graphics.centeredText(font, Component.translatable("betterpvp-build.uploads.drop"), width / 2, y + 31, WHITE);
-        graphics.centeredText(font, ".schem, .schematic", width / 2, y + 45, GRAY);
+        graphics.fakeItem(icon, middle - 8, y + 8);
+        graphics.centeredText(font, Component.translatable(title), middle, y + 31, WHITE);
+        graphics.centeredText(font, files, middle, y + 45, GRAY);
     }
 }

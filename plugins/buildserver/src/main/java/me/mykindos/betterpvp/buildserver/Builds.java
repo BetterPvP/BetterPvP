@@ -178,8 +178,7 @@ class Builds {
         return plugin.getDataPath().resolve("builds").resolve(BuildNames.world(name).getKey());
     }
 
-    /** Where the server keeps the world: dimensions/<namespace>/<name>, beside the lobby's namespace. */
     private Path folderOf(String name) {
-        return lobby.getFolder().getParent().resolveSibling(BuildNames.NAMESPACE).resolve(BuildNames.world(name).getKey());
+        return lobby.folderOf(BuildNames.world(name));
     }
 }

@@ -13,11 +13,18 @@
   "betterpvp-build.back": "返回",
   "betterpvp-build.cancel": "取消",
   "betterpvp-build.uploads.title": "上传文件",
-  "betterpvp-build.uploads.drop": "将结构图拖到这里",
+  "betterpvp-build.uploads.drop-world": "拖入世界",
+  "betterpvp-build.uploads.folder-or-zip": "文件夹或 .zip",
+  "betterpvp-build.uploads.drop-schematic": "拖入结构图",
   "betterpvp-build.uploads.none": "还没有上传任何文件",
   "betterpvp-build.uploads.load": "加载",
+  "betterpvp-build.uploads.visit": "参观",
   "betterpvp-build.uploads.waiting": "等待中",
+  "betterpvp-build.uploads.packing": "正在打包",
   "betterpvp-build.uploads.sending": "发送中 %s%%",
   "betterpvp-build.uploads.checking": "检查中",
-  "betterpvp-build.uploads.unreadable": "无法读取文件"
+  "betterpvp-build.uploads.unreadable": "无法读取文件",
+  "betterpvp-build.uploads.no-world": "此文件夹中没有世界",
+  "betterpvp-build.visit": "正在参观 %s",
+  "betterpvp-build.visit.kind": "已上传的世界"
 }

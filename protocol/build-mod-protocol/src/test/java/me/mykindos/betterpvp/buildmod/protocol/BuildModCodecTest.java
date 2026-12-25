@@ -17,7 +17,9 @@ class BuildModCodecTest {
     @DisplayName("every message arrives as it was sent")
     void roundTrips() {
         final List<Object> messages = List.of(new Hello(3), new Press(Press.LEAVE),
-                new Buttons(List.of(new Buttons.Button(Press.LEAVE, "minecraft:oak_door", "Verlassen"))));
+                new Buttons(List.of(new Buttons.Button(Press.LEAVE, "minecraft:oak_door", "Verlassen"))),
+                new OpenScreen(OpenScreen.BUILDS), new FindBuilds("spawn", 50), new EnterBuild("spawn"),
+                new BuildPage("spawn", 50, 51, List.of(new BuildPage.Build("spawn", List.of("Mira")))));
         for (Object message : messages) {
             assertEquals(Optional.of(message), BuildModCodec.decode(BuildModCodec.encode(message)));
         }

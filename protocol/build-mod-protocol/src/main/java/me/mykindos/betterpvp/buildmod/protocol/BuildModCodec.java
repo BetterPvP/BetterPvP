@@ -19,7 +19,11 @@ public final class BuildModCodec {
     private static final Map<String, Class<?>> TYPES = Map.of(
             "hello", Hello.class,
             "buttons", Buttons.class,
-            "press", Press.class);
+            "press", Press.class,
+            "open-screen", OpenScreen.class,
+            "find-builds", FindBuilds.class,
+            "build-page", BuildPage.class,
+            "enter-build", EnterBuild.class);
 
     private BuildModCodec() {
     }

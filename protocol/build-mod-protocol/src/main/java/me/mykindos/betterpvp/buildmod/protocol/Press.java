@@ -10,6 +10,8 @@ public class Press {
     public static final String BUILD_SERVER = "build-server";
     /** Leaves the build server. Answered by the proxies. */
     public static final String LEAVE = "leave";
+    /** Opens the list of builds. Answered by the build server. */
+    public static final String BUILDS = "builds";
 
     String action;
 }

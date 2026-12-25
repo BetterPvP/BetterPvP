@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.buildserver;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -10,9 +11,16 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
+import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
+import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
+import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
+import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
+import me.mykindos.betterpvp.buildmod.protocol.Press;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.Difficulty;
@@ -21,6 +29,7 @@ import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -83,10 +92,20 @@ class BuildsTest {
     }
 
     private PlayerMock join(String name) {
+        return join(name, new ArrayList<>());
+    }
+
+    /** @param sent gets what the server tells the player's mod */
+    private PlayerMock join(String name, List<Object> sent) {
         final PlayerMock player = new PlayerMock(server, name, UUID.nameUUIDFromBytes(name.getBytes())) {
             @Override
             public void kick(Component reason, PlayerKickEvent.Cause cause) {
                 // Stays, so the test can look at where they were
+            }
+
+            @Override
+            public void sendPluginMessage(Plugin source, String channel, byte[] message) {
+                sent.add(BuildModCodec.decode(message).orElseThrow());
             }
 
             /** MockBukkit has none. */
@@ -116,6 +135,69 @@ class BuildsTest {
             key = ((TranslatableComponent) message).key();
         }
         return key;
+    }
+
+    private Object ask(PlayerMock player, List<Object> sent, Object message) {
+        sent.clear();
+        server.getMessenger().dispatchIncomingMessage(player, BuildModCodec.CHANNEL, BuildModCodec.encode(message));
+        settle();
+        return sent.isEmpty() ? null : sent.getFirst();
+    }
+
+    @Test
+    @DisplayName("the mod lists the builds with who is in them, a page at a time, and opens the one that was picked")
+    void answersTheModsList() {
+        final List<Object> sent = new ArrayList<>();
+        final PlayerMock mira = join("Mira", sent);
+        builds(mira, "new castle");
+        for (int index = 10; index < 70; index++) {
+            builds(mira, "new tower-" + index);
+        }
+
+        assertEquals(new OpenScreen(OpenScreen.BUILDS), ask(mira, sent, new Press(Press.BUILDS)));
+        final BuildPage first = (BuildPage) ask(mira, sent, new FindBuilds("Tower", 0));
+        assertEquals(60, first.getTotal());
+        assertEquals(50, first.getBuilds().size());
+        assertEquals(new BuildPage.Build("tower-10", List.of()), first.getBuilds().getFirst());
+        final BuildPage second = (BuildPage) ask(mira, sent, new FindBuilds("Tower", 50));
+        assertEquals(10, second.getBuilds().size());
+        assertEquals(new BuildPage.Build("tower-69", List.of("Mira")), second.getBuilds().getLast());
+
+        ask(mira, sent, new EnterBuild("castle"));
+        assertEquals("castle", Builds.nameOf(mira.getWorld()).orElseThrow());
+
+        mira.addAttachment(plugin, Builders.PERMISSION, false);
+        assertNull(ask(mira, sent, new FindBuilds("", 0)));
+    }
+
+    @Test
+    @DisplayName("the mod's list is read again when the store was down")
+    void readsTheListAgain() {
+        builds(join("Mira"), "new castle");
+        store.down = true;
+        restart();
+        final List<Object> sent = new ArrayList<>();
+        final PlayerMock mira = join("Mira", sent);
+        lastMessage(mira);
+
+        assertNull(ask(mira, sent, new FindBuilds("", 0)));
+        assertEquals("buildserver.build.list-failed", lastMessage(mira));
+
+        store.down = false;
+        assertEquals(new BuildPage("", 0, 1, List.of(new BuildPage.Build("castle", List.of()))),
+                ask(mira, sent, new FindBuilds("", 0)));
+    }
+
+    @Test
+    @DisplayName("someone who waits for a build can't ask for another one")
+    void opensOneAtATime() {
+        final PlayerMock mira = join("Mira");
+        assertTrue(server.dispatchCommand(mira, "builds new castle"));
+        assertTrue(server.dispatchCommand(mira, "builds new tower"));
+        settle();
+        assertEquals("castle", Builds.nameOf(mira.getWorld()).orElseThrow());
+        builds(mira, "new tower");
+        assertEquals("tower", Builds.nameOf(mira.getWorld()).orElseThrow());
     }
 
     @Test

@@ -101,6 +101,26 @@ class DefaultWorldTest {
         assertTrue(exists("worlds/spawn/dimensions/minecraft/overworld/dataPoints.json"));
     }
 
+    @Test
+    @DisplayName("a published map's datapacks are left out, and those of the all-in-one server's own world stay")
+    void datapacks() throws Exception {
+        write("worlds/bossworld/level.dat");
+        write("worlds/bossworld/region/r.0.0.mca");
+        write("worlds/bossworld/datapacks/old/pack.mcmeta");
+        write("worlds/spawn/datapacks/old/pack.mcmeta");
+        write("worlds/world/datapacks/own/pack.mcmeta");
+
+        assertEquals(0, run("event"), errors());
+        assertEquals(0, run("spawn"), errors());
+        assertEquals(0, run("all"), errors());
+
+        assertFalse(exists("worlds/bossworld/datapacks"));
+        assertTrue(exists("worlds/bossworld/level.dat"));
+        assertTrue(exists("worlds/bossworld/region/r.0.0.mca"));
+        assertFalse(exists("worlds/spawn/datapacks"));
+        assertTrue(exists("worlds/world/datapacks/own/pack.mcmeta"));
+    }
+
     private int run(String role) throws IOException, InterruptedException {
         return new ProcessBuilder("bash", IMAGE.resolve("default-world.sh").toString(), role,
                 IMAGE.resolve("default-worlds.json").toString())

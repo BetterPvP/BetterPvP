@@ -22,10 +22,17 @@ if [[ $level == void ]]; then
   set_property generator-settings '{"layers":[],"biome":"minecraft:the_void"}'
 fi
 
+map=worlds/$level
+
+# The game loads datapacks only from the world it starts on, and doesn't start at all when one is in a format it no longer
+# reads. Published maps can carry an old one from the tool that made them. 'world' is a server's own, not a published map.
+if [[ $level != world ]]; then
+  rm -rf "$map/datapacks"
+fi
+
 # A map in the older folder layout has its region folder at the top, and Paper converts it on the first start. It leaves
 # files behind that are not Minecraft's own, such as Mapper's data points, so those are copied to where the converted map
 # will be. The old region folder is still there after a conversion that was cut short, which then starts over.
-map=worlds/$level
 if [[ -d $map/region ]]; then
   converted=$map/dimensions/minecraft/overworld
   rm -rf "$map"/dimensions/minecraft/{overworld,the_nether,the_end}

@@ -121,7 +121,7 @@ An image build that pins assets fails when `worlds.json` names a world that is n
 
 `default-worlds.json` names the world Paper starts on for each role, which is where players are while nothing else has placed them. It is always loaded and can't be unloaded, so a role that runs one map starts on that map: a spawn server on `spawn`, an event server on `bossworld`. The other roles open their worlds as they are needed and start on `void`, an empty world. Roles `all` and `build` start on `world`. A role that is not in the file does not start.
 
-`default-world.sh` writes the name to `level-name` in `server.properties`. A map in the older folder layout is converted by Paper on its first start, and the script first copies the files Paper would leave behind, such as `dataPoints.json`, to where the converted map is. Paper generates terrain for a map that is not there, so a role that starts on a published map needs it in `worlds.json` too.
+`default-world.sh` writes the name to `level-name` in `server.properties`. A map in the older folder layout is converted by Paper on its first start, and the script first copies the files Paper would leave behind, such as `dataPoints.json`, to where the converted map is. It also removes the map's `datapacks` folder, since the game only loads datapacks from the world it starts on and an outdated one stops the server. Paper generates terrain for a map that is not there, so a role that starts on a published map needs it in `worlds.json` too.
 
 A player who ends up in the void, because the world they were in closed, is sent to the spawn after 15 seconds.
 

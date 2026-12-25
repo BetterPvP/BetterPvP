@@ -224,7 +224,9 @@ class BuildServerPluginTest {
         final List<Object> sent = new ArrayList<>();
         final PlayerMock builder = joinWithMod("Mira", true, sent);
         sayHello(builder);
-        assertEquals(List.of(new Buttons(List.of(new Buttons.Button(Press.LEAVE, "minecraft:oak_door", "Leave")))), sent);
+        assertEquals(List.of(new Buttons(List.of(
+                new Buttons.Button(Press.BUILDS, "minecraft:grass_block", "Builds"),
+                new Buttons.Button(Press.LEAVE, "minecraft:oak_door", "Leave")))), sent);
 
         sent.clear();
         sayHello(joinWithMod("Guest", false, sent));

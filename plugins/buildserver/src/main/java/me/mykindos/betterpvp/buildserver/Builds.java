@@ -35,6 +35,7 @@ class Builds {
     private final Executor main;
     private final Map<String, CompletableFuture<Optional<OpenBuild>>> open = new HashMap<>();
     private volatile Set<String> names = Set.of();
+    private CompletableFuture<Set<String>> listing;
 
     @Inject
     Builds(BuildServerPlugin plugin, Lobby lobby, BuildStore store) {
@@ -42,10 +43,7 @@ class Builds {
         this.lobby = lobby;
         this.store = store;
         this.main = plugin.getServer().getScheduler().getMainThreadExecutor(plugin);
-        fetchNames().exceptionally(error -> {
-            plugin.getSLF4JLogger().error("Could not read the list of builds", error);
-            return null;
-        });
+        this.listing = readNames();
     }
 
     static boolean isName(String name) {
@@ -55,6 +53,14 @@ class Builds {
     /** The name of the build a world belongs to. */
     static Optional<String> nameOf(World world) {
         return Optional.of(world.getKey()).filter(key -> key.getNamespace().equals(NAMESPACE)).map(NamespacedKey::getKey);
+    }
+
+    /** The names once the store has been read. Reads it again when that failed. */
+    CompletableFuture<Collection<String>> list() {
+        if (listing.isCompletedExceptionally()) {
+            listing = readNames();
+        }
+        return listing.thenApplyAsync(read -> getNames(), main);
     }
 
     /** The builds' names as last read, for tab completion. */
@@ -113,6 +119,14 @@ class Builds {
 
     private OpenBuild opened(String name, World world) {
         return new OpenBuild(world, ENTRY + name, copyOf(name), store, main, plugin.getSLF4JLogger());
+    }
+
+    private CompletableFuture<Set<String>> readNames() {
+        return fetchNames().whenComplete((read, error) -> {
+            if (error != null) {
+                plugin.getSLF4JLogger().error("Could not read the list of builds", error);
+            }
+        });
     }
 
     private CompletableFuture<Set<String>> fetchNames() {

@@ -4,8 +4,14 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.function.Consumer;
+import java.util.stream.IntStream;
+import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
+import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
+import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -14,11 +20,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerCon
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 
-/** Starts the game with the mod, joins a server that plays the part of ours and uses the buttons it sends. */
-public final class EscapeMenuTest implements FabricClientGameTest {
+/** Starts the game with the mod, joins a server that plays the part of ours and uses what it sends. */
+public final class BuildModTest implements FabricClientGameTest {
 
     private final BlockingQueue<Object> received = new LinkedBlockingQueue<>();
 
@@ -53,12 +60,73 @@ public final class EscapeMenuTest implements FabricClientGameTest {
                 context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
                 expect("the press", new Press("two"), take(context));
                 expect("an open screen after the press", null, context.computeOnClient(client -> client.gui.screen()));
+
+                useTheList(context, server, connection);
             }
             try (TestDedicatedServerConnection connection = server.connect()) {
                 connection.waitForChunksDownload();
                 expect("buttons after joining again", List.of(), labels(context));
             }
         }
+    }
+
+    /** Two hundred builds, of which the client only asks for the pages it shows. */
+    private void useTheList(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+        final Consumer<Object> send = message -> server.runOnServer(running ->
+                ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(message)));
+        send.accept(new OpenScreen(OpenScreen.BUILDS));
+        expect("the first request", new FindBuilds("", 0), take(context));
+        send.accept(page("", 0, 200));
+        context.waitTicks(5);
+        context.takeScreenshot("builds");
+        expect("requests before scrolling", List.of(), List.copyOf(received));
+
+        context.runOnClient(client -> list(client).setScrollAmount(list(client).maxScrollAmount()));
+        expect("the request after scrolling down", new FindBuilds("", 150), take(context));
+        send.accept(page("", 150, 200));
+        context.waitTicks(5);
+        context.takeScreenshot("builds-end");
+
+        // A build went away meanwhile
+        send.accept(page("", 150, 199));
+        expect("the list from the start", new FindBuilds("", 0), take(context));
+        send.accept(page("", 0, 199));
+        expect("the page that was open", new FindBuilds("", 150), take(context));
+
+        context.getInput().typeChars("a");
+        expect("the search", new FindBuilds("a", 0), take(context));
+        send.accept(page("", 0, 200));
+        send.accept(new BuildPage("a", 0, 1, List.of(new BuildPage.Build("broken", null))));
+        send.accept(new BuildPage("a", 0, 0, List.of()));
+        context.waitTicks(5);
+        context.takeScreenshot("builds-none");
+        expect("rows without a match", 0, context.<Integer, RuntimeException>computeOnClient(client -> list(client).children().size()));
+
+        send.accept(new BuildPage("a", 0, 1, List.of(new BuildPage.Build("castle", List.of()))));
+        context.waitTicks(5);
+        final double[] row = context.computeOnClient(client -> {
+            final double scale = client.getWindow().getGuiScale();
+            return new double[]{(list(client).getX() + 60) * scale, (list(client).getY() + 12) * scale};
+        });
+        context.getInput().setCursorPos(row[0], row[1]);
+        context.waitTicks(3);
+        context.takeScreenshot("builds-hover");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(3);
+        expect("what a right click does", List.of(), List.copyOf(received));
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        expect("the build that was clicked", new EnterBuild("castle"), take(context));
+    }
+
+    private static BuildPage page(String search, int offset, int total) {
+        return new BuildPage(search, offset, total, IntStream.range(offset, Math.min(offset + 50, total))
+                .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : List.of()))
+                .toList());
+    }
+
+    private static BuildsList list(Minecraft client) {
+        return client.gui.screen().children().stream().filter(BuildsList.class::isInstance).map(BuildsList.class::cast)
+                .findAny().orElseThrow();
     }
 
     private Object take(ClientGameTestContext context) {

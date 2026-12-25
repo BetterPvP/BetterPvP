@@ -30,6 +30,11 @@ there. A `Press` names the action of the button. The proxies answer Build server
 Someone without `betterpvp.build.join` gets no answer, and every `Press` checks it again. The messages are JSON, and
 both sides skip types and fields they don't know. `Hello` carries the mod's protocol number.
 
+The Builds button is a `Press` that `ModMessages` answers with `OpenScreen`. The screen asks for the builds with
+`FindBuilds`, which holds the search, and gets 50 at a time in a `BuildPage`. It shows a row for every match at once and asks
+for another page when one of its rows scrolls into view. Picking one sends `EnterBuild`, which does the same as
+`/builds open`. Buttons get their text from the server, and the screens have their own language files.
+
 ## Builds
 
 Each build is a world `build:<name>`. `Builds` fetches it when someone opens it, and everyone who opens it is in the same

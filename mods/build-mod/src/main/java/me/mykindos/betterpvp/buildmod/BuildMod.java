@@ -1,8 +1,10 @@
 package me.mykindos.betterpvp.buildmod;
 
 import java.util.List;
+import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -10,6 +12,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
@@ -42,8 +45,13 @@ public final class BuildMod implements ClientModInitializer {
     }
 
     private void receive(Object message) {
+        final Minecraft client = Minecraft.getInstance();
         if (message instanceof Buttons shown && shown.getButtons() != null) {
             buttons = shown.getButtons().stream().filter(BuildMod::isUsable).toList();
+        } else if (message instanceof OpenScreen open && OpenScreen.BUILDS.equals(open.getScreen())) {
+            client.gui.setScreen(new BuildsScreen());
+        } else if (message instanceof BuildPage page && client.gui.screen() instanceof BuildsScreen builds) {
+            builds.show(page);
         }
     }
 

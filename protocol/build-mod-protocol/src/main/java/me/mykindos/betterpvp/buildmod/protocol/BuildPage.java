@@ -1,0 +1,25 @@
+package me.mykindos.betterpvp.buildmod.protocol;
+
+import java.util.List;
+import lombok.Value;
+
+/** Part of the list of builds, in answer to {@link FindBuilds}. */
+@Value
+public class BuildPage {
+
+    /** The search this answers. */
+    String search;
+    /** Where in the results this page starts. */
+    int offset;
+    /** How many builds match in all. */
+    int total;
+    List<Build> builds;
+
+    @Value
+    public static class Build {
+
+        String name;
+        /** Who is in it now. */
+        List<String> people;
+    }
+}

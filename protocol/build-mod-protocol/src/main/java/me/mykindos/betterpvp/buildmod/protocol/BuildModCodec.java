@@ -39,7 +39,17 @@ public final class BuildModCodec {
             Map.entry("enter-structure", EnterStructure.class),
             Map.entry("publish-structures", PublishStructures.class),
             Map.entry("create-plot", CreatePlot.class),
-            Map.entry("resize-plot", ResizePlot.class));
+            Map.entry("resize-plot", ResizePlot.class),
+            Map.entry("datapoint-types", DatapointTypeList.class),
+            Map.entry("find-datapoints", FindDatapoints.class),
+            Map.entry("datapoints", Datapoints.class),
+            Map.entry("put-datapoint", PutDatapoint.class),
+            Map.entry("datapoint-answer", DatapointAnswer.class),
+            Map.entry("datapoint-changed", DatapointChanged.class),
+            Map.entry("remove-datapoint", RemoveDatapoint.class),
+            Map.entry("datapoint-removed", DatapointRemoved.class),
+            Map.entry("find-choices", FindChoices.class),
+            Map.entry("choices", Choices.class));
 
     private BuildModCodec() {
     }

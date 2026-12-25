@@ -63,13 +63,18 @@ class MapperFiles {
         }
     }
 
-    /** Mapper takes a file that it can't read for one without datapoints. Writing that back would drop them all. */
-    private static List<Region> readableDatapoints(World world) throws IOException {
-        datapointsIn(world.getWorldPath());
-        return allDatapoints(world);
+    /** Mapper leaves out what it can't read, which can be the whole file. Writing the rest back would drop it. */
+    static List<Region> readableDatapoints(World world) throws IOException {
+        final Path file = world.getWorldPath().resolve(DATAPOINTS);
+        final int saved = Files.exists(file) ? JsonParser.parseString(Files.readString(file)).getAsJsonArray().size() : 0;
+        final List<Region> datapoints = allDatapoints(world);
+        if (datapoints.size() != saved) {
+            throw new IOException("Mapper can only read " + datapoints.size() + " of the " + saved + " datapoints in " + file);
+        }
+        return datapoints;
     }
 
-    private static void write(World world, List<Region> datapoints) throws IOException {
+    static void write(World world, List<Region> datapoints) throws IOException {
         Files.createDirectories(world.getWorldPath());
         final Path written = world.getWorldPath().resolve("new-" + DATAPOINTS);
         if (datapoints.isEmpty()) {

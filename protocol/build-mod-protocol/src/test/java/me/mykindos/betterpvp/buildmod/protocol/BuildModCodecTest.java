@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import me.mykindos.betterpvp.datapoint.DatapointType;
+import me.mykindos.betterpvp.datapoint.Shape;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,6 +20,8 @@ class BuildModCodecTest {
     @Test
     @DisplayName("every message arrives as it was sent")
     void roundTrips() {
+        final Datapoint datapoint = new Datapoint("1", "ship_berth", "ship_berth", Shape.PERSPECTIVE,
+                List.of(new Datapoint.Position(-1.5, 64, 2)), 90, 0, Map.of("id", "north"));
         final List<Object> messages = List.of(new Hello(3), new Press(Press.LEAVE),
                 new Buttons(List.of(new Buttons.Button(Press.LEAVE, "minecraft:oak_door", "Verlassen"))),
                 new OpenScreen(OpenScreen.BUILDS), new FindBuilds("spawn", 50), new EnterBuild("spawn"),
@@ -25,6 +30,10 @@ class BuildModCodecTest {
                 new Uploads(List.of(new Uploads.Upload("a", "ship", Uploads.Upload.SCHEMATIC, 2)), true), new LoadUpload("a"),
                 new PublishOptions("New spawn", List.of(new PublishOptions.Place("Spawn", "Old spawn", List.of(new PublishOptions.Datapoint("arrival", true))))),
                 new PublishBuild("New spawn", "Spawn"), new PublishBuild("New spawn", null),
+                new DatapointTypeList(List.of(DatapointType.builder().id("dock").shape(Shape.BOX).build())),
+                new FindDatapoints(), new Datapoints(true, List.of(datapoint)), new PutDatapoint(1, datapoint), new DatapointChanged(datapoint),
+                new DatapointAnswer(1, "Id is missing", "id"), new RemoveDatapoint("1"), new DatapointRemoved("1"),
+                new FindChoices("shown_item", "item", "sword"), new Choices("shown_item", "item", "sword", 1, List.of("iron_sword")),
                 new BuildPage("spawn", 50, 51, "spawn", List.of(new BuildPage.Build("spawn", List.of("Mira"), true, true))));
         for (Object message : messages) {
             assertEquals(Optional.of(message), BuildModCodec.decode(BuildModCodec.encode(message)));

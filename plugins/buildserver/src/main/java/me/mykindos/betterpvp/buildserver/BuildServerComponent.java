@@ -15,6 +15,8 @@ interface BuildServerComponent {
 
     BuildCommand command();
 
+    DatapointCatalog datapointCatalog();
+
     IdleStop idleStop();
 
     ServerLifecycle lifecycle();

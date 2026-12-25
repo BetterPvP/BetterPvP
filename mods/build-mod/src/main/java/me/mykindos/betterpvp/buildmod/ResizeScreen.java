@@ -29,6 +29,7 @@ final class ResizeScreen extends PanelScreen {
     protected void init() {
         super.init();
         left = 8;
+        plots.resizing = structure;
         final int right = left + panelWidth - PADDING;
         for (ResizePlot.Side side : ResizePlot.Side.values()) {
             final int y = rowOf(side);
@@ -82,6 +83,7 @@ final class ResizeScreen extends PanelScreen {
 
     @Override
     public void removed() {
+        plots.resizing = null;
         plots.marked = null;
         super.removed();
     }

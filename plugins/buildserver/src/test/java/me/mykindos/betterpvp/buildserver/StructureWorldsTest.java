@@ -514,5 +514,11 @@ class StructureWorldsTest {
         tell(new ResizePlot("camps/great_hall_1", ResizePlot.Side.UP, -100));
         assertEquals("buildserver.plot.size", lastMessage());
         assertEquals(after, plots().get("camps/great_hall_1"));
+
+        final Plots plots = Plots.read(mira.getWorld());
+        plots.getPlots().add(new Plot("camps/wall_1", "camps/wall", 0, 64, 1000, 149, 64, 1000, null, null));
+        plots.write(mira.getWorld());
+        tell(new ResizePlot("camps/wall_1", ResizePlot.Side.EAST, -10));
+        assertEquals(139, plots().get("camps/wall_1").getMaxX(), "one that is too large can shrink");
     }
 }

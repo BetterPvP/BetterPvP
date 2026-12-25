@@ -26,6 +26,8 @@ final class PlotView {
     private @Nullable Structures structures;
     /** The world they are in. The player can have left it since. */
     private @Nullable ClientLevel level;
+    /** The structure whose plot gets another size. Its box shows then, wherever the player is. */
+    @Nullable String resizing;
     /** The side that is about to move. */
     ResizePlot.@Nullable Side marked;
 
@@ -74,7 +76,7 @@ final class PlotView {
             Gizmos.billboardText(structure.getName(), new Vec3((structure.getMinX() + structure.getMaxX() + 1) / 2.0, structure.getMaxY() + 2.5,
                     (structure.getMinZ() + structure.getMaxZ() + 1) / 2.0), TextGizmo.Style.forColorAndCentered(colorOf(structure)).withScale(NAME_SCALE)).setAlwaysOnTop();
         }
-        here(client).ifPresent(structure -> {
+        (resizing == null ? here(client) : find(resizing)).ifPresent(structure -> {
             final AABB box = boxOf(structure);
             Gizmos.cuboid(box, GizmoStyle.stroke(PanelScreen.ORANGE, 3));
             if (marked != null) {

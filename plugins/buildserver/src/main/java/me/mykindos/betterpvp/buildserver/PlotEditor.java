@@ -62,7 +62,7 @@ class PlotEditor {
             return;
         }
         final Plot resized = old.get().grow(request.getSide(), request.getAmount());
-        if (!hasGoodSize(resized, world)) {
+        if (!hasGoodSize(resized, old.get(), world)) {
             refuse(player, "size", Component.text(LARGEST));
             return;
         }
@@ -75,13 +75,16 @@ class PlotEditor {
         list.showChanged(world, resized.getStructure());
     }
 
-    private static boolean hasGoodSize(Plot plot, World world) {
-        return isGood(plot.getMaxX() - plot.getMinX() + 1) && isGood(plot.getMaxY() - plot.getMinY() + 1) && isGood(plot.getMaxZ() - plot.getMinZ() + 1)
+    private static boolean hasGoodSize(Plot plot, Plot old, World world) {
+        return isGood(plot.getMaxX() - plot.getMinX(), old.getMaxX() - old.getMinX())
+                && isGood(plot.getMaxY() - plot.getMinY(), old.getMaxY() - old.getMinY())
+                && isGood(plot.getMaxZ() - plot.getMinZ(), old.getMaxZ() - old.getMinZ())
                 && plot.getMinY() >= world.getMinHeight() && plot.getMaxY() < world.getMaxHeight();
     }
 
-    private static boolean isGood(int size) {
-        return size >= 1 && size <= LARGEST;
+    /** A published structure can be larger than plots get here, and still shrink. Both count from the first block to the last. */
+    private static boolean isGood(int length, int before) {
+        return length >= 0 && length < Math.max(LARGEST, before + 1);
     }
 
     private static void refuse(Player player, String reason, Component... words) {

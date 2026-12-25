@@ -31,6 +31,11 @@ class BuildTranslationsTest {
                     .distinct().count();
             assertEquals(12, distinct, key);
         }
+        final long lists = Stream.of("en", "ar", "de", "es", "fr", "ja", "ko", "ms", "nl", "pl", "ru", "zh")
+                .map(language -> render("buildserver.build.list-failed", language))
+                .filter(text -> !text.contains("\uFFFD"))
+                .distinct().count();
+        assertEquals(12, lists, "list-failed");
         assertEquals("Impossible d'ouvrir castle. Réessayez dans un instant", render("buildserver.build.failed", "fr"));
     }
 }

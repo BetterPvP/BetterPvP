@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.placedmodel;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -53,6 +54,15 @@ class PlacedModelTest {
     void others() {
         assertEquals(Optional.empty(), PlacedModel.of(at.getWorld().spawn(at, Marker.class)));
         assertEquals(Optional.empty(), PlacedModel.of(at.getWorld().spawn(at, ArmorStand.class)));
+    }
+
+    @Test
+    @DisplayName("have the animations that the plugin which draws them left for the others")
+    void animations() {
+        assertEquals(List.of(), ModelAnimations.of("lamp"));
+        ModelAnimations.set(MockBukkit.createMockPlugin(), Map.of("lamp", List.of("idle", "swing")));
+        assertEquals(List.of("idle", "swing"), ModelAnimations.of("lamp"));
+        assertEquals(List.of(), ModelAnimations.of("sign"));
     }
 
     @Test

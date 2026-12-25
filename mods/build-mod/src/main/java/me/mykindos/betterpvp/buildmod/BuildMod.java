@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointTypeList;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.ModelAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
@@ -138,6 +139,8 @@ public final class BuildMod implements ClientModInitializer {
             NoclipMode.set(noclip.isOn());
         } else if (message instanceof Choices choices) {
             tools.show(choices);
+        } else if (message instanceof ModelAnimations animations) {
+            tools.show(animations);
         } else if (message instanceof DatapointRemoved removed) {
             datapoints.remove(removed.getId());
         } else if (message instanceof Visit visit) {

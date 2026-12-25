@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointProperty.Kind;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
+import me.mykindos.betterpvp.placedmodel.ModelAnimations;
 import me.mykindos.betterpvp.placedmodel.ModelColors;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import net.kyori.adventure.text.Component;
@@ -44,7 +45,7 @@ class PlacedModels implements Listener {
             .property(DatapointProperty.of("size", Kind.NUMBER, "Size", "How many times as large as it was made, up to 16"))
             .property(DatapointProperty.of("skin", Kind.MODEL, "Skin", "The model whose look it takes"))
             .property(DatapointProperty.of("color", Kind.COLOR, "Colour", "Hex or a colour name, for all of it or as bone=colour"))
-            .property(DatapointProperty.of("animation", Kind.TEXT, "Animation", "What it plays all the time, idle if this is empty"))
+            .property(DatapointProperty.of("animation", Kind.ANIMATION, "Animation", "What it plays all the time, idle if this is empty"))
             .build();
     private static final float SMALLEST = 0.05F;
     private static final float LARGEST = 16;
@@ -128,6 +129,10 @@ class PlacedModels implements Listener {
         } else {
             placedOf(SavedDatapoints.tidy(wanted, TYPE)).aim(plugin, player, placeOf(player.getWorld(), wanted));
         }
+    }
+
+    List<String> animationsOf(String model) {
+        return ModelAnimations.of(model);
     }
 
     @EventHandler

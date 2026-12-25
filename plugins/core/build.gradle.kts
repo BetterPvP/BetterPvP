@@ -191,6 +191,9 @@ val pluginSources = rootProject.allprojects
     .map { fileTree(it.projectDir.resolve("src/main")) { include("**/*.java") } }
 tasks.test {
     inputs.files(pluginSources).withPropertyName("pluginSources").withPathSensitivity(PathSensitivity.RELATIVE)
+    // RoleAssetsTest runs the script that picks a server's build assets
+    inputs.files(listOf("role-assets.sh", "worlds.json").map { rootProject.file("docker/server/$it") })
+        .withPropertyName("roleAssets").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // Cross-service tests against real NATS, Postgres and network services, run by networkTest instead of test

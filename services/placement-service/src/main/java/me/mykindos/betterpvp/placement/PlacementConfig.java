@@ -75,9 +75,12 @@ public class PlacementConfig {
             for (String role : fleetTable.keySet()) {
                 final TomlTable fleet = fleetTable.getTable(role);
                 if (fleet != null) {
+                    final Long unwantedAfter = fleet.getLong("unwanted_after_seconds");
                     fleets.put(role, new AgonesServerPool.Fleet(fleet.getString("fleet", () -> role),
                             fleet.getString("counter", () -> role + "-slots"),
-                            fleet.getBoolean("scale_from_zero", () -> false)));
+                            fleet.getBoolean("scale_from_zero", () -> false),
+                            fleet.getBoolean("replace_on_rollout", () -> true),
+                            unwantedAfter == null ? null : Duration.ofSeconds(unwantedAfter)));
                 }
             }
         }

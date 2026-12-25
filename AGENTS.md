@@ -34,6 +34,7 @@ Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, 
 | | `shops` | Shops, shopkeeper NPCs and the auction house |
 | | `game` | Minigame framework used by Champions |
 | | `proxy` | The Velocity plugin: placement on join, maintenance, resource packs, `/server` |
+| | `buildserver` | The plugin the build server runs. It uses none of the others, Core included |
 | `services/` | `placement-service` | Decides which server each player and camp goes to, and allocates servers through Agones |
 | | `sessions-service` | Keeps the lease on which server owns each player |
 | | `clans-service` | Applies clan changes in order. Runs as a single replica |

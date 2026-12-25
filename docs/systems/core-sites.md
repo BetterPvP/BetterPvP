@@ -74,11 +74,14 @@ rebuild somebody's world out from under them. `SiteWorlds` records what a folder
 itself, so a changed answer rebuilds it and an unchanged one does not.
 
 A site whose `world` block says `slime:` instead of `own:` is owned the same way, one world per owner, but its world
-is built in memory. `SlimeWorlds` reads `<template>.polar` under the world container once and keeps the bytes, copies
+is built in memory. `SlimeWorlds` reads `<template>.polar` once and keeps the bytes, copies
 the files beside Minecraft's own from the `<template>` folder (Mapper data, a terrain mask) into the world's folder,
 and has `SlimeWorldLoader` build the world. Closing it unloads without saving and deletes that folder, so a dormant
 slime world holds nothing. Without Polar installed, or without a `.polar` file for the template, the site is kept on
 disk exactly as `own:` is.
+
+Template names such as `templates/camp` are folders in the server's own folder (`UtilWorld.getTemplateRoot`), next to
+`plugins/`. The world container is `worlds/`, so `/world` doesn't list a template and nothing can load one by name.
 
 `SiteStorage` is where a site's record lives, everything about an instance that its world does not hold by itself.
 It is bytes as far as core is concerned, since only the module that wrote a record knows what is in it. Records are

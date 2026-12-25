@@ -1,0 +1,2 @@
+# Minutes without a builder after which the server stops. People who only look around don't count.
+idle-minutes: 10

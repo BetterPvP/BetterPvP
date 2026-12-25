@@ -60,6 +60,14 @@ public class UtilWorld {
         return new File(Bukkit.getWorldContainer(), worldName);
     }
 
+    /**
+     * The folder a template name such as {@code templates/camp} is resolved in: the server's own folder. Worlds are
+     * read from the world container, so a template outside it can be copied but never listed or loaded.
+     */
+    public static @NotNull Path getTemplateRoot() {
+        return Bukkit.getPluginsFolder().getAbsoluteFile().getParentFile().toPath();
+    }
+
     /** The world's folder: where it is stored, or its import folder while it waits for import. */
     public static @NotNull File getWorldFolder(@NotNull String worldName) {
         final File storage = getStorageFolder(worldName).toFile();

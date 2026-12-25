@@ -6,6 +6,7 @@ A real Paper server starts with every public plugin, and the tests check its log
 |---|---|
 | `StartupTest.everyPluginEnables` | No plugin fails to load or enable |
 | `StartupTest.pluginEnabled` | Core, Clans, Champions, Shops and Progression enable |
+| `StartupTest.onlyTheOverworldLoads` | The nether and the end are off |
 | `StartupTest.startupRegistersNoLessThanTheBaselineAndNoNewErrors` | What the server registers at startup, from the `Startup summary:` lines Core logs once every plugin has enabled. Each BetterPvP plugin's features, listeners and commands, and the items and recipes in each registry, may not drop below `startup-baseline.properties`, and dependency-injection errors, `relation "..." does not exist` lines (a table read before its migrations ran) and "already registered" warnings may not rise above it. A pull request that means to drop a count lowers it in the baseline in the same change |
 | `StartupMeasureTest` | How `StartupTest` counts log lines, checked without a server |
 

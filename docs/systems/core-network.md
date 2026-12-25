@@ -48,6 +48,23 @@ because players carry that data between servers. To make a feature camp-only, ad
 The image also leaves out whole plugins a role has no use for (`docker/server/roles.json`). A camp server has no
 MythicMobs, MCPets, Store or Dungeons.
 
+## The build server
+
+Builders work on servers of the role `build`, which run none of the game plugins. The proxies answer for them, since
+Core is not there: `proxy/buildserver` handles `/server build`, `/send <player> build` and `/leave`, and passes every other
+`/server` and `/send` on to the game server. A proxy asks Placement for a `build` server every five seconds until one is
+up, for four minutes at most.
+
+Permissions are Velocity's, so a permission plugin on the proxies grants them. Core ranks do not count.
+
+| Permission | Allows |
+|---|---|
+| `betterpvp.build.join` | `/server build`, and joining the build server any way |
+| `betterpvp.build.send` | `/send <player> build`, which lets that player in for one visit. It takes no `all` |
+
+`BuildListener` checks every connection to a server of that role, so `/server`, a transfer or a reconnect gets nobody
+past it. Without a permission plugin nobody gets in.
+
 ## Transports
 
 `framework/net/` is how servers talk to each other, with nothing above it knowing what carries the messages.
@@ -240,6 +257,12 @@ still names that server and gives that server nothing new for ten minutes, so th
 Free slots come from the Agones counter named in `[placement.fleets.<role>]` on Allocated GameServers of that fleet,
 as `capacity - count`. Camps count `camp-slots`, hubs count `players`. `[placement.sites]` maps a site id to its role. It
 matches each site's `role` in `sites.yml`, which is where its ready instances are kept.
+
+A fleet with `scale_from_zero`, such as `event`, sits at zero. Placement starts a server when one is asked for and none is
+Ready, and the ask after it has booted gets it. With `unwanted_after_seconds`, Placement stops what it started when
+nobody has asked for that long. A fleet with `replace_on_rollout = false` keeps the server it has through a rollout, and
+the next one started runs the new version. Placement's bundled config sets both for `build`.
+
 Placement needs a service account allowed to `list` `gameservers.agones.dev` and `create`
 `gameserverallocations.allocation.agones.dev` in its namespace. A site is sent to the GameServer's name, so a server's
 name (`core.info.server`) must equal its GameServer name.
@@ -402,8 +425,8 @@ The entrypoint reads `BPVP_ROLE`, `BPVP_SERVER_NAME` (falling back to `SHULKER_S
 `BPVP_DB_HOST`, `BPVP_DB_NAME`, `BPVP_DB_USER`, `BPVP_DB_PASSWORD` or `BPVP_DB_PASSWORD_FILE`, `BPVP_DB_POOL`,
 `JAVA_OPTS`, `SERVER_ARGS` and the `ASSETS_*` variables. Any other config key is set with `BPVP_CONFIG_SET`, one
 `<file> <yq path> <value>` per line. The server lives in `/data`, files in `/config` are copied over it and `${CFG_*}`
-is filled from the environment, which is Shulker's layout. Build assets are pulled before Paper starts: every structure and
-world, and the ModelEngine models `docker/server/models.json` lists for the role.
+is filled from the environment, which is Shulker's layout. Build assets are pulled before Paper starts: every structure,
+and the ModelEngine models and worlds that `docker/server/models.json` and `worlds.json` list for the role.
 
 `.github/workflows/service-images.yml` builds `ghcr.io/betterpvp/<service>` for each service through
 `docker/service/Dockerfile`, and `ghcr.io/betterpvp/proxy`, which is Velocity with the proxy plugin. Its start script

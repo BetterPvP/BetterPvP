@@ -73,6 +73,10 @@ if [[ -n ${BPVP_DB_HOST:-} ]]; then
   VALUE=${BPVP_DB_PARAMS:-} yq -i '.core.database.global.parameters = strenv(VALUE)' "$core"
 fi
 
+# No place in the game is in the nether or the end. Paper ignores allow-nether in server.properties.
+set_yaml config/paper-global.yml .misc.enable-nether false
+set_yaml bukkit.yml .settings.allow-end false
+
 # Any other setting, one per line: <file> <yq path> <value>, e.g. "plugins/Core/config.yml .core.network.bus nats".
 while read -r file path value; do
   [[ -n $file ]] && set_yaml "$file" "$path" "$value"
@@ -81,9 +85,9 @@ done <<<"${BPVP_CONFIG_SET:-}"
 # The players' resource pack was generated with this setting. Models look wrong on a server without it.
 set_yaml plugins/ModelEngine/config.yml '.["Model-Generator"]["Use-New-Rotation"]' true
 
-# Build assets: structures into plugins/Core/schematics, each world into worlds/<name>, and the models models.json lists
-# for the role into plugins/ModelEngine/blueprints. The image pins a release. ASSETS_RELEASE=latest pulls the newest
-# instead.
+# Build assets: structures into plugins/Core/schematics, the worlds worlds.json lists for the role into worlds/<name>, and
+# the models models.json lists for it into plugins/ModelEngine/blueprints. The image pins a release.
+# ASSETS_RELEASE=latest pulls the newest instead.
 if [[ -n ${ASSETS_BUCKET:-} ]]; then
   : "${ASSETS_AWS_ACCESS_KEY_ID:?}" "${ASSETS_AWS_SECRET_ACCESS_KEY:?}" "${ASSETS_RESTIC_PASSWORD:?}"
   region=${ASSETS_REGION:-us-east-2}
@@ -102,8 +106,19 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
   release=$(mktemp)
   if [[ $pinned != latest && -f $pinned ]]; then cp "$pinned" "$release"; else run_assets release > "$release"; fi
   role_release=$(mktemp)
-  "$image/role-models.sh" "$role" "$image/models.json" < "$release" > "$role_release"
+  "$image/role-assets.sh" "$role" "$image/models.json" "$image/worlds.json" < "$release" > "$role_release"
+  # The templates of a previous start go back first, so the pull finds what it already has.
+  if [[ -d templates ]]; then
+    mkdir -p worlds
+    rm -rf worlds/templates
+    mv templates worlds/templates
+  fi
   run_assets pull . --release "$role_release"
+fi
+
+# The server lists and can load anything under worlds, so the templates it only copies are kept beside it.
+if [[ -d worlds/templates && ! -e templates ]]; then
+  mv worlds/templates templates
 fi
 
 echo "Starting $role on build ${BPVP_REVISION:-dev} with $(wc -l < .bpvp-jars) plugin jars"

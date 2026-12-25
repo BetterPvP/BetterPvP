@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import org.apache.commons.io.FileUtils;
-import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,7 +23,7 @@ import java.util.function.Function;
 /**
  * Worlds built in memory from a slime template and thrown away when they close.
  * <p>
- * A template is {@code <template>.polar} under the world container. Its bytes are read once and kept, so every world
+ * A template is {@code <template>.polar} under the template root. Its bytes are read once and kept, so every world
  * after the first is built without touching the disk. Files beside Minecraft's own that content reads from the world
  * folder, such as Mapper data, come from the {@code <template>} folder and are copied into the world's folder before
  * it loads. Closing a world unloads it without saving and deletes that folder.
@@ -35,21 +34,21 @@ public class SlimeWorlds {
 
     private final Core core;
     private final SlimeWorldLoader loader;
-    private final Path container;
+    private final Path templateRoot;
     private final Function<String, Path> worldFolder;
     private final Map<String, byte[]> templates = new ConcurrentHashMap<>();
     private final Map<String, World> open = new ConcurrentHashMap<>();
 
     @Inject
     SlimeWorlds(@NotNull Core core, @NotNull SlimeWorldLoader loader) {
-        this(core, loader, Bukkit.getWorldContainer().toPath(), UtilWorld::getStorageFolder);
+        this(core, loader, UtilWorld.getTemplateRoot(), UtilWorld::getStorageFolder);
     }
 
-    SlimeWorlds(@NotNull Core core, @NotNull SlimeWorldLoader loader, @NotNull Path container,
+    SlimeWorlds(@NotNull Core core, @NotNull SlimeWorldLoader loader, @NotNull Path templateRoot,
                 @NotNull Function<String, Path> worldFolder) {
         this.core = core;
         this.loader = loader;
-        this.container = container;
+        this.templateRoot = templateRoot;
         this.worldFolder = worldFolder;
     }
 
@@ -119,7 +118,7 @@ public class SlimeWorlds {
     }
 
     private @NotNull Path slimeFile(@NotNull String template) {
-        return container.resolve(template + ".polar");
+        return templateRoot.resolve(template + ".polar");
     }
 
     private byte @NotNull [] readTemplate(@NotNull String template) {
@@ -139,7 +138,7 @@ public class SlimeWorlds {
         // What the slime file replaces is never copied from the template folder.
         final Set<String> worldData = Set.of("region", "entities", "poi", "DIM-1", "DIM1", "level.dat",
                 "level.dat_old", "session.lock", "uid.dat", "playerdata", "stats", "advancements");
-        final File[] extras = container.resolve(template).toFile().listFiles(file -> !worldData.contains(file.getName()));
+        final File[] extras = templateRoot.resolve(template).toFile().listFiles(file -> !worldData.contains(file.getName()));
         if (extras == null) {
             return;
         }

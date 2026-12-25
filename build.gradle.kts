@@ -2,6 +2,7 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
 val outputBuckets = mapOf(
     "clans" to setOf(
+        ":buildserver",
         ":champions",
         ":clans",
         ":core",

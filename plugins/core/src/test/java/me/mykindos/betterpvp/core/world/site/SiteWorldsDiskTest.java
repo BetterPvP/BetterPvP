@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Server;
@@ -50,7 +51,9 @@ import static org.mockito.Mockito.when;
 class SiteWorldsDiskTest {
 
     @TempDir
-    Path container;
+    Path server;
+
+    private Path container;
 
     private final SlimeWorlds slime = mock(SlimeWorlds.class);
     private final PluginManager pluginManager = mock(PluginManager.class);
@@ -63,14 +66,16 @@ class SiteWorldsDiskTest {
     @BeforeEach
     @SuppressWarnings("deprecation") // WorldCreator reads the main level name through UnsafeValues
     void setUp() {
-        final Server server = mock(Server.class);
-        when(server.getLevelDirectory()).thenReturn(container.resolve("world"));
+        container = server.resolve("worlds");
+        final Server running = mock(Server.class);
+        when(running.getLevelDirectory()).thenReturn(container.resolve("world"));
         bukkit = mockStatic(Bukkit.class);
-        bukkit.when(Bukkit::getServer).thenReturn(server);
+        bukkit.when(Bukkit::getServer).thenReturn(running);
         final UnsafeValues unsafe = mock(UnsafeValues.class);
         when(unsafe.getMainLevelName()).thenReturn("world");
         bukkit.when(Bukkit::getUnsafe).thenReturn(unsafe);
         bukkit.when(Bukkit::getWorldContainer).thenReturn(container.toFile());
+        bukkit.when(Bukkit::getPluginsFolder).thenReturn(server.resolve("plugins").toFile());
         bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
         final World fallback = mock(World.class);
         when(fallback.getSpawnLocation()).thenReturn(spawn);
@@ -107,7 +112,7 @@ class SiteWorldsDiskTest {
     @Test
     @DisplayName("a clone copies its template without the lock and id files, and is discarded when it fails to load")
     void aCloneCopiesItsTemplateAndIsDiscardedOnFailure() throws IOException {
-        template("templates/camp");
+        folder(server.resolve("templates/camp"));
 
         assertThrows(CompletionException.class,
                 () -> worlds.open(WorldSource.clone("templates/camp"), "sites/camp/abcd").join());
@@ -151,8 +156,8 @@ class SiteWorldsDiskTest {
     @Test
     @DisplayName("an owned world built from another template is rebuilt, but kept when unchosen or unchanged")
     void anOwnedWorldIsRebuiltOnlyForAChangedChoice() throws IOException {
-        template("templates/b");
-        Files.writeString(container.resolve("templates/b/marker-b"), "b");
+        folder(server.resolve("templates/b"));
+        Files.writeString(server.resolve("templates/b/marker-b"), "b");
         template("islands/owner");
         Files.writeString(container.resolve("islands/owner/.site-template"), "templates/a");
         final WorldSource source = WorldSource.own("islands/", "templates/a");
@@ -242,6 +247,18 @@ class SiteWorldsDiskTest {
         verify(slime, never()).close(any());
     }
 
+    @Test
+    @DisplayName("a template is not a world: it is never listed, and a copy left in the world container is not used")
+    void aTemplateIsNotAWorld() throws IOException {
+        folder(server.resolve("templates/camp"));
+        assertEquals(List.of(), List.copyOf(UtilWorld.getUnloadedWorlds()));
+
+        template("templates/island");
+        assertThrows(CompletionException.class,
+                () -> worlds.open(WorldSource.clone("templates/island"), "sites/island/1").join());
+        assertTrue(created.isEmpty());
+    }
+
     private World loaded(String name) {
         final World world = mock(World.class);
         when(world.getWorldPath()).thenReturn(container.resolve(name));
@@ -250,7 +267,10 @@ class SiteWorldsDiskTest {
     }
 
     private void template(String folder) throws IOException {
-        final Path root = container.resolve(folder);
+        folder(container.resolve(folder));
+    }
+
+    private static void folder(Path root) throws IOException {
         Files.createDirectories(root.resolve("region"));
         Files.writeString(root.resolve("level.dat"), "level");
         Files.writeString(root.resolve("session.lock"), "lock");

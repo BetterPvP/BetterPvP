@@ -1,0 +1,191 @@
+package me.mykindos.betterpvp.buildserver;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
+import me.mykindos.betterpvp.network.protocol.ServerKicks;
+import net.kyori.adventure.text.Component;
+import org.bukkit.GameMode;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.event.player.PlayerKickEvent;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.world.WorldMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.slf4j.helpers.NOPLogger;
+
+@DisplayName("The build server")
+class BuildServerPluginTest {
+
+    private static final long MINUTE = 60 * 20L;
+
+    private final AtomicBoolean stopped = new AtomicBoolean();
+    /** Calls to Agones and world saves, in order. */
+    private final List<String> calls = new CopyOnWriteArrayList<>();
+    private final List<Component> kicks = new ArrayList<>();
+    private ServerMock server;
+    private BuildServerPlugin plugin;
+
+    @BeforeEach
+    void boot() {
+        server = MockBukkit.mock(new ServerMock() {
+            @Override
+            public void shutdown() {
+                stopped.set(true);
+            }
+
+            /** MockBukkit's own worlds can't be saved. */
+            @Override
+            public World createWorld(WorldCreator creator) {
+                final WorldMock world = new WorldMock(creator) {
+                    @Override
+                    public void save() {
+                        calls.add("save");
+                    }
+                };
+                addWorld(world);
+                return world;
+            }
+        });
+        plugin = MockBukkit.load(BuildServerPlugin.class);
+    }
+
+    @AfterEach
+    void stop() {
+        MockBukkit.unmock();
+    }
+
+    /** The permission is there before the join, as a permission plugin has it. */
+    private PlayerMock join(String name, boolean builder) {
+        final PlayerMock player = new PlayerMock(server, name) {
+            @Override
+            public void kick(Component reason, PlayerKickEvent.Cause cause) {
+                kicks.add(reason);
+            }
+        };
+        player.addAttachment(plugin, Builders.PERMISSION, builder);
+        server.addPlayer(player);
+        return player;
+    }
+
+    @Test
+    @DisplayName("a builder arrives in creative")
+    void builderBuilds() {
+        assertEquals(GameMode.CREATIVE, join("Mira", true).getGameMode());
+    }
+
+    @Test
+    @DisplayName("someone who was sent only looks around, operators included")
+    void visitorLooks() {
+        assertEquals(GameMode.SPECTATOR, join("Guest", false).getGameMode());
+
+        final PlayerMock operator = server.addPlayer("Operator");
+        operator.setOp(true);
+        assertFalse(Builders.isBuilder(operator));
+    }
+
+    @Test
+    @DisplayName("the lobby is empty apart from the platform people stand on")
+    void lobby() {
+        final var lobby = server.getWorld(Lobby.WORLD);
+        assertEquals(Material.SMOOTH_STONE, lobby.getBlockAt(0, 64, 0).getType());
+        assertEquals(Material.AIR, lobby.getBlockAt(20, 64, 20).getType());
+    }
+
+    @Test
+    @DisplayName("a builder who falls out of the lobby comes back to it")
+    void respawnsInTheLobby() {
+        final PlayerMock builder = join("Mira", true);
+        builder.setHealth(0);
+        builder.respawn();
+        assertEquals(Lobby.WORLD, builder.getWorld().getName());
+    }
+
+    @Test
+    @DisplayName("it stops ten minutes after the last builder leaves")
+    void stopsWhenIdle() {
+        final PlayerMock builder = join("Mira", true);
+        server.getScheduler().performTicks(30 * MINUTE);
+        assertFalse(stopped.get());
+
+        builder.disconnect();
+        server.getScheduler().performTicks(9 * MINUTE);
+        assertFalse(stopped.get());
+        server.getScheduler().performTicks(MINUTE);
+        assertTrue(stopped.get());
+    }
+
+    @Test
+    @DisplayName("a builder who comes back in time keeps it on, and the wait starts over")
+    void builderCancelsTheStop() {
+        server.getScheduler().performTicks(9 * MINUTE);
+        final PlayerMock builder = join("Mira", true);
+        server.getScheduler().performTicks(5 * MINUTE);
+        builder.disconnect();
+        server.getScheduler().performTicks(9 * MINUTE);
+        assertFalse(stopped.get());
+    }
+
+    @Test
+    @DisplayName("visitors do not keep it on")
+    void visitorsDoNotCount() {
+        join("Guest", false);
+        server.getScheduler().performTicks(10 * MINUTE);
+        assertTrue(stopped.get());
+    }
+
+    @Test
+    @DisplayName("the wait is configurable")
+    void configurable() {
+        plugin.getConfig().set("idle-minutes", 2);
+        server.getScheduler().performTicks(2 * MINUTE);
+        assertTrue(stopped.get());
+    }
+
+    @Test
+    @DisplayName("when it stops, everyone is kicked in the way that has the proxy move them on")
+    void handsPlayersBack() {
+        join("Mira", true);
+        join("Guest", false);
+
+        server.getPluginManager().disablePlugin(plugin);
+
+        final Component closing = Component.translatable(ServerKicks.CLOSING);
+        assertEquals(List.of(closing, closing), kicks);
+    }
+
+    @Test
+    @DisplayName("Agones hears when it is ready, and that it is done once the worlds are saved")
+    void reportsToAgones() throws IOException {
+        final HttpServer sidecar = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        sidecar.createContext("/", exchange -> {
+            calls.add(exchange.getRequestMethod() + " " + exchange.getRequestURI());
+            exchange.sendResponseHeaders(200, -1);
+            exchange.close();
+        });
+        sidecar.start();
+        try {
+            final AgonesSidecar agones = new AgonesSidecar(String.valueOf(sidecar.getAddress().getPort()), NOPLogger.NOP_LOGGER);
+            agones.ready().join();
+            new ServerLifecycle(plugin, agones).close();
+        } finally {
+            sidecar.stop(0);
+        }
+        assertEquals(List.of("POST /ready", "save", "POST /shutdown"), calls);
+    }
+}

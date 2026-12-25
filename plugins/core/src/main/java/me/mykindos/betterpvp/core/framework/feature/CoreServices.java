@@ -97,7 +97,6 @@ import me.mykindos.betterpvp.core.supplycrate.item.CarePackageItem;
 import me.mykindos.betterpvp.core.supplycrate.item.RoyalCrateItem;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
-import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
 import me.mykindos.betterpvp.core.world.WorldHandler;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.construction.ConstructionChecks;
@@ -298,8 +297,6 @@ public interface CoreServices {
     PlayerActivityService playerActivityService();
 
     PlayerDataFlushes playerDataFlushes();
-
-    PlayerHeadProvider playerHeadProvider();
 
     PlayerWhereabouts playerWhereabouts();
 

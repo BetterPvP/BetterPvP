@@ -31,5 +31,3 @@ update it in the same pull request when the code changes. `AGENTS.md` covers the
 - A gamer's `BossBarOverlay` and `BossBarQueue` are cleared on quit, but the `Gamer` can outlive a quick rejoin. Re-add
   per-player overlays on `ClientJoinEvent`, not `AsyncClientLoadEvent`, and reuse one `DisplayObject` per feature
   (remove, then add) so a double join still leaves one.
-- `PlayerHeadProvider.head(...)` always returns a painted head: a bundled question mark until the skin loads, and the
-  old head while a refresh runs. Key any memo on the exact `(scale, top)` you paint.

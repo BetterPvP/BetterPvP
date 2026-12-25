@@ -1,8 +1,13 @@
 {
-  "all": [],
-  "spawn": ["dungeons.jar", "events.jar"],
-  "resource": [],
-  "camp": ["dungeons.jar", "events.jar", "store.jar", "MythicMobs*.jar", "MCPets*.jar"],
-  "dungeon": ["events.jar"],
-  "event": ["dungeons.jar"]
+  "all": ["buildserver.jar", "LuckPerms*.jar"],
+  "spawn": ["buildserver.jar", "LuckPerms*.jar", "dungeons.jar", "events.jar"],
+  "resource": ["buildserver.jar", "LuckPerms*.jar"],
+  "camp": ["buildserver.jar", "LuckPerms*.jar", "dungeons.jar", "events.jar", "store.jar", "MythicMobs*.jar", "MCPets*.jar"],
+  "dungeon": ["buildserver.jar", "LuckPerms*.jar", "events.jar"],
+  "event": ["buildserver.jar", "LuckPerms*.jar", "dungeons.jar"],
+  "build": [
+    "core.jar", "clans.jar", "champions.jar", "progression.jar", "shops.jar", "dungeons.jar", "events.jar", "store.jar",
+    "apollo*.jar", "LibsDisguises*.jar", "MCPets*.jar", "MythicMobs*.jar", "packetevents*.jar", "polarpaper*.jar",
+    "ProtocolLib*.jar", "voicechat*.jar"
+  ]
 }

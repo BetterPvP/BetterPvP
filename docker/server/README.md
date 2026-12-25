@@ -19,7 +19,7 @@ The image holds paid plugins, so its package stays private.
 | `/opt/bpvp/paper.jar` | The Paper jar `docker/server/plugins.json` pins |
 | `/opt/bpvp/plugins/` | The BetterPvP jars and every third-party plugin `plugins.json` pins |
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
-| `/opt/bpvp/models.json`, `role-models.sh` | The ModelEngine models each role loads, and the script that picks them out of a release |
+| `/opt/bpvp/models.json`, `worlds.json`, `role-assets.sh` | The ModelEngine models and the worlds each role loads, and the script that picks them out of a release |
 | `/opt/bpvp/assets`, `assets-release.json` | The `assets` tool and the build asset versions this image pins, when the build could read the build-assets bucket |
 
 ## Starting
@@ -31,8 +31,9 @@ The entrypoint prepares `/data` and starts Paper:
 3. Adds `white-list=false` to `server.properties` when it has no `white-list` line.
 4. Writes the database, server name and realm into `plugins/Core/config.yml`.
 5. Turns on ModelEngine's `Use-New-Rotation`, which the players' resource pack was generated with.
-6. Pulls the build assets when `ASSETS_BUCKET` is set: every structure and world, and the models `models.json` lists for the role.
-7. Starts Paper with `--world-container worlds`.
+6. Turns the nether and the end off. `BPVP_CONFIG_SET` can turn them back on.
+7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role.
+8. Starts Paper with `--world-container worlds`.
 
 Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health every 5 seconds while Paper runs.
 
@@ -102,6 +103,14 @@ To add a model:
 4. Add the model to the resource pack, since players see it from there.
 
 An image build that pins assets fails when `models.json` names a model that is not published, and prints the published models no role loads. A server names the unpublished ones in its log when it starts. A server logs `Unknown model: <id>` when it needs a model its role does not load.
+
+## Changing which worlds a role has
+
+`worlds.json` lists the world assets each role downloads. A template counts as a world, and a role that builds a place from one needs it. Role `all` downloads every world. A role with an empty list downloads none, and a role that is not in the file does not start.
+
+To add a world, publish it with the `assets` tool, add its name to the roles that open it, and deploy an image with the new list. A site in `sites.yml` runs on the role in its `role` line, so its template belongs to that role.
+
+An image build that pins assets fails when `worlds.json` names a world that is not published, and prints the published worlds no role loads. A server names the unpublished ones in its log when it starts.
 
 ## Setup
 

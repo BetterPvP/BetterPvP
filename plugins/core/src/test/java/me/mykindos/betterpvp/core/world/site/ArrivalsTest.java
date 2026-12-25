@@ -168,6 +168,21 @@ class ArrivalsTest {
     }
 
     @Test
+    @DisplayName("a player whose spawn cannot be reached either stays on this server where they are")
+    void unreachableSpawnLeavesThePlayerHere() {
+        when(placement.locate(any(), any())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("down")));
+        directory.expect(player.getUniqueId(), new Arrival(instance(CAMP, HERE), null, false)).join();
+
+        join(on(ServerRole.CAMP, directory));
+
+        verify(placement).locate(eq(SiteKey.of("spawn")), any());
+        verify(placement, never()).send(any(), any(), any());
+        verify(transfers, never()).transfer(any(Player.class), anyString());
+        verify(player, never()).kick(any());
+        verify(player, never()).teleportAsync(any());
+    }
+
+    @Test
     @DisplayName("a direct arrival opens nothing, routes nowhere and leaves Residency alone")
     void directArrivalDoesNothing() {
         directory.expect(player.getUniqueId(), Arrival.direct(HERE)).join();

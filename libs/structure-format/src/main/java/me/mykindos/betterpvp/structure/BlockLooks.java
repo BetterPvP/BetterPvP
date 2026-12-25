@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.structure;
 import com.sk89q.worldedit.WorldEditException;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.math.BlockVector3;
+import com.sk89q.worldedit.util.SideEffect;
 import com.sk89q.worldedit.util.SideEffectSet;
 import com.sk89q.worldedit.util.concurrency.LazyReference;
 import com.sk89q.worldedit.world.block.BaseBlock;
@@ -37,6 +38,8 @@ import java.util.TreeMap;
 public class BlockLooks {
 
     private static final String ID = "id";
+    /** Tells players nearby and nothing else. */
+    private static final SideEffectSet SENT = SideEffectSet.none().with(SideEffect.NETWORK, SideEffect.State.ON);
     private static final Set<String> SHOWN = Set.of("front_text", "back_text", "is_waxed", "profile",
             "note_block_sound", "patterns", "sherds");
 
@@ -49,7 +52,7 @@ public class BlockLooks {
     public static void apply(@NotNull World world, @NotNull Schematic.PlacedBlock block) {
         try {
             BukkitAdapter.adapt(world).setBlock(BlockVector3.at(block.getX(), block.getY(), block.getZ()), toBlock(block),
-                    SideEffectSet.none());
+                    SENT);
         } catch (WorldEditException exception) {
             throw new IllegalStateException("Could not place " + block, exception);
         }

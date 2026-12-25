@@ -3,5 +3,6 @@
   "resource": ["templates/islands/fishing", "templates/islands/mining", "templates/islands/ocean", "templates/islands/woodcutting"],
   "camp": ["templates/camp", "templates/islands/ocean"],
   "dungeon": ["templates/islands/ocean"],
-  "event": ["templates/islands/ocean"]
+  "event": ["templates/islands/ocean"],
+  "build": []
 }

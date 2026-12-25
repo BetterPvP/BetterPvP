@@ -16,6 +16,7 @@ update it in the same pull request when the code changes. `AGENTS.md` covers the
 | [core-cutscenes.md](core-cutscenes.md) | Camera and dialogue cutscenes |
 | [core-dialogs.md](core-dialogs.md) | Full-screen custom dialogs: the dialog canvas library |
 | [core-gui-screens.md](core-gui-screens.md) | GUI screen files: the schema, the runtime and pack generation |
+| [core-hud.md](core-hud.md) | The HUD: the frame around the hotbar and the skill slots |
 | [core-item-access.md](core-item-access.md) | Item capability gating by scope |
 | [clans-camps.md](clans-camps.md) | Camps: records, structures, upgrades and settlers |
 | [clans-sailing.md](clans-sailing.md) | Voyages, ships and crews |

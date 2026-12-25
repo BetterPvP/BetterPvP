@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.champions.champions.commands.SkillDescription;
 import me.mykindos.betterpvp.champions.champions.commands.SkillsCommand;
 import me.mykindos.betterpvp.champions.item.BuildSelector;
 import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
+import me.mykindos.betterpvp.core.framework.statusbar.StatusBarController;
 import me.mykindos.betterpvp.core.item.BaseItem;
 
 import java.util.List;
@@ -18,9 +19,13 @@ import java.util.List;
 public final class BuildsFeature extends BaseFeature {
 
     private final BuildManager buildManager;
+    private final BuildSkillSlots skillSlots;
+    private final StatusBarController statusBars;
 
     @Inject
     BuildsFeature(BuildManager buildManager,
+            BuildSkillSlots skillSlots,
+            StatusBarController statusBars,
             BuildListener buildListener,
             BuildCommand buildCommand,
             SkillsCommand skillsCommand,
@@ -28,11 +33,18 @@ public final class BuildsFeature extends BaseFeature {
             SkillDescription skillDescription,
             BuildSelector buildSelector) {
         this.buildManager = buildManager;
+        this.skillSlots = skillSlots;
+        this.statusBars = statusBars;
         List<BaseItem> items = List.of(buildSelector);
         listen(buildListener);
         command(buildCommand, skillsCommand, sendSkillsCommand, skillDescription);
         reloadAny(items);
         provide().items(items);
+    }
+
+    @Override
+    public void enable() {
+        statusBars.setSkills(skillSlots);
     }
 
     @Override

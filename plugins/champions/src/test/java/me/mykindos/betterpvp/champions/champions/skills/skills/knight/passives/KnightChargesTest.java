@@ -21,6 +21,7 @@ import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
 import me.mykindos.betterpvp.core.interaction.context.InputMeta;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
+import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -103,10 +104,11 @@ class KnightChargesTest {
 
         @BeforeEach
         void setUp() {
-            skill = new Swordsmanship(champions(), manager);
+            final ActorStateStore state = InteractionRuns.state();
+            skill = new Swordsmanship(champions(), manager, state);
             skill.loadConfig();
             swordsmanship = new SwordsmanshipInteraction(skill, InteractionRuns.levels(2), mock(SkillCosts.class),
-                    InteractionRuns.state(), clients, cooldowns);
+                    state, clients, cooldowns);
             knight.getInventory().setItemInMainHand(sword());
         }
 
@@ -128,13 +130,17 @@ class KnightChargesTest {
         @DisplayName("charges build up to the level and a sword hit spends them all")
         void chargesBuildAndAreSpent() {
             // The first pass starts tracking, then one charge a pass up to the cap
-            for (int pass = 0; pass < 5; pass++) {
+            swordsmanship.addCharge(knight, 2);
+            assertEquals(1, skill.getChargeWait(knight).orElseThrow(), "no charge yet or left");
+            for (int pass = 0; pass < 4; pass++) {
                 swordsmanship.addCharge(knight, 2);
             }
+            assertEquals(0, skill.getChargeWait(knight).orElseThrow());
 
             final DamageEvent hit = melee(other, knight);
             swordsmanship.strike(knight, 2, hit);
             assertEquals(HIT + 2.0, hit.getModifiedDamage(), 1e-9);
+            assertEquals(1, skill.getChargeWait(knight).orElseThrow(), "no charge yet or left");
 
             final DamageEvent next = melee(other, knight);
             swordsmanship.strike(knight, 2, next);
@@ -210,11 +216,12 @@ class KnightChargesTest {
 
         @BeforeEach
         void setUp() {
-            skill = new Deflection(champions(), manager);
+            final ActorStateStore state = InteractionRuns.state();
+            skill = new Deflection(champions(), manager, state);
             skill.loadConfig();
             final SkillLevelService levels = mock(SkillLevelService.class);
             when(levels.getEffectiveLevel(eq(knight), any(Skill.class))).thenReturn(3);
-            deflection = new DeflectionInteraction(skill, levels, mock(SkillCosts.class), InteractionRuns.state(),
+            deflection = new DeflectionInteraction(skill, levels, mock(SkillCosts.class), state,
                     clients, cooldowns);
         }
 
@@ -232,10 +239,12 @@ class KnightChargesTest {
             for (int pass = 0; pass < 6; pass++) {
                 deflection.addCharge(knight, 3);
             }
+            assertEquals(0, skill.getChargeWait(knight).orElseThrow());
 
             final DamageEvent hit = melee(knight, other);
             deflection.deflect(knight, 3, hit);
             assertEquals(HIT - 3.0, hit.getModifiedDamage(), 1e-9);
+            assertEquals(1, skill.getChargeWait(knight).orElseThrow(), "no charge yet or left");
 
             final DamageEvent next = melee(knight, other);
             deflection.deflect(knight, 3, next);
@@ -304,11 +313,12 @@ class KnightChargesTest {
         private DeflectionInteraction deflection(ExtendedYamlConfiguration config) {
             final Champions champions = mock(Champions.class);
             when(champions.getConfig("skills/skills")).thenReturn(config);
-            skill = new Deflection(champions, manager);
+            final ActorStateStore state = InteractionRuns.state();
+            skill = new Deflection(champions, manager, state);
             skill.loadConfig();
             final SkillLevelService levels = mock(SkillLevelService.class);
             when(levels.getEffectiveLevel(eq(knight), any(Skill.class))).thenReturn(3);
-            return new DeflectionInteraction(skill, levels, mock(SkillCosts.class), InteractionRuns.state(),
+            return new DeflectionInteraction(skill, levels, mock(SkillCosts.class), state,
                     clients, cooldowns);
         }
 

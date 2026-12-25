@@ -48,6 +48,23 @@ because players carry that data between servers. To make a feature camp-only, ad
 The image also leaves out whole plugins a role has no use for (`docker/server/roles.json`). A camp server has no
 MythicMobs, MCPets, Store or Dungeons.
 
+## The build server
+
+Builders work on servers of the role `build`, which run none of the game plugins. The proxies answer for them, since
+Core is not there: `proxy/buildserver` handles `/server build`, `/send <player> build` and `/leave`, and passes every other
+`/server` and `/send` on to the game server. A proxy asks Placement for a `build` server every five seconds until one is
+up, for four minutes at most.
+
+Permissions are Velocity's, so a permission plugin on the proxies grants them. Core ranks do not count.
+
+| Permission | Allows |
+|---|---|
+| `betterpvp.build.join` | `/server build`, and joining the build server any way |
+| `betterpvp.build.send` | `/send <player> build`, which lets that player in for one visit. It takes no `all` |
+
+`BuildListener` checks every connection to a server of that role, so `/server`, a transfer or a reconnect gets nobody
+past it. Without a permission plugin nobody gets in.
+
 ## Transports
 
 `framework/net/` is how servers talk to each other, with nothing above it knowing what carries the messages.

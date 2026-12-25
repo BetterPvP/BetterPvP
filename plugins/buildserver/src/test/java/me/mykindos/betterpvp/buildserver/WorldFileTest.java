@@ -102,7 +102,7 @@ class WorldFileTest {
                 .getList("palette").stream().map(state -> ((CompoundBinaryTag) state).getString("Name")).toList());
         assertEquals(List.of("minecraft:chest"), chunk.getList("block_entities").stream()
                 .map(entity -> ((CompoundBinaryTag) entity).getString("id")).toList());
-        final Location spawn = WorldFile.spawnOf(folder);
+        final Location spawn = WorldSpawn.read(folder);
         assertEquals(List.of(8.5, 70.0, -2.5), List.of(spawn.getX(), spawn.getY(), spawn.getZ()));
     }
 

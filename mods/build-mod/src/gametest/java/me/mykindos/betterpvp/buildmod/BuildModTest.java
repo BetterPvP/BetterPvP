@@ -137,13 +137,13 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().typeChars("a");
         expect("the search", new FindBuilds("a", 0), take(context));
         send.accept(page("", 0, 200));
-        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("broken", null))));
+        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("broken", null, false))));
         send.accept(new BuildPage("a", 0, 0, null, List.of()));
         context.waitTicks(5);
         context.takeScreenshot("builds-none");
         expect("rows without a match", 0, context.<Integer, RuntimeException>computeOnClient(client -> list(client).children().size()));
 
-        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("castle", List.of()))));
+        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false))));
         context.waitTicks(5);
         final double[] row = context.computeOnClient(client -> {
             final double scale = client.getWindow().getGuiScale();
@@ -356,7 +356,7 @@ public final class BuildModTest implements FabricClientGameTest {
 
     private static BuildPage page(String search, int offset, int total) {
         return new BuildPage(search, offset, total, "build-7", IntStream.range(offset, Math.min(offset + 50, total))
-                .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : List.of()))
+                .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : List.of(), index % 5 == 0))
                 .toList());
     }
 

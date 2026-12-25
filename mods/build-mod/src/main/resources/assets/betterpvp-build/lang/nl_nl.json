@@ -2,6 +2,8 @@
   "betterpvp-build.builds.title": "Bouwwerken",
   "betterpvp-build.builds.search": "Zoeken",
   "betterpvp-build.builds.none": "Geen bouwwerken gevonden",
+  "betterpvp-build.builds.live": "Live",
+  "betterpvp-build.builds.not-published": "Niet gepubliceerd",
   "betterpvp-build.new.title": "Nieuw bouwwerk",
   "betterpvp-build.new.name": "Naam",
   "betterpvp-build.new.start": "Beginnen met",

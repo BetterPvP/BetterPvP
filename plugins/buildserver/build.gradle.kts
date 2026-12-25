@@ -33,6 +33,11 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// The places builds can go live as, from the plugin they belong to
+tasks.processResources {
+    from(rootDir.resolve("plugins/clans/src/main/resources/places.json"))
+}
+
 tasks.test {
     useJUnitPlatform()
     // RoleJarsTest reads these, so a change to one reruns the tests

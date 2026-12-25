@@ -24,6 +24,7 @@ interface BuildServerComponent {
 
     @Component.Factory
     interface Factory {
-        BuildServerComponent create(@BindsInstance BuildServerPlugin plugin, @BindsInstance BuildStore store);
+        BuildServerComponent create(@BindsInstance BuildServerPlugin plugin, @BindsInstance BuildStore store,
+                                    @BindsInstance AssetStore assets);
     }
 }

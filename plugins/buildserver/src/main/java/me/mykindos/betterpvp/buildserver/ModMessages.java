@@ -34,6 +34,7 @@ class ModMessages implements PluginMessageListener {
 
     private final BuildServerPlugin plugin;
     private final Builds builds;
+    private final LivePlaces live;
     private final BuildEntrance entrance;
     private final UploadReceiver receiver;
     private final UploadLibrary library;
@@ -41,10 +42,11 @@ class ModMessages implements PluginMessageListener {
     private final Visits visits;
 
     @Inject
-    ModMessages(BuildServerPlugin plugin, Builds builds, BuildEntrance entrance, UploadReceiver receiver,
+    ModMessages(BuildServerPlugin plugin, Builds builds, LivePlaces live, BuildEntrance entrance, UploadReceiver receiver,
                 UploadLibrary library, Clipboards clipboards, Visits visits) {
         this.plugin = plugin;
         this.builds = builds;
+        this.live = live;
         this.entrance = entrance;
         this.receiver = receiver;
         this.library = library;
@@ -139,7 +141,7 @@ class ModMessages implements PluginMessageListener {
                 .collect(Collectors.groupingBy(player -> BuildNames.of(player.getWorld()).orElseThrow(),
                         Collectors.mapping(Player::getName, Collectors.toList())));
         return new BuildPage(search, offset, found.size(), hereOf(viewer), found.stream().skip(offset).limit(PAGE)
-                .map(name -> new BuildPage.Build(name, people.getOrDefault(name, List.of())))
+                .map(name -> new BuildPage.Build(name, people.getOrDefault(name, List.of()), live.getBuilds().contains(name)))
                 .toList());
     }
 

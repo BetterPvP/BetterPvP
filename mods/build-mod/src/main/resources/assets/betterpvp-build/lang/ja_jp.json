@@ -2,6 +2,8 @@
   "betterpvp-build.builds.title": "建築",
   "betterpvp-build.builds.search": "検索",
   "betterpvp-build.builds.none": "建築が見つかりません",
+  "betterpvp-build.builds.live": "公開中",
+  "betterpvp-build.builds.not-published": "未公開",
   "betterpvp-build.new.title": "新しい建築",
   "betterpvp-build.new.name": "名前",
   "betterpvp-build.new.start": "開始方法",

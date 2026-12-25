@@ -17,6 +17,8 @@ final class DatapointDraft {
 
     /** Null for a new one. */
     private final @Nullable String id;
+    /** The way the server has it. Null for a new one. */
+    private final @Nullable Datapoint saved;
     private final Shape shape;
     private final Map<String, String> properties = new LinkedHashMap<>();
     private @Nullable DatapointType type;
@@ -27,11 +29,13 @@ final class DatapointDraft {
 
     DatapointDraft(Shape shape) {
         this.id = null;
+        this.saved = null;
         this.shape = shape;
     }
 
     DatapointDraft(Datapoint saved, @Nullable DatapointType type) {
         this.id = saved.getId();
+        this.saved = saved;
         this.shape = saved.getShape();
         this.properties.putAll(saved.getProperties());
         this.type = type;

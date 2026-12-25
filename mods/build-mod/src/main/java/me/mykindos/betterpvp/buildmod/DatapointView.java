@@ -111,6 +111,16 @@ final class DatapointView {
         return Datapoint.MODEL.equals(placed.datapoint.getType());
     }
 
+    /** Whether the server shows what it looks like. */
+    private static boolean hasModel(Datapoint datapoint) {
+        return !datapoint.getProperties().getOrDefault("model", "").isBlank();
+    }
+
+    /** How many props can become models. */
+    long props() {
+        return datapoints.values().stream().filter(placed -> placed.datapoint.canBecomeModel()).count();
+    }
+
     /** Whether the build has one of a type. */
     boolean isUsed(DatapointType type) {
         return datapoints.values().stream().anyMatch(placed -> type.getId().equals(placed.datapoint.getType()));
@@ -186,7 +196,7 @@ final class DatapointView {
                 }
                 final Vec3 from = placed.bounds.getCenter();
                 // The real model stands in its box
-                Gizmos.cuboid(placed.bounds, isModel(placed) ? GizmoStyle.stroke(color, LINE) : GizmoStyle.strokeAndFill(color, LINE, inside(color)));
+                Gizmos.cuboid(placed.bounds, hasModel(datapoint) ? GizmoStyle.stroke(color, LINE) : GizmoStyle.strokeAndFill(color, LINE, inside(color)));
                 if (datapoint.getShape() == Shape.PERSPECTIVE) {
                     Gizmos.arrow(from, from.add(Vec3.directionFromRotation(datapoint.getPitch(), datapoint.getYaw()).scale(1.2)), color, LINE);
                 }
@@ -312,7 +322,7 @@ final class DatapointView {
             this.bounds = switch (datapoint.getShape()) {
                 case POINT -> AABB.ofSize(positions.getFirst(), 0.3, 0.3, 0.3);
                 case PERSPECTIVE -> {
-                    final double wide = isModel(this) ? ModelTool.sizeOf(datapoint.getProperties()) : 0.6;
+                    final double wide = hasModel(datapoint) ? ModelTool.sizeOf(datapoint.getProperties()) : 0.6;
                     yield AABB.ofSize(positions.getFirst(), wide, wide, wide).move(0, wide / 2, 0);
                 }
                 case BOX, POLYGON -> positions.stream().map(at -> blocks(at, at)).reduce(AABB::minmax).orElseThrow();

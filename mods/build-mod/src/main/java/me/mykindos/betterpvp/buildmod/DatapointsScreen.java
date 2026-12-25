@@ -29,6 +29,8 @@ final class DatapointsScreen extends PanelScreen {
     private Tab tab = Tab.ALL;
     private EditBox search;
     private PickList list;
+    /** Turning every prop takes a second click. */
+    private boolean sure;
 
     DatapointsScreen(DatapointTools tools, Set<String> unfolded) {
         super(text("datapoints.title"), 338, 312);
@@ -69,7 +71,19 @@ final class DatapointsScreen extends PanelScreen {
         list = new PickList(minecraft, x, first + ROW + GAP, inside, last - first - ROW - 2 * GAP);
         addRenderableWidget(search);
         addRenderableWidget(list);
-        addRenderableWidget(Button.builder(text("back"), button -> onClose()).bounds(x, last, inside, ROW).build());
+        final long props = tools.getView().props();
+        final int half = (inside - GAP) / 2;
+        addRenderableWidget(Button.builder(text("back"), button -> onClose()).bounds(x, last, props == 0 ? inside : half, ROW).build());
+        if (props > 0) {
+            addRenderableWidget(Button.builder(text(sure ? "datapoints.turn-sure" : "datapoints.turn", props), button -> {
+                if (sure) {
+                    tools.turnIntoModels(null);
+                } else {
+                    sure = true;
+                    rebuildWidgets();
+                }
+            }).bounds(x + half + GAP, last, inside - half - GAP, ROW).build());
+        }
         show();
     }
 

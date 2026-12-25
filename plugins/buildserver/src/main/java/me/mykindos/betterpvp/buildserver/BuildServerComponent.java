@@ -27,6 +27,8 @@ interface BuildServerComponent {
 
     PlacedModels placedModels();
 
+    PropModels propModels();
+
     Visits visits();
 
     WorldEditEntities worldEditEntities();

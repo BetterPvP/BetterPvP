@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.buildmod.protocol.GoTo;
 import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
+import me.mykindos.betterpvp.buildmod.protocol.TurnIntoModels;
 import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
@@ -344,6 +345,12 @@ final class DatapointTools {
     void delete(DatapointDraft draft) {
         Minecraft.getInstance().gui.setScreen(null);
         ClientPlayNetworking.send(BuildPayload.of(new RemoveDatapoint(draft.getId())));
+    }
+
+    /** Makes a model of a prop, or of every prop that can be one when there is no id. */
+    void turnIntoModels(@Nullable String id) {
+        Minecraft.getInstance().gui.setScreen(null);
+        ClientPlayNetworking.send(BuildPayload.of(new TurnIntoModels(id)));
     }
 
     void answer(DatapointAnswer answer) {

@@ -4,7 +4,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.brauw.mapper.export.JsonExportStrategy;
-import dev.brauw.mapper.export.model.RegionCollection;
 import dev.brauw.mapper.region.Region;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -42,9 +41,14 @@ class MapperFiles {
 
     /** Every datapoint of a world, as Mapper last saved them. */
     static List<Region> allDatapoints(World world) {
-        final RegionCollection all = new JsonExportStrategy().read(world.getWorldPath().resolve(DATAPOINTS).toFile());
+        final List<Region> all = allDatapoints(world.getWorldPath());
         all.forEach(datapoint -> datapoint.setWorld(world));
         return all;
+    }
+
+    /** The same for the folder of a world that needn't be loaded. */
+    static List<Region> allDatapoints(Path world) {
+        return new JsonExportStrategy().read(world.resolve(DATAPOINTS).toFile());
     }
 
     /** Adds datapoints to a world that nobody is in, since Mapper only reads the file when someone starts to edit. */

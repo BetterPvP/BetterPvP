@@ -26,6 +26,8 @@ final class DatapointScreen extends PanelScreen {
     private final DatapointDraft draft;
     private DatapointForm form;
     private Button save;
+    /** Null for a datapoint that can't become a model. */
+    private @Nullable Button turn;
     /** What the server said is wrong, and with which property. */
     private @Nullable String problem;
     private @Nullable String wrong;
@@ -93,6 +95,11 @@ final class DatapointScreen extends PanelScreen {
         final Component add = Component.translatable("betterpvp-build.datapoint.add");
         rows.add(new DatapointForm.Row(Component.empty(), WHITE, List.of(Button.builder(add, button -> minecraft.gui.setScreen(picks.properties()))
                 .size(DatapointForm.FIELD, ROW).build())));
+        turn = draft.getSaved() == null || !draft.getSaved().canBecomeModel() ? null
+                : Button.builder(Component.translatable("betterpvp-build.datapoint.turn"), button -> tools.turnIntoModels(draft.getId())).size(DatapointForm.FIELD, ROW).build();
+        if (turn != null) {
+            rows.add(new DatapointForm.Row(Component.empty(), WHITE, List.of(turn)));
+        }
         form.replaceEntries(rows);
         update();
     }
@@ -134,6 +141,10 @@ final class DatapointScreen extends PanelScreen {
     private void update() {
         final int left = draft.left();
         save.active = left == 0 && !saving;
+        if (turn != null) {
+            // The server turns what is saved
+            turn.active = draft.toMessage().equals(draft.getSaved());
+        }
         save.setMessage(left == 0 ? Component.translatable("betterpvp-build.datapoint.save") : Component.translatable("betterpvp-build.datapoint.left", left));
     }
 

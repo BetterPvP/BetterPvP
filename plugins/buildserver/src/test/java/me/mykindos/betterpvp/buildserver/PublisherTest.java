@@ -5,8 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.papermc.paper.entity.TeleportFlag;
+import dev.brauw.mapper.export.JsonExportStrategy;
 import dev.brauw.mapper.region.PathRegion;
+import dev.brauw.mapper.region.PerspectiveRegion;
 import dev.brauw.mapper.region.Region;
+import dev.brauw.mapper.region.RegionOptions;
 import com.sun.net.httpserver.HttpServer;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -19,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.TimeUnit;
@@ -329,10 +333,20 @@ class PublisherTest {
         tell(new Press(Press.PUBLISH));
         assertEquals(List.of(new MissingModel("old_lamp", MissingModel.UNPUBLISHED)), ((PublishOptions) sent.getLast()).getMissingModels());
 
+        // The game shows the model of a prop from its datapoint
+        Files.writeString(folder().resolve("dataPoints.json"), new JsonExportStrategy().serialize(List.of(
+                datapoint("prop", "id:1", "Model: dock lamp", "skin:sign"), datapoint("prop", "skin:unseen"), datapoint("note", "model:unread"))));
+        tell(new Press(Press.PUBLISH));
+        assertEquals(List.of("dock lamp", "old_lamp"), ((PublishOptions) sent.getLast()).getMissingModels().stream().map(MissingModel::getName).toList());
+
         final int versions = assets.versions.size();
         tell(new PublishBuild("New spawn", null));
         assertEquals("buildserver.publish.model-unpublished", lastMessage());
         assertEquals(versions, assets.versions.size());
+    }
+
+    private static Region datapoint(String name, String... tags) {
+        return new PerspectiveRegion(name, new Location(null, 0, 64, 0), RegionOptions.builder().tags(Set.of(tags)).build());
     }
 
     @Test

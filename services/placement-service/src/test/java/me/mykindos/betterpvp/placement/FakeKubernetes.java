@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -96,6 +97,14 @@ class FakeKubernetes implements AutoCloseable {
         fleets.add(Map.of(
                 "metadata", Map.of("name", name, "labels", Map.of("betterpvp.net/role", name),
                         "annotations", Map.of(AgonesServerPool.SURGE_FROM, surgedFrom)),
+                "spec", Map.of("replicas", replicas, "template", Map.of("image", image))));
+    }
+
+    /** A role fleet with a server Placement started, last asked for at {@code wantedAt}. */
+    void addWantedFleet(String name, int replicas, String image, Instant wantedAt) {
+        fleets.add(Map.of(
+                "metadata", Map.of("name", name, "resourceVersion", "7", "labels", Map.of("betterpvp.net/role", name),
+                        "annotations", Map.of(AgonesServerPool.WANTED_AT, wantedAt.toString())),
                 "spec", Map.of("replicas", replicas, "template", Map.of("image", image))));
     }
 

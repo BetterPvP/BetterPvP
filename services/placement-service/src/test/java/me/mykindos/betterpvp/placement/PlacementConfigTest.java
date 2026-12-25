@@ -30,8 +30,9 @@ class PlacementConfigTest {
         assertEquals("bpvp", config.getPrefix());
         assertEquals(Duration.ofSeconds(60), config.getLeaseTtl());
         assertEquals("resource", config.roleOf("mining"));
-        assertEquals(new AgonesServerPool.Fleet("camp", "camp-slots", false), config.getFleets().get("camp"));
+        assertEquals(new AgonesServerPool.Fleet("camp", "camp-slots", false, true, null), config.getFleets().get("camp"));
         assertTrue(config.getFleets().get("event").isScaleFromZero());
+        assertEquals(new AgonesServerPool.Fleet("build", "players", true, false, Duration.ofMinutes(5)), config.getFleets().get("build"));
         assertEquals(new ReportedServerLoads.Thresholds(0.75, 0.9, 40, 50, Duration.ofSeconds(30)), config.getFull());
     }
 
@@ -82,7 +83,7 @@ class PlacementConfigTest {
         final Path path = folder.resolve("config.toml");
         Files.writeString(path, "[fleets.dungeon]\n");
 
-        assertEquals(Map.of("dungeon", new AgonesServerPool.Fleet("dungeon", "dungeon-slots", false)),
+        assertEquals(Map.of("dungeon", new AgonesServerPool.Fleet("dungeon", "dungeon-slots", false, true, null)),
                 PlacementConfig.load(path).getFleets());
     }
 

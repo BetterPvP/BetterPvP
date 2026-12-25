@@ -20,6 +20,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -202,5 +203,13 @@ class BuildServerPluginTest {
             sidecar.stop(0);
         }
         assertEquals(List.of("POST /ready", "save", "POST /shutdown"), calls);
+    }
+
+    @Test
+    @DisplayName("autocomplete leaves out the commands under a plugin's name")
+    void hidesNamespacedCommands() {
+        final List<String> commands = new ArrayList<>(List.of("builds", "buildserver:builds", "worldedit:wand"));
+        new PlayerCommandSendEvent(join("Mira", true), commands).callEvent();
+        assertEquals(List.of("builds"), commands);
     }
 }

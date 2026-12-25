@@ -15,10 +15,13 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerCommandSendEvent;
 
 /** {@code /builds open <name>} and {@code /builds new <name>}, for working without the mod. */
 @Singleton
-class BuildCommand {
+class BuildCommand implements Listener {
 
     private final BuildServerPlugin plugin;
     private final Builds builds;
@@ -44,6 +47,12 @@ class BuildCommand {
                 .build();
     }
 
+    /** Every command is also there under its plugin's name, such as {@code buildserver:builds}. Autocomplete leaves those out. */
+    @EventHandler
+    public void onCommandsSent(PlayerCommandSendEvent event) {
+        event.getCommands().removeIf(name -> name.contains(":"));
+    }
+
     /** Takes the sender into the build, or tells them the refusal when there is none to go to. */
     private int enter(CommandContext<CommandSourceStack> context, Function<String, CompletableFuture<Optional<World>>> action,
                       String refusal) {
@@ -53,7 +62,7 @@ class BuildCommand {
             tell(player, NamedTextColor.RED, "buildserver.build.bad-name", name);
             return 0;
         }
-        tell(player, NamedTextColor.GRAY, "buildserver.build.opening", name);
+        tell(player, NamedTextColor.GREEN, "buildserver.build.opening", name);
         action.apply(name).whenComplete((world, error) -> {
             if (error != null) {
                 plugin.getSLF4JLogger().error("Could not open the build {}", name, error);

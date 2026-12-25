@@ -1,7 +1,14 @@
 package me.mykindos.betterpvp.proxy.buildserver;
 
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.suggestion.Suggestion;
+import com.mojang.brigadier.tree.RootCommandNode;
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.event.command.CommandExecuteEvent;
+import com.velocitypowered.api.event.command.PlayerAvailableCommandsEvent;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.player.ServerPreConnectEvent;
 import com.velocitypowered.api.proxy.ConnectionRequestBuilder;
@@ -32,8 +39,10 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -384,13 +393,44 @@ class BuildServerAccessTest {
         verify(player).createConnectionRequest(spawn);
     }
 
-    @Test
-    @DisplayName("a builder already there is told so")
-    void alreadyThere() {
-        makeBuilder();
+    @ParameterizedTest
+    @ValueSource(strings = {"server", "server build", "server camp-1"})
+    @DisplayName("/server on it tells anyone how to go back")
+    void alreadyThere(String command) {
         on(build);
-        assertTrue(type(player, "server build"));
+        assertTrue(type(player, command));
         verify(player).sendMessage(message("proxy.build.already-here"));
         assertEquals(0, scheduled.size());
+    }
+
+    /** What the player can autocomplete on a server that sends {@code root}. */
+    private Set<String> completions(RootCommandNode<Object> root, String typed) {
+        listener.onAvailableCommands(new PlayerAvailableCommandsEvent(player, root));
+        final CommandDispatcher<Object> dispatcher = new CommandDispatcher<>(root);
+        return dispatcher.getCompletionSuggestions(dispatcher.parse(typed, player)).join().getList().stream()
+                .map(Suggestion::getText).collect(Collectors.toSet());
+    }
+
+    @Test
+    @DisplayName("/server build autocompletes for builders, beside what the server's own /server offers")
+    void completesServerBuild() {
+        assertEquals(Set.of(), completions(new RootCommandNode<>(), "server "));
+
+        makeBuilder();
+        assertEquals(Set.of("build"), completions(new RootCommandNode<>(), "server "));
+
+        final RootCommandNode<Object> staff = new RootCommandNode<>();
+        staff.addChild(LiteralArgumentBuilder.literal("server")
+                .then(RequiredArgumentBuilder.argument("args", StringArgumentType.greedyString())
+                        .suggests((context, suggestions) -> suggestions.suggest("camp-1").buildFuture())).build());
+        assertEquals(Set.of("build", "camp-1"), completions(staff, "server "));
+    }
+
+    @Test
+    @DisplayName("/leave autocompletes on the build server only, for anyone")
+    void completesLeave() {
+        assertEquals(Set.of(), completions(new RootCommandNode<>(), "le"));
+        on(build);
+        assertEquals(Set.of("leave"), completions(new RootCommandNode<>(), "le"));
     }
 }

@@ -229,6 +229,7 @@ public class WorldProps implements WorldContent {
         }
 
         final ActiveModel model = ModelEngineAPI.createActiveModel(modelId);
+        model.setScale(size);
         model.setHitboxScale(hitbox);
         if (!idleAnimation.isBlank()) {
             model.getAnimationHandler().setDefaultProperty(

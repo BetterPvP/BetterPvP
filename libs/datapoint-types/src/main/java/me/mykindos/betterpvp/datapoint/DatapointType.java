@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.datapoint;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import lombok.Builder;
 import lombok.Singular;
@@ -40,7 +41,7 @@ public class DatapointType {
             return region.equalsIgnoreCase(this.region);
         }
         return region.length() > this.region.length() && region.regionMatches(true, 0, this.region, 0, this.region.length())
-                && property(regionProperty).accepts(region.substring(this.region.length()));
+                && property(regionProperty).accepts(region.substring(this.region.length()).toLowerCase(Locale.ROOT));
     }
 
     public DatapointProperty property(String key) {

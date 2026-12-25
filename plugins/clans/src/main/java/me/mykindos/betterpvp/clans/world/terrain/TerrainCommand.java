@@ -48,7 +48,7 @@ import java.util.Map;
 public class TerrainCommand extends Command {
 
     /** Mapper data-point that seeds the ocean flood-fill (a point in open water). */
-    private static final String OCEAN_SEED = "ocean_seed";
+    static final String OCEAN_SEED = "ocean_seed";
     /** Mapper data-point that seeds the mountain flood-fill (a point on the summit). */
     static final String MOUNTAIN_PEAK = "mountain_peak";
     /** Optional Mapper cuboid bounding the scan; falls back to the world border when absent. */

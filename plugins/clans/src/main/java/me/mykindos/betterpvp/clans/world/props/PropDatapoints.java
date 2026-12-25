@@ -35,7 +35,7 @@ public class PropDatapoints {
             .property(DatapointProperty.of("particle_count", Kind.WHOLE_NUMBER, "Particle count", "Particles per puff").onlyWith("particle"))
             .property(DatapointProperty.of("particle_spread", Kind.NUMBER, "Particle spread", "How far they scatter").onlyWith("particle"))
             .property(DatapointProperty.of("particle_height", Kind.NUMBER, "Particle height", "Height they come from").onlyWith("particle"))
-            .property(DatapointProperty.of("spin", Kind.NUMBER, "Spin", "Degrees per second it turns on the spot"))
+            .property(DatapointProperty.of("spin", Kind.SIGNED_NUMBER, "Spin", "Degrees per second it turns on the spot"))
             .property(DatapointProperty.of("bob", Kind.NUMBER, "Bob", "How far the prop floats up and down"))
             .property(DatapointProperty.of("bob_period", Kind.NUMBER, "Bob time", "Seconds one full bob takes").onlyWith("bob"))
             .build();

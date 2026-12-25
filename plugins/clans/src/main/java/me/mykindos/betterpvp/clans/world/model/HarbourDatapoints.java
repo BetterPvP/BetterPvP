@@ -15,10 +15,10 @@ public class HarbourDatapoints {
             .shape(Shape.BOX).region("dock").build();
 
     public static final DatapointType CANNON = DatapointType.builder().id("human_cannon").name("Human cannon").group("Clans / Spawn")
-            .shape(Shape.POINT).region(HumanCannon.DATA_POINT).build();
+            .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region(HumanCannon.DATA_POINT).build();
 
     public static final DatapointType CANNON_LANDING = DatapointType.builder().id("cannon_landing").name("Cannon landing").group("Clans / Spawn")
-            .shape(Shape.POINT).region("cannon_").regionProperty("place")
+            .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region("cannon_").regionProperty("place")
             .property(DatapointProperty.choice("place", "Place", "Which place the cannon fires people to", "dock", "plaza").require()).build();
 
     public static final List<DatapointType> ALL = List.of(DOCK, CANNON, CANNON_LANDING);

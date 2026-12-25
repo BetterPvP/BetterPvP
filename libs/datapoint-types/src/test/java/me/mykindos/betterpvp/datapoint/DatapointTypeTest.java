@@ -54,7 +54,9 @@ class DatapointTypeTest {
     void accepts() {
         final DatapointProperty number = TYPES.get(1).property("size");
         assertTrue(number.accepts("1.5"));
-        assertTrue(number.accepts("-2"));
+        assertTrue(number.accepts(".5"));
+        assertFalse(number.accepts("-2"));
+        assertTrue(DatapointProperty.of("spin", Kind.SIGNED_NUMBER, "Spin", "Turns it").accepts("-2"));
         assertFalse(number.accepts("1.5.2"));
         assertFalse(number.accepts("big"));
         final DatapointProperty color = DatapointProperty.of("color", Kind.COLOR, "Colour", "Tints it");

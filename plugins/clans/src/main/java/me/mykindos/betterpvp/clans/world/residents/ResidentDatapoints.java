@@ -36,7 +36,7 @@ public class ResidentDatapoints {
             .build();
 
     public static final DatapointType SHOWN_ITEM = DatapointType.builder().id("shown_item").name("Shown item").group("General")
-            .shape(Shape.POINT).region(Residents.DISPLAY_POINT)
+            .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region(Residents.DISPLAY_POINT)
             .property(DatapointProperty.pointingAt(NPC, "resident", "NPC", "Whose item this is").require())
             .property(DatapointProperty.of("item", Kind.MATERIAL, "Item", "Material shown here").require())
             .property(DatapointProperty.of("scale", Kind.NUMBER, "Size", "Size of the shown item")).build();

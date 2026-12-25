@@ -50,6 +50,7 @@ class DatapointTypesFileTest {
         assertEquals(Set.of("zone"), matching(Shape.BOX, "fields", Set.of()));
         assertEquals(Set.of("gateway"), matching(Shape.BOX, "clans:gateway_sundered", Set.of()));
         assertEquals(Set.of("upgrade_spot"), matching(Shape.POINT, "upgrade:great_bell", Set.of()));
+        assertEquals(Set.of("map_area"), matching(Shape.BOX, "Force_Ocean", Set.of()));
         assertEquals(Set.of("game_spawn"), matching(Shape.PERSPECTIVE, "spawnpoint", Set.of()));
         assertEquals(Set.of("game_team_spawn"), matching(Shape.PERSPECTIVE, "spawnpoint_red", Set.of()));
         assertEquals(Set.of("map_icon"), matching(Shape.POINT, "market", Set.of("icon:banner_red")));
@@ -64,6 +65,11 @@ class DatapointTypesFileTest {
         MapperTags.register(registry, types);
         assertTrue(registry.match("prop", "sound_interval:40").isPresent());
         assertTrue(registry.match("prop", "dwell:40").isEmpty());
+        assertTrue(registry.match("prop", "spin:-90").isPresent());
+        assertTrue(registry.match("prop", "size:-1").isEmpty());
+        assertTrue(registry.match("build_zone", "near_water").isPresent());
+        assertTrue(registry.match("copper_mine", "level:3").isPresent());
+        assertTrue(registry.match("ship_berth", "level:3").isEmpty());
     }
 
     private Set<String> matching(Shape shape, String name, Set<String> tags) {

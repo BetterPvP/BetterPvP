@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.datapoint;
 
 import dev.brauw.mapper.tag.PatternTag;
 import dev.brauw.mapper.tag.RegionScope;
+import dev.brauw.mapper.tag.SimpleTag;
+import dev.brauw.mapper.tag.Tag;
 import dev.brauw.mapper.tag.TagRegistry;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -25,14 +27,18 @@ public class MapperTags {
         if (type.getMark() != null) {
             return RegionScope.any();
         }
-        return type.getRegionProperty() == null ? RegionScope.names(type.getRegion())
-                : RegionScope.pattern(Pattern.quote(type.getRegion()) + ".+");
+        if (type.getRegionProperty() == null) {
+            return RegionScope.names(type.getRegion());
+        }
+        final List<String> choices = type.property(type.getRegionProperty()).getChoices();
+        return choices == null ? RegionScope.pattern(Pattern.quote(type.getRegion()) + ".+")
+                : RegionScope.names(choices.stream().map(choice -> type.getRegion() + choice).toArray(String[]::new));
     }
 
-    private static PatternTag tag(DatapointProperty property, RegionScope scope) {
+    private static Tag tag(DatapointProperty property, RegionScope scope) {
         final String key = property.getKey();
         if (property.getKind() == DatapointProperty.Kind.FLAG) {
-            return new PatternTag(key, key, key, property.getDescription(), true, scope);
+            return new SimpleTag(key, key, property.getDescription(), scope);
         }
         final List<String> choices = property.getChoices();
         final String pattern = choices == null ? property.getKind().getPattern()

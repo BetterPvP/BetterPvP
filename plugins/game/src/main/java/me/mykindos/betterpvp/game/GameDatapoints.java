@@ -24,9 +24,9 @@ public class GameDatapoints {
             type("game_flag", "Flag", "flag_", Shape.PERSPECTIVE).regionProperty("team").property(TEAM).build(),
             type("game_capture_point", "Capture point", "capture_point_", Shape.BOX).regionProperty("name")
                     .property(DatapointProperty.of("name", Kind.TEXT, "Name", "What players see it called").require()).build(),
-            type("game_powerup", "Powerup", "", Shape.POINT).regionProperty("powerup")
+            type("game_powerup", "Powerup", "", Shape.POINT).shape(Shape.PERSPECTIVE).regionProperty("powerup")
                     .property(DatapointProperty.choice("powerup", "Powerup", "What it gives", "restock", "gem").require()).build(),
-            type("game_bounds", "Map corner", "", Shape.POINT).regionProperty("corner")
+            type("game_bounds", "Map corner", "", Shape.POINT).shape(Shape.PERSPECTIVE).regionProperty("corner")
                     .property(DatapointProperty.choice("corner", "Corner", "Which corner of the map", "min_bounds", "max_bounds").require()).build());
 
     private static DatapointType.DatapointTypeBuilder type(String id, String name, String region, Shape shape) {

@@ -18,9 +18,13 @@ public class TerrainDatapoints {
     public static final DatapointType SCAN_BOUNDS = DatapointType.builder().id("scan_bounds").name("Scan bounds").group("Map")
             .shape(Shape.BOX).region(TerrainCommand.SCAN_BOUNDS).build();
 
+    /** Any point in the open sea. */
+    public static final DatapointType OCEAN_SEED = DatapointType.builder().id("ocean_seed").name("Open sea").group("Map")
+            .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region(TerrainCommand.OCEAN_SEED).build();
+
     /** Any point on the summit. */
     public static final DatapointType MOUNTAIN_PEAK = DatapointType.builder().id("mountain_peak").name("Mountain peak").group("Map")
             .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region(TerrainCommand.MOUNTAIN_PEAK).build();
 
-    public static final List<DatapointType> ALL = List.of(AREA, SCAN_BOUNDS, MOUNTAIN_PEAK);
+    public static final List<DatapointType> ALL = List.of(AREA, SCAN_BOUNDS, OCEAN_SEED, MOUNTAIN_PEAK);
 }

@@ -37,6 +37,7 @@ class ResticStore implements BuildStore {
 
     private final String restic;
     private final Executor queue = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("build-store").factory());
+    private final Executor large = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().name("build-store-large").factory());
     /** The newest one. */
     private volatile Trim trim = new Trim();
 
@@ -66,6 +67,15 @@ class ResticStore implements BuildStore {
 
     @Override
     public CompletableFuture<Void> save(String entry, Path folder) {
+        return save(entry, folder, queue);
+    }
+
+    @Override
+    public CompletableFuture<Void> saveLarge(String entry, Path folder) {
+        return save(entry, folder, large);
+    }
+
+    private CompletableFuture<Void> save(String entry, Path folder, Executor queue) {
         cancelTrim();
         return run(() -> {
             try {
@@ -75,7 +85,7 @@ class ResticStore implements BuildStore {
                 backup(entry, folder);
             }
             return null;
-        });
+        }, queue);
     }
 
     private void backup(String entry, Path folder) throws IOException, InterruptedException {
@@ -163,6 +173,10 @@ class ResticStore implements BuildStore {
     }
 
     private <T> CompletableFuture<T> run(Callable<T> call) {
+        return run(call, queue);
+    }
+
+    private static <T> CompletableFuture<T> run(Callable<T> call, Executor queue) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 return call.call();

@@ -48,6 +48,11 @@ class FolderStore implements BuildStore {
     }
 
     @Override
+    public CompletableFuture<Void> saveLarge(String entry, Path folder) {
+        return save(entry, folder);
+    }
+
+    @Override
     public CompletableFuture<Void> save(String entry, Path folder) {
         if (down || savesFail) {
             return CompletableFuture.failedFuture(new IOException("down"));

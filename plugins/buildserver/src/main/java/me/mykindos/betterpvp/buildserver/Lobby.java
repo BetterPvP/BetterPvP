@@ -24,7 +24,8 @@ class Lobby {
         return world.getSpawnLocation();
     }
 
-    Path getFolder() {
-        return world.getWorldPath();
+    /** Where the server keeps any world: dimensions/<namespace>/<name>. */
+    Path folderOf(NamespacedKey key) {
+        return world.getWorldPath().getParent().resolveSibling(key.getNamespace()).resolve(key.getKey());
     }
 }

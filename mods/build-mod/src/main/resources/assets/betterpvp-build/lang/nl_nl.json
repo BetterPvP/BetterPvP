@@ -13,11 +13,18 @@
   "betterpvp-build.back": "Terug",
   "betterpvp-build.cancel": "Annuleren",
   "betterpvp-build.uploads.title": "Uploads",
-  "betterpvp-build.uploads.drop": "Sleep een schematic hierheen",
+  "betterpvp-build.uploads.drop-world": "Sleep een wereld",
+  "betterpvp-build.uploads.folder-or-zip": "Map of .zip",
+  "betterpvp-build.uploads.drop-schematic": "Sleep een schematic",
   "betterpvp-build.uploads.none": "Nog niets geüpload",
   "betterpvp-build.uploads.load": "Laden",
+  "betterpvp-build.uploads.visit": "Bezoeken",
   "betterpvp-build.uploads.waiting": "Wacht",
+  "betterpvp-build.uploads.packing": "Inpakken",
   "betterpvp-build.uploads.sending": "Versturen %s%%",
   "betterpvp-build.uploads.checking": "Controleren",
-  "betterpvp-build.uploads.unreadable": "Kon het bestand niet lezen"
+  "betterpvp-build.uploads.unreadable": "Kon het bestand niet lezen",
+  "betterpvp-build.uploads.no-world": "Er zit geen wereld in deze map",
+  "betterpvp-build.visit": "%s bezoeken",
+  "betterpvp-build.visit.kind": "Geüploade wereld"
 }

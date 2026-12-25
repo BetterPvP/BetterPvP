@@ -17,7 +17,7 @@ public class UploadPart {
     public static final String CHANNEL = "betterpvp:upload";
     public static final int MOST_BYTES = 30_000;
     /** How far the mod may be ahead of the last {@link UploadStatus}. This keeps the rest of the connection quick. */
-    public static final long MOST_AHEAD = 16L * MOST_BYTES;
+    public static final long MOST_AHEAD = 32L * MOST_BYTES;
 
     /** The one in {@link StartUpload}. */
     int id;

@@ -13,11 +13,18 @@
   "betterpvp-build.back": "뒤로",
   "betterpvp-build.cancel": "취소",
   "betterpvp-build.uploads.title": "업로드",
-  "betterpvp-build.uploads.drop": "스키매틱을 여기에 놓으세요",
+  "betterpvp-build.uploads.drop-world": "월드를 놓으세요",
+  "betterpvp-build.uploads.folder-or-zip": "폴더 또는 .zip",
+  "betterpvp-build.uploads.drop-schematic": "스키매틱을 놓으세요",
   "betterpvp-build.uploads.none": "아직 업로드가 없습니다",
   "betterpvp-build.uploads.load": "불러오기",
+  "betterpvp-build.uploads.visit": "방문",
   "betterpvp-build.uploads.waiting": "대기 중",
+  "betterpvp-build.uploads.packing": "압축 중",
   "betterpvp-build.uploads.sending": "전송 중 %s%%",
   "betterpvp-build.uploads.checking": "확인 중",
-  "betterpvp-build.uploads.unreadable": "파일을 읽을 수 없습니다"
+  "betterpvp-build.uploads.unreadable": "파일을 읽을 수 없습니다",
+  "betterpvp-build.uploads.no-world": "이 폴더에 월드가 없습니다",
+  "betterpvp-build.visit": "%s 방문 중",
+  "betterpvp-build.visit.kind": "업로드된 월드"
 }

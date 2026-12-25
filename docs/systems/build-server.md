@@ -40,25 +40,34 @@ server, and the screens have their own language files.
 
 ## Uploads
 
-The Uploads button opens a screen that takes schematics dropped on the game, `.schem` or `.schematic`, and lists everything
-that was uploaded. Loading one puts it on the player's WorldEdit clipboard.
+The Uploads button opens a screen that takes worlds and schematics dropped on the game, and lists everything that was
+uploaded. A schematic is a `.schem` or `.schematic` file, and loading one puts it on the player's WorldEdit clipboard. A
+world is a zip or its folder, which the mod zips with only the files the server uses.
 
-A file travels over the game's own connection, so there is no address to upload to and nobody uploads who isn't on the
-build server with `betterpvp.build.join`. The mod offers it with `StartUpload`, and once `UploadReceiver` accepts it sends the
-bytes on `betterpvp:upload`, a second plugin message channel without JSON. `UploadStatus` tells the mod how far the server is,
-and the mod never gets more than half a megabyte ahead of it. It also stays at 3 MB a second, since Velocity ends a
-connection that sends more than 5.
+A file travels over the game's own connection, so there is no address to upload to and nobody uploads who isn't on the build
+server with `betterpvp.build.join`. The mod offers it with `StartUpload`, and once `UploadReceiver` accepts it sends the
+bytes on `betterpvp:upload`, a second plugin message channel without JSON. `UploadStatus` tells the mod how far the server
+is, and the mod never gets more than a megabyte ahead of it. It also stays at 3 MB a second, since Velocity ends a connection
+that sends more than 5.
 
-`UploadLibrary` checks each file on a thread of its own, one at a time. `SchematicFile` goes by what is in the file and not by
-its name. It reads all of it with a limit on the unpacked size and on
-the number of tags, and refuses a file that is broken, that isn't a schematic or
-that comes from a newer Minecraft version. Command blocks become air, and `CommandCleaner` drops command blocks in chests,
-command block minecarts and
-every click that could run a command. The mod shows the reason for a refusal, in the player's language.
+`UploadLibrary` checks each file on a thread of its own, one at a time. `SchematicFile` goes by what is in the file and not
+by its name. It reads all of it with a limit on the unpacked size and on the number of tags, and refuses a file that is
+broken, that isn't a schematic or that comes from a newer Minecraft version. Command blocks become air, and `CommandCleaner`
+drops command blocks in chests, command block minecarts and every click that could run a command. The mod shows the reason
+for a refusal, in the player's language.
+
+`WorldFile` does the same for a zip. It looks for the folder with `level.dat` and uses the overworld's `region` and
+`entities` files and the spawn. Everything else is left out, such as datapacks and players. It refuses a zip with paths that
+lead outside it, never unpacks a file under the name it has there, and stops at a gigabyte. `RegionFile` reads every chunk,
+cleans it and writes the region again. It doesn't read chunks packed with LZ4, which only servers set to it write.
+
+`Visits` takes a builder to an uploaded world, as a spectator. The world is a copy that comes from the store for the first
+visitor and goes when the last one leaves, so the upload never changes. The mod shows the world's name on top meanwhile, as
+told by `Visit`.
 
 Uploads are in the same store as the builds. The entry of an upload holds its kind, time, size and name, so the list needs
-nothing else. A file can be 50 MB, and there can be 100 uploads. A server
-that stops first saves the files that have arrived.
+nothing else. A file can be 500 MB, and there can be 100 uploads. They are saved beside the other calls to the store, so a
+large one doesn't hold up a build. A server that stops first saves the files that have arrived.
 
 ## Builds
 

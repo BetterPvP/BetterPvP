@@ -13,11 +13,18 @@
   "betterpvp-build.back": "Back",
   "betterpvp-build.cancel": "Cancel",
   "betterpvp-build.uploads.title": "Uploads",
-  "betterpvp-build.uploads.drop": "Drop a schematic here",
+  "betterpvp-build.uploads.drop-world": "Drop a world",
+  "betterpvp-build.uploads.folder-or-zip": "Folder or .zip",
+  "betterpvp-build.uploads.drop-schematic": "Drop a schematic",
   "betterpvp-build.uploads.none": "Nothing uploaded yet",
   "betterpvp-build.uploads.load": "Load",
+  "betterpvp-build.uploads.visit": "Visit",
   "betterpvp-build.uploads.waiting": "Waiting",
+  "betterpvp-build.uploads.packing": "Packing",
   "betterpvp-build.uploads.sending": "Sending %s%%",
   "betterpvp-build.uploads.checking": "Checking",
-  "betterpvp-build.uploads.unreadable": "Could not read the file"
+  "betterpvp-build.uploads.unreadable": "Could not read the file",
+  "betterpvp-build.uploads.no-world": "There is no world in this folder",
+  "betterpvp-build.visit": "Visiting %s",
+  "betterpvp-build.visit.kind": "Uploaded world"
 }

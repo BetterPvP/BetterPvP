@@ -1,11 +1,13 @@
 package me.mykindos.betterpvp.buildmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
@@ -13,6 +15,8 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
@@ -27,6 +31,7 @@ import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
 import me.mykindos.betterpvp.buildmod.protocol.UploadPart;
 import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
+import me.mykindos.betterpvp.buildmod.protocol.Visit;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
@@ -196,7 +201,8 @@ public final class BuildModTest implements FabricClientGameTest {
         send.accept(new Uploads(List.of()));
         context.waitTicks(5);
         context.takeScreenshot("uploads-none");
-        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1_300_000),
+        send.accept(new Uploads(List.of(new Uploads.Upload("w", "spawn_final", Uploads.Upload.WORLD, 173_000_000),
+                new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1_300_000),
                 new Uploads.Upload("b", "a gate with a very long name of 40 letters", Uploads.Upload.SCHEMATIC, 90_000))));
         context.runOnClient(client -> client.gui.screen().onFilesDrop(files));
 
@@ -240,6 +246,49 @@ public final class BuildModTest implements FabricClientGameTest {
                     new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
         });
         expect("the upload that was clicked", new LoadUpload("a"), take(context));
+
+        uploadWorld(context, send);
+        send.accept(new Visit("spawn_final"));
+        context.waitTicks(5);
+        context.takeScreenshot("visit");
+        send.accept(new Visit(null));
+    }
+
+    /** A folder travels as a zip, and one without a world stays here. */
+    private void uploadWorld(ClientGameTestContext context, Consumer<Object> send) {
+        final List<Path> folders;
+        try {
+            final Path world = Files.createTempDirectory("spawn_final");
+            Files.write(world.resolve("level.dat"), new byte[1]);
+            Files.write(Files.createDirectory(world.resolve("region")).resolve("r.0.0.mca"), new byte[2]);
+            Files.write(Files.createDirectory(world.resolve("playerdata")).resolve("someone.dat"), new byte[3]);
+            folders = List.of(world, Files.createTempDirectory("holiday"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        send.accept(new OpenScreen(OpenScreen.UPLOADS));
+        take(context);
+        send.accept(new Uploads(List.of()));
+        context.runOnClient(client -> client.gui.screen().onFilesDrop(folders));
+
+        final StartUpload offer = (StartUpload) take(context);
+        expect("the name of the zip", folders.getFirst().getFileName() + ".zip", offer.getName());
+        send.accept(new UploadStatus(offer.getId(), UploadStatus.SENDING, 0, null));
+        final List<String> packed = new ArrayList<>();
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(((UploadPart) take(context)).getBytes()))) {
+            for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+                packed.add(entry.getName());
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        expect("what is packed", List.of("level.dat", "region/r.0.0.mca"), packed);
+        send.accept(new UploadStatus(offer.getId(), UploadStatus.DONE, offer.getSize(), null));
+        take(context);
+        context.waitTicks(10);
+        context.takeScreenshot("uploads-no-world");
+        expect("what is sent of a folder without a world", List.of(), List.copyOf(received));
+        press(context, "Back");
     }
 
     private static void press(ClientGameTestContext context, String label) {

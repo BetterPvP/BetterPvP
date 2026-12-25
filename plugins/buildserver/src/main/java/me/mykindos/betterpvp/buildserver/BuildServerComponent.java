@@ -20,6 +20,8 @@ interface BuildServerComponent {
 
     ModMessages modMessages();
 
+    Visits visits();
+
     @Component.Factory
     interface Factory {
         BuildServerComponent create(@BindsInstance BuildServerPlugin plugin, @BindsInstance BuildStore store);

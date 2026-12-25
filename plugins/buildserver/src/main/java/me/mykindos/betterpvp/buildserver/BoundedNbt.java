@@ -1,11 +1,9 @@
 package me.mykindos.betterpvp.buildserver;
 
+import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.zip.GZIPInputStream;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.nbt.BinaryTagIO;
@@ -30,13 +28,16 @@ class BoundedNbt {
     private final DataInputStream in;
     private int tags;
 
-    static CompoundBinaryTag read(Path file) throws UploadRefusedException {
+    /** Opens the data twice. It has to be unpacked. */
+    static CompoundBinaryTag read(Source source) throws UploadRefusedException {
         try {
-            try (InputStream packed = Files.newInputStream(file); InputStream unpacked = new GZIPInputStream(packed, 1 << 16)) {
-                new BoundedNbt(new DataInputStream(unpacked)).count();
+            try (InputStream unpacked = source.open()) {
+                new BoundedNbt(new DataInputStream(new BufferedInputStream(unpacked))).count();
             }
             // Its readNamed ignores the limit
-            return BinaryTagIO.reader(MOST_BYTES).read(file, BinaryTagIO.Compression.GZIP);
+            try (InputStream unpacked = source.open()) {
+                return BinaryTagIO.reader(MOST_BYTES).read(unpacked);
+            }
         } catch (IOException | RuntimeException e) {
             throw new UploadRefusedException("broken");
         }
@@ -84,5 +85,9 @@ class BoundedNbt {
             throw new IOException("An array of " + bytes + " bytes");
         }
         in.skipNBytes(bytes);
+    }
+
+    interface Source {
+        InputStream open() throws IOException;
     }
 }

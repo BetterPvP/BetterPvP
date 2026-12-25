@@ -11,19 +11,25 @@ import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
+import me.mykindos.betterpvp.buildmod.protocol.Visit;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
+import org.jetbrains.annotations.Nullable;
 
 /** Says hello to every server and shows the buttons that one of ours answers with. */
 public final class BuildMod implements ClientModInitializer {
@@ -33,6 +39,8 @@ public final class BuildMod implements ClientModInitializer {
 
     private final Outbox outbox = new Outbox();
     private List<Buttons.Button> buttons = List.of();
+    /** The uploaded world the player looks around in. */
+    private @Nullable String visiting;
 
     @Override
     public void onInitializeClient() {
@@ -52,6 +60,11 @@ public final class BuildMod implements ClientModInitializer {
                 outbox.tick();
             }
         });
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterpvp-build", "visit"), (graphics, delta) -> {
+            if (visiting != null) {
+                extractVisit(graphics, visiting);
+            }
+        });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof PauseScreen menu && menu.showsPauseMenu()) {
                 addButtons(screen);
@@ -61,6 +74,7 @@ public final class BuildMod implements ClientModInitializer {
 
     private void leave() {
         buttons = List.of();
+        visiting = null;
         outbox.clear();
     }
 
@@ -76,6 +90,8 @@ public final class BuildMod implements ClientModInitializer {
             client.gui.setScreen(new UploadsScreen(outbox));
         } else if (message instanceof Uploads uploads && client.gui.screen() instanceof UploadsScreen screen) {
             screen.show(uploads);
+        } else if (message instanceof Visit visit) {
+            visiting = visit.getName();
         } else if (message instanceof UploadStatus status) {
             final boolean arrived = outbox.show(status);
             if (client.gui.screen() instanceof UploadsScreen screen && arrived) {
@@ -83,6 +99,17 @@ public final class BuildMod implements ClientModInitializer {
                 screen.find();
             }
         }
+    }
+
+    private static void extractVisit(GuiGraphicsExtractor graphics, String name) {
+        final Font font = Minecraft.getInstance().font;
+        final Component title = Component.translatable("betterpvp-build.visit", name);
+        final Component kind = Component.translatable("betterpvp-build.visit.kind");
+        final int width = Math.max(font.width(title), font.width(kind)) + 2 * PanelScreen.PADDING;
+        final int middle = graphics.guiWidth() / 2;
+        PanelScreen.frame(graphics, middle - width / 2, 2, width, 34);
+        graphics.centeredText(font, title, middle, 10, PanelScreen.CREAM);
+        graphics.centeredText(font, kind, middle, 21, PanelScreen.GRAY);
     }
 
     /** Any server can send buttons, and a broken one would crash the game each time the menu opens. */

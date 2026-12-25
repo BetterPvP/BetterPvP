@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletionException;
 import lombok.RequiredArgsConstructor;
-import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
 import me.mykindos.betterpvp.buildmod.protocol.UploadPart;
 import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
@@ -26,7 +25,7 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 @Singleton
 class UploadReceiver implements PluginMessageListener, Listener {
 
-    private static final long MOST_MEGABYTES = 50;
+    private static final long MOST_MEGABYTES = 500;
 
     private final BuildServerPlugin plugin;
     private final UploadLibrary library;
@@ -149,7 +148,7 @@ class UploadReceiver implements PluginMessageListener, Listener {
     }
 
     private void send(Player player, UploadStatus status) {
-        player.sendPluginMessage(plugin, BuildModCodec.CHANNEL, BuildModCodec.encode(status));
+        ModMessages.send(plugin, player, status);
     }
 
     @RequiredArgsConstructor

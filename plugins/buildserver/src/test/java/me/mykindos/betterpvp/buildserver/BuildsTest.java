@@ -9,6 +9,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
+import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import io.papermc.paper.connection.PlayerConfigurationConnection;
 import io.papermc.paper.entity.TeleportFlag;
 import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
@@ -21,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
@@ -38,6 +40,8 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.block.BlockState;
+import org.bukkit.entity.Entity;
+import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.Plugin;
@@ -640,6 +644,14 @@ class BuildsTest {
         @Override
         public File getWorldFolder() {
             return folder.toFile();
+        }
+
+        /** MockBukkit doesn't tell of entities that come. */
+        @Override
+        public <T extends Entity> T spawn(Location at, Class<T> type, Consumer<? super T> change, SpawnReason reason, boolean random, boolean addPassengers) {
+            final T added = super.spawn(at, type, change, reason, random, addPassengers);
+            new EntityAddToWorldEvent(added, this).callEvent();
+            return added;
         }
 
         /** MockBukkit loads no chunks, knows no block entities and takes long to copy one. */

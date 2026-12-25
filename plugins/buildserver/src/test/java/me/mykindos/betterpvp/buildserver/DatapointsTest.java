@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import dev.brauw.mapper.export.JsonExportStrategy;
 import dev.brauw.mapper.region.CuboidRegion;
 import dev.brauw.mapper.region.PathRegion;
@@ -25,6 +26,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -46,12 +48,15 @@ import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
 import me.mykindos.betterpvp.datapoint.Shape;
+import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Marker;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
@@ -420,6 +425,53 @@ class DatapointsTest {
 
         say(theo, new RemoveDatapoint(one.getId()));
         assertProblem("Someone else deleted this datapoint", null, one);
+    }
+
+    private static Datapoint model(String id, Map<String, String> properties) {
+        return new Datapoint(id, "model", "", Shape.PERSPECTIVE, List.of(new Datapoint.Position(0.25, 64, -7.5)), -45, 0, properties);
+    }
+
+    @Test
+    @DisplayName("aren't needed for a model, which everyone sees come, change and go as part of the world")
+    void models() {
+        final World world = mira.getWorld();
+        final Datapoint placed = place(model(null, Map.of("model", "skin_farmer")));
+        assertEquals(new DatapointChanged(placed), toTheo.getLast());
+        assertEquals(PlacedModel.builder().model("skin_farmer").build(), PlacedModel.of(marker(world, placed)).orElseThrow());
+        assertEquals(new Location(world, 0.25, 64, -7.5, -45, 0), marker(world, placed).getLocation());
+        assertTrue(Files.notExists(file()));
+
+        final Map<String, String> all = Map.of("model", "skin_farmer", "skin", "skin_farmer", "size", "1.5", "color", "red,head=ffffff", "animation", "wave");
+        final Datapoint changed = place(model(placed.getId(), all));
+        assertEquals(all, changed.getProperties());
+        assertNull(marker(world, placed));
+        say(theo, new FindDatapoints());
+        assertEquals(List.of(changed), last(toTheo, Datapoints.class).getDatapoints());
+
+        // Someone who opened it before the change still has its first id
+        final Datapoint again = place(model(placed.getId(), Map.of("model", "skin_farmer", "size", "2.0")));
+        say(theo, new FindDatapoints());
+        assertEquals(List.of(again), last(toTheo, Datapoints.class).getDatapoints());
+        final Entity marker = marker(world, again);
+        say(theo, new RemoveDatapoint(placed.getId()));
+        assertNull(marker(world, again));
+        new EntityRemoveFromWorldEvent(marker, world).callEvent();
+        assertEquals(new DatapointRemoved(again.getId()), toMira.getLast());
+        assertProblem("This model was deleted, or it is too far away", null, again);
+    }
+
+    private static Entity marker(World world, Datapoint model) {
+        return world.getEntity(UUID.fromString(model.getId()));
+    }
+
+    @Test
+    @DisplayName("of a model are refused when it can't be shown")
+    void wrongModels() {
+        assertProblem("Model is missing", "model", model(null, Map.of()));
+        assertProblem("Model: there is no lamp", "model", model(null, Map.of("model", "lamp")));
+        assertProblem("Size isn't valid", "size", model(null, Map.of("model", "skin_farmer", "size", "0")));
+        assertProblem("Colour isn't valid", "color", model(null, Map.of("model", "skin_farmer", "color", "warm")));
+        assertTrue(mira.getWorld().getEntitiesByClass(Marker.class).isEmpty());
     }
 
     @Test

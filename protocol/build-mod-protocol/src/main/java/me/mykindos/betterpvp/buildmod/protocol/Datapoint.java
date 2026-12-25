@@ -9,6 +9,9 @@ import me.mykindos.betterpvp.datapoint.Shape;
 @Value
 public class Datapoint {
 
+    /** The type of a model that stands in the build. It is part of the world and can't become a datapoint, or the other way round. */
+    public static final String MODEL = "model";
+
     /** Null for one that isn't placed yet. */
     String id;
     /** The id of its type. Null when it has none, and then nothing but {@link #name} says what it is. */

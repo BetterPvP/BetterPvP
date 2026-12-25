@@ -88,6 +88,12 @@ class RoleAssetsTest {
     }
 
     @Test
+    @DisplayName("the build server gets every model, since builders can place any of them")
+    void buildServerHasEveryModel() throws Exception {
+        assertEquals(Set.of("altar", "cannon"), assets(run("build", IMAGE.resolve("worlds.json")), "model"));
+    }
+
+    @Test
     @DisplayName("a role with an empty list gets no worlds, and a role without a list is refused")
     void emptyAndMissingLists() throws Exception {
         final Path worlds = write("worlds.json", "{\"build\": []}");

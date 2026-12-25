@@ -10,12 +10,13 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import lombok.Getter;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.DatapointTypes;
 import org.jetbrains.annotations.Nullable;
 
-/** The types of datapoints that the game reads, from the file that the build of our plugins writes. */
+/** The types of datapoints that the game reads, from the file that the build of our plugins writes, and the one for models. */
 @Getter
 @Singleton
 class DatapointCatalog {
@@ -25,7 +26,7 @@ class DatapointCatalog {
     @Inject
     DatapointCatalog() {
         try (Reader file = new InputStreamReader(DatapointCatalog.class.getResourceAsStream("/datapoint-types.json"), StandardCharsets.UTF_8)) {
-            this.types = DatapointTypes.read(file);
+            this.types = Stream.concat(DatapointTypes.read(file).stream(), Stream.of(PlacedModels.TYPE)).toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

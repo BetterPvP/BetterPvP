@@ -42,7 +42,7 @@ final class DatapointPicks {
     }
 
     PickScreen types() {
-        final List<DatapointType> fitting = tools.getView().getTypes().stream().filter(type -> type.getShapes().contains(draft.getShape()))
+        final List<DatapointType> fitting = tools.getView().getTypes().stream().filter(type -> type.getShapes().contains(draft.getShape()) && draft.canBecome(type))
                 .sorted(Comparator.comparing(DatapointType::getName, String.CASE_INSENSITIVE_ORDER)).toList();
         final List<DatapointType> used = fitting.stream().filter(type -> tools.getView().isUsed(type)).toList();
         final List<DatapointType> recent = tools.getRecent().stream().filter(type -> fitting.contains(type) && !used.contains(type)).toList();
@@ -58,7 +58,7 @@ final class DatapointPicks {
                         .sorted(Comparator.comparing(type -> !type.getName().toLowerCase(Locale.ROOT).startsWith(search.toLowerCase(Locale.ROOT)))).map(this::line).forEach(lines::add);
             }
             return lines;
-        }, text("datapoint.no-type"), () -> become(null));
+        }, draft.canBecome(null) ? text("datapoint.no-type") : null, () -> become(null));
         picker.foot = text("pick.fitting", fitting.size());
         return picker;
     }

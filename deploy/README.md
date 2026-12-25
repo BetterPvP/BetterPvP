@@ -360,6 +360,7 @@ kubectl -n bpvp attach -i <server> -c minecraft-server   # Ctrl+C leaves the ser
 lp creategroup builder
 lp group builder permission set betterpvp.build.join true
 lp group builder permission set worldedit.* true
+lp group builder permission set fawe.bypass true
 lp group builder permission set voxelsniper.* true
 lp group builder permission set mapper.use true
 lp creategroup leadbuilder

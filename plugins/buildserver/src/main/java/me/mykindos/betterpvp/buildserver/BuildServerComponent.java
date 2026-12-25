@@ -29,6 +29,8 @@ interface BuildServerComponent {
 
     Visits visits();
 
+    WorldEditEntities worldEditEntities();
+
     @Component.Factory
     interface Factory {
         BuildServerComponent create(@BindsInstance BuildServerPlugin plugin, @BindsInstance BuildStore store,

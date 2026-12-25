@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
@@ -40,6 +41,11 @@ class PlacedModelTest {
         assertEquals(at, marker.getLocation());
         assertEquals(Optional.of(plain), PlacedModel.of(plain.place(at)));
         assertEquals(1, plain.getSize());
+        assertEquals(Optional.of(full), PlacedModel.ofTags(full.toTags()));
+        assertEquals(Optional.of(plain), PlacedModel.ofTags(plain.toTags()));
+        assertEquals(Optional.empty(), PlacedModel.ofTags(Set.of("size:1")));
+        assertEquals(Optional.empty(), PlacedModel.ofTags(Set.of("model:sign")));
+        assertEquals(Optional.empty(), PlacedModel.ofTags(Set.of("model:sign", "size:big")));
     }
 
     @Test

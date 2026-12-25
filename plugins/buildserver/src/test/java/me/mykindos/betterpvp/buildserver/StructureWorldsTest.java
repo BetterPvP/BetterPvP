@@ -15,6 +15,7 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -23,6 +24,7 @@ import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
@@ -36,6 +38,7 @@ import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
 import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
 import me.mykindos.betterpvp.buildmod.protocol.Structures;
+import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.Schematic;
 import me.mykindos.betterpvp.structure.StructureAnchor;
@@ -46,6 +49,9 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Marker;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
@@ -381,6 +387,61 @@ class StructureWorldsTest {
         assertEquals(Set.copyOf(before.getRegions()), Set.copyOf(after.getRegions()));
         assertEquals(List.of(before.getWidth(), before.getHeight(), before.getLength(), before.getAnchorX(), before.getAnchorY(), before.getAnchorZ(), before.getAnchorYaw()),
                 List.of(after.getWidth(), after.getHeight(), after.getLength(), after.getAnchorX(), after.getAnchorY(), after.getAnchorZ(), after.getAnchorYaw()));
+    }
+
+    @Test
+    @DisplayName("the models on a plot are published with it, and come back on the plot when another version is live")
+    void models() throws IOException {
+        tell(new EnterBuild(SET));
+        final Plot plot = plots().get("camps/barracks_1");
+        final PlacedModel lamp = PlacedModel.builder().model("lamp").size(1.5F).color("red").build();
+        final World world = mira.getWorld();
+        lamp.place(new Location(world, plot.getMinX() + 1.25, plot.getMaxY() + 1, plot.getMinZ() + 0.5, 90, 0));
+        lamp.place(new Location(world, plot.getMaxX() + 1, plot.getMaxY(), plot.getMaxZ() + 1));
+        lamp.place(new Location(world, plot.getMinX() + 1.25, plot.getMaxY() + 3, plot.getMinZ() + 0.5));
+        assertEquals(Structures.Structure.CHANGED, states().get("Barracks 1"));
+        tell(new PublishStructures());
+        final Schematic published;
+        try (InputStream in = Files.newInputStream(assets.newest().resolve("barracks_1.structure"))) {
+            published = new TextFormat().read(in);
+        }
+        final List<CapturedRegion> models = published.getRegions().stream().filter(datapoint -> datapoint.getName().equals(PlacedModel.DATAPOINT)).toList();
+        assertEquals(2, models.size(), "one on top and one on an outer edge, but not the one above");
+        assertEquals(lamp, PlacedModel.ofTags(models.getFirst().getTags()).orElseThrow());
+
+        final Path later = assets.publish("camps/barracks", AssetVersion.STRUCTURE, null);
+        try (OutputStream out = Files.newOutputStream(later.resolve("barracks_1.structure"))) {
+            new TextFormat().write(out, new Schematic(published.getWidth(), published.getHeight() + 4, published.getLength(), published.getAnchorX(), published.getAnchorY(),
+                    published.getAnchorZ(), published.getBlocks(), Stream.concat(published.getRegions().stream(), models.stream()).toList(), published.getAnchorYaw()));
+        }
+        mira.teleport(server.getWorlds().getFirst().getSpawnLocation());
+        tell(new EnterBuild(SET));
+        assertEquals(Structures.Structure.PUBLISHED, states().get("Barracks 1"));
+        final List<Location> placed = mira.getWorld().getEntitiesByClass(Marker.class).stream().map(Entity::getLocation).toList();
+        assertEquals(4, placed.size(), "those of the newer version, without the one that its taller plot covers");
+        assertEquals(2, placed.stream().filter(new Location(world, plot.getMinX() + 1.25, plot.getMaxY() + 1, plot.getMinZ() + 0.5, 90, 0)::equals).count());
+        assertEquals(12, MapperFiles.allDatapoints(mira.getWorld()).size());
+    }
+
+    @Test
+    @DisplayName("WorldEdit copies models without being asked to")
+    void worldEdit() {
+        assertEquals("//copy -e", typed("//copy"));
+        assertEquals("//stack -e 3 up", typed("//stack 3 up"));
+        assertEquals("//paste -e -a", typed("//paste -a"));
+        assertEquals("//pa -e", typed("//pa"));
+        assertEquals("//mv -e 5", typed("//mv 5"));
+        assertEquals("//place -e", typed("//place"));
+        assertEquals("//pos1", typed("//pos1"));
+        assertEquals("//paste -ae", typed("//paste -ae"));
+        assertEquals("//pastebin copy", typed("//pastebin copy"));
+        assertEquals("/leave", typed("/leave"));
+    }
+
+    private String typed(String command) {
+        final PlayerCommandPreprocessEvent event = new PlayerCommandPreprocessEvent(mira, command, new HashSet<>());
+        server.getPluginManager().callEvent(event);
+        return event.getMessage();
     }
 
     @Test

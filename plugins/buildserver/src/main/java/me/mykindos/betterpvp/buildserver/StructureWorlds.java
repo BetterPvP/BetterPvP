@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.buildserver;
 
 import com.google.gson.Gson;
+import dev.brauw.mapper.region.PerspectiveRegion;
+import dev.brauw.mapper.region.Region;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.IOException;
@@ -23,6 +25,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import me.mykindos.betterpvp.structure.BlockLooks;
 import me.mykindos.betterpvp.structure.Schematic;
 import me.mykindos.betterpvp.structure.SchematicFormat;
@@ -33,6 +36,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.WorldType;
+import org.bukkit.entity.Entity;
 
 /**
  * The builds that hold a set of structures, each on a plot of its own on flat grass. Structures that game servers have and
@@ -221,10 +225,15 @@ class StructureWorlds {
 
     private CompletableFuture<Void> place(World world, Plots plots, Plot plot, Schematic schematic) {
         try {
+            removeModels(world, plot);
             putBlocks(world, plot, schematic);
             final Location anchor = new Location(world, plot.getMinX() + schematic.getAnchorX(), plot.getMinY() + schematic.getAnchorY(),
                     plot.getMinZ() + schematic.getAnchorZ());
-            MapperFiles.addDatapoints(world, schematic.getRegions().stream().map(region -> region.rebuild(anchor, 0)).toList());
+            final Map<Boolean, List<Region>> datapoints = schematic.getRegions().stream().map(region -> region.rebuild(anchor, 0))
+                    .collect(Collectors.partitioningBy(datapoint -> datapoint.getName().equals(PlacedModel.DATAPOINT)));
+            datapoints.get(true).forEach(model -> PlacedModel.ofTags(model.getOptions().getTags()).orElseThrow().place(((PerspectiveRegion) model).getLocation()));
+            // Last, since clearing the plot leaves datapoints
+            MapperFiles.addDatapoints(world, datapoints.get(false));
         } catch (IOException | RuntimeException e) {
             clear(world, plot);
             throw new CompletionException(e);
@@ -249,11 +258,20 @@ class StructureWorlds {
 
     /** Makes the box of a plot flat grass again. */
     private static void clear(World world, Plot plot) {
+        removeModels(world, plot);
         for (int x = plot.getMinX(); x <= plot.getMaxX(); x++) {
             for (int y = plot.getMinY(); y <= plot.getMaxY(); y++) {
                 for (int z = plot.getMinZ(); z <= plot.getMaxZ(); z++) {
                     world.getBlockAt(x, y, z).setType(groundAt(y), false);
                 }
+            }
+        }
+    }
+
+    private static void removeModels(World world, Plot plot) {
+        for (int x = plot.getMinX() >> 4; x <= plot.getMaxX() + 1 >> 4; x++) {
+            for (int z = plot.getMinZ() >> 4; z <= plot.getMaxZ() + 1 >> 4; z++) {
+                PlotReader.models(world.getChunkAt(x, z), plot).forEach(Entity::remove);
             }
         }
     }

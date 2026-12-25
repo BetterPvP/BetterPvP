@@ -60,7 +60,8 @@ Events: `StructurePlacedEvent`, `StructureRemovedEvent`, `StructureClaimedEvent`
 
 - `StructureViews`: world content that shows every structure of a loaded holding and keeps it current. It also guards
   clicks on structures and writes containers down on close. `structureAt` finds the loaded structure a block belongs to.
-- `StructureView`: one structure's blocks, label, claim flash, upgrade pieces and containers. Package-private.
+- `StructureView`: one structure's blocks, label, claim flash, upgrade pieces and containers. The models that builders placed
+  on it (`StructureModels`) stand once its build is finished. Package-private.
 - `StructureProp`: the label, a two-line text display that carries a hitbox while it asks for an action. Package-private.
 - `ClaimFlash`: gold glowing block displays over a structure waiting to be claimed. Package-private.
 - `ConstructionPropFactory`: the scene factory that owns structure props. They are never spawned by command. Package-private.

@@ -216,7 +216,8 @@ A model that is only there to look at is part of the build, like a block. `Place
 world as a marker, an entity of Minecraft that is never sent to players and has no AI, gravity, collision or health. The
 marker's own data holds the model's name, skin, size, colours and animation, and the marker's position and yaw are those of the
 model. So models are saved, published, copied for each camp and restored with the chunks they stand in, and
-FastAsyncWorldEdit copies, turns and undoes them when it takes entities along.
+FastAsyncWorldEdit copies, turns and undoes them when it takes entities along. It only does that with the flag `-e`, which
+`WorldEditEntities` adds to its commands on the build server.
 
 Nothing in a marker says how a model is drawn. `modeldrawer`, a private plugin that runs on the build server and on every
 game server, watches markers come and go and shows each one with Golem. It logs a model that the server doesn't have once and
@@ -238,6 +239,11 @@ a marker in the player's metadata that is never added to the world (`PlacedModel
 `modeldrawer` shows it to that player alone, with a white outline.
 
 The build server has every model in the asset store. The game servers have those that `docker/server/models.json` lists.
+
+A structure file holds the models on the plot as datapoints with the name `placed_model` (`PlacedModel#toTags`), so they turn
+with the structure like any datapoint. One right on an outer face of the plot belongs to it too. They count as a change of the
+plot, and stand on it as markers again when a published structure gets a plot. On the game servers `StructureModels` puts them
+up with whatever shows the structure, as scene objects that are never saved with the world.
 
 ## Publishing
 

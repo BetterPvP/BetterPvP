@@ -81,6 +81,7 @@ jobs:
       - name: Run the unit tests
         id: gradle
         env:
+          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
           TASKS: ${{ matrix.tasks }}${{ github.event_name == 'push' && matrix.shard == 'rest' && ' classes' || '' }}
           TRACE: ${{ steps.build-cache.outputs.trace }}
         run: ./gradlew $TASKS $TRACE -PtestForks=4 | tee "gradle-test-${{ matrix.shard }}.log"
@@ -89,12 +90,19 @@ jobs:
       # No plugin lookup outside a main class or plugin-lookup-allowlist.
       - name: Check the dependency injection allowlist
         if: always() && matrix.shard == 'rest'
+        env:
+          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
         run: |
           status=0
           ./gradlew diAllowlist || status=$?
           cat build/reports/di/summary.md >> "$GITHUB_STEP_SUMMARY"
           cat build/reports/di/plugin-lookups.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
           exit $status
+
+      # Pull requests from forks can read what is saved below, and Golem's package is private
+      - name: Leave Golem out of the saved dependencies
+        if: always() && github.event_name == 'push' && matrix.shard == 'rest'
+        run: rm -rf ~/.gradle/caches/modules-2/files-2.1/dev.brauw.golem
 
       # The rest shard compiles every module on a push, so it saves the dependencies for the pull requests that target
       # the branch. They resolved even when a test failed.
@@ -246,6 +254,7 @@ jobs:
       - name: Run cross-service tests
         id: gradle
         env:
+          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
           TRACE: ${{ steps.build-cache.outputs.trace }}
         run: ./gradlew :core:networkTest :clans:networkTest $TRACE | tee gradle-network-test.log
 
@@ -361,6 +370,7 @@ jobs:
         # The test jobs' classes came with the coverage data, so nothing is compiled here. A push has nothing to compare
         # with, since each change was checked in its pull request.
         env:
+          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
           NEW_CODE: ${{ github.event_name == 'pull_request' && 'newCodeCoverage -PcoverageBase=HEAD^1' || '' }}
         run: ./gradlew coverageFloors $NEW_CODE --continue -x compileJava
 

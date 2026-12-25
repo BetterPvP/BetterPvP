@@ -9,6 +9,7 @@ Repository containing all of BetterPvP's plugins and services. [AGENTS.md](AGENT
 - [ProtocolLib](https://www.spigotmc.org/resources/protocollib.1997/) (required for some plugins)
 - [Nexo](https://www.spigotmc.org/resources/nexo.123456/) (soft, used by: Clans)
 - [MythicMobs](https://www.spigotmc.org/resources/mythicmobs.5702/) (soft, used by: Clans)
+- [Golem](https://github.com/BetterPvP/Golem) (soft, used by: Core)
 - [ModelEngine](https://www.spigotmc.org/resources/modelengine.79477/) (soft, used by: Clans, Game)
 
 - A Postgres server ([Bundled](docker))
@@ -19,19 +20,22 @@ Repository containing all of BetterPvP's plugins and services. [AGENTS.md](AGENT
     ```
     Then run `git switch camps/main`. Work happens there until the camps update merges into `master`, the branch a clone starts on.
 2. Create your Postgres server. If you have Docker installed, you can use the bundled `docker-compose.yml` file to create both servers by running the `setup.sh` script in the `docker` folder
-3. Compile the project using the Gradle task `assemble` to properly shade all project dependencies:
+3. Our model plugin, Golem, is in a private GitHub package. Create a classic GitHub token that has only `read:packages`, with an account that can read the Golem repository, and set it as the environment variable `GOLEM_PACKAGES_TOKEN`. Without it Gradle fails with status 401 from `maven.pkg.github.com`, which is also what the checks of a pull request from a fork do.
+
+    With a clone of Golem you need no token to compile: run `./gradlew publishToMavenLocal -Pversion=<version>` there, with the version of `golem-api` in `settings.gradle.kts`. Its commit is the last part of the version.
+4. Compile the project using the Gradle task `assemble` to properly shade all project dependencies:
     ```bash
     ./gradlew assemble
     ```
 
-4. Copy the generated jar files from `./build` into your server's `plugins` folder.
-5. In your plugins folder, make sure to also include ProtocolLib and LibsDisguises as they are required dependencies.
-6. Start your server and wait for all plugins to load. You should get an error saying that the server couldn't establish a connection to the database.
-7. In the generated plugin folders, open the `config.yml` file in each one of them and fill in the required information.
+5. Copy the generated jar files from `./build` into your server's `plugins` folder.
+6. In your plugins folder, make sure to also include ProtocolLib and LibsDisguises as they are required dependencies.
+7. Start your server and wait for all plugins to load. You should get an error saying that the server couldn't establish a connection to the database.
+8. In the generated plugin folders, open the `config.yml` file in each one of them and fill in the required information.
     * NOTE: You only need to do this if you are not using the bundled docker solution
     * For `Core` specifically, fill in all database details:
         * `ip`: The host of your Postgres server
         * `databaseName`: The name of the database to use
         * `username`: The username of an account with access to the database
         * `password`: The password of the account with access to the database
-8. Restart your server.
+9. Restart your server.

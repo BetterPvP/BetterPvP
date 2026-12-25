@@ -70,6 +70,8 @@ jobs:
 
       # Only the jars the image holds
       - name: Build the suite
+        env:
+          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
         run: ./gradlew clansJars --console=plain
 
       - name: Install restic
@@ -92,6 +94,7 @@ jobs:
           ASSETS_AWS_ACCESS_KEY_ID: ${{ secrets.ASSETS_AWS_ACCESS_KEY_ID }}
           ASSETS_AWS_SECRET_ACCESS_KEY: ${{ secrets.ASSETS_AWS_SECRET_ACCESS_KEY }}
           ASSETS_RESTIC_PASSWORD: ${{ secrets.ASSETS_RESTIC_PASSWORD }}
+          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
         run: docker/server/stage.sh "$RUNNER_TEMP/image"
 
       - name: Tags

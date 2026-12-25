@@ -55,6 +55,7 @@ dependencies {
     compileOnly(libs.mythic)
     compileOnly(libs.mapper)
     compileOnly(libs.modelengine)
+    compileOnly(libs.golem)
     compileOnly(libs.packetevents)
     compileOnly(libs.packetevents)
     compileOnly(libs.bundles.paper)
@@ -82,6 +83,7 @@ dependencies {
     testImplementation(libs.mapper)
     // Mob and structure view tests mock ModelEngine models, the scene registry and PacketEvents packets.
     testImplementation(libs.modelengine)
+    testImplementation(libs.golem)
     testImplementation(libs.packetevents)
     testImplementation("org.mockito:mockito-core:5.23.0")
     testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")
@@ -106,6 +108,8 @@ dependencies {
     testFixturesImplementation("org.objenesis:objenesis:3.3")
     // CoreServices hands out services built on PacketEvents, and a proxy of it loads every type it returns
     testFixturesImplementation(libs.packetevents)
+    // PluginHarness stands in for every core service, and the class of one has Golem's types in it
+    testFixturesRuntimeOnly(libs.golem)
     testFixturesImplementation(libs.jooq)
     testFixturesImplementation(libs.postgres)
     testFixturesImplementation("io.zonky.test:embedded-postgres:2.1.0")

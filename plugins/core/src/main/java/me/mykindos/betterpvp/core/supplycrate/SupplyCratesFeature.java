@@ -8,9 +8,9 @@ import me.mykindos.betterpvp.core.supplycrate.item.RoyalCrateItem;
 
 /**
  * Supply crates: the care package and royal crate items, and the crates they drop from the sky. Built only where
- * ModelEngine is installed.
+ * Golem is installed.
  */
-@PluginAdapter("ModelEngine")
+@PluginAdapter("Golem")
 public final class SupplyCratesFeature extends BaseFeature {
 
     @Inject

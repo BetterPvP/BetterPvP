@@ -2,7 +2,7 @@
 
 Builders work on a server of its own, apart from the ones players are on. It runs `plugins/buildserver` and none of the
 other BetterPvP plugins, so it holds no player data and has no game rules. `plugins/buildserver` needs
-FastAsyncWorldEdit and Mapper, and carries Dagger, Jackson and `libs/structure-format` in its own jar, since Core is not
+FastAsyncWorldEdit and Mapper, and carries Dagger, Jackson, `libs/structure-format` and `libs/datapoint-types` in its own jar, since Core is not
 there to load them.
 
 ## Who gets in
@@ -145,6 +145,28 @@ other plots.
 `StructurePublisher` publishes the structures that are new or changed, for lead builders. The stages of a building are one
 asset, so its new version starts as a copy of the newest one and only gets the files that changed. Assets without a
 change get no new version.
+
+## Datapoint types
+
+A type says what a datapoint is for: the shapes it can have, its name and group, and its properties, such as the name and
+skin of an NPC. Each feature defines the types it reads in a class beside it, such as `ShipDatapoints` beside `ShipService`,
+and each plugin lists its own in one class, such as `ClansDatapoints`. The classes are in `libs/datapoint-types`.
+
+Building the plugins runs those lists (`writeDatapointTypes` in the build server's `build.gradle.kts`) and puts all types in
+the build server's jar as `datapoint-types.json`, so the build server knows them without the plugins. The task runs without
+a server, so a type can only use constants. A new plugin with types has to be added to that task.
+
+A datapoint is saved the way Mapper saves it, as a name with tags. The type isn't saved. `DatapointType.matches` finds it from
+the shape and the name:
+
+- Most types have one name, such as `npc_resident`.
+- With a `regionProperty`, the name holds the value of that property, such as `shops:blacksmith` for the shop.
+- With a `mark`, the type is known by a tag and can have any name, such as a map icon by `icon`.
+
+The game's own checks of saved datapoints don't change, and it ignores tags it doesn't know. `MapperTags` offers the
+properties as tags in Mapper's editor, on the build server and on the game servers.
+
+Quest NPCs are named in the panel and have no type.
 
 ## Publishing
 

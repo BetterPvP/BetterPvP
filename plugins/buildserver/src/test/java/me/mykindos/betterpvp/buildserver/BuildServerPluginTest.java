@@ -260,6 +260,11 @@ class BuildServerPluginTest {
 
     public static class TextPlugin extends BuildServerPlugin {
 
+        /** Mapper isn't there. */
+        @Override
+        void offerDatapointTags() {
+        }
+
         @Override
         SchematicFormat createStructureFormat() {
             return new TextFormat();

@@ -43,7 +43,7 @@ import static net.kyori.adventure.text.Component.text;
 @Singleton
 public class ClansTextDisplayContent implements WorldContent {
 
-    private static final String PREFIX = "clans:text_";
+    static final String PREFIX = "clans:text_";
     private static final Map<String, LabelDef> LABELS = Map.ofEntries(
             entry("class_selector", LabelDef.of(1.2f, Display.Billboard.CENTER,
                     text("Class Selector", NamedTextColor.AQUA),

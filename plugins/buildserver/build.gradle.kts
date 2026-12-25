@@ -23,6 +23,7 @@ dependencies {
     implementation(libs.jakarta.inject)
     // Mapper is a plugin there, and nothing else has Jackson
     implementation(project(":structure-format"))
+    implementation(project(":datapoint-types"))
     implementation(libs.jackson.databind)
     implementation(libs.jackson.annotations)
     compileOnly(libs.mapper)
@@ -37,6 +38,34 @@ dependencies {
     testImplementation(project(":network-protocol"))
     testImplementation("org.mockito:mockito-core:5.23.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+// The plugins that define types of datapoints. Only their lists run, and only while building
+val datapointOwners: Configuration by configurations.creating {
+    isTransitive = false
+    attributes.addAllLater(configurations.compileClasspath.get().attributes)
+}
+
+dependencies {
+    datapointOwners(project(":core"))
+    datapointOwners(project(":clans"))
+    datapointOwners(project(":shops"))
+    datapointOwners(project(":game"))
+}
+
+val datapointTypesDir = layout.buildDirectory.dir("generated/datapoint-types")
+val writeDatapointTypes by tasks.registering(JavaExec::class) {
+    description = "Writes every type of datapoint to the file the build server reads"
+    classpath = datapointOwners + configurations.compileClasspath.get()
+    mainClass = "me.mykindos.betterpvp.datapoint.DatapointTypes"
+    args(datapointTypesDir.get().file("datapoint-types.json").asFile.path,
+        "me.mykindos.betterpvp.core.CoreDatapoints", "me.mykindos.betterpvp.clans.ClansDatapoints",
+        "me.mykindos.betterpvp.shops.npc.ShopDatapoints", "me.mykindos.betterpvp.game.GameDatapoints")
+    outputs.dir(datapointTypesDir)
+}
+
+sourceSets.main {
+    resources.srcDir(writeDatapointTypes)
 }
 
 // The places builds can go live as and the sets of structures, from the plugin they belong to

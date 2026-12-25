@@ -1,6 +1,9 @@
 package me.mykindos.betterpvp.buildserver;
 
+import dev.brauw.mapper.Mapper;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import me.mykindos.betterpvp.datapoint.DatapointTypes;
+import me.mykindos.betterpvp.datapoint.MapperTags;
 import me.mykindos.betterpvp.structure.SchematicFormat;
 import me.mykindos.betterpvp.structure.StructureFormat;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -21,11 +24,17 @@ public class BuildServerPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(component.command(), this);
         getServer().getPluginManager().registerEvents(component.visits(), this);
         component.modMessages().register();
+        offerDatapointTags();
         getServer().getScheduler().runTaskTimer(this, component.idleStop(), 20L, 20L);
         final long saveTicks = getConfig().getLong("save-minutes") * 60 * 20;
         getServer().getScheduler().runTaskTimer(this, component.autosave(), saveTicks, saveTicks);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS,
                 event -> event.registrar().register(component.command().node()));
+    }
+
+    /** Mapper's own editor offers the properties of a datapoint as tags. */
+    void offerDatapointTags() {
+        MapperTags.register(Mapper.get().getTagRegistry(), DatapointTypes.read(getTextResource("datapoint-types.json")));
     }
 
     BuildStore createStore() {

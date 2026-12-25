@@ -57,17 +57,7 @@ public class ShopkeeperNPCFactory extends SceneObjectFactory {
 
     @Override
     public String[] getTypes() {
-        return new String[]{
-                "fisherman",
-                "resource_merchant",
-                "blacksmith",
-                "block_merchant",
-                "farmer",
-                "lumberjack",
-                "auctioneer",
-                "attuner",
-                "reforger"
-        };
+        return ShopDatapoints.KEEPERS.toArray(String[]::new);
     }
 
     @Override

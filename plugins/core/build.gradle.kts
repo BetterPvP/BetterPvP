@@ -30,6 +30,7 @@ dependencies {
     paperweight.paperDevBundle(libs.versions.paper)
     api(project(":ledger"))
     api(project(":structure-format"))
+    api(project(":datapoint-types"))
     implementation(libs.hikari.cp)
     implementation(project(":network-protocol"))
     implementation(project(":sessions"))

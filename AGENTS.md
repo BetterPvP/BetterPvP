@@ -43,6 +43,7 @@ Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, 
 | `protocol/` | `network-protocol`, `clans-protocol`, `sessions`, `ledger` | Message types and topics shared between plugins and services |
 | | `build-mod-protocol` | What the build mod says to the proxies and the build server |
 | `libs/` | `structure-format` | Schematic capture and loading |
+| | `datapoint-types` | What a type of datapoint is: its shapes, name and properties |
 | | `metrics` | Prometheus exporter and NATS metrics |
 | | `service-lease` | The lease a service holds so only one instance does the work |
 | | `hotswap-agent` | The Java agent that swaps changed classes into a test box server for `deploy/dev.sh` |

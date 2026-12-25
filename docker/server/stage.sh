@@ -19,8 +19,8 @@ assets_version=${ASSETS_VERSION:-v1.2.0}
 rm -rf "$out"
 mkdir -p "$out/bpvp/plugins"
 cp "$here/Dockerfile" "$here/entrypoint.sh" "$out/"
-cp "$here/roles.json" "$here/models.json" "$here/worlds.json" "$here/role-assets.sh" "$here/default-worlds.json" \
-  "$here/default-world.sh" "$out/bpvp/"
+cp "$here/roles.json" "$here/models.json" "$here/worlds.json" "$here/role-assets.sh" "$here/pull-assets.sh" \
+  "$here/default-worlds.json" "$here/default-world.sh" "$out/bpvp/"
 
 found=0
 for jar in "$jars"/*.jar; do

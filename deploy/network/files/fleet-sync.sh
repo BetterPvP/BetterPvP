@@ -21,7 +21,8 @@ for role in $ROLES; do
 
   # A running Fleet keeps its replicas, which its autoscaler, Placement or staff set.
   replicas=$(kubectl -n "$ns" get fleet "$role" -o jsonpath='{.spec.replicas}' 2>/dev/null || true)
-  jq --arg role "$role" --argjson f "$f" --arg replicas "$replicas" '{
+  jq --arg role "$role" --argjson f "$f" --arg replicas "$replicas" --arg image "$IMAGE" \
+    --argjson assetsMount '{"name": "assets-cache", "mountPath": "/assets-cache"}' '{
     apiVersion, kind,
     metadata: {name: $role, namespace: .metadata.namespace,
       labels: (.metadata.labels + {"betterpvp.net/role": $role, "app.kubernetes.io/managed-by": "fleet-sync"})},
@@ -34,7 +35,17 @@ for role in $ROLES; do
       | .template.spec.template.spec.nodeSelector = ((.template.spec.template.spec.nodeSelector // {}) + {"betterpvp.net/game": "true"})
       | .template.spec.template.spec.containers |= map(if .name == "minecraft-server"
           then .stdin = true | .ports = ((.ports // []) + [{name: "metrics", containerPort: 9464}] | unique_by(.name))
-          else . end))
+            | .volumeMounts += [$assetsMount] | .env += [{name: "ASSETS_CACHE", value: $assetsMount.mountPath}]
+          else . end)
+      # Every server on a node shares the assets it downloaded. The kubelet makes the folder as root, and servers run as
+      # user 1000, so a container gives it to them first.
+      | .template.spec.template.spec.volumes += [{name: $assetsMount.name,
+          hostPath: {path: "/var/lib/bpvp-assets", type: "DirectoryOrCreate"}}]
+      | .template.spec.template.spec.initContainers += [{
+          name: $assetsMount.name, image: $image, command: ["chown", "1000:1000", $assetsMount.mountPath],
+          volumeMounts: [$assetsMount],
+          securityContext: {runAsUser: 0, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true,
+            capabilities: {drop: ["ALL"], add: ["CHOWN"]}}}])
   }' <<<"$template" | kubectl apply -f -
 
   # Argo CD leaves an autoscaler's most to this, since Placement raises it while a rollout waits for a new server.

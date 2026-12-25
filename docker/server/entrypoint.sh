@@ -87,7 +87,8 @@ set_yaml plugins/ModelEngine/config.yml '.["Model-Generator"]["Use-New-Rotation"
 
 # Build assets: structures into plugins/Core/schematics, the worlds worlds.json lists for the role into worlds/<name>, and
 # the models models.json lists for it into plugins/ModelEngine/blueprints. The image pins a release.
-# ASSETS_RELEASE=latest pulls the newest instead.
+# ASSETS_RELEASE=latest pulls the newest instead. ASSETS_CACHE is a folder the machine's servers share, so each version is
+# downloaded once.
 if [[ -n ${ASSETS_BUCKET:-} ]]; then
   : "${ASSETS_AWS_ACCESS_KEY_ID:?}" "${ASSETS_AWS_SECRET_ACCESS_KEY:?}" "${ASSETS_RESTIC_PASSWORD:?}"
   region=${ASSETS_REGION:-us-east-2}
@@ -98,13 +99,13 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
       -o "$tool" "https://$ASSETS_BUCKET.s3.$region.amazonaws.com/tools/assets/${ASSETS_VERSION:-v1.2.0}/assets"
     chmod +x "$tool"
   fi
-  run_assets() {
+  with_assets_login() {
     AWS_ACCESS_KEY_ID=$ASSETS_AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$ASSETS_AWS_SECRET_ACCESS_KEY BUCKET=$ASSETS_BUCKET \
-      REGION=$region RESTIC_PASSWORD=$ASSETS_RESTIC_PASSWORD ASSETS_READ_ONLY=1 RESTIC_CACHE_DIR=/tmp/restic "$tool" "$@"
+      REGION=$region RESTIC_PASSWORD=$ASSETS_RESTIC_PASSWORD ASSETS_READ_ONLY=1 RESTIC_CACHE_DIR=/tmp/restic "$@"
   }
   pinned=${ASSETS_RELEASE:-$image/assets-release.json}
   release=$(mktemp)
-  if [[ $pinned != latest && -f $pinned ]]; then cp "$pinned" "$release"; else run_assets release > "$release"; fi
+  if [[ $pinned != latest && -f $pinned ]]; then cp "$pinned" "$release"; else with_assets_login "$tool" release > "$release"; fi
   role_release=$(mktemp)
   "$image/role-assets.sh" "$role" "$image/models.json" "$image/worlds.json" < "$release" > "$role_release"
   # The templates of a previous start go back first, so the pull finds what it already has.
@@ -113,7 +114,7 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
     rm -rf worlds/templates
     mv templates worlds/templates
   fi
-  run_assets pull . --release "$role_release"
+  with_assets_login "$image/pull-assets.sh" "$tool" "$role_release" . "${ASSETS_CACHE:-}"
 fi
 
 # The server lists and can load anything under worlds, so the templates it only copies are kept beside it.

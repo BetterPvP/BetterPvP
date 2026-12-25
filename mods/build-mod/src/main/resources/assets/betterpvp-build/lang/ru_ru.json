@@ -26,5 +26,8 @@
   "betterpvp-build.uploads.unreadable": "Не удалось прочитать файл",
   "betterpvp-build.uploads.no-world": "В этой папке нет мира",
   "betterpvp-build.visit": "Вы в мире %s",
-  "betterpvp-build.visit.kind": "Загруженный мир"
+  "betterpvp-build.visit.kind": "Загруженный мир",
+  "betterpvp-build.uploads.delete": "Удалить %s?",
+  "betterpvp-build.uploads.delete.everyone": "Файл исчезнет для всех. Созданные из него постройки останутся.",
+  "betterpvp-build.uploads.delete.yes": "Удалить"
 }

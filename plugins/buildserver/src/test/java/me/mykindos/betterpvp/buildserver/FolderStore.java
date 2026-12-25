@@ -48,6 +48,15 @@ class FolderStore implements BuildStore {
     }
 
     @Override
+    public CompletableFuture<Void> delete(String entry) {
+        if (down) {
+            return CompletableFuture.failedFuture(new IOException("down"));
+        }
+        UploadLibrary.delete(root.resolve(entry));
+        return CompletableFuture.completedFuture(null);
+    }
+
+    @Override
     public CompletableFuture<Void> saveLarge(String entry, Path folder) {
         return save(entry, folder);
     }

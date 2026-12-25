@@ -26,5 +26,8 @@
   "betterpvp-build.uploads.unreadable": "Fail tidak dapat dibaca",
   "betterpvp-build.uploads.no-world": "Tiada dunia dalam folder ini",
   "betterpvp-build.visit": "Melawat %s",
-  "betterpvp-build.visit.kind": "Dunia yang dimuat naik"
+  "betterpvp-build.visit.kind": "Dunia yang dimuat naik",
+  "betterpvp-build.uploads.delete": "Padam %s?",
+  "betterpvp-build.uploads.delete.everyone": "Ia hilang untuk semua orang. Binaan yang dibuat daripadanya kekal.",
+  "betterpvp-build.uploads.delete.yes": "Padam"
 }

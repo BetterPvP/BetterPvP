@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.buildserver;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -23,8 +24,14 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
+import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
+import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
+import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
+import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
+import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
+import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
 import me.mykindos.betterpvp.buildmod.protocol.UploadPart;
 import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
@@ -104,6 +111,8 @@ class UploadsTest {
                 return CompletableFuture.completedFuture(teleport(location, cause));
             }
         };
+        // The mock leaves this out for creative players
+        player.setAllowFlight(true);
         player.addAttachment(plugin, Builders.PERMISSION, mayBuild);
         server.addPlayer(player);
         return player;
@@ -249,18 +258,69 @@ class UploadsTest {
         assertEquals(Upload.WORLDS, world.getKey().getNamespace());
         assertEquals(new Location(world, 8.5, 70, -2.5), builder.getLocation());
         assertEquals(GameMode.SPECTATOR, builder.getGameMode());
-        assertEquals(new Visit("spawn_final"), sent.getLast());
+        assertEquals(new Visit(upload.getId(), "spawn_final"), sent.getLast());
         Files.writeString(world.getWorldPath().resolve("region/r.0.0.mca"), "changed");
 
         builder.teleport(lobby.getSpawnLocation());
         server.getScheduler().performTicks(3);
         assertEquals(GameMode.CREATIVE, builder.getGameMode());
-        assertEquals(new Visit(null), sent.getLast());
+        assertEquals(new Visit(null, null), sent.getLast());
         assertNull(server.getWorld(world.getKey()));
         assertFalse(Files.exists(world.getWorldPath()));
 
         visit(upload);
         assertTrue(Files.size(builder.getWorld().getWorldPath().resolve("region/r.0.0.mca")) > 8192);
+    }
+
+    @Test
+    @DisplayName("Edit here makes a build of the world, at the same spot, and leaves the upload alone")
+    void editsHere() throws IOException {
+        final byte[] region = Worlds.region(0, 2, Worlds.pack(Worlds.chunk(1)));
+        upload("spawn_final.zip", Worlds.zip(Map.of("level.dat", Worlds.level(1), "region/r.0.0.mca", region)));
+        final Uploads.Upload upload = list().getFirst();
+        tell(builder, new Press(Press.EDIT_HERE));
+        assertInstanceOf(Uploads.class, sent.getLast());
+
+        visit(upload);
+        builder.nextComponentMessage();
+        tell(builder, new DeleteUpload(upload.getId()));
+        assertEquals("spawn_final can't be deleted while someone visits it", plain(builder.nextComponentMessage()));
+        tell(builder, new Press(Press.EDIT_HERE));
+        assertEquals(new OpenScreen(OpenScreen.NEW_BUILD), sent.getLast());
+        tell(builder, new FindBuilds("", 0));
+        assertEquals(upload.getId(), ((BuildPage) sent.getLast()).getHere());
+        builder.teleport(new Location(builder.getWorld(), 10, 80, -5, 90, 0));
+        tell(builder, new CreateBuild("Spawn", upload.getId()));
+        server.getScheduler().performTicks(10);
+
+        final World build = builder.getWorld();
+        assertEquals("Spawn", BuildNames.of(build).orElseThrow());
+        assertEquals(new Location(build, 10, 80, -5, 90, 0), builder.getLocation());
+        assertEquals(GameMode.CREATIVE, builder.getGameMode());
+        assertTrue(builder.isFlying());
+        assertEquals(new Location(build, 8, 70, -3), build.getSpawnLocation());
+        assertTrue(Files.size(build.getWorldPath().resolve("region/r.0.0.mca")) > 8192);
+        assertTrue(store.saves.contains(BuildNames.entry("Spawn")));
+        assertFalse(Files.exists(build.getWorldPath().resolve("spawn.json")));
+        assertEquals(List.of(upload), list());
+    }
+
+    @Test
+    @DisplayName("a deleted upload is gone from the list and the store")
+    void deletes() throws IOException {
+        final byte[] file = file("", ship(1));
+        upload("a.schem", file);
+        upload("b.schem", file);
+        final Uploads.Upload upload = list().stream().filter(kept -> kept.getName().equals("a")).findAny().orElseThrow();
+        store.down = true;
+        tell(builder, new DeleteUpload(upload.getId()));
+        assertEquals("Could not delete a. Try again in a moment", plain(builder.nextComponentMessage()));
+        store.down = false;
+        assertEquals(2, list().size());
+
+        tell(builder, new DeleteUpload(upload.getId()));
+        assertEquals(List.of("b"), ((Uploads) sent.getLast()).getUploads().stream().map(Uploads.Upload::getName).toList());
+        assertFalse(Files.exists(storeFolder.resolve(upload.getId())));
     }
 
     @Test

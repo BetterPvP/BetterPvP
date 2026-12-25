@@ -7,6 +7,6 @@ import lombok.Value;
 public class CreateBuild {
 
     String name;
-    /** The build to start as a copy of. Null for an empty one. */
+    /** The build to start as a copy of, or the id of an uploaded world. Null for an empty one. */
     String from;
 }

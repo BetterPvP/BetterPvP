@@ -42,7 +42,8 @@ class WorldFile {
     private static final Pattern REGION = Pattern.compile("(?:region|entities)/r\\.(-?\\d{1,6})\\.(-?\\d{1,6})\\.mca");
     /** Where Minecraft 26.1 and newer keep the overworld. Older ones have it beside level.dat. */
     private static final String OVERWORLD = "dimensions/minecraft/overworld/";
-    private static final String SPAWN = "spawn.json";
+    /** Beside the world's own files. */
+    static final String SPAWN = "spawn.json";
     private static final Gson GSON = new Gson();
 
     private final ZipFile zip;

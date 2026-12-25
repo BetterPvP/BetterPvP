@@ -87,10 +87,12 @@ class Visits implements Listener {
             player.setGameMode(GameMode.SPECTATOR);
         } else if (uploadOf(event.getFrom()).isPresent() && Builders.isBuilder(player)) {
             player.setGameMode(GameMode.CREATIVE);
+            // They may be in the air
+            player.setFlying(true);
         } else {
             return;
         }
-        ModMessages.send(plugin, player, new Visit(visited.map(Upload::getName).orElse(null)));
+        ModMessages.send(plugin, player, new Visit(visited.map(Upload::entry).orElse(null), visited.map(Upload::getName).orElse(null)));
         closeSoon();
     }
 
@@ -128,7 +130,12 @@ class Visits implements Listener {
         });
     }
 
-    private Optional<Upload> uploadOf(World world) {
+    boolean isOpen(Upload upload) {
+        return open.containsKey(upload);
+    }
+
+    /** The upload a world is a copy of. */
+    Optional<Upload> uploadOf(World world) {
         return open.keySet().stream().filter(upload -> upload.toWorld().equals(world.getKey())).findAny();
     }
 

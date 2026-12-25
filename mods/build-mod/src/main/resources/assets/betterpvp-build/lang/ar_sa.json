@@ -26,5 +26,8 @@
   "betterpvp-build.uploads.unreadable": "تعذرت قراءة الملف",
   "betterpvp-build.uploads.no-world": "لا يوجد عالم في هذا المجلد",
   "betterpvp-build.visit": "زيارة %s",
-  "betterpvp-build.visit.kind": "عالم مرفوع"
+  "betterpvp-build.visit.kind": "عالم مرفوع",
+  "betterpvp-build.uploads.delete": "حذف %s؟",
+  "betterpvp-build.uploads.delete.everyone": "سيختفي لدى الجميع. تبقى الأبنية المصنوعة منه.",
+  "betterpvp-build.uploads.delete.yes": "حذف"
 }

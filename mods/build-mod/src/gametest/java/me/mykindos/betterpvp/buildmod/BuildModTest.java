@@ -20,6 +20,7 @@ import java.util.zip.ZipInputStream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
+import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
@@ -248,10 +249,61 @@ public final class BuildModTest implements FabricClientGameTest {
         expect("the upload that was clicked", new LoadUpload("a"), take(context));
 
         uploadWorld(context, send);
-        send.accept(new Visit("spawn_final"));
+        delete(context, send);
+        editHere(context, send);
+    }
+
+    /** The button works in an uploaded world only. */
+    private void editHere(ClientGameTestContext context, Consumer<Object> send) {
+        send.accept(new Buttons(List.of(new Buttons.Button(Press.EDIT_HERE, "minecraft:brush", "Edit here"))));
+        send.accept(new OpenScreen(OpenScreen.NEW_BUILD));
+        context.waitTicks(5);
+        expect("a screen to edit a world that is no upload", null, context.computeOnClient(client -> client.gui.screen()));
+        context.runOnClient(client -> client.gui.setScreen(new PauseScreen(true)));
+        hover(context, 0);
+        context.takeScreenshot("edit-here-off");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        expect("a press on a button that is off", List.of(), List.copyOf(received));
+        context.runOnClient(client -> client.gui.setScreen(null));
+
+        send.accept(new Visit("w", "spawn_final"));
         context.waitTicks(5);
         context.takeScreenshot("visit");
-        send.accept(new Visit(null));
+        context.runOnClient(client -> client.gui.setScreen(new PauseScreen(true)));
+        hover(context, 0);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        expect("the press", new Press(Press.EDIT_HERE), take(context));
+        send.accept(new OpenScreen(OpenScreen.NEW_BUILD));
+        context.waitTicks(5);
+        context.takeScreenshot("edit-here");
+        press(context, "Create");
+        expect("the build of an upload", new CreateBuild("spawn_final", "w"), take(context));
+        send.accept(new Visit(null, null));
+    }
+
+    /** The end of a row deletes, once the player is sure. */
+    private void delete(ClientGameTestContext context, Consumer<Object> send) {
+        send.accept(new OpenScreen(OpenScreen.UPLOADS));
+        take(context);
+        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1))));
+        context.waitTicks(5);
+        for (String answer : List.of("Cancel", "Delete")) {
+            context.runOnClient(client -> {
+                final IronList<?> rows = client.gui.screen().children().stream().filter(IronList.class::isInstance)
+                        .map(widget -> (IronList<?>) widget).findAny().orElseThrow();
+                // Below the folder that failed
+                client.gui.screen().mouseClicked(new MouseButtonEvent(rows.getRowLeft() + rows.getRowWidth() - 10,
+                        rows.getY() + IronList.ROW + 12, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+            });
+            context.waitTicks(3);
+            context.takeScreenshot("uploads-delete");
+            expect("what a click on delete does", List.of(), List.copyOf(received));
+            press(context, answer);
+            expect("the request for the uploads", new FindUploads(), take(context));
+        }
+        expect("the upload to delete", new DeleteUpload("a"), take(context));
+        press(context, "Back");
     }
 
     /** A folder travels as a zip, and one without a world stays here. */

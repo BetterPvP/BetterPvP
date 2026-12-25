@@ -12,8 +12,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,16 +74,32 @@ class Builds {
 
     /** A build that starts as a copy of another one, or empty without one. Answers nothing when the name is taken. */
     CompletableFuture<Optional<World>> create(String name, @Nullable String from) {
+        // Before the new build is among them, so that none can wait for itself
+        return isTaken(name, open.keySet()) ? CompletableFuture.completedFuture(Optional.empty())
+                : create(name, saved(from), () -> from == null ? emptyWorld(name) : copiedWorld(name, BuildNames.entry(from)));
+    }
+
+    /** A build that starts as an uploaded world. Answers nothing when the name is taken. */
+    CompletableFuture<Optional<World>> createFrom(String name, Upload from) {
+        return create(name, CompletableFuture.completedFuture(null), () -> copiedWorld(name, from.entry()).thenApplyAsync(world -> {
+            VoidWorld.calm(world);
+            final Location spawn = WorldFile.spawnOf(folderOf(name));
+            spawn.setWorld(world);
+            world.setSpawnLocation(spawn);
+            delete(folderOf(name).resolve(WorldFile.SPAWN));
+            return world;
+        }, main));
+    }
+
+    private CompletableFuture<Optional<World>> create(String name, CompletableFuture<Void> source, Supplier<CompletableFuture<World>> maker) {
         if (isTaken(name, open.keySet())) {
             return CompletableFuture.completedFuture(Optional.empty());
         }
-        // Before the new build is among them, so that none can wait for itself
-        final CompletableFuture<Void> source = saved(from);
         return world(track(name, fetchNames().thenComposeAsync(names -> {
             if (isTaken(name, names)) {
                 return CompletableFuture.completedFuture(Optional.empty());
             }
-            return source.thenCompose(done -> newWorld(name, from)).thenApplyAsync(world -> {
+            return source.thenCompose(done -> maker.get()).thenApplyAsync(world -> {
                 final OpenBuild build = opened(name, world);
                 build.getFolder().saveAsNew();
                 return Optional.of(build);
@@ -101,17 +119,18 @@ class Builds {
                 : CompletableFuture.completedFuture(null);
     }
 
-    private CompletableFuture<World> newWorld(String name, @Nullable String from) {
-        if (from == null) {
-            return CompletableFuture.supplyAsync(() -> {
-                // An earlier try that failed may have left something
-                delete(folderOf(name));
-                return VoidWorld.create(plugin.getServer(), BuildNames.world(name));
-            }, main);
-        }
-        return store.load(BuildNames.entry(from), copyOf(name)).thenAccept(found -> {
+    private CompletableFuture<World> emptyWorld(String name) {
+        return CompletableFuture.supplyAsync(() -> {
+            // An earlier try that failed may have left something
+            delete(folderOf(name));
+            return VoidWorld.create(plugin.getServer(), BuildNames.world(name));
+        }, main);
+    }
+
+    private CompletableFuture<World> copiedWorld(String name, String entry) {
+        return store.load(entry, copyOf(name)).thenAccept(found -> {
             if (!found) {
-                throw new IllegalArgumentException("There is no build called " + from);
+                throw new IllegalArgumentException("The store has no " + entry);
             }
             delete(copyOf(name).resolve(IDENTITY));
             copyToWorld(name);

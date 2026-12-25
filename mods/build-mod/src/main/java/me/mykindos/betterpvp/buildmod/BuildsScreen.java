@@ -20,7 +20,7 @@ final class BuildsScreen extends PanelScreen {
 
     private final @Nullable Screen parent;
     private final Consumer<String> picked;
-    /** The build the player is in. */
+    /** The build or uploaded world the player is in. */
     private @Nullable String here;
     private EditBox search;
     private BuildsList list;
@@ -63,7 +63,7 @@ final class BuildsScreen extends PanelScreen {
         final int back = parent == null ? (inside - GAP) / 2 : inside;
         if (parent == null) {
             addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.new.title"),
-                    button -> minecraft.gui.setScreen(new NewBuildScreen(this, here))).bounds(x, last, back, ROW).build());
+                    button -> minecraft.gui.setScreen(new NewBuildScreen(this, here, null, ""))).bounds(x, last, back, ROW).build());
         }
         addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.back"), button -> onClose())
                 .bounds(x + inside - back, last, back, ROW).build());

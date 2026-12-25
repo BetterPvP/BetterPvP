@@ -4,6 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -31,9 +32,13 @@ class AssetNames {
         this.live = live;
     }
 
-    /** Reads the names beside the main thread, when something was published since they were last read. */
+    /**
+     * Reads the names beside the main thread, when something was published since they were last read. Every read downloads
+     * from the asset store, so this is for when someone enters a build and after a publish, not for every change.
+     */
     void refresh() {
-        live.read().thenRun(this::readChanged);
+        live.read();
+        live.getReading().thenRun(this::readChanged);
     }
 
     private synchronized void readChanged() {
@@ -45,7 +50,9 @@ class AssetNames {
         // Game servers keep a structure in the folder that its asset is in
         final CompletableFuture<List<String>> structures = read(now.getFirst(), StructureWorlds.FILE_END, (version, name) ->
                 version.getAsset().substring(0, version.getAsset().lastIndexOf('/') + 1) + name);
-        final CompletableFuture<List<String>> models = read(now.getLast(), MODEL_END, (version, name) -> name);
+        final CompletableFuture<List<String>> models = read(now.getLast(), MODEL_END, (version, name) ->
+                // ModelEngine's name for it
+                name.toLowerCase(Locale.ROOT));
         structures.thenCombine(models, (structure, model) -> Map.of(Kind.STRUCTURE, structure, Kind.MODEL, model)).whenComplete((found, error) -> {
             if (error == null) {
                 names = found;

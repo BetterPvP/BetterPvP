@@ -75,7 +75,7 @@ class ResticAssetStore implements AssetStore {
             return null;
         }
         final String build = tags.get("build");
-        return new AssetVersion(snapshot.get("id").getAsString(), tags.get("asset"), type,
+        return new AssetVersion(snapshot.get("id").getAsString(), tags.get(AssetVersion.MODEL.equals(type) ? "model" : "asset"), type,
                 OffsetDateTime.parse(snapshot.get("time").getAsString()).toInstant(), build == null ? null : BuildNames.decode(build));
     }
 

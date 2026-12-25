@@ -32,7 +32,7 @@ class ResticAssetStoreTest {
              {"id":"2","time":"2026-12-02T09:00:00+01:00","tags":["asset=spawn","type=world","build=.004eew"]},
              {"id":"3","time":"2026-12-01T10:00:00Z","tags":["asset=templates/camp","type=world"]},
              {"id":"4","time":"2026-12-01T10:00:00Z","tags":["asset=camps/barracks","type=structure"]},
-             {"id":"5","time":"2026-12-01T10:00:00Z","tags":["asset=npcs","type=model"]},
+             {"id":"5","time":"2026-12-01T10:00:00Z","tags":["model=npcs","type=model"]},
              {"id":"6","time":"2026-12-01T10:00:00Z","tags":["asset=x","type=unknown"]}]
             END
               ;;

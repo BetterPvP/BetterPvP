@@ -40,7 +40,10 @@ class PropertyValues {
 
     /** Whether something with this name exists, as far as this knows about its kind. */
     boolean exists(DatapointProperty property, String value) {
-        return of(property.getKind()).map(known -> known.stream().anyMatch(value::equalsIgnoreCase)).orElse(true);
+        // The game doesn't look at the case of Minecraft's names, but it does at that of ours
+        final List<String> minecraft = names.get(property.getKind());
+        return minecraft != null ? minecraft.contains(value.toLowerCase(Locale.ROOT))
+                : assets.of(property.getKind()).map(known -> known.contains(value)).orElse(true);
     }
 
     private Optional<List<String>> of(Kind kind) {

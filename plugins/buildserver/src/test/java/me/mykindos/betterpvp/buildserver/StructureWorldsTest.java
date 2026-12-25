@@ -26,9 +26,11 @@ import java.util.stream.Collectors;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
+import me.mykindos.betterpvp.buildmod.protocol.Choices;
 import me.mykindos.betterpvp.buildmod.protocol.CreatePlot;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
+import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
@@ -472,6 +474,8 @@ class StructureWorldsTest {
         assertEquals("camps/great_hall", assets.versions.getLast().getAsset());
         assertTrue(Files.exists(assets.newest().resolve("great_hall_3.structure")));
         assertTrue(Files.exists(assets.newest().resolve("great_hall_1.structure")));
+        tell(new FindChoices("ship_berth", "structure", "great_hall_3"));
+        assertEquals(List.of("camps/great_hall_3"), ((Choices) sent.getLast()).getValues());
 
         tell(new CreatePlot("Tower", "Buildings"));
         assertEquals("camps/tower", plots().get("camps/tower_1").getAsset());

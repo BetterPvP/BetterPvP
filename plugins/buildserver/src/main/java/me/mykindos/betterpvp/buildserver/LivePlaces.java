@@ -48,6 +48,8 @@ class LivePlaces {
     private volatile Set<String> published = Set.of();
     /** When the asset store was last read. Null until then. */
     private volatile @Nullable Instant known;
+    /** The last look at the asset store, which may still go on. */
+    @Getter
     private CompletableFuture<Void> reading;
 
     @Inject

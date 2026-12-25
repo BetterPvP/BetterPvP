@@ -221,6 +221,8 @@ class DatapointsTest {
 
         assertProblem("Ship: there is no ship9", "structure",
                 datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("id", "a", "structure", "ship9"), 0, 0, 0));
+        assertProblem("Ship: there is no Ship1", "structure",
+                datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("id", "a", "structure", "Ship1"), 0, 0, 0));
         assertProblem("Skin: there is no skin_king", "skin", datapoint("npc", Shape.PERSPECTIVE, Map.of("name", "Ada", "skin", "skin_king"), 0, 0, 0));
         place(datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("id", "a", "structure", "ship1"), 0, 0, 0));
         place(datapoint("npc", Shape.PERSPECTIVE, Map.of("name", "Ada", "skin", "skin_farmer"), 0, 0, 0));
@@ -389,7 +391,7 @@ class DatapointsTest {
         say(mira, new FindChoices("ship_berth", "structure", ""));
         assertEquals(List.of("camps/barracks_2", "ship1"), last(toMira, Choices.class).getValues());
         say(mira, new FindChoices("npc", "skin", "farmer"));
-        assertEquals(List.of("Skin_Farmer"), last(toMira, Choices.class).getValues());
+        assertEquals(List.of("skin_farmer"), last(toMira, Choices.class).getValues());
         say(mira, new FindChoices("nothing", "item", ""));
         assertEquals(0, last(toMira, Choices.class).getFound());
     }

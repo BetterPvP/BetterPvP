@@ -8,7 +8,10 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jetbrains.annotations.Nullable;
 
 /** An asset store with a folder for each version. */
@@ -46,6 +49,12 @@ class FolderAssets implements AssetStore {
     @Override
     public CompletableFuture<Collection<AssetVersion>> versions() {
         return down ? CompletableFuture.failedFuture(new IOException("down")) : CompletableFuture.completedFuture(List.copyOf(versions));
+    }
+
+    @Override
+    public CompletableFuture<Map<String, List<String>>> files(Collection<AssetVersion> versions, String end) {
+        return CompletableFuture.completedFuture(versions.stream().collect(Collectors.toMap(AssetVersion::getId, version ->
+                Stream.of(root.resolve(version.getId()).toFile().list()).filter(file -> file.endsWith(end)).toList())));
     }
 
     @Override

@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
@@ -18,6 +19,7 @@ import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.datapoint.DatapointType;
+import me.mykindos.betterpvp.datapoint.Shape;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.World;
@@ -35,21 +37,35 @@ class DatapointEditor {
     private final BuildServerPlugin plugin;
     private final DatapointCatalog catalog;
     private final DatapointChecks checks;
+    private final AssetNames assets;
+    private final LivePlaces live;
 
     @Inject
-    DatapointEditor(BuildServerPlugin plugin, DatapointCatalog catalog, DatapointChecks checks) {
+    DatapointEditor(BuildServerPlugin plugin, DatapointCatalog catalog, DatapointChecks checks, AssetNames assets, LivePlaces live) {
         this.plugin = plugin;
         this.catalog = catalog;
         this.checks = checks;
+        this.assets = assets;
+        this.live = live;
     }
 
     /** Sends every datapoint of the build the player is in, if they are in one. */
     void show(Player player) {
         final World world = player.getWorld();
-        if (BuildNames.of(world).isEmpty()) {
+        final Optional<String> build = BuildNames.of(world);
+        if (build.isEmpty()) {
             return;
         }
-        send(player, new Datapoints(true, read(world).orElse(List.of()).stream().map(this::toMessage).toList()));
+        assets.refresh();
+        send(player, new Datapoints(true, neededIn(build.get()), read(world).orElse(List.of()).stream().map(this::toMessage).toList()));
+    }
+
+    /** The types that the places this build is live as can't do without. */
+    private List<String> neededIn(String build) {
+        return live.getPlaces().stream().filter(place -> live.buildOf(place).filter(build::equals).isPresent())
+                .flatMap(place -> place.getDatapoints().stream()).distinct()
+                .flatMap(name -> catalog.getTypes().stream().filter(type -> type.matches(Shape.PERSPECTIVE, name, Set.of())))
+                .map(DatapointType::getId).toList();
     }
 
     private void send(Player player, Datapoints message) {
@@ -61,11 +77,11 @@ class DatapointEditor {
         if (all.size() == 1) {
             // The mod can't make one this large, but Mapper can
             plugin.getSLF4JLogger().warn("The datapoint {} is too large for the mod", all.getFirst().getId());
-            ModMessages.send(plugin, player, new Datapoints(message.isFirst(), List.of()));
+            ModMessages.send(plugin, player, new Datapoints(message.isFirst(), message.getNeeded(), List.of()));
             return;
         }
-        send(player, new Datapoints(message.isFirst(), all.subList(0, all.size() / 2)));
-        send(player, new Datapoints(false, all.subList(all.size() / 2, all.size())));
+        send(player, new Datapoints(message.isFirst(), message.getNeeded(), all.subList(0, all.size() / 2)));
+        send(player, new Datapoints(false, message.getNeeded(), all.subList(all.size() / 2, all.size())));
     }
 
     void put(Player player, PutDatapoint request) {

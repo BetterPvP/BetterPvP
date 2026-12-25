@@ -12,5 +12,7 @@ public class Datapoints {
 
     /** Whether the list starts again with this one. */
     boolean first;
+    /** The ids of the types that the build can't do without, for what it is live as. */
+    List<String> needed;
     List<Datapoint> datapoints;
 }

@@ -32,9 +32,12 @@ class ResticAssetStoreTest {
              {"id":"2","time":"2026-12-02T09:00:00+01:00","tags":["asset=spawn","type=world","build=.004eew"]},
              {"id":"3","time":"2026-12-01T10:00:00Z","tags":["asset=templates/camp","type=world"]},
              {"id":"4","time":"2026-12-01T10:00:00Z","tags":["asset=camps/barracks","type=structure"]},
-             {"id":"5","time":"2026-12-01T10:00:00Z","tags":["model=ship","type=model"]}]
+             {"id":"5","time":"2026-12-01T10:00:00Z","tags":["asset=npcs","type=model"]},
+             {"id":"6","time":"2026-12-01T10:00:00Z","tags":["asset=x","type=unknown"]}]
             END
               ;;
+              find) echo "$*" > "$(dirname "$0")/find"
+                echo '[{"matches":[{"path":"/barracks_1.structure"},{"path":"/barracks_2.structure"}],"hits":2,"snapshot":"4"}]' ;;
               restore) echo "$3" > "${@: -1}/restored" ;;
             esac
             """;
@@ -53,9 +56,15 @@ class ResticAssetStoreTest {
 
         final AssetVersion spawn = new AssetVersion("2", "spawn", AssetVersion.WORLD, Instant.parse("2026-12-02T08:00:00Z"), "New");
         assertEquals(Set.of(spawn, new AssetVersion("1", "spawn", AssetVersion.WORLD, Instant.parse("2026-12-01T10:00:00.5Z"), null), new AssetVersion("3", "templates/camp", AssetVersion.WORLD, Instant.parse("2026-12-01T10:00:00Z"), null),
-                        new AssetVersion("4", "camps/barracks", AssetVersion.STRUCTURE, Instant.parse("2026-12-01T10:00:00Z"), null)),
+                        new AssetVersion("4", "camps/barracks", AssetVersion.STRUCTURE, Instant.parse("2026-12-01T10:00:00Z"), null),
+                        new AssetVersion("5", "npcs", AssetVersion.MODEL, Instant.parse("2026-12-01T10:00:00Z"), null)),
                 Set.copyOf(store.versions().join()));
         assertEquals("s3:s3.us-east-2.amazonaws.com/bucket/assets password id key", Files.readString(folder.resolve("logins")).strip());
+
+        final List<AssetVersion> structures = store.versions().join().stream().filter(version -> version.getType().equals(AssetVersion.STRUCTURE)).toList();
+        assertEquals(Map.of("4", List.of("barracks_1.structure", "barracks_2.structure")), store.files(structures, ".structure").join());
+        assertEquals("--json find --no-lock --snapshot 4 *.structure", Files.readString(folder.resolve("find")).strip());
+        assertEquals(Map.of(), store.files(List.of(), ".structure").join());
 
         store.load(spawn, folder.resolve("world")).join();
         assertEquals("2", Files.readString(folder.resolve("world/restored")).strip());

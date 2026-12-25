@@ -91,10 +91,23 @@ class DatapointChecks {
                 .findFirst();
     }
 
+    /** The first property that a saved datapoint can't do without and doesn't have. */
+    Optional<Component> missingIn(Region region) {
+        return catalog.of(region).flatMap(type -> {
+            final Datapoint datapoint = SavedDatapoints.tidy(SavedDatapoints.read(region, type), type);
+            return type.getProperties().stream().filter(property -> isMissing(datapoint, property)).findFirst()
+                    .map(property -> Component.text(type.getName() + ": " + property.getName()));
+        });
+    }
+
+    private static boolean isMissing(Datapoint datapoint, DatapointProperty property) {
+        return property.isRequired() && isMeant(datapoint, property) && !datapoint.getProperties().containsKey(property.getKey());
+    }
+
     private Optional<Component> check(Datapoint datapoint, DatapointType type, DatapointProperty property, @Nullable String before, List<Region> others) {
         final String value = datapoint.getProperties().get(property.getKey());
         if (value == null) {
-            return property.isRequired() && isMeant(datapoint, property) ? Optional.of(message("missing", property.getName())) : Optional.empty();
+            return isMissing(datapoint, property) ? Optional.of(message("missing", property.getName())) : Optional.empty();
         }
         if (value.equals(before)) {
             return Optional.empty();

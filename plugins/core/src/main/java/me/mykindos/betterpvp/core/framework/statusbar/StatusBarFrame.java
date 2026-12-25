@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.framework.statusbar;
 
 import me.mykindos.betterpvp.core.utilities.model.display.FontCanvas;
+import me.mykindos.betterpvp.core.utilities.model.display.GlyphLine;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 
@@ -22,12 +22,11 @@ final class StatusBarFrame {
     static final Key FONT = FontCanvas.font("hud_bar");
     static final int HOTBAR_WIDTH = 182;
 
-    // Each of these is the first of a row of glyphs whose sizes are powers of two.
-    private static final char FORWARD = '\uE000';
-    private static final char BACK = '\uE010';
+    // Each of these is the first of a row of glyphs whose widths are powers of two.
     private static final char HEALTH = '\uE030';
     private static final char FLAT = '\uE038';
     private static final char MANA = '\uE040';
+    private static final int LARGEST_PIECE = 7;
 
     private static final char LEFT_WING = '\uE020';
     private static final char RIGHT_WING = '\uE024';
@@ -63,10 +62,7 @@ final class StatusBarFrame {
     /** How dark a mark is on the filled part, as a share of the fill's colour. */
     private static final double MARK_SHARE = 0.2;
 
-    private final TextComponent.Builder line = Component.text();
-    private final StringBuilder run = new StringBuilder();
-    private TextColor colour = PLAIN;
-    private int cursor;
+    private final GlyphLine line = new GlyphLine(FONT);
 
     private StatusBarFrame() {
     }
@@ -88,22 +84,19 @@ final class StatusBarFrame {
         frame.skills(view.getSkills().getLeft(), LEFT_ICONS_END - SLOT_PITCH * view.getSkills().getLeft().size());
         frame.skills(view.getSkills().getRight(), RIGHT_ICONS_X);
         if (queuedWidth > 0) {
-            frame.moveTo((HOTBAR_WIDTH - queuedWidth) / 2);
-            frame.append(queued, queuedWidth);
+            frame.line.append((HOTBAR_WIDTH - queuedWidth) / 2, queued, queuedWidth);
         }
-        frame.moveTo(HOTBAR_WIDTH);
-        frame.flush();
-        return frame.line.shadowColor(ShadowColor.none()).build();
+        return frame.line.endAt(HOTBAR_WIDTH);
     }
 
     private void iron(SkillSlots skills, int numberWidth) {
-        glyph(LEFT_WING_X, wing(LEFT_WING, skills.getLeft()), WING_WIDTH, PLAIN);
+        line.glyph(LEFT_WING_X, wing(LEFT_WING, skills.getLeft()), WING_WIDTH, PLAIN);
         int plate = 0;
         while (plate < PLATES.length - 1 && PLATES[plate] < numberWidth + PLATE_PADDING) {
             plate++;
         }
-        glyph(CORE_X, (char) (CORE + plate), RIGHT_WING_X - CORE_X, PLAIN);
-        glyph(RIGHT_WING_X, wing(RIGHT_WING, skills.getRight()), WING_WIDTH, PLAIN);
+        line.glyph(CORE_X, (char) (CORE + plate), RIGHT_WING_X - CORE_X, PLAIN);
+        line.glyph(RIGHT_WING_X, wing(RIGHT_WING, skills.getRight()), WING_WIDTH, PLAIN);
     }
 
     private static char wing(char first, List<SkillSlot> slots) {
@@ -131,7 +124,7 @@ final class StatusBarFrame {
                 (int) (palette.getBase().blue() * MARK_SHARE));
         for (int health = MARK_EVERY; health < view.getMaxHealth(); health += MARK_EVERY) {
             final int x = pixels(health / view.getMaxHealth());
-            glyph(BAR_X + x, health % LONG_MARK_EVERY == 0 ? LONG_MARK : SHORT_MARK, 1, x < trail ? onFill : MARK_ON_EMPTY);
+            line.glyph(BAR_X + x, health % LONG_MARK_EVERY == 0 ? LONG_MARK : SHORT_MARK, 1, x < trail ? onFill : MARK_ON_EMPTY);
         }
     }
 
@@ -144,10 +137,10 @@ final class StatusBarFrame {
     }
 
     private void number(String number, String bonus, int width, TextColor bonusColour) {
-        moveTo(HOTBAR_WIDTH / 2 - width / 2);
-        text(number, NUMBER);
+        final int x = HOTBAR_WIDTH / 2 - width / 2;
+        text(x, number, NUMBER);
         if (!bonus.isEmpty()) {
-            text(bonus, bonusColour);
+            text(x + number.length() * DIGIT_ADVANCE, bonus, bonusColour);
         }
     }
 
@@ -155,11 +148,10 @@ final class StatusBarFrame {
         for (int i = 0; i < slots.size(); i++) {
             final SkillSlot slot = slots.get(i);
             final int left = x + SLOT_PITCH * i;
-            moveTo(left);
-            append(slot.getIcon().font(FONT).color(PLAIN), ICON_SIZE + 1);
+            line.append(left, slot.getIcon().font(FONT).color(PLAIN), ICON_SIZE + 1);
             final int shade = (int) Math.ceil(Math.clamp(slot.getCooldown(), 0, 1) * ICON_SIZE);
             if (shade > 0) {
-                glyph(left, (char) (SHADE + shade - 1), ICON_SIZE, PLAIN);
+                line.glyph(left, (char) (SHADE + shade - 1), ICON_SIZE, PLAIN);
             }
         }
     }
@@ -172,57 +164,11 @@ final class StatusBarFrame {
         return (int) Math.ceil(value);
     }
 
-    /** Covers the bar from one pixel to another with as few pieces as possible. */
     private void fill(char pieces, int from, int to, TextColor colour) {
-        int x = from;
-        while (x < to) {
-            final int power = Math.min(7, 31 - Integer.numberOfLeadingZeros(to - x));
-            glyph(BAR_X + x, (char) (pieces + power), 1 << power, colour);
-            x += 1 << power;
-        }
+        line.fill(pieces, LARGEST_PIECE, BAR_X + from, BAR_X + to, colour);
     }
 
-    private void glyph(int x, char glyph, int width, TextColor colour) {
-        moveTo(x);
-        colour(colour);
-        run.append(glyph);
-        cursor += width + 1;
-    }
-
-    private void text(String text, TextColor colour) {
-        flush();
-        line.append(Component.text(text, colour).font(FONT).shadowColor(NUMBER_SHADOW));
-        cursor += text.length() * DIGIT_ADVANCE;
-    }
-
-    private void append(Component component, int advance) {
-        flush();
-        line.append(component);
-        cursor += advance;
-    }
-
-    private void moveTo(int x) {
-        final int distance = Math.abs(x - cursor);
-        final char spaces = x > cursor ? FORWARD : BACK;
-        for (int power = 0; distance >> power > 0; power++) {
-            if ((distance >> power & 1) == 1) {
-                run.append((char) (spaces + power));
-            }
-        }
-        cursor = x;
-    }
-
-    private void colour(TextColor next) {
-        if (!next.equals(colour)) {
-            flush();
-            colour = next;
-        }
-    }
-
-    private void flush() {
-        if (!run.isEmpty()) {
-            line.append(Component.text(run.toString(), colour).font(FONT));
-            run.setLength(0);
-        }
+    private void text(int x, String text, TextColor colour) {
+        line.append(x, Component.text(text, colour).font(FONT).shadowColor(NUMBER_SHADOW), text.length() * DIGIT_ADVANCE);
     }
 }

@@ -201,6 +201,8 @@ kubectl -n bpvp scale fleet event --replicas 1
 
 Each role has a Shulker `MinecraftServerFleet` named `<role>-template`, kept at no servers, which Shulker builds the server config from. On every sync of the `network` app, the `fleet-sync` Job copies its Agones Fleet into the role's own Fleet with the counters (`players`, `camp-slots`) from `fleets` in `network/values.yaml`, loose health, a 3 minute stop grace and a console. A new Fleet starts with `replicas` from there, and a running one keeps what its autoscaler, Placement or `kubectl scale` gave it. Buffers become FleetAutoscalers. Server settings are in `network/templates/servers.yaml`.
 
+`fleet-sync` also mounts `/var/lib/bpvp-assets` of the node into every server, where servers on that node share the worlds, structures and models they download, see [Shared downloads](../docker/server/README.md#shared-downloads). It holds one version of each. Deleting it is safe, and the next server downloads what it needs.
+
 Servers stay healthy for Agones while Paper runs, so a slow start or a long tick never gets one deleted.
 
 Core reports each server Ready once Paper has started, with its counters and drain. Shulker's server agent is left out, because its earlier Ready undid allocations.

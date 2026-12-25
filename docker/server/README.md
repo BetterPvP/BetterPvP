@@ -20,6 +20,7 @@ The image holds paid plugins, so its package stays private.
 | `/opt/bpvp/plugins/` | The BetterPvP jars and every third-party plugin `plugins.json` pins |
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
 | `/opt/bpvp/models.json`, `worlds.json`, `role-assets.sh` | The ModelEngine models and the worlds each role loads, and the script that picks them out of a release |
+| `/opt/bpvp/pull-assets.sh` | The script that downloads those assets, or copies them from the folder the machine's servers share |
 | `/opt/bpvp/default-worlds.json`, `default-world.sh` | The world each role starts on, and the script that sets it up |
 | `/opt/bpvp/assets`, `assets-release.json` | The `assets` tool and the build asset versions this image pins, when the build could read the build-assets bucket |
 
@@ -33,7 +34,7 @@ The entrypoint prepares `/data` and starts Paper:
 4. Writes the database, server name and realm into `plugins/Core/config.yml`.
 5. Turns on ModelEngine's `Use-New-Rotation`, which the players' resource pack was generated with.
 6. Turns the nether and the end off. `BPVP_CONFIG_SET` can turn them back on.
-7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role.
+7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
 8. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
 9. Makes the world `default-worlds.json` names for the role the one Paper starts on.
 10. Starts Paper with `--world-container worlds`.
@@ -58,6 +59,7 @@ Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health 
 | `ASSETS_BUCKET`, `ASSETS_REGION` | | The build-assets bucket. Unset, no assets are pulled |
 | `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | | Read-only credentials for it |
 | `ASSETS_RELEASE` | the image's pinned release | A release manifest path, or `latest` for the newest assets |
+| `ASSETS_CACHE` | | A folder the machine's servers share, so each asset version is downloaded once. Unset, or when the server can't write to it, every start downloads its assets |
 | `JAVA_OPTS` | `-XX:MaxRAMPercentage=75 -XX:+UseG1GC` | |
 | `SERVER_ARGS` | | More Paper arguments |
 
@@ -80,6 +82,19 @@ docker/server/check.sh ghcr.io/betterpvp/server:local
 `stage.sh` takes the paid and url-less jars from `PLUGIN_DIR`, a local folder it only reads, or else needs AWS credentials that can read the plugin store (`plugins/<sha256>/<file>` in the playtest bucket, see BetterPvP/playtest `docs/plugins.md`). A jar with a url is downloaded from there, and the store is only read when that fails. Every jar is checked against its sha256.
 
 `check.sh` starts the image as `all` against the docker-compose Postgres in a database of its own and waits for `Done`. It then checks a `camp` server has no MythicMobs or Dungeons jar.
+
+## Shared downloads
+
+A server's folder is empty every time one starts, and its worlds can be hundreds of megabytes. `ASSETS_CACHE` names a folder that every server on the machine mounts. `pull-assets.sh` downloads an asset into it once, and each server copies it from there.
+
+- The folder holds one version of each asset. A server that needs another version downloads it over the old one, so a publish is downloaded once per machine.
+- An asset is locked while it is downloaded and copied, so servers that start together wait for one download, for up to 2 minutes.
+- A download that is cut off is started again by the next server.
+- A server that can't use the folder for an asset downloads that asset for itself.
+- Servers never run on the shared files, because Paper changes a world while it runs.
+- Deleting the folder is safe. The next server downloads what it needs.
+
+The folder has to be writable by user 1000. The network's servers get theirs from `deploy/network/files/fleet-sync.sh`.
 
 ## Changing what a role runs
 

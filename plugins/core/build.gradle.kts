@@ -192,8 +192,9 @@ val pluginSources = rootProject.allprojects
     .map { fileTree(it.projectDir.resolve("src/main")) { include("**/*.java") } }
 tasks.test {
     inputs.files(pluginSources).withPropertyName("pluginSources").withPathSensitivity(PathSensitivity.RELATIVE)
-    // RoleAssetsTest and DefaultWorldTest run the scripts that set a server's worlds up
-    inputs.files(listOf("role-assets.sh", "worlds.json", "default-world.sh", "default-worlds.json").map { rootProject.file("docker/server/$it") })
+    // RoleAssetsTest, PullAssetsTest and DefaultWorldTest run the scripts that set a server's worlds up
+    inputs.files(listOf("role-assets.sh", "worlds.json", "pull-assets.sh", "default-world.sh", "default-worlds.json")
+        .map { rootProject.file("docker/server/$it") })
         .withPropertyName("roleAssets").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 

@@ -4,6 +4,8 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -12,7 +14,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-/** Saves builds on a timer, when the last person leaves one, and when the server stops. */
+/** Saves builds on a timer, when the last person leaves one, and when the server stops. Trims old versions once nobody is on. */
 @Singleton
 class Autosave implements Listener, Runnable {
 
@@ -22,12 +24,15 @@ class Autosave implements Listener, Runnable {
     private final BuildServerPlugin plugin;
     private final Builds builds;
     private final LastPlaces places;
+    private final BuildStore store;
+    private CompletableFuture<Void> trim = CompletableFuture.completedFuture(null);
 
     @Inject
-    Autosave(BuildServerPlugin plugin, Builds builds, LastPlaces places) {
+    Autosave(BuildServerPlugin plugin, Builds builds, LastPlaces places, BuildStore store) {
         this.plugin = plugin;
         this.builds = builds;
         this.places = places;
+        this.store = store;
     }
 
     @Override
@@ -49,6 +54,12 @@ class Autosave implements Listener, Runnable {
         places.remember(player);
         saveIfLast(player.getWorld(), player);
         places.getSaved().save();
+        if (plugin.getServer().getOnlinePlayers().stream().allMatch(player::equals)) {
+            trim = store.trim().exceptionally(error -> {
+                plugin.getSLF4JLogger().error("Could not trim the old versions of the builds", error);
+                return null;
+            });
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -64,8 +75,11 @@ class Autosave implements Listener, Runnable {
     /** Waits until everything is saved, but not so long that the cluster ends the server first. */
     void close() {
         final Instant deadline = Instant.now().plus(LONGEST_CLOSE);
+        store.cancelTrim();
         builds.getOpen().forEach(build -> build.getFolder().saveAndWait(deadline));
         places.getSaved().saveAndWait(deadline);
+        // Ended with the server, it would leave the store locked
+        trim.completeOnTimeout(null, Math.max(0, Duration.between(Instant.now(), deadline).toMillis()), TimeUnit.MILLISECONDS).join();
     }
 
     private void saveIfLast(World world, Player leaving) {

@@ -186,6 +186,18 @@ class BuildsTest {
     }
 
     @Test
+    @DisplayName("old versions are trimmed once the last person is gone and everything is saved")
+    void trimsWhenEmpty() {
+        final PlayerMock mira = join("Mira");
+        final PlayerMock theo = join("Theo");
+        builds(mira, "new castle");
+        mira.disconnect();
+        assertEquals(List.of(), store.trims);
+        theo.disconnect();
+        assertEquals(List.of(store.saves.size()), store.trims);
+    }
+
+    @Test
     @DisplayName("a file the server keeps rewriting does not count as a change")
     void countersAreNoChange() throws IOException {
         final PlayerMock mira = join("Mira");

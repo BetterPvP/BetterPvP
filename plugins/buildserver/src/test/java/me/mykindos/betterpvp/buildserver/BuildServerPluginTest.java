@@ -197,7 +197,7 @@ class BuildServerPluginTest {
             builds.create("castle");
             server.getScheduler().performTicks(10);
             calls.removeIf("save"::equals);
-            new ServerLifecycle(plugin, agones, new Autosave(plugin, builds, new LastPlaces(plugin, store))).close();
+            new ServerLifecycle(plugin, agones, new Autosave(plugin, builds, new LastPlaces(plugin, store), store)).close();
         } finally {
             sidecar.stop(0);
         }

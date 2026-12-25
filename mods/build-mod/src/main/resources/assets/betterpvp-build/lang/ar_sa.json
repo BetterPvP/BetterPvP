@@ -2,5 +2,14 @@
   "betterpvp-build.builds.title": "المباني",
   "betterpvp-build.builds.search": "بحث",
   "betterpvp-build.builds.none": "لم يتم العثور على مبانٍ",
-  "betterpvp-build.back": "رجوع"
+  "betterpvp-build.new.title": "مبنى جديد",
+  "betterpvp-build.new.name": "الاسم",
+  "betterpvp-build.new.start": "البدء بـ",
+  "betterpvp-build.new.empty": "فارغ",
+  "betterpvp-build.new.world": "هذا العالم",
+  "betterpvp-build.new.copy": "نسخة",
+  "betterpvp-build.new.create": "إنشاء",
+  "betterpvp-build.new.pick": "المبنى المراد نسخه",
+  "betterpvp-build.back": "رجوع",
+  "betterpvp-build.cancel": "إلغاء"
 }

@@ -2,5 +2,14 @@
   "betterpvp-build.builds.title": "Budowle",
   "betterpvp-build.builds.search": "Szukaj",
   "betterpvp-build.builds.none": "Nie znaleziono budowli",
-  "betterpvp-build.back": "Wróć"
+  "betterpvp-build.new.title": "Nowa budowla",
+  "betterpvp-build.new.name": "Nazwa",
+  "betterpvp-build.new.start": "Zacznij od",
+  "betterpvp-build.new.empty": "Pusta",
+  "betterpvp-build.new.world": "Ten świat",
+  "betterpvp-build.new.copy": "Kopia",
+  "betterpvp-build.new.create": "Utwórz",
+  "betterpvp-build.new.pick": "Budowla do skopiowania",
+  "betterpvp-build.back": "Wróć",
+  "betterpvp-build.cancel": "Anuluj"
 }

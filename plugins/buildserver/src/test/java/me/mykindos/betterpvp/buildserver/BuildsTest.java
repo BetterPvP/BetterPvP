@@ -21,6 +21,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
+import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
@@ -169,7 +170,7 @@ class BuildsTest {
         assertEquals(new BuildPage.Build("tower-69", List.of("Mira")), second.getBuilds().getLast());
 
         ask(mira, sent, new EnterBuild("castle"));
-        assertEquals("castle", Builds.nameOf(mira.getWorld()).orElseThrow());
+        assertEquals("castle", BuildNames.of(mira.getWorld()).orElseThrow());
 
         mira.addAttachment(plugin, Builders.PERMISSION, false);
         assertNull(ask(mira, sent, new FindBuilds("", 0)));
@@ -189,8 +190,81 @@ class BuildsTest {
         assertEquals("buildserver.build.list-failed", lastMessage(mira));
 
         store.down = false;
-        assertEquals(new BuildPage("", 0, 1, List.of(new BuildPage.Build("castle", List.of()))),
+        assertEquals(new BuildPage("", 0, 1, null, List.of(new BuildPage.Build("castle", List.of()))),
                 ask(mira, sent, new FindBuilds("", 0)));
+    }
+
+    @Test
+    @DisplayName("a new build has any name, starts as a copy, and leaves its builder in the same spot")
+    void copies() throws IOException {
+        final List<Object> sent = new ArrayList<>();
+        final PlayerMock mira = join("Mira", sent);
+        ask(mira, sent, new CreateBuild("Old spawn, 1.", null));
+        final World old = mira.getWorld();
+        assertEquals("Old spawn, 1.", BuildNames.of(old).orElseThrow());
+        Files.writeString(file(old), "walls");
+        final Path identity = old.getWorldPath().resolve("data/paper/metadata.dat");
+        Files.createDirectories(identity.getParent());
+        Files.writeString(identity, "id");
+        mira.teleport(new Location(old, 10, 80, -5, 90, 0));
+
+        ask(mira, sent, new CreateBuild("New spawn 新", "Old spawn, 1."));
+        assertEquals("New spawn 新", BuildNames.of(mira.getWorld()).orElseThrow());
+        assertEquals(new Location(mira.getWorld(), 10, 80, -5, 90, 0), mira.getLocation());
+        assertEquals("walls", Files.readString(file(mira.getWorld())));
+        assertFalse(Files.exists(mira.getWorld().getWorldPath().resolve("data/paper/metadata.dat")));
+        assertEquals("walls", Files.readString(file(old)));
+
+        restart();
+        final PlayerMock theo = join("Theo", sent);
+        ask(theo, sent, new CreateBuild("Third", "New spawn 新"));
+        assertEquals("walls", Files.readString(file(theo.getWorld())));
+        assertEquals(List.of("New spawn 新", "Old spawn, 1.", "Third"), ((BuildPage) ask(theo, sent, new FindBuilds("", 0)))
+                .getBuilds().stream().map(BuildPage.Build::getName).toList());
+
+        restart();
+        final PlayerMock again = join("Theo");
+        assertEquals("Third", BuildNames.of(again.getWorld()).orElseThrow());
+        assertEquals("walls", Files.readString(file(again.getWorld())));
+    }
+
+    @Test
+    @DisplayName("a name that only differs in capitals is taken, and one with control characters is refused")
+    void refusesNames() {
+        final List<Object> sent = new ArrayList<>();
+        final PlayerMock mira = join("Mira", sent);
+        builds(mira, "new castle");
+        ask(mira, sent, new CreateBuild("Castle", null));
+        assertEquals("buildserver.build.taken", lastMessage(mira));
+        for (String name : List.of("", " castle", "a\nb", "§4castle", "x".repeat(33))) {
+            ask(mira, sent, new CreateBuild(name, null));
+            assertEquals("buildserver.build.bad-name", lastMessage(mira), name);
+        }
+        ask(mira, sent, new CreateBuild("tower", "gone"));
+        assertEquals("buildserver.build.failed", lastMessage(mira));
+        ask(mira, sent, new CreateBuild("tower", "tower"));
+        assertEquals("buildserver.build.failed", lastMessage(mira));
+        assertEquals("castle", BuildNames.of(mira.getWorld()).orElseThrow());
+    }
+
+    @Test
+    @DisplayName("a copy that can't get the newest version fails, and leaves nothing in an empty build made after it")
+    void failedCopies() throws IOException {
+        final List<Object> sent = new ArrayList<>();
+        final PlayerMock mira = join("Mira", sent);
+        builds(mira, "new castle");
+        final World castle = mira.getWorld();
+        Files.writeString(file(castle), "walls");
+        store.savesFail = true;
+        ask(mira, sent, new CreateBuild("tower", "castle"));
+        assertEquals("buildserver.build.failed", lastMessage(mira));
+        store.savesFail = false;
+
+        final Path leftover = castle.getWorldPath().resolveSibling("tower").resolve("region.mca");
+        Files.createDirectories(leftover.getParent());
+        Files.writeString(leftover, "walls");
+        ask(mira, sent, new CreateBuild("tower", null));
+        assertEquals("", Files.readString(file(mira.getWorld())));
     }
 
     @Test
@@ -200,9 +274,9 @@ class BuildsTest {
         assertTrue(server.dispatchCommand(mira, "builds new castle"));
         assertTrue(server.dispatchCommand(mira, "builds new tower"));
         settle();
-        assertEquals("castle", Builds.nameOf(mira.getWorld()).orElseThrow());
+        assertEquals("castle", BuildNames.of(mira.getWorld()).orElseThrow());
         builds(mira, "new tower");
-        assertEquals("tower", Builds.nameOf(mira.getWorld()).orElseThrow());
+        assertEquals("tower", BuildNames.of(mira.getWorld()).orElseThrow());
     }
 
     @Test
@@ -211,14 +285,14 @@ class BuildsTest {
         final PlayerMock mira = join("Mira");
         builds(mira, "new castle");
         final World castle = mira.getWorld();
-        assertEquals("castle", Builds.nameOf(castle).orElseThrow());
+        assertEquals("castle", BuildNames.of(castle).orElseThrow());
         Files.writeString(file(castle), "walls");
         mira.teleport(new Location(castle, 10, 80, -5, 90, 0));
 
         restart();
         final PlayerMock again = join("Mira");
 
-        assertEquals("castle", Builds.nameOf(again.getWorld()).orElseThrow());
+        assertEquals("castle", BuildNames.of(again.getWorld()).orElseThrow());
         assertEquals(new Location(again.getWorld(), 10, 80, -5, 90, 0), again.getLocation());
         assertEquals("walls", Files.readString(file(again.getWorld())));
     }
@@ -256,7 +330,7 @@ class BuildsTest {
         final PlayerMock theo = join("Theo");
         builds(mira, "new castle");
         builds(theo, "open castle");
-        assertEquals("castle", Builds.nameOf(theo.getWorld()).orElseThrow());
+        assertEquals("castle", BuildNames.of(theo.getWorld()).orElseThrow());
         assertSame(mira.getWorld(), theo.getWorld());
     }
 
@@ -352,7 +426,7 @@ class BuildsTest {
         settle();
         store.down = false;
         restart();
-        assertEquals("castle", Builds.nameOf(join("Mira").getWorld()).orElseThrow());
+        assertEquals("castle", BuildNames.of(join("Mira").getWorld()).orElseThrow());
     }
 
     @Test
@@ -403,7 +477,7 @@ class BuildsTest {
         final PlayerMock mira = join("Mira");
         builds(mira, "open castle");
         assertEquals("buildserver.build.missing", lastMessage(mira));
-        builds(mira, "new Castle");
+        builds(mira, "new " + "x".repeat(33));
         assertEquals("buildserver.build.bad-name", lastMessage(mira));
         store.down = true;
         builds(mira, "new castle");
@@ -429,7 +503,7 @@ class BuildsTest {
         assertEquals(Lobby.WORLD, join("Mira").getWorld().getKey().getKey());
         store.down = false;
         restart();
-        assertEquals("castle", Builds.nameOf(join("Mira").getWorld()).orElseThrow());
+        assertEquals("castle", BuildNames.of(join("Mira").getWorld()).orElseThrow());
     }
 
     /** Has a store that outlives it. */

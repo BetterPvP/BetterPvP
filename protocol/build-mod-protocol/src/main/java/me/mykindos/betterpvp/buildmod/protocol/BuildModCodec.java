@@ -23,7 +23,8 @@ public final class BuildModCodec {
             "open-screen", OpenScreen.class,
             "find-builds", FindBuilds.class,
             "build-page", BuildPage.class,
-            "enter-build", EnterBuild.class);
+            "enter-build", EnterBuild.class,
+            "create-build", CreateBuild.class);
 
     private BuildModCodec() {
     }

@@ -2,5 +2,14 @@
   "betterpvp-build.builds.title": "건축물",
   "betterpvp-build.builds.search": "검색",
   "betterpvp-build.builds.none": "건축물을 찾을 수 없습니다",
-  "betterpvp-build.back": "뒤로"
+  "betterpvp-build.new.title": "새 건축물",
+  "betterpvp-build.new.name": "이름",
+  "betterpvp-build.new.start": "시작 방식",
+  "betterpvp-build.new.empty": "비어 있음",
+  "betterpvp-build.new.world": "이 월드",
+  "betterpvp-build.new.copy": "복사본",
+  "betterpvp-build.new.create": "만들기",
+  "betterpvp-build.new.pick": "복사할 건축물",
+  "betterpvp-build.back": "뒤로",
+  "betterpvp-build.cancel": "취소"
 }

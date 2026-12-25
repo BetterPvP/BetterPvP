@@ -10,8 +10,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 /** Takes builders into the build they ask for, or tells them why not. */
 @Singleton
@@ -29,15 +31,24 @@ class BuildEntrance {
     }
 
     void open(Player player, String name) {
-        enter(player, name, builds::open, "buildserver.build.missing");
+        enter(player, name, builds::open, "buildserver.build.missing", World::getSpawnLocation);
     }
 
-    void create(Player player, String name) {
-        enter(player, name, builds::create, "buildserver.build.taken");
+    /** In a copy of the build they are in, the player stays where they are. */
+    void create(Player player, String name, @Nullable String from) {
+        enter(player, name, wanted -> builds.create(wanted, from), "buildserver.build.taken", world -> {
+            if (from == null || !BuildNames.of(player.getWorld()).equals(Optional.of(from))) {
+                return world.getSpawnLocation();
+            }
+            final Location place = player.getLocation();
+            place.setWorld(world);
+            return place;
+        });
     }
 
-    private void enter(Player player, String name, Function<String, CompletableFuture<Optional<World>>> action, String refusal) {
-        if (!Builds.isName(name)) {
+    private void enter(Player player, String name, Function<String, CompletableFuture<Optional<World>>> action, String refusal,
+                       Function<World, Location> arrival) {
+        if (!BuildNames.isName(name)) {
             tell(player, NamedTextColor.RED, "buildserver.build.bad-name", name);
             return;
         }
@@ -53,7 +64,7 @@ class BuildEntrance {
             } else if (world.isEmpty()) {
                 tell(player, NamedTextColor.RED, refusal, name);
             } else {
-                player.teleportAsync(world.get().getSpawnLocation());
+                player.teleportAsync(arrival.apply(world.get()));
             }
         });
     }

@@ -13,6 +13,8 @@ public class BuildPage {
     int offset;
     /** How many builds match in all. */
     int total;
+    /** The build the player is in. Null when they are in none. */
+    String here;
     List<Build> builds;
 
     @Value

@@ -200,7 +200,7 @@ class BuildServerPluginTest {
             agones.ready().join();
             final BuildStore store = new FolderStore(Files.createDirectory(folder.resolve("store")));
             final Builds builds = new Builds(plugin, new Lobby(plugin), store);
-            builds.create("castle");
+            builds.create("castle", null);
             server.getScheduler().performTicks(10);
             calls.removeIf("save"::equals);
             new ServerLifecycle(plugin, agones, new Autosave(plugin, builds, new LastPlaces(plugin, store), store)).close();

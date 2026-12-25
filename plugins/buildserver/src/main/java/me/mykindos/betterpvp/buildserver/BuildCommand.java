@@ -8,6 +8,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import java.util.Locale;
 import java.util.function.BiConsumer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -30,15 +31,15 @@ class BuildCommand implements Listener {
     LiteralCommandNode<CommandSourceStack> node() {
         return Commands.literal("builds")
                 .requires(source -> source.getSender() instanceof Player player && Builders.isBuilder(player))
-                .then(Commands.literal("open").then(Commands.argument("name", StringArgumentType.word())
+                .then(Commands.literal("open").then(Commands.argument("name", StringArgumentType.greedyString())
                         .suggests((context, suggestions) -> {
-                            builds.getNames().stream().filter(name -> name.startsWith(suggestions.getRemainingLowerCase())).limit(50)
+                            builds.getNames().stream().filter(name -> name.toLowerCase(Locale.ROOT).startsWith(suggestions.getRemainingLowerCase())).limit(50)
                                     .forEach(suggestions::suggest);
                             return suggestions.buildFuture();
                         })
                         .executes(context -> enter(context, entrance::open))))
-                .then(Commands.literal("new").then(Commands.argument("name", StringArgumentType.word())
-                        .executes(context -> enter(context, entrance::create))))
+                .then(Commands.literal("new").then(Commands.argument("name", StringArgumentType.greedyString())
+                        .executes(context -> enter(context, (player, name) -> entrance.create(player, name, null)))))
                 .build();
     }
 
@@ -49,7 +50,7 @@ class BuildCommand implements Listener {
     }
 
     private int enter(CommandContext<CommandSourceStack> context, BiConsumer<Player, String> entrance) {
-        entrance.accept((Player) context.getSource().getSender(), StringArgumentType.getString(context, "name"));
+        entrance.accept((Player) context.getSource().getSender(), StringArgumentType.getString(context, "name").strip());
         return Command.SINGLE_SUCCESS;
     }
 }

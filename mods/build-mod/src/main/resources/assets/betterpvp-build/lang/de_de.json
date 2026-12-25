@@ -2,5 +2,14 @@
   "betterpvp-build.builds.title": "Bauten",
   "betterpvp-build.builds.search": "Suchen",
   "betterpvp-build.builds.none": "Keine Bauten gefunden",
-  "betterpvp-build.back": "Zurück"
+  "betterpvp-build.new.title": "Neues Bauwerk",
+  "betterpvp-build.new.name": "Name",
+  "betterpvp-build.new.start": "Beginnen mit",
+  "betterpvp-build.new.empty": "Leer",
+  "betterpvp-build.new.world": "Diese Welt",
+  "betterpvp-build.new.copy": "Eine Kopie",
+  "betterpvp-build.new.create": "Erstellen",
+  "betterpvp-build.new.pick": "Bauwerk zum Kopieren",
+  "betterpvp-build.back": "Zurück",
+  "betterpvp-build.cancel": "Abbrechen"
 }

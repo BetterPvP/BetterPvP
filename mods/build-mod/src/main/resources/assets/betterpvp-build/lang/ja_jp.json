@@ -2,5 +2,14 @@
   "betterpvp-build.builds.title": "建築",
   "betterpvp-build.builds.search": "検索",
   "betterpvp-build.builds.none": "建築が見つかりません",
-  "betterpvp-build.back": "戻る"
+  "betterpvp-build.new.title": "新しい建築",
+  "betterpvp-build.new.name": "名前",
+  "betterpvp-build.new.start": "開始方法",
+  "betterpvp-build.new.empty": "空",
+  "betterpvp-build.new.world": "このワールド",
+  "betterpvp-build.new.copy": "コピー",
+  "betterpvp-build.new.create": "作成",
+  "betterpvp-build.new.pick": "コピーする建築",
+  "betterpvp-build.back": "戻る",
+  "betterpvp-build.cancel": "キャンセル"
 }

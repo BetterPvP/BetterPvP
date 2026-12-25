@@ -49,7 +49,7 @@ public final class BuildMod implements ClientModInitializer {
         if (message instanceof Buttons shown && shown.getButtons() != null) {
             buttons = shown.getButtons().stream().filter(BuildMod::isUsable).toList();
         } else if (message instanceof OpenScreen open && OpenScreen.BUILDS.equals(open.getScreen())) {
-            client.gui.setScreen(new BuildsScreen());
+            client.gui.setScreen(BuildsScreen.toEnter());
         } else if (message instanceof BuildPage page && client.gui.screen() instanceof BuildsScreen builds) {
             builds.show(page);
         }

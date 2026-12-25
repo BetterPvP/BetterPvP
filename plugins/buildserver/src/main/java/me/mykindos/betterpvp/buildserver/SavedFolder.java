@@ -54,6 +54,26 @@ class SavedFolder {
         }, main);
     }
 
+    /** Saves a folder the store has no version of yet. */
+    void saveAsNew() {
+        unsaved = true;
+        save();
+    }
+
+    /** Saves what changed. Fails when the store doesn't have all of it afterwards. */
+    CompletableFuture<Void> saveFully() {
+        if (!upload.isDone()) {
+            return upload.thenComposeAsync(earlier -> saveFully(), main);
+        }
+        save();
+        final boolean prepared = !unsaved;
+        return upload.thenAccept(saved -> {
+            if (!prepared || !saved) {
+                throw new IllegalStateException("Could not save " + entry);
+            }
+        });
+    }
+
     /** Saves what changed and waits for it, until the deadline at most. */
     void saveAndWait(Instant deadline) {
         unsaved |= !await(deadline);

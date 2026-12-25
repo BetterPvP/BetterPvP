@@ -14,13 +14,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
+import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
+import me.mykindos.betterpvp.buildmod.protocol.Buttons;
+import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.network.protocol.ServerKicks;
+import me.mykindos.betterpvp.structure.SchematicFormat;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.player.PlayerKickEvent;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -72,7 +79,9 @@ class BuildServerPluginTest {
                 return world;
             }
         });
-        plugin = MockBukkit.load(BuildServerPlugin.class);
+        plugin = MockBukkit.loadWith(TextPlugin.class, TextPlugin.class.getResourceAsStream("/paper-plugin.yml"));
+        // MockBukkit only does this for a plugin it finds by its class
+        plugin.getDescription().getPermissions().forEach(server.getPluginManager()::addPermission);
     }
 
     @AfterEach
@@ -193,14 +202,67 @@ class BuildServerPluginTest {
             final AgonesSidecar agones = new AgonesSidecar(String.valueOf(sidecar.getAddress().getPort()), NOPLogger.NOP_LOGGER);
             agones.ready().join();
             final BuildStore store = new FolderStore(Files.createDirectory(folder.resolve("store")));
-            final Builds builds = new Builds(plugin, new Lobby(plugin), store);
-            builds.create("castle");
+            final AssetStore assets = new FolderAssets(folder);
+            final LivePlaces live = new LivePlaces(plugin, assets);
+            final Builds builds = new Builds(plugin, new Lobby(plugin), store, live, new StructureWorlds(plugin, assets, live, new TextFormat(), new PlotReader()));
+            builds.create("castle", null);
             server.getScheduler().performTicks(10);
             calls.removeIf("save"::equals);
-            new ServerLifecycle(plugin, agones, new Autosave(plugin, builds, new LastPlaces(plugin, store), store)).close();
+            new ServerLifecycle(plugin, agones, new Autosave(plugin, builds, new LastPlaces(plugin, store), store,
+                    new UploadLibrary(plugin, store), new Publisher(plugin, builds, store, assets, live))).close();
         } finally {
             sidecar.stop(0);
         }
         assertEquals(List.of("POST /ready", "save", "POST /shutdown"), calls);
+    }
+
+    @Test
+    @DisplayName("autocomplete leaves out the commands under a plugin's name")
+    void hidesNamespacedCommands() {
+        final List<String> commands = new ArrayList<>(List.of("builds", "buildserver:builds", "worldedit:wand"));
+        new PlayerCommandSendEvent(join("Mira", true), commands).callEvent();
+        assertEquals(List.of("builds"), commands);
+    }
+
+    @Test
+    @DisplayName("a builder's mod is told which buttons to show, and a visitor's hears nothing")
+    void answersTheMod() {
+        final List<Object> sent = new ArrayList<>();
+        final PlayerMock builder = joinWithMod("Mira", true, sent);
+        sayHello(builder);
+        assertEquals(List.of(new Buttons(List.of(
+                new Buttons.Button(Press.EDIT_HERE, "minecraft:brush", "Edit here"),
+                new Buttons.Button(Press.BUILDS, "minecraft:grass_block", "Builds"),
+                new Buttons.Button(Press.UPLOADS, "minecraft:chest", "Uploads"),
+                new Buttons.Button(Press.LEAVE, "minecraft:oak_door", "Leave")))), sent);
+
+        sent.clear();
+        sayHello(joinWithMod("Guest", false, sent));
+        assertEquals(List.of(), sent);
+    }
+
+    private PlayerMock joinWithMod(String name, boolean builder, List<Object> sent) {
+        final PlayerMock player = new PlayerMock(server, name) {
+            @Override
+            public void sendPluginMessage(Plugin source, String channel, byte[] message) {
+                sent.add(BuildModCodec.decode(message).orElseThrow());
+            }
+        };
+        player.addAttachment(plugin, Builders.PERMISSION, builder);
+        server.addPlayer(player);
+        return player;
+    }
+
+    private void sayHello(PlayerMock player) {
+        server.getMessenger().dispatchIncomingMessage(player, BuildModCodec.CHANNEL,
+                BuildModCodec.encode(new Hello(Hello.PROTOCOL)));
+    }
+
+    public static class TextPlugin extends BuildServerPlugin {
+
+        @Override
+        SchematicFormat createStructureFormat() {
+            return new TextFormat();
+        }
     }
 }

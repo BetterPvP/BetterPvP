@@ -14,6 +14,7 @@ How to check a change before it goes in a pull request, and what CI checks after
 | Constructors, modules or plugin lookups | `./gradlew diAllowlist` | |
 | What a server registers at startup | The `Smoke test` workflow on the pull request | CI secrets |
 | What a menu, item or model looks like | The `Smoke test` workflow with a scene, see [client view](../tests/client-view/README.md) | CI secrets |
+| The build mod | `./gradlew -p mods/build-mod build runClientGameTest`, see [its README](../mods/build-mod/README.md) | `xvfb` and a Vulkan driver on Linux |
 | How something looks, feels or plays | A person, on the test box | |
 
 Without Docker, some of these tests fail and others are skipped while the build still passes. Read the skipped count in
@@ -55,6 +56,7 @@ A change in `core` or a shared library also runs the tests of the modules that u
 - `test.yml` runs the unit tests, the cross-service tests, coverage and `diAllowlist` on every pull request.
 - The `Smoke test` workflow starts a real server on pull requests into `camps/main`. A pull request that changes only
   docs, tests or other files the server never loads passes the check without starting one.
+- `build-mod.yml` builds the build mod and starts the game with it when the mod or its messages change.
 - The public build has no `private/`. On pull requests into `camps/main`, the `Private modules` check checks out
   BetterPvP-Private (the same-named branch, or `camps/main`), compiles its modules and runs `NoGuiceTest` with them. Its
   log shows only what failed, never private source.

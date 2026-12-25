@@ -1,0 +1,170 @@
+package me.mykindos.betterpvp.buildmod;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.List;
+import java.util.Optional;
+import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
+import me.mykindos.betterpvp.buildmod.protocol.Buttons;
+import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
+import me.mykindos.betterpvp.buildmod.protocol.Press;
+import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
+import me.mykindos.betterpvp.buildmod.protocol.Structures;
+import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
+import me.mykindos.betterpvp.buildmod.protocol.Uploads;
+import me.mykindos.betterpvp.buildmod.protocol.Visit;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
+import org.jetbrains.annotations.Nullable;
+
+/** Says hello to every server and shows the buttons that one of ours answers with. */
+public final class BuildMod implements ClientModInitializer {
+
+    private static final int MARGIN = 8;
+    private static final int GAP = 4;
+
+    private final Outbox outbox = new Outbox();
+    private final PlotView plots = new PlotView();
+    private List<Buttons.Button> buttons = List.of();
+    /** The uploaded world the player looks around in. */
+    private @Nullable Visit visiting;
+
+    @Override
+    public void onInitializeClient() {
+        PayloadTypeRegistry.serverboundPlay().register(BuildPayload.TYPE, BuildPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(BuildPayload.TYPE, BuildPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(UploadPayload.TYPE, UploadPayload.CODEC);
+        ClientPlayNetworking.registerGlobalReceiver(BuildPayload.TYPE, (payload, context) ->
+                payload.read().ifPresent(this::receive));
+        // Moving between servers behind a proxy joins again without a disconnect
+        ClientPlayConnectionEvents.JOIN.register((connection, sender, client) -> {
+            leave();
+            ClientPlayNetworking.send(BuildPayload.of(new Hello(Hello.PROTOCOL)));
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((connection, client) -> client.execute(this::leave));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player != null) {
+                outbox.tick();
+                plots.tick(client);
+            }
+        });
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterpvp-build", "visit"), (graphics, delta) -> {
+            if (visiting != null) {
+                extractVisit(graphics, visiting.getName());
+            }
+        });
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen instanceof PauseScreen menu && menu.showsPauseMenu()) {
+                addButtons(screen);
+            }
+        });
+    }
+
+    private void leave() {
+        buttons = List.of();
+        visiting = null;
+        plots.clear();
+        outbox.clear();
+    }
+
+    private void receive(Object message) {
+        final Minecraft client = Minecraft.getInstance();
+        if (message instanceof Buttons shown && shown.getButtons() != null) {
+            buttons = shown.getButtons().stream().filter(BuildMod::isUsable).toList();
+        } else if (message instanceof OpenScreen open && OpenScreen.BUILDS.equals(open.getScreen())) {
+            client.gui.setScreen(BuildsScreen.toEnter());
+        } else if (message instanceof OpenScreen open && OpenScreen.NEW_BUILD.equals(open.getScreen()) && visiting != null) {
+            client.gui.setScreen(new NewBuildScreen(null, visiting.getId(), visiting.getId(), visiting.getName()));
+        } else if (message instanceof BuildPage page && client.gui.screen() instanceof BuildsScreen builds) {
+            builds.show(page);
+        } else if (message instanceof OpenScreen open && OpenScreen.UPLOADS.equals(open.getScreen())) {
+            client.gui.setScreen(new UploadsScreen(outbox));
+        } else if (message instanceof PublishOptions options && PublishScreen.isUsable(options)) {
+            client.gui.setScreen(new PublishScreen(options));
+        } else if (message instanceof Uploads uploads && client.gui.screen() instanceof UploadsScreen screen) {
+            screen.show(uploads);
+        } else if (message instanceof Structures structures && PlotView.isUsable(structures)) {
+            plots.show(client, structures);
+            if (client.gui.screen() instanceof StructuresScreen screen) {
+                screen.show();
+            } else if (client.gui.screen() instanceof ResizeScreen screen) {
+                screen.show();
+            }
+        } else if (message instanceof OpenScreen open && OpenScreen.STRUCTURES.equals(open.getScreen()) && plots.isIn(client)) {
+            client.gui.setScreen(new StructuresScreen(plots));
+        } else if (message instanceof Visit visit) {
+            visiting = visit.getId() == null || visit.getName() == null ? null : visit;
+        } else if (message instanceof UploadStatus status) {
+            final boolean arrived = outbox.show(status);
+            if (client.gui.screen() instanceof UploadsScreen screen && arrived) {
+                screen.refresh();
+                screen.find();
+            }
+        }
+    }
+
+    private static void extractVisit(GuiGraphicsExtractor graphics, String name) {
+        final Font font = Minecraft.getInstance().font;
+        final Component title = Component.translatable("betterpvp-build.visit", name);
+        final Component kind = Component.translatable("betterpvp-build.visit.kind");
+        final int width = Math.max(font.width(title), font.width(kind)) + 2 * PanelScreen.PADDING;
+        final int middle = graphics.guiWidth() / 2;
+        PanelScreen.frame(graphics, middle - width / 2, 2, width, 34);
+        graphics.centeredText(font, title, middle, 10, PanelScreen.CREAM);
+        graphics.centeredText(font, kind, middle, 21, PanelScreen.GRAY);
+    }
+
+    /** Any server can send buttons, and a broken one would crash the game each time the menu opens. */
+    private static boolean isUsable(Buttons.Button button) {
+        return button != null && button.getAction() != null && button.getLabel() != null
+                && button.getIcon() != null && Identifier.tryParse(button.getIcon()) != null
+                && (button.getLink() == null || link(button).isPresent());
+    }
+
+    /** Only web addresses. */
+    private static Optional<URI> link(Buttons.Button button) {
+        try {
+            return Optional.of(Util.parseAndValidateUntrustedUri(button.getLink()));
+        } catch (URISyntaxException e) {
+            return Optional.empty();
+        }
+    }
+
+    private void addButtons(Screen screen) {
+        int x = MARGIN;
+        for (Buttons.Button button : buttons) {
+            final IconButton added = new IconButton(x, screen.height - MARGIN - IconButton.SIZE,
+                    button.getIcon(), button.getLabel(), () -> press(screen, button));
+            // A build can be changed already
+            added.active = visiting != null || !Press.EDIT_HERE.equals(button.getAction());
+            Screens.getWidgets(screen).add(added);
+            x += IconButton.SIZE + GAP;
+        }
+    }
+
+    /** Back to the game, where the server's answer shows. The game shows a link before it opens it, with a warning. */
+    private static void press(Screen screen, Buttons.Button button) {
+        if (button.getLink() != null) {
+            ConfirmLinkScreen.confirmLinkNow(screen, link(button).orElseThrow(), false);
+            return;
+        }
+        screen.onClose();
+        ClientPlayNetworking.send(BuildPayload.of(new Press(button.getAction())));
+    }
+}

@@ -1,17 +1,13 @@
-package me.mykindos.betterpvp.core.world.schematic;
+package me.mykindos.betterpvp.structure;
 
 import dev.brauw.mapper.region.PerspectiveRegion;
 import dev.brauw.mapper.region.PointRegion;
 import dev.brauw.mapper.region.Region;
-import me.mykindos.betterpvp.structure.CapturedRegion;
-import me.mykindos.betterpvp.structure.Schematic;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.util.List;
 import java.util.Optional;
@@ -32,13 +28,7 @@ class StructureAnchorTest {
 
     @BeforeAll
     static void installServer() {
-        // A mock server that outlived this class would stop every later MockBukkit test from starting its own.
-        MockBukkit.mock();
-    }
-
-    @AfterAll
-    static void removeServer() {
-        MockBukkit.unmock();
+        CapturedRegionTest.installServer();
     }
 
     private Location at(double x, double y, double z, float yaw) {

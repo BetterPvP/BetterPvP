@@ -15,6 +15,12 @@ interface BuildStore {
     /** Keeps the folder as the entry's newest version. The folder must not change until this is done. */
     CompletableFuture<Void> save(String entry, Path folder);
 
+    /** Saves beside the other calls. A large folder can take minutes, and they would wait for it. */
+    CompletableFuture<Void> saveLarge(String entry, Path folder);
+
+    /** Drops every version of an entry. */
+    CompletableFuture<Void> delete(String entry);
+
     /** Drops the versions that newer ones make unneeded. This can take minutes, so any other call cancels it. */
     CompletableFuture<Void> trim();
 

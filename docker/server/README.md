@@ -20,6 +20,7 @@ The image holds paid plugins, so its package stays private.
 | `/opt/bpvp/plugins/` | The BetterPvP jars and every third-party plugin `plugins.json` pins |
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
 | `/opt/bpvp/models.json`, `worlds.json`, `role-assets.sh` | The ModelEngine models and the worlds each role loads, and the script that picks them out of a release |
+| `/opt/bpvp/default-worlds.json`, `default-world.sh` | The world each role starts on, and the script that sets it up |
 | `/opt/bpvp/assets`, `assets-release.json` | The `assets` tool and the build asset versions this image pins, when the build could read the build-assets bucket |
 
 ## Starting
@@ -34,7 +35,8 @@ The entrypoint prepares `/data` and starts Paper:
 6. Turns the nether and the end off. `BPVP_CONFIG_SET` can turn them back on.
 7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role.
 8. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
-9. Starts Paper with `--world-container worlds`.
+9. Makes the world `default-worlds.json` names for the role the one Paper starts on.
+10. Starts Paper with `--world-container worlds`.
 
 Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health every 5 seconds while Paper runs.
 
@@ -114,6 +116,14 @@ An image build that pins assets fails when `models.json` names a model that is n
 To add a world, publish it with the `assets` tool, add its name to the roles that open it, and deploy an image with the new list. A site in `sites.yml` runs on the role in its `role` line, so its template belongs to that role.
 
 An image build that pins assets fails when `worlds.json` names a world that is not published, and prints the published worlds no role loads. A server names the unpublished ones in its log when it starts.
+
+## Changing the world a role starts on
+
+`default-worlds.json` names the world Paper starts on for each role, which is where players are while nothing else has placed them. It is always loaded and can't be unloaded, so a role that runs one map starts on that map: a spawn server on `spawn`, an event server on `bossworld`. The other roles open their worlds as they are needed and start on `void`, an empty world. Roles `all` and `build` start on `world`. A role that is not in the file does not start.
+
+`default-world.sh` writes the name to `level-name` in `server.properties`. A map in the older folder layout is converted by Paper on its first start, and the script first copies the files Paper would leave behind, such as `dataPoints.json`, to where the converted map is. Paper generates terrain for a map that is not there, so a role that starts on a published map needs it in `worlds.json` too. `bossworld` is not published, so an event server generates it.
+
+A player who ends up in the void, because the world they were in closed, is sent to the spawn after 15 seconds.
 
 ## Setup
 

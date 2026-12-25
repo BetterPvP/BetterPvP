@@ -28,10 +28,7 @@ class VoidWorld {
     /** A new one, always at noon and without mobs, with a small platform to stand on. */
     static World create(Server server, NamespacedKey key) {
         final World world = load(server, key);
-        world.setDifficulty(Difficulty.PEACEFUL);
-        world.setGameRule(GameRules.ADVANCE_TIME, false);
-        world.setGameRule(GameRules.ADVANCE_WEATHER, false);
-        world.setTime(6000);
+        calm(world);
         for (int x = -RADIUS; x <= RADIUS; x++) {
             for (int z = -RADIUS; z <= RADIUS; z++) {
                 world.getBlockAt(x, FLOOR, z).setType(Material.SMOOTH_STONE);
@@ -39,5 +36,13 @@ class VoidWorld {
         }
         world.setSpawnLocation(new Location(world, 0.5, FLOOR + 1, 0.5));
         return world;
+    }
+
+    /** Always at noon and without mobs. */
+    static void calm(World world) {
+        world.setDifficulty(Difficulty.PEACEFUL);
+        world.setGameRule(GameRules.ADVANCE_TIME, false);
+        world.setGameRule(GameRules.ADVANCE_WEATHER, false);
+        world.setTime(6000);
     }
 }

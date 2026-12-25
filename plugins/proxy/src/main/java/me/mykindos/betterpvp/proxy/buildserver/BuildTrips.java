@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.proxy.network.FirstServers;
 import me.mykindos.betterpvp.proxy.network.PlayerPresence;
 import me.mykindos.betterpvp.proxy.network.ProxyBus;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 import java.util.Map;
 import java.util.Optional;
@@ -45,21 +46,21 @@ public class BuildTrips {
     /** Takes a builder there once the server is up. Asking again while it starts calls the trip off. */
     public void go(Player player) {
         if (isBuilding(player)) {
-            player.sendMessage(Component.translatable("proxy.build.already-here"));
+            player.sendMessage(Component.translatable("proxy.build.already-here", NamedTextColor.YELLOW));
             return;
         }
         if (cancel(player.getUniqueId())) {
-            player.sendMessage(Component.translatable("proxy.build.cancelled"));
+            player.sendMessage(Component.translatable("proxy.build.cancelled", NamedTextColor.YELLOW));
             return;
         }
 
         final CompletableFuture<Optional<RegisteredServer>> trip = buildServer.open(
-                () -> player.sendMessage(Component.translatable("proxy.build.starting")));
+                () -> player.sendMessage(Component.translatable("proxy.build.starting", NamedTextColor.GREEN)));
         waiting.put(player.getUniqueId(), trip);
         trip.thenAccept(server -> {
             waiting.remove(player.getUniqueId(), trip);
             server.ifPresentOrElse(found -> connect(player, found),
-                    () -> player.sendMessage(Component.translatable("proxy.build.unavailable")));
+                    () -> player.sendMessage(Component.translatable("proxy.build.unavailable", NamedTextColor.RED)));
         });
     }
 
@@ -67,20 +68,20 @@ public class BuildTrips {
     public void send(CommandSource sender, String name) {
         final Optional<PlayerRoster.Entry> found = presence.find(name);
         if (found.isEmpty()) {
-            sender.sendMessage(Component.translatable("proxy.build.send.not-online", Component.text(name)));
+            sender.sendMessage(Component.translatable("proxy.build.send.not-online", NamedTextColor.RED, Component.text(name)));
             return;
         }
 
         final PlayerRoster.Entry target = found.get();
         final Component targetName = Component.text(target.getName());
-        buildServer.open(() -> sender.sendMessage(Component.translatable("proxy.build.send.starting", targetName)))
+        buildServer.open(() -> sender.sendMessage(Component.translatable("proxy.build.send.starting", NamedTextColor.GREEN, targetName)))
                 .thenAccept(server -> {
                     if (server.isEmpty()) {
-                        sender.sendMessage(Component.translatable("proxy.build.unavailable"));
+                        sender.sendMessage(Component.translatable("proxy.build.unavailable", NamedTextColor.RED));
                         return;
                     }
                     bus.publish(BuildMessages.VISIT, Map.of(BuildMessages.PLAYER, target.getPlayer().toString()));
-                    sender.sendMessage(Component.translatable("proxy.build.send.sent", targetName));
+                    sender.sendMessage(Component.translatable("proxy.build.send.sent", NamedTextColor.GREEN, targetName));
                 });
     }
 
@@ -90,7 +91,7 @@ public class BuildTrips {
                 // The sender's proxy can know a new server before this one does, so this one asks for it as well.
                 buildServer.open(() -> { }).thenAccept(server -> server.ifPresent(found -> {
                     access.allowVisit(uuid);
-                    player.sendMessage(Component.translatable("proxy.build.visiting"));
+                    player.sendMessage(Component.translatable("proxy.build.visiting", NamedTextColor.GREEN));
                     // A move that fails before the guard sees it must not leave the visit open for later.
                     player.createConnectionRequest(found).connect().whenComplete((result, error) -> access.forget(uuid));
                 })));
@@ -100,7 +101,7 @@ public class BuildTrips {
     public void leave(Player player) {
         firstServers.serverFor(player.getUniqueId()).thenAccept(name -> name.flatMap(proxy::getServer).ifPresentOrElse(
                 server -> connect(player, server),
-                () -> player.sendMessage(Component.translatable("proxy.network.unavailable"))));
+                () -> player.sendMessage(Component.translatable("proxy.network.unavailable", NamedTextColor.RED))));
     }
 
     public boolean isBuilding(Player player) {

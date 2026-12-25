@@ -7,7 +7,7 @@ import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 
-/** An empty world with a small platform, where people arrive. */
+/** An empty world with a small platform, where people arrive who have no build to go back to. */
 @Singleton
 class Lobby {
 
@@ -24,7 +24,8 @@ class Lobby {
         return world.getSpawnLocation();
     }
 
-    Path getFolder() {
-        return world.getWorldPath();
+    /** Where the server keeps any world: dimensions/<namespace>/<name>. */
+    Path folderOf(NamespacedKey key) {
+        return world.getWorldPath().getParent().resolveSibling(key.getNamespace()).resolve(key.getKey());
     }
 }

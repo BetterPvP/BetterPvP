@@ -1,0 +1,91 @@
+package me.mykindos.betterpvp.buildserver;
+
+import dev.brauw.mapper.region.Region;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import me.mykindos.betterpvp.structure.BlockLooks;
+import me.mykindos.betterpvp.structure.CapturedRegion;
+import me.mykindos.betterpvp.structure.Schematic;
+import me.mykindos.betterpvp.structure.StructureAnchor;
+import org.bukkit.Chunk;
+import org.bukkit.ChunkSnapshot;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.block.BlockState;
+import org.bukkit.util.BlockVector;
+
+/** Reads what stands on a plot. The chunks are copied on the main thread, and the rest happens beside it. */
+@Singleton
+class PlotReader {
+
+    @Inject
+    PlotReader() {
+    }
+
+    /** @param datapoints those of the whole world */
+    CompletableFuture<PlotContent> read(World world, Plot plot, List<Region> datapoints) {
+        final Map<Long, ChunkSnapshot> chunks = new HashMap<>();
+        final Map<BlockVector, byte[]> looks = new HashMap<>();
+        CompletableFuture<Void> copied = CompletableFuture.completedFuture(null);
+        for (int x = plot.getMinX() >> 4; x <= plot.getMaxX() >> 4; x++) {
+            for (int z = plot.getMinZ() >> 4; z <= plot.getMaxZ() >> 4; z++) {
+                // Right when it is there, since it can be unloaded again
+                final CompletableFuture<Void> chunk = world.getChunkAtAsync(x, z).thenAccept(loaded -> {
+                    chunks.put(Chunk.getChunkKey(loaded.getX(), loaded.getZ()), loaded.getChunkSnapshot(false, false, false));
+                    readLooks(world, plot, loaded, looks);
+                });
+                copied = copied.thenCombine(chunk, (earlier, done) -> null);
+            }
+        }
+        return copied.thenApplyAsync(done -> assemble(world, plot, datapoints, chunks, looks));
+    }
+
+    private static void readLooks(World world, Plot plot, Chunk chunk, Map<BlockVector, byte[]> looks) {
+        for (BlockState block : chunk.getTileEntities(false)) {
+            if (plot.contains(block.getX(), block.getY(), block.getZ())) {
+                final byte[] found = BlockLooks.at(world, block.getX(), block.getY(), block.getZ());
+                if (found != null) {
+                    looks.put(new BlockVector(block.getX(), block.getY(), block.getZ()), found);
+                }
+            }
+        }
+    }
+
+    private static PlotContent assemble(World world, Plot plot, List<Region> datapoints, Map<Long, ChunkSnapshot> chunks, Map<BlockVector, byte[]> looks) {
+        final Location corner = new Location(world, plot.getMinX(), plot.getMinY(), plot.getMinZ());
+        final List<Region> inside = inside(world, plot, datapoints);
+        final Optional<Location> marker = StructureAnchor.find(inside);
+        final Location anchor = marker.orElse(corner);
+
+        final List<Schematic.PlacedBlock> blocks = new ArrayList<>();
+        for (int x = plot.getMinX(); x <= plot.getMaxX(); x++) {
+            for (int z = plot.getMinZ(); z <= plot.getMaxZ(); z++) {
+                final ChunkSnapshot chunk = chunks.get(Chunk.getChunkKey(x >> 4, z >> 4));
+                for (int y = plot.getMinY(); y <= plot.getMaxY(); y++) {
+                    blocks.add(new Schematic.PlacedBlock(x - plot.getMinX(), y - plot.getMinY(), z - plot.getMinZ(),
+                            chunk.getBlockData(x & 15, y, z & 15), looks.get(new BlockVector(x, y, z))));
+                }
+            }
+        }
+        return PlotContent.of(new Schematic(plot.getMaxX() - plot.getMinX() + 1, plot.getMaxY() - plot.getMinY() + 1, plot.getMaxZ() - plot.getMinZ() + 1,
+                anchor.getBlockX() - plot.getMinX(), anchor.getBlockY() - plot.getMinY(), anchor.getBlockZ() - plot.getMinZ(), blocks,
+                inside.stream().map(datapoint -> CapturedRegion.capture(datapoint, anchor)).toList(), anchor.getYaw()), marker.isPresent());
+    }
+
+    /** The datapoints of a plot. One that is only partly on it would be cut off, so it is left out. */
+    static List<Region> inside(World world, Plot plot, List<Region> datapoints) {
+        final Location corner = new Location(world, plot.getMinX(), plot.getMinY(), plot.getMinZ());
+        return datapoints.stream().filter(datapoint -> isInside(CapturedRegion.capture(datapoint, corner), plot)).toList();
+    }
+
+    private static boolean isInside(CapturedRegion fromCorner, Plot plot) {
+        return fromCorner.getPoints().stream().allMatch(point -> plot.contains(plot.getMinX() + (int) Math.floor(point.getX()),
+                plot.getMinY() + (int) Math.floor(point.getY()), plot.getMinZ() + (int) Math.floor(point.getZ())));
+    }
+}

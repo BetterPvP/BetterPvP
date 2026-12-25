@@ -138,6 +138,11 @@ put where their arrival says is sent home through `placement.join`, and to Spawn
 On a camp server of a network, a player with no
 arrival is sent home the same way. Everywhere else a player with no arrival is left to `Residency`.
 
+Resource, camp and dungeon servers start on the `void` world, so that is where a player with no other place stands, as
+does one whose world closed under them. `VoidWorldListener` sends them to Spawn once they have been there for 15
+seconds, and tries again every 15 seconds if that fails. Operators and players waiting out a respawn hold stay. The
+world each role starts on is in `docker/server/default-worlds.json`.
+
 `LoginArrivals` claims the arrival while the player is still logging in, so a player sent to a site this server holds
 spawns in it. A login goes through these steps in order:
 
@@ -276,6 +281,11 @@ and records an arrival so the camp server puts the player in it. A player in no 
 go, is placed at site `spawn` the same way. A player whose server drains (kicked with a reason keyed `ServerKicks.CLOSING`) or drops (no reason) is asked for
 again and moved there. Any other kick disconnects the player with its reason. When
 Placement has nowhere, the proxy disconnects the player rather than fall back to Velocity's try list.
+
+The proxy sends the resource packs on a player's first join and holds them in the configuration phase until every pack
+has loaded, because the client closes the pack prompt when it enters a world. The hold lasts 100 seconds at most, less
+than the 2 minutes a server keeps its claim on a player who hasn't joined. A player still downloading by then is let in,
+and one who never answered is disconnected.
 
 Each proxy announces who it has as plain publishes:
 

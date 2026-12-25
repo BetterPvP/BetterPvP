@@ -42,7 +42,7 @@ jobs:
         id: changes
         if: github.event_name == 'pull_request'
         run: |
-          skip='^(docs|deploy|\.claude|tests/client-view|\.github/ISSUE_TEMPLATE|\.github/scripts)/|\.md$'
+          skip='^(docs|deploy|\.claude|mods|tests/client-view|\.github/ISSUE_TEMPLATE|\.github/scripts)/|\.md$'
           skip+='|^\.github/workflows/(?!smoke-test\.yml$)|/src/(test|networkTest|testFixtures)/'
           files=$(git diff --name-only --no-renames HEAD^1 HEAD)
           if grep -vP "$skip" <<<"$files"; then

@@ -1,9 +1,11 @@
 package me.mykindos.betterpvp.structure;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Value;
 import org.bukkit.block.data.BlockData;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -71,10 +73,17 @@ public final class Schematic {
      * A single block at an origin-relative position.
      */
     @Value
+    @AllArgsConstructor
     public static class PlacedBlock {
         int x;
         int y;
         int z;
         @NotNull BlockData data;
+        /** What the block data can't say, such as the text on a sign, as {@link BlockLooks} writes it. */
+        byte @Nullable [] looks;
+
+        public PlacedBlock(int x, int y, int z, @NotNull BlockData data) {
+            this(x, y, z, data, null);
+        }
     }
 }

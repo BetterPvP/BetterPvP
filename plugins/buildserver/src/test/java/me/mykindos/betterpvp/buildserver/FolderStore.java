@@ -22,6 +22,7 @@ class FolderStore implements BuildStore {
     /** Runs until it is cancelled. */
     private CompletableFuture<Void> trim = new CompletableFuture<>();
     boolean down;
+    boolean savesFail;
     /** While set, saves only finish once it does. */
     CompletableFuture<Void> hold = CompletableFuture.completedFuture(null);
 
@@ -47,8 +48,22 @@ class FolderStore implements BuildStore {
     }
 
     @Override
-    public CompletableFuture<Void> save(String entry, Path folder) {
+    public CompletableFuture<Void> delete(String entry) {
         if (down) {
+            return CompletableFuture.failedFuture(new IOException("down"));
+        }
+        UploadLibrary.delete(root.resolve(entry));
+        return CompletableFuture.completedFuture(null);
+    }
+
+    @Override
+    public CompletableFuture<Void> saveLarge(String entry, Path folder) {
+        return save(entry, folder);
+    }
+
+    @Override
+    public CompletableFuture<Void> save(String entry, Path folder) {
+        if (down || savesFail) {
             return CompletableFuture.failedFuture(new IOException("down"));
         }
         saves.add(entry);

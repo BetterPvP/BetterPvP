@@ -6,9 +6,9 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
-import me.mykindos.betterpvp.core.world.schematic.StructureAnchor;
 import me.mykindos.betterpvp.core.world.schematic.StructureCapture;
 import me.mykindos.betterpvp.structure.Schematic;
+import me.mykindos.betterpvp.structure.StructureAnchor;
 import org.bukkit.entity.Player;
 
 import java.io.File;

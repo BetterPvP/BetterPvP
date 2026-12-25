@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.buildserver;
 
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import me.mykindos.betterpvp.structure.SchematicFormat;
+import me.mykindos.betterpvp.structure.StructureFormat;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Runs the build server, which has none of the other BetterPvP plugins, Core included. */
@@ -12,10 +14,13 @@ public class BuildServerPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         BuildTranslations.register();
-        component = DaggerBuildServerComponent.factory().create(this, createStore());
+        component = DaggerBuildServerComponent.factory().create(this, createStore(), createAssetStore(), createStructureFormat());
         getServer().getPluginManager().registerEvents(component.arrivals(), this);
         getServer().getPluginManager().registerEvents(component.lifecycle(), this);
         getServer().getPluginManager().registerEvents(component.autosave(), this);
+        getServer().getPluginManager().registerEvents(component.command(), this);
+        getServer().getPluginManager().registerEvents(component.visits(), this);
+        component.modMessages().register();
         getServer().getScheduler().runTaskTimer(this, component.idleStop(), 20L, 20L);
         final long saveTicks = getConfig().getLong("save-minutes") * 60 * 20;
         getServer().getScheduler().runTaskTimer(this, component.autosave(), saveTicks, saveTicks);
@@ -25,6 +30,14 @@ public class BuildServerPlugin extends JavaPlugin {
 
     BuildStore createStore() {
         return new ResticStore("restic");
+    }
+
+    AssetStore createAssetStore() {
+        return new ResticAssetStore("restic", System.getenv());
+    }
+
+    SchematicFormat createStructureFormat() {
+        return new StructureFormat();
     }
 
     @Override

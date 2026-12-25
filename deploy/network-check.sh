@@ -143,12 +143,12 @@ console() { timeout 20 kubectl -n "$NS" attach -i "$1" -c minecraft-server <<<"$
 
 counts_at_least() { [[ $(slots "$1" count) -ge $2 ]]; }
 
-# Without build assets a server has no camp template, so it gets a copy of its own world as one.
+# Without build assets a server has no camp template, so it gets a copy of the world it starts on as one.
 camp_template() {
   MSYS_NO_PATHCONV=1 kubectl -n "$NS" exec "$1" -c minecraft-server -- sh -c '
     [ -e templates/camp ] || [ -e templates/camp.polar ] && exit 0
-    mkdir -p templates && cp -r worlds/world templates/camp && rm -f templates/camp/session.lock
-    echo "made a camp template from its own world"' | sed "s/^/note: $1 /"
+    mkdir -p templates && cp -r worlds/void templates/camp && rm -f templates/camp/session.lock
+    echo "made a camp template from the world it starts on"' | sed "s/^/note: $1 /"
 }
 
 handover() {

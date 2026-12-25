@@ -1,0 +1,31 @@
+package me.mykindos.betterpvp.buildmod.protocol;
+
+import java.util.List;
+import lombok.Value;
+
+/** Part of the list of builds, in answer to {@link FindBuilds}. */
+@Value
+public class BuildPage {
+
+    /** The search this answers. */
+    String search;
+    /** Where in the results this page starts. */
+    int offset;
+    /** How many builds match in all. */
+    int total;
+    /** The build the player is in, or the id of the uploaded world. Null when they are in neither. */
+    String here;
+    List<Build> builds;
+
+    @Value
+    public static class Build {
+
+        String name;
+        /** Who is in it now. */
+        List<String> people;
+        /** Whether players see it, as one of the places of the game. */
+        boolean live;
+        /** Whether it was ever published. */
+        boolean published;
+    }
+}

@@ -167,6 +167,12 @@ if [[ -n ${BUILD_STORE_REPOSITORY:-} ]]; then
     --dry-run=client -o yaml | kubectl apply -f - >/dev/null
   echo "build-store secret set"
 fi
+if [[ -n ${ASSETS_PUBLISH_AWS_ACCESS_KEY_ID:-} ]]; then
+  kubectl -n "$NS" create secret generic assets-publish --from-literal=access-key-id="$ASSETS_PUBLISH_AWS_ACCESS_KEY_ID" \
+    --from-literal=secret-access-key="${ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY:?}" \
+    --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+  echo "assets-publish secret set"
+fi
 if [[ $postgres == managed ]]; then
   keys=$(kubectl -n "$NS" get secret postgres-managed -o json 2>/dev/null | jq -r '.data // {} | keys | join(" ")') || true
   for key in host port username password; do
@@ -185,6 +191,8 @@ if ! kubectl -n "$NS" get secret luckperms >/dev/null 2>&1; then
     echo "luckperms login made"
   fi
 fi
+# Without it the operator of a Postgres that already runs doesn't notice the secret, and makes no luckperms role
+[[ $postgres == managed ]] || kubectl -n "$NS" label --overwrite secret luckperms cnpg.io/reload=true >/dev/null
 # Grafana's admin password is made once here and never leaves the cluster.
 if ! kubectl -n monitoring get secret grafana-admin >/dev/null 2>&1; then
   kubectl -n monitoring create secret generic grafana-admin --from-literal=admin-user=admin \

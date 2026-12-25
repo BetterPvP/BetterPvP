@@ -33,18 +33,23 @@ class ClansFeatureRolesTest {
             "ClansCannonFeature", "ClansChampionsFeature", "ClansCombatFeature", "ClansItemsFeature",
             "ClansSceneFeature", "ClansSettingsFeature", "ClansWorldContentFeature", "ExplosionFeature", "MapFeature",
             "MapIconsFeature", "PersonalOreViewFeature", "PillageFeature", "ProgressionFeature", "ProtectionFeature",
-            "ResourceNodesFeature", "SailingFeature", "ShipsFeature", "SpawnCannonFeature", "TerrainFeature", "TrainingMineFeature",
+            "ResourceNodesFeature", "SpawnCannonFeature", "TerrainFeature", "TrainingMineFeature",
             "TreeRespawnFeature", "VoidWorldFeature", "WhatsNewFeature", "WorldRulesFeature");
 
     /**
-     * Only camp servers limit players by the camps they hold, and only the all-in-one server routes joining players
-     * through the travel hub.
+     * Ships and voyages run where there are docks, so dungeon and event servers never prepare an ocean. Only camp
+     * servers limit players by the camps they hold, and only the all-in-one server routes joining players through the
+     * travel hub.
      */
     @Test
-    void campAndAllInOneServersEachAddOneFeature() {
+    void eachRoleRunsItsClansFeatures() {
         final Map<ServerRole, Set<String>> expected = new EnumMap<>(ServerRole.class);
         for (ServerRole role : ServerRole.values()) {
             final Set<String> features = new HashSet<>(EVERYWHERE);
+            if (role != ServerRole.DUNGEON && role != ServerRole.EVENT) {
+                features.add("SailingFeature");
+                features.add("ShipsFeature");
+            }
             if (role == ServerRole.CAMP) {
                 features.add("CampServerLimitFeature");
             }

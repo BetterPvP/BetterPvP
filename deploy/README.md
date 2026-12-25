@@ -54,6 +54,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 | `GHCR_USER`, `GHCR_TOKEN` | | A GitHub login that can read the image. Save the token with the team's secrets |
 | `ASSETS_BUCKET`, `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | | Read-only build assets access. Unset, servers start without worlds, structures and models |
 | `BUILD_STORE_REPOSITORY`, `BUILD_STORE_AWS_ACCESS_KEY_ID`, `BUILD_STORE_AWS_SECRET_ACCESS_KEY`, `BUILD_STORE_RESTIC_PASSWORD` | | Where the build server keeps builds, see [The build server](#the-build-server). Unset, no build can be made or opened |
+| `ASSETS_PUBLISH_AWS_ACCESS_KEY_ID`, `ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY` | | The key the build server publishes builds with, see [The build server](#the-build-server). Unset, nobody can publish from the game |
 | `SERVER_MEMORY` | `3Gi` | Memory limit of each Paper server |
 | `SERVER_MEMORY_REQUEST` | `2200Mi` | Memory the scheduler sets aside for each Paper server |
 | `NODE_MEMORY` | host RAM less 6 GB | Memory of the k3d node, for example `24g`. The node evicts pods when less than 1 GB is free. Applies only when `up.sh` creates the cluster |
@@ -360,10 +361,12 @@ kubectl -n bpvp attach -i <server> -c minecraft-server   # Ctrl+C leaves the ser
 lp creategroup builder
 lp group builder permission set betterpvp.build.join true
 lp group builder permission set worldedit.* true
+lp group builder permission set fawe.bypass true
 lp group builder permission set voxelsniper.* true
 lp group builder permission set mapper.use true
 lp creategroup leadbuilder
 lp group leadbuilder parent add builder
+lp group leadbuilder permission set betterpvp.build.publish true
 lp creategroup administrator
 lp group administrator parent add leadbuilder
 lp group administrator permission set betterpvp.build.send true
@@ -372,6 +375,16 @@ lp group administrator permission set betterpvp.build.send true
 `lp user <name> parent add builder` then lets someone build. It counts at once on every proxy and on the build server. Finish with `kubectl -n bpvp scale fleet build --replicas 0`.
 
 Builds are kept in a restic repository of their own, apart from the published assets. `BUILD_STORE_REPOSITORY` can point beside them in the same bucket, such as `s3:s3.us-east-2.amazonaws.com/<assets bucket>/builds`. Give it an AWS key of its own that can list the bucket and read, write and delete under `builds/` only, so a build server can't change what is published. Make the password with `openssl rand -base64 32` and save it with the team's secrets, since nobody can read the builds without it. The build server makes the repository itself the first time.
+
+`betterpvp.build.publish` lets lead builders publish builds and delete uploads. Publishing adds versions to the build assets, which takes an AWS key of its own in `ASSETS_PUBLISH_AWS_*`, together with the read-only `ASSETS_*` ones. Only the build server gets it. The key needs these actions, on the bucket itself or on the paths in it:
+
+| Action | On |
+|---|---|
+| `s3:GetBucketLocation`, `s3:ListBucket` | the bucket |
+| `s3:GetObject`, `s3:PutObject` | `assets/*` |
+| `s3:DeleteObject` | `assets/locks/*` |
+
+It can't delete a published version that way, but whoever has it can overwrite one, so turn on versioning for the bucket. What is published reaches every cluster that reads the same bucket, when its servers start again. Servers whose image pins the build assets need a new image first.
 
 ## Look around
 

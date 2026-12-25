@@ -1,0 +1,535 @@
+package me.mykindos.betterpvp.buildmod;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.function.Consumer;
+import java.util.stream.IntStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
+import me.mykindos.betterpvp.buildmod.protocol.Buttons;
+import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
+import me.mykindos.betterpvp.buildmod.protocol.CreatePlot;
+import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
+import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
+import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
+import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
+import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
+import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
+import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
+import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
+import me.mykindos.betterpvp.buildmod.protocol.Press;
+import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
+import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
+import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
+import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
+import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
+import me.mykindos.betterpvp.buildmod.protocol.Structures;
+import me.mykindos.betterpvp.buildmod.protocol.UploadPart;
+import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
+import me.mykindos.betterpvp.buildmod.protocol.Uploads;
+import me.mykindos.betterpvp.buildmod.protocol.Visit;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.gui.screens.Screen;
+
+/** Starts the game with the mod, joins a server that plays the part of ours and uses what it sends. */
+public final class BuildModTest implements FabricClientGameTest {
+
+    private final BlockingQueue<Object> received = new LinkedBlockingQueue<>();
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        ServerPlayNetworking.registerGlobalReceiver(BuildPayload.TYPE, (payload, player) ->
+                received.add(payload.read().orElseThrow()));
+        ServerPlayNetworking.registerGlobalReceiver(UploadPayload.TYPE, (payload, player) ->
+                received.add(UploadPart.decode(payload.message).orElseThrow()));
+
+        context.getInput().resizeWindow(1920, 1080);
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksDownload();
+            expect("a hello in singleplayer", new Hello(Hello.PROTOCOL), take(context));
+            expect("buttons in singleplayer", List.of(), labels(context));
+        }
+
+        try (TestDedicatedServerContext server = context.worldBuilder().createServer()) {
+            try (TestDedicatedServerConnection connection = server.connect()) {
+                connection.waitForChunksRender();
+                expect("a hello", new Hello(Hello.PROTOCOL), take(context));
+                expect("buttons before the server sent any", List.of(), labels(context));
+
+                server.runOnServer(running -> ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(
+                        new Buttons(List.of(new Buttons.Button("one", "minecraft:brush", "Build server"),
+                                new Buttons.Button("two", "minecraft:oak_door", "Leave"),
+                                new Buttons.Button("broken", "Oak Door", "Broken"), new Buttons.Button(null, null, null))))));
+                connection.waitForClientboundPackets();
+                expect("buttons", List.of("Build server", "Leave"), labels(context));
+
+                context.runOnClient(client -> client.gui.setScreen(new PauseScreen(true)));
+                hover(context, 1);
+                context.takeScreenshot("escape-menu");
+                context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                expect("the press", new Press("two"), take(context));
+                expect("an open screen after the press", null, context.computeOnClient(client -> client.gui.screen()));
+
+                useTheList(context, server, connection);
+                upload(context, server, connection);
+
+                server.runOnServer(running -> ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(
+                        new Buttons(List.of(new Buttons.Button("file", "minecraft:brush", "File", "file:///etc/passwd"),
+                                new Buttons.Button("update", "minecraft:hopper", "Update the mod", "https://example.com/mod.jar"))))));
+                connection.waitForClientboundPackets();
+                expect("buttons with a web address", List.of("Update the mod"), labels(context));
+                context.runOnClient(client -> client.gui.setScreen(new PauseScreen(true)));
+                hover(context, 0);
+                context.takeScreenshot("update");
+                context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                context.waitForScreen(ConfirmLinkScreen.class);
+                context.takeScreenshot("update-link");
+                expect("what a link tells the server", List.of(), List.copyOf(received));
+                context.runOnClient(client -> client.gui.setScreen(null));
+            }
+            try (TestDedicatedServerConnection connection = server.connect()) {
+                connection.waitForChunksDownload();
+                expect("buttons after joining again", List.of(), labels(context));
+            }
+        }
+    }
+
+    /** Two hundred builds, of which the client only asks for the pages it shows. */
+    private void useTheList(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+        final Consumer<Object> send = message -> server.runOnServer(running ->
+                ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(message)));
+        send.accept(new OpenScreen(OpenScreen.BUILDS));
+        expect("the first request", new FindBuilds("", 0), take(context));
+        send.accept(page("", 0, 200));
+        context.waitTicks(5);
+        context.takeScreenshot("builds");
+        expect("requests before scrolling", List.of(), List.copyOf(received));
+
+        context.runOnClient(client -> list(client).setScrollAmount(list(client).maxScrollAmount()));
+        expect("the request after scrolling down", new FindBuilds("", 150), take(context));
+        send.accept(page("", 150, 200));
+        context.waitTicks(5);
+        context.takeScreenshot("builds-end");
+
+        // A build went away meanwhile
+        send.accept(page("", 150, 199));
+        expect("the list from the start", new FindBuilds("", 0), take(context));
+        send.accept(page("", 0, 199));
+        expect("the page that was open", new FindBuilds("", 150), take(context));
+
+        context.getInput().typeChars("a");
+        expect("the search", new FindBuilds("a", 0), take(context));
+        send.accept(page("", 0, 200));
+        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("broken", null, false, false))));
+        send.accept(new BuildPage("a", 0, 0, null, List.of()));
+        context.waitTicks(5);
+        context.takeScreenshot("builds-none");
+        expect("rows without a match", 0, context.<Integer, RuntimeException>computeOnClient(client -> list(client).children().size()));
+
+        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false, false))));
+        context.waitTicks(5);
+        final double[] row = context.computeOnClient(client -> {
+            final double scale = client.getWindow().getGuiScale();
+            return new double[]{(list(client).getX() + 60) * scale, (list(client).getY() + 12) * scale};
+        });
+        context.getInput().setCursorPos(row[0], row[1]);
+        context.waitTicks(3);
+        context.takeScreenshot("builds-hover");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(3);
+        expect("what a right click does", List.of(), List.copyOf(received));
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        expect("the build that was clicked", new EnterBuild("castle"), take(context));
+
+        send.accept(new OpenScreen(OpenScreen.BUILDS));
+        take(context);
+        send.accept(page("", 0, 40));
+        context.waitTicks(5);
+        press(context, "New build");
+        press(context, "Create");
+        expect("a build without a name", List.of(), List.copyOf(received));
+        context.getInput().typeChars("New spawn");
+        press(context, "This world");
+        context.waitTicks(3);
+        context.takeScreenshot("new-build");
+        press(context, "A copy");
+        expect("the builds to copy", new FindBuilds("", 0), take(context));
+        send.accept(page("", 0, 40));
+        context.waitTicks(5);
+        context.takeScreenshot("build-to-copy");
+        context.runOnClient(client -> client.gui.screen().mouseClicked(new MouseButtonEvent(
+                list(client).getX() + 60, list(client).getY() + 12, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
+        context.waitTicks(3);
+        context.takeScreenshot("new-build-copy");
+        press(context, "Create");
+        expect("the new build", new CreateBuild("New spawn", "build-0"), take(context));
+    }
+
+    /** A file that is sent in parts, one the server refuses and one that can't be read. */
+    private void upload(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+        final Consumer<Object> send = message -> server.runOnServer(running ->
+                ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(message)));
+        final byte[] ship = new byte[(int) UploadPart.MOST_AHEAD + 10];
+        new Random(1).nextBytes(ship);
+        final List<Path> files;
+        try {
+            final Path folder = Files.createTempDirectory("uploads");
+            files = List.of(Files.write(folder.resolve("ship_v3.schem"), ship), Files.write(folder.resolve("arena.schem"), new byte[1]),
+                    folder.resolve("gone.schem"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+
+        send.accept(new OpenScreen(OpenScreen.UPLOADS));
+        expect("the request for the uploads", new FindUploads(), take(context));
+        send.accept(new Uploads(List.of(), true));
+        context.waitTicks(5);
+        context.takeScreenshot("uploads-none");
+        send.accept(new Uploads(List.of(new Uploads.Upload("w", "spawn_final", Uploads.Upload.WORLD, 173_000_000),
+                new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1_300_000),
+                new Uploads.Upload("b", "a gate with a very long name of 40 letters", Uploads.Upload.SCHEMATIC, 90_000)), true));
+        context.runOnClient(client -> client.gui.screen().onFilesDrop(files));
+
+        expect("the offer", new StartUpload(1, "ship_v3.schem", ship.length), take(context));
+        context.waitTicks(10);
+        expect("parts before the server answered", List.of(), List.copyOf(received));
+        send.accept(new UploadStatus(1, UploadStatus.SENDING, 0, null));
+        final ByteArrayOutputStream arrived = new ByteArrayOutputStream();
+        while (arrived.size() < UploadPart.MOST_AHEAD) {
+            arrived.writeBytes(((UploadPart) take(context)).getBytes());
+        }
+        context.waitTicks(10);
+        expect("parts too far ahead", List.of(), List.copyOf(received));
+        send.accept(new UploadStatus(1, UploadStatus.SENDING, 300_000, null));
+        arrived.writeBytes(((UploadPart) take(context)).getBytes());
+        expect("the file", true, Arrays.equals(ship, arrived.toByteArray()));
+        context.waitTicks(3);
+        context.takeScreenshot("uploads-sending");
+        send.accept(new UploadStatus(1, UploadStatus.CHECKING, ship.length, null));
+        send.accept(new UploadStatus(1, UploadStatus.DONE, ship.length, null));
+        expect("the request for the new list", List.of(new FindUploads(), new StartUpload(2, "arena.schem", 1)),
+                List.of(take(context), take(context)));
+        send.accept(new UploadStatus(2, UploadStatus.REFUSED, 0, "From a newer Minecraft version"));
+        context.waitTicks(5);
+        context.getInput().setCursorPos(960, 640);
+        context.waitTicks(3);
+        context.takeScreenshot("uploads-refused");
+        expect("what is sent after that", List.of(), List.copyOf(received));
+
+        press(context, "Back");
+        send.accept(new OpenScreen(OpenScreen.UPLOADS));
+        take(context);
+        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1), new Uploads.Upload("b", null, null, 0)), true));
+        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1)), true));
+        context.waitTicks(5);
+        context.runOnClient(client -> {
+            final IronList<?> rows = client.gui.screen().children().stream().filter(IronList.class::isInstance).map(widget -> (IronList<?>) widget)
+                    .findAny().orElseThrow();
+            // Below the two that failed
+            client.gui.screen().mouseClicked(new MouseButtonEvent(rows.getX() + 60, rows.getY() + 2 * IronList.ROW + 12,
+                    new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+        });
+        expect("the upload that was clicked", new LoadUpload("a"), take(context));
+
+        uploadWorld(context, send);
+        delete(context, send);
+        editHere(context, send);
+        publish(context, send);
+        structures(context, send);
+    }
+
+    /** Two hundred plots around the player, who is at the first one. */
+    private void structures(ClientGameTestContext context, Consumer<Object> send) {
+        send.accept(new OpenScreen(OpenScreen.STRUCTURES));
+        context.waitTicks(3);
+        expect("a list without structures", null, context.computeOnClient(client -> client.gui.screen()));
+        send.accept(plots(context, 8, null));
+        context.waitTicks(10);
+        context.takeScreenshot("plots");
+
+        send.accept(new Structures("Camp structures", List.of("Buildings"), Collections.singletonList(null), true));
+        send.accept(new OpenScreen(OpenScreen.STRUCTURES));
+        expect("the request for the states", new FindStructures(), take(context));
+        context.waitTicks(3);
+        send.accept(plots(context, 8, "changed"));
+        context.waitTicks(5);
+        context.takeScreenshot("structures");
+        press(context, "Changed");
+        context.waitTicks(3);
+        context.takeScreenshot("structures-changed");
+        press(context, "Problems");
+        press(context, "All");
+        context.getInput().typeChars("hall 200");
+        context.waitTicks(3);
+        context.takeScreenshot("structures-search");
+        clickRow(context, 1);
+        expect("the structure that was clicked", new EnterStructure("camps/hall_200"), take(context));
+
+        openStructures(context, send);
+        press(context, "Publish 67");
+        expect("what is published", new PublishStructures(), take(context));
+
+        openStructures(context, send);
+        press(context, "New plot");
+        context.getInput().typeChars("War Drum");
+        press(context, "Upgrades");
+        context.waitTicks(3);
+        context.takeScreenshot("new-plot");
+        press(context, "Create");
+        expect("the new plot", new CreatePlot("War Drum", "Upgrades"), take(context));
+
+        openStructures(context, send);
+        press(context, "Resize");
+        context.waitTicks(3);
+        final double[] row = context.computeOnClient(client -> {
+            final double scale = client.getWindow().getGuiScale();
+            final AbstractButton button = client.gui.screen().children().stream().filter(AbstractButton.class::isInstance)
+                    .map(AbstractButton.class::cast).findFirst().orElseThrow();
+            return new double[]{(button.getX() + 5) * scale, (button.getY() + 5) * scale};
+        });
+        context.getInput().setCursorPos(row[0], row[1]);
+        context.waitTicks(5);
+        context.takeScreenshot("resize");
+        press(context, "-10");
+        expect("the side that moves", new ResizePlot("camps/hall_1", ResizePlot.Side.NORTH, -10), take(context));
+        send.accept(plots(context, 12, "changed"));
+        context.waitTicks(5);
+        context.takeScreenshot("resized");
+        press(context, "Back");
+    }
+
+    private void openStructures(ClientGameTestContext context, Consumer<Object> send) {
+        send.accept(new OpenScreen(OpenScreen.STRUCTURES));
+        expect("the request for the states", new FindStructures(), take(context));
+        context.waitTicks(3);
+    }
+
+    /** In rows of five in front of the player. Every third has a state. */
+    private static Structures plots(ClientGameTestContext context, int size, String state) {
+        final int[] at = context.computeOnClient(client -> new int[]{client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ()});
+        return new Structures("Camp structures", List.of("Buildings", "Upgrades"), IntStream.range(0, 200).mapToObj(index -> {
+            final int x = at[0] - 4 + index % 5 * 20;
+            final int z = at[2] + 4 + index / 5 * 20;
+            return new Structures.Structure("camps/hall_" + (index + 1), "Hall " + (index + 1), "Row " + (index / 5 + 1),
+                    state == null ? null : index % 3 == 0 ? state : index % 7 == 0 ? "no-anchor" : index % 11 == 0 ? "later" : "published",
+                    x, at[1], z, x + size - 1, at[1] + size - 1, z + size - 1);
+        }).toList(), true);
+    }
+
+    private static void clickRow(ClientGameTestContext context, int index) {
+        context.runOnClient(client -> {
+            final IronList<?> rows = client.gui.screen().children().stream().filter(IronList.class::isInstance)
+                    .map(widget -> (IronList<?>) widget).findAny().orElseThrow();
+            client.gui.screen().mouseClicked(new MouseButtonEvent(rows.getX() + 60, rows.getY() + index * IronList.ROW + 12,
+                    new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+        });
+    }
+
+    /** Off while something is missing. Another place is a click away. */
+    private void publish(ClientGameTestContext context, Consumer<Object> send) {
+        final PublishOptions.Datapoint arrival = new PublishOptions.Datapoint("ship_arrive", true);
+        send.accept(new PublishOptions("New spawn", List.of(new PublishOptions.Place("broken", null, null))));
+        context.waitTicks(3);
+        expect("a screen for broken options", null, context.computeOnClient(client -> client.gui.screen()));
+
+        send.accept(new PublishOptions("New spawn", List.of(
+                new PublishOptions.Place("Spawn", "Old spawn", List.of(arrival, new PublishOptions.Datapoint("ship_berth", false))),
+                new PublishOptions.Place("Camp", "New spawn", List.of(arrival)))));
+        context.waitTicks(5);
+        context.takeScreenshot("publish");
+        press(context, "Publish");
+        expect("the build and where it is live", new PublishBuild("New spawn", "Camp"), take(context));
+
+        send.accept(new PublishOptions("New spawn", List.of(
+                new PublishOptions.Place("Spawn", "Old spawn", List.of(arrival, new PublishOptions.Datapoint("ship_berth", false))))));
+        context.waitTicks(5);
+        press(context, "Change");
+        context.waitTicks(3);
+        context.takeScreenshot("publish-places");
+        context.runOnClient(client -> {
+            final IronList<?> rows = client.gui.screen().children().stream().filter(IronList.class::isInstance)
+                    .map(widget -> (IronList<?>) widget).findAny().orElseThrow();
+            // Below the row for no place
+            client.gui.screen().mouseClicked(new MouseButtonEvent(rows.getX() + 60, rows.getY() + IronList.ROW + 12,
+                    new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+        });
+        context.waitTicks(3);
+        context.takeScreenshot("publish-missing");
+        press(context, "Publish");
+        context.waitTicks(3);
+        expect("a publish without what the place needs", List.of(), List.copyOf(received));
+        press(context, "Back");
+    }
+
+    /** The button works in an uploaded world only. */
+    private void editHere(ClientGameTestContext context, Consumer<Object> send) {
+        send.accept(new Buttons(List.of(new Buttons.Button(Press.EDIT_HERE, "minecraft:brush", "Edit here"))));
+        send.accept(new OpenScreen(OpenScreen.NEW_BUILD));
+        context.waitTicks(5);
+        expect("a screen to edit a world that is no upload", null, context.computeOnClient(client -> client.gui.screen()));
+        context.runOnClient(client -> client.gui.setScreen(new PauseScreen(true)));
+        hover(context, 0);
+        context.takeScreenshot("edit-here-off");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        expect("a press on a button that is off", List.of(), List.copyOf(received));
+        context.runOnClient(client -> client.gui.setScreen(null));
+
+        send.accept(new Visit("w", "spawn_final"));
+        context.waitTicks(5);
+        context.takeScreenshot("visit");
+        context.runOnClient(client -> client.gui.setScreen(new PauseScreen(true)));
+        hover(context, 0);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        expect("the press", new Press(Press.EDIT_HERE), take(context));
+        send.accept(new OpenScreen(OpenScreen.NEW_BUILD));
+        context.waitTicks(5);
+        context.takeScreenshot("edit-here");
+        press(context, "Create");
+        expect("the build of an upload", new CreateBuild("spawn_final", "w"), take(context));
+        send.accept(new Visit(null, null));
+    }
+
+    /** The end of a row deletes, once the player is sure. */
+    private void delete(ClientGameTestContext context, Consumer<Object> send) {
+        send.accept(new OpenScreen(OpenScreen.UPLOADS));
+        take(context);
+        send.accept(new Uploads(List.of(new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1)), true));
+        context.waitTicks(5);
+        for (String answer : List.of("Cancel", "Delete")) {
+            context.runOnClient(client -> {
+                final IronList<?> rows = client.gui.screen().children().stream().filter(IronList.class::isInstance)
+                        .map(widget -> (IronList<?>) widget).findAny().orElseThrow();
+                // Below the folder that failed
+                client.gui.screen().mouseClicked(new MouseButtonEvent(rows.getRowLeft() + rows.getRowWidth() - 10,
+                        rows.getY() + IronList.ROW + 12, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+            });
+            context.waitTicks(3);
+            context.takeScreenshot("uploads-delete");
+            expect("what a click on delete does", List.of(), List.copyOf(received));
+            press(context, answer);
+            expect("the request for the uploads", new FindUploads(), take(context));
+        }
+        expect("the upload to delete", new DeleteUpload("a"), take(context));
+        press(context, "Back");
+    }
+
+    /** A folder travels as a zip, and one without a world stays here. */
+    private void uploadWorld(ClientGameTestContext context, Consumer<Object> send) {
+        final List<Path> folders;
+        try {
+            final Path world = Files.createTempDirectory("spawn_final");
+            Files.write(world.resolve("level.dat"), new byte[1]);
+            Files.write(Files.createDirectory(world.resolve("region")).resolve("r.0.0.mca"), new byte[2]);
+            Files.write(Files.createDirectory(world.resolve("playerdata")).resolve("someone.dat"), new byte[3]);
+            folders = List.of(world, Files.createTempDirectory("holiday"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        send.accept(new OpenScreen(OpenScreen.UPLOADS));
+        take(context);
+        send.accept(new Uploads(List.of(), true));
+        context.runOnClient(client -> client.gui.screen().onFilesDrop(folders));
+
+        final StartUpload offer = (StartUpload) take(context);
+        expect("the name of the zip", folders.getFirst().getFileName() + ".zip", offer.getName());
+        send.accept(new UploadStatus(offer.getId(), UploadStatus.SENDING, 0, null));
+        final List<String> packed = new ArrayList<>();
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(((UploadPart) take(context)).getBytes()))) {
+            for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+                packed.add(entry.getName());
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        expect("what is packed", List.of("level.dat", "region/r.0.0.mca"), packed);
+        send.accept(new UploadStatus(offer.getId(), UploadStatus.DONE, offer.getSize(), null));
+        take(context);
+        context.waitTicks(10);
+        context.takeScreenshot("uploads-no-world");
+        expect("what is sent of a folder without a world", List.of(), List.copyOf(received));
+        press(context, "Back");
+    }
+
+    private static void press(ClientGameTestContext context, String label) {
+        context.runOnClient(client -> {
+            final AbstractButton button = client.gui.screen().children().stream()
+                    .filter(AbstractButton.class::isInstance).map(AbstractButton.class::cast)
+                    .filter(widget -> widget.getMessage().getString().equals(label))
+                    .findAny().orElseThrow();
+            client.gui.screen().mouseClicked(new MouseButtonEvent(button.getX() + 5, button.getY() + 5,
+                    new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+        });
+    }
+
+    private static BuildPage page(String search, int offset, int total) {
+        return new BuildPage(search, offset, total, "build-7", IntStream.range(offset, Math.min(offset + 50, total))
+                .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : List.of(), index % 5 == 0, index % 3 == 0))
+                .toList());
+    }
+
+    private static BuildsList list(Minecraft client) {
+        return client.gui.screen().children().stream().filter(BuildsList.class::isInstance).map(BuildsList.class::cast)
+                .findAny().orElseThrow();
+    }
+
+    private Object take(ClientGameTestContext context) {
+        context.waitFor(client -> !received.isEmpty());
+        return received.remove();
+    }
+
+    /** The labels of the mod's buttons in a fresh escape menu. */
+    private static List<String> labels(ClientGameTestContext context) {
+        return context.computeOnClient(client -> {
+            final Screen menu = new PauseScreen(true);
+            client.gui.setScreen(menu);
+            final List<String> labels = Screens.getWidgets(menu).stream().filter(IconButton.class::isInstance)
+                    .map(button -> button.getMessage().getString()).toList();
+            client.gui.setScreen(null);
+            return labels;
+        });
+    }
+
+    private static void hover(ClientGameTestContext context, int index) {
+        final double[] position = context.computeOnClient(client -> {
+            final IconButton button = Screens.getWidgets(client.gui.screen()).stream()
+                    .filter(IconButton.class::isInstance).map(IconButton.class::cast).toList().get(index);
+            final double scale = client.getWindow().getGuiScale();
+            return new double[]{(button.getX() + IconButton.SIZE / 2.0) * scale, (button.getY() + IconButton.SIZE / 2.0) * scale};
+        });
+        context.getInput().setCursorPos(position[0], position[1]);
+        context.waitTicks(3);
+    }
+
+    private static void expect(String what, Object expected, Object actual) {
+        if (expected == null ? actual != null : !expected.equals(actual)) {
+            throw new AssertionError("Expected %s to be %s but got %s".formatted(what, expected, actual));
+        }
+    }
+}

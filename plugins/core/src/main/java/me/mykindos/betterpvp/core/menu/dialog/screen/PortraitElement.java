@@ -9,6 +9,7 @@ import net.kyori.adventure.text.object.ObjectContents;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * {@code core:portrait}: the upper body of a player skin, drawn in 3D by the pack's text shader. Properties:
@@ -47,7 +48,11 @@ class PortraitElement implements ElementType {
         final int size = ((Number) properties.get("size")).intValue();
         // An object has no font to shift it down its row with, so the shader does that too.
         final int down = context.getOriginY() % ROW;
+        // The client caches a head's texture by its profile and keeps it after a resource pack reload has freed it, so
+        // each render needs a profile of its own. With only a name or only an id, the client would look it up at Mojang.
         final Component face = Component.object(ObjectContents.playerHead()
+                        .name("portrait")
+                        .id(UUID.randomUUID())
                         .texture(Key.key(Expressions.text(context.evaluate((String) properties.get("texture")))))
                         .hat(false)
                         .build())

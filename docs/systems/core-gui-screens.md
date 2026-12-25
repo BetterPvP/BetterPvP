@@ -140,7 +140,8 @@ buttons (properties `text`, `style`, `text_y`, `gap`, `spacing`, `icons`; list i
 `core:portrait` draws the upper body of a player skin in 3D, through the pack's text shader. Its `texture` is a template
 that names the skin's 64x64 texture, and its `size` is an even number from 8 to 64. It starts on a later 9 px row than the
 art behind it. Its `tooltip` only covers the 8 px corner the client knows about, so an `armoury_clear` button below it
-carries the same tooltip for the rest.
+carries the same tooltip for the rest. Each render gives the head a random profile, because the client caches a head's
+texture by profile and would draw a freed one after a resource pack reload.
 
 An `ElementType` draws through its `RenderContext`: `art(asset, x, y)`, `glyph(asset)`, `text(...)`, `styled(...)`,
 `click(action)` and `evaluate(binding)`. It can only draw art its node declared in `assets`.

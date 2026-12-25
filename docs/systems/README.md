@@ -8,6 +8,7 @@ update it in the same pull request when the code changes. `AGENTS.md` covers the
 |---|---|
 | [core-dependency-injection.md](core-dependency-injection.md) | Dagger components, `CoreServices`, features, content sets and typed config |
 | [core-network.md](core-network.md) | Roles, NATS, the Placement, Sessions, Clans and Ledger services, drains, the image and the cluster |
+| [build-server.md](build-server.md) | The server builders work on: who gets in, and when it starts and stops |
 | [core-sites.md](core-sites.md) | Sites, instances, residency, crews and owned sites |
 | [core-construction.md](core-construction.md) | Structures, jobs, checks, blueprints and structure views |
 | [core-settlers.md](core-settlers.md) | Settlers: rosters, rolling, crews, recruiting and bodies |

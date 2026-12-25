@@ -1,0 +1,9 @@
+name: BuildServer
+main: me.mykindos.betterpvp.buildserver.BuildServerPlugin
+load: POSTWORLD
+version: '1.0'
+api-version: '26.3'
+permissions:
+  betterpvp.build.join:
+    description: Build on the build server
+    default: false

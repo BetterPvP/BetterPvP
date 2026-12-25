@@ -4,7 +4,7 @@
 // Projects
 rootProject.name = "BetterPvP"
 // Projects, grouped by kind. Each keeps its name, so project(":core") works wherever its directory is.
-listOf("core", "clans", "champions", "progression", "shops", "game", "proxy").forEach {
+listOf("core", "clans", "champions", "progression", "shops", "game", "proxy", "buildserver").forEach {
     include(":$it")
     project(":$it").projectDir = file("plugins/$it")
 }

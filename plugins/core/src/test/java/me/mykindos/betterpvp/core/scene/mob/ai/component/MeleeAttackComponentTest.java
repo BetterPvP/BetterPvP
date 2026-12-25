@@ -1,8 +1,11 @@
 package me.mykindos.betterpvp.core.scene.mob.ai.component;
 
+import dev.brauw.golem.api.PlayingAnimation;
 import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
+import me.mykindos.betterpvp.core.scene.behavior.ModelScriptDispatcher;
+import me.mykindos.betterpvp.core.scene.behavior.ModelScriptHandler;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture.TestMob;
 import me.mykindos.betterpvp.core.scene.mob.animation.MobAnimation;
@@ -12,6 +15,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.MockedConstruction;
 
 import java.util.ArrayList;
@@ -180,6 +184,31 @@ class MeleeAttackComponentTest {
         fixture.advance(1);
         melee.tick();
         assertEquals(1, hits.size());
+    }
+
+    @Test
+    void aHitOnAKeyframeWaitsForTheModelToReachIt() {
+        final ModelScriptDispatcher dispatcher = mock(ModelScriptDispatcher.class);
+        final MeleeAttackComponent melee = new MeleeAttackComponent(mob, fixture.clock(), () -> dispatcher, processor)
+                .strikeKeyframe("hit");
+        mob.setCurrentTarget(target);
+        melee.start();
+        final ArgumentCaptor<ModelScriptHandler> handler = ArgumentCaptor.forClass(ModelScriptHandler.class);
+        verify(dispatcher).register(handler.capture());
+        assertEquals(fixture.model, handler.getValue().getModel());
+        final PlayingAnimation swing = mock(PlayingAnimation.class);
+
+        handler.getValue().onScript(swing, "hit");
+        assertTrue(hits.isEmpty(), "no swing yet");
+        melee.tick();
+        handler.getValue().onScript(swing, "step");
+        assertTrue(hits.isEmpty(), "another keyframe");
+        handler.getValue().onScript(swing, "hit");
+        handler.getValue().onScript(swing, "hit");
+        assertEquals(1, hits.size());
+
+        melee.stop();
+        verify(dispatcher).unregister(handler.getValue());
     }
 
     @Test

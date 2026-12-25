@@ -445,15 +445,19 @@ class DatapointsTest {
         final Datapoint changed = place(model(placed.getId(), all));
         assertEquals(all, changed.getProperties());
         assertNull(marker(world, placed));
-        assertProblem("Someone else deleted this datapoint", null, placed);
         say(theo, new FindDatapoints());
         assertEquals(List.of(changed), last(toTheo, Datapoints.class).getDatapoints());
 
-        final Entity marker = marker(world, changed);
-        say(theo, new RemoveDatapoint(changed.getId()));
-        assertNull(marker(world, changed));
+        // Someone who opened it before the change still has its first id
+        final Datapoint again = place(model(placed.getId(), Map.of("model", "skin_farmer", "size", "2.0")));
+        say(theo, new FindDatapoints());
+        assertEquals(List.of(again), last(toTheo, Datapoints.class).getDatapoints());
+        final Entity marker = marker(world, again);
+        say(theo, new RemoveDatapoint(placed.getId()));
+        assertNull(marker(world, again));
         new EntityRemoveFromWorldEvent(marker, world).callEvent();
-        assertEquals(new DatapointRemoved(changed.getId()), toMira.getLast());
+        assertEquals(new DatapointRemoved(again.getId()), toMira.getLast());
+        assertProblem("This model was deleted, or it is too far away", null, again);
     }
 
     private static Entity marker(World world, Datapoint model) {

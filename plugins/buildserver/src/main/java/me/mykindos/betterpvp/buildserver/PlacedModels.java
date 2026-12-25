@@ -4,6 +4,7 @@ import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,7 @@ import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
 import me.mykindos.betterpvp.placedmodel.ModelColors;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
@@ -34,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
 class PlacedModels implements Listener {
 
     /** No saved datapoint is of this type, since none has an empty name. */
-    static final DatapointType TYPE = DatapointType.builder().id("model").name("Model").group("Models").shape(Shape.PERSPECTIVE).region("")
+    static final DatapointType TYPE = DatapointType.builder().id(Datapoint.MODEL).name("Model").group("Models").shape(Shape.PERSPECTIVE).region("")
             .property(DatapointProperty.of("model", Kind.MODEL, "Model", "What it looks like").require())
             .property(DatapointProperty.of("size", Kind.NUMBER, "Size", "How many times as large as it was made, up to 16"))
             .property(DatapointProperty.of("skin", Kind.MODEL, "Skin", "The model whose look it takes"))
@@ -46,6 +48,8 @@ class PlacedModels implements Listener {
 
     private final BuildServerPlugin plugin;
     private final DatapointChecks checks;
+    /** What took the place of each marker that changed. Someone else can still have the old one open. */
+    private final Map<UUID, UUID> newer = new HashMap<>();
 
     @Inject
     PlacedModels(BuildServerPlugin plugin, DatapointChecks checks) {
@@ -62,9 +66,13 @@ class PlacedModels implements Listener {
         return marker(world, id).flatMap(PlacedModels::read);
     }
 
-    private static Optional<Entity> marker(World world, @Nullable String id) {
+    private Optional<Entity> marker(World world, @Nullable String id) {
         try {
-            return Optional.ofNullable(id).map(UUID::fromString).map(world::getEntity).filter(entity -> PlacedModel.of(entity).isPresent());
+            UUID newest = id == null ? null : UUID.fromString(id);
+            while (newer.containsKey(newest)) {
+                newest = newer.get(newest);
+            }
+            return Optional.ofNullable(newest).map(world::getEntity).filter(entity -> PlacedModel.of(entity).isPresent());
         } catch (IllegalArgumentException e) {
             return Optional.empty();
         }
@@ -95,7 +103,7 @@ class PlacedModels implements Listener {
     Optional<DatapointChecks.Problem> put(World world, Datapoint wanted) {
         final Entity old = marker(world, wanted.getId()).orElse(null);
         if (old == null && wanted.getId() != null) {
-            return Optional.of(new DatapointChecks.Problem(null, DatapointChecks.message("gone")));
+            return Optional.of(new DatapointChecks.Problem(null, Component.translatable("buildserver.model.gone")));
         }
         final Optional<DatapointChecks.Problem> problem = checks.find(wanted, null, List.of());
         if (problem.isPresent()) {
@@ -109,12 +117,14 @@ class PlacedModels implements Listener {
         if (properties.containsKey("color") && ModelColors.parse(properties.get("color")).isEmpty()) {
             return invalid("color");
         }
+        final Datapoint.Position at = wanted.getPositions().getFirst();
+        final Entity placed = PlacedModel.builder().model(properties.get("model")).size(size).skin(properties.get("skin"))
+                .color(properties.get("color")).animation(properties.get("animation")).build()
+                .place(new Location(world, at.getX(), at.getY(), at.getZ(), wanted.getYaw(), 0));
         if (old != null) {
+            newer.put(old.getUniqueId(), placed.getUniqueId());
             old.remove();
         }
-        final Datapoint.Position at = wanted.getPositions().getFirst();
-        PlacedModel.builder().model(properties.get("model")).size(size).skin(properties.get("skin")).color(properties.get("color"))
-                .animation(properties.get("animation")).build().place(new Location(world, at.getX(), at.getY(), at.getZ(), wanted.getYaw(), 0));
         return Optional.empty();
     }
 

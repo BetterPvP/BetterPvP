@@ -108,7 +108,7 @@ A `camp` server sets its own player limit when it starts: `core.agones.campSlots
 
 ## Changing which models a role loads
 
-Every model a server loads takes memory, and all of them together do not fit in a network server. `models.json` lists the model assets each role loads, and `shared` the ones every role loads. Role `all` loads the models of every role, and `build` every model there is, since builders can place any of them. Assets no list names are still versioned in build-assets, and playtest servers get them.
+Every model a server loads takes memory, and all of them together do not fit in a network server. `models.json` lists the model assets each role loads, and `shared` the ones every role loads. Role `all` loads the models of every role, and `build` the newest version of every model there is, since builders can place any of them. It has none of the game plugins, and 300 models take Golem about 65 MB. Assets no list names are still versioned in build-assets, and playtest servers get them.
 
 To add a model:
 

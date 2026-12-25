@@ -30,6 +30,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import me.mykindos.betterpvp.buildmod.protocol.AimModel;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.Center;
 import me.mykindos.betterpvp.buildmod.protocol.Choices;
@@ -462,6 +463,24 @@ class DatapointsTest {
 
     private static Entity marker(World world, Datapoint model) {
         return world.getEntity(UUID.fromString(model.getId()));
+    }
+
+    @Test
+    @DisplayName("aren't placed while a builder only aims a model, which ends when they leave")
+    void aiming() {
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer", "size", "2.0"))));
+        final Marker aimed = PlacedModel.aimedBy(mira).orElseThrow();
+        assertEquals(PlacedModel.builder().model("skin_farmer").size(2).build(), PlacedModel.of(aimed).orElseThrow());
+        assertEquals(-45, aimed.getYaw());
+        assertTrue(mira.getWorld().getEntitiesByClass(Marker.class).isEmpty());
+
+        say(mira, new AimModel(model(null, Map.of("model", "lamp"))));
+        assertTrue(PlacedModel.aimedBy(mira).isEmpty());
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer"))));
+        mira.teleport(server.getWorlds().getFirst().getSpawnLocation());
+        assertTrue(PlacedModel.aimedBy(mira).isEmpty());
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer"))));
+        assertTrue(PlacedModel.aimedBy(mira).isEmpty());
     }
 
     @Test

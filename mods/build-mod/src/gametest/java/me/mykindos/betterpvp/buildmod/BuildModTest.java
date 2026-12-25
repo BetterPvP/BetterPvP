@@ -20,6 +20,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import me.mykindos.betterpvp.buildmod.protocol.AimModel;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.Center;
@@ -160,6 +161,9 @@ public final class BuildModTest implements FabricClientGameTest {
                 DatapointType.builder().id("flame").name("Tribal Flame").group("Clans").shape(Shape.POINT).build(),
                 DatapointType.builder().id("peace").name("No fighting").group("Clans").shape(Shape.BOX).shape(Shape.POLYGON).build(),
                 DatapointType.builder().id("route").name("Route").group("General").shape(Shape.PATH).property(DatapointProperty.id("Names it")).build(),
+                DatapointType.builder().id(Datapoint.MODEL).name("Model").group("Models").shape(Shape.PERSPECTIVE)
+                        .property(DatapointProperty.of("model", DatapointProperty.Kind.MODEL, "Model", "What it looks like").require())
+                        .property(DatapointProperty.of("size", DatapointProperty.Kind.NUMBER, "Size", "How large")).build(),
                 DatapointType.builder().id("broken").build())));
         final Datapoint ada = datapoint("1", "npc", Shape.PERSPECTIVE, Map.of("name", "Ada"), at, 3, 0, 6);
         send.accept(new Datapoints(true, List.of(), List.of(ada, datapoint("2", "npc", Shape.POINT, Map.of("name", "Tovan"), at, 5, 0, 8),
@@ -330,6 +334,7 @@ public final class BuildModTest implements FabricClientGameTest {
         context.waitFor(client -> client.gui.screen() == null);
 
         useTools(context, send, at);
+        placeModels(context, send, at);
 
         context.getInput().pressKey(InputConstants.KEY_B);
         context.waitTicks(3);
@@ -410,6 +415,81 @@ public final class BuildModTest implements FabricClientGameTest {
         send.accept(new Noclip(false));
         context.waitTicks(5);
         expect("collisions", false, context.<Boolean, RuntimeException>computeOnClient(client -> client.player.noPhysics));
+    }
+
+    /** Choosing a model, turning and sizing it, placing two, and changing one that stands there. */
+    private void placeModels(ClientGameTestContext context, Consumer<Object> send, int[] at) {
+        send.accept(new Datapoints(true, List.of(), List.of(datapoint("lamp", Datapoint.MODEL, Shape.PERSPECTIVE, Map.of("model", "lamp", "size", "2"), at, 0, 0, 4))));
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(3);
+        expect("the form of a model while another slot is chosen", null, context.computeOnClient(client -> client.gui.screen()));
+
+        context.getInput().pressKey(InputConstants.KEY_6);
+        context.waitForScreen(PickScreen.class);
+        expect("the search for models", new FindChoices(Datapoint.MODEL, "model", ""), take(context));
+        send.accept(new Choices(Datapoint.MODEL, "model", "", 3, List.of("bench", "lamp", "sign")));
+        context.waitTicks(5);
+        expect("the models, with those of this build first", List.of("lamp", "bench", "sign"), lines(context));
+        context.takeScreenshot("models");
+        clickLine(context, "sign");
+        context.runOnClient(client -> client.player.setXRot(50));
+        final Datapoint first = aimed(context);
+        expect("the model that is aimed", Map.of("model", "sign"), first.getProperties());
+        expect("a model that faces the player", 180F, first.getYaw());
+        context.takeScreenshot("model-new");
+        context.getInput().scroll(1);
+        expect("a turn", 195F, aimed(context).getYaw());
+        context.getInput().holdControl();
+        context.getInput().scroll(1);
+        final Datapoint larger = aimed(context);
+        context.getInput().releaseControl();
+        expect("a larger one", Map.of("model", "sign", "size", "1.1"), larger.getProperties());
+        context.takeScreenshot("model-aimed");
+        for (int click = 0; click < 2; click++) {
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            final PutDatapoint placed = (PutDatapoint) take(context);
+            expect("what is placed", larger, placed.getDatapoint());
+            send.accept(new DatapointAnswer(placed.getRequest(), null, null));
+            context.waitTicks(3);
+        }
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        expect("an empty hand", null, aimed(context));
+
+        context.runOnClient(client -> client.player.setXRot(10));
+        context.waitTicks(3);
+        context.takeScreenshot("model-marked");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_MIDDLE);
+        final Datapoint copy = aimed(context);
+        expect("the copy of a model", Map.of("model", "lamp", "size", "2"), copy.getProperties());
+        expect("the turn of the copy", 160F, copy.getYaw());
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        expect("an empty hand after the copy", null, aimed(context));
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitForScreen(DatapointScreen.class);
+        context.waitTicks(3);
+        context.takeScreenshot("model-form");
+        press(context, "Move");
+        expect("the model that moves", "lamp", aimed(context).getId());
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        final PutDatapoint moved = (PutDatapoint) take(context);
+        expect("the id of the model that moved", "lamp", moved.getDatapoint().getId());
+        send.accept(new DatapointAnswer(moved.getRequest(), null, null));
+        expect("an empty hand after a move", null, aimed(context));
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        expect("the model that goes", new RemoveDatapoint("lamp"), take(context));
+        send.accept(new Datapoints(true, List.of(), List.of()));
+        context.waitTicks(3);
+    }
+
+    /** What the server shows once the player holds still. */
+    private Datapoint aimed(ClientGameTestContext context) {
+        context.waitTicks(5);
+        AimModel last = (AimModel) take(context);
+        while (!received.isEmpty()) {
+            last = (AimModel) take(context);
+        }
+        return last.getModel();
     }
 
     /** What can be picked. */

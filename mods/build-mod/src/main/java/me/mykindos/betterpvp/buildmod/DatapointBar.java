@@ -12,9 +12,14 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-/** The bar with a slot for each shape, in the place of the hotbar. */
+/** The bar with a slot for each shape and one for models, in the place of the hotbar. */
 @UtilityClass
 class DatapointBar {
+
+    /** Behind the shapes, and a little away from them. */
+    static final int MODELS = Shape.values().length;
+    static final int SLOTS = MODELS + 1;
+    private static final int APART = 6;
 
     private static final int SLOT = 26;
     private static final int HEIGHT = 18;
@@ -60,18 +65,18 @@ class DatapointBar {
         graphics.centeredText(font, text, middle, y, PanelScreen.WHITE);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, Shape chosen, Component label) {
-        final int wide = Shape.values().length * (SLOT + GAP) - GAP;
+    static void extract(GuiGraphicsExtractor graphics, int chosen, Component label) {
+        final int wide = SLOTS * (SLOT + GAP) - GAP + APART;
         final int left = (graphics.guiWidth() - wide) / 2;
         final int top = graphics.guiHeight() - HEIGHT - 3;
         graphics.fill(left - 3, top - 3, left + wide + 3, top + HEIGHT + 3, PanelScreen.EDGE);
         graphics.fill(left - 2, top - 2, left + wide + 2, top + HEIGHT + 2, PanelScreen.IRON_SHADE);
-        for (Shape shape : Shape.values()) {
-            final int x = left + shape.ordinal() * (SLOT + GAP);
-            final boolean lit = shape == chosen;
+        for (int slot = 0; slot < SLOTS; slot++) {
+            final int x = left + slot * (SLOT + GAP) + (slot == MODELS ? APART : 0);
+            final boolean lit = slot == chosen;
             graphics.fill(x, top, x + SLOT, top + HEIGHT, lit ? PanelScreen.ORANGE : PanelScreen.EDGE);
             graphics.fill(x + 1, top + 1, x + SLOT - 1, top + HEIGHT - 1, lit ? CHOSEN_FILL : SLOT_FILL);
-            icon(graphics, shape.name().toLowerCase(Locale.ROOT), x + (SLOT - ICON) / 2, top + (HEIGHT - ICON) / 2);
+            icon(graphics, slot == MODELS ? "model" : Shape.values()[slot].name().toLowerCase(Locale.ROOT), x + (SLOT - ICON) / 2, top + (HEIGHT - ICON) / 2);
         }
         // Health and food show above the bar in survival
         final int labelY = Minecraft.getInstance().gameMode.canHurtPlayer() ? top - 35 : top - 16;

@@ -105,5 +105,9 @@
   "key.betterpvp-build.noclip": "Полёт сквозь блоки",
   "key.betterpvp-build.floor": "По центру на полу",
   "key.betterpvp-build.middle": "По центру блока",
-  "key.betterpvp-build.list": "Список точек данных"
+  "key.betterpvp-build.list": "Список точек данных",
+  "betterpvp-build.pick.model": "Выберите модель",
+  "betterpvp-build.bar.model": "Колесо: поворот, с Shift: размер",
+  "betterpvp-build.pick.models": "Все модели",
+  "betterpvp-build.shape.model": "Модель"
 }

@@ -65,6 +65,9 @@ final class DatapointTools {
     private boolean on;
     @Getter
     private Shape shape = Shape.POINT;
+    /** The slot after the shapes. */
+    private final ModelTool models = new ModelTool(this);
+    private boolean modelsChosen;
     /** The spots clicked so far, for a shape that takes more than one. */
     private final List<Vec3> drawn = new ArrayList<>();
     /** What the next place is for: one that moves, or a copy. Null for a new datapoint. */
@@ -93,12 +96,16 @@ final class DatapointTools {
                 return true;
             }
             final double amount = vertical == 0 ? -horizontal : vertical;
-            choose(Math.floorMod(shape.ordinal() - (int) Math.signum(amount), Shape.values().length));
+            if (modelsChosen && models.isHolding()) {
+                models.scroll(Minecraft.getInstance(), (int) Math.signum(amount));
+            } else {
+                choose(Math.floorMod(chosen() - (int) Math.signum(amount), DatapointBar.SLOTS));
+            }
             return false;
         });
         HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, hotbar -> (graphics, delta) -> {
             if (isOn(Minecraft.getInstance())) {
-                DatapointBar.extract(graphics, shape, label());
+                DatapointBar.extract(graphics, chosen(), label());
                 DatapointBar.extractTools(graphics, List.of(noclip, floor, middle, list));
             } else {
                 hotbar.extractRenderState(graphics, delta);
@@ -110,7 +117,14 @@ final class DatapointTools {
         return on && view.isShown(client);
     }
 
+    private int chosen() {
+        return modelsChosen ? DatapointBar.MODELS : shape.ordinal();
+    }
+
     private Component label() {
+        if (modelsChosen) {
+            return models.label();
+        }
         if (pending != null) {
             return Component.translatable("betterpvp-build.bar." + (pending.getId() == null ? "next" : "move"), view.nameOf(pending.toMessage()));
         }
@@ -144,12 +158,15 @@ final class DatapointTools {
             client.gui.setScreen(new DatapointsScreen(this, unfolded));
         }
         while (client.options.keyPickItem.consumeClick()) {
-            view.aimedAt(client).ifPresent(datapoint -> prepare(new DatapointDraft(datapoint, view.typeOf(datapoint)).copy()));
+            view.aimedAt(client).ifPresent(datapoint -> prepare(new DatapointDraft(datapoint, view.typeOf(datapoint)).copy(), datapoint.getYaw()));
         }
         for (int slot = 0; slot < client.options.keyHotbarSlots.length; slot++) {
             while (client.options.keyHotbarSlots[slot].consumeClick()) {
-                if (slot < Shape.values().length) {
+                if (slot < DatapointBar.SLOTS) {
                     choose(slot);
+                }
+                if (slot == DatapointBar.MODELS) {
+                    models.pick(client);
                 }
             }
         }
@@ -176,6 +193,7 @@ final class DatapointTools {
         on = false;
         saving = null;
         reset();
+        models.clear();
         forgetChoices();
     }
 
@@ -188,11 +206,15 @@ final class DatapointTools {
     private void reset() {
         drawn.clear();
         pending = null;
+        models.drop();
     }
 
     private void choose(int index) {
         reset();
-        shape = Shape.values()[index];
+        modelsChosen = index == DatapointBar.MODELS;
+        if (!modelsChosen) {
+            shape = Shape.values()[index];
+        }
     }
 
     private boolean canFinish() {
@@ -213,6 +235,10 @@ final class DatapointTools {
     }
 
     private void click(Minecraft client) {
+        if (modelsChosen) {
+            models.click(client);
+            return;
+        }
         drawn.add(spot(client));
         if (shape == Shape.POINT || shape == Shape.PERSPECTIVE || shape == Shape.BOX && drawn.size() == 2) {
             place(client);
@@ -248,6 +274,8 @@ final class DatapointTools {
             drawn.removeLast();
         } else if (pending != null) {
             pending = null;
+        } else if (models.isHolding()) {
+            models.drop();
         } else {
             view.aimedAt(client).ifPresent(datapoint -> client.gui.setScreen(new DatapointScreen(this, new DatapointDraft(datapoint, view.typeOf(datapoint)))));
         }
@@ -255,26 +283,33 @@ final class DatapointTools {
 
     /** Shows what a click would do. */
     void tick(Minecraft client) {
+        view.modelsShown = isOn(client) && modelsChosen;
+        models.tick(client, view.modelsShown);
         if (!isOn(client) || client.gui.screen() != null) {
             view.marked = null;
             return;
         }
-        view.marked = drawn.isEmpty() && pending == null ? view.aimedAt(client).map(Datapoint::getId).orElse(null) : null;
+        view.marked = drawn.isEmpty() && pending == null && !models.isHolding() ? view.aimedAt(client).map(Datapoint::getId).orElse(null) : null;
         final List<Vec3> positions = Stream.concat(drawn.stream(), Stream.of(spot(client))).toList();
-        if (shape != Shape.PERSPECTIVE) {
+        if (shape != Shape.PERSPECTIVE && !modelsChosen) {
             view.preview(shape, positions);
         }
     }
 
     void move(DatapointDraft draft) {
-        prepare(draft);
+        prepare(draft, draft.getYaw());
         Minecraft.getInstance().gui.setScreen(null);
     }
 
     /** Makes the next place one for this draft. */
-    private void prepare(DatapointDraft draft) {
-        choose(draft.getShape().ordinal());
-        pending = draft;
+    private void prepare(DatapointDraft draft, float yaw) {
+        if (draft.isModel()) {
+            choose(DatapointBar.MODELS);
+            models.take(draft, yaw);
+        } else {
+            choose(draft.getShape().ordinal());
+            pending = draft;
+        }
     }
 
     /** Makes the next datapoint one of a type, in the shape that is chosen if it can have that. */

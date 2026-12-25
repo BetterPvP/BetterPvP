@@ -24,8 +24,11 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Marker;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -105,25 +108,65 @@ class PlacedModels implements Listener {
         if (old == null && wanted.getId() != null) {
             return Optional.of(new DatapointChecks.Problem(null, Component.translatable("buildserver.model.gone")));
         }
-        final Optional<DatapointChecks.Problem> problem = checks.find(wanted, null, List.of());
+        final Optional<DatapointChecks.Problem> problem = check(wanted);
         if (problem.isPresent()) {
             return problem;
         }
-        final Map<String, String> properties = wanted.getProperties();
-        final float size = Float.parseFloat(properties.getOrDefault("size", "1"));
+        final Entity placed = modelOf(wanted).place(placeOf(world, wanted));
+        if (old != null) {
+            newer.put(old.getUniqueId(), placed.getUniqueId());
+            old.remove();
+        }
+        return Optional.empty();
+    }
+
+    /** Shows a builder what they are about to place, and nothing when it can't be placed. */
+    void aim(Player player, @Nullable Datapoint wanted) {
+        if (wanted == null || BuildNames.of(player.getWorld()).isEmpty() || !checks.isReadable(wanted) || !TYPE.getId().equals(wanted.getType())
+                || check(wanted).isPresent()) {
+            PlacedModel.stopAiming(plugin, player);
+        } else {
+            modelOf(wanted).aim(plugin, player, placeOf(player.getWorld(), wanted));
+        }
+    }
+
+    @EventHandler
+    public void onChangedWorld(PlayerChangedWorldEvent event) {
+        PlacedModel.stopAiming(plugin, event.getPlayer());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        PlacedModel.stopAiming(plugin, event.getPlayer());
+    }
+
+    private static Location placeOf(World world, Datapoint model) {
+        final Datapoint.Position at = model.getPositions().getFirst();
+        return new Location(world, at.getX(), at.getY(), at.getZ(), model.getYaw(), 0);
+    }
+
+    private static PlacedModel modelOf(Datapoint model) {
+        final Map<String, String> properties = model.getProperties();
+        return PlacedModel.builder().model(properties.get("model")).size(sizeOf(properties)).skin(properties.get("skin"))
+                .color(properties.get("color")).animation(properties.get("animation")).build();
+    }
+
+    private static float sizeOf(Map<String, String> properties) {
+        return Float.parseFloat(properties.getOrDefault("size", "1"));
+    }
+
+    private Optional<DatapointChecks.Problem> check(Datapoint model) {
+        final Optional<DatapointChecks.Problem> problem = checks.find(model, null, List.of());
+        if (problem.isPresent()) {
+            return problem;
+        }
+        final Map<String, String> properties = model.getProperties();
+        final float size = sizeOf(properties);
         if (size < SMALLEST || size > LARGEST) {
             return invalid("size");
         }
         if (properties.containsKey("color") && ModelColors.parse(properties.get("color")).isEmpty()) {
             return invalid("color");
-        }
-        final Datapoint.Position at = wanted.getPositions().getFirst();
-        final Entity placed = PlacedModel.builder().model(properties.get("model")).size(size).skin(properties.get("skin"))
-                .color(properties.get("color")).animation(properties.get("animation")).build()
-                .place(new Location(world, at.getX(), at.getY(), at.getZ(), wanted.getYaw(), 0));
-        if (old != null) {
-            newer.put(old.getUniqueId(), placed.getUniqueId());
-            old.remove();
         }
         return Optional.empty();
     }

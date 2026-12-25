@@ -61,9 +61,13 @@ final class DatapointDraft {
         this.name = name;
     }
 
-    /** One that is saved as a model stays one, and nothing else that is saved becomes one. */
+    boolean isModel() {
+        return isModel(type);
+    }
+
+    /** Models have a slot of their own, so one stays a model and nothing else becomes one. */
     boolean canBecome(@Nullable DatapointType type) {
-        return id == null || isModel(type) == isModel(this.type);
+        return isModel(type) == isModel();
     }
 
     private static boolean isModel(@Nullable DatapointType type) {

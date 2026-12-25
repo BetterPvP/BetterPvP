@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import me.mykindos.betterpvp.buildmod.protocol.AimModel;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
@@ -70,13 +71,14 @@ class ModMessages implements PluginMessageListener, Listener {
     private final DatapointEditor datapoints;
     private final PropertyValues values;
     private final Movement movement;
+    private final PlacedModels models;
 
     @Inject
     ModMessages(BuildServerPlugin plugin, Builds builds, LivePlaces live, BuildEntrance entrance, UploadReceiver receiver,
                 UploadLibrary library, Clipboards clipboards, Visits visits, Publisher publisher,
                 StructureWorlds structures, StructureList structureList, StructurePublisher structurePublisher,
                 PlotEditor plotEditor, DatapointCatalog datapointCatalog, DatapointEditor datapoints, PropertyValues values,
-                Movement movement) {
+                Movement movement, PlacedModels models) {
         this.plugin = plugin;
         this.builds = builds;
         this.live = live;
@@ -94,6 +96,7 @@ class ModMessages implements PluginMessageListener, Listener {
         this.datapoints = datapoints;
         this.values = values;
         this.movement = movement;
+        this.models = models;
     }
 
     void register() {
@@ -116,6 +119,7 @@ class ModMessages implements PluginMessageListener, Listener {
             }
             case FindDatapoints find -> datapoints.show(player);
             case PutDatapoint put -> datapoints.put(player, put);
+            case AimModel aim -> models.aim(player, aim.getModel());
             case RemoveDatapoint remove -> datapoints.remove(player, remove.getId());
             case FindChoices find when find.getSearch() != null -> send(player, values.find(find));
             case GoTo go when go.getId() != null -> movement.goTo(player, go.getId());

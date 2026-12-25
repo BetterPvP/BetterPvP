@@ -105,5 +105,9 @@
   "key.betterpvp-build.noclip": "블록 통과 비행",
   "key.betterpvp-build.floor": "바닥 중앙에 서기",
   "key.betterpvp-build.middle": "블록 중앙에 서기",
-  "key.betterpvp-build.list": "데이터 포인트 목록"
+  "key.betterpvp-build.list": "데이터 포인트 목록",
+  "betterpvp-build.pick.model": "모델 선택",
+  "betterpvp-build.bar.model": "휠로 회전, Shift로 크기 조절",
+  "betterpvp-build.pick.models": "모든 모델",
+  "betterpvp-build.shape.model": "모델"
 }

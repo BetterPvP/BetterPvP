@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Random;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -101,7 +102,10 @@ public final class BuildModTest implements FabricClientGameTest {
             expect("buttons in singleplayer", List.of(), labels(context));
         }
 
-        try (TestDedicatedServerContext server = context.worldBuilder().createServer()) {
+        // The server waits for the client, and a slow machine can need a minute for one frame
+        final Properties settings = new Properties();
+        settings.setProperty("max-tick-time", "-1");
+        try (TestDedicatedServerContext server = context.worldBuilder().createServer(settings)) {
             try (TestDedicatedServerConnection connection = server.connect()) {
                 connection.waitForChunksRender();
                 expect("a hello", new Hello(Hello.PROTOCOL), take(context));

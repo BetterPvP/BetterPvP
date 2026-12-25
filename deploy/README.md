@@ -56,7 +56,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 | `SERVER_MEMORY` | `3Gi` | Memory limit of each Paper server |
 | `SERVER_MEMORY_REQUEST` | `2200Mi` | Memory the scheduler sets aside for each Paper server |
 | `NODE_MEMORY` | host RAM less 6 GB | Memory of the k3d node, for example `24g`. The node evicts pods when less than 1 GB is free. Applies only when `up.sh` creates the cluster |
-| `ROLES` | `spawn resource camp dungeon event` | The role fleets to run. The others are stopped |
+| `ROLES` | `spawn resource camp dungeon event build` | The role fleets to run. The others are stopped |
 | `BUFFER_MAX` | | The most servers any role's autoscaler may run, for a small machine |
 | `PUBLIC_ADDRESS` | `betterpvp.net` | Where players join, as a host or `host:port`. Outdated proxies move their players there instead of disconnecting them, see [Outdated servers](#outdated-servers) |
 | `CLUSTER` | `bpvp` | The k3d cluster name |
@@ -151,7 +151,7 @@ deploy/dev.sh reset camp    # back to the jars of the image
 
 `POSTGRES=managed` points every service and server at a managed Postgres, and the cluster runs no Postgres of its own. On DigitalOcean:
 
-1. Create the databases `betterpvp` and `ledger` and a user for the network.
+1. Create the databases `betterpvp` and `ledger` and a user for the network. For the build server, also create the database `luckperms` with a user of its own.
 2. Add a connection pool for each database in Transaction mode, named after the database and using that user.
 3. Add the cluster's nodes to the database's trusted sources.
 4. Put the pools' host, port, user and password in the `postgres-managed` secret. Both pools share the host and port.
@@ -164,7 +164,15 @@ kubectl -n bpvp create secret generic postgres-managed --from-literal=host=<pool
 POSTGRES=managed deploy/up.sh
 ```
 
-Save the password with the team's secrets. Every connection uses `sslmode=require` and `prepareThreshold=0`. Data already in the cluster's Postgres is not copied over.
+LuckPerms listens for changes, which a pool in Transaction mode can't pass on, so it connects to the database itself:
+
+```bash
+read -rs LUCKPERMS_PASSWORD
+kubectl -n bpvp create secret generic luckperms --type=kubernetes.io/basic-auth --from-literal=address=<database host>:<port> \
+  --from-literal=username=<luckperms user> --from-literal=password="$LUCKPERMS_PASSWORD"
+```
+
+Save the passwords with the team's secrets. Every other connection uses `sslmode=require` and `prepareThreshold=0`. Data already in the cluster's Postgres is not copied over.
 
 Everything works through the pool, the migrations included. Published content and resource pack releases reach the servers and proxies as notices on NATS, sent by whichever server holds the release watch, which reads Postgres every few seconds.
 
@@ -183,6 +191,7 @@ Everything works through the pool, the migrations included. Published content an
 | `camp` | camp | 1 ready spare, up to 100 |
 | `dungeon` | dungeon | 1 ready spare, up to 20 |
 | `event` | event | 0. Set to 1 when an event is scheduled |
+| `build` | build | 0. Placement starts one when a builder types `/server build` |
 
 ```bash
 kubectl -n bpvp scale fleet event --replicas 1
@@ -325,6 +334,41 @@ Staff (Helper and up) move with `/server <label or GameServer name>`. Placement 
 ```bash
 kubectl -n bpvp get gameservers -L agones.dev/sdk-label
 ```
+
+## The build server
+
+Builders work on a server of role `build`, see [docs/systems/build-server.md](../docs/systems/build-server.md). LuckPerms on the proxies and on that server decides who gets in, and Core ranks count for nothing there. It has its own database, `luckperms`, and `up.sh` makes its login in the `luckperms` secret.
+
+A proxy installs LuckPerms when it starts, and only when the secret is there and the database answers. So on a box from before the secret, and on a new box once Postgres is up, run `up.sh` and then restart the proxies. That disconnects their players:
+
+```bash
+kubectl -n bpvp delete pods -l app.kubernetes.io/component=proxy
+```
+
+Until then nobody can use the build server, and everything else works as usual.
+
+Set the groups up once, in the console of a build server, since a proxy's console takes no input:
+
+```bash
+kubectl -n bpvp scale fleet build --replicas 1
+kubectl -n bpvp get gameservers -l betterpvp.net/role=build
+kubectl -n bpvp attach -i <server> -c minecraft-server   # Ctrl+C leaves the server running
+```
+
+```
+lp creategroup builder
+lp group builder permission set betterpvp.build.join true
+lp group builder permission set worldedit.* true
+lp group builder permission set voxelsniper.* true
+lp group builder permission set mapper.use true
+lp creategroup leadbuilder
+lp group leadbuilder parent add builder
+lp creategroup administrator
+lp group administrator parent add leadbuilder
+lp group administrator permission set betterpvp.build.send true
+```
+
+`lp user <name> parent add builder` then lets someone build. It counts at once on every proxy and on the build server. Finish with `kubectl -n bpvp scale fleet build --replicas 0`.
 
 ## Look around
 

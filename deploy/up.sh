@@ -166,6 +166,17 @@ if [[ $postgres == managed ]]; then
   done
   echo "managed Postgres secret found"
 fi
+# LuckPerms' login is made once here for the cluster's Postgres. Its password never leaves the cluster.
+if ! kubectl -n "$NS" get secret luckperms >/dev/null 2>&1; then
+  if [[ $postgres == managed ]]; then
+    echo "there is no luckperms secret, so nobody can use the build server (deploy/README.md)" >&2
+  else
+    kubectl -n "$NS" create secret generic luckperms --type=kubernetes.io/basic-auth \
+      --from-literal=address=postgres-rw:5432 --from-literal=username=luckperms \
+      --from-literal=password="$(head -c 24 /dev/urandom | base64 | tr -d '/+=')" >/dev/null
+    echo "luckperms login made"
+  fi
+fi
 # Grafana's admin password is made once here and never leaves the cluster.
 if ! kubectl -n monitoring get secret grafana-admin >/dev/null 2>&1; then
   kubectl -n monitoring create secret generic grafana-admin --from-literal=admin-user=admin \

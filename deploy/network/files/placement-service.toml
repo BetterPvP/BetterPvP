@@ -48,6 +48,15 @@ fleet = "event"
 counter = "players"
 scale_from_zero = true
 
+# The server builders work on. A rollout leaves a running one alone, since two at once would each have their own copy of
+# a build. The next one started runs the new version. One that nobody asks for any more while it starts is stopped.
+[fleets.build]
+fleet = "build"
+counter = "players"
+scale_from_zero = true
+replace_on_rollout = false
+unwanted_after_seconds = 300
+
 # A server whose heap after GC (as a share of its most) or average milliseconds per tick reaches soft is given no new
 # players or sites. At hard it takes no players at all. A server that has not reported for report_ttl_seconds is open.
 [full]

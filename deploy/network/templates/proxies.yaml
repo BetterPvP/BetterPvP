@@ -83,6 +83,7 @@ spec:
                 key: password
           - name: BPVP_DB_PARAMS
             value: {{ include "network.dbParams" . }}
+          {{- include "network.luckPerms" . | nindent 10 }}
         resources:
           requests:
             memory: 384Mi

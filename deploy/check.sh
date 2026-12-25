@@ -21,10 +21,10 @@ fi
 
 [[ $TARGET == k3d ]] && kubectl config use-context "k3d-$CLUSTER" >/dev/null
 
-# Ready game servers each fleet needs: the proxies, then a server per role in ROLES. Event starts at none.
-declare -A want=([proxy]=2 [spawn]=1 [resource]=1 [camp]=1 [dungeon]=1 [event]=0)
+# Ready game servers each fleet needs: the proxies, then a server per role in ROLES. Event and build start at none.
+declare -A want=([proxy]=2 [spawn]=1 [resource]=1 [camp]=1 [dungeon]=1 [event]=0 [build]=0)
 deadline=$(( $(date +%s) + TIMEOUT ))
-for fleet in proxy ${ROLES:-spawn resource camp dungeon event}; do
+for fleet in proxy ${ROLES:-spawn resource camp dungeon event build}; do
   while true; do
     ready=$(kubectl -n "$NS" get fleet "$fleet" -o jsonpath='{.status.readyReplicas}' 2>/dev/null || true)
     allocated=$(kubectl -n "$NS" get fleet "$fleet" -o jsonpath='{.status.allocatedReplicas}' 2>/dev/null || true)
@@ -49,8 +49,9 @@ for gs in $(kubectl -n "$NS" get gameservers -l betterpvp.net/role -o name); do
 done
 echo "ok: every server declares the players and camp-slots counters"
 
-# A server can be Ready with a BetterPvP plugin broken, so each server's log must show Core running.
-for gs in $(kubectl -n "$NS" get gameservers -l betterpvp.net/role -o name); do
+# A server can be Ready with a BetterPvP plugin broken, so each server's log must show Core running. The build server
+# has no Core.
+for gs in $(kubectl -n "$NS" get gameservers -l 'betterpvp.net/role,betterpvp.net/role!=build' -o name); do
   log=$(kubectl -n "$NS" logs "${gs#*/}" -c minecraft-server 2>/dev/null || true)
   if grep -E "Error occurred while enabling (Core|Clans|Champions|Shops|Progression|Dungeons|Events|Store) " <<<"$log"; then
     echo "FAIL: a BetterPvP plugin did not start on ${gs#*/}" >&2

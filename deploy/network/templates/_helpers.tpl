@@ -18,3 +18,20 @@ sslmode=require&prepareThreshold=0
 sslmode=prefer
 {{- end }}
 {{- end }}
+
+{{- /* Who may use the build server. LuckPerms has a database and a login of its own, and reads these itself. */ -}}
+{{- define "network.luckPerms" -}}
+- name: LUCKPERMS_STORAGE_METHOD
+  value: postgresql
+- name: LUCKPERMS_DATA_DATABASE
+  value: luckperms
+- name: LUCKPERMS_DATA_ADDRESS
+  valueFrom:
+    secretKeyRef: {name: luckperms, key: address, optional: true}
+- name: LUCKPERMS_DATA_USERNAME
+  valueFrom:
+    secretKeyRef: {name: luckperms, key: username, optional: true}
+- name: LUCKPERMS_DATA_PASSWORD
+  valueFrom:
+    secretKeyRef: {name: luckperms, key: password, optional: true}
+{{- end }}

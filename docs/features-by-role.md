@@ -111,7 +111,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ProtectionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ResourceNodesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | SailingFeature | ✓ | ✓ | ✓ |  |  | |
-| ShipsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ShipsFeature | ✓ | ✓ | ✓ |  |  | |
 | SpawnCannonFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, ModelEngine |
 | TerrainFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | TrainingMineFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |

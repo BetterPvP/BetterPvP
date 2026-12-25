@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import org.bukkit.World;
 
@@ -38,6 +39,14 @@ class MapperFiles {
             }
         }
         return names;
+    }
+
+    /** The tags of all datapoints together. */
+    static Stream<String> tagsIn(Path world) throws IOException {
+        final Path file = world.resolve(DATAPOINTS);
+        return Files.notExists(file) ? Stream.empty() : JsonParser.parseString(Files.readString(file)).getAsJsonArray().asList().stream()
+                .map(datapoint -> datapoint.getAsJsonObject().getAsJsonObject("options")).filter(options -> options != null && options.has("tags"))
+                .flatMap(options -> options.getAsJsonArray("tags").asList().stream()).map(JsonElement::getAsString);
     }
 
     /** Every datapoint of a world, as Mapper last saved them. */

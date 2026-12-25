@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.buildmod.protocol;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import lombok.Value;
 import me.mykindos.betterpvp.datapoint.Shape;
 
@@ -11,6 +12,10 @@ public class Datapoint {
 
     /** The type of a model that stands in the build. It is part of the world and can't become a datapoint, or the other way round. */
     public static final String MODEL = "model";
+    /** The type of a decoration that the game puts up by itself. */
+    public static final String PROP = "prop";
+    /** What a prop can have that a model has too. */
+    private static final Set<String> LOOKS = Set.of("model", "skin", "size", "color", "idle");
 
     /** Null for one that isn't placed yet. */
     String id;
@@ -29,6 +34,11 @@ public class Datapoint {
     float pitch;
     /** What is filled in, by key. One that is only there or not has an empty value. */
     Map<String, String> properties;
+
+    /** Whether this is a prop that is only there to look at, so that a {@link #MODEL} can take its place. */
+    public boolean canBecomeModel() {
+        return PROP.equals(type) && properties.containsKey("model") && LOOKS.containsAll(properties.keySet());
+    }
 
     @Value
     public static class Position {

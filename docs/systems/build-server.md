@@ -240,6 +240,20 @@ a marker in the player's metadata that is never added to the world (`PlacedModel
 
 The build server has every model in the asset store. The game servers have those that `docker/server/models.json` lists.
 
+### Props
+
+A `prop` is a datapoint that the game puts up with code, because it can have a label, clicks, sounds, particles and motion.
+`PropModels` shows the model of every prop in a build. Its markers are never added to the world, and `PlacedModel#show` keeps
+them in the world's metadata, where `modeldrawer` looks four times a second. So they can't be saved, published or copied.
+
+A prop with nothing but a model, skin, size, colour and resting pose can become a placed model
+(`Datapoint#canBecomeModel`). Its form has a button for that, and the list of datapoints (C) has one for all of them, which
+takes a second click (`TurnIntoModels`). `DatapointEditor` removes the datapoint and places the model where it was. A resting
+pose becomes the animation. Without one a model plays its animation `idle` if it has that, in both. What the scripts in an
+animation do, such as sounds at a hammer blow, only a prop has. There is no way back but an older version of the build.
+
+### In structures
+
 A structure file holds the models on the plot as datapoints with the name `placed_model` (`PlacedModel#toTags`), so they turn
 with the structure like any datapoint. One right on an outer face of the plot belongs to it too. They count as a change of the
 plot, and stand on it as markers again when a published structure gets a plot. On the game servers `StructureModels` puts them
@@ -256,7 +270,7 @@ placed in this build. Those needs come from `places.json`, and what is placed fr
 mod greys out its button while one is missing, and the server refuses such a build too.
 
 The same goes for a model that is placed in the build and that players wouldn't see. `UsedModels` finds the names of all placed
-models in the saved world, and `ModelSources` says which of them no group of models in the asset store has, or the resource
+models in the saved world and of those that props and residents have, and `ModelSources` says which of them no group of models in the asset store has, or the resource
 pack lacks. `PackModels` reads the pack's own list of models from the pack server that `pack-manifest` in the config names.
 When that server doesn't answer, only the asset store is checked. A structure with such a model has the state `no-model`, and is
 left out when the others are published.

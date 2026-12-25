@@ -52,6 +52,7 @@ import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
 import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
+import me.mykindos.betterpvp.buildmod.protocol.TurnIntoModels;
 import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
 import me.mykindos.betterpvp.buildmod.protocol.Structures;
@@ -165,6 +166,10 @@ public final class BuildModTest implements FabricClientGameTest {
                 DatapointType.builder().id(Datapoint.MODEL).name("Model").group("Models").shape(Shape.PERSPECTIVE)
                         .property(DatapointProperty.of("model", DatapointProperty.Kind.MODEL, "Model", "What it looks like").require())
                         .property(DatapointProperty.of("size", DatapointProperty.Kind.NUMBER, "Size", "How large")).build(),
+                DatapointType.builder().id(Datapoint.PROP).name("Prop").group("General").shape(Shape.PERSPECTIVE)
+                        .property(DatapointProperty.of("model", DatapointProperty.Kind.MODEL, "Model", "What it looks like"))
+                        .property(DatapointProperty.of("size", DatapointProperty.Kind.NUMBER, "Size", "How large"))
+                        .property(DatapointProperty.of("name", DatapointProperty.Kind.TEXT, "Name", "Label above it")).build(),
                 DatapointType.builder().id("broken").build())));
         final Datapoint ada = datapoint("1", "npc", Shape.PERSPECTIVE, Map.of("name", "Ada"), at, 3, 0, 6);
         send.accept(new Datapoints(true, List.of(), List.of(ada, datapoint("2", "npc", Shape.POINT, Map.of("name", "Tovan"), at, 5, 0, 8),
@@ -336,6 +341,7 @@ public final class BuildModTest implements FabricClientGameTest {
 
         useTools(context, send, at);
         placeModels(context, send, at);
+        turnProps(context, send, at);
 
         context.getInput().pressKey(InputConstants.KEY_B);
         context.waitTicks(3);
@@ -416,6 +422,42 @@ public final class BuildModTest implements FabricClientGameTest {
         send.accept(new Noclip(false));
         context.waitTicks(5);
         expect("collisions", false, context.<Boolean, RuntimeException>computeOnClient(client -> client.player.noPhysics));
+    }
+
+    /** Making models of one prop and of all that can be one. */
+    private void turnProps(ClientGameTestContext context, Consumer<Object> send, int[] at) {
+        send.accept(new Datapoints(true, List.of(), List.of(datapoint("barrel", Datapoint.PROP, Shape.PERSPECTIVE, Map.of("model", "barrel", "size", "2"), at, 0, 0, 4),
+                datapoint("bench", Datapoint.PROP, Shape.PERSPECTIVE, Map.of("model", "bench"), at, 6, 0, 4),
+                datapoint("board", Datapoint.PROP, Shape.PERSPECTIVE, Map.of("model", "board", "name", "Notices"), at, -6, 0, 4))));
+        context.getInput().pressKey(InputConstants.KEY_2);
+        context.waitTicks(5);
+        context.takeScreenshot("props");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitForScreen(DatapointScreen.class);
+        context.waitTicks(3);
+        context.takeScreenshot("prop-form");
+        // What isn't saved yet would be lost
+        typeInto(context, 0, "3");
+        expect("the button for a prop that changed", false, context.<Boolean, RuntimeException>computeOnClient(client -> fields(client)
+                .filter(field -> field.getMessage().getString().equals("Turn into a model")).findAny().orElseThrow().active));
+        press(context, "Cancel");
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitForScreen(DatapointScreen.class);
+        context.waitTicks(3);
+        pressInForm(context, "Turn into a model");
+        expect("one prop", new TurnIntoModels("barrel"), take(context));
+
+        context.getInput().pressKey(InputConstants.KEY_C);
+        context.waitForScreen(DatapointsScreen.class);
+        context.waitTicks(3);
+        context.takeScreenshot("props-list");
+        press(context, "Turn 2 props into models");
+        expect("one click on all", List.of(), List.copyOf(received));
+        press(context, "Really turn them");
+        expect("all props", new TurnIntoModels(null), take(context));
+        send.accept(new Datapoints(true, List.of(), List.of()));
+        context.waitTicks(3);
     }
 
     /** Choosing a model, turning and sizing it, placing two, and changing one that stands there. */

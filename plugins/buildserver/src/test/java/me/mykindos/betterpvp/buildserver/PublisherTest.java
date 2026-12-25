@@ -329,6 +329,11 @@ class PublisherTest {
         tell(new Press(Press.PUBLISH));
         assertEquals(List.of(new MissingModel("old_lamp", MissingModel.UNPUBLISHED)), ((PublishOptions) sent.getLast()).getMissingModels());
 
+        // The game shows the model of a prop from its datapoint
+        Files.writeString(folder().resolve("dataPoints.json"), "[{\"@ctype\": \"PerspectiveRegion\", \"name\": \"prop\", \"options\": {\"tags\": [\"id:1\", \"Model: dock lamp\", \"skin:sign\"]}}]");
+        tell(new Press(Press.PUBLISH));
+        assertEquals(List.of("dock lamp", "old_lamp"), ((PublishOptions) sent.getLast()).getMissingModels().stream().map(MissingModel::getName).toList());
+
         final int versions = assets.versions.size();
         tell(new PublishBuild("New spawn", null));
         assertEquals("buildserver.publish.model-unpublished", lastMessage());

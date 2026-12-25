@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.buildserver;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -16,15 +15,17 @@ import me.mykindos.betterpvp.structure.Schematic;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 
-/** The names of the models that are placed in something, and of those whose look they take. */
+/** The names of the models that are placed in something or that a datapoint in it names, and of those whose look they take. */
 @UtilityClass
 class UsedModels {
 
     private static final Pattern REGION = Pattern.compile("r\\.(-?\\d+)\\.(-?\\d+)\\.mca");
+    /** How datapoints name one, the ones of placed models in a structure too. */
+    private static final Pattern TAG = Pattern.compile("\\s*(?:model|skin)\\s*:\\s*(\\S|\\S.*\\S)\\s*", Pattern.CASE_INSENSITIVE);
 
     /** Those in the folder of a build, wherever they are in it. */
     static Set<String> in(Path build) throws IOException {
-        final Set<String> names = new TreeSet<>();
+        final Set<String> names = MapperFiles.tagsIn(build).flatMap(UsedModels::named).collect(Collectors.toCollection(TreeSet::new));
         final Path entities = build.resolve("entities");
         if (!Files.isDirectory(entities)) {
             return names;
@@ -45,10 +46,14 @@ class UsedModels {
         return Stream.of(PlacedModel.MODEL, PlacedModel.SKIN).map(key -> data.getString(key.toString())).filter(name -> !name.isEmpty());
     }
 
+    /** The model in a tag, if it has one. */
+    private static Stream<String> named(String tag) {
+        final Matcher model = TAG.matcher(tag);
+        return model.matches() ? Stream.of(model.group(1)) : Stream.empty();
+    }
+
     static Set<String> in(Schematic structure) {
-        return structure.getRegions().stream().filter(datapoint -> datapoint.getName().equals(PlacedModel.DATAPOINT))
-                .flatMap(datapoint -> PlacedModel.ofTags(datapoint.getTags()).stream())
-                .flatMap(model -> Stream.of(model.getModel(), model.getSkin())).filter(Objects::nonNull)
+        return structure.getRegions().stream().flatMap(datapoint -> datapoint.getTags().stream()).flatMap(UsedModels::named)
                 .collect(Collectors.toCollection(TreeSet::new));
     }
 }

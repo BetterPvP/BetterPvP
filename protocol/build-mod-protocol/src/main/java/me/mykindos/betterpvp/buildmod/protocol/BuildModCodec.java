@@ -53,7 +53,8 @@ public final class BuildModCodec {
             Map.entry("go-to", GoTo.class),
             Map.entry("center", Center.class),
             Map.entry("noclip", Noclip.class),
-            Map.entry("aim-model", AimModel.class));
+            Map.entry("aim-model", AimModel.class),
+            Map.entry("turn-into-models", TurnIntoModels.class));
 
     private BuildModCodec() {
     }

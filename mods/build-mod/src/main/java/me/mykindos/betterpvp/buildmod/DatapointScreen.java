@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -24,8 +25,12 @@ final class DatapointScreen extends PanelScreen {
     private final DatapointTools tools;
     private final DatapointPicks picks;
     private final DatapointDraft draft;
+    /** What it was when the screen opened. */
+    private final Datapoint before;
     private DatapointForm form;
     private Button save;
+    /** Null for a datapoint that can't become a model. */
+    private @Nullable Button turn;
     /** What the server said is wrong, and with which property. */
     private @Nullable String problem;
     private @Nullable String wrong;
@@ -37,6 +42,7 @@ final class DatapointScreen extends PanelScreen {
         super(Component.translatable("betterpvp-build.shape." + (draft.isModel() ? "model" : draft.getShape().name().toLowerCase(Locale.ROOT))), 338, 312);
         this.tools = tools;
         this.draft = draft;
+        this.before = draft.toMessage();
         this.picks = new DatapointPicks(this, tools, draft);
     }
 
@@ -93,6 +99,11 @@ final class DatapointScreen extends PanelScreen {
         final Component add = Component.translatable("betterpvp-build.datapoint.add");
         rows.add(new DatapointForm.Row(Component.empty(), WHITE, List.of(Button.builder(add, button -> minecraft.gui.setScreen(picks.properties()))
                 .size(DatapointForm.FIELD, ROW).build())));
+        turn = draft.getId() == null || !before.canBecomeModel() ? null
+                : Button.builder(Component.translatable("betterpvp-build.datapoint.turn"), button -> tools.turnIntoModels(draft.getId())).size(DatapointForm.FIELD, ROW).build();
+        if (turn != null) {
+            rows.add(new DatapointForm.Row(Component.empty(), WHITE, List.of(turn)));
+        }
         form.replaceEntries(rows);
         update();
     }
@@ -134,6 +145,10 @@ final class DatapointScreen extends PanelScreen {
     private void update() {
         final int left = draft.left();
         save.active = left == 0 && !saving;
+        if (turn != null) {
+            // The server turns what is saved
+            turn.active = draft.toMessage().equals(before);
+        }
         save.setMessage(left == 0 ? Component.translatable("betterpvp-build.datapoint.save") : Component.translatable("betterpvp-build.datapoint.left", left));
     }
 

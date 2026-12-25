@@ -44,7 +44,7 @@ class PlacedModels implements Listener {
             .property(DatapointProperty.of("size", Kind.NUMBER, "Size", "How many times as large as it was made, up to 16"))
             .property(DatapointProperty.of("skin", Kind.MODEL, "Skin", "The model whose look it takes"))
             .property(DatapointProperty.of("color", Kind.COLOR, "Colour", "Hex or a colour name, for all of it or as bone=colour"))
-            .property(DatapointProperty.of("animation", Kind.TEXT, "Animation", "What it plays all the time"))
+            .property(DatapointProperty.of("animation", Kind.TEXT, "Animation", "What it plays all the time, idle if this is empty"))
             .build();
     private static final float SMALLEST = 0.05F;
     private static final float LARGEST = 16;
@@ -112,7 +112,7 @@ class PlacedModels implements Listener {
         if (problem.isPresent()) {
             return problem;
         }
-        final Entity placed = modelOf(wanted).place(placeOf(world, wanted));
+        final Entity placed = placedOf(wanted).place(placeOf(world, wanted));
         if (old != null) {
             newer.put(old.getUniqueId(), placed.getUniqueId());
             old.remove();
@@ -126,7 +126,7 @@ class PlacedModels implements Listener {
                 || check(SavedDatapoints.tidy(wanted, TYPE)).isPresent()) {
             PlacedModel.stopAiming(plugin, player);
         } else {
-            modelOf(SavedDatapoints.tidy(wanted, TYPE)).aim(plugin, player, placeOf(player.getWorld(), wanted));
+            placedOf(SavedDatapoints.tidy(wanted, TYPE)).aim(plugin, player, placeOf(player.getWorld(), wanted));
         }
     }
 
@@ -140,12 +140,12 @@ class PlacedModels implements Listener {
         PlacedModel.stopAiming(plugin, event.getPlayer());
     }
 
-    private static Location placeOf(World world, Datapoint model) {
+    static Location placeOf(World world, Datapoint model) {
         final Datapoint.Position at = model.getPositions().getFirst();
         return new Location(world, at.getX(), at.getY(), at.getZ(), model.getYaw(), 0);
     }
 
-    private static PlacedModel modelOf(Datapoint model) {
+    static PlacedModel placedOf(Datapoint model) {
         final Map<String, String> properties = model.getProperties();
         return PlacedModel.builder().model(properties.get("model")).size(sizeOf(properties)).skin(properties.get("skin"))
                 .color(properties.get("color")).animation(properties.get("animation")).build();
@@ -155,7 +155,8 @@ class PlacedModels implements Listener {
         return Float.parseFloat(properties.getOrDefault("size", "1"));
     }
 
-    private Optional<DatapointChecks.Problem> check(Datapoint model) {
+    /** What keeps a model from being placed. */
+    Optional<DatapointChecks.Problem> check(Datapoint model) {
         final Optional<DatapointChecks.Problem> problem = checks.find(model, null, List.of());
         if (problem.isPresent()) {
             return problem;

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
@@ -48,6 +49,7 @@ import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
+import me.mykindos.betterpvp.buildmod.protocol.TurnIntoModels;
 import me.mykindos.betterpvp.datapoint.Shape;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import net.kyori.adventure.text.Component;
@@ -481,6 +483,73 @@ class DatapointsTest {
         assertTrue(PlacedModel.aimedBy(mira).isEmpty());
         say(mira, new AimModel(model(null, Map.of("model", "skin_farmer"))));
         assertTrue(PlacedModel.aimedBy(mira).isEmpty());
+    }
+
+    private static Datapoint prop(Map<String, String> properties, double x) {
+        return datapoint("prop", Shape.PERSPECTIVE, properties, x, 64, 0.5);
+    }
+
+    private static List<PlacedModel> shownIn(World world) {
+        return PlacedModel.shownIn(world).stream().map(marker -> PlacedModel.of(marker).orElseThrow()).toList();
+    }
+
+    @Test
+    @DisplayName("of props show their model, which is never part of the world")
+    void propModels() {
+        final World world = mira.getWorld();
+        final Datapoint lantern = place(prop(Map.of("model", "skin_farmer", "idle", "glow", "size", "2", "sound", "block.fire.ambient"), 0.5));
+        place(prop(Map.of("name", "Hotspot"), 3.5));
+        final PlacedModel look = PlacedModel.builder().model("skin_farmer").size(2).animation("glow").build();
+        assertEquals(List.of(look), shownIn(world));
+        final Marker marker = PlacedModel.shownIn(world).getFirst();
+        assertEquals(new Location(world, 0.5, 64, 0.5, 90, 0), marker.getLocation());
+
+        // Nothing flickers when another datapoint changes
+        place(berth("north"));
+        assertSame(marker, PlacedModel.shownIn(world).getFirst());
+        place(with(lantern, Map.of("model", "skin_farmer")));
+        assertEquals(List.of(PlacedModel.builder().model("skin_farmer").build()), shownIn(world));
+        say(mira, new RemoveDatapoint(lantern.getId()));
+        assertEquals(List.of(), shownIn(world));
+        assertTrue(world.getEntitiesByClass(Marker.class).isEmpty());
+    }
+
+    @Test
+    @DisplayName("of props that only show a model can become placed models that look the same")
+    void turned() {
+        final World world = mira.getWorld();
+        final Datapoint one = place(prop(Map.of("model", "skin_farmer", "skin", "skin_farmer", "size", "1.5", "color", "red", "idle", "wave"), 0.5));
+        final Datapoint clicked = place(prop(Map.of("model", "skin_farmer", "interact", "market"), 1.5));
+        place(prop(Map.of("model", "skin_farmer"), 2.5));
+        place(prop(Map.of("model", "skin_farmer"), 3.5));
+
+        say(mira, new TurnIntoModels(clicked.getId()));
+        assertEquals(4, MapperFiles.allDatapoints(world).size());
+        toTheo.clear();
+        say(mira, new TurnIntoModels(one.getId()));
+        assertEquals(new DatapointRemoved(one.getId()), last(toTheo, DatapointRemoved.class));
+        assertEquals(3, MapperFiles.allDatapoints(world).size());
+        final Marker marker = world.getEntitiesByClass(Marker.class).iterator().next();
+        assertEquals(PlacedModel.builder().model("skin_farmer").skin("skin_farmer").size(1.5F).color("red").animation("wave").build(), PlacedModel.of(marker).orElseThrow());
+        assertEquals(new Location(world, 0.5, 64, 0.5, 90, 0), marker.getLocation());
+
+        say(mira, new TurnIntoModels(null));
+        assertEquals(Component.translatable("buildserver.datapoint.turned", NamedTextColor.GREEN, Component.text("2")), lastMessage());
+        assertEquals(3, world.getEntitiesByClass(Marker.class).size());
+        assertEquals(List.of(clicked.getId()), MapperFiles.allDatapoints(world).stream().map(datapoint -> datapoint.getId().toString()).toList());
+        assertEquals(1, shownIn(world).size());
+    }
+
+    @Test
+    @DisplayName("of a prop stay when it can't become a model")
+    void notTurned() throws IOException {
+        final World world = mira.getWorld();
+        final RegionOptions huge = tags("model:skin_farmer", "size:40");
+        MapperFiles.write(world, List.of(new PerspectiveRegion("prop", new Location(world, 0, 64, 0), huge)));
+        say(mira, new TurnIntoModels(null));
+        assertEquals(Component.translatable("buildserver.datapoint.value", NamedTextColor.RED, Component.text("Size")), lastMessage());
+        assertEquals(1, MapperFiles.allDatapoints(world).size());
+        assertTrue(world.getEntitiesByClass(Marker.class).isEmpty());
     }
 
     @Test

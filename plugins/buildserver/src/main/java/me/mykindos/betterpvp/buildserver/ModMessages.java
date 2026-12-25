@@ -38,6 +38,7 @@ import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
+import me.mykindos.betterpvp.buildmod.protocol.TurnIntoModels;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -120,6 +121,7 @@ class ModMessages implements PluginMessageListener, Listener {
             case FindDatapoints find -> datapoints.show(player);
             case PutDatapoint put -> datapoints.put(player, put);
             case AimModel aim -> models.aim(player, aim.getModel());
+            case TurnIntoModels turn -> datapoints.turnIntoModels(player, turn.getId());
             case RemoveDatapoint remove -> datapoints.remove(player, remove.getId());
             case FindChoices find when find.getSearch() != null -> send(player, values.find(find));
             case GoTo go when go.getId() != null -> movement.goTo(player, go.getId());

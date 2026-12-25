@@ -7,8 +7,11 @@ import dev.brauw.mapper.tag.TagRegistry;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.DatapointTypes;
@@ -70,6 +73,14 @@ class DatapointTypesFileTest {
         assertEquals(Set.of("map_icon"), matching(Shape.POINT, "market", Set.of("icon:banner_red")));
         assertEquals(Set.of(), matching(Shape.POINT, "npc_resident", Set.of()));
         assertEquals(Set.of(), matching(Shape.POINT, "something_else", Set.of()));
+    }
+
+    @Test
+    @DisplayName("have every look of a prop that a placed model has too")
+    void prop() {
+        final DatapointType prop = types.stream().filter(type -> type.getId().equals(Datapoint.PROP)).findAny().orElseThrow();
+        final Map<String, String> looks = Stream.of("model", "skin", "size", "color", "idle").collect(Collectors.toMap(key -> prop.property(key).getKey(), key -> "x"));
+        assertTrue(new Datapoint(null, prop.getId(), "", Shape.PERSPECTIVE, List.of(), 0, 0, looks).canBecomeModel());
     }
 
     @Test

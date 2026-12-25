@@ -11,6 +11,7 @@ import lombok.Builder;
 import lombok.Value;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
+import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Player;
@@ -40,6 +41,7 @@ public class PlacedModel {
     public static final String DATAPOINT = "placed_model";
     private static final Pattern SIZE_TAG = Pattern.compile("\\d+(\\.\\d+)?");
     private static final String AIMED = "betterpvp:aimed_model";
+    private static final String SHOWN = "betterpvp:shown_models";
 
     /** The name of its file, in lower case and without the ending. */
     String model;
@@ -48,7 +50,7 @@ public class PlacedModel {
     @Builder.Default float size = 1;
     /** What {@link ModelColors} reads. */
     @Nullable String color;
-    /** What it plays all the time. */
+    /** What it plays all the time. Null for the animation {@code idle}, if it has that. */
     @Nullable String animation;
 
     private static NamespacedKey key(String name) {
@@ -82,11 +84,16 @@ public class PlacedModel {
         set(data, ANIMATION, animation);
     }
 
-    /** Shows it to one player alone, who is about to place it there. Their marker is never in the world. */
-    public void aim(Plugin plugin, Player player, Location at) {
+    /** A marker of it that is never in the world, so it isn't saved or copied. */
+    public Marker unplaced(Location at) {
         final Marker marker = at.getWorld().createEntity(at, Marker.class);
         write(marker, at);
-        player.setMetadata(AIMED, new FixedMetadataValue(plugin, marker));
+        return marker;
+    }
+
+    /** Shows it to one player alone, who is about to place it there. */
+    public void aim(Plugin plugin, Player player, Location at) {
+        player.setMetadata(AIMED, new FixedMetadataValue(plugin, unplaced(at)));
     }
 
     public static void stopAiming(Plugin plugin, Player player) {
@@ -96,6 +103,20 @@ public class PlacedModel {
     /** The marker of the model that a player is about to place. */
     public static Optional<Marker> aimedBy(Player player) {
         return player.getMetadata(AIMED).stream().findFirst().map(value -> (Marker) value.value());
+    }
+
+    /** Shows {@link #unplaced} models to everyone in a world, in place of those it showed before. */
+    public static void show(Plugin plugin, World world, List<Marker> markers) {
+        if (markers.isEmpty()) {
+            world.removeMetadata(SHOWN, plugin);
+        } else {
+            world.setMetadata(SHOWN, new FixedMetadataValue(plugin, List.copyOf(markers)));
+        }
+    }
+
+    /** The markers of the models that show in a world without being placed there. */
+    public static List<Marker> shownIn(World world) {
+        return world.getMetadata(SHOWN).stream().findFirst().map(value -> (List<Marker>) value.value()).orElse(List.of());
     }
 
     /** The tags of its datapoint in a structure file. */

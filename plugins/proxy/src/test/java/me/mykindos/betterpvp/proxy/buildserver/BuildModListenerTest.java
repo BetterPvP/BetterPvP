@@ -81,6 +81,27 @@ class BuildModListenerTest {
     }
 
     @Test
+    @DisplayName("a mod that is too old is told to update, on the build server too, and only when they may build")
+    void asksToUpdate() {
+        assertFalse(send(new Hello(0)));
+        verify(player, never()).sendPluginMessage(any(), any(byte[].class));
+
+        makeBuilder();
+        when(trips.isBuilding(player)).thenReturn(false, true);
+        assertFalse(send(new Hello(0)));
+        assertFalse(send(new Hello(0)));
+
+        final ArgumentCaptor<byte[]> sent = ArgumentCaptor.forClass(byte[].class);
+        verify(player, times(2)).sendPluginMessage(eq(BuildModListener.CHANNEL), sent.capture());
+        for (byte[] answer : sent.getAllValues()) {
+            final List<Buttons.Button> buttons = ((Buttons) BuildModCodec.decode(answer).orElseThrow()).getButtons();
+            assertEquals(List.of("Update the mod"), buttons.stream().map(Buttons.Button::getLabel).toList());
+            assertTrue(buttons.getFirst().getLink().endsWith(".jar"));
+        }
+        verify(trips, never()).leave(any());
+    }
+
+    @Test
     @DisplayName("the button does what /server build does")
     void goesToTheBuildServer() {
         makeBuilder();

@@ -25,7 +25,7 @@ import java.util.function.LongSupplier;
 
 /**
  * Gives builders with the build mod a button in the escape menu that does what {@code /server build} does, and answers
- * the mod's Leave button. Everything else the mod says on the build server goes on to that server.
+ * the mod's Leave button. A mod that is too old gets a button to download a new one instead. Everything else the mod says on the build server goes on to that server.
  */
 public class BuildModListener {
 
@@ -33,6 +33,9 @@ public class BuildModListener {
 
     /** Each press asks Placement for a server, and a changed mod could send any number of them. */
     private static final Duration BETWEEN_PRESSES = Duration.ofSeconds(1);
+
+    /** The jar the Build mod workflow made of the newest version. */
+    private static final String DOWNLOAD = "https://github.com/BetterPvP/BetterPvP/releases/download/build-mod/betterpvp-build.jar";
 
     private final BuildTrips trips;
     private final LongSupplier clock;
@@ -54,7 +57,8 @@ public class BuildModListener {
         }
         final Optional<Object> message = BuildModCodec.decode(event.getData());
         final boolean building = trips.isBuilding(player);
-        if (building && !message.equals(Optional.of(new Press(Press.LEAVE)))) {
+        final boolean tooOld = message.orElse(null) instanceof Hello hello && hello.isTooOld();
+        if (building && !tooOld && !message.equals(Optional.of(new Press(Press.LEAVE)))) {
             return;
         }
 
@@ -62,7 +66,11 @@ public class BuildModListener {
         if (message.orElse(null) instanceof Press && !mayPress(player)) {
             return;
         }
-        if (building) {
+        if (tooOld) {
+            if (player.hasPermission(BuildAccess.JOIN)) {
+                show(player, new Buttons.Button("update", "minecraft:hopper", text(player, "proxy.build.update"), DOWNLOAD));
+            }
+        } else if (building) {
             trips.leave(player);
         } else if (message.isPresent() && player.hasPermission(BuildAccess.JOIN)) {
             answer(player, message.get());
@@ -86,13 +94,18 @@ public class BuildModListener {
 
     private void answer(Player player, Object message) {
         if (message instanceof Hello) {
-            final Locale locale = Optional.ofNullable(player.getEffectiveLocale()).orElse(Locale.ENGLISH);
-            final String label = PlainTextComponentSerializer.plainText().serialize(
-                    GlobalTranslator.render(Component.translatable("proxy.build.button"), locale));
-            player.sendPluginMessage(CHANNEL, BuildModCodec.encode(new Buttons(List.of(
-                    new Buttons.Button(Press.BUILD_SERVER, "minecraft:brush", label)))));
+            show(player, new Buttons.Button(Press.BUILD_SERVER, "minecraft:brush", text(player, "proxy.build.button")));
         } else if (message.equals(new Press(Press.BUILD_SERVER))) {
             trips.go(player);
         }
+    }
+
+    private static void show(Player player, Buttons.Button button) {
+        player.sendPluginMessage(CHANNEL, BuildModCodec.encode(new Buttons(List.of(button))));
+    }
+
+    private static String text(Player player, String key) {
+        final Locale locale = Optional.ofNullable(player.getEffectiveLocale()).orElse(Locale.ENGLISH);
+        return PlainTextComponentSerializer.plainText().serialize(GlobalTranslator.render(Component.translatable(key), locale));
     }
 }

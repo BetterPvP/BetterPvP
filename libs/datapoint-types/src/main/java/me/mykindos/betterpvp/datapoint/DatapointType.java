@@ -29,8 +29,9 @@ public class DatapointType {
     @Nullable String mark;
     @Singular List<DatapointProperty> properties;
 
-    /** Whether a saved datapoint is of this type. */
-    public boolean matches(Shape shape, String region, Set<String> tags) {
+    /** Whether a saved datapoint is of this type. Spaces around its name don't count, as the minigames ignore them. */
+    public boolean matches(Shape shape, String savedName, Set<String> tags) {
+        final String region = savedName.strip();
         if (!shapes.contains(shape)) {
             return false;
         }

@@ -37,10 +37,12 @@ class DatapointTypeTest {
     @DisplayName("is known by its name, by what its name starts with, or by a tag, and always by its shape")
     void matches() {
         assertTrue(matches(0, Shape.PERSPECTIVE, "Ship_Berth"));
+        assertTrue(matches(0, Shape.PERSPECTIVE, "ship_berth "));
         assertFalse(matches(0, Shape.POINT, "ship_berth"));
         assertFalse(matches(0, Shape.PERSPECTIVE, "ship_berth_2"));
 
         assertTrue(matches(1, Shape.PERSPECTIVE, "shops:farmer"));
+        assertTrue(matches(1, Shape.PERSPECTIVE, "shops:farmer "));
         assertFalse(matches(1, Shape.PERSPECTIVE, "shops:"));
         assertFalse(matches(1, Shape.PERSPECTIVE, "shops:pirate"));
 

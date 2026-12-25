@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.buildserver;
 
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Runs the build server, which has none of the other BetterPvP plugins, Core included. */
@@ -10,10 +11,20 @@ public class BuildServerPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        component = DaggerBuildServerComponent.factory().create(this);
+        BuildTranslations.register();
+        component = DaggerBuildServerComponent.factory().create(this, createStore());
         getServer().getPluginManager().registerEvents(component.arrivals(), this);
         getServer().getPluginManager().registerEvents(component.lifecycle(), this);
+        getServer().getPluginManager().registerEvents(component.autosave(), this);
         getServer().getScheduler().runTaskTimer(this, component.idleStop(), 20L, 20L);
+        final long saveTicks = getConfig().getLong("save-minutes") * 60 * 20;
+        getServer().getScheduler().runTaskTimer(this, component.autosave(), saveTicks, saveTicks);
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS,
+                event -> event.registrar().register(component.command().node()));
+    }
+
+    BuildStore createStore() {
+        return new ResticStore("restic");
     }
 
     @Override

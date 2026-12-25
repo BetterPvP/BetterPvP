@@ -8,6 +8,8 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -23,6 +25,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
@@ -34,6 +37,8 @@ class BuildServerPluginTest {
 
     private static final long MINUTE = 60 * 20L;
 
+    @TempDir
+    private Path folder;
     private final AtomicBoolean stopped = new AtomicBoolean();
     /** Calls to Agones and world saves, in order. */
     private final List<String> calls = new CopyOnWriteArrayList<>();
@@ -54,8 +59,13 @@ class BuildServerPluginTest {
             public World createWorld(WorldCreator creator) {
                 final WorldMock world = new WorldMock(creator) {
                     @Override
-                    public void save() {
+                    public void save(boolean flush) {
                         calls.add("save");
+                    }
+
+                    @Override
+                    public Path getWorldPath() {
+                        return folder.resolve(creator.key().getNamespace()).resolve(creator.key().getKey());
                     }
                 };
                 addWorld(world);
@@ -170,7 +180,7 @@ class BuildServerPluginTest {
     }
 
     @Test
-    @DisplayName("Agones hears when it is ready, and that it is done once the worlds are saved")
+    @DisplayName("Agones hears when it is ready, and that it is done once the builds are saved")
     void reportsToAgones() throws IOException {
         final HttpServer sidecar = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         sidecar.createContext("/", exchange -> {
@@ -182,7 +192,12 @@ class BuildServerPluginTest {
         try {
             final AgonesSidecar agones = new AgonesSidecar(String.valueOf(sidecar.getAddress().getPort()), NOPLogger.NOP_LOGGER);
             agones.ready().join();
-            new ServerLifecycle(plugin, agones).close();
+            final BuildStore store = new FolderStore(Files.createDirectory(folder.resolve("store")));
+            final Builds builds = new Builds(plugin, new Lobby(plugin), store);
+            builds.create("castle");
+            server.getScheduler().performTicks(10);
+            calls.removeIf("save"::equals);
+            new ServerLifecycle(plugin, agones, new Autosave(plugin, builds, new LastPlaces(plugin, store))).close();
         } finally {
             sidecar.stop(0);
         }

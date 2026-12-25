@@ -1,2 +1,4 @@
 # Minutes without a builder after which the server stops. People who only look around don't count.
 idle-minutes: 10
+# How often the open builds are saved. They are also saved when the last person leaves one, and when the server stops.
+save-minutes: 5

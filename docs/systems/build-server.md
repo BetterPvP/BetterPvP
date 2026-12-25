@@ -13,7 +13,24 @@ that asks.
 - A builder arrives in creative.
 - Anyone else was sent to look around, and arrives as a spectator. Operators count as visitors too.
 
-Everyone arrives and respawns in `lobby`, an empty world with a small platform that `Lobby` makes at every start.
+Everyone arrives and respawns in `lobby`, an empty world with a small platform that `Lobby` makes at every start. A
+builder goes on from there to the place they were last, once that build is open. `LastPlaces` remembers it.
+
+## Builds
+
+Each build is a world `build:<name>`. `Builds` fetches it when someone opens it, and everyone who opens it is in the same
+world. `/builds open <name>` and `/builds new <name>` do this without the mod.
+
+`BuildStore` keeps the builds, since the server's own disk starts empty every time. `ResticStore` has restic do it, with
+one snapshot for each save and a tag that names the build. Every version stays. restic reads the repository and its logins
+from `RESTIC_REPOSITORY`, `RESTIC_PASSWORD` and the `AWS_*` variables.
+
+`Autosave` saves the builds that have people in them each `save-minutes`, 5 by default. It also saves a build when the last
+person leaves it, and all of them when the server stops. `OpenBuild` first writes the world out and copies what changed to
+`plugins/BuildServer/builds/<name>` on the main thread, so that restic never reads a file while the server writes it.
+Files that only hold a running clock don't count as a change. `SavedFolder` skips a build with no changes, and tries a
+save that failed again with the next one. A server that stops waits at most 150 seconds for the store, since the cluster
+ends it after 180.
 
 ## Starting and stopping
 
@@ -25,5 +42,5 @@ out. The server image sends the health pings.
 reaches stops again.
 
 However the server stops, the plugin first kicks everyone with `ServerKicks.CLOSING`, which has the proxy move them on
-instead of disconnecting them. Then it saves every world, and only then tells Agones that the server is done, since
+instead of disconnecting them. Then it saves every build, and only then tells Agones that the server is done, since
 Agones may end it right away.

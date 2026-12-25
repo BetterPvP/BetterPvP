@@ -1,0 +1,59 @@
+[ {
+  "@ctype" : "PointRegion",
+  "id" : "4b1d0000-0000-4000-8000-000000000001",
+  "name" : "label",
+  "location" : {
+    "x" : 12.5,
+    "y" : 64.0,
+    "z" : -8.25
+  },
+  "options" : {
+    "color" : "WHITE",
+    "tags" : [ ]
+  }
+}, {
+  "@ctype" : "PerspectiveRegion",
+  "id" : "4b1d0000-0000-4000-8000-000000000002",
+  "name" : "npc_resident",
+  "location" : {
+    "x" : 0.1,
+    "y" : 70.0,
+    "z" : 3.5,
+    "yaw" : -135.5,
+    "pitch" : 12.25
+  },
+  "options" : {
+    "color" : "RED",
+    "tags" : [ "route:market", "talks" ]
+  },
+  "yaw" : -135.5,
+  "pitch" : 12.25
+}, {
+  "@ctype" : "PerspectiveRegion",
+  "id" : "4b1d0000-0000-4000-8000-000000000003",
+  "name" : "ship_helm",
+  "location" : {
+    "x" : 1.0,
+    "y" : 2.0,
+    "z" : 3.0
+  },
+  "options" : {
+    "color" : "ORANGE",
+    "tags" : [ ]
+  },
+  "yaw" : 0.0,
+  "pitch" : 0.0
+}, {
+  "@ctype" : "PointRegion",
+  "id" : "4b1d0000-0000-4000-8000-000000000009",
+  "name" : "spare",
+  "location" : {
+    "x" : 0.0,
+    "y" : 0.0,
+    "z" : 0.0
+  },
+  "options" : {
+    "color" : "PURPLE",
+    "tags" : [ ]
+  }
+} ]

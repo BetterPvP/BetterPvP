@@ -37,8 +37,9 @@ class ClansFeatureRolesTest {
             "TreeRespawnFeature", "VoidWorldFeature", "WhatsNewFeature", "WorldRulesFeature");
 
     /**
-     * Ships and voyages run where there are docks, so dungeon and event servers never prepare an ocean. Only camp servers limit players by the camps they hold, and only the all-in-one server routes joining players
-     * through the travel hub.
+     * Ships and voyages run where there are docks, so dungeon and event servers never prepare an ocean. Only camp
+     * servers limit players by the camps they hold, and only the all-in-one server routes joining players through the
+     * travel hub.
      */
     @Test
     void eachRoleRunsItsClansFeatures() {

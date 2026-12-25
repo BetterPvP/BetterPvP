@@ -22,9 +22,9 @@ class GameWorld {
     private static final Path LEVEL = Path.of("level.dat");
     /** Where Minecraft 26.1 and newer keep the overworld. Older ones have it beside level.dat. */
     private static final Path OVERWORLD = Path.of("dimensions", "minecraft", "overworld");
-    /** Beside level.dat and Minecraft's own. Every other file is from a plugin, such as the datapoints. */
+    /** Beside level.dat and Minecraft's own. And what this server writes beside them. Every other file is from a plugin, such as the datapoints. */
     private static final Set<String> RULES = Set.of("level.dat", "level.dat_old", "session.lock", "uid.dat", "paper-world.yml", "icon.png",
-            "data", "poi", "DIM-1", "DIM1", "dimensions", "datapacks", "playerdata", "players", "stats", "advancements");
+            "data", "poi", "DIM-1", "DIM1", "dimensions", "datapacks", "playerdata", "players", "stats", "advancements", ModelSources.FILE);
     private static final Set<String> TERRAIN = Set.of("region", "entities");
     /** The camp's map, which goes with its blocks. */
     private static final Path MAP = Path.of("data", "bpvp_map.dat");

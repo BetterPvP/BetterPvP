@@ -32,7 +32,8 @@ final class PublishScreen extends PanelScreen {
 
     /** Any server can send them, and broken ones would crash the game. */
     static boolean isUsable(PublishOptions options) {
-        return options.getBuild() != null && options.getPlaces() != null && options.getPlaces().stream().allMatch(place ->
+        return options.getBuild() != null && options.getMissingModels() != null && options.getMissingModels().stream().allMatch(model -> model != null && model.getName() != null)
+                && options.getPlaces() != null && options.getPlaces().stream().allMatch(place ->
                 place != null && place.getName() != null && place.getDatapoints() != null
                         && place.getDatapoints().stream().allMatch(point -> point != null && point.getName() != null));
     }
@@ -51,10 +52,10 @@ final class PublishScreen extends PanelScreen {
         final List<PublishOptions.Datapoint> datapoints = place == null ? List.of() : place.getDatapoints();
         final int first = pointsLabel() + LABEL;
         final DatapointList list = new DatapointList(minecraft, x, first, inside, last - GAP - first);
-        list.show(datapoints);
+        list.show(options.getMissingModels(), datapoints);
         addRenderableWidget(list);
         addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.publish.publish"), button -> publish())
-                .bounds(x, last, half, ROW).build()).active = datapoints.stream().allMatch(PublishOptions.Datapoint::isPlaced);
+                .bounds(x, last, half, ROW).build()).active = options.getMissingModels().isEmpty() && datapoints.stream().allMatch(PublishOptions.Datapoint::isPlaced);
         addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.back"), button -> onClose())
                 .bounds(x + inside - half, last, half, ROW).build());
     }
@@ -78,8 +79,8 @@ final class PublishScreen extends PanelScreen {
         // Capitals are 7 high
         graphics.text(font, place == null ? Component.translatable("betterpvp-build.publish.nothing") : Component.literal(place.getName()),
                 x + 7, y + (ROW - 7 + 1) / 2, WHITE);
-        if (place != null) {
-            graphics.text(font, Component.translatable("betterpvp-build.publish.datapoints"), x, pointsLabel(), GRAY);
+        if (place != null || !options.getMissingModels().isEmpty()) {
+            graphics.text(font, Component.translatable("betterpvp-build.publish.needs"), x, pointsLabel(), GRAY);
         }
     }
 

@@ -29,8 +29,9 @@ import org.jetbrains.annotations.Nullable;
 @Builder(toBuilder = true)
 public class PlacedModel {
 
-    private static final NamespacedKey MODEL = key("model");
-    private static final NamespacedKey SKIN = key("skin");
+    /** Where its marker keeps the name of the model, and that of the one whose look it takes. */
+    public static final NamespacedKey MODEL = key("model");
+    public static final NamespacedKey SKIN = key("skin");
     private static final NamespacedKey SIZE = key("size");
     private static final NamespacedKey COLOR = key("color");
     private static final NamespacedKey ANIMATION = key("animation");

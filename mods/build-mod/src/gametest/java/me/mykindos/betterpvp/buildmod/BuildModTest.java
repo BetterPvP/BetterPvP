@@ -45,6 +45,7 @@ import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
 import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
+import me.mykindos.betterpvp.buildmod.protocol.MissingModel;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
 import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
@@ -710,6 +711,8 @@ public final class BuildModTest implements FabricClientGameTest {
         send.accept(plots(context, 8, "changed"));
         context.waitTicks(5);
         context.takeScreenshot("structures");
+        hoverRow(context, 2);
+        context.takeScreenshot("structures-no-model");
         press(context, "Changed");
         context.waitTicks(3);
         context.takeScreenshot("structures-changed");
@@ -767,9 +770,21 @@ public final class BuildModTest implements FabricClientGameTest {
             final int x = at[0] - 4 + index % 5 * 20;
             final int z = at[2] + 4 + index / 5 * 20;
             return new Structures.Structure("camps/hall_" + (index + 1), "Hall " + (index + 1), "Row " + (index / 5 + 1),
-                    state == null ? null : index % 3 == 0 ? state : index % 7 == 0 ? "no-anchor" : index % 11 == 0 ? "later" : "published",
+                    state == null ? null : index % 3 == 0 ? state : index % 7 == 0 ? "no-anchor" : index % 11 == 0 ? "later" : index == 1 ? "no-model" : "published",
+                    index == 1 ? new MissingModel("lamp", MissingModel.NOT_IN_PACK) : null,
                     x, at[1], z, x + size - 1, at[1] + size - 1, z + size - 1);
         }).toList(), true);
+    }
+
+    private static void hoverRow(ClientGameTestContext context, int index) {
+        final double[] at = context.computeOnClient(client -> {
+            final IronList<?> rows = client.gui.screen().children().stream().filter(IronList.class::isInstance)
+                    .map(widget -> (IronList<?>) widget).findAny().orElseThrow();
+            final double scale = client.getWindow().getGuiScale();
+            return new double[]{(rows.getX() + 60) * scale, (rows.getY() + index * IronList.ROW + 12) * scale};
+        });
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(3);
     }
 
     private static void clickRow(ClientGameTestContext context, int index) {
@@ -784,20 +799,20 @@ public final class BuildModTest implements FabricClientGameTest {
     /** Off while something is missing. Another place is a click away. */
     private void publish(ClientGameTestContext context, Consumer<Object> send) {
         final PublishOptions.Datapoint arrival = new PublishOptions.Datapoint("ship_arrive", true);
-        send.accept(new PublishOptions("New spawn", List.of(new PublishOptions.Place("broken", null, null))));
+        send.accept(new PublishOptions("New spawn", List.of(new PublishOptions.Place("broken", null, null)), List.of()));
         context.waitTicks(3);
         expect("a screen for broken options", null, context.computeOnClient(client -> client.gui.screen()));
 
         send.accept(new PublishOptions("New spawn", List.of(
                 new PublishOptions.Place("Spawn", "Old spawn", List.of(arrival, new PublishOptions.Datapoint("ship_berth", false))),
-                new PublishOptions.Place("Camp", "New spawn", List.of(arrival)))));
+                new PublishOptions.Place("Camp", "New spawn", List.of(arrival))), List.of()));
         context.waitTicks(5);
         context.takeScreenshot("publish");
         press(context, "Publish");
         expect("the build and where it is live", new PublishBuild("New spawn", "Camp"), take(context));
 
         send.accept(new PublishOptions("New spawn", List.of(
-                new PublishOptions.Place("Spawn", "Old spawn", List.of(arrival, new PublishOptions.Datapoint("ship_berth", false))))));
+                new PublishOptions.Place("Spawn", "Old spawn", List.of(arrival, new PublishOptions.Datapoint("ship_berth", false)))), List.of()));
         context.waitTicks(5);
         press(context, "Change");
         context.waitTicks(3);
@@ -814,6 +829,15 @@ public final class BuildModTest implements FabricClientGameTest {
         press(context, "Publish");
         context.waitTicks(3);
         expect("a publish without what the place needs", List.of(), List.copyOf(received));
+        press(context, "Back");
+
+        send.accept(new PublishOptions("New spawn", List.of(new PublishOptions.Place("Camp", "New spawn", List.of(arrival))),
+                List.of(new MissingModel("lamp", MissingModel.NOT_IN_PACK), new MissingModel("old_sign", MissingModel.UNPUBLISHED))));
+        context.waitTicks(5);
+        context.takeScreenshot("publish-models");
+        press(context, "Publish");
+        context.waitTicks(3);
+        expect("a publish with a model nobody would see", List.of(), List.copyOf(received));
         press(context, "Back");
     }
 

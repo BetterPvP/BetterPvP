@@ -93,10 +93,9 @@ ln -sfn ../ModelEngine/blueprints plugins/Golem/models
 set_yaml plugins/Golem/config.yml .forma.skip-handlers '[pe-encoder-packetevents]'
 
 # Build assets: structures into plugins/Core/schematics, the worlds worlds.json lists for the role into worlds/<name>, and
-# the models models.json lists for it into plugins/ModelEngine/blueprints. The image pins a release for every role but
-# build.
-# ASSETS_RELEASE=latest pulls the newest instead. ASSETS_CACHE is a folder the machine's servers share, so each version is
-# downloaded once.
+# the models models.json lists for it into plugins/ModelEngine/blueprints, with those that are placed in its worlds and
+# structures. The image pins a release for every role but build. ASSETS_RELEASE=latest pulls the newest instead.
+# ASSETS_CACHE is a folder the machine's servers share, so each version is downloaded once.
 if [[ -n ${ASSETS_BUCKET:-} ]]; then
   : "${ASSETS_AWS_ACCESS_KEY_ID:?}" "${ASSETS_AWS_SECRET_ACCESS_KEY:?}" "${ASSETS_RESTIC_PASSWORD:?}"
   region=${ASSETS_REGION:-us-east-2}
@@ -124,6 +123,12 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
     mv templates worlds/templates
   fi
   with_assets_login "$image/pull-assets.sh" "$tool" "$role_release" . "${ASSETS_CACHE:-}"
+  # Known once the worlds and structures are there
+  used_release=$(mktemp)
+  "$image/used-models.sh" "$release" "$role_release" . > "$used_release"
+  if jq -e '.assets != {}' "$used_release" >/dev/null; then
+    with_assets_login "$image/pull-assets.sh" "$tool" "$used_release" . "${ASSETS_CACHE:-}"
+  fi
 fi
 
 # The server lists and can load anything under worlds, so the templates it only copies are kept beside it.

@@ -9,6 +9,7 @@ import java.io.RandomAccessFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.BitSet;
+import java.util.function.Consumer;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.GZIPInputStream;
@@ -21,7 +22,7 @@ import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
 
 /**
- * 32 by 32 chunks of an uploaded world. The file starts with where each chunk is, in sectors of 4096 bytes, and when it was
+ * 32 by 32 chunks of a world. The file starts with where each chunk is, in sectors of 4096 bytes, and when it was
  * saved. A chunk starts with its length and how it is packed.
  */
 @RequiredArgsConstructor
@@ -83,6 +84,20 @@ class RegionFile {
             }
         } catch (EOFException e) {
             throw new UploadRefusedException("broken");
+        }
+    }
+
+    /** Reads every chunk. */
+    void read(Path from, Consumer<CompoundBinaryTag> use) throws IOException {
+        try (RandomAccessFile in = new RandomAccessFile(from.toFile(), "r")) {
+            for (int chunk = 0; chunk < CHUNKS && in.length() > 0; chunk++) {
+                in.seek(chunk * 4L);
+                final int start = in.readInt() >>> 8;
+                if (start > 0) {
+                    in.seek((long) start * SECTOR);
+                    use.accept(read(in, nameOf(chunk)));
+                }
+            }
         }
     }
 

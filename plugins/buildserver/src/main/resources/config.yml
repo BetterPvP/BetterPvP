@@ -2,3 +2,6 @@
 idle-minutes: 10
 # How often the open builds are saved. They are also saved when the last person leaves one, and when the server stops.
 save-minutes: 5
+# Where the packs that players get are listed. A build can't be published with a model that they don't have.
+# Empty to leave that out.
+pack-manifest: https://packs.brauw.dev/manifest/staging.json

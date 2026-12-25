@@ -9,6 +9,8 @@ public class PublishOptions {
 
     String build;
     List<Place> places;
+    /** It can't be published with any. */
+    List<MissingModel> missingModels;
 
     @Value
     public static class Place {

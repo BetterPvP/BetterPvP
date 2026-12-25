@@ -35,12 +35,13 @@ class StructurePublisher {
     private final AssetStore store;
     private final LivePlaces live;
     private final AssetNames names;
+    private final ModelSources models;
     private final SchematicFormat format;
     private final Executor main;
 
     @Inject
     StructurePublisher(BuildServerPlugin plugin, Builds builds, StructureWorlds structures, PlotReader reader, Publisher publisher,
-                       AssetStore store, LivePlaces live, AssetNames names, SchematicFormat format) {
+                       AssetStore store, LivePlaces live, AssetNames names, ModelSources models, SchematicFormat format) {
         this.plugin = plugin;
         this.builds = builds;
         this.structures = structures;
@@ -49,6 +50,7 @@ class StructurePublisher {
         this.store = store;
         this.live = live;
         this.names = names;
+        this.models = models;
         this.format = format;
         this.main = plugin.getServer().getScheduler().getMainThreadExecutor(plugin);
     }
@@ -84,23 +86,30 @@ class StructurePublisher {
         final List<Region> datapoints = MapperFiles.allDatapoints(world);
         CompletableFuture<Void> collected = CompletableFuture.completedFuture(null);
         for (Plot plot : Plots.read(world).getPlots()) {
-            collected = collected.thenComposeAsync(earlier -> reader.read(world, plot, datapoints), main).thenAccept(content -> {
-                if (content.isAnchored() && !content.getHash().equals(plot.getPublished())) {
-                    final String file = write(content, filesOf(plot.getAsset(), work).resolve(plot.fileName()));
-                    changed.computeIfAbsent(plot.getAsset(), asset -> new ArrayList<>()).add(plot.withPublished(content.getHash()).withFile(file));
+            collected = collected.thenComposeAsync(earlier -> reader.read(world, plot, datapoints), main).thenCompose(content -> {
+                if (!content.isAnchored() || content.getHash().equals(plot.getPublished())) {
+                    return CompletableFuture.completedFuture(null);
                 }
+                return models.missing(UsedModels.in(content.getSchematic())).thenAccept(missing -> {
+                    if (missing.isEmpty()) {
+                        final String file = write(content, filesOf(plot.getAsset(), work), plot.fileName());
+                        changed.computeIfAbsent(plot.getAsset(), asset -> new ArrayList<>()).add(plot.withPublished(content.getHash()).withFile(file));
+                    }
+                });
             });
         }
         return collected.thenApply(done -> changed);
     }
 
     /** Answers the hash of the file. */
-    private String write(PlotContent content, Path file) {
+    private String write(PlotContent content, Path folder, String name) {
+        final Path file = folder.resolve(name);
         try {
-            Files.createDirectories(file.getParent());
+            Files.createDirectories(folder);
             try (OutputStream out = Files.newOutputStream(file)) {
                 format.write(out, content.getSchematic());
             }
+            models.write(UsedModels.in(content.getSchematic()), folder.resolve(name.replace(StructureWorlds.FILE_END, "." + ModelSources.FILE)));
             return Folders.hash(file);
         } catch (IOException e) {
             throw new CompletionException(e);

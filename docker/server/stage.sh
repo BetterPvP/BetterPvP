@@ -19,7 +19,7 @@ assets_version=${ASSETS_VERSION:-v1.2.0}
 rm -rf "$out"
 mkdir -p "$out/bpvp/plugins"
 cp "$here/Dockerfile" "$here/entrypoint.sh" "$out/"
-cp "$here/roles.json" "$here/models.json" "$here/worlds.json" "$here/role-assets.sh" "$here/pull-assets.sh" \
+cp "$here/roles.json" "$here/models.json" "$here/worlds.json" "$here/role-assets.sh" "$here/pull-assets.sh" "$here/used-models.sh" \
   "$here/default-worlds.json" "$here/default-world.sh" "$here/mob-files.sh" "$out/bpvp/"
 
 # MythicMobs' files are private. Its data folder is what a server saved about its players.

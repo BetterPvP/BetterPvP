@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 final class StructuresList extends IronList<StructuresList.StructureRow> {
 
     private static final List<String> STATES = List.of(Structures.Structure.PUBLISHED, Structures.Structure.CHANGED, Structures.Structure.NEW,
-            Structures.Structure.NO_ANCHOR);
+            Structures.Structure.NO_ANCHOR, Structures.Structure.NO_MODEL);
 
     private final Consumer<String> enter;
 
@@ -100,6 +100,10 @@ final class StructuresList extends IronList<StructuresList.StructureRow> {
                 final Component state = Component.translatable("betterpvp-build.structures." + structure.getState());
                 graphics.text(minecraft.font, state, right - 7 - minecraft.font.width(state), textY, PlotView.isProblem(structure) ? PanelScreen.ORANGE
                         : PlotView.isToPublish(structure) ? PanelScreen.GREEN : PanelScreen.GRAY);
+            }
+            if (marked && structure.getMissingModel() != null) {
+                graphics.setTooltipForNextFrame(minecraft.font, Component.literal(structure.getMissingModel().getName() + ": ")
+                        .append(Component.translatable("betterpvp-build.model." + structure.getMissingModel().getReason())), mouseX, textY);
             }
         }
 

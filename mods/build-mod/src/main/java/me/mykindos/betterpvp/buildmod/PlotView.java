@@ -95,7 +95,7 @@ final class PlotView {
     }
 
     static boolean isProblem(Structures.Structure structure) {
-        return Structures.Structure.NO_ANCHOR.equals(structure.getState());
+        return Structures.Structure.NO_ANCHOR.equals(structure.getState()) || Structures.Structure.NO_MODEL.equals(structure.getState());
     }
 
     static boolean isToPublish(Structures.Structure structure) {
@@ -105,7 +105,8 @@ final class PlotView {
     /** Any server can send structures, and a broken one would crash the game. */
     static boolean isUsable(Structures structures) {
         return structures.getBuild() != null && isFull(structures.getGroups()) && isFull(structures.getStructures())
-                && structures.getStructures().stream().flatMap(structure -> Stream.of(structure.getId() != null, structure.getName() != null, structure.getRow() != null))
+                && structures.getStructures().stream().flatMap(structure -> Stream.of(structure.getId() != null, structure.getName() != null, structure.getRow() != null,
+                        structure.getMissingModel() == null || structure.getMissingModel().getName() != null))
                 .allMatch(there -> there);
     }
 

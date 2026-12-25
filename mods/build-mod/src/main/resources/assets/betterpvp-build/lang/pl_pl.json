@@ -92,5 +92,18 @@
   "key.category.betterpvp-build.datapoints": "Punkty danych",
   "key.betterpvp-build.bar": "Pasek punktów danych",
   "key.betterpvp-build.finish": "Zakończ kształt",
-  "betterpvp-build.datapoint.too-long": "To jest za długie, by je zapisać"
+  "betterpvp-build.datapoint.too-long": "To jest za długie, by je zapisać",
+  "betterpvp-build.datapoints.title": "Punkty danych",
+  "betterpvp-build.datapoints.all": "Wszystkie",
+  "betterpvp-build.datapoints.points": "Punkty",
+  "betterpvp-build.datapoints.areas": "Obszary",
+  "betterpvp-build.datapoints.needed": "Wciąż potrzebne",
+  "betterpvp-build.datapoints.place": "Umieść",
+  "betterpvp-build.datapoints.go": "Idź",
+  "betterpvp-build.datapoints.away": "Odległość w blokach: %s",
+  "betterpvp-build.bar.next": "Następny: %s",
+  "key.betterpvp-build.noclip": "Lot przez bloki",
+  "key.betterpvp-build.floor": "Wyśrodkuj na podłodze",
+  "key.betterpvp-build.middle": "Wyśrodkuj w bloku",
+  "key.betterpvp-build.list": "Lista punktów danych"
 }

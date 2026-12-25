@@ -22,6 +22,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
+import me.mykindos.betterpvp.buildmod.protocol.Center;
 import me.mykindos.betterpvp.buildmod.protocol.Choices;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.CreatePlot;
@@ -38,8 +39,10 @@ import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
+import me.mykindos.betterpvp.buildmod.protocol.GoTo;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
+import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
@@ -180,8 +183,13 @@ public final class BuildModTest implements FabricClientGameTest {
         final Consumer<Object> send = message -> server.runOnServer(running ->
                 ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(message)));
         final int slot = context.computeOnClient(client -> client.player.getInventory().getSelectedSlot());
+        context.getInput().pressKey(InputConstants.KEY_C);
+        context.getInput().pressKey(InputConstants.KEY_Z);
+        context.waitTicks(3);
         context.getInput().pressKey(InputConstants.KEY_B);
         context.waitTicks(3);
+        expect("what keys do that were pressed without the bar", null, context.computeOnClient(client -> client.gui.screen()));
+        expect("what those keys send", List.of(), List.copyOf(received));
         context.takeScreenshot("bar");
         context.getInput().pressKey(InputConstants.KEY_3);
         context.waitTicks(2);
@@ -321,6 +329,8 @@ public final class BuildModTest implements FabricClientGameTest {
         send.accept(new DatapointAnswer(route.getRequest(), null, null));
         context.waitFor(client -> client.gui.screen() == null);
 
+        useTools(context, send, at);
+
         context.getInput().pressKey(InputConstants.KEY_B);
         context.waitTicks(3);
         context.takeScreenshot("bar-off");
@@ -331,6 +341,75 @@ public final class BuildModTest implements FabricClientGameTest {
         });
         send.accept(new Datapoints(true, List.of(), List.of()));
         context.waitTicks(2);
+    }
+
+    /** Copying, the list and the tools beside the bar. */
+    private void useTools(ClientGameTestContext context, Consumer<Object> send, int[] at) {
+        final Datapoint route = datapoint("way", "route", Shape.PATH, Map.of("id", "docks", "mood", "calm"), at, 0, 1, 4, 3, 1, 9);
+        send.accept(new Datapoints(true, List.of("arrival", "route"), List.of(route, datapoint("ada", "npc", Shape.PERSPECTIVE, Map.of("name", "Ada"), at, 5, 0, 5),
+                datapoint("tovan", "npc", Shape.POINT, Map.of("name", "Tovan"), at, 30, 0, 5), datapoint("note", null, Shape.POINT, Map.of(), at, 2, 0, 3))));
+        context.runOnClient(client -> {
+            client.player.setYRot(0);
+            client.player.setXRot(10);
+        });
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_MIDDLE);
+        context.waitTicks(3);
+        context.takeScreenshot("copied");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(2);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(2);
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitForScreen(DatapointScreen.class);
+        press(context, "Save");
+        final PutDatapoint copy = (PutDatapoint) take(context);
+        expect("the type of the copy", "route", copy.getDatapoint().getType());
+        expect("the properties of the copy", Map.of("mood", "calm"), copy.getDatapoint().getProperties());
+        send.accept(new DatapointAnswer(copy.getRequest(), null, null));
+        context.waitFor(client -> client.gui.screen() == null);
+
+        context.getInput().pressKey(InputConstants.KEY_C);
+        context.waitForScreen(DatapointsScreen.class);
+        context.waitTicks(3);
+        expect("the groups, with what is missing", List.of("- Still needed", "Arrival", "+ NPC", "+ Route", "+ No type"), lines(context));
+        clickLine(context, "+ NPC");
+        expect("an unfolded group", List.of("- Still needed", "Arrival", "- NPC", "NPC: Ada", "NPC: Tovan", "+ Route", "+ No type"), lines(context));
+        context.takeScreenshot("list");
+        context.getInput().typeChars("calm");
+        context.waitTicks(3);
+        expect("a search for a value", List.of("- Route", "Route: docks"), lines(context));
+        clickLine(context, "Route: docks");
+        expect("where to go", new GoTo("way"), take(context));
+
+        context.getInput().pressKey(InputConstants.KEY_C);
+        context.waitForScreen(DatapointsScreen.class);
+        clickLine(context, "Arrival");
+        expect("the screen after Place", null, context.computeOnClient(client -> client.gui.screen()));
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitForScreen(DatapointScreen.class);
+        press(context, "Save");
+        final PutDatapoint arrival = (PutDatapoint) take(context);
+        expect("the type that was needed", "arrival", arrival.getDatapoint().getType());
+        send.accept(new DatapointAnswer(arrival.getRequest(), null, null));
+        context.waitFor(client -> client.gui.screen() == null);
+
+        context.getInput().pressKey(InputConstants.KEY_Z);
+        expect("the middle of the floor", new Center(false), take(context));
+        context.getInput().pressKey(InputConstants.KEY_X);
+        expect("the middle of the block", new Center(true), take(context));
+        context.getInput().pressKey(InputConstants.KEY_N);
+        expect("noclip", new Noclip(true), take(context));
+        expect("noclip before the server says so", false, context.<Boolean, RuntimeException>computeOnClient(client -> client.player.noPhysics));
+        send.accept(new Noclip(true));
+        context.waitTicks(5);
+        expect("noclip", true, context.<Boolean, RuntimeException>computeOnClient(client -> client.player.noPhysics));
+        context.takeScreenshot("noclip");
+        context.getInput().pressKey(InputConstants.KEY_N);
+        expect("noclip off", new Noclip(false), take(context));
+        send.accept(new Noclip(false));
+        context.waitTicks(5);
+        expect("collisions", false, context.<Boolean, RuntimeException>computeOnClient(client -> client.player.noPhysics));
     }
 
     /** What can be picked. */

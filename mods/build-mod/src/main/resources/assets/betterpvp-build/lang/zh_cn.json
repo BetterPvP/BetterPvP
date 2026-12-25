@@ -92,5 +92,18 @@
   "key.category.betterpvp-build.datapoints": "数据点",
   "key.betterpvp-build.bar": "数据点栏",
   "key.betterpvp-build.finish": "完成形状",
-  "betterpvp-build.datapoint.too-long": "内容过长，无法保存"
+  "betterpvp-build.datapoint.too-long": "内容过长，无法保存",
+  "betterpvp-build.datapoints.title": "数据点",
+  "betterpvp-build.datapoints.all": "全部",
+  "betterpvp-build.datapoints.points": "点",
+  "betterpvp-build.datapoints.areas": "区域",
+  "betterpvp-build.datapoints.needed": "仍需放置",
+  "betterpvp-build.datapoints.place": "放置",
+  "betterpvp-build.datapoints.go": "前往",
+  "betterpvp-build.datapoints.away": "距离 %s 格",
+  "betterpvp-build.bar.next": "下一个：%s",
+  "key.betterpvp-build.noclip": "穿墙飞行",
+  "key.betterpvp-build.floor": "在地面居中",
+  "key.betterpvp-build.middle": "在方块内居中",
+  "key.betterpvp-build.list": "数据点列表"
 }

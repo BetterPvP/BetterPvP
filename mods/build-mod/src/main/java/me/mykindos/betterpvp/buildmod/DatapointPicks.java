@@ -80,7 +80,7 @@ final class DatapointPicks {
     }
 
     /** Every word that was typed has to be in there. */
-    private static boolean matches(String text, String search) {
+    static boolean matches(String text, String search) {
         final String lower = text.toLowerCase(Locale.ROOT);
         return Stream.of(search.toLowerCase(Locale.ROOT).split("\\s+")).allMatch(lower::contains);
     }

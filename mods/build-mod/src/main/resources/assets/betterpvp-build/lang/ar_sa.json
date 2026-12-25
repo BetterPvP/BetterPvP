@@ -92,5 +92,18 @@
   "key.category.betterpvp-build.datapoints": "نقاط البيانات",
   "key.betterpvp-build.bar": "شريط نقاط البيانات",
   "key.betterpvp-build.finish": "إنهاء الشكل",
-  "betterpvp-build.datapoint.too-long": "هذا أطول من أن يُحفظ"
+  "betterpvp-build.datapoint.too-long": "هذا أطول من أن يُحفظ",
+  "betterpvp-build.datapoints.title": "نقاط البيانات",
+  "betterpvp-build.datapoints.all": "الكل",
+  "betterpvp-build.datapoints.points": "النقاط",
+  "betterpvp-build.datapoints.areas": "المناطق",
+  "betterpvp-build.datapoints.needed": "ما زال مطلوبًا",
+  "betterpvp-build.datapoints.place": "وضع",
+  "betterpvp-build.datapoints.go": "انتقال",
+  "betterpvp-build.datapoints.away": "على بُعد %s من الكتل",
+  "betterpvp-build.bar.next": "التالي: %s",
+  "key.betterpvp-build.noclip": "الطيران عبر الكتل",
+  "key.betterpvp-build.floor": "التوسيط على الأرض",
+  "key.betterpvp-build.middle": "التوسيط داخل الكتلة",
+  "key.betterpvp-build.list": "قائمة نقاط البيانات"
 }

@@ -39,6 +39,8 @@ final class DatapointView {
 
     private final Map<String, DatapointType> types = new LinkedHashMap<>();
     private final Map<String, Placed> datapoints = new LinkedHashMap<>();
+    /** The ids of the types that the build can't do without. */
+    private List<String> needed = List.of();
     /** The world they are in. The player can have left it since. */
     private @Nullable ClientLevel level;
     /** The id of the one that the player aims at with the tools. */
@@ -58,6 +60,7 @@ final class DatapointView {
             datapoints.clear();
             level = client.level;
         }
+        needed = sent.getNeeded() == null ? List.of() : sent.getNeeded();
         if (sent.getDatapoints() != null) {
             sent.getDatapoints().forEach(this::put);
         }
@@ -99,6 +102,17 @@ final class DatapointView {
     /** Whether the build has one of a type. */
     boolean isUsed(DatapointType type) {
         return datapoints.values().stream().anyMatch(placed -> type.getId().equals(placed.datapoint.getType()));
+    }
+
+    /** The types that the build needs and doesn't have. */
+    List<DatapointType> missing() {
+        return needed.stream().map(types::get).filter(type -> type != null && !isUsed(type)).toList();
+    }
+
+    /** Every datapoint with how far it is, the nearest first. */
+    List<Map.Entry<Datapoint, Double>> byDistance(Vec3 from) {
+        return datapoints.values().stream().map(placed -> Map.entry(placed.datapoint, Math.sqrt(placed.bounds.distanceToSqr(from))))
+                .sorted(Map.Entry.comparingByValue()).toList();
     }
 
     /** The ids of the datapoints of a type, which other datapoints name them by. */

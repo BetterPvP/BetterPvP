@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointTypeList;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
@@ -71,6 +72,7 @@ public final class BuildMod implements ClientModInitializer {
             if (client.player != null) {
                 outbox.tick();
                 plots.tick(client);
+                NoclipMode.tick(client);
                 tools.tick(client);
                 datapoints.tick(client);
             }
@@ -95,6 +97,7 @@ public final class BuildMod implements ClientModInitializer {
         plots.clear();
         datapoints.clear();
         tools.clear();
+        NoclipMode.set(false);
         outbox.clear();
     }
 
@@ -131,6 +134,8 @@ public final class BuildMod implements ClientModInitializer {
             datapoints.put(changed.getDatapoint());
         } else if (message instanceof DatapointAnswer answer) {
             tools.answer(answer);
+        } else if (message instanceof Noclip noclip) {
+            NoclipMode.set(noclip.isOn());
         } else if (message instanceof Choices choices) {
             tools.show(choices);
         } else if (message instanceof DatapointRemoved removed) {

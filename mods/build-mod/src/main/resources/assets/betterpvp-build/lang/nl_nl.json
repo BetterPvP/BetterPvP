@@ -92,5 +92,18 @@
   "key.category.betterpvp-build.datapoints": "Datapunten",
   "key.betterpvp-build.bar": "Datapuntenbalk",
   "key.betterpvp-build.finish": "Vorm afronden",
-  "betterpvp-build.datapoint.too-long": "Dit is te lang om op te slaan"
+  "betterpvp-build.datapoint.too-long": "Dit is te lang om op te slaan",
+  "betterpvp-build.datapoints.title": "Datapunten",
+  "betterpvp-build.datapoints.all": "Alles",
+  "betterpvp-build.datapoints.points": "Punten",
+  "betterpvp-build.datapoints.areas": "Gebieden",
+  "betterpvp-build.datapoints.needed": "Nog nodig",
+  "betterpvp-build.datapoints.place": "Plaatsen",
+  "betterpvp-build.datapoints.go": "Ga",
+  "betterpvp-build.datapoints.away": "%s blokken ver",
+  "betterpvp-build.bar.next": "Volgende: %s",
+  "key.betterpvp-build.noclip": "Door blokken vliegen",
+  "key.betterpvp-build.floor": "Centreren op de vloer",
+  "key.betterpvp-build.middle": "Centreren in het blok",
+  "key.betterpvp-build.list": "Lijst met datapunten"
 }

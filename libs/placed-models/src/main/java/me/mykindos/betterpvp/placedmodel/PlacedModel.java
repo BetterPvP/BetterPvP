@@ -1,6 +1,12 @@
 package me.mykindos.betterpvp.placedmodel;
 
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import lombok.Builder;
 import lombok.Value;
 import org.bukkit.Location;
@@ -29,6 +35,9 @@ public class PlacedModel {
     private static final NamespacedKey COLOR = key("color");
     private static final NamespacedKey ANIMATION = key("animation");
 
+    /** The name of the datapoint that a model is in a structure file. Its place and direction are those of the model. */
+    public static final String DATAPOINT = "placed_model";
+    private static final Pattern SIZE_TAG = Pattern.compile("\\d+(\\.\\d+)?");
     private static final String AIMED = "betterpvp:aimed_model";
 
     /** The name of its file, in lower case and without the ending. */
@@ -86,6 +95,26 @@ public class PlacedModel {
     /** The marker of the model that a player is about to place. */
     public static Optional<Marker> aimedBy(Player player) {
         return player.getMetadata(AIMED).stream().findFirst().map(value -> (Marker) value.value());
+    }
+
+    /** The tags of its datapoint in a structure file. */
+    public Set<String> toTags() {
+        final Set<String> tags = new LinkedHashSet<>(List.of("model:" + model, "size:" + size));
+        Optional.ofNullable(skin).map("skin:"::concat).ifPresent(tags::add);
+        Optional.ofNullable(color).map("color:"::concat).ifPresent(tags::add);
+        Optional.ofNullable(animation).map("animation:"::concat).ifPresent(tags::add);
+        return tags;
+    }
+
+    /** The other way round, or empty for a datapoint without a model and a size. A structure can add tags of its own. */
+    public static Optional<PlacedModel> ofTags(Set<String> tags) {
+        final Map<String, String> values = tags.stream().map(tag -> tag.split(":", 2)).filter(tag -> tag.length == 2)
+                .collect(Collectors.toMap(tag -> tag[0], tag -> tag[1], (first, second) -> first));
+        if (!values.containsKey("model") || !SIZE_TAG.matcher(values.getOrDefault("size", "")).matches()) {
+            return Optional.empty();
+        }
+        return Optional.of(new PlacedModel(values.get("model"), values.get("skin"), Float.parseFloat(values.get("size")), values.get("color"),
+                values.get("animation")));
     }
 
     private static void set(PersistentDataContainer data, NamespacedKey key, @Nullable String value) {

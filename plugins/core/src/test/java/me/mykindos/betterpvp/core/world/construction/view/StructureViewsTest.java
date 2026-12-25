@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.world.construction.view;
 
+import dev.brauw.mapper.region.Region;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.world.construction.ComponentKeys;
@@ -36,6 +37,8 @@ import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
+import me.mykindos.betterpvp.placedmodel.PlacedModel;
+import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.Schematic;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
@@ -50,6 +53,7 @@ import org.bukkit.block.DoubleChest;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Interaction;
+import org.bukkit.entity.Marker;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.Event;
@@ -652,6 +656,36 @@ class StructureViewsTest {
     }
 
     @Test
+    void theModelsOnAStructureStandOnceItIsFinishedAndGoWithIt() {
+        final PlacedModel lamp = PlacedModel.builder().model("lamp").size(2).build();
+        final Schematic withLamp = hallSchematic.withRegions(List.of(CapturedRegion.builder().name(PlacedModel.DATAPOINT).type(Region.RegionType.PERSPECTIVE).tags(Set.of("model:broken"))
+                .points(List.of(CapturedRegion.RelativePoint.builder().build())).build(), CapturedRegion.builder().name(PlacedModel.DATAPOINT)
+                .type(Region.RegionType.PERSPECTIVE).tags(lamp.toTags())
+                .points(List.of(CapturedRegion.RelativePoint.builder().x(1.25).y(1).z(0.5).yaw(90).build())).build()), 0);
+        when(shapes.placementOf(any(), any(PlacedStructure.class))).thenReturn(Optional.of(
+                SchematicPlacement.of(withLamp, new Location(world, 100, 64, 100), 1)));
+        when(instances.forKey(CAMP)).thenReturn(List.of(
+                new SiteInstance(UUID.randomUUID(), CAMP, "camp_7", SiteInstance.State.READY)));
+        final PlacedStructure hall = building("hall");
+        load();
+        assertEquals(1, spawns.size(), "only its label");
+
+        now.addAndGet(10 * MINUTE);
+        views.tick();
+        views.tick();
+        assertEquals(2, spawns.size());
+        final SceneSpawn model = spawns.getLast();
+        assertEquals(new Location(world, 100.5, 65, 99.75, 0, 0), model.getAnchor());
+
+        final Marker marker = mock(Marker.class);
+        when(marker.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
+        model.getObject().init(marker);
+        verify(marker).setPersistent(false);
+        views.onRemoved(new StructureRemovedEvent(CAMP, hall, true));
+        verify(marker).remove();
+    }
+
+    @Test
     void anEventForASiteWithNoInstanceLoadedHereChangesNothing() {
         when(instances.forKey(CAMP)).thenReturn(List.of());
         load();
@@ -851,6 +885,7 @@ class StructureViewsTest {
 
     private static @NotNull BlockData data(@NotNull Material material) {
         final BlockData data = mock(BlockData.class);
+        when(data.clone()).thenReturn(data);
         when(data.getMaterial()).thenReturn(material);
         return data;
     }

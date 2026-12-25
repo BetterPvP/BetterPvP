@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.construction.view;
 
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.world.construction.Job;
 import me.mykindos.betterpvp.core.world.construction.JobKind;
@@ -14,6 +15,7 @@ import me.mykindos.betterpvp.core.world.content.WorldContentScope;
 import me.mykindos.betterpvp.core.world.schematic.LayerPlan;
 import me.mykindos.betterpvp.core.world.schematic.RenderedBuild;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
+import me.mykindos.betterpvp.core.world.schematic.StructureModels;
 import me.mykindos.betterpvp.structure.Schematic;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -61,6 +63,8 @@ final class StructureView {
     private List<StructureStorage.Slot> slots = List.of();
     private final Set<String> stocked = new HashSet<>();
     private final Map<String, RenderedBuild> pieces = new HashMap<>();
+    /** The models that builders placed on it, by the build they stand on. Only a finished build has them. */
+    private final Map<RenderedBuild, List<SceneObject>> models = new HashMap<>();
     private boolean settled;
 
     StructureView(@NotNull StructureViews views, @NotNull World world, @NotNull WorldContentScope scope) {
@@ -101,6 +105,7 @@ final class StructureView {
             prop.setClaimable(status == StructureStatus.READY_TO_CLAIM);
         }
         if (build.isComplete()) {
+            showModels(build);
             showPieces(structure, type);
         }
     }
@@ -121,6 +126,7 @@ final class StructureView {
                         .getBytes(StandardCharsets.UTF_8));
                 final RenderedBuild piece = views.getRenderer().open(placed, LayerPlan.of(placed.getSchematic()), id);
                 piece.showAll();
+                showModels(piece);
                 pieces.put(upgrade.getId(), piece);
             });
         }
@@ -128,14 +134,30 @@ final class StructureView {
             if (wanted.contains(entry.getKey())) {
                 return false;
             }
+            hideModels(entry.getValue());
             entry.getValue().revert();
             return true;
         });
     }
 
     private void hidePieces() {
-        pieces.values().forEach(RenderedBuild::revert);
+        pieces.values().forEach(piece -> {
+            hideModels(piece);
+            piece.revert();
+        });
         pieces.clear();
+    }
+
+    private void showModels(@NotNull RenderedBuild standing) {
+        models.computeIfAbsent(standing, shown -> StructureModels.of(shown.getPlacement().markers()).stream().map(spawn -> {
+            scope.add(spawn);
+            return spawn.getObject();
+        }).toList());
+    }
+
+    private void hideModels(@NotNull RenderedBuild standing) {
+        models.getOrDefault(standing, List.of()).forEach(SceneObject::remove);
+        models.remove(standing);
     }
 
     void blink() {
@@ -170,6 +192,7 @@ final class StructureView {
         slots = List.of();
         stocked.clear();
         pieces.clear();
+        List.copyOf(models.keySet()).forEach(this::hideModels);
         settled = false;
     }
 
@@ -213,6 +236,7 @@ final class StructureView {
         }
         if (layers < plan.size()) {
             hidePieces();
+            hideModels(build);
         }
         final List<StructureStorage.Slot> lowered = new ArrayList<>();
         for (StructureStorage.Slot slot : slots) {

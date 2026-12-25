@@ -664,6 +664,7 @@ class BuildsTest {
             when(chunk.getZ()).thenReturn(z);
             when(chunk.getChunkSnapshot(false, false, false)).thenReturn(blocks);
             when(chunk.getTileEntities(false)).thenReturn(new BlockState[0]);
+            when(chunk.getEntities()).thenReturn(getChunkAt(x, z).getEntities());
             return CompletableFuture.completedFuture(chunk);
         }
 

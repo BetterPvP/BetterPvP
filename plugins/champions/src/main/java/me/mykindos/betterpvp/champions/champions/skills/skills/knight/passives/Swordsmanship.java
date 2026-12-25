@@ -10,10 +10,14 @@ import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
+import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.entity.Player;
+
+import java.util.OptionalDouble;
 
 
 /**
@@ -30,9 +34,18 @@ public class Swordsmanship extends Skill implements PassiveSkill {
     private double baseDamagePerCharge;
     private double damageIncreasePerLevel;
 
+    private final ActorStateStore state;
+
     @Inject
-    Swordsmanship(Champions champions, ChampionsManager championsManager) {
+    Swordsmanship(Champions champions, ChampionsManager championsManager, ActorStateStore state) {
         super(champions, championsManager);
+        this.state = state;
+    }
+
+    @Override
+    public OptionalDouble getChargeWait(Player player) {
+        // Charges only build out of combat, so without one there is no telling how long it takes.
+        return OptionalDouble.of(state.get(player.getUniqueId(), SwordsmanshipInteraction.CHARGES).orElse(0) > 0 ? 0 : 1);
     }
 
     @Override

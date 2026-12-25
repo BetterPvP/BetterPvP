@@ -15,7 +15,7 @@ public class PoisonEffect extends VanillaEffectType implements HealthBarTint {
     private static final HealthBarPalette HEALTH_PALETTE = new HealthBarPalette(
             TextColor.color(96, 200, 70),   // green base
             TextColor.color(170, 255, 90),  // lime overflow
-            TextColor.color(26, 60, 26));   // dark green empty
+            TextColor.color(26, 60, 26));   // dark green lost
 
     public double getDamage(long level) {
         return level * 2;

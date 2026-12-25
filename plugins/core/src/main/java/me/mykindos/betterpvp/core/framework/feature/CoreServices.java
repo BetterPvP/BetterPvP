@@ -43,6 +43,7 @@ import me.mykindos.betterpvp.core.framework.net.NatsConnection;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
+import me.mykindos.betterpvp.core.framework.statusbar.StatusBarController;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
@@ -376,6 +377,8 @@ public interface CoreServices {
     SocketableRegistry socketableRegistry();
 
     SoundManager soundManager();
+
+    StatusBarController statusBarController();
 
     StructureCatalogue structureCatalogue();
 

@@ -22,6 +22,8 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.entity.Player;
 
+import java.util.OptionalDouble;
+
 /**
  * Wreath: its config, description and charge display. What it does is {@link WreathInteraction}. A player's charges
  * are kept in their actor scope while they have Wreath equipped, through death, as the skill's map kept them.
@@ -74,6 +76,12 @@ public class Wreath extends Skill {
 
     ActorStateStore getState() {
         return state;
+    }
+
+    @Override
+    public OptionalDouble getChargeWait(Player player) {
+        final boolean charged = state.get(player.getUniqueId(), CHARGES).filter(data -> data.getCharges() > 0).isPresent();
+        return charged ? OptionalDouble.of(0) : OptionalDouble.empty();
     }
 
     @Override

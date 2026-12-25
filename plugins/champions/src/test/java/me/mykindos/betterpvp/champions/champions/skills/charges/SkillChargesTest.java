@@ -153,7 +153,12 @@ class SkillChargesTest {
         final SkillInteraction<?> chargesInteraction = (SkillInteraction<?>) alices;
 
         assertTrue(use(chargesInteraction, alice).isSuccess());
+        assertTrue(charges.hasChargeLeft(alice, sever));
+        sockets.remove(alice.getUniqueId());
+        assertFalse(charges.hasChargeLeft(alice, sever), "the second charge goes with the crystal");
+        sockets.put(alice.getUniqueId(), List.of(tier(TWIN_EDGE, 2)));
         assertTrue(use(chargesInteraction, alice).isSuccess(), "the second charge, though the cooldown runs");
+        assertFalse(charges.hasChargeLeft(alice, sever));
         assertEquals(0, charges.getCharges(alice, sever));
         assertCooldownRefused(use(chargesInteraction, alice));
         assertEquals(2, base.started);

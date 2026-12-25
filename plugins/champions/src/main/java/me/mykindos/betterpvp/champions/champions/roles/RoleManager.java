@@ -54,7 +54,7 @@ public class RoleManager {
     private final EntityHealthService entityHealthService;
     private final ItemFactory itemFactory;
     private final RoleArmorResolver armorResolver;
-    private final Map<LivingEntity, Role> store = new WeakHashMap<>();
+    private final Map<LivingEntity, Role> store = Collections.synchronizedMap(new WeakHashMap<>());
     public static final Map<Role, ArrayList<RoleEffect>> rolePassiveDescs = new EnumMap<>(Role.class);
 
     @Inject

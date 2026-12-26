@@ -224,6 +224,11 @@ final class DatapointView {
                 for (int index = 0; index + 1 < positions.size(); index++) {
                     WorldMarks.arrow(positions.get(index), positions.get(index + 1), color);
                 }
+                for (int index = 0; index < positions.size(); index++) {
+                    final Datapoint.Position stop = datapoint.getPositions().get(index);
+                    // Another color than the route, also while that is white
+                    WorldMarks.arrow(positions.get(index), positions.get(index).add(Vec3.directionFromRotation(stop.getPitch(), stop.getYaw())), colorOf(Shape.PERSPECTIVE));
+                }
             }
         }
     }
@@ -323,7 +328,7 @@ final class DatapointView {
         return datapoint != null && datapoint.getId() != null && datapoint.getName() != null && datapoint.getShape() != null
                 && datapoint.getProperties() != null && isFull(datapoint.getPositions()) && !datapoint.getPositions().isEmpty()
                 && Stream.of(datapoint.getYaw(), datapoint.getPitch()).allMatch(Float::isFinite)
-                && datapoint.getPositions().stream().flatMap(at -> Stream.of(at.getX(), at.getY(), at.getZ())).allMatch(Double::isFinite);
+                && datapoint.getPositions().stream().flatMap(at -> Stream.of(at.getX(), at.getY(), at.getZ(), (double) at.getYaw(), (double) at.getPitch())).allMatch(Double::isFinite);
     }
 
     private static boolean isFull(@Nullable List<?> list) {

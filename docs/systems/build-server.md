@@ -177,9 +177,9 @@ build gets the change.
 
 `DatapointEditor` reads and writes `dataPoints.json` for each change, so what someone saves with Mapper counts as well, and
 two people who change different datapoints lose nothing. The last one to change the same datapoint wins, and one that was
-deleted meanwhile doesn't come back. The other datapoints are written as they were read. The mod only has the
-direction of a perspective, so a point keeps the one that was saved, and a stop of a path takes that of the old stop within 1.5
-blocks. A change also goes into the list of anyone who is editing that world with Mapper, since Mapper saves that list as a whole.
+deleted meanwhile doesn't come back. The other datapoints are written as they were read. Each
+stop of a path has a direction of its own, which a resident turns to while they pause there. The mod gets it and sends it back.
+A point keeps the one that was saved, since the mod doesn't get that. A change also goes into the list of anyone who is editing that world with Mapper, since Mapper saves that list as a whole.
 
 The mod's `DatapointView` draws every datapoint near the player as its shape, with a color for each shape, another for placed
 models and gray for one without a type. None of them is green, since most ground is. `WorldMarks` gives lines a dark edge and
@@ -195,6 +195,7 @@ click takes back the last corner, empties the hand, or opens the smallest datapo
 
 What the next click places shows where the mouse is. A perspective faces the builder at first, and the scroll wheel turns it. A type
 with `viewpoint`, such as a camera, goes where the builder stands and looks the way they do, and so does one without a type.
+A stop of a path goes where the mouse is and faces the way the builder looks, which an arrow shows at every stop.
 
 `DatapointScreen` builds its fields from the properties of the type, `DatapointPicks` has the
 lists it opens, and `DatapointDraft` holds what is filled in, with the properties that no type knows.

@@ -77,7 +77,7 @@ final class DatapointTools {
     /** Whether the server hides the models of others from this player. */
     private boolean modelsHidden;
     /** The spots clicked so far, for a shape that takes more than one. */
-    private final List<Vec3> drawn = new ArrayList<>();
+    private final List<Datapoint.Position> drawn = new ArrayList<>();
     /** What a click places: one that moves, or one that every click copies. Null while no type is picked. */
     private @Nullable DatapointDraft hand;
     /** Which way it looks, unless the builder's own view counts. */
@@ -309,6 +309,12 @@ final class DatapointTools {
         return blocks ? Vec3.atLowerCornerOf(client.player.blockPosition()) : client.player.position();
     }
 
+    /** The next spot. Whoever stops there on a path faces the way the builder looks, but not at the ground. */
+    private Datapoint.Position position(Minecraft client) {
+        final Vec3 at = spot(client);
+        return new Datapoint.Position(round(at.x), round(at.y), round(at.z), shape == Shape.PATH ? ModelTool.wrap(client.player.getYRot()) : 0, 0);
+    }
+
     private void click(Minecraft client) {
         if (modelsChosen) {
             models.click(client);
@@ -318,7 +324,7 @@ final class DatapointTools {
             pickType(client);
             return;
         }
-        drawn.add(spot(client));
+        drawn.add(position(client));
         if (shape == Shape.POINT || shape == Shape.PERSPECTIVE || shape == Shape.BOX && drawn.size() == 2) {
             place(client);
         }
@@ -340,10 +346,10 @@ final class DatapointTools {
         }
     }
 
-    private void place(Minecraft client, DatapointDraft draft, List<Vec3> positions) {
+    private void place(Minecraft client, DatapointDraft draft, List<Datapoint.Position> positions) {
         final boolean faces = shape == Shape.PERSPECTIVE;
         final boolean fromView = faces && isFromView();
-        draft.place(positions.stream().map(at -> new Datapoint.Position(round(at.x), round(at.y), round(at.z))).toList(),
+        draft.place(List.copyOf(positions),
                 fromView ? client.player.getYRot() % 360 : faces ? yaw : 0, fromView ? client.player.getXRot() : faces ? pitch : 0);
     }
 
@@ -384,7 +390,7 @@ final class DatapointTools {
             return;
         }
         final DatapointDraft next = hand.copy();
-        place(client, next, Stream.concat(drawn.stream(), Stream.of(spot(client))).toList());
+        place(client, next, Stream.concat(drawn.stream(), Stream.of(position(client))).toList());
         view.preview(next.toMessage());
     }
 

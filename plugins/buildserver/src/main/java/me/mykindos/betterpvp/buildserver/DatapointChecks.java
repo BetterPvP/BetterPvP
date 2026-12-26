@@ -43,7 +43,8 @@ class DatapointChecks {
         return datapoint != null && datapoint.getShape() != null && datapoint.getPositions() != null && datapoint.getProperties() != null
                 && datapoint.getPositions().size() <= MOST_POSITIONS && datapoint.getProperties().size() <= MOST_PROPERTIES
                 && fits(datapoint.getShape(), datapoint.getPositions().size())
-                && datapoint.getPositions().stream().allMatch(at -> at != null && Stream.of(at.getX(), at.getY(), at.getZ()).allMatch(DatapointChecks::isInWorld))
+                && datapoint.getPositions().stream().allMatch(at -> at != null && Stream.of(at.getX(), at.getY(), at.getZ()).allMatch(DatapointChecks::isInWorld)
+                        && Float.isFinite(at.getYaw()) && Float.isFinite(at.getPitch()))
                 && Float.isFinite(datapoint.getYaw()) && Float.isFinite(datapoint.getPitch())
                 && datapoint.getProperties().entrySet().stream().allMatch(property -> property.getKey() != null && property.getValue() != null);
     }

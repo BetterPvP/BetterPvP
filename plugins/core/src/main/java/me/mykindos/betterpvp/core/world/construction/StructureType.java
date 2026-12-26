@@ -6,7 +6,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -41,20 +40,6 @@ public interface StructureType {
     /** How long moving it takes. Instant unless the type says otherwise. */
     default @NotNull Duration getMoveTime() {
         return Duration.ZERO;
-    }
-
-    /** Every upgrade it offers, across all its stages. */
-    default @NotNull List<StructureUpgrade> getUpgrades() {
-        return List.of();
-    }
-
-    default @NotNull Optional<StructureUpgrade> upgrade(@NotNull String id) {
-        return getUpgrades().stream().filter(upgrade -> upgrade.getId().equals(id)).findFirst();
-    }
-
-    /** What {@code structure} picked at {@code stage}. A pick this type does not offer leaves the stage open. */
-    default @NotNull Optional<StructureUpgrade> pickedAt(@NotNull PlacedStructure structure, int stage) {
-        return structure.upgradeAt(stage).flatMap(this::upgrade);
     }
 
     default @NotNull ResourceCost getRepairCost() {

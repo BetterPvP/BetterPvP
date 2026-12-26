@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceChests;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampSettlers;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.DockArrivals;
-import me.mykindos.betterpvp.clans.world.camp.storage.StorehouseChests;
 import me.mykindos.betterpvp.clans.world.camp.structure.StartingCamp;
 import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointType;
@@ -23,6 +22,7 @@ public class CampDatapoints {
             .property(DatapointProperty.choice("structure", "Structure", "What a new camp starts with here",
                     "great_hall", "barracks", "dock", "workshop", "storehouse").require().withStructure("camps/*_1")).build();
 
+    /** Marked in the structures' builds and read by nothing. A type keeps its name and shape in the build mod. */
     public static final DatapointType UPGRADE = DatapointType.builder().id("upgrade_spot").name("Upgrade spot").group("Camps").icon("netherite_upgrade_smithing_template")
             .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region("upgrade:").regionProperty("upgrade").unturned(true)
             .property(DatapointProperty.choice("upgrade", "Upgrade", "Whose build is placed here",
@@ -43,8 +43,9 @@ public class CampDatapoints {
     public static final DatapointType SETTLER_ARRIVAL = DatapointType.builder().id("settler_arrival").name("Settler arrival").group("Camps").icon("bundle")
             .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region(DockArrivals.POINT).build();
 
+    /** Marked in the Storehouse's builds and read by nothing. A type keeps its name and shape in the build mod. */
     public static final DatapointType ITEM_CHEST = DatapointType.builder().id("item_chest").name("Item chest").group("Camps").icon("chest_minecart")
-            .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region(StorehouseChests.MARKER).build();
+            .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region("item_chest").build();
 
     public static final DatapointType RESOURCE_CHEST = DatapointType.builder().id("resource_chest").name("Resource chest").group("Camps").icon("hopper_minecart")
             .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region(ResourceChests.MARKER).build();

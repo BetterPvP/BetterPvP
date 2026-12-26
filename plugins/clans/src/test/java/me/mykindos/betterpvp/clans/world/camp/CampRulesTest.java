@@ -7,8 +7,6 @@ import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceChests;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceFixtures;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.RankLockbox;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.SalvageBin;
 import me.mykindos.betterpvp.core.components.clans.IClan;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
@@ -73,8 +71,8 @@ class CampRulesTest {
             return null;
         }).when(writer).setCampPermission(anyLong(), any(CampGrant.class));
         construction = new CampConstruction(store, resources, permissions,
-                ResourceFixtures.resourceOverflow(store, resources, config), mock(CrewRule.class), mock(SalvageBin.class),
-                mock(ConstructionSites.class), mock(RankLockbox.class), mock(Camps.class));
+                ResourceFixtures.resourceOverflow(store, resources, config), mock(CrewRule.class),
+                mock(ConstructionSites.class));
     }
 
     @Test
@@ -210,6 +208,18 @@ class CampRulesTest {
                 new CampGrant(CampGrant.Scope.RANK_SETTLER, ClanMember.MemberRank.MEMBER, "HIRE", true)));
 
         assertTrue(permissions.allows(member, CLAN, SettlerAction.HIRE));
+    }
+
+    @Test
+    void aStoredGrantToPickUpgradesIsSkipped() {
+        final Player recruit = member(ClanMember.MemberRank.RECRUIT);
+
+        permissions.applyAll(CLAN, List.of(
+                new CampGrant(CampGrant.Scope.RANK_CONSTRUCTION, ClanMember.MemberRank.RECRUIT, "PICK_UPGRADE", true),
+                new CampGrant(CampGrant.Scope.ALLY_CONSTRUCTION, null, "PICK_UPGRADE", true),
+                new CampGrant(CampGrant.Scope.RANK_CONSTRUCTION, ClanMember.MemberRank.RECRUIT, "BUILD", true)));
+
+        assertTrue(construction.allows(recruit, SITE, ConstructionAction.BUILD));
     }
 
     private Player member(ClanMember.MemberRank rank) {

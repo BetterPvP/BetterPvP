@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
-import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
@@ -21,9 +20,6 @@ import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * A camp's Prosperity: every settler is worth its rarity's value. It is worked out whenever it is asked for, and written to the
@@ -54,22 +50,6 @@ public class CampProsperity implements Listener {
 
     int of(@NotNull Roster roster) {
         return roster.getSettlers().stream().mapToInt(this::worth).sum();
-    }
-
-    /** What {@code key}'s Prosperity is made of now, with no factors if its record is not loaded. */
-    public @NotNull ProsperityFactors factors(@NotNull SiteKey key) {
-        return settlers.roster(key).map(this::factors).orElseGet(() -> new ProsperityFactors(List.of(), 0));
-    }
-
-    /** Splits {@link #of(Roster)} into what the settlers of each rarity add. */
-    @NotNull ProsperityFactors factors(@NotNull Roster roster) {
-        final List<ProsperityFactors.Factor> factors = new ArrayList<>();
-        final Map<SettlerRarity, Integer> counts = new EnumMap<>(SettlerRarity.class);
-        roster.getSettlers().forEach(settler -> counts.merge(settler.getRarity(), 1, Integer::sum));
-        counts.forEach((rarity, count) -> factors.add(new ProsperityFactors.Factor(rarity, count,
-                count * config.prosperityValue(rarity))));
-
-        return new ProsperityFactors(factors, of(roster));
     }
 
     private int worth(@NotNull Settler settler) {

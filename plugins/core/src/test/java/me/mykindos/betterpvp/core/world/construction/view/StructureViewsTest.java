@@ -16,7 +16,6 @@ import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.ResourceCost;
 import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
-import me.mykindos.betterpvp.core.world.construction.StructurePieceUseEvent;
 import me.mykindos.betterpvp.core.world.construction.StructurePlacedEvent;
 import me.mykindos.betterpvp.core.world.construction.StructureRemovedEvent;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusChangeEvent;
@@ -24,7 +23,6 @@ import me.mykindos.betterpvp.core.world.construction.StructurePosition;
 import me.mykindos.betterpvp.core.world.construction.StructureShapes;
 import me.mykindos.betterpvp.core.world.construction.StructureStatus;
 import me.mykindos.betterpvp.core.world.construction.StructureType;
-import me.mykindos.betterpvp.core.world.construction.StructureUpgrade;
 import me.mykindos.betterpvp.core.world.construction.TestStructureType;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContentScope;
@@ -56,7 +54,6 @@ import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -108,9 +105,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * The hall is five blocks set corner to corner, one per layer, rising from its anchor at (100, 64, 100): stone at
- * (100, 64, 100), a chest at (102, 65, 100), then stone at (104, 66), (106, 67) and (108, 68). Its lantern upgrade's
- * piece is one block at (104, 69, 100). The store is two chests side by side at (200, 64, 200) and (201, 64, 200).
- * Every build job takes ten minutes.
+ * (100, 64, 100), a chest at (102, 65, 100), then stone at (104, 66), (106, 67) and (108, 68). The store is two
+ * chests side by side at (200, 64, 200) and (201, 64, 200). Every build job takes ten minutes.
  */
 class StructureViewsTest {
 
@@ -132,7 +128,6 @@ class StructureViewsTest {
     private final SiteInstances instances = mock(SiteInstances.class);
     private final List<SceneSpawn> spawns = new ArrayList<>();
     private final List<Interaction> hitboxParts = new ArrayList<>();
-    private final List<Event> events = new ArrayList<>();
     private final Map<UUID, RenderedBuild> builds = new HashMap<>();
     private final Map<String, Block> blocks = new HashMap<>();
     private final Map<String, Inventory> inventories = new HashMap<>();
@@ -145,24 +140,13 @@ class StructureViewsTest {
     private final Schematic storeSchematic = new Schematic(2, 1, 1, List.of(
             new Schematic.PlacedBlock(0, 0, 0, data(Material.CHEST)),
             new Schematic.PlacedBlock(1, 0, 0, data(Material.CHEST))));
-    private final Schematic lanternSchematic = new Schematic(1, 1, 1, List.of(
-            new Schematic.PlacedBlock(0, 0, 0, data(Material.STONE))));
 
     private MockedStatic<Bukkit> bukkit;
-    private boolean handleUse;
     private StructureViews views;
 
     @BeforeEach
     void setUp() {
         final PluginManager plugins = mock(PluginManager.class);
-        doAnswer(invocation -> {
-            final Event event = invocation.getArgument(0);
-            events.add(event);
-            if (handleUse && event instanceof StructurePieceUseEvent use) {
-                use.setHandled(true);
-            }
-            return null;
-        }).when(plugins).callEvent(any());
         bukkit = Mockito.mockStatic(Bukkit.class);
         bukkit.when(Bukkit::getPluginManager).thenReturn(plugins);
         bukkit.when(() -> Bukkit.getWorld("camp_7")).thenReturn(world);
@@ -183,8 +167,7 @@ class StructureViewsTest {
             return part;
         }).when(world).spawn(any(Location.class), eq(Interaction.class), any(Consumer.class));
 
-        catalogue.register(new TestStructureType("hall", new StructureUpgrade("lantern", 0, ResourceCost.NONE,
-                Duration.ZERO, "lantern_piece")));
+        catalogue.register(new TestStructureType("hall"));
         catalogue.register(new TestStructureType("store"));
 
         when(shapes.placementOf(any(), any(PlacedStructure.class))).thenAnswer(invocation -> {
@@ -193,8 +176,6 @@ class StructureViewsTest {
             return Optional.of(SchematicPlacement.of(schematic, structure.getPosition().toLocation(world),
                     structure.getPosition().getQuarterTurns()));
         });
-        when(shapes.pieceOf(any(), any(), any())).thenAnswer(invocation -> Optional.of(
-                SchematicPlacement.of(lanternSchematic, new Location(world, 104, 69, 100), 0)));
 
         final SchematicRenderer renderer = spy(new SchematicRenderer(mock(BlockBatchStore.class)));
         doReturn(List.of()).when(renderer).paste(any(SchematicPlacement.class), anyCollection());
@@ -208,7 +189,6 @@ class StructureViewsTest {
         when(tracker.now()).thenAnswer(invocation -> now.get());
         when(sites.worksite(world)).thenReturn(Optional.of(
                 new Worksite(CAMP, site, holding, world)));
-        when(sites.canUse(any(), any(), any())).thenReturn(true);
         doAnswer(invocation -> spawns.add(invocation.getArgument(0))).when(scope).add(any(SceneSpawn.class));
 
         views = new StructureViews(service, sites, tracker, catalogue, instances, shapes, renderer,
@@ -253,13 +233,12 @@ class StructureViewsTest {
         final PlacedStructure advancing = withJob(active("hall"), JobKind.ADVANCE);
         final PlacedStructure moving = withJob(active("hall"), JobKind.MOVE);
         final PlacedStructure repairing = withJob(placed("hall", StructureCondition.NEEDS_REPAIR), JobKind.REPAIR);
-        final PlacedStructure fitting = withJob(active("hall"), JobKind.FIT_UPGRADE);
         final PlacedStructure idle = active("hall");
         now.addAndGet(MINUTE);
 
         load();
 
-        for (PlacedStructure structure : List.of(advancing, moving, repairing, fitting, idle)) {
+        for (PlacedStructure structure : List.of(advancing, moving, repairing, idle)) {
             assertEquals(5, builds.get(structure.getId()).getShown(), structure.getJob() == null ? "no job"
                     : structure.getJob().getKind().name());
         }
@@ -308,7 +287,6 @@ class StructureViewsTest {
         assertTimed(hall, withJob(active("hall"), JobKind.ADVANCE), "advancing");
         assertTimed(hall, withJob(placed("hall", StructureCondition.NEEDS_REPAIR), JobKind.REPAIR), "repairing");
         assertTimed(hall, withJob(placed("hall", StructureCondition.DISABLED), JobKind.REPAIR), "repairing");
-        assertTimed(hall, withJob(active("hall"), JobKind.FIT_UPGRADE), "upgrading");
     }
 
     @Test
@@ -421,19 +399,14 @@ class StructureViewsTest {
     @Test
     void ac17_nothingInAStructureWaitingToBeClaimedCanBeUsed() {
         final PlacedStructure hall = withJob(active("hall"), JobKind.ADVANCE);
-        hall.getUpgrades().put(0, "lantern");
         now.addAndGet(10 * MINUTE);
         load();
         assertEquals(StructureStatus.READY_TO_CLAIM, hall.status(now.get()));
 
         final PlayerInteractEvent openChest = rightClick(102, 65, 100);
         views.onUse(openChest);
-        final PlayerInteractEvent usePiece = rightClick(104, 69, 100);
-        views.onUse(usePiece);
 
         verify(openChest).setCancelled(true);
-        verify(usePiece).setCancelled(true);
-        assertTrue(events.stream().noneMatch(StructurePieceUseEvent.class::isInstance));
     }
 
     @Test
@@ -462,76 +435,14 @@ class StructureViewsTest {
     }
 
     @Test
-    void ac18_clickingAPieceOfAnActiveStructureFiresTheUseEvent() {
-        final PlacedStructure hall = active("hall");
-        hall.getUpgrades().put(0, "lantern");
-        handleUse = true;
-        load();
-
-        final PlayerInteractEvent click = rightClick(104, 69, 100);
-        views.onUse(click);
-
-        final StructurePieceUseEvent use = events.stream().filter(StructurePieceUseEvent.class::isInstance)
-                .map(StructurePieceUseEvent.class::cast).findFirst().orElseThrow();
-        assertSame(player, use.getPlayer());
-        assertEquals(CAMP, use.getSite());
-        assertSame(hall, use.getStructure());
-        assertEquals("lantern", use.getUpgrade().getId());
-        verify(click).setCancelled(true);
-    }
-
-    @Test
-    void ac18_aUseNobodyHandlesLeavesTheClickAlone() {
-        active("hall").getUpgrades().put(0, "lantern");
-        load();
-
-        final PlayerInteractEvent click = rightClick(104, 69, 100);
-        views.onUse(click);
-
-        assertEquals(1, events.stream().filter(StructurePieceUseEvent.class::isInstance).count());
-        verify(click, never()).setCancelled(true);
-    }
-
-    @Test
-    void ac18_onAStructureThatIsNotActiveTheClickIsStoppedAndNothingFires() {
-        placed("hall", StructureCondition.DISABLED).getUpgrades().put(0, "lantern");
-        handleUse = true;
-        load();
-
-        final PlayerInteractEvent click = rightClick(104, 69, 100);
-        views.onUse(click);
-
-        verify(click).setCancelled(true);
-        assertTrue(events.stream().noneMatch(StructurePieceUseEvent.class::isInstance));
-    }
-
-    @Test
-    void ac18_aPlayerWhoMayNotUseItIsToldItIsNotTheirsAndNothingFires() {
-        active("hall").getUpgrades().put(0, "lantern");
-        when(sites.canUse(any(), any(), any())).thenReturn(false);
-        load();
-
-        final PlayerInteractEvent click = rightClick(104, 69, 100);
-        views.onUse(click);
-
-        verify(click).setCancelled(true);
-        assertTrue(events.stream().noneMatch(StructurePieceUseEvent.class::isInstance));
-        final ArgumentCaptor<Component> message = ArgumentCaptor.forClass(Component.class);
-        verify(player).sendMessage(message.capture());
-        assertTrue(ComponentKeys.hasKey(message.getValue(), "core.construction.not_yours"));
-    }
-
-    @Test
-    void ac1_theStructureAtABlockIsTheOneWhoseBuildOrPieceCoversIt() {
+    void ac1_theStructureAtABlockIsTheOneWhoseBuildCoversIt() {
         final PlacedStructure store = placed("store", StructureCondition.ACTIVE);
         store.setPosition(new StructurePosition(200, 64, 200, 0));
         final PlacedStructure hall = active("hall");
-        hall.getUpgrades().put(0, "lantern");
         load();
 
         assertSame(hall, views.structureAt(block(100, 64, 100)).orElseThrow(), "the bottom block of the build");
         assertSame(hall, views.structureAt(block(108, 68, 100)).orElseThrow(), "the top corner of the build");
-        assertSame(hall, views.structureAt(block(104, 69, 100)).orElseThrow(), "the lantern piece above the build");
         assertSame(store, views.structureAt(block(201, 64, 200)).orElseThrow());
         assertTrue(views.structureAt(block(150, 64, 150)).isEmpty(), "between the two builds");
     }
@@ -820,7 +731,7 @@ class StructureViewsTest {
 
     private @NotNull PlacedStructure ready(@NotNull String type) {
         final PlacedStructure structure = building(type);
-        structure.getJob().finish(now.get());
+        structure.setJob(Job.start(JobKind.BUILD, Duration.ZERO, ResourceCost.NONE, 0, now.get()));
         return structure;
     }
 

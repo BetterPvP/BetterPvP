@@ -30,7 +30,7 @@ clan id, so the site framework works in numbers throughout.
 - `hall/`: the **Steward**, one NPC on the Great Hall's `steward` point. Right-click opens the Great Hall menu
   (`HallScreens`, with `HallPages` for what each page shows): a start page that leads to the camp's resources, the
   structures it can build and its settlers, as dialog screens in `gui/hall_*.json`. Right-click while sneaking opens
-  `GreatHallMenu`, the inventory hub that also has Hiring, Crews, Upgrades and Permissions, nested with `BackButton`.
+  `GreatHallMenu`, the inventory hub that also has Hiring, Crews and Permissions, nested with `BackButton`.
   **No player commands for camp management.** New features get a page under the Steward. A settler's portrait is drawn
   from the texture its skin blueprint wears, which `settlers.yml` `portraits` names where the two differ.
 - `settler/`: the camp's settlers. See **Settlers** below.
@@ -49,13 +49,12 @@ clan id, so the site framework works in numbers throughout.
 - `CampDepartures`: a member who leaves or is kicked while in the camp is sent to the main spawn through `Placement`,
   and so is everyone inside when the clan disbands. Its world closes once they are out of it, or after 10 seconds. A kick made on another server reaches
   this one as `ClanMemberRemovedElsewhereEvent`, which `ClanChangeFeed` fires.
-- Structures, jobs, upgrades, item storage, the use gate, disabling and self-repair: see `core-construction.md`.
-- `upgrade/`: each effect class declares its upgrade through `CampUpgrades.declare` and checks `CampUpgrades.has`.
-  Numbers are in `camps.yml` `structures.<id>.upgrades.<id>`. `structure/UpgradePieces` handles piece clicks.
-- `Camps.isMember` (the clan) is who may use a camp structure that is not public.
+- Structures, jobs, item storage, disabling and self-repair: see `core-construction.md`.
+- A camp has no structure upgrades. What a saved camp holds that nothing reads, such as the upgrades it was given, stays in
+  `unread` on `Camp` and `PlacedStructure` and is written back as it was. The `upgrade_spot` and `item_chest` datapoints
+  are marked in the published builds and read by nothing.
 - `CampContent`: `CampGrounds`, the dock, core's `BuildZones` (cuboids named `build_zone`), `StartingCamp`,
-  `StarterCrew`, core's `StructureViews`, core's `SettlerPresence`, the Steward, `DockArrivals` and the Deputy
-  Steward, in that order.
+  `StarterCrew`, core's `StructureViews`, core's `SettlerPresence`, the Steward and `DockArrivals`, in that order.
 
 **The world is derived, the record is not.** A camp is a `slime:` site, so with Polar installed its world is built in
 memory from the skin's `.polar` file each time it opens and nothing is saved from it. A camp world is built from a template and can be rebuilt from one at any
@@ -90,9 +89,8 @@ Worker) and `RecruitConfig` (arrivals, the hiring board, milestones).
   their candidates wait `wait-hours`. Milestone settlers wait at the Dock with no limit. The Steward's hiring board
   rolls again every `refresh-hours` or for a fee. Hiring checks the Hire permission and room for the kind, then takes the price
   through `CampCoins`. `DockArrivals` stands candidates in a ring around the `settler_arrival` point,
-  and only members can open their card. Events are `SettlerBoatEvent` and `SettlerHiredEvent`.
-- `prosperity/`: `CampProsperity` is the sum of each settler's rarity value (`prosperity.values`). `factors` breaks it
-  down as `ProsperityFactors`. It is written to the `ProsperityStore` (`DatabaseProsperityStore`, table
+  and only members can open their card. A boat fires `SettlerBoatEvent`.
+- `prosperity/`: `CampProsperity` is the sum of each settler's rarity value (`prosperity.values`). It is written to the `ProsperityStore` (`DatabaseProsperityStore`, table
   `camp_prosperity`) every 10 minutes by the server holding the world, and deleted when the clan disbands.
   `ProsperityStanding` is a stored value with its daily snapshot. `ProsperityLeaderboard` ranks the top 10 from the
   store every 10 minutes, so unloaded camps rank too.

@@ -103,8 +103,8 @@ class ConstructionServiceTest {
         catalogue.register(new TestType("keep").flags(StructureFlags.builder().movable(false).demolishable(false).build()));
         catalogue.register(new TestType("well").repair(4, 3)
                 .flags(StructureFlags.builder().selfRepairing(true).build()));
-        catalogue.register(new TestType("market").flags(StructureFlags.builder().publicUse(true).build()));
-        sites = new ConstructionSites(instances, catalogue);
+        catalogue.register(new TestType("market"));
+        sites = new ConstructionSites(instances);
         checks = new ConstructionChecks(sites, catalogue, shapes, fitCheck);
         tracker = new StructureStatusTracker(catalogue, now::get);
         service = new ConstructionService(sites, checks, tracker, shapes);
@@ -149,28 +149,11 @@ class ConstructionServiceTest {
 
         assertRefusedOnlyWithout(ConstructionAction.BUILD, () -> build("hall"));
         assertRefusedOnlyWithout(ConstructionAction.MOVE, () -> service.move(player, world, hall.getId(), target, 0));
-        assertRefusedOnlyWithout(ConstructionAction.PICK_UPGRADE,
-                () -> service.upgrade(player, world, hall.getId(), "lantern"));
         assertRefusedOnlyWithout(ConstructionAction.REPAIR, () -> service.repair(player, world, dock.getId()));
         assertRefusedOnlyWithout(ConstructionAction.CLAIM, () -> service.claim(player, world, building.getId()));
         assertRefusedOnlyWithout(ConstructionAction.ADVANCE, () -> service.advance(player, world, hall.getId()));
         assertRefusedOnlyWithout(ConstructionAction.CANCEL, () -> service.cancel(player, world, hall.getId()));
         assertRefusedOnlyWithout(ConstructionAction.DEMOLISH, () -> service.demolish(player, world, hall.getId()));
-    }
-
-    @Test
-    void ac2_theSitesOwnActionsCheckNoPermission() {
-        final PlacedStructure hall = finished("hall");
-        final PlacedStructure dock = finished("dock");
-        site.denied.addAll(EnumSet.allOf(ConstructionAction.class));
-
-        assertTrue(service.advance(world, hall.getId()).isSuccess());
-        assertTrue(service.repair(world, dock.getId()).isSuccess());
-        assertTrue(service.finish(world, hall.getId()).isSuccess());
-        final PlacedStructure shed = service.grant(sites.worksite(world).orElseThrow(), type("shed"),
-                new StructurePosition(40, 64, 0, 0), StructureCondition.ACTIVE);
-        assertEquals(new StructurePosition(40, 64, 0, 0),
-                site.holding.find(shed.getId()).orElseThrow().getPosition());
     }
 
     @Test
@@ -410,12 +393,8 @@ class ConstructionServiceTest {
         assertTrue(service.claim(player, world, shed.getId()).isSuccess());
         assertEquals(StructureCondition.ACTIVE, shed.getCondition());
 
-        service.upgrade(player, world, shed.getId(), "bell");
-        now.addAndGet(5 * MINUTE);
-        assertTrue(service.claim(player, world, shed.getId()).isSuccess());
-        assertEquals(Optional.of("bell"), shed.upgradeAt(0));
-        assertEquals(6, events.stream().filter(event -> event instanceof StructureClaimedEvent).count(),
-                "the two builds, the advance, the move, the repair and the upgrade");
+        assertEquals(5, events.stream().filter(event -> event instanceof StructureClaimedEvent).count(),
+                "the two builds, the advance, the move and the repair");
     }
 
     @Test
@@ -442,18 +421,6 @@ class ConstructionServiceTest {
         assertEquals(0, hall.getStage());
         assertEquals(StructureStatus.ACTIVE, hall.status(now.get()));
         assertTrue(site.holding.find(hall.getId()).isPresent());
-    }
-
-    @Test
-    void ac10_cancellingAnUpgradeGivesItsCostBackAndLeavesTheStageOpen() {
-        final PlacedStructure hall = finished("hall");
-        service.upgrade(player, world, hall.getId(), "bell");
-
-        assertTrue(service.cancel(player, world, hall.getId()).isSuccess());
-
-        assertEquals(90, site.balance.get("wood"));
-        assertTrue(hall.upgradeAt(0).isEmpty());
-        assertTrue(service.upgrade(player, world, hall.getId(), "lantern").isSuccess());
     }
 
     @Test
@@ -536,7 +503,7 @@ class ConstructionServiceTest {
         assertFalse(service.advance(player, world, dock.getId()).isSuccess(), "it needs a repair first");
 
         final PlacedStructure hall = finished("hall");
-        service.upgrade(player, world, hall.getId(), "bell");
+        service.advance(player, world, hall.getId());
         assertFalse(service.advance(player, world, hall.getId()).isSuccess(), "a job is running");
         service.cancel(player, world, hall.getId());
 
@@ -549,7 +516,7 @@ class ConstructionServiceTest {
         when(fitCheck.problem(any(), any(), any(), any(), any())).thenReturn(Optional.empty());
 
         site.balance.put("wood", 5);
-        assertFalse(service.advance(world, hall.getId()).isSuccess());
+        assertFalse(service.advance(player, world, hall.getId()).isSuccess());
         assertNull(hall.getJob());
     }
 
@@ -642,14 +609,12 @@ class ConstructionServiceTest {
     }
 
     @Test
-    void ac1_aDisabledStructureStaysDisabledThroughAnAdvanceMoveOrUpgradeAndItsClaim() {
+    void ac1_aDisabledStructureStaysDisabledThroughAnAdvanceOrMoveAndItsClaim() {
         final PlacedStructure advancing = finished("hall");
         final PlacedStructure moving = finished("shed");
-        final PlacedStructure upgrading = finished("hall");
         service.advance(player, world, advancing.getId());
         service.move(player, world, moving.getId(), new Location(world, 30, 64, 5), 0);
-        service.upgrade(player, world, upgrading.getId(), "bell");
-        final List<PlacedStructure> busy = List.of(advancing, moving, upgrading);
+        final List<PlacedStructure> busy = List.of(advancing, moving);
         events.clear();
 
         for (PlacedStructure structure : busy) {
@@ -657,7 +622,7 @@ class ConstructionServiceTest {
             assertEquals(StructureStatus.DISABLED, structure.status(now.get()));
             assertFalse(structure.status(now.get()).isUsable());
         }
-        assertEquals(3, events.stream().filter(event -> event instanceof StructureStatusChangeEvent change
+        assertEquals(2, events.stream().filter(event -> event instanceof StructureStatusChangeEvent change
                 && change.getTo() == StructureStatus.DISABLED).count());
 
         now.addAndGet(5 * MINUTE);
@@ -668,25 +633,19 @@ class ConstructionServiceTest {
         }
         assertEquals(1, advancing.getStage());
         assertEquals(new StructurePosition(30, 64, 5, 0), moving.getPosition());
-        assertTrue(upgrading.hasUpgrade("bell"));
     }
 
     @Test
-    void ac2_anAdvanceOrUpgradeLeavesSelfRepairAlone() {
+    void ac2_anAdvanceLeavesSelfRepairAlone() {
         final PlacedStructure advancing = finished("well");
-        final PlacedStructure upgrading = finished("well");
         service.advance(player, world, advancing.getId());
-        service.upgrade(player, world, upgrading.getId(), "bell");
         service.disable(world, advancing.getId());
-        service.disable(world, upgrading.getId());
 
         now.addAndGet(4 * MINUTE);
         tracker.refresh(sites.worksite(world).orElseThrow());
 
         assertEquals(StructureCondition.ACTIVE, advancing.getCondition());
-        assertEquals(StructureCondition.ACTIVE, upgrading.getCondition());
         assertEquals(JobKind.ADVANCE, advancing.getJob().getKind(), "the advance carries on");
-        assertEquals(JobKind.FIT_UPGRADE, upgrading.getJob().getKind(), "the upgrade carries on");
     }
 
     @Test
@@ -701,79 +660,6 @@ class ConstructionServiceTest {
 
         assertEquals(StructureCondition.DISABLED, well.getCondition());
         assertEquals(JobKind.REPAIR, well.getJob().getKind());
-    }
-
-    @Test
-    void ac16_anInstantUpgradeIsFittedAtOnceAndTakesItsStagesPick() {
-        final PlacedStructure hall = finished("hall");
-
-        assertTrue(service.upgrade(player, world, hall.getId(), "lantern").isSuccess());
-
-        assertTrue(hall.hasUpgrade("lantern"));
-        assertEquals(85, site.balance.get("wood"));
-        assertTrue(events.stream().anyMatch(event -> event instanceof StructureUpgradedEvent upgraded
-                && upgraded.getUpgrade().getId().equals("lantern")));
-        assertFalse(service.upgrade(player, world, hall.getId(), "bell").isSuccess(), "one pick per stage");
-        assertEquals(85, site.balance.get("wood"));
-        assertTrue(checks.upgradeUnavailable(player, CAMP, hall.getId(), "bell").isPresent());
-    }
-
-    @Test
-    void ac16_aTimedUpgradeIsFittedOnlyOnceClaimed() {
-        final PlacedStructure hall = finished("hall");
-
-        assertTrue(service.upgrade(player, world, hall.getId(), "bell").isSuccess());
-        assertFalse(hall.hasUpgrade("bell"));
-        assertEquals(StructureStatus.ACTIVE, hall.status(now.get()), "it stays usable while the upgrade goes in");
-
-        now.addAndGet(5 * MINUTE);
-        assertEquals(StructureStatus.READY_TO_CLAIM, hall.status(now.get()));
-        assertTrue(service.claim(player, world, hall.getId()).isSuccess());
-        assertEquals(Optional.of("bell"), hall.upgradeAt(0));
-        assertNull(hall.getJob());
-    }
-
-    @Test
-    void ac16_aLaterStagesUpgradeWaitsForItAndAnEarlierStageCanStillBePicked() {
-        final PlacedStructure hall = finished("hall");
-        assertFalse(service.upgrade(player, world, hall.getId(), "tower").isSuccess(), "not reached yet");
-
-        service.advance(player, world, hall.getId());
-        now.addAndGet(5 * MINUTE);
-        service.claim(player, world, hall.getId());
-
-        assertTrue(service.upgrade(player, world, hall.getId(), "tower").isSuccess());
-        assertTrue(service.upgrade(player, world, hall.getId(), "lantern").isSuccess(), "stage 1 was never picked from");
-        assertEquals(2, hall.getUpgrades().size());
-    }
-
-    @Test
-    void aPickTheTypeNoLongerOffersLeavesItsStageOpen() {
-        final PlacedStructure hall = finished("hall");
-        hall.getUpgrades().put(0, "gone");
-
-        assertTrue(service.upgrade(player, world, hall.getId(), "lantern").isSuccess());
-        assertEquals(Optional.of("lantern"), hall.upgradeAt(0));
-    }
-
-    @Test
-    void ac16_upgradesStayThroughAnAdvance() {
-        final PlacedStructure hall = finished("hall");
-        service.upgrade(player, world, hall.getId(), "lantern");
-
-        service.advance(player, world, hall.getId());
-        now.addAndGet(5 * MINUTE);
-        service.claim(player, world, hall.getId());
-
-        assertTrue(hall.hasUpgrade("lantern"));
-    }
-
-    @Test
-    void ac16_onlyAnActiveStructureCanTakeAnUpgrade() {
-        final PlacedStructure dock = finished("dock");
-
-        assertFalse(service.upgrade(player, world, dock.getId(), "lantern").isSuccess());
-        assertTrue(checks.upgradeUnavailable(player, CAMP, dock.getId(), "lantern").isPresent());
     }
 
     @Test
@@ -820,30 +706,6 @@ class ConstructionServiceTest {
     }
 
     @Test
-    void ac19_finishingAJobMakesItReadyToClaimEvenWhileHeld() {
-        site.rules.add(rule("siege", () -> true, 1.0));
-        final PlacedStructure hall = build("hall").getStructure();
-        assertEquals(StructureStatus.PAUSED, hall.status(now.get()));
-
-        assertTrue(service.finish(world, hall.getId()).isSuccess());
-
-        assertEquals(StructureStatus.READY_TO_CLAIM, hall.status(now.get()));
-        assertEquals(90, site.balance.get("wood"), "nothing more is paid");
-        assertTrue(service.claim(player, world, hall.getId()).isSuccess());
-        assertEquals(StructureCondition.ACTIVE, hall.getCondition());
-    }
-
-    @Test
-    void ac19_thereIsNothingToFinishWithoutAnUnfinishedJob() {
-        final PlacedStructure hall = finished("hall");
-        assertFalse(service.finish(world, hall.getId()).isSuccess());
-
-        service.advance(player, world, hall.getId());
-        now.addAndGet(5 * MINUTE);
-        assertFalse(service.finish(world, hall.getId()).isSuccess(), "already done");
-    }
-
-    @Test
     void ac20_grantingSkipsEveryCheckAndCostsNothing() {
         site.balance.put("wood", 0);
         site.denied.addAll(EnumSet.allOf(ConstructionAction.class));
@@ -870,19 +732,6 @@ class ConstructionServiceTest {
         assertTrue(events.stream().anyMatch(event -> event instanceof StructureStatusChangeEvent change
                 && change.getStructure() == hall && change.getFrom() == StructureStatus.UNDER_CONSTRUCTION
                 && change.getTo() == StructureStatus.ACTIVE));
-    }
-
-    @Test
-    void ac24_aPublicStructureCanBeUsedByAnyoneAndAnyOtherOnlyByMembers() {
-        final PlacedStructure market = finished("market");
-        final PlacedStructure hall = finished("hall");
-        final Player visitor = mock(Player.class);
-        site.members.add(player);
-
-        assertTrue(sites.canUse(visitor, CAMP, market));
-        assertFalse(sites.canUse(visitor, CAMP, hall));
-        assertTrue(sites.canUse(player, CAMP, market));
-        assertTrue(sites.canUse(player, CAMP, hall));
     }
 
     @Test
@@ -914,68 +763,6 @@ class ConstructionServiceTest {
 
         site.balance.put("wood", 5);
         assertSameReason(checks.unavailable(player, CAMP, type("hall")), build("hall"));
-    }
-
-    @Test
-    void ac2_upgradeAndAvailabilityAgreeWhenDeniedAndTheUpgradeIsUnknown() {
-        final PlacedStructure hall = finished("hall");
-        site.denied.add(ConstructionAction.PICK_UPGRADE);
-
-        assertSameReason(checks.upgradeUnavailable(player, CAMP, hall.getId(), "moat"),
-                service.upgrade(player, world, hall.getId(), "moat"));
-    }
-
-    @Test
-    void ac2_upgradeAndAvailabilityAgreeWhenTheHoldingIsNotLoaded() {
-        final PlacedStructure hall = finished("hall");
-        site.loaded = false;
-
-        assertSameReason(checks.upgradeUnavailable(player, CAMP, hall.getId(), "lantern"),
-                service.upgrade(player, world, hall.getId(), "lantern"));
-    }
-
-    @Test
-    void ac2_upgradeAndAvailabilityAgreeWhenTheSiteIsNotRegistered() {
-        final World arena = unregisteredWorld();
-        final UUID id = UUID.randomUUID();
-
-        assertSameReason(checks.upgradeUnavailable(player, SiteKey.of("arena", 1), id, "lantern"),
-                service.upgrade(player, arena, id, "lantern"));
-    }
-
-    @Test
-    void ac2_upgradeAndAvailabilityAgreeWhenTheStructuresTypeIsUnknown() {
-        final PlacedStructure ruin = new PlacedStructure(UUID.randomUUID(), "ruin", new StructurePosition(0, 64, 0, 0),
-                StructureCondition.ACTIVE);
-        site.holding.getStructures().add(ruin);
-
-        assertSameReason(checks.upgradeUnavailable(player, CAMP, ruin.getId(), "lantern"),
-                service.upgrade(player, world, ruin.getId(), "lantern"));
-    }
-
-    @Test
-    void ac2_upgradeAndAvailabilityAgreeOnEveryOtherRefusal() {
-        final PlacedStructure hall = finished("hall");
-        final PlacedStructure dock = finished("dock");
-
-        site.denied.add(ConstructionAction.PICK_UPGRADE);
-        assertSameReason(checks.upgradeUnavailable(player, CAMP, hall.getId(), "lantern"),
-                service.upgrade(player, world, hall.getId(), "lantern"));
-        site.denied.clear();
-
-        final UUID missing = UUID.randomUUID();
-        assertSameReason(checks.upgradeUnavailable(player, CAMP, missing, "lantern"),
-                service.upgrade(player, world, missing, "lantern"));
-        assertSameReason(checks.upgradeUnavailable(player, CAMP, hall.getId(), "moat"),
-                service.upgrade(player, world, hall.getId(), "moat"));
-        assertSameReason(checks.upgradeUnavailable(player, CAMP, hall.getId(), "tower"),
-                service.upgrade(player, world, hall.getId(), "tower"));
-        assertSameReason(checks.upgradeUnavailable(player, CAMP, dock.getId(), "lantern"),
-                service.upgrade(player, world, dock.getId(), "lantern"));
-
-        site.balance.put("wood", 0);
-        assertSameReason(checks.upgradeUnavailable(player, CAMP, hall.getId(), "lantern"),
-                service.upgrade(player, world, hall.getId(), "lantern"));
     }
 
     private World unregisteredWorld() {
@@ -1045,7 +832,6 @@ class ConstructionServiceTest {
         private final Map<String, Integer> balance = new HashMap<>();
         private final List<JobRule> rules = new ArrayList<>();
         private final Set<ConstructionAction> denied = EnumSet.noneOf(ConstructionAction.class);
-        private final List<Player> members = new ArrayList<>();
         private boolean loaded = true;
         private @Nullable Component gate;
         private double refundShare = -1;
@@ -1070,11 +856,6 @@ class ConstructionServiceTest {
         @Override
         public boolean allows(@NotNull Player player, @NotNull SiteKey key, @NotNull ConstructionAction action) {
             return !denied.contains(action);
-        }
-
-        @Override
-        public boolean isMember(@NotNull Player player, @NotNull SiteKey key) {
-            return members.contains(player);
         }
 
         @Override
@@ -1216,15 +997,6 @@ class ConstructionServiceTest {
         @Override
         public @NotNull Duration getRepairTime() {
             return repairTime;
-        }
-
-        @Override
-        public @NotNull List<StructureUpgrade> getUpgrades() {
-            final ResourceCost five = ResourceCost.of(Map.of("wood", 5));
-            return List.of(
-                    new StructureUpgrade("lantern", 0, five, Duration.ZERO, null),
-                    new StructureUpgrade("bell", 0, five, Duration.ofMinutes(5), null),
-                    new StructureUpgrade("tower", 1, five, Duration.ZERO, null));
         }
     }
 }

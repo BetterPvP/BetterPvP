@@ -58,7 +58,7 @@ class CampConfigTest {
     }
 
     @Test
-    void aStructureHasItsStagesUpkeepIconAndUpgrades() {
+    void aStructureHasItsStagesUpkeepAndIcon() {
         final CampConfig.StructureNumbers hall = config.structure("great_hall").orElseThrow();
 
         assertEquals(3, hall.getStages().size());
@@ -73,24 +73,7 @@ class CampConfigTest {
         assertEquals(Duration.ofMinutes(5), hall.getRepairTime());
         assertTrue(hall.getMoveCost().isFree());
 
-        final CampConfig.UpgradeNumbers orders = config.upgrade("great_hall", "standing_orders").orElseThrow();
-        assertEquals(Material.BOOK, orders.getIcon());
-        assertEquals(120, orders.getCost().get("wood"));
-        assertEquals(Duration.ofMinutes(15), orders.getTime());
-        assertEquals("camps/upgrades/standing_orders", orders.getPiece());
-
         assertTrue(config.structure("castle").isEmpty());
-        assertTrue(config.upgrade("great_hall", "moat").isEmpty());
-    }
-
-    @Test
-    void anUpgradeReadsItsSettingsWithFallbacks() {
-        final CampConfig.UpgradeNumbers crate = config.upgrade("barracks", "supply_crate").orElseThrow();
-
-        assertEquals(300, crate.setting("cooldown-seconds", 0));
-        assertEquals(300.0, crate.setting("cooldown-seconds", 0.0));
-        assertEquals(7, crate.setting("not-set", 7));
-        assertTrue(crate.amounts("not-set").isEmpty());
     }
 
     @Test
@@ -124,8 +107,6 @@ class CampConfigTest {
         yaml.set("permissions.MEMBER", List.of("build", "fly"));
         yaml.set("permissions.settlers.MEMBER", List.of("assign", "juggle"));
         yaml.set("structures.shed.icon", "NOT_A_BLOCK");
-        yaml.set("structures.shed.upgrades.roof.icon", "NOT_A_BLOCK");
-        yaml.set("structures.shed.upgrades.roof.cost", Map.of("wood", 5));
         yaml.set("resources.overflow-item.iron", "minecraft:not_an_item");
 
         config.reload();
@@ -138,8 +119,6 @@ class CampConfigTest {
         assertEquals(List.of(new StructureStage("shed", ResourceCost.NONE,
                 Duration.ZERO)), shed.getStages(), "A structure without stages is one free stage named after it");
         assertEquals(Material.BRICKS, shed.getIcon());
-        assertEquals(Material.ANVIL, config.upgrade("shed", "roof").orElseThrow().getIcon());
-        assertEquals(5, config.upgrade("shed", "roof").orElseThrow().getCost().get("wood"));
         assertNull(config.overflowItem(ResourceKind.IRON));
     }
 

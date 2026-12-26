@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.World;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -18,13 +17,11 @@ import java.util.Optional;
 public class ConstructionSites {
 
     private final SiteInstances instances;
-    private final StructureCatalogue catalogue;
     private final Map<String, ConstructionSite> sites = new HashMap<>();
 
     @Inject
-    ConstructionSites(@NotNull SiteInstances instances, @NotNull StructureCatalogue catalogue) {
+    ConstructionSites(@NotNull SiteInstances instances) {
         this.instances = instances;
-        this.catalogue = catalogue;
     }
 
     /** Makes construction possible on every instance of the site {@code siteId}. */
@@ -47,18 +44,6 @@ public class ConstructionSites {
     @NotNull Optional<SiteHolding> holding(@NotNull SiteKey key) {
         return Optional.ofNullable(sites.get(key.getSiteId()))
                 .flatMap(site -> site.holding(key).map(holding -> new SiteHolding(key, site, holding)));
-    }
-
-    /** Whether {@code player} may use the features of {@code structure} on {@code site}: anyone if it is public. */
-    public boolean canUse(@NotNull Player player, @NotNull SiteKey site, @NotNull PlacedStructure structure) {
-        final boolean open = catalogue.find(structure.getType())
-                .map(type -> type.getFlags().isPublicUse())
-                .orElse(false);
-        if (open) {
-            return true;
-        }
-        final ConstructionSite owner = sites.get(site.getSiteId());
-        return owner != null && owner.isMember(player, site);
     }
 
     /** What demolishing {@code structure} on {@code site} gives back. */

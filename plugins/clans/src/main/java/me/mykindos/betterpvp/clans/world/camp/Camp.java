@@ -1,18 +1,17 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import lombok.AccessLevel;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.DeputyPost;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.LedgerEntry;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.QueuedAction;
+import lombok.Setter;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.world.construction.ConstructionAction;
 import me.mykindos.betterpvp.core.world.construction.Holding;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
-import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,13 +19,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -37,7 +35,6 @@ import java.util.stream.Collectors;
  */
 @Data
 @NoArgsConstructor
-@JsonIgnoreProperties(ignoreUnknown = true)
 public class Camp {
 
     /** Which template the world is built from, or null while the clan has not chosen and takes the default. */
@@ -55,23 +52,11 @@ public class Camp {
     /** When the next boat comes in, or 0 before the first is due. */
     private long nextArrivalAt;
 
-    /** Candidates rolled ahead for the next boat, who come on it instead of new ones. Empty when none are. */
-    private List<SettlerCandidate> nextBoat = new ArrayList<>();
-
-    /** The kind of settler everyone on the next boat is, or null for the arrival odds. */
-    private @Nullable SettlerKind nextBoatKind;
-
-    /** When the Harbourmaster was last used, or 0 before it ever was. */
-    private long harbourmasterUsedAt;
-
     /** Candidates on the Steward's hiring board. */
     private List<SettlerCandidate> hiringBoard = new ArrayList<>();
 
     /** When the hiring board was last rolled, or 0 before it ever was. */
     private long boardRolledAt;
-
-    /** The hiring board candidate kept through rerolls, or null for none. */
-    private @Nullable UUID reservedCandidate;
 
     /** The clan levels whose settlers have been sent. */
     private Set<Integer> milestones = new HashSet<>();
@@ -94,32 +79,19 @@ public class Camp {
     /** What each rank may do to the camp's settlers, or null for the configured defaults. */
     private @Nullable Map<ClanMember.MemberRank, Set<SettlerAction>> settlerPermissions;
 
-    /** The action waiting to start when the camp's next job is claimed, or null when nothing is queued. */
-    private @Nullable QueuedAction queuedAction;
+    /** What its record holds that nothing reads, such as what structure upgrades kept, written back as it was. */
+    @Setter(AccessLevel.NONE)
+    private Map<String, Object> unread = new LinkedHashMap<>();
 
-    /** The last queued action that could not start, kept so members hear about it when they arrive. */
-    private @Nullable QueuedAction droppedAction;
+    @JsonAnyGetter
+    public Map<String, Object> getUnread() {
+        return unread;
+    }
 
-    /** When a job was last rushed, or 0 before one ever was. */
-    private long rushedAt;
-
-    /** Members who respawn at the Barracks' second door. */
-    private Set<UUID> secondDoor = new HashSet<>();
-
-    /** What members did in the camp, oldest first. Only the newest entries are kept. */
-    private List<LedgerEntry> ledger = new ArrayList<>();
-
-    /** Where the Deputy Steward stands, or null while it is not placed. */
-    private @Nullable DeputyPost deputy;
-
-    /** When the Great bell was last rung, or 0 before it ever was. */
-    private long bellRungAt;
-
-    /** The ranks that may open a Storehouse's rank lockbox, or null for the defaults. The leader always may. */
-    private @Nullable Set<ClanMember.MemberRank> lockboxRanks;
-
-    /** What each Storehouse's rank lockbox holds, by structure id, as encoded items by slot. */
-    private Map<UUID, List<String>> lockboxes = new HashMap<>();
+    @JsonAnySetter
+    void keepUnread(String name, @Nullable Object value) {
+        unread.put(name, value);
+    }
 
     public int getResource(String resource) {
         return resources.getOrDefault(resource, 0);
@@ -153,12 +125,27 @@ public class Camp {
         return settlerPermissions;
     }
 
-    /** Reads a record that chose the next boat by profession instead of kind. */
-    @JsonSetter("nextBoatProfession")
-    void readNextBoatProfession(@Nullable String profession) {
-        if (profession != null) {
-            nextBoatKind = "builder".equals(profession) ? SettlerKind.WORKER : SettlerKind.RESIDENT;
+    /** Reads saved construction permissions, leaving out any action that does not exist. */
+    @JsonSetter("permissions")
+    private void readPermissions(@Nullable Map<ClanMember.MemberRank, Set<String>> saved) {
+        if (saved == null) {
+            return;
         }
+        permissions = new EnumMap<>(ClanMember.MemberRank.class);
+        saved.forEach((rank, names) -> permissions.put(rank, constructionActions(names)));
+    }
+
+    /** Reads what allies may do, leaving out any action that does not exist. */
+    @JsonSetter("allyActions")
+    private void readAllyActions(@Nullable Set<String> saved) {
+        allyActions = saved == null ? null : constructionActions(saved);
+    }
+
+    private static Set<ConstructionAction> constructionActions(Set<String> names) {
+        return names.stream()
+                .map(ConstructionAction::saved)
+                .flatMap(Optional::stream)
+                .collect(Collectors.toCollection(() -> EnumSet.noneOf(ConstructionAction.class)));
     }
 
     /** Reads saved settler permissions, leaving out any action that does not exist. */

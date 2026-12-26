@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.clans.world.camp.hall;
 
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.SettlerItems;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.GuestQuarters;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -29,7 +28,7 @@ import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
 
 /**
  * The Steward's hiring board: settlers looking for work, each for a price. A new set turns up on its own after a
- * while, or at once for a fee. With {@link GuestQuarters} a right click keeps one candidate through new sets.
+ * while, or at once for a fee.
  */
 public class HiringBoardMenu extends AbstractGui implements Windowed {
 
@@ -55,39 +54,18 @@ public class HiringBoardMenu extends AbstractGui implements Windowed {
                         Component.text(UtilTime.humanReadableFormat(Duration.ofMillis(refresh)))).color(NamedTextColor.GRAY))
                 .build()));
 
-        final GuestQuarters quarters = menus.getGuestQuarters();
-        final boolean reserving = quarters.isActive(key);
         final int first = 13 - Math.min(board.size(), 7) / 2;
         for (int i = 0; i < board.size() && i < 7; i++) {
             final SettlerCandidate candidate = board.get(i);
-            final boolean reserved = reserving && quarters.isReserved(key, candidate);
-            final ItemView.ItemViewBuilder view = SettlerItems.identity(candidate.getSettler())
+            final ItemView view = SettlerItems.identity(candidate.getSettler())
                     .material(Material.PLAYER_HEAD)
                     .lore(Translations.component("clans.settler.recruit.price", CoinsTag.of(Component.text(
                             UtilFormat.formatNumber((int) candidate.getPrice()), NamedTextColor.GOLD)))
-                            .color(NamedTextColor.GRAY));
-            if (reserved) {
-                view.lore(Translations.component("clans.camp.upgrade.guest_quarters.reserved").color(NamedTextColor.AQUA))
-                        .glow(true);
-            }
-            if (reserving) {
-                view.action(ClickActions.LEFT, Translations.component("clans.camp.hall.settlers.open_card"))
-                        .action(ClickActions.RIGHT, Translations.component(reserved
-                                ? "clans.camp.upgrade.guest_quarters.unreserve"
-                                : "clans.camp.upgrade.guest_quarters.reserve"));
-            } else {
-                view.action(ClickActions.ALL, Translations.component("clans.camp.hall.settlers.open_card"));
-            }
-            setItem(first + i, new SimpleItem(view.build(), click -> {
+                            .color(NamedTextColor.GRAY))
+                    .action(ClickActions.ALL, Translations.component("clans.camp.hall.settlers.open_card"))
+                    .build();
+            setItem(first + i, new SimpleItem(view, click -> {
                 final Player player = click.getPlayer();
-                if (reserving && ClickActions.RIGHT.accepts(click.getClickType())) {
-                    final String problem = quarters.toggle(player, key, candidate.getSettler().getId());
-                    if (problem != null) {
-                        menus.refuse(player, problem);
-                    }
-                    new HiringBoardMenu(menus, player, key, previous).show(player);
-                    return;
-                }
                 menus.getCards().openCandidate(player, key, candidate.getSettler().getId(),
                         () -> new HiringBoardMenu(menus, player, key, previous));
             }));
@@ -105,11 +83,6 @@ public class HiringBoardMenu extends AbstractGui implements Windowed {
                     }
                     new HiringBoardMenu(menus, click.getPlayer(), key, previous).show(click.getPlayer());
                 })));
-        if (menus.getHarbourmaster().has(key)) {
-            setItem(18, HarbourmasterMenu.button(menus, key,
-                    player -> new HarbourmasterMenu(menus, key, new HiringBoardMenu(menus, player, key, previous))
-                            .show(player)));
-        }
         setItem(22, new BackButton(previous));
         setBackground(Menu.BACKGROUND_ITEM);
     }

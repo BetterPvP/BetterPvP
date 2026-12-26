@@ -3,18 +3,11 @@ package me.mykindos.betterpvp.clans.world.camp.settler.recruit;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
-import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
-import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.GuestQuarters;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.UpgradeFixtures;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
-import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
-import me.mykindos.betterpvp.core.world.construction.StructureCondition;
-import me.mykindos.betterpvp.core.world.construction.StructurePosition;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
@@ -46,7 +39,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -95,7 +87,6 @@ class CampRecruitmentTest {
 
     private MockedStatic<Bukkit> bukkit;
     private CampRecruitment recruitment;
-    private GuestQuarters guestQuarters;
 
     @BeforeEach
     void setUp() {
@@ -134,9 +125,8 @@ class CampRecruitmentTest {
         when(permissions.allows(any(Player.class), eq(CLAN), eq(SettlerAction.HIRE))).thenReturn(true);
         when(coins.take(any(), anyLong())).thenReturn(CompletableFuture.completedFuture(true));
 
-        guestQuarters = UpgradeFixtures.guestQuarters(StructureFixtures.campUpgrades(store), store, permissions);
         recruitment = new CampRecruitment(store, settlers, new SettlerGenerator(), settlerConfig,
-                config, sites, tracker, instances, clanManager, permissions, coins, guestQuarters, now::get);
+                config, sites, tracker, instances, clanManager, permissions, coins, now::get);
     }
 
     @AfterEach
@@ -158,14 +148,6 @@ class CampRecruitmentTest {
         recruitment.settle(SITE, true);
         now.addAndGet(4 * HOUR);
         recruitment.settle(SITE, true);
-    }
-
-    private void fitGuestQuarters() {
-        final PlacedStructure hall = new PlacedStructure(UUID.randomUUID(), CampConstruction.GREAT_HALL,
-                new StructurePosition(0, 64, 0, 0), StructureCondition.ACTIVE);
-        hall.setStage(1);
-        hall.getUpgrades().put(1, GuestQuarters.ID);
-        camp.getHolding().getStructures().add(hall);
     }
 
     @Test
@@ -220,7 +202,10 @@ class CampRecruitmentTest {
         when(config.getArrivalOdds()).thenReturn(new SettlerOdds(Map.of(SettlerRarity.COMMON, 1.0),
                 Map.of(SettlerKind.RESIDENT, 1.0)));
 
-        assertTrue(recruitment.boat(null, new Random(1)).stream().allMatch(candidate -> candidate.getPrice() == 0));
+        landABoat();
+
+        assertEquals(2, camp.getArrivals().size());
+        assertTrue(camp.getArrivals().stream().allMatch(candidate -> candidate.getPrice() == 0));
     }
 
     @Test
@@ -229,8 +214,11 @@ class CampRecruitmentTest {
                 SettlerRarity.LEGENDARY, 60_000L);
         expected.forEach((rarity, price) -> {
             when(config.getArrivalOdds()).thenReturn(new SettlerOdds(Map.of(rarity, 1.0), Map.of(SettlerKind.RESIDENT, 1.0)));
-            assertTrue(recruitment.boat(null, new Random(1)).stream()
-                    .allMatch(candidate -> candidate.getPrice() == price), rarity + " costs " + price);
+            camp.getArrivals().clear();
+            landABoat();
+            assertEquals(2, camp.getArrivals().size());
+            assertTrue(camp.getArrivals().stream().allMatch(candidate -> candidate.getPrice() == price),
+                    rarity + " costs " + price);
         });
     }
 
@@ -325,39 +313,6 @@ class CampRecruitmentTest {
         assertEquals(1, camp.getArrivals().size());
         assertEquals(nextBoat, camp.getNextArrivalAt(), "no boat was rescheduled");
         verify(store).changed(CLAN);
-    }
-
-    @Test
-    void ac12_aBoatRolledAheadLandsAsItWasSeen() {
-        recruitment.settle(SITE, true);
-        final List<SettlerCandidate> seen = recruitment.boat(null, new Random(1));
-        assertTrue(seen.stream().allMatch(candidate -> candidate.getExpiresAt() == 0), "no time limit before landing");
-        camp.setNextBoat(new ArrayList<>(seen));
-        now.addAndGet(4 * HOUR);
-        recruitment.settle(SITE, true);
-
-        assertEquals(seen, camp.getArrivals());
-        assertEquals(now.get() + 2 * HOUR, camp.getArrivals().getFirst().getExpiresAt());
-        assertTrue(camp.getNextBoat().isEmpty());
-    }
-
-    @Test
-    void ac13_aChosenKindIsGivenToEveryoneOnTheNextBoatOnly() {
-        recruitment.settle(SITE, true);
-        camp.setNextBoatKind(SettlerKind.RESIDENT);
-        now.addAndGet(4 * HOUR);
-        recruitment.settle(SITE, true);
-
-        assertEquals(2, camp.getArrivals().size());
-        assertTrue(camp.getArrivals().stream()
-                .allMatch(candidate -> candidate.getSettler().getKind() == SettlerKind.RESIDENT));
-        assertNull(camp.getNextBoatKind());
-
-        now.addAndGet(4 * HOUR);
-        recruitment.settle(SITE, true);
-        assertTrue(camp.getArrivals().stream()
-                .allMatch(candidate -> candidate.getSettler().getKind() == SettlerKind.WORKER),
-                "the next boat rolls from the arrival odds again");
     }
 
     @Test
@@ -457,54 +412,6 @@ class CampRecruitmentTest {
     }
 
     @Test
-    void ac18_aReservedCandidateStaysThroughRerollsAndRefreshes() {
-        fitGuestQuarters();
-        final SettlerCandidate kept = recruitment.board(SITE).get(2);
-        assertNull(guestQuarters.toggle(player, SITE, kept.getSettler().getId()));
-
-        assertNull(recruitment.reroll(player, SITE).join());
-        assertTrue(recruitment.board(SITE).contains(kept));
-        assertEquals(4, recruitment.board(SITE).size());
-
-        now.addAndGet(12 * HOUR);
-        assertTrue(recruitment.board(SITE).contains(kept));
-        assertEquals(4, recruitment.board(SITE).size());
-        assertTrue(guestQuarters.isReserved(SITE, kept));
-    }
-
-    @Test
-    void ac18_anUnreservedHiredOrTurnedAwayCandidateIsNoLongerKept() {
-        fitGuestQuarters();
-        final UUID hired = recruitment.board(SITE).getFirst().getSettler().getId();
-        assertNull(guestQuarters.toggle(player, SITE, hired));
-        assertNull(guestQuarters.toggle(player, SITE, hired));
-        assertNull(camp.getReservedCandidate());
-
-        assertNull(guestQuarters.toggle(player, SITE, hired));
-        assertTrue(recruitment.hire(player, SITE, hired).join().isSuccess());
-        assertNull(recruitment.reroll(player, SITE).join());
-        assertNull(camp.getReservedCandidate());
-
-        final UUID turned = recruitment.board(SITE).getFirst().getSettler().getId();
-        assertNull(guestQuarters.toggle(player, SITE, turned));
-        assertTrue(recruitment.turnAway(player, SITE, turned).isSuccess());
-        assertNull(recruitment.reroll(player, SITE).join());
-        assertNull(camp.getReservedCandidate());
-    }
-
-    @Test
-    void ac18_withoutTheUpgradeAReservationIsDropped() {
-        final SettlerCandidate candidate = recruitment.board(SITE).getFirst();
-
-        assertEquals("clans.camp.upgrade.guest_quarters.inactive",
-                guestQuarters.toggle(player, SITE, candidate.getSettler().getId()));
-        camp.setReservedCandidate(candidate.getSettler().getId());
-        assertNull(recruitment.reroll(player, SITE).join());
-        assertFalse(recruitment.board(SITE).contains(candidate));
-        assertNull(camp.getReservedCandidate());
-    }
-
-    @Test
     void ac19_aCandidateNotThereOrExpiredIsGone() {
         assertEquals("clans.settler.recruit.gone", reason(recruitment.hire(player, SITE, UUID.randomUUID()).join()));
 
@@ -546,12 +453,6 @@ class CampRecruitmentTest {
         verify(settlers).grant(SITE, candidate.getSettler());
         assertTrue(recruitment.find(SITE, id).isEmpty());
         assertFalse(camp.getHiringBoard().contains(candidate));
-
-        final SettlerHiredEvent hired = events.stream().filter(SettlerHiredEvent.class::isInstance)
-                .map(SettlerHiredEvent.class::cast).findFirst().orElseThrow();
-        assertEquals(5_000, hired.getPrice());
-        assertEquals(candidate.getSettler(), hired.getSettler());
-        assertEquals(SITE, hired.getSite());
     }
 
     @Test
@@ -572,7 +473,6 @@ class CampRecruitmentTest {
         assertFalse(recruitment.hire(player, SITE, id).join().isSuccess());
         verify(coins).give(player, 5_000);
         assertTrue(recruitment.find(SITE, id).isPresent(), "a hire that fell through leaves them waiting");
-        assertTrue(events.stream().noneMatch(SettlerHiredEvent.class::isInstance));
     }
 
     @Test

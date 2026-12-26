@@ -8,11 +8,11 @@ import org.junit.jupiter.params.provider.EnumSource;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlacedStructureTest {
@@ -60,7 +60,7 @@ class PlacedStructureTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = JobKind.class, names = {"ADVANCE", "MOVE", "FIT_UPGRADE"})
+    @EnumSource(value = JobKind.class, names = {"ADVANCE", "MOVE"})
     void ac1_aDisabledStructureIsDisabledWhileAnyJobButARepairRuns(JobKind kind) {
         final PlacedStructure disabled = structure(StructureCondition.DISABLED);
         disabled.setJob(job(kind));
@@ -114,11 +114,10 @@ class PlacedStructureTest {
     }
 
     @Test
-    void ac25_aMoveJobKeepsItsPacePositionAndPicksThroughARoundTrip() throws Exception {
+    void ac25_aMoveJobKeepsItsPaceAndPositionThroughARoundTrip() throws Exception {
         final Holding holding = new Holding();
         final PlacedStructure hall = structure(StructureCondition.ACTIVE);
         hall.setStage(1);
-        hall.getUpgrades().put(0, "lantern");
         final Job job = Job.start(JobKind.MOVE, Duration.ofMinutes(10), ResourceCost.of(Map.of("wood", 2)), 1, 0);
         job.setRate(2.0, MINUTE);
         job.setTarget(new StructurePosition(30, 64, 5, 3));
@@ -132,7 +131,6 @@ class PlacedStructureTest {
         assertEquals(hall.getPosition(), read.getPosition());
         assertEquals(1, read.getStage());
         assertEquals(StructureCondition.ACTIVE, read.getCondition());
-        assertEquals(Optional.of("lantern"), read.upgradeAt(0));
         assertEquals(new StructurePosition(30, 64, 5, 3), read.getJob().getTarget());
         assertEquals(job.progress(4 * MINUTE), read.getJob().progress(4 * MINUTE), 1e-9);
     }
@@ -147,6 +145,34 @@ class PlacedStructureTest {
         assertEquals(2, read.getStage());
         assertEquals(JobKind.ADVANCE, read.getJob().getKind());
         assertEquals(3, read.getJob().getTargetStage());
+    }
+
+    @Test
+    void whatNothingReadsIsWrittenBackAsItWas() throws Exception {
+        final String saved = "{\"id\":\"" + UUID.randomUUID() + "\",\"type\":\"hall\",\"stage\":1,\"condition\":\"ACTIVE\","
+                + "\"upgrades\":{\"0\":\"lantern\"},"
+                + "\"job\":{\"kind\":\"ADVANCE\",\"targetStage\":2,\"upgrade\":null}}";
+        final ObjectMapper mapper = new ObjectMapper();
+
+        final PlacedStructure read = mapper.readValue(saved, PlacedStructure.class);
+
+        assertEquals(JobKind.ADVANCE, read.getJob().getKind());
+        assertEquals(mapper.readTree(saved).get("upgrades"), mapper.valueToTree(read).get("upgrades"));
+    }
+
+    @Test
+    void aStructureSavedWhileFittingAnUpgradeIsFreeAndItsJobIsKept() throws Exception {
+        final String saved = "{\"id\":\"" + UUID.randomUUID() + "\",\"type\":\"hall\",\"condition\":\"ACTIVE\","
+                + "\"job\":{\"kind\":\"FIT_UPGRADE\",\"upgrade\":\"bell\",\"spent\":{\"amounts\":{\"wood\":5}}}}";
+        final ObjectMapper mapper = new ObjectMapper();
+
+        final PlacedStructure read = mapper.readValue(saved, PlacedStructure.class);
+
+        assertNull(read.getJob());
+        assertEquals(StructureStatus.ACTIVE, read.status(0));
+        final PlacedStructure again = mapper.readValue(mapper.writeValueAsString(read), PlacedStructure.class);
+        assertNull(again.getJob());
+        assertEquals(mapper.readTree(saved).get("job"), mapper.valueToTree(again).get("upgradeJob"));
     }
 
     @Test

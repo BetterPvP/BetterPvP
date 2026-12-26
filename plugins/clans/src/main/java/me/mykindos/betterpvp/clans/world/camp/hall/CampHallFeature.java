@@ -4,13 +4,12 @@ import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
- * The Great Hall's steward and the notices and upgrade pages it shows.
+ * The Great Hall's steward and the notices it shows.
  */
 public final class CampHallFeature extends BaseFeature {
 
     @Inject
-    CampHallFeature(Steward steward, SettlerNotices settlerNotices, HallUpgradePages hallUpgradePages) {
-        // The upgrade pages register themselves with the upgrades when built
+    CampHallFeature(Steward steward, SettlerNotices settlerNotices) {
         listen(steward, settlerNotices);
     }
 

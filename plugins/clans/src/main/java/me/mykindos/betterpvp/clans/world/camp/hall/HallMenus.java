@@ -14,9 +14,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.CampProsperity;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.RecruitConfig;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
-import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.Harbourmaster;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.GuestQuarters;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -36,7 +33,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Opens the Great Hall's menus, all reached from the Steward: the Great Hall menu of {@link HallScreens}, and the
- * inventory hub with the settlers, the hiring board, the crews, the construction menu, upgrades and the camp's
+ * inventory hub with the settlers, the hiring board, the crews, the construction menu and the camp's
  * permissions.
  */
 @Singleton
@@ -58,10 +55,7 @@ public class HallMenus {
     private final RecruitConfig recruitConfig;
     private final CampProsperity prosperity;
     private final CampStore store;
-    private final CampUpgrades upgrades;
     private final StructureMenus structureMenus;
-    private final Harbourmaster harbourmaster;
-    private final GuestQuarters guestQuarters;
     private final HallScreens screens;
 
     @Inject
@@ -72,9 +66,8 @@ public class HallMenus {
               @NotNull BlueprintSessions blueprints, @NotNull CrewMenus crews, @NotNull SettlerService settlers,
               @NotNull SettlerCards cards,
               @NotNull CampRecruitment recruitment,
-              @NotNull RecruitConfig recruitConfig, @NotNull CampProsperity prosperity, @NotNull CampStore store, @NotNull CampUpgrades upgrades,
-              @NotNull StructureMenus structureMenus, @NotNull Harbourmaster harbourmaster,
-              @NotNull GuestQuarters guestQuarters, @NotNull HallScreens screens) {
+              @NotNull RecruitConfig recruitConfig, @NotNull CampProsperity prosperity, @NotNull CampStore store,
+              @NotNull StructureMenus structureMenus, @NotNull HallScreens screens) {
         this.clanManager = clanManager;
         this.permissions = permissions;
         this.structures = structures;
@@ -90,16 +83,13 @@ public class HallMenus {
         this.recruitConfig = recruitConfig;
         this.prosperity = prosperity;
         this.store = store;
-        this.upgrades = upgrades;
         this.structureMenus = structureMenus;
-        this.harbourmaster = harbourmaster;
-        this.guestQuarters = guestQuarters;
         this.screens = screens;
     }
 
     /**
      * The Great Hall menu for camp {@code key}, for members of its clan only. A sneaking player gets the inventory hub,
-     * which leads to what the menu has no page for: hiring, crews, upgrades and permissions.
+     * which leads to what the menu has no page for: hiring, crews and permissions.
      */
     public void openHub(@NotNull Player player, @NotNull SiteKey key) {
         final boolean member = clanManager.getClanById(key.getOwnerId())

@@ -7,6 +7,5 @@ public enum JobKind {
     @JsonAlias("UPGRADE")
     ADVANCE,
     MOVE,
-    REPAIR,
-    FIT_UPGRADE
+    REPAIR
 }

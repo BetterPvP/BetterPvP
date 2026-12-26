@@ -65,20 +65,8 @@ class CrewRuleTest {
     }
 
     @Test
-    void ac9_fittingAnUpgradeNeedsTheStageThatOffersIt() {
-        final PlacedStructure hall = fixture.hall(1);
-        final Job lantern = job(JobKind.FIT_UPGRADE, 0);
-        lantern.setUpgrade("lantern");
-        assertEquals(2, rule.minimum(hall, lantern));
-    }
-
-    @Test
     void ac9_whatTheCatalogueDoesNotKnowNeedsNothing() {
         final PlacedStructure hall = fixture.hall(0);
-        final Job unknownUpgrade = job(JobKind.FIT_UPGRADE, 0);
-        unknownUpgrade.setUpgrade("moat");
-        assertEquals(0, rule.minimum(hall, unknownUpgrade));
-        assertEquals(0, rule.minimum(hall, job(JobKind.FIT_UPGRADE, 0)), "no upgrade named");
         assertEquals(0, rule.minimum(hall, job(JobKind.ADVANCE, 5)), "a stage the type does not have");
 
         final PlacedStructure shed = new PlacedStructure(UUID.randomUUID(), "shed",

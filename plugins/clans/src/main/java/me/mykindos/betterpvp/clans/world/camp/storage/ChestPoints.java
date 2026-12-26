@@ -5,13 +5,10 @@ import jakarta.inject.Singleton;
 import lombok.Value;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureShapes;
-import me.mykindos.betterpvp.core.world.construction.StructureStorage;
-import me.mykindos.betterpvp.core.world.schematic.LayerPlan;
 import me.mykindos.betterpvp.datapoints.PointRegion;
 import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,8 +16,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Where the chests carrying a point of one name sit in a structure's build as it stands, each with the storage
- * slot it is kept under. Worked out once for each stage and position of a structure.
+ * Where the chests carrying a point of one name sit in a structure's build as it stands. Worked out once for each stage and position of a structure.
  */
 @Singleton
 public class ChestPoints {
@@ -40,9 +36,8 @@ public class ChestPoints {
                 + structure.getPosition() + ":" + marker;
         final List<Point> points = found.computeIfAbsent(key, unused -> points(world, structure, marker));
         final List<CampChest> chests = new ArrayList<>(points.size());
-        for (int i = 0; i < points.size(); i++) {
-            final Point point = points.get(i);
-            chests.add(new CampChest(structure, i + 1, point.getX(), point.getY(), point.getZ(), point.getSlot()));
+        for (Point point : points) {
+            chests.add(new CampChest(structure, point.getX(), point.getY(), point.getZ()));
         }
         return chests;
     }
@@ -51,18 +46,10 @@ public class ChestPoints {
                                         @NotNull String marker) {
         final List<Point> points = new ArrayList<>();
         shapes.placementOf(world, structure).ifPresent(placement -> {
-            final List<StructureStorage.Slot> slots = StructureStorage.slots(placement,
-                    LayerPlan.of(placement.getSchematic()));
             for (Region region : placement.markers()) {
                 if (marker.equalsIgnoreCase(region.getName()) && region instanceof PointRegion point) {
-                    final int x = point.getLocation().getBlockX();
-                    final int y = point.getLocation().getBlockY();
-                    final int z = point.getLocation().getBlockZ();
-                    final StructureStorage.Slot slot = slots.stream()
-                            .filter(found -> found.getX() == x && found.getY() == y && found.getZ() == z)
-                            .findFirst()
-                            .orElse(null);
-                    points.add(new Point(x, y, z, slot));
+                    points.add(new Point(point.getLocation().getBlockX(), point.getLocation().getBlockY(),
+                            point.getLocation().getBlockZ()));
                 }
             }
         });
@@ -74,6 +61,5 @@ public class ChestPoints {
         int x;
         int y;
         int z;
-        @Nullable StructureStorage.Slot slot;
     }
 }

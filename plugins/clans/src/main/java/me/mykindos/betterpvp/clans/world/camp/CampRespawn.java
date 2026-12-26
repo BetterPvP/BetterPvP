@@ -37,8 +37,7 @@ import java.util.concurrent.CompletableFuture;
  * Every clan member respawns at their own camp's Barracks, wherever they died, working or not. A camp loaded on this
  * server takes them straight there. Otherwise they come back at the normal spawn and are sent on to their camp,
  * landing at the Barracks. Players without a clan, and members whose camp cannot be reached, end up at the main spawn:
- * where they respawned when this server holds it, and sent to whichever server does otherwise. A
- * {@link CampRespawnEvent} lets another spot or landing stand in for the Barracks.
+ * where they respawned when this server holds it, and sent to whichever server does otherwise.
  */
 @CustomLog
 @Singleton
@@ -83,18 +82,16 @@ public class CampRespawn implements Listener {
         }
 
         final SiteKey key = Camps.keyFor(clan.get());
-        final Optional<World> world = instances.forKey(key).stream()
+        final Optional<Location> barracks = instances.forKey(key).stream()
                 .map(instance -> Bukkit.getWorld(instance.getWorldName()))
                 .filter(Objects::nonNull)
-                .findFirst();
-        final CampRespawnEvent respawn = new CampRespawnEvent(player, key, world.orElse(null),
-                world.flatMap(this::barracks).orElse(null), LANDING);
-        respawn.callEvent();
-        if (respawn.getSpot() != null) {
-            event.setRespawnLocation(respawn.getSpot());
+                .findFirst()
+                .flatMap(this::barracks);
+        if (barracks.isPresent()) {
+            event.setRespawnLocation(barracks.get());
             return;
         }
-        travel(player, key, respawn.getLanding());
+        travel(player, key, LANDING);
     }
 
     /**
@@ -140,7 +137,7 @@ public class CampRespawn implements Listener {
     }
 
     /** Where the Barracks in {@code world} puts respawning members, broken or not. */
-    public @NotNull Optional<Location> barracks(@NotNull World world) {
+    private @NotNull Optional<Location> barracks(@NotNull World world) {
         return construction.worksite(world).stream()
                 .flatMap(worksite -> worksite.getHolding().getStructures().stream())
                 .filter(structure -> structure.getType().equals(CampStructures.BARRACKS))

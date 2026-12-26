@@ -18,7 +18,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.StarterCrew;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.DockArrivals;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.StartingCamp;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.DeputySteward;
 import me.mykindos.betterpvp.clans.world.model.Dock;
 import me.mykindos.betterpvp.clans.world.ship.ShipInteractions;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
@@ -46,7 +45,6 @@ public class CampContent {
     private final StarterCrew starterCrew;
     private final WorldContent steward;
     private final WorldContent arrivals;
-    private final WorldContent deputy;
     private final WorldContent buildZones = new BuildZones();
     private final StartingCamp startingCamp;
     private final CampGrounds grounds;
@@ -61,7 +59,7 @@ public class CampContent {
                 @NotNull CampStructures campStructures, @NotNull StartingCamp startingCamp,
                 @NotNull CampGrounds grounds, @NotNull SettlerPresence settlerPresence,
                 @NotNull StarterCrew starterCrew, @NotNull Steward steward,
-                @NotNull DockArrivals arrivals, @NotNull DeputySteward deputy,
+                @NotNull DockArrivals arrivals,
                 @NotNull Provider<ShipService> shipService, @NotNull Provider<ShipInteractions> shipInteractions) {
         this.clientManager = clientManager;
         this.clansSceneFactory = clansSceneFactory;
@@ -72,7 +70,6 @@ public class CampContent {
         this.starterCrew = starterCrew;
         this.steward = steward.content();
         this.arrivals = arrivals.content();
-        this.deputy = deputy.content();
         this.startingCamp = startingCamp;
         this.grounds = grounds;
         this.contentService = contentService;
@@ -89,6 +86,6 @@ public class CampContent {
 
     private @NotNull List<WorldContent> content() {
         return List.of(grounds, new Dock(clientManager, clansSceneFactory, shipService, shipInteractions, false), buildZones, startingCamp, starterCrew,
-                structures, settlers, steward, arrivals, deputy);
+                structures, settlers, steward, arrivals);
     }
 }

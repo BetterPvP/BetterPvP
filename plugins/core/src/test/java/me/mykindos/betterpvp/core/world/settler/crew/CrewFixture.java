@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.world.construction.StructureStage;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusChangeEvent;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.construction.StructureType;
-import me.mykindos.betterpvp.core.world.construction.StructureUpgrade;
 import me.mykindos.betterpvp.core.world.construction.Worksite;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
@@ -222,7 +221,7 @@ final class CrewFixture implements AutoCloseable {
         }
     }
 
-    /** Stage 0 needs 1 Worker and stage 1 needs 2. The lantern upgrade is offered at stage 1. */
+    /** Stage 0 needs 1 Worker and stage 1 needs 2. */
     static final class Hall implements StructureType {
 
         @Override
@@ -254,11 +253,6 @@ final class CrewFixture implements AutoCloseable {
         public @NotNull List<StructureStage> getStages() {
             return List.of(new StructureStage("hall_1", ResourceCost.NONE, Duration.ZERO, 1),
                     new StructureStage("hall_2", ResourceCost.NONE, Duration.ofHours(1), 2));
-        }
-
-        @Override
-        public @NotNull List<StructureUpgrade> getUpgrades() {
-            return List.of(new StructureUpgrade("lantern", 1, ResourceCost.NONE, Duration.ofMinutes(5), null));
         }
 
         @Override

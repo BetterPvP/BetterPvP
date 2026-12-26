@@ -104,35 +104,6 @@ class CampProsperityTest {
     }
 
     @Test
-    void ac5_theFactorsAreTheRarities() {
-        settler(SettlerRarity.LEGENDARY);
-        settler(SettlerRarity.COMMON);
-        settler(SettlerRarity.COMMON);
-        final ProsperityFactors factors = prosperity.factors(roster);
-
-        assertEquals(List.of(new ProsperityFactors.Factor(SettlerRarity.COMMON, 2, 20),
-                new ProsperityFactors.Factor(SettlerRarity.LEGENDARY, 1, 80)), factors.getFactors());
-    }
-
-    @Test
-    void ac6_theFactorsAddUpToTheTotal() {
-        settler(SettlerRarity.LEGENDARY);
-        settler(SettlerRarity.COMMON);
-        settler(SettlerRarity.COMMON);
-        final ProsperityFactors factors = prosperity.factors(roster);
-
-        assertEquals(prosperity.of(roster), factors.getTotal());
-        assertEquals(factors.getTotal(), factors.getFactors().stream()
-                .mapToInt(ProsperityFactors.Factor::getAmount).sum());
-    }
-
-    @Test
-    void ac6_anEmptyOrUnloadedCampHasNoFactors() {
-        assertEquals(new ProsperityFactors(List.of(), 0), prosperity.factors(roster));
-        assertEquals(new ProsperityFactors(List.of(), 0), prosperity.factors(SiteKey.of(Camps.SITE_ID, 3)));
-    }
-
-    @Test
     void ac7_itWritesEveryTenMinutes() throws NoSuchMethodException {
         final UpdateEvent update = CampProsperity.class.getMethod("save").getAnnotation(UpdateEvent.class);
         assertEquals(600_000, update.delay());

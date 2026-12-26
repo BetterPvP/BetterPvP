@@ -44,26 +44,14 @@ class ClansDatapointsTest {
     }
 
     @Test
-    void structuresAndUpgrades() {
+    void structures() {
         final ConfigurationSection structures = YamlConfiguration.loadConfiguration(new File(CONFIGS, "camps.yml"))
                 .getConfigurationSection("structures");
-        final Set<String> upgrades = new HashSet<>();
-        for (String structure : structures.getKeys(false)) {
-            final ConfigurationSection section = structures.getConfigurationSection(structure + ".upgrades");
-            if (section != null) {
-                upgrades.addAll(section.getKeys(false));
-            }
-        }
         assertEquals(structures.getKeys(false), choices(CampDatapoints.START, "structure"));
-        assertEquals(upgrades, choices(CampDatapoints.UPGRADE, "upgrade"));
         // What builders see in their place
         for (String structure : structures.getKeys(false)) {
             assertEquals(structures.getMapList(structure + ".stages").getFirst().get("schematic"),
                     CampDatapoints.START.structureOf(Map.of("structure", structure)).orElseThrow());
-            final ConfigurationSection pieces = structures.getConfigurationSection(structure + ".upgrades");
-            for (String upgrade : pieces == null ? Set.<String>of() : pieces.getKeys(false)) {
-                assertEquals(pieces.getString(upgrade + ".piece"), CampDatapoints.UPGRADE.structureOf(Map.of("upgrade", upgrade)).orElseThrow());
-            }
         }
     }
 

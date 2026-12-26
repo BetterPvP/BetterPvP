@@ -281,7 +281,7 @@ click places one on the surface that is aimed at, and a right click puts it away
 the properties of the one in the hand, and the next ones keep them. With an empty hand, Shift or Control with the wheel changes
 the size of the model that is aimed at, sent at most once a tick, a left click removes the
 model that is aimed at, a right click opens its form and a middle click takes a copy. The mod only marks models while this
-slot is chosen, and never draws them itself.
+slot is chosen. Those in the world are drawn by Golem.
 
 The mod tells the server what is in the hand and where it is aimed (`AimModel`), at most once a tick. The server keeps that as
 a marker in the player's metadata that is never added to the world (`PlacedModel#aim`), so it can't be saved or copied.
@@ -292,6 +292,17 @@ turns it and scrolling changes the size it is taken in, and its animations are l
 closer by when there are blocks in the way, and sends it with the same message (`AimModel#room`). `AimedModels` measures the
 model and gives it the size that fits. The mod asks for every model when the list opens, so a search needs no answer from the
 server unless there are more than `PropertyValues` sends at once.
+
+"See all" opens `ModelsScreen`, every model in a grid on the whole screen. Each one plays its idle animation, or stands still
+without one, and a checkbox pauses them all. The one that is picked shows beside the grid with its animation, speed, size and
+colour, and the grid gets narrower for it. Models that show nothing until an animation plays are effects, and have a list of
+their own.
+
+The menu draws these models itself. The looks of their bones are in the players' resource pack, in Golem's item models. Where the
+bones are comes from the build server, which asks Golem ten times for every second of an animation (`ModelPreviews`) and sends it
+compressed (`ModelMotion`). The mod asks only for what shows (`FindModelMotion`), 16 at once, keeps the answers until the menu
+opens again (`ModelMotions`), and fills in what is between two moments (`ModelFigure`). The idle animations of 300 models are
+about 500 KB together. The mod has none of Golem's code.
 
 H hides every model from the builder who presses it, those of props included, and shows them again (`HideModels`). Others keep
 seeing them. `ModelDrawer#setHidden` hides the ones that come later too, until the builder leaves the server. The model in

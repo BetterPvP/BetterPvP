@@ -137,5 +137,10 @@
   "betterpvp-build.models.place": "Plaatsen",
   "betterpvp-build.models.animations": "Animaties",
   "betterpvp-build.models.still": "Geen animaties",
+  "betterpvp-build.models.browse": "Alles zien",
+  "betterpvp-build.models.effects": "Effecten",
+  "betterpvp-build.models.pause": "Animaties pauzeren",
+  "betterpvp-build.models.plain": "Geen",
+  "betterpvp-build.models.reset": "Herstellen",
   "betterpvp-build.models.turn": "Sleep om te draaien, scroll voor de grootte"
 }

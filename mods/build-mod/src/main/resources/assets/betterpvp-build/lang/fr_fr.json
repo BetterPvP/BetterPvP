@@ -137,5 +137,10 @@
   "betterpvp-build.models.place": "Placer",
   "betterpvp-build.models.animations": "Animations",
   "betterpvp-build.models.still": "Aucune animation",
+  "betterpvp-build.models.browse": "Tout voir",
+  "betterpvp-build.models.effects": "Effets",
+  "betterpvp-build.models.pause": "Mettre les animations en pause",
+  "betterpvp-build.models.plain": "Aucune",
+  "betterpvp-build.models.reset": "Réinitialiser",
   "betterpvp-build.models.turn": "Glissez pour le tourner, molette pour la taille"
 }

@@ -29,10 +29,10 @@
     },
     {
       "name": "Golem",
-      "api": "0.1.0",
-      "file": "golem-0.1.0-427d00f.jar",
-      "url": "https://repo.brauw.dev/golem/dev/brauw/golem/golem/0.1.0-427d00f/golem-0.1.0-427d00f.jar",
-      "sha256": "4843786aa45546a9366748dd81e5e618f1bc0ea8486b06c07773e661f54a1279",
+      "api": "0.2.0",
+      "file": "golem-0.1.0-28eb5e8.jar",
+      "url": "https://repo.brauw.dev/golem/dev/brauw/golem/golem/0.1.0-28eb5e8/golem-0.1.0-28eb5e8.jar",
+      "sha256": "3e9ddc23a69a8c7845ca0ad34ae28f158b2ad742e0457b1c1df03dbcbc5df32a",
       "replaces": "golem*.jar"
     },
     {

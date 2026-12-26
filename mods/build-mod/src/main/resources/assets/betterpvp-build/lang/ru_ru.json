@@ -137,5 +137,10 @@
   "betterpvp-build.models.place": "Поставить",
   "betterpvp-build.models.animations": "Анимации",
   "betterpvp-build.models.still": "Нет анимаций",
+  "betterpvp-build.models.browse": "Все",
+  "betterpvp-build.models.effects": "Эффекты",
+  "betterpvp-build.models.pause": "Остановить анимации",
+  "betterpvp-build.models.plain": "Нет",
+  "betterpvp-build.models.reset": "Сбросить",
   "betterpvp-build.models.turn": "Тяните, чтобы повернуть, колесо меняет размер"
 }

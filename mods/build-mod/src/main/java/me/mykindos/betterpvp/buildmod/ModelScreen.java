@@ -81,6 +81,7 @@ public final class ModelScreen extends PanelScreen {
             list.setScrollAmount(0);
             show();
         });
+        final int third = (inside - 2 * GAP) / 3;
         final int listed = first + ROW + GAP;
         // A third of what is left, in whole rows
         final int moving = Math.max(1, (last - listed) / 3 / IronList.ROW) * IronList.ROW + IronList.MARGIN;
@@ -88,13 +89,15 @@ public final class ModelScreen extends PanelScreen {
         list = new PickList(minecraft, x, listed, inside, movingTop - HEADING - GAP - listed);
         list.browsed = this::look;
         animations = new PickList(minecraft, x, movingTop, inside, moving);
-        place = Button.builder(Component.translatable("betterpvp-build.models.place"), button -> take()).bounds(x, last, (inside - GAP) / 2, ROW).build();
+        place = Button.builder(Component.translatable("betterpvp-build.models.place"), button -> take()).bounds(x, last, third, ROW).build();
         addRenderableWidget(search);
         addRenderableWidget(list);
         addRenderableWidget(animations);
         addRenderableWidget(place);
+        addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.models.browse"), button -> minecraft.gui.setScreen(new ModelsScreen(this, tools, models, type)))
+                .bounds(x + third + GAP, last, inside - 2 * (third + GAP), ROW).build());
         addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.cancel"), button -> onClose())
-                .bounds(x + inside - (inside - GAP) / 2, last, (inside - GAP) / 2, ROW).build());
+                .bounds(x + inside - third, last, third, ROW).build());
         show();
     }
 

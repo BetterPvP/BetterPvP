@@ -61,6 +61,10 @@ public final class BuildModCodec {
             Map.entry("structure-blocks", StructureBlocks.class),
             Map.entry("find-animations", FindAnimations.class),
             Map.entry("model-animations", ModelAnimations.class),
+            Map.entry("find-model-motion", FindModelMotion.class),
+            Map.entry("model-motion", ModelMotion.class),
+            Map.entry("find-effects", FindEffects.class),
+            Map.entry("effects", Effects.class),
             Map.entry("turn-into-models", TurnIntoModels.class));
 
     private BuildModCodec() {

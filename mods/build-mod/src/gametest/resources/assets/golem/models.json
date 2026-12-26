@@ -1,0 +1,10 @@
+{
+  "models": {
+    "lamp": {
+      "post": 1
+    },
+    "sign": {
+      "board": 0.5
+    }
+  }
+}

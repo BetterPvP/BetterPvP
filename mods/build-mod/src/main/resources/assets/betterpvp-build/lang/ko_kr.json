@@ -137,5 +137,10 @@
   "betterpvp-build.models.place": "배치",
   "betterpvp-build.models.animations": "애니메이션",
   "betterpvp-build.models.still": "애니메이션 없음",
+  "betterpvp-build.models.browse": "모두 보기",
+  "betterpvp-build.models.effects": "효과",
+  "betterpvp-build.models.pause": "애니메이션 일시정지",
+  "betterpvp-build.models.plain": "없음",
+  "betterpvp-build.models.reset": "초기화",
   "betterpvp-build.models.turn": "드래그로 회전, 휠로 크기 조절"
 }

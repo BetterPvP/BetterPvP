@@ -15,6 +15,9 @@ dependencies:
     FastAsyncWorldEdit:
       load: BEFORE
       required: true
+    Golem:
+      load: BEFORE
+      required: true
     Mapper:
       load: BEFORE
       required: true

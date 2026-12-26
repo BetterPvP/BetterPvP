@@ -9,6 +9,7 @@ description = "The plugin the build server runs. It uses none of the other plugi
 dependencies {
     compileOnly(libs.bundles.paper)
     compileOnly(libs.fawe)
+    compileOnly(libs.golem)
     compileOnly(libs.fawebukkit) {
         exclude(group = "org.lz4", module = "lz4-java")
     }
@@ -35,6 +36,7 @@ dependencies {
     annotationProcessor(libs.dagger.compiler)
 
     testImplementation(libs.bundles.test)
+    testImplementation(libs.golem)
     testImplementation(libs.mapper)
     testImplementation(project(":network-protocol"))
     testImplementation("org.mockito:mockito-core:5.23.0")

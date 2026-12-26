@@ -31,7 +31,6 @@ if (File("./private/").exists()) {
     include(":private:store")
     include(":private:store-proxy")
     include(":private:compatability")
-    include(":private:modeldrawer")
 }
 
 pluginManagement {

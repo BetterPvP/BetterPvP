@@ -1,8 +1,12 @@
 package me.mykindos.betterpvp.buildserver;
 
+import dev.brauw.golem.api.Forma;
 import dev.brauw.mapper.Mapper;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import java.util.Objects;
 import me.mykindos.betterpvp.datapoint.MapperTags;
+import me.mykindos.betterpvp.placedmodel.AimedModels;
+import me.mykindos.betterpvp.placedmodel.ModelDrawer;
 import me.mykindos.betterpvp.structure.SchematicFormat;
 import me.mykindos.betterpvp.structure.StructureFormat;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -16,7 +20,9 @@ public class BuildServerPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         BuildTranslations.register();
-        component = DaggerBuildServerComponent.factory().create(this, createStore(), createAssetStore(), createStructureFormat());
+        final Forma forma = Objects.requireNonNull(getServer().getServicesManager().load(Forma.class),
+                "Golem's config has its module forma off, so nothing can draw models");
+        component = DaggerBuildServerComponent.factory().create(this, createStore(), createAssetStore(), createStructureFormat(), forma);
         getServer().getPluginManager().registerEvents(component.arrivals(), this);
         getServer().getPluginManager().registerEvents(component.lifecycle(), this);
         getServer().getPluginManager().registerEvents(component.autosave(), this);
@@ -26,6 +32,10 @@ public class BuildServerPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(component.placedModels(), this);
         getServer().getPluginManager().registerEvents(component.propModels(), this);
         getServer().getPluginManager().registerEvents(component.worldEditEntities(), this);
+        final ModelDrawer drawer = new ModelDrawer(() -> forma, getSLF4JLogger());
+        getServer().getPluginManager().registerEvents(drawer, this);
+        getServer().getScheduler().runTaskTimer(this, new AimedModels(forma, drawer), 1, 1);
+        getServer().getScheduler().runTaskTimer(this, drawer, 1, 5);
         component.modMessages().register();
         offerDatapointTags();
         getServer().getScheduler().runTaskTimer(this, component.idleStop(), 20L, 20L);

@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
+import dev.brauw.golem.api.Forma;
 import io.papermc.paper.connection.PlayerConfigurationConnection;
 import io.papermc.paper.entity.TeleportFlag;
 import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
@@ -33,6 +34,7 @@ import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.structure.SchematicFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
+import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Difficulty;
@@ -45,6 +47,7 @@ import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.ServicePriority;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -600,7 +603,13 @@ class BuildsTest {
             this.assets = (AssetStore) assets;
         }
 
+        /** Golem without any models. */
+        static void startGolem() {
+            Bukkit.getServicesManager().register(Forma.class, mock(Forma.class), MockBukkit.createMockPlugin("Golem"), ServicePriority.Normal);
+        }
+
         static BuildServerPlugin load(BuildStore store, AssetStore assets) {
+            startGolem();
             final BuildServerPlugin plugin = MockBukkit.loadWith(StoredPlugin.class, StoredPlugin.class.getResourceAsStream("/paper-plugin.yml"), store, assets);
             plugin.getConfig().set("pack-manifest", "");
             return plugin;

@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.buildserver;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
+import dev.brauw.golem.api.Forma;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.util.HashMap;
@@ -18,7 +19,6 @@ import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointProperty.Kind;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
-import me.mykindos.betterpvp.placedmodel.ModelAnimations;
 import me.mykindos.betterpvp.placedmodel.ModelColors;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import net.kyori.adventure.text.Component;
@@ -57,13 +57,15 @@ class PlacedModels implements Listener {
 
     private final BuildServerPlugin plugin;
     private final DatapointChecks checks;
+    private final Forma forma;
     /** What took the place of each marker that changed. Someone else can still have the old one open. */
     private final Map<UUID, UUID> newer = new HashMap<>();
 
     @Inject
-    PlacedModels(BuildServerPlugin plugin, DatapointChecks checks) {
+    PlacedModels(BuildServerPlugin plugin, DatapointChecks checks, Forma forma) {
         this.plugin = plugin;
         this.checks = checks;
+        this.forma = forma;
     }
 
     /** Those in the chunks that are loaded. */
@@ -147,8 +149,9 @@ class PlacedModels implements Listener {
         }
     }
 
+    /** Empty for a model this server doesn't have as well. */
     List<String> animationsOf(String model) {
-        return ModelAnimations.of(model);
+        return forma.model(model).map(found -> found.getAnimations().keySet().stream().sorted().toList()).orElse(List.of());
     }
 
     @EventHandler

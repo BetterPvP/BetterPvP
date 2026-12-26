@@ -120,10 +120,11 @@
   "key.betterpvp-build.list": "Lijst met datapunten",
   "betterpvp-build.pick.model": "Kies een model",
   "betterpvp-build.bar.model": "Scroll draait, met Shift de grootte",
+  "betterpvp-build.bar.resize": "Shift en scrollen verandert de grootte",
   "betterpvp-build.pick.models": "Alle modellen",
   "betterpvp-build.shape.model": "Model",
   "betterpvp-build.models.place": "Plaatsen",
   "betterpvp-build.models.animations": "Animaties",
   "betterpvp-build.models.still": "Geen animaties",
-  "betterpvp-build.models.turn": "Sleep of scroll om te draaien"
+  "betterpvp-build.models.turn": "Sleep om te draaien, scroll voor de grootte"
 }

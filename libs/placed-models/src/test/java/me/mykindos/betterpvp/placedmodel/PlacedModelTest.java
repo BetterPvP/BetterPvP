@@ -38,17 +38,19 @@ class PlacedModelTest {
     @DisplayName("are read back from their marker as they were placed")
     void readBack() {
         final PlacedModel plain = PlacedModel.builder().model("lamp").build();
-        final PlacedModel full = new PlacedModel("sign", "sign_red", 2.5F, "red,post=ffffff", "swing");
+        final PlacedModel full = new PlacedModel("sign", "sign_red", 2.5F, 0.5F, "red,post=ffffff", "swing");
         final Marker marker = full.place(at);
         assertEquals(Optional.of(full), PlacedModel.of(marker));
         assertEquals(at, marker.getLocation());
         assertEquals(Optional.of(plain), PlacedModel.of(plain.place(at)));
         assertEquals(1, plain.getSize());
+        assertEquals(1, plain.getSpeed());
         assertEquals(Optional.of(full), PlacedModel.ofTags(full.toTags()));
         assertEquals(Optional.of(plain), PlacedModel.ofTags(plain.toTags()));
         assertEquals(Optional.empty(), PlacedModel.ofTags(Set.of("size:1")));
         assertEquals(Optional.empty(), PlacedModel.ofTags(Set.of("model:sign")));
         assertEquals(Optional.empty(), PlacedModel.ofTags(Set.of("model:sign", "size:big")));
+        assertEquals(Optional.empty(), PlacedModel.ofTags(Set.of("model:sign", "size:1", "speed:fast")));
     }
 
     @Test

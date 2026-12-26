@@ -34,13 +34,14 @@ public class PlacedModel {
     public static final NamespacedKey MODEL = key("model");
     public static final NamespacedKey SKIN = key("skin");
     private static final NamespacedKey SIZE = key("size");
+    private static final NamespacedKey SPEED = key("speed");
     private static final NamespacedKey COLOR = key("color");
     private static final NamespacedKey ANIMATION = key("animation");
     private static final NamespacedKey ROOM = key("room");
 
     /** The name of the datapoint that a model is in a structure file. Its place and direction are those of the model. */
     public static final String DATAPOINT = "placed_model";
-    private static final Pattern SIZE_TAG = Pattern.compile("\\d+(\\.\\d+)?");
+    private static final Pattern NUMBER_TAG = Pattern.compile("\\d+(\\.\\d+)?");
     private static final String AIMED = "betterpvp:aimed_model";
     private static final String SHOWN = "betterpvp:shown_models";
 
@@ -49,6 +50,8 @@ public class PlacedModel {
     /** The model that its bones look like instead. */
     @Nullable String skin;
     @Builder.Default float size = 1;
+    /** How fast its animation plays. At 0 it stands still. */
+    @Builder.Default float speed = 1;
     /** What {@link ModelColors} reads. */
     @Nullable String color;
     /** What it plays all the time. Null for the animation {@code idle}, if it has that. */
@@ -65,7 +68,7 @@ public class PlacedModel {
             return Optional.empty();
         }
         return Optional.of(new PlacedModel(data.get(MODEL, PersistentDataType.STRING), data.get(SKIN, PersistentDataType.STRING),
-                data.getOrDefault(SIZE, PersistentDataType.FLOAT, 1F), data.get(COLOR, PersistentDataType.STRING),
+                data.getOrDefault(SIZE, PersistentDataType.FLOAT, 1F), data.getOrDefault(SPEED, PersistentDataType.FLOAT, 1F), data.get(COLOR, PersistentDataType.STRING),
                 data.get(ANIMATION, PersistentDataType.STRING)));
     }
 
@@ -80,6 +83,9 @@ public class PlacedModel {
         final PersistentDataContainer data = marker.getPersistentDataContainer();
         data.set(MODEL, PersistentDataType.STRING, model);
         data.set(SIZE, PersistentDataType.FLOAT, size);
+        if (speed != 1) {
+            data.set(SPEED, PersistentDataType.FLOAT, speed);
+        }
         set(data, SKIN, skin);
         set(data, COLOR, color);
         set(data, ANIMATION, animation);
@@ -135,6 +141,9 @@ public class PlacedModel {
     /** The tags of its datapoint in a structure file. */
     public Set<String> toTags() {
         final Set<String> tags = new LinkedHashSet<>(List.of("model:" + model, "size:" + size));
+        if (speed != 1) {
+            tags.add("speed:" + speed);
+        }
         Optional.ofNullable(skin).map("skin:"::concat).ifPresent(tags::add);
         Optional.ofNullable(color).map("color:"::concat).ifPresent(tags::add);
         Optional.ofNullable(animation).map("animation:"::concat).ifPresent(tags::add);
@@ -145,11 +154,12 @@ public class PlacedModel {
     public static Optional<PlacedModel> ofTags(Set<String> tags) {
         final Map<String, String> values = tags.stream().map(tag -> tag.split(":", 2)).filter(tag -> tag.length == 2)
                 .collect(Collectors.toMap(tag -> tag[0], tag -> tag[1], (first, second) -> first));
-        if (!values.containsKey("model") || !SIZE_TAG.matcher(values.getOrDefault("size", "")).matches()) {
+        if (!values.containsKey("model") || !NUMBER_TAG.matcher(values.getOrDefault("size", "")).matches()
+                || !NUMBER_TAG.matcher(values.getOrDefault("speed", "1")).matches()) {
             return Optional.empty();
         }
-        return Optional.of(new PlacedModel(values.get("model"), values.get("skin"), Float.parseFloat(values.get("size")), values.get("color"),
-                values.get("animation")));
+        return Optional.of(new PlacedModel(values.get("model"), values.get("skin"), Float.parseFloat(values.get("size")),
+                Float.parseFloat(values.getOrDefault("speed", "1")), values.get("color"), values.get("animation")));
     }
 
     private static void set(PersistentDataContainer data, NamespacedKey key, @Nullable String value) {

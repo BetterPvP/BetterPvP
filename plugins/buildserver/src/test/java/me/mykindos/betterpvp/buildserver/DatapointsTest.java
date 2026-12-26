@@ -487,12 +487,17 @@ class DatapointsTest {
         assertEquals(new Location(world, 0.25, 64, -7.5, -45, 0), marker(world, placed).getLocation());
         assertTrue(Files.notExists(file()));
 
-        final Map<String, String> all = Map.of("model", "skin_farmer", "skin", "skin_farmer", "size", "1.5", "color", "red,head=ffffff", "animation", "wave");
+        final Map<String, String> all = Map.of("model", "skin_farmer", "skin", "skin_farmer", "size", "1.5", "speed", "0.5", "color", "red,head=ffffff", "animation", "wave");
         final Datapoint changed = place(model(placed.getId(), all));
         assertEquals(all, changed.getProperties());
         assertNull(marker(world, placed));
         say(theo, new FindDatapoints());
         assertEquals(List.of(changed), last(toTheo, Datapoints.class).getDatapoints());
+
+        for (String speed : List.of("11", "0.0005")) {
+            say(mira, new PutDatapoint(7, model(null, Map.of("model", "skin_farmer", "speed", speed))));
+            assertEquals("speed", last(toMira, DatapointAnswer.class).getProperty());
+        }
 
         // Someone who opened it before the change still has its first id
         final Datapoint again = place(model(placed.getId(), Map.of("model", "skin_farmer", "size", "2.0")));

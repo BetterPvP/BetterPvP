@@ -120,10 +120,11 @@
   "key.betterpvp-build.list": "Senarai titik data",
   "betterpvp-build.pick.model": "Pilih model",
   "betterpvp-build.bar.model": "Tatal: putar, dengan Shift: saiz",
+  "betterpvp-build.bar.resize": "Shift dan tatal menukar saiznya",
   "betterpvp-build.pick.models": "Semua model",
   "betterpvp-build.shape.model": "Model",
   "betterpvp-build.models.place": "Letak",
   "betterpvp-build.models.animations": "Animasi",
   "betterpvp-build.models.still": "Tiada animasi",
-  "betterpvp-build.models.turn": "Seret atau tatal untuk memutar"
+  "betterpvp-build.models.turn": "Seret untuk memutar, tatal untuk saiz"
 }

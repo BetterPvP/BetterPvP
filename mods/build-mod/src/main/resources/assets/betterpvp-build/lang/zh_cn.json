@@ -120,10 +120,11 @@
   "key.betterpvp-build.list": "数据点列表",
   "betterpvp-build.pick.model": "选择模型",
   "betterpvp-build.bar.model": "滚轮旋转，按住 Shift 调整大小",
+  "betterpvp-build.bar.resize": "按住 Shift 并滚动可调整大小",
   "betterpvp-build.pick.models": "所有模型",
   "betterpvp-build.shape.model": "模型",
   "betterpvp-build.models.place": "放置",
   "betterpvp-build.models.animations": "动画",
   "betterpvp-build.models.still": "没有动画",
-  "betterpvp-build.models.turn": "拖动或滚动来旋转"
+  "betterpvp-build.models.turn": "拖动旋转，滚动调整大小"
 }

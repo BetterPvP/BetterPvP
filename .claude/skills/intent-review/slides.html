@@ -1,18 +1,59 @@
-<!-- One section per slide file. Copy the ones the deck needs, fill in the capitals, and keep the classes. -->
-<section id="outcome" class="blue" data-transition="fade">
-<h1>WHAT IS DIFFERENT</h1>
-<p class="lede">ONE OR TWO SENTENCES.</p>
-<div class="spacer"></div>
-<div class="cards">
-<div class="box"><h3>RISK LEVEL</h3><p>WHY.</p></div>
-<div class="box hot"><h3>READY OR NOT</h3><p>WHAT IS MISSING.</p></div>
-<div class="box"><h3>READING TIME</h3><p>HOW MANY DECISIONS ARE ON THE LAST SLIDE.</p></div>
+<!-- Examples to pick from, in no order. One section per slide file. Fill in the capitals and keep the classes. -->
+
+<!-- A strong statement, such as what the feature is. -->
+<section id="statement" class="blue" data-transition="fade">
+<h1>WHAT IT LETS YOU DO</h1>
+<p class="lede">ONE OR TWO SENTENCES FOR SOMEONE WHO HASN'T FOLLOWED THE WORK.</p>
+<aside>SOURCES</aside>
+</section>
+
+<!-- The code someone writes to use the feature. Escape < and & in it. -->
+<section id="code" data-transition="fade">
+<h2>HOW TO DEFINE ONE</h2>
+<div class="sample">
+<div class="code"><pre>REAL CODE,
+    ABOUT 12 LINES AT MOST,
+    70 CHARACTERS WIDE</pre></div>
+<div class="stack">
+<div class="box in" style="--i:0"><h3>PART OF IT</h3><p>WHAT IT DOES.</p></div>
+<div class="box in" style="--i:1"><h3>PART OF IT</h3><p>WHAT IT DOES.</p></div>
+</div>
 </div>
 <aside>SOURCES</aside>
 </section>
 
-<section id="why" data-transition="fade">
-<h2>Why do it</h2>
+<!-- A screenshot, with what to notice. -->
+<section id="picture" data-transition="fade">
+<h2>WHAT IT LOOKS LIKE</h2>
+<img class="shot" src="UPLOADED PICTURE" alt="WHAT IT SHOWS">
+<p class="caption">WHAT TO NOTICE.</p>
+<aside>SOURCES</aside>
+</section>
+
+<!-- An unusual solution. -->
+<section id="unusual" data-transition="fade">
+<h2>WHY IT WORKS THIS WAY</h2>
+<div class="cards">
+<div class="box in" style="--i:0"><h3>The problem</h3><p>WHAT HAD TO WORK.</p></div>
+<div class="box hot in" style="--i:1"><h3>The usual way</h3><p>WHY IT FAILED.</p></div>
+<div class="box strong in" style="--i:2"><h3>Our way</h3><p>HOW IT WORKS.</p></div>
+</div>
+<aside>SOURCES</aside>
+</section>
+
+<!-- One thing leading to another: a flow, or before and after. -->
+<section id="flow" data-transition="fade">
+<h2>WHAT HAPPENS WHEN</h2>
+<div class="stack">
+<div class="row in" style="--i:0"><div class="box"><h3>FROM</h3></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="box strong"><h3>TO</h3><p>WHAT THAT MEANS</p></div></div>
+<div class="row in" style="--i:1"><div class="box"><h3>FROM</h3></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="box hot"><h3>TO, WITH A CATCH</h3><p>THE CATCH</p></div></div>
+</div>
+<aside>SOURCES</aside>
+</section>
+
+<!-- One number that makes the point. -->
+<section id="number" data-transition="fade">
+<h2>WHAT THE NUMBER SHOWS</h2>
 <div class="why">
 <div><p class="num">9.9 GB</p><p>WHAT IT COUNTS</p></div>
 <div class="stack">
@@ -23,26 +64,19 @@
 <aside>SOURCES</aside>
 </section>
 
-<section id="flow" data-transition="fade">
-<h2>WHAT GOES WHERE</h2>
-<div class="stack">
-<div class="row in" style="--i:0"><div class="box"><h3>BEFORE</h3></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="box strong"><h3>AFTER</h3><p>WHAT THAT MEANS</p></div></div>
-<div class="row in" style="--i:1"><div class="box"><h3>BEFORE</h3></div><x-shape kind="arrow-right" class="arrow"></x-shape><div class="box hot"><h3>AFTER, WITH A CATCH</h3><p>THE CATCH</p></div></div>
-</div>
-<aside>SOURCES</aside>
-</section>
-
+<!-- Critical architecture decisions. -->
 <section id="decisions" data-transition="fade">
-<h2>The decisions behind it</h2>
+<h2>WHAT THE DECISIONS ARE ABOUT</h2>
 <div class="cards" style="grid-template-columns:1fr 1fr">
-<div class="box in" style="--i:0"><h3>WHAT WAS CHOSEN</h3><p><b>Instead of</b> THE ALTERNATIVE.</p><p><b>Why:</b> REASON.</p><p><b>Price:</b> COST.</p></div>
-<div class="box in" style="--i:1"><h3>WHAT WAS CHOSEN</h3><p><b>Instead of</b> THE ALTERNATIVE.</p><p><b>Why:</b> REASON.</p><p><b>Price:</b> COST.</p></div>
+<div class="box in" style="--i:0"><h3>WHAT WAS CHOSEN</h3><p><b>Turned down:</b> THE ALTERNATIVE.</p><p><b>Why:</b> REASON.</p><p><b>Price:</b> COST.</p></div>
+<div class="box in" style="--i:1"><h3>WHAT WAS CHOSEN</h3><p><b>Turned down:</b> THE ALTERNATIVE.</p><p><b>Why:</b> REASON.</p><p><b>Price:</b> COST.</p></div>
 </div>
 <aside>SOURCES</aside>
 </section>
 
-<section id="undo" data-transition="fade">
-<h2>What cannot be undone</h2>
+<!-- A share of a whole, such as data that is kept and dropped. -->
+<section id="share" data-transition="fade">
+<h2>WHAT CANNOT BE UNDONE</h2>
 <p>ONE SENTENCE.</p>
 <div class="bar"><div class="kept" style="width:664px"></div><div class="lost grow" style="width:1000px"></div></div>
 <div class="split">
@@ -52,24 +86,11 @@
 <aside>SOURCES</aside>
 </section>
 
-<section id="rollout" data-transition="fade">
-<h2>Rolling it out in the right order</h2>
-<div class="cards" style="grid-template-columns:1fr 1fr">
-<div class="box strong in" style="--i:0"><h3>1. FIRST</h3><p>WHY IT IS FIRST.</p></div>
-<div class="box in" style="--i:1"><h3>2. THEN</h3><p>WHAT IT DOES.</p></div>
-</div>
-<div class="spacer"></div>
-<div class="box hot"><h3>If the order is wrong</h3><p>WHAT BREAKS.</p></div>
-<aside>SOURCES</aside>
-</section>
-
-<section id="calls" class="blue">
-<h2>Your call</h2>
+<!-- Real open questions only. -->
+<section id="questions" class="blue">
+<h2>WHAT IS STILL OPEN</h2>
 <div class="stack">
 <div class="box ask"><h3>QUESTION?</h3><p>I would DO THIS, BECAUSE.</p></div>
-<div class="box ask"><h3>QUESTION?</h3><p>I would DO THIS, BECAUSE.</p></div>
 </div>
-<div class="spacer"></div>
-<div class="box hot"><h3>Before it merges either way</h3><p>WHAT IS LEFT.</p></div>
 <aside>SOURCES</aside>
 </section>

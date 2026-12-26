@@ -114,6 +114,7 @@
   "key.betterpvp-build.floor": "床の中央に立つ",
   "key.betterpvp-build.middle": "ブロックの中央に立つ",
   "key.betterpvp-build.models": "モデルの表示・非表示",
+  "key.betterpvp-build.structures": "建造物の表示・非表示",
   "key.betterpvp-build.list": "データポイント一覧",
   "betterpvp-build.pick.model": "モデルを選ぶ",
   "betterpvp-build.bar.model": "ホイールで回転、Shift で大きさ",

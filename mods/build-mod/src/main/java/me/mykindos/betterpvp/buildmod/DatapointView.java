@@ -10,6 +10,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
+import me.mykindos.betterpvp.buildmod.protocol.StructureBlocks;
 import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
@@ -48,6 +49,8 @@ final class DatapointView {
     boolean modelsShown;
     /** Whether the server hides models, so that nothing stands in the box of one. */
     boolean modelsHidden;
+    private final StructureView structures = new StructureView();
+    boolean structuresHidden;
     /** Stands in for everyone, one after the other. It isn't in the world, so nothing can touch it. */
     private @Nullable ClientMannequin figure;
 
@@ -61,6 +64,7 @@ final class DatapointView {
     void show(Minecraft client, Datapoints sent) {
         if (sent.isFirst() || client.level != level) {
             datapoints.clear();
+            structures.clear();
             level = client.level;
         }
         needed = sent.getNeeded() == null ? List.of() : sent.getNeeded();
@@ -75,6 +79,10 @@ final class DatapointView {
         }
     }
 
+    void show(StructureBlocks blocks) {
+        structures.show(blocks);
+    }
+
     void remove(@Nullable String id) {
         datapoints.remove(id);
     }
@@ -82,6 +90,7 @@ final class DatapointView {
     void clear() {
         types.clear();
         datapoints.clear();
+        structures.clear();
         preview = null;
         level = null;
         figure = null;
@@ -255,7 +264,7 @@ final class DatapointView {
         return type != null && type.isPerson();
     }
 
-    /** Draws the names, and a figure where someone stands in the game. */
+    /** Draws the names, a figure where someone stands in the game, and the structures that the game places. */
     void drawInWorld(LevelRenderContext context) {
         final Minecraft client = Minecraft.getInstance();
         if (!isShown(client)) {
@@ -274,6 +283,10 @@ final class DatapointView {
         }
         if (preview != null && isPerson(preview.datapoint)) {
             submitFigure(context, preview, true);
+        }
+        if (!structuresHidden) {
+            Stream.concat(near(camera).stream(), Stream.ofNullable(preview)).filter(placed -> types.containsKey(placed.datapoint.getType()))
+                    .forEach(placed -> structures.draw(context, level, typeOf(placed.datapoint), placed.datapoint));
         }
         // A build can have hundreds of models
         WorldMarks.labels(context, near(camera).stream().filter(placed -> !isModel(placed) || placed.datapoint.getId().equals(marked)).map(this::label).toList());

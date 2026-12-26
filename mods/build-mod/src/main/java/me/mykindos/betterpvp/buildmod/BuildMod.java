@@ -18,6 +18,7 @@ import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
+import me.mykindos.betterpvp.buildmod.protocol.StructureBlocks;
 import me.mykindos.betterpvp.buildmod.protocol.Structures;
 import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
 import me.mykindos.betterpvp.buildmod.protocol.Uploads;
@@ -146,6 +147,8 @@ public final class BuildMod implements ClientModInitializer {
             tools.show(choices);
         } else if (message instanceof ModelAnimations animations) {
             tools.show(animations);
+        } else if (message instanceof StructureBlocks blocks) {
+            datapoints.show(blocks);
         } else if (message instanceof DatapointRemoved removed) {
             datapoints.remove(removed.getId());
         } else if (message instanceof Visit visit) {

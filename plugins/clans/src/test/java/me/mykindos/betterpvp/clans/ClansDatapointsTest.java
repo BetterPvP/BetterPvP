@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
@@ -55,6 +56,15 @@ class ClansDatapointsTest {
         }
         assertEquals(structures.getKeys(false), choices(CampDatapoints.START, "structure"));
         assertEquals(upgrades, choices(CampDatapoints.UPGRADE, "upgrade"));
+        // What builders see in their place
+        for (String structure : structures.getKeys(false)) {
+            assertEquals(structures.getMapList(structure + ".stages").getFirst().get("schematic"),
+                    CampDatapoints.START.structureOf(Map.of("structure", structure)).orElseThrow());
+            final ConfigurationSection pieces = structures.getConfigurationSection(structure + ".upgrades");
+            for (String upgrade : pieces == null ? Set.<String>of() : pieces.getKeys(false)) {
+                assertEquals(pieces.getString(upgrade + ".piece"), CampDatapoints.UPGRADE.structureOf(Map.of("upgrade", upgrade)).orElseThrow());
+            }
+        }
     }
 
     @Test

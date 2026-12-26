@@ -114,6 +114,7 @@
   "key.betterpvp-build.floor": "Centre on the floor",
   "key.betterpvp-build.middle": "Centre in the block",
   "key.betterpvp-build.models": "Show or hide models",
+  "key.betterpvp-build.structures": "Show or hide structures",
   "key.betterpvp-build.list": "List of datapoints",
   "betterpvp-build.pick.model": "Pick a model",
   "betterpvp-build.bar.model": "Scroll turns, Shift changes the size",

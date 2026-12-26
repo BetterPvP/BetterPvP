@@ -29,6 +29,8 @@ class AssetNames {
     /** The group of each model, which is the asset it is published in. */
     @Getter
     private volatile Map<String, String> groups = Map.of();
+    /** The asset of each structure. */
+    private volatile Map<String, String> structures = Map.of();
     /** The versions the names were last read from. */
     private List<Collection<AssetVersion>> read = List.of();
     private CompletableFuture<Void> reading = CompletableFuture.completedFuture(null);
@@ -57,14 +59,15 @@ class AssetNames {
         }
         read = now;
         // Game servers keep a structure in the folder that its asset is in
-        final CompletableFuture<Map<String, String>> structures = read(now.getFirst(), StructureWorlds.FILE_END, (version, name) ->
+        final CompletableFuture<Map<String, String>> found = read(now.getFirst(), StructureWorlds.FILE_END, (version, name) ->
                 version.getAsset().substring(0, version.getAsset().lastIndexOf('/') + 1) + name);
         final CompletableFuture<Map<String, String>> models = read(now.getLast(), MODEL_END, (version, name) ->
                 // What the plugins that draw models call it
                 name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]", "_"));
-        reading = structures.thenAcceptBoth(models, (structure, model) -> {
+        reading = found.thenAcceptBoth(models, (structure, model) -> {
             names = Map.of(Kind.STRUCTURE, List.copyOf(structure.keySet()), Kind.MODEL, List.copyOf(model.keySet()));
             groups = model;
+            structures = structure;
         }).whenComplete((done, error) -> {
             if (error != null) {
                 plugin.getSLF4JLogger().error("Could not read the names of structures and models", error);
@@ -84,6 +87,11 @@ class AssetNames {
                     assets.merge(naming.apply(version, file.substring(0, file.length() - end.length())), version.getAsset(), BinaryOperator.minBy(Comparator.naturalOrder()))));
             return assets;
         });
+    }
+
+    /** The version that game servers load a structure from. */
+    Optional<AssetVersion> versionOf(String structure) {
+        return Optional.ofNullable(structures.get(structure)).flatMap(live::structure);
     }
 
     /** Empty for another kind, and as long as the asset store can't be read. */

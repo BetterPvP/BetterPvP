@@ -52,6 +52,25 @@ class BuildModCodecTest {
     }
 
     @Test
+    @DisplayName("the blocks of a structure arrive as they were sent, unless they don't fit its size")
+    void structureBlocks() {
+        final short[] blocks = {0, 1, 2, (short) 40_000};
+        assertArrayEquals(blocks, structure(2, 1, 2, StructureBlocks.pack(blocks)).unpack().orElseThrow());
+        assertEquals(Optional.empty(), structure(2, 2, 2, StructureBlocks.pack(blocks)).unpack());
+        assertEquals(Optional.empty(), structure(2, 0, 2, StructureBlocks.pack(blocks)).unpack());
+        assertEquals(Optional.empty(), structure(1 << 20, 1 << 20, 1 << 24, StructureBlocks.pack(blocks)).unpack());
+        assertEquals(Optional.empty(), structure(2, 1, 2, "%").unpack());
+        assertEquals(Optional.empty(), structure(2, 1, 2, "AAAA").unpack());
+        assertEquals(Optional.empty(), structure(2, 1, 2, null).unpack());
+    }
+
+    /** What comes out of a message. */
+    private static StructureBlocks structure(int width, int height, int length, String blocks) {
+        return (StructureBlocks) BuildModCodec.decode(BuildModCodec.encode(new StructureBlocks("ship1", width, height, length, 0, 1, 0, 90,
+                List.of("minecraft:stone"), blocks))).orElseThrow();
+    }
+
+    @Test
     @DisplayName("fields from a newer version are skipped")
     void skipsNewFields() {
         assertEquals(Optional.of(new Press("leave")), decode("{'type':'press','action':'leave','new':{'a':1}}"));

@@ -114,6 +114,7 @@
   "key.betterpvp-build.floor": "Centrer au sol",
   "key.betterpvp-build.middle": "Centrer dans le bloc",
   "key.betterpvp-build.models": "Afficher ou masquer les modèles",
+  "key.betterpvp-build.structures": "Afficher ou masquer les structures",
   "key.betterpvp-build.list": "Liste des points de données",
   "betterpvp-build.pick.model": "Choisir un modèle",
   "betterpvp-build.bar.model": "Molette : tourner, avec Maj : taille",

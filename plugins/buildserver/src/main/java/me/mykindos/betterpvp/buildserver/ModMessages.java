@@ -25,6 +25,7 @@ import me.mykindos.betterpvp.buildmod.protocol.FindAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.FindDatapoints;
+import me.mykindos.betterpvp.buildmod.protocol.FindStructureBlocks;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.GoTo;
@@ -76,13 +77,14 @@ class ModMessages implements PluginMessageListener, Listener {
     private final PropertyValues values;
     private final Movement movement;
     private final PlacedModels models;
+    private final StructurePreviews previews;
 
     @Inject
     ModMessages(BuildServerPlugin plugin, Builds builds, LivePlaces live, BuildEntrance entrance, UploadReceiver receiver,
                 UploadLibrary library, Clipboards clipboards, Visits visits, Publisher publisher,
                 StructureWorlds structures, StructureList structureList, StructurePublisher structurePublisher,
                 PlotEditor plotEditor, DatapointCatalog datapointCatalog, DatapointEditor datapoints, PropertyValues values,
-                Movement movement, PlacedModels models) {
+                Movement movement, PlacedModels models, StructurePreviews previews) {
         this.plugin = plugin;
         this.builds = builds;
         this.live = live;
@@ -101,6 +103,7 @@ class ModMessages implements PluginMessageListener, Listener {
         this.values = values;
         this.movement = movement;
         this.models = models;
+        this.previews = previews;
     }
 
     void register() {
@@ -126,6 +129,7 @@ class ModMessages implements PluginMessageListener, Listener {
             case AimModel aim -> models.aim(player, aim);
             case HideModels hide -> models.hide(player, hide.isHidden());
             case FindAnimations find when find.getModel() != null -> send(player, new ModelAnimations(find.getModel(), models.animationsOf(find.getModel())));
+            case FindStructureBlocks find when find.getStructure() != null -> previews.send(player, find.getStructure());
             case TurnIntoModels turn -> datapoints.turnIntoModels(player, turn.getId());
             case RemoveDatapoint remove -> datapoints.remove(player, remove.getId());
             case FindChoices find when find.getSearch() != null -> send(player, values.find(find));

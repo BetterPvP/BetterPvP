@@ -79,6 +79,7 @@ class BuildServerPluginTest {
                 return world;
             }
         });
+        BuildsTest.StoredPlugin.startGolem();
         plugin = MockBukkit.loadWith(TextPlugin.class, TextPlugin.class.getResourceAsStream("/paper-plugin.yml"));
         // MockBukkit only does this for a plugin it finds by its class
         plugin.getDescription().getPermissions().forEach(server.getPluginManager()::addPermission);

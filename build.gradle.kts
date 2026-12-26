@@ -9,7 +9,6 @@ val outputBuckets = mapOf(
         ":private:compatability",
         ":private:dungeons",
         ":private:events",
-        ":private:modeldrawer",
         ":private:store",
         ":progression",
         ":shops",

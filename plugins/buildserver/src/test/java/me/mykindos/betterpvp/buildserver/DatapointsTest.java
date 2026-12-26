@@ -6,8 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
+import dev.brauw.golem.api.Forma;
+import dev.brauw.golem.format.Animation;
+import dev.brauw.golem.format.Model;
 import dev.brauw.mapper.export.JsonExportStrategy;
 import dev.brauw.mapper.region.CuboidRegion;
 import dev.brauw.mapper.region.PathRegion;
@@ -514,7 +519,10 @@ class DatapointsTest {
 
         say(mira, new FindAnimations("skin_farmer"));
         assertEquals(new ModelAnimations("skin_farmer", List.of()), toMira.getLast());
-        me.mykindos.betterpvp.placedmodel.ModelAnimations.set(plugin, Map.of("skin_farmer", List.of("dance", "idle")));
+        final Model farmer = mock(Model.class);
+        final Animation any = mock(Animation.class);
+        when(farmer.getAnimations()).thenReturn(Map.of("idle", any, "dance", any));
+        when(server.getServicesManager().load(Forma.class).model("skin_farmer")).thenReturn(Optional.of(farmer));
         say(mira, new FindAnimations("skin_farmer"));
         assertEquals(new ModelAnimations("skin_farmer", List.of("dance", "idle")), toMira.getLast());
     }

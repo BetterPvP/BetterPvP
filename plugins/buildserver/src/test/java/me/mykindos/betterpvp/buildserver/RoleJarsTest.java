@@ -28,7 +28,7 @@ class RoleJarsTest {
     @DisplayName("the build server runs its own plugin and the building ones, and none of our game plugins")
     void buildServer() throws IOException {
         assertEquals(Set.of("buildserver", "fastasyncvoxelsniper", "fastasyncworldedit", "golem", "luckperms", "mapper",
-                "modeldrawer", "viaversion"), jarsOf("build"));
+                "viaversion"), jarsOf("build"));
     }
 
     @Test

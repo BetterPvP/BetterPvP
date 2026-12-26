@@ -2,7 +2,7 @@
 
 Builders work on a server of its own, apart from the ones players are on. It runs `plugins/buildserver` and none of the
 other BetterPvP plugins, so it holds no player data and has no game rules. `plugins/buildserver` needs
-FastAsyncWorldEdit and Mapper, and carries Dagger, Jackson, `libs/structure-format`, `libs/datapoint-types` and `libs/placed-models` in its own jar, since
+FastAsyncWorldEdit, Golem and Mapper, and carries Dagger, Jackson, `libs/structure-format`, `libs/datapoint-types` and `libs/placed-models` in its own jar, since
 Core is not there to load them.
 
 ## Who gets in
@@ -220,9 +220,9 @@ model. So models are saved, published, copied for each camp and restored with th
 FastAsyncWorldEdit copies, turns and undoes them when it takes entities along. It only does that with the flag `-e`, which
 `WorldEditEntities` adds to its commands on the build server.
 
-Nothing in a marker says how a model is drawn. `modeldrawer`, a private plugin that runs on the build server and on every
-game server, watches markers come and go and shows each one with Golem. It logs a model that the server doesn't have once and
-leaves it out. To draw models another way, replace that plugin.
+Nothing in a marker says how a model is drawn. `ModelDrawer` in `libs/placed-models` watches markers come and go and shows each
+one with Golem. It logs a model that the server doesn't have once and leaves it out. The build server plugin runs it there, and
+Core on game servers (`PlacedModelsFeature`). The mod never talks to Golem, only to the build server, which checks every message.
 
 `PlacedModels` lets the mod change them with the messages for datapoints, as a type with the id `model`. Only markers in loaded
 chunks are known, and every builder in the world hears of one when it comes or goes, whatever caused that. A changed model is a
@@ -239,16 +239,15 @@ slot is chosen, and never draws them itself.
 
 The mod tells the server what is in the hand and where it is aimed (`AimModel`), at most once a tick. The server keeps that as
 a marker in the player's metadata that is never added to the world (`PlacedModel#aim`), so it can't be saved or copied.
-`modeldrawer` shows it to that player alone, with a white outline.
+`AimedModels` shows it to that player alone, with a white outline.
 
 The list is `ModelScreen`, a panel beside the world. The model that is chosen stands in the free part of the window, where dragging
 turns it and scrolling changes the size it is taken in, and its animations are listed under the models. The mod works out where that is and how much room there is,
-closer by when there are blocks in the way, and sends it with the same message (`AimModel#room`). `modeldrawer` measures the
+closer by when there are blocks in the way, and sends it with the same message (`AimModel#room`). `AimedModels` measures the
 model and gives it the size that fits. The mod asks for every model when the list opens, so a search needs no answer from the
 server unless there are more than `PropertyValues` sends at once.
 
-Only `modeldrawer` can read the animations of a model. It leaves them on the default world (`ModelAnimations` in
-`libs/placed-models`), where the build server finds them when the mod asks (`FindAnimations`). A property of the kind
+The build server asks Golem for the animations of a model when the mod wants them (`FindAnimations`). A property of the kind
 `ANIMATION` offers those of the model in the same datapoint. The server saves any other name as well, since a build can be older
 than its models.
 
@@ -258,7 +257,7 @@ The build server has every model in the asset store. The game servers have those
 
 A `prop` is a datapoint that the game puts up with code, because it can have a label, clicks, sounds, particles and motion.
 `PropModels` shows the model of every prop in a build. Its markers are never added to the world, and `PlacedModel#show` keeps
-them in the world's metadata, where `modeldrawer` looks four times a second. So they can't be saved, published or copied.
+them in the world's metadata, where `ModelDrawer` looks four times a second. So they can't be saved, published or copied.
 
 A prop with nothing but a model, skin, size, colour and resting pose can become a placed model
 (`Datapoint#canBecomeModel`). Its form has a button for that, and the list of datapoints (C) has one for all of them, which

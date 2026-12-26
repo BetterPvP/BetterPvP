@@ -16,6 +16,7 @@ import me.mykindos.betterpvp.core.scene.behavior.SceneScriptsFeature;
 import me.mykindos.betterpvp.core.scene.mob.SceneMobsFeature;
 import me.mykindos.betterpvp.core.sound.SoundFeature;
 import me.mykindos.betterpvp.core.supplycrate.SupplyCratesFeature;
+import me.mykindos.betterpvp.core.models.PlacedModelsFeature;
 import me.mykindos.betterpvp.core.world.WorldFeature;
 import me.mykindos.betterpvp.core.world.construction.ConstructionFeature;
 import me.mykindos.betterpvp.core.world.content.ModelContentFeature;
@@ -123,6 +124,11 @@ interface CoreWorldFeatures {
     @IntoMap
     @ClassKey(SupplyCratesFeature.class)
     Feature supplyCrates(SupplyCratesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(PlacedModelsFeature.class)
+    Feature placedModels(PlacedModelsFeature feature);
 
     @Binds
     @IntoMap

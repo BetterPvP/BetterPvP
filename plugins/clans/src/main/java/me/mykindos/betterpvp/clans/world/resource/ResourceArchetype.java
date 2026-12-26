@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.Region;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.BlockBreakRule;
 import me.mykindos.betterpvp.core.world.zone.ZoneInteraction;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerFishEvent;
@@ -31,7 +31,7 @@ public interface ResourceArchetype {
     @NotNull String id();
 
     /**
-     * @return the Mapper region type this archetype binds to. Area archetypes (ore, fishing) use {@code CUBOID};
+     * @return the region type this archetype binds to. Area archetypes (ore, fishing) use {@code CUBOID};
      * trees use {@code PERSPECTIVE} (a point + yaw marking where and how the tree is placed). Default {@code CUBOID}.
      */
     default @NotNull Region.RegionType regionType() {
@@ -43,7 +43,7 @@ public interface ResourceArchetype {
      * is the matched region itself; perspective archetypes (tree) compute it from the placed schematic's footprint.
      *
      * @param definition the node definition (carries archetype config such as schematic names)
-     * @param region     the matched Mapper region
+     * @param region     the matched region
      */
     default @NotNull CuboidRegion zoneBounds(@NotNull ResourceNodeDefinition definition, @NotNull Region region) {
         return (CuboidRegion) region;

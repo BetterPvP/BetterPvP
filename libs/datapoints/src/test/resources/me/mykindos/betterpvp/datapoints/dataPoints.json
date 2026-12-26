@@ -24,7 +24,7 @@
   },
   "options" : {
     "color" : "RED",
-    "tags" : [ "route:market", "talks" ]
+    "tags" : [ "talks", "route:market" ]
   },
   "yaw" : -135.5,
   "pitch" : 12.25

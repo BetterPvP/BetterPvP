@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 class CoreOptionalPluginsTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"Golem", "Mapper", "ModelEngine", "MythicMobs", "WorldEdit"})
+    @ValueSource(strings = {"Golem", "ModelEngine", "MythicMobs", "WorldEdit"})
     void coreBuildsWithoutAnOptionalPlugin(String plugin) {
         assertDoesNotThrow(() -> OptionalPlugins.buildWithout(plugin,
                 "me.mykindos.betterpvp.core.framework.feature.DaggerCoreComponent"));

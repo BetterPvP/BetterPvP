@@ -1,21 +1,20 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
 import lombok.Value;
-import me.mykindos.betterpvp.core.utilities.MapperHelper;
-import me.mykindos.betterpvp.core.world.mapper.RegionTags;
+import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
+import me.mykindos.betterpvp.core.world.datapoint.RegionTags;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 /**
- * Where a party is put down when it reaches a world, read from that world's Mapper markers. Which marker name counts
+ * Where a party is put down when it reaches a world, read from that world's markers. Which marker name counts
  * is the caller's to say, since a site may be entered more than one way.
  */
 @CustomLog
@@ -40,7 +39,7 @@ public final class ArrivalPoints {
     public static @NotNull List<Point> in(@NotNull World world, @NotNull String markerName) {
         final List<Point> points = new ArrayList<>();
 
-        MapperHelper.readRegions(world).ifPresent(regions -> {
+        WorldDatapoints.readRegions(world).ifPresent(regions -> {
             for (Region region : regions) {
                 if (markerName.equalsIgnoreCase(region.getName()) && region instanceof PerspectiveRegion marker) {
                     marker.setWorld(world);

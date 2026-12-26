@@ -25,7 +25,6 @@ dependencies {
     compileOnly(project(":progression"))
     compileOnly(project(":champions"))
     compileOnly(project(":shops"))
-    compileOnly(libs.mapper)
     compileOnly(libs.packetevents)
     compileOnly(libs.golem)
 
@@ -50,7 +49,6 @@ dependencies {
     testImplementation(project(":shops"))
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.dagger)
-    testImplementation(libs.mapper)
     testImplementation(libs.golem)
     testImplementation("org.mockito:mockito-core:5.23.0")
     testImplementation("org.mockito:mockito-junit-jupiter:5.23.0")

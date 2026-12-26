@@ -75,7 +75,7 @@ itself, so a changed answer rebuilds it and an unchanged one does not.
 
 A site whose `world` block says `slime:` instead of `own:` is owned the same way, one world per owner, but its world
 is built in memory. `SlimeWorlds` reads `<template>.polar` once and keeps the bytes, copies
-the files beside Minecraft's own from the `<template>` folder (Mapper data, a terrain mask) into the world's folder,
+the files beside Minecraft's own from the `<template>` folder (datapoints, a terrain mask) into the world's folder,
 and has `SlimeWorldLoader` build the world. Closing it unloads without saving and deletes that folder, so a dormant
 slime world holds nothing. Without Polar installed, or without a `.polar` file for the template, the site is kept on
 disk exactly as `own:` is.

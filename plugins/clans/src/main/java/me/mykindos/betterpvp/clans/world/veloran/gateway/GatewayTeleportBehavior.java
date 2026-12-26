@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.clans.world.veloran.gateway;
 
-import dev.brauw.mapper.region.CuboidRegion;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -10,6 +9,7 @@ import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.display.title.TitleComponent;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;

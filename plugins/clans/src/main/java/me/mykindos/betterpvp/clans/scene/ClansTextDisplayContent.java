@@ -2,8 +2,6 @@ package me.mykindos.betterpvp.clans.scene;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.scene.display.SceneTextDisplay;
@@ -12,8 +10,10 @@ import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentScope;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSelector;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -30,7 +30,7 @@ import static net.kyori.adventure.text.Component.newline;
 import static net.kyori.adventure.text.Component.text;
 
 /**
- * Spawns the clans text-display labels in the main world from Mapper data-points.
+ * Spawns the clans text-display labels in the main world from data-points.
  * <p>
  * Data-points must be named {@code clans:text_<key>} (e.g. {@code clans:text_class_selector}).
  * Multiple data-points sharing the same name are all spawned, so a single label type can

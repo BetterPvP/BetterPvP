@@ -28,7 +28,7 @@ public final class Schematic {
     private final int anchorZ;
     private final List<PlacedBlock> blocks;
     /**
-     * Mapper data-points captured with the blocks, in the same anchor-relative space. Empty for a plain block
+     * Data-points captured with the blocks, in the same anchor-relative space. Empty for a plain block
      * schematic, which is why a {@code .schem} still loads through this model unchanged.
      */
     private final List<CapturedRegion> regions;

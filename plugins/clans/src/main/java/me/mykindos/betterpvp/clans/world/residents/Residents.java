@@ -2,10 +2,6 @@ package me.mykindos.betterpvp.clans.world.residents;
 
 import dev.brauw.golem.api.Act;
 import dev.brauw.golem.api.ShownModel;
-import dev.brauw.mapper.Mapper;
-import dev.brauw.mapper.region.PathRegion;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.PointRegion;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -28,9 +24,11 @@ import me.mykindos.betterpvp.core.scene.behavior.Waypoint;
 import me.mykindos.betterpvp.core.scene.behavior.WaypointPatrolBehavior;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
-import me.mykindos.betterpvp.core.world.mapper.RegionTags;
-import me.mykindos.betterpvp.datapoint.MapperTags;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionTags;
+import me.mykindos.betterpvp.datapoints.PathRegion;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -76,8 +74,6 @@ import java.util.Map;
 @Singleton
 public class Residents implements WorldContent {
 
-    // Package-private: ResidentValidator checks the same three data-points and must agree with
-    // this class about what they are called.
     static final String RESIDENT_POINT = "npc_resident";
     static final String ROUTE_POINT = "npc_route";
     static final String DISPLAY_POINT = "npc_display";
@@ -97,7 +93,6 @@ public class Residents implements WorldContent {
     private final Clans clans;
     private final ScriptEffects scriptEffects;
 
-    private boolean tagsRegistered;
 
     @Inject
     Residents(@NotNull ClansSceneObjectFactory objectFactory,
@@ -121,8 +116,6 @@ public class Residents implements WorldContent {
 
     @Override
     public @NotNull List<SceneSpawn> sceneObjects(@NotNull World world, @NotNull RegionIndex regions) {
-        registerTags();
-
         final List<PerspectiveRegion> markers = regions.find(RESIDENT_POINT, PerspectiveRegion.class);
         if (markers.isEmpty()) {
             return List.of();
@@ -143,31 +136,6 @@ public class Residents implements WorldContent {
             spawns.add(resident(marker, routes, displays));
         }
         return spawns;
-    }
-
-    /**
-     * Tells Mapper's in-world editor about this content: which tags these data-points take, and what makes a set of
-     * them valid.
-     * <p>
-     * Done once, on the first world that asks. Not in the constructor, because that now runs during plugin enable when
-     * Mapper may not be ready to take them; not per load either, since the definitions are identical for every world
-     * and this content is asked about all of them.
-     */
-    private void registerTags() {
-        if (tagsRegistered) {
-            return;
-        }
-        tagsRegistered = true;
-
-        try {
-            MapperTags.register(Mapper.get().getTagRegistry(), ResidentDatapoints.ALL);
-            Mapper.get().getValidationRegistry().register(new ResidentValidator());
-        } catch (Throwable throwable) {
-            // Editor convenience - it must never stop residents from spawning. Throwable, not
-            // Exception, on purpose: an older Mapper on the server surfaces here as
-            // NoClassDefFoundError/NoSuchMethodError, and that used to abort the whole content load.
-            log.warn("Could not register resident tags - check the Mapper plugin version", throwable).submit();
-        }
     }
 
     /**

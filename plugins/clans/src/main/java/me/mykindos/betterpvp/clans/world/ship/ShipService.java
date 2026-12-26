@@ -2,20 +2,17 @@ package me.mykindos.betterpvp.clans.world.ship;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.Mapper;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.world.content.RegionContributor;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import me.mykindos.betterpvp.core.world.mapper.RegionTags;
+import me.mykindos.betterpvp.core.world.datapoint.RegionTags;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
-import me.mykindos.betterpvp.core.world.site.ArrivalDatapoints;
-import me.mykindos.betterpvp.datapoint.MapperTags;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.structure.Schematic;
 import me.mykindos.betterpvp.structure.StructureAnchor;
 import org.bukkit.Bukkit;
@@ -92,7 +89,6 @@ public class ShipService implements RegionContributor {
 
     private static final int DEFAULT_CAPACITY = 8;
 
-    private boolean tagsRegistered;
 
     private final SchematicService schematics;
     private final SchematicRenderer renderer;
@@ -137,8 +133,6 @@ public class ShipService implements RegionContributor {
 
     @Override
     public @NotNull List<Region> contribute(@NotNull World world, @NotNull Collection<Region> authored) {
-        registerTags();
-
         // Put back whatever the last pass overwrote before writing again, so repeated loads cannot layer hulls on top
         // of each other and lose the original ground.
         restore(world);
@@ -363,29 +357,6 @@ public class ShipService implements RegionContributor {
                 .map(region -> ((PerspectiveRegion) region).getLocation())
                 .findFirst()
                 .orElse(null);
-    }
-
-    /**
-     * Tells Mapper's in-world editor which tags the ship data-points take, and what makes a set of them valid.
-     * <p>
-     * Done once, on the first world that asks: the definitions are the same everywhere, and this runs against every
-     * world on the server.
-     */
-    private void registerTags() {
-        if (tagsRegistered) {
-            return;
-        }
-        tagsRegistered = true;
-
-        try {
-            MapperTags.register(Mapper.get().getTagRegistry(), ShipDatapoints.ALL);
-            MapperTags.register(Mapper.get().getTagRegistry(), List.of(ArrivalDatapoints.ARRIVAL));
-            Mapper.get().getValidationRegistry().register(new ShipValidator());
-        } catch (Throwable throwable) {
-            // Editor convenience only - it must never stop ships from being moored. Throwable, not Exception: an older
-            // Mapper surfaces here as NoClassDefFoundError/NoSuchMethodError.
-            log.warn("Could not register ship tags - check the Mapper plugin version", throwable).submit();
-        }
     }
 
     /**

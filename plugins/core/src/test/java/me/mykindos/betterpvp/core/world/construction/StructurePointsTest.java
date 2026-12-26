@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world.construction;
 
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PointRegion;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.Schematic;
 import net.kyori.adventure.text.Component;
@@ -44,7 +44,6 @@ class StructurePointsTest {
 
     @BeforeEach
     void setUp() {
-        // Mapper's regions log through Bukkit's logger
         MockBukkit.mock();
         catalogue.register(type());
         final List<CapturedRegion> points = List.of(

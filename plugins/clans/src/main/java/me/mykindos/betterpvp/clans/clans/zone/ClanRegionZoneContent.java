@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.clans.clans.zone;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.region.CuboidRegion;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -11,7 +10,7 @@ import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSelector;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import me.mykindos.betterpvp.core.world.zone.NoBuildRule;
 import me.mykindos.betterpvp.core.world.zone.RegionBounds;
@@ -19,6 +18,7 @@ import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneGameMode;
 import me.mykindos.betterpvp.core.world.zone.ZoneRuleContainer;
 import me.mykindos.betterpvp.core.world.zone.Zones;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.World;
@@ -32,12 +32,12 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Loads server-owned areas (spawn, shops, Fields, ...) as Mapper region zones. This replaces the old "admin clan"
+ * Loads server-owned areas (spawn, shops, Fields, ...) as region zones. This replaces the old "admin clan"
  * model: instead of seeding a clan with {@code admin}/{@code safe} flags and claiming its chunks, an operator defines
- * a Mapper data-point and maps it to capability tags in a {@code zones/<continent>.yml} file (one file per continent,
+ * a data-point and maps it to capability tags in a {@code zones/<continent>.yml} file (one file per continent,
  * scanned from the module's data folder).
  * <p>
- * Each entry in a continent file pairs a Mapper region name with a list of capability {@link Zones tags} and an
+ * Each entry in a continent file pairs a region name with a list of capability {@link Zones tags} and an
  * optional priority. Tags are composable:
  * <ul>
  *     <li>{@link Zones#SAFE} — combat is suppressed (enforced by {@code ClansCombatListener}).</li>
@@ -111,7 +111,7 @@ public class ClanRegionZoneContent implements WorldContent {
     }
 
     /**
-     * Loads every zone defined in a single continent file. Each top-level key is a Mapper region name. The reserved
+     * Loads every zone defined in a single continent file. Each top-level key is a region name. The reserved
      * {@code world} key (optional, defaults to the main world) selects the world the regions live in.
      */
     private void loadFile(@NotNull ExtendedYamlConfiguration config, @NotNull RegionIndex regions,
@@ -127,7 +127,7 @@ public class ClanRegionZoneContent implements WorldContent {
 
             final Optional<CuboidRegion> region = regions.findOne(name, CuboidRegion.class);
             if (region.isEmpty()) {
-                log.warn("Clan zone '{}' has no matching Mapper region in '{}' - skipping", name,
+                log.warn("Clan zone '{}' has no matching region in '{}' - skipping", name,
                         regions.getWorld().getName()).submit();
                 continue;
             }

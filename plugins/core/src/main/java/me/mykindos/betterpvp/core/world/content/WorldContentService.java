@@ -1,15 +1,15 @@
 package me.mykindos.betterpvp.core.world.content;
 
-import dev.brauw.mapper.region.Region;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
-import me.mykindos.betterpvp.core.utilities.MapperHelper;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
@@ -46,7 +46,7 @@ public class WorldContentService {
     /** Each world's index for as long as it is loaded, so contributors run once per load and not once per binding. */
     private final Map<String, RegionIndex> indexes = new HashMap<>();
 
-    /** Until the first sweep, worlds are ignored. Mapper and the content declaring itself are not ready yet. */
+    /** Until the first sweep, worlds are ignored. The content declaring itself is not ready yet. */
     private boolean started;
     private boolean modelsReady;
 
@@ -71,7 +71,7 @@ public class WorldContentService {
     }
 
     /**
-     * Registers a source of data-points that are not in a world's Mapper file, such as a structure pasted at runtime.
+     * Registers a source of data-points that are not in a world's datapoint file, such as a structure pasted at runtime.
      * Contributors run before any content is asked about a world, so what they add is indistinguishable from an
      * authored marker.
      */
@@ -121,7 +121,7 @@ public class WorldContentService {
         unloadWorld(world.getName());
     }
 
-    /** Re-reads the Mapper data of every world {@code owner} has content in, and re-applies all of it. */
+    /** Re-reads the datapoints of every world {@code owner} has content in, and re-applies all of it. */
     public void reload(@NotNull BPvPPlugin owner) {
         final List<WorldContentBinding> owned = ownedBy(owner);
         owned.forEach(binding -> binding.getOnReload().run());
@@ -216,8 +216,8 @@ public class WorldContentService {
 
     /**
      * Builds the world's data-point index: what is authored on disk, plus whatever the contributors put there this
-     * load. A world with no Mapper file gets an empty index, since content such as player-placed objects does not come
-     * from Mapper at all.
+     * load. A world with no datapoint file gets an empty index, since content such as player-placed objects does not come
+     * from datapoints at all.
      */
     private Optional<RegionIndex> indexFor(@NotNull World world) {
         final RegionIndex known = indexes.get(world.getName());
@@ -227,12 +227,12 @@ public class WorldContentService {
 
         // A map still being authored gets nothing at all, not even the contributors, whose structures would otherwise
         // paste themselves over whatever the builder is working on.
-        if (MapperHelper.isBuildWorld(world)) {
+        if (WorldDatapoints.isBuildWorld(world)) {
             return Optional.empty();
         }
 
         final List<Region> authored = new ArrayList<>();
-        MapperHelper.readRegions(world).ifPresent(authored::addAll);
+        WorldDatapoints.readRegions(world).ifPresent(authored::addAll);
 
         final List<Region> regions = new ArrayList<>(authored);
         for (RegionContributor contributor : contributors) {

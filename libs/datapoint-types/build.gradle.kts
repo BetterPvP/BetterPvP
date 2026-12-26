@@ -9,11 +9,9 @@ description = "What kinds of datapoints there are. The plugins that read them de
 // The server brings these
 dependencies {
     compileOnly(libs.bundles.paper)
-    compileOnly(libs.mapper)
     compileOnly(libs.lombok)
     annotationProcessor(libs.lombok)
 
     testImplementation(libs.bundles.test)
-    testImplementation(libs.mapper)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }

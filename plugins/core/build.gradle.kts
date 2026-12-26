@@ -29,6 +29,7 @@ dependencies {
 
     paperweight.paperDevBundle(libs.versions.paper)
     api(project(":ledger"))
+    api(project(":datapoints"))
     api(project(":structure-format"))
     api(project(":datapoint-types"))
     api(project(":placed-models"))
@@ -53,7 +54,6 @@ dependencies {
 
     compileOnly(libs.lombok)
     compileOnly(libs.mythic)
-    compileOnly(libs.mapper)
     compileOnly(libs.modelengine)
     compileOnly(libs.golem)
     compileOnly(libs.packetevents)
@@ -79,8 +79,6 @@ dependencies {
     testImplementation(libs.dagger)
     testCompileOnly(libs.lombok)
     testAnnotationProcessor(libs.lombok)
-    // Mapper is compileOnly for the plugin (it is a server dependency), but the schematic tests build real regions.
-    testImplementation(libs.mapper)
     // MythicMobs mobs wear ModelEngine models. Everything else wears Golem's.
     testImplementation(libs.modelengine)
     testImplementation(libs.mythic)

@@ -2,8 +2,6 @@ package me.mykindos.betterpvp.core.quest.npc;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.scene.SceneEntity;
@@ -19,7 +17,9 @@ import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentScope;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSelector;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -31,10 +31,10 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Spawns quest-giver NPCs from Mapper data-points in every world. A {@link PointRegion} (or its subclass
+ * Spawns quest-giver NPCs from data-points in every world. A {@link PointRegion} (or its subclass
  * {@code PerspectiveRegion}) named with a quest NPC id is spawned as that NPC: either via a registered factory + type
  * ({@code source=factory}, like {@code /npc spawn}) or as a skinned {@code HumanNPC} ({@code source=human}). Appearance
- * comes from the panel-authored {@link QuestNpcRegistry}, placement comes from Mapper.
+ * comes from the panel-authored {@link QuestNpcRegistry}, placement comes from the data-point.
  */
 @Singleton
 @CustomLog

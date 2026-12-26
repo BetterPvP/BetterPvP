@@ -1,10 +1,8 @@
 package me.mykindos.betterpvp.buildserver;
 
 import dev.brauw.golem.api.Forma;
-import dev.brauw.mapper.Mapper;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.util.Objects;
-import me.mykindos.betterpvp.datapoint.MapperTags;
 import me.mykindos.betterpvp.placedmodel.AimedModels;
 import me.mykindos.betterpvp.placedmodel.ModelDrawer;
 import me.mykindos.betterpvp.structure.SchematicFormat;
@@ -37,17 +35,11 @@ public class BuildServerPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, new AimedModels(forma, drawer), 1, 1);
         getServer().getScheduler().runTaskTimer(this, drawer, 1, 5);
         component.modMessages().register();
-        offerDatapointTags();
         getServer().getScheduler().runTaskTimer(this, component.idleStop(), 20L, 20L);
         final long saveTicks = getConfig().getLong("save-minutes") * 60 * 20;
         getServer().getScheduler().runTaskTimer(this, component.autosave(), saveTicks, saveTicks);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS,
                 event -> event.registrar().register(component.command().node()));
-    }
-
-    /** Mapper's own editor offers the properties of a datapoint as tags. */
-    void offerDatapointTags() {
-        MapperTags.register(Mapper.get().getTagRegistry(), component.datapointCatalog().getTypes());
     }
 
     BuildStore createStore() {

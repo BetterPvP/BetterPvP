@@ -29,7 +29,7 @@ import java.util.UUID;
  * erase tall grass, flowers and other decoration sitting in the cells it overlapped.
  * <p>
  * One file per batch under {@code cache/block-batches/}, keyed by {@code world:id} (a template world cloned into
- * several runtime worlds carries the same Mapper region ids, so the world qualifies the id); a thin facade over the
+ * several runtime worlds carries the same region ids, so the world qualifies the id); a thin facade over the
  * generic {@link RecordStore} that owns the {@link Batch} shape, the store owns the I/O.
  * <p>
  * The composite key is derived from the {@link Batch}'s own fields ({@link BatchCodec#key}), not from the on-disk file

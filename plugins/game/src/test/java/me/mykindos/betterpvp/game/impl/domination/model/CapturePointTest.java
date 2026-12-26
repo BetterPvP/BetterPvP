@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.game.impl.domination.model;
 
-import dev.brauw.mapper.region.CuboidRegion;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
 import me.mykindos.betterpvp.game.framework.model.stats.StatManager;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
 import me.mykindos.betterpvp.game.framework.model.team.TeamProperties;

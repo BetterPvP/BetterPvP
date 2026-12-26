@@ -17,8 +17,6 @@ dependencies {
     testImplementation(libs.bundles.test)
     testImplementation(libs.jackson.databind)
     testImplementation(libs.jackson.annotations)
-    // The files have to stay readable for it, both ways
-    testImplementation(libs.mapper)
     testImplementation("org.mockito:mockito-core:5.23.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }

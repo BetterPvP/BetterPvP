@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.game.impl.domination.controller;
 
-import dev.brauw.mapper.region.CuboidRegion;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.manager.MapManager;
 import me.mykindos.betterpvp.game.framework.manager.PlayerListManager;

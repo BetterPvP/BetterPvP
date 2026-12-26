@@ -10,10 +10,6 @@ dependencies:
       load: BEFORE
       required: true
       join-classpath: true
-    Mapper:
-      load: BEFORE
-      required: false
-      join-classpath: true
     Golem:
       load: BEFORE
       required: false

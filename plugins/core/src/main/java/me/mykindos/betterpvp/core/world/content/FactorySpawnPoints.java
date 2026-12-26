@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.core.world.content;
 
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 

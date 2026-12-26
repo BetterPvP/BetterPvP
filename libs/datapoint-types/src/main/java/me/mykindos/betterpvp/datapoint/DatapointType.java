@@ -39,12 +39,14 @@ public class DatapointType {
     boolean unturned;
     @Singular List<DatapointProperty> properties;
 
-    /** Whether a saved datapoint is of this type. Spaces around its name don't count, as the minigames ignore them. */
+    /** Whether a saved datapoint is of this type. */
     public boolean matches(Shape shape, String savedName, Set<String> tags) {
+        return shapes.contains(shape) && isNamed(savedName, tags);
+    }
+
+    /** Whether a saved datapoint would be of this type in the right shape. Spaces around its name don't count, as the minigames ignore them. */
+    public boolean isNamed(String savedName, Set<String> tags) {
         final String region = savedName.strip();
-        if (!shapes.contains(shape)) {
-            return false;
-        }
         if (mark != null) {
             return tags.stream().anyMatch(tag -> tag.equalsIgnoreCase(mark) || tag.regionMatches(true, 0, mark + ":", 0, mark.length() + 1));
         }

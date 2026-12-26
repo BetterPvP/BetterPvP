@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.clans.world.resource.archetype;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.region.CuboidRegion;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.clans.world.resource.BlockReplacementStore;
@@ -17,6 +16,7 @@ import me.mykindos.betterpvp.clans.world.resource.Respawn;
 import me.mykindos.betterpvp.clans.world.resource.RespawnPoint;
 import me.mykindos.betterpvp.core.utilities.block.BlockBreaks;
 import me.mykindos.betterpvp.core.world.zone.ZoneInteraction;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;

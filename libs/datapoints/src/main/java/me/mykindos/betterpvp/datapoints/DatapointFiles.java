@@ -78,7 +78,11 @@ public class DatapointFiles {
             return new ArrayList<>();
         }
         try (InputStream content = Files.newInputStream(file)) {
-            return parse(STRICT, content);
+            final List<Region> datapoints = parse(STRICT, content);
+            if (datapoints.stream().anyMatch(datapoint -> datapoint == null || datapoint.getName() == null)) {
+                throw new IOException("There is a datapoint without a name");
+            }
+            return datapoints;
         }
     }
 

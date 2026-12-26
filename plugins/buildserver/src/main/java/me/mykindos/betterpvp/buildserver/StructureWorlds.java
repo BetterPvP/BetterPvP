@@ -1,8 +1,6 @@
 package me.mykindos.betterpvp.buildserver;
 
 import com.google.gson.Gson;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.Region;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.IOException;
@@ -26,6 +24,8 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import me.mykindos.betterpvp.structure.BlockLooks;
 import me.mykindos.betterpvp.structure.Schematic;
@@ -170,7 +170,7 @@ class StructureWorlds {
         if (Objects.equals(wanted.getFile(), old.getFile())) {
             return CompletableFuture.completedFuture(null);
         }
-        return reader.read(world, old, MapperFiles.allDatapoints(world)).thenComposeAsync(content -> {
+        return reader.read(world, old, BuildDatapoints.allDatapoints(world)).thenComposeAsync(content -> {
             if (!content.getHash().equals(old.getPublished())) {
                 // It differs from what is live now, also once its changes are undone
                 published(world, List.of(old.withPublished(Plot.OUTDATED)));
@@ -185,7 +185,7 @@ class StructureWorlds {
     /** Answers the plots that are left. */
     private static Plots remove(World world, Plot plot) {
         try {
-            MapperFiles.removeDatapoints(world, plot);
+            BuildDatapoints.removeDatapoints(world, plot);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -242,14 +242,14 @@ class StructureWorlds {
                     .collect(Collectors.partitioningBy(datapoint -> datapoint.getName().equals(PlacedModel.DATAPOINT)));
             datapoints.get(true).forEach(model -> PlacedModel.ofTags(model.getOptions().getTags()).orElseThrow().place(((PerspectiveRegion) model).getLocation()));
             // Last, since clearing the plot leaves datapoints
-            MapperFiles.addDatapoints(world, datapoints.get(false));
+            BuildDatapoints.addDatapoints(world, datapoints.get(false));
         } catch (IOException | RuntimeException e) {
             clear(world, plot);
             throw new CompletionException(e);
         }
         plots.getPlots().add(plot);
         plots.write(world);
-        return reader.read(world, plot, MapperFiles.allDatapoints(world))
+        return reader.read(world, plot, BuildDatapoints.allDatapoints(world))
                 .thenAcceptAsync(content -> published(world, List.of(plot.withPublished(content.getHash()))), main);
     }
 

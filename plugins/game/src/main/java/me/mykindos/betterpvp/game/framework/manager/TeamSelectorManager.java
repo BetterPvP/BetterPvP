@@ -2,9 +2,9 @@ package me.mykindos.betterpvp.game.framework.manager;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.region.PerspectiveRegion;
 import lombok.CustomLog;
 import lombok.Getter;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.TeamGame;
 import me.mykindos.betterpvp.game.framework.model.team.TeamProperties;

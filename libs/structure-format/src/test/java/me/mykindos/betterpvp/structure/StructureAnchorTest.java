@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.structure;
 
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.Region;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -25,11 +24,6 @@ import static org.mockito.Mockito.mock;
 class StructureAnchorTest {
 
     private final World world = mock(World.class);
-
-    @BeforeAll
-    static void installServer() {
-        CapturedRegionTest.installServer();
-    }
 
     private Location at(double x, double y, double z, float yaw) {
         return new Location(world, x, y, z, yaw, 0f);

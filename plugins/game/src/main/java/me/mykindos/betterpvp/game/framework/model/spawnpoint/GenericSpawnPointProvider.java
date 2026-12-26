@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.game.framework.model.spawnpoint;
 
-import dev.brauw.mapper.region.PerspectiveRegion;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
 import me.mykindos.betterpvp.game.framework.AbstractGame;
 import me.mykindos.betterpvp.game.framework.model.world.MappedWorld;
 import org.bukkit.Location;

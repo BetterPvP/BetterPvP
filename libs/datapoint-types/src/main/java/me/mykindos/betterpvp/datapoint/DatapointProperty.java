@@ -62,29 +62,27 @@ public class DatapointProperty {
     @Getter
     @RequiredArgsConstructor
     public enum Kind {
-        TEXT(".+", "text"),
-        ID(".+", "text"),
-        WHOLE_NUMBER("\\d+", "number"),
-        NUMBER("\\d+\\.?\\d*|\\.\\d+", "number"),
-        SIGNED_NUMBER("-?(?:\\d+\\.?\\d*|\\.\\d+)", "number"),
-        CHOICE(".+", "choice"),
-        FLAG("", ""),
-        DATAPOINT(".+", "id"),
-        COLOR("(?:[A-Za-z0-9_]+=)?(?:#?[0-9A-Fa-f]{6}|[a-z_]+)(?:,(?:[A-Za-z0-9_]+=)?(?:#?[0-9A-Fa-f]{6}|[a-z_]+))*", "colour"),
-        MATERIAL(".+", "material"),
-        PARTICLE(".+", "particle"),
-        MAP_ICON(".+", "map icon"),
+        TEXT(".+"),
+        ID(".+"),
+        WHOLE_NUMBER("\\d+"),
+        NUMBER("\\d+\\.?\\d*|\\.\\d+"),
+        SIGNED_NUMBER("-?(?:\\d+\\.?\\d*|\\.\\d+)"),
+        CHOICE(".+"),
+        FLAG(""),
+        DATAPOINT(".+"),
+        COLOR("(?:[A-Za-z0-9_]+=)?(?:#?[0-9A-Fa-f]{6}|[a-z_]+)(?:,(?:[A-Za-z0-9_]+=)?(?:#?[0-9A-Fa-f]{6}|[a-z_]+))*"),
+        MATERIAL(".+"),
+        PARTICLE(".+"),
+        MAP_ICON(".+"),
         /** A blueprint among the models of the asset store. */
-        MODEL(".+", "blueprint"),
+        MODEL(".+"),
         /** An animation of the model in the property {@code model}. */
-        ANIMATION(".+", "animation"),
+        ANIMATION(".+"),
         /** A structure in the asset store. */
-        STRUCTURE(".+", "structure");
+        STRUCTURE(".+");
 
         /** Matches the values that are written the right way. Whether what they name exists is another matter. */
         private final String pattern;
-        /** What a value is, for people. */
-        private final String hint;
     }
 
     /** Whether what this one belongs to is filled in the way it asks. */

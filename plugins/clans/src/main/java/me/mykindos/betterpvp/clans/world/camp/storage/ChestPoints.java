@@ -1,7 +1,5 @@
 package me.mykindos.betterpvp.clans.world.camp.storage;
 
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.Region;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Value;
@@ -9,6 +7,8 @@ import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureShapes;
 import me.mykindos.betterpvp.core.world.construction.StructureStorage;
 import me.mykindos.betterpvp.core.world.schematic.LayerPlan;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Where the chests carrying a Mapper point of one name sit in a structure's build as it stands, each with the storage
+ * Where the chests carrying a point of one name sit in a structure's build as it stands, each with the storage
  * slot it is kept under. Worked out once for each stage and position of a structure.
  */
 @Singleton

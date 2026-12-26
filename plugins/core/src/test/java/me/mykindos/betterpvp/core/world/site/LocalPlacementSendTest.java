@@ -1,13 +1,13 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import dev.brauw.mapper.export.model.RegionCollection;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.PointRegion;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
-import me.mykindos.betterpvp.core.utilities.MapperHelper;
+import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -23,6 +23,7 @@ import org.mockito.MockedStatic;
 
 import java.io.StringReader;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -60,7 +61,7 @@ class LocalPlacementSendTest {
             """;
 
     private ServerMock server;
-    private MockedStatic<MapperHelper> mapper;
+    private MockedStatic<WorldDatapoints> mapper;
     private Realm originalRealm;
     private WorldMock world;
     private SiteLandings landings;
@@ -73,8 +74,8 @@ class LocalPlacementSendTest {
         server = MockBukkit.mock();
         originalRealm = Core.getCurrentRealm();
         Core.setCurrentRealm(new Realm(1, new Server(1, "here"), new Season(1, "test-season", LocalDate.now())));
-        mapper = mockStatic(MapperHelper.class);
-        mapper.when(() -> MapperHelper.readRegions(any())).thenReturn(Optional.empty());
+        mapper = mockStatic(WorldDatapoints.class);
+        mapper.when(() -> WorldDatapoints.readRegions(any())).thenReturn(Optional.empty());
         world = server.addSimpleWorld("sites/harbour/a1");
         world.setSpawnLocation(0, 64, 0);
         final SiteRegistry registry = new SiteRegistry(mock(Core.class));
@@ -97,10 +98,9 @@ class LocalPlacementSendTest {
     }
 
     private void markers(PerspectiveRegion... regions) {
-        final RegionCollection collection = new RegionCollection();
-        collection.addAll(List.of(regions));
+        final List<Region> collection = new ArrayList<>(List.of(regions));
         collection.add(new PointRegion("dock", new Location(world, 50, 64, 50)));
-        mapper.when(() -> MapperHelper.readRegions(world)).thenReturn(Optional.of(collection));
+        mapper.when(() -> WorldDatapoints.readRegions(world)).thenReturn(Optional.of(collection));
     }
 
     @Test

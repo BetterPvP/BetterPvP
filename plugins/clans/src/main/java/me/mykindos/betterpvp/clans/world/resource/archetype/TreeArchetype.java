@@ -2,9 +2,6 @@ package me.mykindos.betterpvp.clans.world.resource.archetype;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.clans.world.resource.ResourceArchetype;
@@ -22,6 +19,9 @@ import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
 import me.mykindos.betterpvp.core.world.zone.ZoneInteraction;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.structure.Schematic;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -376,7 +376,7 @@ public class TreeArchetype implements ResourceArchetype {
     }
 
     /**
-     * Identifies a tree marker by world and Mapper region id. A world cloned at runtime from a template carries the
+     * Identifies a tree marker by world and region id. A world cloned at runtime from a template carries the
      * template's {@code dataPoints.json}, so its markers share the template's region ids — the world qualifies the id
      * so a placement in one world is never resolved from another's cache entry.
      */

@@ -37,7 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * island, a boss arena - has no opinion, and adventure is what players get.
  * <p>
  * Registered straight off world load rather than through the world-content pipeline: content is built from a world's
- * Mapper data and a world with no data-points contributes nothing, which is a fine outcome for a dock and a very bad
+ * datapoints and a world with no data-points contributes nothing, which is a fine outcome for a dock and a very bad
  * one for whether the server's main world can be built in.
  */
 @Singleton

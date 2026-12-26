@@ -150,4 +150,6 @@ time. A chunk cycle destroys the entity and everything attached to it; the prop 
 
 Mistakes here are silent — a prop authored with the wrong wand is dropped before its tags are read, an unknown `type:`
 leaves it inert, a misspelt particle simply never appears, and all of them look like a prop that just sits there.
-`PropValidator` reports them in the Mapper editor while you are still standing next to the marker. Use it.
+The build server checks a prop when you place it with the build mod and again when you publish, and it knows every
+model and particle. See [The build server](build-server.md). It can't check `type:`, which only code on the game servers
+knows. An unknown one is a warning in the log of the server that loads the world.

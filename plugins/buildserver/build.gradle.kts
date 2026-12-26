@@ -22,13 +22,13 @@ dependencies {
     // Core is not there to load Dagger, so the jar carries it
     implementation(libs.dagger)
     implementation(libs.jakarta.inject)
-    // Mapper is a plugin there, and nothing else has Jackson
+    implementation(project(":datapoints"))
     implementation(project(":structure-format"))
     implementation(project(":datapoint-types"))
     implementation(project(":placed-models"))
+    // Nothing else there has Jackson
     implementation(libs.jackson.databind)
     implementation(libs.jackson.annotations)
-    compileOnly(libs.mapper)
     // Reads the files builders upload. Paper has the libraries it needs
     implementation(libs.adventure.nbt) {
         isTransitive = false
@@ -37,7 +37,6 @@ dependencies {
 
     testImplementation(libs.bundles.test)
     testImplementation(libs.golem)
-    testImplementation(libs.mapper)
     testImplementation(project(":network-protocol"))
     testImplementation("org.mockito:mockito-core:5.23.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

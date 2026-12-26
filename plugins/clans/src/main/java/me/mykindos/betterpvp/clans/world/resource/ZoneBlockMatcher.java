@@ -15,7 +15,7 @@ import java.util.Set;
  * Matches every block inside a {@link Zone}, whatever its material — the spatial counterpart to the material-keyed
  * matchers, for rules that apply to "anywhere in this node" rather than "this kind of block".
  * <p>
- * Bounded by the zone rather than by the node's Mapper region so it works for every bounds shape a node can carry
+ * Bounded by the zone rather than by the node's region so it works for every bounds shape a node can carry
  * (a tree's footprint is computed from its schematic, not from a cuboid), and so it agrees exactly with the zone the
  * harvest flow already gates on.
  * <p>

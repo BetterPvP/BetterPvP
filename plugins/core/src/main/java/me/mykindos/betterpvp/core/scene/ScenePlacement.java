@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.scene;
 
 import lombok.Value;
-import me.mykindos.betterpvp.core.world.mapper.RegionTags;
+import me.mykindos.betterpvp.core.world.datapoint.RegionTags;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;

@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.buildserver;
 
-import dev.brauw.mapper.region.Region;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.util.List;
@@ -14,6 +13,8 @@ import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointProperty.Kind;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
+import me.mykindos.betterpvp.datapoints.Region;
+import me.mykindos.betterpvp.placedmodel.ModelColors;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -92,13 +93,24 @@ class DatapointChecks {
                 .findFirst();
     }
 
-    /** The first property that a saved datapoint can't do without and doesn't have. */
-    Optional<Component> missingIn(Region region) {
-        return catalog.of(region).flatMap(type -> {
-            final Datapoint datapoint = SavedDatapoints.tidy(SavedDatapoints.read(region, type), type);
-            return type.getProperties().stream().filter(property -> isMissing(datapoint, property)).findFirst()
-                    .map(property -> Component.text(type.getName() + ": " + property.getName()));
-        });
+    /**
+     * What keeps a saved datapoint from working in the game. Unlike {@link #find}, it also looks at values that were there before.
+     *
+     * @param all every datapoint that it can point at, itself included
+     */
+    Optional<Component> findSaved(Region region, List<Region> all) {
+        final DatapointType type = catalog.of(region).orElse(null);
+        if (type == null) {
+            return catalog.named(region).map(named -> message("shape", named.getName()));
+        }
+        final Datapoint datapoint = SavedDatapoints.tidy(SavedDatapoints.read(region, type), type);
+        if (!fits(datapoint.getShape(), datapoint.getPositions().size())) {
+            return Optional.of(message("shape", type.getName()));
+        }
+        final List<Region> others = all.stream().filter(other -> other != region).toList();
+        // ModelSources says which models are missing, from a newer list
+        return type.getProperties().stream().filter(property -> property.getKind() != Kind.MODEL && property.isMeant(datapoint.getProperties()))
+                .flatMap(property -> check(datapoint, type, property, null, others).stream()).findFirst();
     }
 
     private static boolean isMissing(Datapoint datapoint, DatapointProperty property) {
@@ -116,7 +128,7 @@ class DatapointChecks {
         if (property.getKind() == Kind.ID && isTaken(type, value, others)) {
             return Optional.of(message("taken", type.getName(), value));
         }
-        if (!property.accepts(value)) {
+        if (!property.accepts(value) || property.getKind() == Kind.COLOR && ModelColors.parse(value).isEmpty()) {
             return Optional.of(message("value", property.getName()));
         }
         final boolean exists = property.getKind() == Kind.DATAPOINT

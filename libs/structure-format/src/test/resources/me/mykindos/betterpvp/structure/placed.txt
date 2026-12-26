@@ -1,0 +1,24 @@
+0 PERSPECTIVE structure_anchor [] -39.5,70.0,8.5,0.0,0.0
+0 POINT npc_display [item:bread, resident:ada] -36.75,72.5,5.75,0.0,0.0
+0 PERSPECTIVE npc_resident [id:ada] -35.5,71.0,-1.5,224.5,12.25
+0 CUBOID build_zone [near_water] -44.0,70.0,3.0,0.0,0.0 -35.0,76.0,20.0,0.0,0.0
+0 PATH npc_route [id:ada] -38.5,70.0,9.5,90.0,0.0 -40.5,71.0,12.5,315.0,10.0
+0 POLYGON dock [] -50.0,69.0,8.0,0.0,0.0 -45.0,70.0,12.0,0.0,0.0 -45.0,69.0,10.0,0.0,0.0 -43.0,70.0,11.0,0.0,0.0
+1 PERSPECTIVE structure_anchor [] -39.5,70.0,8.5,270.0,0.0
+1 POINT npc_display [item:bread, resident:ada] -42.25,72.5,5.75,270.0,0.0
+1 PERSPECTIVE npc_resident [id:ada] -49.5,71.0,4.5,134.5,12.25
+1 CUBOID build_zone [near_water] -45.0,70.0,4.0,0.0,0.0 -28.0,76.0,13.0,0.0,0.0
+1 PATH npc_route [id:ada] -38.5,70.0,7.5,0.0,0.0 -35.5,71.0,9.5,225.0,10.0
+1 POLYGON dock [] -40.0,69.0,14.0,0.0,0.0 -36.0,70.0,19.0,0.0,0.0 -38.0,69.0,12.0,0.0,0.0 -37.0,70.0,14.0,0.0,0.0
+2 PERSPECTIVE structure_anchor [] -39.5,70.0,8.5,180.0,0.0
+2 POINT npc_display [item:bread, resident:ada] -42.25,72.5,11.25,180.0,0.0
+2 PERSPECTIVE npc_resident [id:ada] -43.5,71.0,18.5,44.5,12.25
+2 CUBOID build_zone [near_water] -44.0,70.0,-3.0,0.0,0.0 -35.0,76.0,14.0,0.0,0.0
+2 PATH npc_route [id:ada] -40.5,70.0,7.5,270.0,0.0 -38.5,71.0,4.5,135.0,10.0
+2 POLYGON dock [] -34.0,69.0,5.0,0.0,0.0 -29.0,70.0,9.0,0.0,0.0 -36.0,69.0,6.0,0.0,0.0 -34.0,70.0,7.0,0.0,0.0
+3 PERSPECTIVE structure_anchor [] -39.5,70.0,8.5,90.0,0.0
+3 POINT npc_display [item:bread, resident:ada] -36.75,72.5,11.25,90.0,0.0
+3 PERSPECTIVE npc_resident [id:ada] -29.5,71.0,12.5,314.5,12.25
+3 CUBOID build_zone [near_water] -51.0,70.0,4.0,0.0,0.0 -34.0,76.0,13.0,0.0,0.0
+3 PATH npc_route [id:ada] -40.5,70.0,9.5,180.0,0.0 -43.5,71.0,7.5,45.0,10.0
+3 POLYGON dock [] -43.0,69.0,-2.0,0.0,0.0 -39.0,70.0,3.0,0.0,0.0 -42.0,69.0,3.0,0.0,0.0 -41.0,70.0,5.0,0.0,0.0

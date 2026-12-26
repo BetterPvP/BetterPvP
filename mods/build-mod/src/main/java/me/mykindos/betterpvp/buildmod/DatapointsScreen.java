@@ -1,41 +1,50 @@
 package me.mykindos.betterpvp.buildmod;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.stream.Collectors;
-import me.mykindos.betterpvp.buildmod.PickList.Line;
+import me.mykindos.betterpvp.buildmod.MapList.Line;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.datapoint.DatapointType;
-import me.mykindos.betterpvp.datapoint.Shape;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
-/** Every datapoint of the build, by type, to go to one. What the build still needs is on top. */
+/** Every datapoint of the build on a map, with the types beside it. What the build still needs is on top of those. */
 final class DatapointsScreen extends PanelScreen {
 
     private static final int ROW = 20;
     private static final int GAP = 6;
-    /** The key of the group on top, which no type is called. */
-    static final String NEEDED = "";
+    private static final int SEARCH = 125;
+    /** The type of what has none, which no type is called. */
+    private static final String NONE = "";
 
     private final DatapointTools tools;
-    /** The groups that are unfolded, by name. */
-    private final Set<String> unfolded;
-    private Tab tab = Tab.ALL;
+    private final MapGround ground;
     private EditBox search;
-    private PickList list;
+    private DatapointMap map;
+    private MapList list;
+    /** The type that shows alone. Null for all. */
+    private @Nullable String type;
+    /** The ids of what was under a click, when that was more than one. */
+    private Set<String> picked = Set.of();
     /** Turning every prop takes a second click. */
     private boolean sure;
+    private Button turn;
+    /** The change of the datapoints that shows. */
+    private int shown;
 
-    DatapointsScreen(DatapointTools tools, Set<String> unfolded) {
-        super(text("datapoints.title"), 338, 312);
+    DatapointsScreen(DatapointTools tools, MapGround ground) {
+        super(text("datapoints.title"), 632, 352);
         this.tools = tools;
-        this.unfolded = unfolded;
+        this.ground = ground;
     }
 
     private static Component text(String key, Object... words) {
@@ -46,45 +55,44 @@ final class DatapointsScreen extends PanelScreen {
     protected void init() {
         super.init();
         final int x = left + PADDING;
+        final int start = top + HEADER + 9;
+        final int high = top + panelHeight - PADDING - start;
         final int inside = panelWidth - 2 * PADDING;
-        final int first = top + HEADER + 9;
-        final int last = top + panelHeight - PADDING - ROW;
-        int nextX = x;
-        for (Tab choice : Tab.values()) {
-            final Component label = text("datapoints." + choice.name().toLowerCase(Locale.ROOT));
-            final int wide = font.width(label) + 16;
-            addRenderableWidget(new ChoiceButton(nextX, first, wide, ROW, label, choice == tab, () -> {
-                tab = choice;
-                rebuildWidgets();
-                // Ready to type
-                setFocused(search);
-            }));
-            nextX += wide + 4;
-        }
+        final int wide = Math.min(high, inside * 3 / 5);
+        final int listX = x + wide + GAP + 3;
         // Kept when the window changes size, with what was typed
-        search = new EditBox(font, nextX, first, x + inside - nextX, ROW, search, text("builds.search"));
+        final String typed = search == null ? "" : search.getValue();
+        search = new EditBox(font, x + inside - SEARCH, top + 6, SEARCH, 16, text("builds.search"));
+        search.setValue(typed);
         search.setHint(text("builds.search").copy().withColor(GRAY));
-        search.setResponder(typed -> {
+        search.setResponder(changed -> {
+            picked = Set.of();
             list.setScrollAmount(0);
             show();
         });
-        list = new PickList(minecraft, x, first + ROW + GAP, inside, last - first - ROW - 2 * GAP);
+        final DatapointMap before = map;
+        map = new DatapointMap(x + 1, start + 1, wide - 2, high - 2, tools.getView(), ground, this::click);
+        final double scrolled = list == null ? 0 : list.scrollAmount();
+        list = new MapList(minecraft, listX, start, x + inside - listX, high);
         addRenderableWidget(search);
+        addRenderableWidget(map);
         addRenderableWidget(list);
-        final long props = tools.getView().props();
-        final int half = (inside - GAP) / 2;
-        addRenderableWidget(Button.builder(text("back"), button -> onClose()).bounds(x, last, props == 0 ? inside : half, ROW).build());
-        if (props > 0) {
-            addRenderableWidget(Button.builder(text(sure ? "datapoints.turn-sure" : "datapoints.turn", props), button -> {
-                if (sure) {
-                    tools.turnIntoModels(null);
-                } else {
-                    sure = true;
-                    rebuildWidgets();
-                }
-            }).bounds(x + half + GAP, last, inside - half - GAP, ROW).build());
+        turn = addRenderableWidget(Button.builder(Component.empty(), button -> {
+            if (sure) {
+                tools.turnIntoModels(null);
+            } else {
+                sure = true;
+                show();
+            }
+        }).bounds(listX, start + high - ROW, x + inside - listX, ROW).build());
+        if (before == null) {
+            ground.refresh(minecraft.level, minecraft.player.blockPosition(), minecraft.options.getEffectiveRenderDistance());
+            map.fit(all());
+        } else {
+            map.copy(before);
         }
         show();
+        list.setScrollAmount(scrolled);
     }
 
     @Override
@@ -92,68 +100,113 @@ final class DatapointsScreen extends PanelScreen {
         setInitialFocus(search);
     }
 
-    void show() {
-        final DatapointView view = tools.getView();
-        final List<Line> lines = new ArrayList<>();
-        final List<DatapointType> missing = view.missing().stream().filter(type -> tab.shapes.stream().anyMatch(type.getShapes()::contains) && isFound(type.getName())).toList();
-        addGroup(lines, NEEDED, text("datapoints.needed").getString(), missing.stream()
-                .map(type -> new Line(type.getName(), type.getGroup(), text("datapoints.place"), () -> tools.placeNext(type))).toList());
-
-        final Map<String, List<Line>> groups = view.byDistance(minecraft.player.position()).stream()
-                .filter(entry -> tab.shapes.contains(entry.getKey().getShape()))
-                .filter(entry -> isFound(view.nameOf(entry.getKey()) + " " + String.join(" ", entry.getKey().getProperties().values())))
-                .collect(Collectors.groupingBy(entry -> groupOf(entry.getKey()), () -> new TreeMap<>(String.CASE_INSENSITIVE_ORDER),
-                        Collectors.mapping(entry -> line(entry.getKey(), entry.getValue()), Collectors.toList())));
-        final String noType = text("datapoint.no-type").getString();
-        final List<Line> untyped = groups.remove(noType);
-        groups.forEach((name, inside) -> addGroup(lines, name, name, inside));
-        if (untyped != null) {
-            addGroup(lines, noType, noType, untyped);
+    /** Others can change them meanwhile. */
+    @Override
+    public void tick() {
+        if (shown != tools.getView().changes) {
+            show();
         }
-        list.note = lines.isEmpty() ? text("pick.none") : null;
+    }
+
+    /** Typing always searches. */
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        final boolean used = super.mouseReleased(event);
+        setFocused(search);
+        return used;
+    }
+
+    @Override
+    public void removed() {
+        DatapointMap.close();
+    }
+
+    private List<Datapoint> all() {
+        return tools.getView().byDistance(minecraft.player.position()).stream().map(Map.Entry::getKey).toList();
+    }
+
+    private static String typeOf(DatapointView view, Datapoint datapoint) {
+        return view.typeOf(datapoint) == null ? NONE : datapoint.getType();
+    }
+
+    private void show() {
+        final DatapointView view = tools.getView();
+        shown = view.changes;
+        final long props = view.props();
+        turn.visible = Datapoint.PROP.equals(type) && props > 0;
+        turn.setMessage(text(sure ? "datapoints.turn-sure" : "datapoints.turn", props));
+        list.setHeight((turn.visible ? turn.getY() - GAP : turn.getBottom()) - list.getY());
+        final String typed = search.getValue().strip();
+        final List<Map.Entry<Datapoint, Double>> found = view.byDistance(minecraft.player.position()).stream().filter(entry -> type == null || type.equals(typeOf(view, entry.getKey())))
+                .filter(entry -> DatapointPicks.matches(view.nameOf(entry.getKey()) + " " + String.join(" ", entry.getKey().getProperties().values()), typed)).toList();
+        map.show(found.stream().map(Map.Entry::getKey).toList());
+        final List<Line> lines = new ArrayList<>();
+        if (picked.isEmpty()) {
+            view.missing().stream().filter(missing -> DatapointPicks.matches(missing.getName() + " " + missing.getGroup(), typed))
+                    .forEach(missing -> lines.add(new Line(TypeGrid.iconOf(missing), missing.getName(), "", text("datapoints.place"), null, () -> tools.placeNext(missing), null, false)));
+        }
+        if (!picked.isEmpty() || !typed.isEmpty()) {
+            found.stream().filter(entry -> picked.isEmpty() || picked.contains(entry.getKey().getId())).map(entry -> line(entry.getKey(), entry.getValue())).forEach(lines::add);
+            list.note = lines.isEmpty() ? text("pick.none") : null;
+            if (!picked.isEmpty()) {
+                lines.addFirst(new Line(ItemStack.EMPTY, text("back").getString(), "", null, null, () -> {
+                    picked = Set.of();
+                    show();
+                }, null, false));
+            }
+        } else {
+            list.note = null;
+            addTypes(lines);
+        }
         list.show(lines);
     }
 
-    private String groupOf(Datapoint datapoint) {
-        final DatapointType type = tools.getView().typeOf(datapoint);
-        return type == null ? text("datapoint.no-type").getString() : type.getName();
+    private void addTypes(List<Line> lines) {
+        final DatapointView view = tools.getView();
+        final List<Datapoint> all = all();
+        lines.add(typeLine(null, ItemStack.EMPTY, text("datapoints.all").getString(), all.size()));
+        final Map<String, Long> counts = all.stream().collect(Collectors.groupingBy(datapoint -> typeOf(view, datapoint), Collectors.counting()));
+        final Long untyped = counts.remove(NONE);
+        counts.entrySet().stream().map(entry -> {
+            final DatapointType counted = view.typeOf(entry.getKey());
+            return typeLine(entry.getKey(), TypeGrid.iconOf(counted), counted.getName(), entry.getValue());
+        }).sorted(Comparator.comparing(Line::getName, String.CASE_INSENSITIVE_ORDER)).forEach(lines::add);
+        if (untyped != null) {
+            lines.add(typeLine(NONE, ItemStack.EMPTY, text("datapoint.no-type").getString(), untyped));
+        }
+    }
+
+    private Line typeLine(@Nullable String id, ItemStack icon, String name, long count) {
+        final boolean chosen = id == null ? type == null : id.equals(type);
+        return new Line(icon, name, String.valueOf(count), null, null, () -> {
+            type = chosen ? null : id;
+            sure = false;
+            show();
+        }, id, chosen);
     }
 
     private Line line(Datapoint datapoint, double distance) {
-        return new Line(tools.getView().nameOf(datapoint), text("datapoints.away", Math.round(distance)).getString(), text("datapoints.go"),
-                () -> tools.goTo(datapoint));
+        final DatapointType shown = tools.getView().typeOf(datapoint);
+        return new Line(shown == null ? ItemStack.EMPTY : TypeGrid.iconOf(shown), tools.getView().nameOf(datapoint), text("datapoints.away", Math.round(distance)).getString(),
+                text("datapoints.edit"), () -> tools.edit(datapoint), () -> tools.goTo(datapoint), null, false);
     }
 
-    /** A search looks into every group. */
-    private void addGroup(List<Line> lines, String key, String name, List<Line> inside) {
-        if (inside.isEmpty()) {
-            return;
-        }
-        final boolean open = unfolded.contains(key) || !search.getValue().isBlank();
-        lines.add(new Line(name, open, inside.size(), () -> {
-            if (!unfolded.remove(key)) {
-                unfolded.add(key);
-            }
+    private void click(List<Datapoint> found, boolean right) {
+        if (found.size() > 1) {
+            picked = found.stream().map(Datapoint::getId).collect(Collectors.toSet());
+            list.setScrollAmount(0);
             show();
-        }));
-        if (open) {
-            lines.addAll(inside);
+        } else if (right) {
+            tools.edit(found.getFirst());
+        } else {
+            tools.goTo(found.getFirst());
         }
     }
 
-    private boolean isFound(String text) {
-        return DatapointPicks.matches(text, search.getValue().strip());
-    }
-
-    private enum Tab {
-        ALL(Shape.values()),
-        POINTS(Shape.POINT, Shape.PERSPECTIVE),
-        AREAS(Shape.BOX, Shape.POLYGON, Shape.PATH);
-
-        private final Set<Shape> shapes;
-
-        Tab(Shape... shapes) {
-            this.shapes = Set.of(shapes);
-        }
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        final String hovered = list.hoveredType();
+        map.lit = hovered == null ? datapoint -> true : datapoint -> hovered.equals(typeOf(tools.getView(), datapoint));
+        super.extractBackground(graphics, mouseX, mouseY, delta);
     }
 }

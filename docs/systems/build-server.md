@@ -209,7 +209,14 @@ Moving a path draws all of it again, so each stop takes the new direction, also 
 lists it opens, and `DatapointDraft` holds what is filled in, with the properties that no type knows.
 
 A middle click takes a copy of a datapoint in the hand, with its type and properties. An id has to stay the only one, so it isn't
-copied. `DatapointsScreen` (C) lists what the build still needs and every datapoint by type, and takes someone to one (`GoTo`).
+copied.
+
+`DatapointsScreen` (C) has every datapoint on a map from above, `DatapointMap`, with the types and how many there are beside it. What
+the build still needs is on top of those. A type that is clicked shows alone, and the mouse on one fades the rest. On the map the
+scroll wheel zooms at the mouse and dragging moves it. A click on a datapoint goes there (`GoTo`) and a right click opens it, from
+anywhere. When several are under the mouse, a click lists them beside the map instead. An area counts at its edge, so that what is
+inside it can be clicked. The ground comes from the chunks that the client has or had since it entered the world (`MapGround`).
+Elsewhere it is dark, with the datapoints on it all the same.
 
 `Movement` on the server decides about everything that moves a builder: noclip (N, `Noclip`), standing in the middle of a block
 (Z on the floor, X halfway up, `Center`) and `GoTo`. None of it works outside a build. With noclip on it allows the moves that

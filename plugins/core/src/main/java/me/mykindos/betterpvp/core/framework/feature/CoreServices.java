@@ -75,6 +75,7 @@ import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.metal.Runesteel.OreBlock;
+import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import me.mykindos.betterpvp.core.quest.QuestManager;
@@ -85,7 +86,7 @@ import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
+import me.mykindos.betterpvp.core.scene.behavior.ModelScriptDispatcher;
 import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
@@ -274,7 +275,9 @@ public interface CoreServices {
 
     MessageBus messageBus();
 
-    ModelEngineScriptDispatcher modelEngineScriptDispatcher();
+    ModelScriptDispatcher modelScriptDispatcher();
+
+    Models models();
 
     NatsConnection natsConnection();
 

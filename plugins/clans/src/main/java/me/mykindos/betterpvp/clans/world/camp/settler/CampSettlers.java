@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.ticxo.modelengine.api.ModelEngineAPI;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
@@ -10,6 +9,7 @@ import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.SettlerCards;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
+import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.world.construction.Holding;
 import me.mykindos.betterpvp.core.world.construction.Job;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
@@ -54,6 +54,7 @@ public class CampSettlers implements SettlerSite {
     private final StructureShapes shapes;
     private final SettlerCards cards;
     private final StructureStatusTracker tracker;
+    private final Models models;
     /** The spot of each crew member around the structure it works on, by structure. */
     private final Map<UUID, Map<UUID, Integer>> workSpots = new HashMap<>();
 
@@ -61,13 +62,14 @@ public class CampSettlers implements SettlerSite {
     CampSettlers(@NotNull CampStore store, @NotNull SettlerConfig config, @NotNull SettlerService service,
                  @NotNull CampPermissions permissions, @NotNull StructureShapes shapes,
                  @NotNull SettlerCards cards,
-                 @NotNull StructureStatusTracker tracker) {
+                 @NotNull StructureStatusTracker tracker, @NotNull Models models) {
         this.store = store;
         this.config = config;
         this.permissions = permissions;
         this.shapes = shapes;
         this.cards = cards;
         this.tracker = tracker;
+        this.models = models;
         service.register(Camps.SITE_ID, this);
     }
 
@@ -119,10 +121,10 @@ public class CampSettlers implements SettlerSite {
     @Override
     public @NotNull SettlerLook look(@NotNull SiteKey site, @NotNull Settler settler) {
         final SettlerLook look = config.look(settler.getKind(), settler.getRarity());
-        if (ModelEngineAPI.getBlueprint(look.getModel()) == null) {
+        if (!models.exists(look.getModel())) {
             return config.defaultLook();
         }
-        if (look.getSkin() != null && ModelEngineAPI.getBlueprint(look.getSkin()) == null) {
+        if (look.getSkin() != null && !models.exists(look.getSkin())) {
             return look.withSkin(config.defaultLook().getSkin());
         }
         return look;

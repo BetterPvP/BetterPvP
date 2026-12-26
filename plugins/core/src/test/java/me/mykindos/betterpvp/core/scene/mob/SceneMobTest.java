@@ -1,7 +1,8 @@
 package me.mykindos.betterpvp.core.scene.mob;
 
+import dev.brauw.golem.api.Act;
+import me.mykindos.betterpvp.core.models.Clips;
 import com.destroystokyo.paper.entity.Pathfinder;
-import com.ticxo.modelengine.api.ModelEngineAPI;
 import me.mykindos.betterpvp.core.scene.SceneEntity;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.controller.SceneTicker;
@@ -15,7 +16,6 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -34,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -61,17 +62,13 @@ class SceneMobTest {
     }
 
     @Test
-    void ac6_aModelledMobBindsItsModelWithTheHurtTintAndHidesItsBody() {
+    void ac6_aModelledMobWearsItsModelWithTheHurtTintAndIsSilent() {
         final TestMob mob = fixture.spawn("knight", created -> { });
 
-        fixture.modelEngine.verify(() -> ModelEngineAPI.createModeledEntity(eq(fixture.body), any()));
-        fixture.modelEngine.verify(() -> ModelEngineAPI.createActiveModel("knight"));
-        verify(fixture.modeled).addModel(fixture.model, true);
-        verify(fixture.model).setCanHurt(true);
-        verify(fixture.model).setDamageTint(Color.RED);
-        verify(fixture.body).setInvisible(true);
+        verify(fixture.models).wear(fixture.body, "knight");
+        verify(fixture.model).setHurtColour(Color.RED);
         verify(fixture.body).setSilent(true);
-        assertNotNull(mob.getModeledEntity());
+        assertSame(fixture.wearer, mob.getWearer());
     }
 
     @Test
@@ -81,17 +78,38 @@ class SceneMobTest {
 
         mob.init(fixture.newBody());
 
-        verify(fixture.model, never()).setCanHurt(anyBoolean());
-        verify(fixture.model, never()).setDamageTint(any());
+        verify(fixture.model).setHurtColour(null);
     }
 
     @Test
-    void ac6_aMobWithoutAModelKeepsItsBodyVisible() {
+    void ac6_aMobWithoutAModelWearsNothingAndIsHeard() {
         fixture.spawn(created -> { });
 
-        fixture.modelEngine.verify(() -> ModelEngineAPI.createModeledEntity(any(Entity.class), any()), never());
-        verify(fixture.body, never()).setInvisible(true);
+        verify(fixture.models, never()).wear(any(), any());
         verify(fixture.body, never()).setSilent(true);
+    }
+
+    @Test
+    void ac6_onlyTheStatesAMobMapsNoClipToAreLeftToTheModel() {
+        fixture.spawn("knight", created -> { });
+        verify(fixture.model, never()).setAct(any(), any());
+
+        final TestMob mob = fixture.create("knight", created -> { });
+        mob.setAnimation(MobAnimation.WALK, "stride");
+        mob.init(fixture.newBody());
+
+        verify(fixture.model).setAct(Act.WALK, null);
+        verify(fixture.model, never()).setAct(eq(Act.IDLE), any());
+    }
+
+    @Test
+    void ac6_aModelStandsIdleAsSoonAsItIsWorn() {
+        final TestMob mob = fixture.create("knight", created -> { });
+        clips(mob);
+
+        mob.init(fixture.newBody());
+
+        verify(fixture.animations).play(MobFixture.clip("idle"));
     }
 
     @Test
@@ -168,7 +186,7 @@ class SceneMobTest {
         final FakeComponent component = new FakeComponent("c", AIControl.MOVE);
         final TestMob mob = fixture.spawn("knight", created -> created.getAi().add(component));
         fixture.watcher();
-        when(fixture.handler.isPlayingAnimation("death")).thenReturn(true);
+        fixture.nowPlaying("death");
 
         tick(mob, 3);
 
@@ -250,9 +268,9 @@ class SceneMobTest {
         mob.startMoving(point, 1.3);
 
         verify(fixture.pathfinder).moveTo(point, 1.3);
-        verify(fixture.handler).playAnimation("walk", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations).play(Clips.of("walk", 0.2, 0.2, 1.0, false));
         mob.getAnimations().tick();
-        verify(fixture.handler, times(2)).playAnimation("walk", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations, times(2)).play(Clips.of("walk", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -263,7 +281,7 @@ class SceneMobTest {
         mob.startMoving(target, 1.0);
 
         verify(fixture.pathfinder).moveTo(fixture.at(4, 64, 4), 1.0);
-        verify(fixture.handler).playAnimation("walk", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations).play(Clips.of("walk", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -274,12 +292,12 @@ class SceneMobTest {
         mob.stopMoving();
 
         verify(fixture.pathfinder).stopPathfinding();
-        verify(fixture.handler).stopAnimation("walk");
-        verify(fixture.handler).playAnimation("idle", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations).stop("walk");
+        verify(fixture.animations).play(Clips.of("idle", 0.2, 0.2, 1.0, false));
     }
 
     @Test
-    void ac9_removingStopsComponentsClearsTargetAndThreatAndRemovesTheModel() {
+    void ac9_removingStopsComponentsClearsTargetAndThreatAndRemovesTheBody() {
         final FakeComponent component = new FakeComponent("c", AIControl.MOVE);
         final TestMob mob = fixture.spawn("knight", created -> created.getAi().add(component));
         final LivingEntity enemy = fixture.living(fixture.at(3, 64, 0));
@@ -294,7 +312,6 @@ class SceneMobTest {
         assertEquals(1, component.stops);
         assertNull(mob.getCurrentTarget());
         assertTrue(mob.getThreat().isEmpty());
-        verify(fixture.modeled).markRemoved();
         verify(body).remove();
     }
 
@@ -311,11 +328,10 @@ class SceneMobTest {
         assertEquals(2, fixture.bodies.size());
         assertTrue(first != second);
         assertEquals(second, mob.getEntity());
-        fixture.modelEngine.verify(() -> ModelEngineAPI.createModeledEntity(eq(first), any()));
-        fixture.modelEngine.verify(() -> ModelEngineAPI.createModeledEntity(eq(second), any()));
+        verify(fixture.models).wear(first, "knight");
+        verify(fixture.models).wear(second, "knight");
         verify(fixture.goals).removeAllGoals(first);
         verify(fixture.goals).removeAllGoals(second);
-        verify(second).setInvisible(true);
         assertEquals(2, mob.registrations);
     }
 
@@ -451,7 +467,7 @@ class SceneMobTest {
         assertFalse(walking.isRunning());
         verify(fixture.pathfinder, atLeastOnce()).stopPathfinding();
         verify(fixture.body, atLeastOnce()).lookAt(player.getEyeLocation());
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("idle"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("idle"));
     }
 
     @Test

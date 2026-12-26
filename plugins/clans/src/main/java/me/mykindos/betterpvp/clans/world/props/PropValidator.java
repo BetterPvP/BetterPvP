@@ -4,7 +4,7 @@ import dev.brauw.mapper.region.PerspectiveRegion;
 import dev.brauw.mapper.region.Region;
 import dev.brauw.mapper.validation.ValidationIssue;
 import me.mykindos.betterpvp.clans.world.content.DataPointValidator;
-import me.mykindos.betterpvp.core.utilities.ModelTint;
+import me.mykindos.betterpvp.core.models.ModelTint;
 import me.mykindos.betterpvp.core.world.mapper.RegionTags;
 import org.bukkit.Particle;
 import org.bukkit.World;

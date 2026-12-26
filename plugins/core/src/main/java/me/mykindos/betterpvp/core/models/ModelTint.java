@@ -1,18 +1,19 @@
-package me.mykindos.betterpvp.core.utilities;
+package me.mykindos.betterpvp.core.models;
 
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.bone.ModelBone;
+import com.google.common.collect.Sets;
+import dev.brauw.golem.api.ShownModel;
+import dev.brauw.golem.format.Bone;
 import lombok.Value;
 import me.mykindos.betterpvp.placedmodel.ModelColors;
 import org.bukkit.Color;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * What a model is tinted: one colour for the whole thing, a colour per bone, or both.
@@ -28,7 +29,7 @@ import java.util.Set;
 @Value
 public class ModelTint {
 
-    /** Applied to every renderer bone with no entry of its own; null leaves those bones alone. */
+    /** Applied to every bone with no entry of its own; null leaves those bones alone. */
     @Nullable Color overall;
 
     /** Bone id (lower-cased) to colour. */
@@ -43,35 +44,23 @@ public class ModelTint {
     }
 
     /**
-     * Tints {@code model}'s renderer bones. Non-renderer bones — hitboxes, mount points, sub-model roots — are skipped:
-     * they draw nothing, so tinting them is at best wasted and at worst confusing to debug.
-     * <p>
-     * Call this <em>after</em> any {@link ModelEngineHelper#remapModel skin remap}, so bones re-pointed at another
-     * blueprint are tinted in their final form.
+     * Tints {@code model}. Bones without cubes draw nothing, so they can't be tinted.
      *
-     * @return the bone names this tint named that the model has no renderer bone for — worth reporting, since a
+     * @return the bone names this tint named that the model has no bone with cubes for — worth reporting, since a
      * mistyped bone is otherwise a prop that simply keeps its old colour
      */
-    public @NotNull Set<String> apply(@NotNull ActiveModel model) {
-        final Set<String> unmatched = new HashSet<>(byBone.keySet());
-        for (Map.Entry<String, ModelBone> entry : model.getBones().entrySet()) {
-            final ModelBone bone = entry.getValue();
-            if (!bone.isRenderer()) {
-                continue;
-            }
-
-            final String id = entry.getKey().toLowerCase(Locale.ROOT);
-            Color color = byBone.get(id);
-            if (color != null) {
-                unmatched.remove(id);
-            } else {
-                color = overall;
-            }
-
-            if (color != null) {
-                bone.setDefaultTint(color);
-            }
+    public @NotNull Set<String> apply(@NotNull ShownModel model) {
+        if (overall != null) {
+            model.setColour(overall);
         }
-        return unmatched;
+        final Map<String, String> drawn = model.getModel().allBones()
+                .filter(bone -> !bone.getCubes().isEmpty())
+                .collect(Collectors.toMap(bone -> bone.getId().toLowerCase(Locale.ROOT), Bone::getId, (first, second) -> first));
+        byBone.forEach((bone, color) -> {
+            if (drawn.containsKey(bone)) {
+                model.setColour(drawn.get(bone), color);
+            }
+        });
+        return Sets.difference(byBone.keySet(), drawn.keySet());
     }
 }

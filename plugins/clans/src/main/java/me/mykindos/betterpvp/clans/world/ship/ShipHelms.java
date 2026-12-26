@@ -1,11 +1,8 @@
 package me.mykindos.betterpvp.clans.world.ship;
 
+import dev.brauw.golem.api.ShownModel;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.generator.blueprint.ModelBlueprint;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.ModeledEntity;
 import dev.brauw.mapper.region.PointRegion;
 import lombok.CustomLog;
 import lombok.RequiredArgsConstructor;
@@ -63,7 +60,7 @@ public class ShipHelms implements WorldContent {
 
     /** The wheel a player sees and clicks. Mounted on the wall the marker faces, so its facing comes off the marker. */
     private static final String HELM_MODEL = "pirate_helm_floor";
-    private static final double HELM_SCALE = 1.5;
+    private static final float HELM_SCALE = 1.5f;
 
     private final ClansSceneObjectFactory objectFactory;
     private final ShipInteractions interactions;
@@ -95,19 +92,13 @@ public class ShipHelms implements WorldContent {
      * for it, including in cloned island instances.
      */
     public void register() {
-        contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
+        contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this))
+                .withRequiresModels(true));
     }
 
     /** The live wheel at one mooring, or empty if its chunk is unloaded or the vessel has no helm. */
     public @NotNull Optional<InteractiveProp> helm(@NotNull String worldName, @NotNull String berthId) {
         return Optional.ofNullable(live.get(key(worldName, berthId)));
-    }
-
-    /** The wheel's model, for animating it. Empty until ModelEngine has bound one. */
-    public @NotNull Optional<ActiveModel> helmModel(@NotNull String worldName, @NotNull String berthId) {
-        return helm(worldName, berthId)
-                .map(InteractiveProp::getModeledEntity)
-                .flatMap(modeled -> modeled.getModel(HELM_MODEL));
     }
 
     @Override
@@ -139,41 +130,18 @@ public class ShipHelms implements WorldContent {
         prop.addDecorator(object -> {
             final InteractiveProp self = (InteractiveProp) object;
             self.setInteractionHandler(interactions::takeTheWheel);
-            dressAsWheel(self);
+            final ShownModel wheel = self.wear(HELM_MODEL);
+            wheel.setSize(HELM_SCALE);
             self.addBehavior(new HelmRegistration(key(home.getWorld().getName(), berthId), self));
 
             // Measured off the model rather than off the backing entity, which keeps its own dimensions however large
             // the wheel is drawn - so the prompt clears the helm instead of sitting inside it.
-            self.addBehavior(new ViewerTagBehavior(core, TagAnchor.above(self, modelHeight() + 0.2), new Vector(),
+            self.addBehavior(new ViewerTagBehavior(core, TagAnchor.above(self, wheel.getModel().getHitbox().getHeight() * HELM_SCALE + 0.2), new Vector(),
                     viewer -> awaitingDeparture(viewer, berthId),
                     Component.translatable("clans.ship.helm-prompt").color(NamedTextColor.AQUA)));
         });
 
         return new SceneSpawn(prop, home, objectFactory::backingEntity);
-    }
-
-    /** Puts the wheel itself on the marker. The build underneath is a wall, so the model is what a player sees. */
-    private void dressAsWheel(@NotNull InteractiveProp prop) {
-        final ModeledEntity modeled = prop.getModeledEntity();
-        if (modeled == null) {
-            log.warn("Helm at {} could not bind a ModeledEntity for model '{}'",
-                    prop.getEntity().getLocation(), HELM_MODEL).submit();
-            return;
-        }
-
-        final ActiveModel model = ModelEngineAPI.createActiveModel("pirate_helm_floor");
-        model.setScale(HELM_SCALE);
-        model.setHitboxScale(HELM_SCALE);
-        modeled.addModel(model, true);
-    }
-
-    /**
-     * How tall the wheel stands, from its blueprint's own hitbox. Falls back to a block if the blueprint is missing —
-     * a prompt slightly out of place beats one anchored at the deck.
-     */
-    private double modelHeight() {
-        final ModelBlueprint blueprint = ModelEngineAPI.getBlueprint(HELM_MODEL);
-        return (blueprint == null ? 1.0 : blueprint.getMainHitbox().getHeight()) * HELM_SCALE;
     }
 
     /**

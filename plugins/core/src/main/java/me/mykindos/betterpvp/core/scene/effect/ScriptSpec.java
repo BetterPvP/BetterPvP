@@ -21,7 +21,7 @@ import java.util.Optional;
  * present wins ({@code spec.getInt(1, "c", "count")}), which keeps short and long forms working
  * without a table to maintain.
  * <p>
- * Written for ModelEngine script keyframes, where the string is authored in Blockbench, but nothing
+ * Written for script keyframes, where the string is authored in Blockbench, but nothing
  * here is tied to animations.
  */
 public final class ScriptSpec {

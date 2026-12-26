@@ -20,8 +20,8 @@ counterpart.
 ### Look
 | Tag | Default | Meaning |
 |---|---|---|
-| `model:` | none | ModelEngine blueprint. **Omit for an invisible prop** |
-| `skin:` | none | Blueprint remapped over the model |
+| `model:` | none | Golem model. **Omit for an invisible prop** |
+| `skin:` | none | Another model whose bones show in place of those with the same name |
 | `idle:` | none | Animation it rests in |
 | `size:` | `1.0` | How large the model renders. `0.5` is half scale, `2` is double |
 | `color:` | none | Tints the model — see below |
@@ -49,7 +49,7 @@ Tint **multiplies** the texture rather than replacing it, so it darkens: `black`
 roughly half as bright. To keep part of a model at its authored colours, leave it out — an untinted bone is not the
 same as a white one.
 
-Only renderer bones are tinted; hitboxes and mount points are skipped. A bone name the model doesn't have is logged as
+Only bones with cubes are tinted. A bone name the model doesn't have is logged as
 a warning, since it otherwise just quietly keeps its old colour. `color:` is applied after `skin:`, so the two compose.
 
 A prop with no `model:` is an invisible, clickable marker. That is the right shape for a hotspot on something already

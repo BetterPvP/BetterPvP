@@ -62,14 +62,12 @@ public class Spawn implements WorldContent {
      * Adds Spawn's content and zones to the worlds of the spawn site.
      */
     public void register() {
-        contentService.register(clans, new WorldContentBinding(sites.selector(SITE_ID), this::content));
-    }
-
-    private @NotNull List<WorldContent> content() {
         // Residents and props are not listed here: they belong to every world and register themselves, so spawn gets
         // them for the same reason any other place does - somebody drew the markers.
-        final Dock dock = new Dock(clientManager, clansSceneFactory, shipService, shipInteractions);
-        return List.of(this, dock);
+        contentService.register(clans, new WorldContentBinding(sites.selector(SITE_ID), () -> List.of(this)));
+        // By itself, so Spawn is safe before its navigators have their models
+        contentService.register(clans, new WorldContentBinding(sites.selector(SITE_ID),
+                () -> List.of(new Dock(clientManager, clansSceneFactory, shipService, shipInteractions))).withRequiresModels(true));
     }
 
     @Override

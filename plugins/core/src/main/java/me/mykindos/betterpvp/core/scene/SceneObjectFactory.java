@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.scene;
 
 import lombok.Getter;
+import me.mykindos.betterpvp.core.models.Models;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Pig;
@@ -27,6 +28,11 @@ public abstract class SceneObjectFactory {
     protected SceneObjectFactory(@NotNull String name, @NotNull SceneObjectRegistry registry) {
         this.name = name;
         this.registry = registry;
+    }
+
+    /** What the objects are dressed with. */
+    public Models getModels() {
+        return registry.getModels();
     }
 
     /**

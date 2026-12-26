@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.core.scene.mob;
 
-import com.ticxo.modelengine.api.ModelEngineAPI;
+import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
-import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -38,7 +37,7 @@ class StaffTestMobTest {
     private final StaffTestMob mob = spawn();
 
     private StaffTestMob spawn() {
-        final StaffTestMob created = new StaffTestMob(mock(SceneObjectFactory.class), fixture.clock(), () -> null,
+        final StaffTestMob created = new StaffTestMob(fixture.factory(), fixture.clock(), () -> null,
                 mock(DamageEventProcessor.class));
         created.init(fixture.newBody());
         return created;
@@ -52,8 +51,7 @@ class StaffTestMobTest {
 
     @Test
     void ac1_itIsAModelledSkeletonWarrior() {
-        fixture.modelEngine.verify(() -> ModelEngineAPI.createActiveModel("skeleton_warrior"));
-        verify(fixture.body).setInvisible(true);
+        verify(fixture.models).wear(fixture.body, "skeleton_warrior");
     }
 
     @Test
@@ -64,7 +62,7 @@ class StaffTestMobTest {
 
         assertNull(mob.getCurrentTarget());
         verify(fixture.pathfinder).moveTo(any(Location.class), eq(0.8));
-        verify(fixture.handler, atLeastOnce()).playAnimation("walk", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations, atLeastOnce()).play(Clips.of("walk", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -74,9 +72,9 @@ class StaffTestMobTest {
         mob.tick();
         mob.tick();
 
-        final InOrder order = inOrder(fixture.handler);
-        order.verify(fixture.handler, calls(1)).playAnimation("walk", 0.2, 0.2, 1.0, false);
-        order.verify(fixture.handler, calls(1)).playAnimation("idle", 0.2, 0.2, 1.0, false);
+        final InOrder order = inOrder(fixture.animations);
+        order.verify(fixture.animations, calls(1)).play(Clips.of("walk", 0.2, 0.2, 1.0, false));
+        order.verify(fixture.animations, calls(1)).play(Clips.of("idle", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -118,7 +116,7 @@ class StaffTestMobTest {
 
         MobFixture.tick(mob, 2);
 
-        verify(fixture.handler).playAnimation("attack", 0.2, 0.2, 1.0, true);
+        verify(fixture.animations).play(Clips.of("attack", 0.2, 0.2, 1.0, true));
         assertTrue(hits.isEmpty());
 
         fixture.advance(799);

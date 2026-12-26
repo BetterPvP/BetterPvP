@@ -1,8 +1,9 @@
 package me.mykindos.betterpvp.core.scene.behavior;
 
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.bone.ModelBone;
-import me.mykindos.betterpvp.core.Core;
+import org.joml.Vector3f;
+import dev.brauw.golem.format.Bone;
+import dev.brauw.golem.api.ShownModel;
+import dev.brauw.golem.api.ShownBone;
 import me.mykindos.betterpvp.core.scene.SceneEntity;
 import me.mykindos.betterpvp.core.scene.effect.SceneEffect;
 import me.mykindos.betterpvp.core.scene.effect.SceneEffectRegistry;
@@ -10,13 +11,11 @@ import me.mykindos.betterpvp.core.scene.effect.ScriptSpec;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
-import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -30,7 +29,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -41,18 +39,13 @@ class ScriptEffectBehaviorTest {
     private final List<Location> played = new ArrayList<>();
     private final World world = mock(World.class);
     private final Entity entity = mock(Entity.class);
-    private final ActiveModel model = mock(ActiveModel.class, RETURNS_DEEP_STUBS);
-    private final ModelEngineScriptDispatcher dispatcher = mock(ModelEngineScriptDispatcher.class);
-    private MockedStatic<JavaPlugin> plugins;
+    private final ShownModel model = mock(ShownModel.class, RETURNS_DEEP_STUBS);
+    private final ModelScriptDispatcher dispatcher = mock(ModelScriptDispatcher.class);
     private ScriptEffectBehavior behavior;
 
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
-        plugins = mockStatic(JavaPlugin.class);
-        // An unenabled plugin makes the effect run straight away instead of on the next tick.
-        final Core core = mock(Core.class);
-        plugins.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(core);
         // "mark" records where it played, and a sound without its key can't be read.
         final SceneEffect mark = played::add;
         final SceneEffectRegistry registry = mock(SceneEffectRegistry.class);
@@ -64,19 +57,19 @@ class ScriptEffectBehaviorTest {
         when(owner.getEntity()).thenReturn(entity);
         when(entity.isValid()).thenReturn(true);
         when(entity.getLocation()).thenAnswer(invocation -> new Location(world, 0, 64, 0, 0f, 0f));
-        final Map<String, ModelBone> bones = new LinkedHashMap<>();
+        final Map<String, ShownBone> bones = new LinkedHashMap<>();
         bones.put("hand_left", bone(1));
         bones.put("hand_right", bone(2));
         bones.put("head", bone(3));
-        when(model.getBones()).thenReturn(bones);
+        when(model.getModel().allBones()).thenAnswer(invocation -> bones.keySet().stream()
+                .map(id -> new Bone(id, id, List.of(), new Vector3f(), new Vector3f(), List.of(), false, List.of())));
         when(model.getBone(anyString())).thenAnswer(invocation -> Optional.ofNullable(bones.get(invocation.<String>getArgument(0))));
-        when(model.getBlueprint().getName()).thenReturn("test_model");
-        behavior = new ScriptEffects(core, () -> dispatcher, registry).on(owner, model);
+        when(model.getModel().getName()).thenReturn("test_model");
+        behavior = new ScriptEffects(() -> dispatcher, registry).on(owner, model);
     }
 
     @AfterEach
     void tearDown() {
-        plugins.close();
         MockBukkit.unmock();
     }
 
@@ -124,12 +117,12 @@ class ScriptEffectBehaviorTest {
         assertEquals(3, played.size());
         verify(dispatcher).register(behavior);
         verify(dispatcher).unregister(behavior);
-        verify(model, times(1)).getBones();
+        verify(model.getModel(), times(1)).allBones();
     }
 
-    private ModelBone bone(double x) {
-        final ModelBone bone = mock(ModelBone.class);
-        when(bone.getLocation()).thenReturn(new Location(world, x, 70, 0));
+    private ShownBone bone(double x) {
+        final ShownBone bone = mock(ShownBone.class);
+        when(bone.getLocation()).thenReturn(Optional.of(new Location(world, x, 70, 0)));
         return bone;
     }
 }

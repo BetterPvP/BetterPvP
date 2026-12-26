@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.scene.mob.listener;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.controller.SceneMaterializationController;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture;
@@ -35,7 +36,7 @@ import static org.mockito.Mockito.when;
 class MobLifecycleListenerTest {
 
     private final MobFixture fixture = new MobFixture();
-    private final SceneObjectRegistry registry = MobFixture.registry();
+    private final SceneObjectRegistry registry = MobFixture.registry(mock(Models.class));
     private final SceneMaterializationController controller = new SceneMaterializationController(mock(Core.class), registry);
     private final MobLifecycleListener listener = listener(registry);
     private final Set<Mob> dead = new HashSet<>();

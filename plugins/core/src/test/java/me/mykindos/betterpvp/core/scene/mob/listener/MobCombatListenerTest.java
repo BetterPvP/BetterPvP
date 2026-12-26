@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.scene.mob.listener;
 
+import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture;
@@ -15,11 +16,9 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Constructor;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -77,8 +76,8 @@ class MobCombatListenerTest {
 
         listener.onDamage(damage(attacker, 3, false));
 
-        verify(fixture.handler).playAnimation("hurt", 0.2, 0.2, 1.0, true);
-        verify(fixture.modeled).markHurt();
+        verify(fixture.animations).play(Clips.of("hurt", 0.2, 0.2, 1.0, true));
+        verify(fixture.wearer).flash();
     }
 
     @Test
@@ -103,8 +102,8 @@ class MobCombatListenerTest {
         listener.onDamage(damage(attacker, 6, true));
 
         assertTrue(mob.getThreat().isEmpty());
-        verify(fixture.modeled, never()).markHurt();
-        verify(fixture.handler, never()).playAnimation(anyString(), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.wearer, never()).flash();
+        verify(fixture.animations, never()).play(any());
     }
 
     @Test
@@ -112,6 +111,6 @@ class MobCombatListenerTest {
         listener.onDamage(damage(null, 6, false));
 
         assertTrue(mob.getThreat().isEmpty());
-        verify(fixture.modeled, never()).markHurt();
+        verify(fixture.wearer, never()).flash();
     }
 }

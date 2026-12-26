@@ -128,6 +128,8 @@ jobs:
       # messages and the compiler's error lines are printed, never a source excerpt, and nothing is uploaded.
       - name: Compile the private modules and check Guice stays out
         if: steps.private.outputs.ready == 'true'
+        env:
+          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
         run: |
           tasks=$(grep -oE 'include\(":private:[A-Za-z-]+"\)' settings.gradle.kts | sed -E 's/include\("(.*)"\)/\1:compileJava/')
           out=$(mktemp)

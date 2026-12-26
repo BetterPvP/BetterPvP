@@ -5,12 +5,12 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
 import me.mykindos.betterpvp.buildmod.protocol.Structures;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
-import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -72,17 +72,22 @@ final class PlotView {
         if (!isIn(client)) {
             return;
         }
-        for (Structures.Structure structure : structures.getStructures()) {
-            Gizmos.billboardText(structure.getName(), new Vec3((structure.getMinX() + structure.getMaxX() + 1) / 2.0, structure.getMaxY() + 2.5,
-                    (structure.getMinZ() + structure.getMaxZ() + 1) / 2.0), TextGizmo.Style.forColorAndCentered(colorOf(structure)).withScale(NAME_SCALE)).setAlwaysOnTop();
-        }
         (resizing == null ? here(client) : find(resizing)).ifPresent(structure -> {
             final AABB box = boxOf(structure);
-            Gizmos.cuboid(box, GizmoStyle.stroke(PanelScreen.ORANGE, 3));
+            WorldMarks.box(box, PanelScreen.ORANGE, false);
             if (marked != null) {
                 Gizmos.rect(box.getMinPosition(), box.getMaxPosition(), Direction.valueOf(marked.name()), GizmoStyle.fill(SIDE_FILL));
             }
         });
+    }
+
+    void drawNames(LevelRenderContext context) {
+        final Minecraft client = Minecraft.getInstance();
+        if (isIn(client) && !client.gui.hud.isHidden()) {
+            WorldMarks.labels(context, structures.getStructures().stream().map(structure -> new WorldMarks.Label(structure.getName(),
+                    new Vec3((structure.getMinX() + structure.getMaxX() + 1) / 2.0, structure.getMaxY() + 2.5, (structure.getMinZ() + structure.getMaxZ() + 1) / 2.0),
+                    colorOf(structure), NAME_SCALE)).toList());
+        }
     }
 
     private static AABB boxOf(Structures.Structure structure) {

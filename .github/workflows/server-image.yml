@@ -92,7 +92,8 @@ jobs:
           ASSETS_AWS_ACCESS_KEY_ID: ${{ secrets.ASSETS_AWS_ACCESS_KEY_ID }}
           ASSETS_AWS_SECRET_ACCESS_KEY: ${{ secrets.ASSETS_AWS_SECRET_ACCESS_KEY }}
           ASSETS_RESTIC_PASSWORD: ${{ secrets.ASSETS_RESTIC_PASSWORD }}
-          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
+          REPO_BRAUW_READ_USER: ${{ secrets.REPO_BRAUW_READ_USER }}
+          REPO_BRAUW_READ_PASSWORD: ${{ secrets.REPO_BRAUW_READ_PASSWORD }}
         run: docker/server/stage.sh "$RUNNER_TEMP/image"
 
       - name: Tags

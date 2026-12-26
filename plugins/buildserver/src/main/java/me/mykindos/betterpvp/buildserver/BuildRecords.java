@@ -39,8 +39,11 @@ class BuildRecords {
         });
     }
 
-    /** Keeps a picture of the build that a player is in, in place of the one before. */
+    /** Keeps a picture of the build that a player is in, in place of the one before. They can have left what it shows. */
     void keep(Player player, BuildPicture picture) {
+        if (!player.getWorld().getKey().toString().equals(picture.getBuild())) {
+            return;
+        }
         BuildNames.of(player.getWorld()).ifPresent(build -> picture.bytes().ifPresent(jpeg -> {
             final Entry entry = entryOf(build);
             entry.jpeg = jpeg;

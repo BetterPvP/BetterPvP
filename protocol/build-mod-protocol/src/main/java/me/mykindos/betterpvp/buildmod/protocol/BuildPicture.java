@@ -16,7 +16,7 @@ public class BuildPicture {
     /** What fits in a plugin message to the server, which holds 32 KB, as text. */
     public static final int MOST_BYTES = 23_000;
 
-    /** Null on the way to the server, which knows where the player is. */
+    /** The name of the build. On the way to the server it is the key of the world that the picture shows. */
     String build;
     /** The same as in {@link BuildPage.Build}. */
     long taken;

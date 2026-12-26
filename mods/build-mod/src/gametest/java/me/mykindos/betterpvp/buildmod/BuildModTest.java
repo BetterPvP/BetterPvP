@@ -1026,6 +1026,7 @@ public final class BuildModTest implements FabricClientGameTest {
         context.takeScreenshot("chat");
         expect("whether the boxes are back", false, WorldMarks.hidden);
         final BuildPicture picture = (BuildPicture) take(context, pictures);
+        expect("the world of a picture", "minecraft:overworld", picture.getBuild());
         final byte[] jpeg = picture.bytes().orElseThrow();
         try {
             final BufferedImage image = ImageIO.read(new ByteArrayInputStream(jpeg));
@@ -1074,13 +1075,13 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().typeChars("a");
         expect("the search", new FindBuilds("a", 0), take(context));
         send.accept(page("", 0, 200));
-        send.accept(new BuildPage("a", 0, 1, 0, null, List.of(new BuildPage.Build("broken", null, false, false, 0))));
-        send.accept(new BuildPage("a", 0, 0, 0, null, List.of()));
+        send.accept(new BuildPage("a", 0, 1, 0, 1, null, List.of(new BuildPage.Build("broken", null, false, false, 0))));
+        send.accept(new BuildPage("a", 0, 0, 0, 0, null, List.of()));
         context.waitTicks(5);
         context.takeScreenshot("builds-none");
         expect("the first without a match", null, context.computeOnClient(client -> grid(client).first()));
 
-        send.accept(new BuildPage("a", 0, 1, 0, null, List.of(new BuildPage.Build("castle", List.of(), false, false, 0))));
+        send.accept(new BuildPage("a", 0, 1, 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false, false, 0))));
         context.waitTicks(5);
         final double[] row = context.computeOnClient(client -> {
             final double scale = client.getWindow().getGuiScale();
@@ -1095,6 +1096,18 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         expect("the build that was clicked", new EnterBuild("castle"), take(context));
 
+        send.accept(new OpenScreen(OpenScreen.BUILDS));
+        take(context);
+        send.accept(page("", 0, 40));
+        context.waitTicks(5);
+        context.getInput().pressKey(InputConstants.KEY_TAB);
+        context.getInput().pressKey(InputConstants.KEY_RIGHT);
+        context.getInput().pressKey(InputConstants.KEY_DOWN);
+        context.getInput().pressKey(InputConstants.KEY_DOWN);
+        context.waitTicks(3);
+        context.takeScreenshot("builds-keys");
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        expect("the build that the arrow keys came to", new EnterBuild("build-5"), take(context));
         send.accept(new OpenScreen(OpenScreen.BUILDS));
         take(context);
         send.accept(page("", 0, 40));
@@ -1463,8 +1476,8 @@ public final class BuildModTest implements FabricClientGameTest {
     }
 
     private static BuildPage page(String search, int offset, int total) {
-        return new BuildPage(search, offset, total, 5, "build-7", IntStream.range(offset, Math.min(offset + 50, total))
-                .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : List.of(), index < 5, index == 1, index % 4 == 0 ? 5 : 0))
+        return new BuildPage(search, offset, total, 5, total, "build-7", IntStream.range(offset, Math.min(offset + 50, total))
+                .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : index == 2 ? List.of("WWWWWWWWWWWWWWWW", "Ada") : List.of(), index < 5, index == 1, index % 4 == 0 ? 5 : 0))
                 .toList());
     }
 

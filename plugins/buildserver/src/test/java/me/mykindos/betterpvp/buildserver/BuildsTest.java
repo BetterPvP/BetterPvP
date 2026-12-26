@@ -209,14 +209,15 @@ class BuildsTest {
         final PlayerMock mira = join("Mira", sent);
         final byte[] old = {(byte) 0xFF, (byte) 0xD8, 1, 1};
         final byte[] newest = {(byte) 0xFF, (byte) 0xD8, 2, 2};
-        // Nobody is in a build
-        ask(mira, sent, BuildPicture.of(null, 0, old));
         builds(mira, "new castle");
-        ask(mira, sent, BuildPicture.of(null, 0, old));
-        ask(mira, sent, BuildPicture.of(null, 0, newest));
-        ask(mira, sent, BuildPicture.of(null, 0, new byte[]{1, 2, 3, 4}));
-        ask(mira, sent, BuildPicture.of(null, 0, new byte[BuildPicture.MOST_BYTES + 3]));
+        final String castle = mira.getWorld().getKey().toString();
+        ask(mira, sent, BuildPicture.of(castle, 0, old));
+        ask(mira, sent, BuildPicture.of(castle, 0, newest));
+        ask(mira, sent, BuildPicture.of(castle, 0, new byte[]{1, 2, 3, 4}));
+        ask(mira, sent, BuildPicture.of(castle, 0, new byte[BuildPicture.MOST_BYTES + 3]));
         builds(mira, "new Tower, 2.");
+        // On its way while they changed builds
+        ask(mira, sent, BuildPicture.of(castle, 0, old));
         assertNull(ask(mira, sent, new FindPicture("Tower, 2.")));
 
         restart();
@@ -227,7 +228,7 @@ class BuildsTest {
         assertEquals(BuildPicture.of("castle", taken, newest), ask(theo, sent, new FindPicture("castle")));
 
         builds(theo, "open Tower, 2.");
-        ask(theo, sent, BuildPicture.of(null, 0, old));
+        ask(theo, sent, BuildPicture.of(theo.getWorld().getKey().toString(), 0, old));
         restart();
         final PlayerMock mirasReturn = join("Mira", sent);
         assertEquals(old[2], ((BuildPicture) ask(mirasReturn, sent, new FindPicture("Tower, 2."))).bytes().orElseThrow()[2]);
@@ -248,7 +249,7 @@ class BuildsTest {
         assertEquals("buildserver.build.list-failed", lastMessage(mira));
 
         store.down = false;
-        assertEquals(new BuildPage("", 0, 2, 0, null, List.of(CAMP_STRUCTURES, new BuildPage.Build("castle", List.of(), false, false, 0))),
+        assertEquals(new BuildPage("", 0, 2, 0, List.of("Camp structures", "castle").hashCode(), null, List.of(CAMP_STRUCTURES, new BuildPage.Build("castle", List.of(), false, false, 0))),
                 ask(mira, sent, new FindBuilds("", 0)));
     }
 

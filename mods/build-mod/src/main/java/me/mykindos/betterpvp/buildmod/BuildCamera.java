@@ -14,7 +14,9 @@ import me.mykindos.betterpvp.buildmod.protocol.BuildPicture;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Util;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Takes the picture of a build when the escape menu or the chat opens, since every way out goes through one of them and
@@ -24,21 +26,27 @@ final class BuildCamera {
 
     /** Reading a picture back takes the game a moment. */
     private static final long LEAST_MILLIS = 5000;
+    /** What the world needs to arrive. The earlier picture is better than half of one. */
+    private static final int LEAST_TICKS = 200;
 
     private long last;
+    private @Nullable ClientLevel level;
+    private int ticksIn;
     private boolean aimed;
     /** Whether a tick went by without our boxes, which stay until the next one. */
     private boolean ready;
 
     void aim() {
-        if (Util.getMillis() - last >= LEAST_MILLIS) {
+        if (Util.getMillis() - last >= LEAST_MILLIS && ticksIn >= LEAST_TICKS) {
             aimed = true;
             WorldMarks.hidden = true;
         }
     }
 
     /** Call this after the boxes of a tick are drawn. */
-    void tick() {
+    void tick(Minecraft client) {
+        ticksIn = client.level == level ? ticksIn + 1 : 0;
+        level = client.level;
         ready = aimed;
     }
 
@@ -55,12 +63,12 @@ final class BuildCamera {
         }
         cancel();
         last = Util.getMillis();
-        final Object level = client.level;
+        final ClientLevel shown = client.level;
         Screenshot.takeScreenshot(client.gameRenderer.mainRenderTarget(), image -> Util.backgroundExecutor().execute(() -> {
             final byte[] jpeg = toJpeg(image);
             client.execute(() -> {
-                if (client.level == level && client.player != null) {
-                    ClientPlayNetworking.send(BuildPayload.of(BuildPicture.of(null, 0, jpeg)));
+                if (client.level == shown && client.player != null) {
+                    ClientPlayNetworking.send(BuildPayload.of(BuildPicture.of(shown.dimension().identifier().toString(), 0, jpeg)));
                 }
             });
         }));

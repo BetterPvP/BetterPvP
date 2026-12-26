@@ -90,7 +90,7 @@ public final class BuildMod implements ClientModInitializer {
                 NoclipMode.tick(client);
                 tools.tick(client);
                 datapoints.tick(client);
-                camera.tick();
+                camera.tick(client);
             }
         });
         tools.register();

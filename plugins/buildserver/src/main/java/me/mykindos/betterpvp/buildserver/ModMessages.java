@@ -55,6 +55,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 
 /** Talks to the build mod of builders. A visitor's mod gets no answer, so it shows nothing. */
@@ -185,6 +186,14 @@ class ModMessages implements PluginMessageListener, Listener {
         }
     }
 
+    /** Before {@link Autosave} saves it. */
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        if (Builders.isBuilder(event.getPlayer())) {
+            records.visited(event.getPlayer().getWorld());
+        }
+    }
+
     /** Mapper's own save replaces the whole list. */
     @EventHandler
     public void onSaved(RegionsSavedEvent event) {
@@ -260,7 +269,7 @@ class ModMessages implements PluginMessageListener, Listener {
         final List<String> found = names.stream()
                 .filter(name -> Stream.concat(Stream.of(name), people.getOrDefault(name, List.of()).stream()).anyMatch(text -> text.toLowerCase(Locale.ROOT).contains(wanted)))
                 .sorted(Comparator.comparing((String name) -> !isLive.contains(name)).thenComparing(records::openedAt, Comparator.reverseOrder())).toList();
-        return new BuildPage(search, offset, found.size(), (int) found.stream().filter(isLive::contains).count(), hereOf(viewer), found.stream().skip(offset).limit(PAGE)
+        return new BuildPage(search, offset, found.size(), (int) found.stream().filter(isLive::contains).count(), found.hashCode(), hereOf(viewer), found.stream().skip(offset).limit(PAGE)
                 .map(name -> new BuildPage.Build(name, people.getOrDefault(name, List.of()), isLive.contains(name), structures.find(name).isPresent(), records.picturedAt(name)))
                 .toList());
     }

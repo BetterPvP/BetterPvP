@@ -37,7 +37,7 @@ class BuildModCodecTest {
                 new AimModel(datapoint, 2.5), new AimModel(null, 0), new FindAnimations("lamp"), new ModelAnimations("lamp", List.of("swing")),
                 new FindChoices("shown_item", "item", "sword"), new Choices("shown_item", "item", "sword", 1, List.of("iron_sword")),
                 new FindPicture("spawn"), BuildPicture.of("spawn", 5, new byte[]{1, 2}),
-                new BuildPage("spawn", 50, 51, 1, "spawn", List.of(new BuildPage.Build("spawn", List.of("Mira"), true, true, 5))));
+                new BuildPage("spawn", 50, 51, 1, 7, "spawn", List.of(new BuildPage.Build("spawn", List.of("Mira"), true, true, 5))));
         for (Object message : messages) {
             assertEquals(Optional.of(message), BuildModCodec.decode(BuildModCodec.encode(message)));
         }

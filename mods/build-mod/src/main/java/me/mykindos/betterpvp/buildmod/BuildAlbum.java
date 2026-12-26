@@ -70,7 +70,8 @@ final class BuildAlbum {
             } finally {
                 reader.dispose();
             }
-        } catch (IOException broken) {
+        } catch (IOException | RuntimeException broken) {
+            // The reader has both for a file that makes no sense
             return null;
         }
     }

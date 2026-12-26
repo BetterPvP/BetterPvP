@@ -15,6 +15,8 @@ public class BuildPage {
     int total;
     /** How many of those are live. They come first. */
     int live;
+    /** Another number when the results changed or are in another order, so that pages of the two don't get mixed. */
+    int order;
     /** The build the player is in, or the id of the uploaded world. Null when they are in neither. */
     String here;
     List<Build> builds;

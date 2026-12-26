@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -50,6 +51,9 @@ final class BuildGrid extends AbstractScrollArea {
     /** The pages asked for so far. */
     private final Set<Integer> asked = new HashSet<>();
     private int pageSize;
+    /** The one that the arrow keys came to. -1 for none. */
+    private int selected = -1;
+    private int order;
     /** Whether the server has answered. */
     private boolean known;
 
@@ -68,6 +72,7 @@ final class BuildGrid extends AbstractScrollArea {
         builds.clear();
         asked.clear();
         live = 0;
+        selected = -1;
         known = false;
         setScrollAmount(0);
     }
@@ -78,10 +83,12 @@ final class BuildGrid extends AbstractScrollArea {
             pageSize = page.getBuilds().size();
             known = true;
             live = page.getLive();
+            order = page.getOrder();
+            selected = Math.min(selected, page.getTotal() - 1);
             builds = new ArrayList<>(Collections.nCopies(page.getTotal(), null));
             refreshScrollAmount();
-        } else if (page.getTotal() != builds.size()) {
-            // The builds changed meanwhile, which moves the ones after it
+        } else if (page.getOrder() != order || page.getTotal() != builds.size()) {
+            // Another build was opened or made meanwhile, which moves the ones after it
             request.accept(0);
             return;
         }
@@ -149,6 +156,41 @@ final class BuildGrid extends AbstractScrollArea {
         return false;
     }
 
+    /** The arrow keys go from build to build, and Enter picks one. */
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isSelection() && selected >= 0 && builds.get(selected) != null) {
+            playDownSound(Minecraft.getInstance().getSoundManager());
+            enter.accept(builds.get(selected).getName());
+            return true;
+        }
+        final int next = selected < 0 ? 0 : event.isRight() ? selected + 1 : event.isLeft() ? selected - 1 : event.isDown() ? below(selected) : event.isUp() ? above(selected) : selected;
+        if (!event.isRight() && !event.isLeft() && !event.isDown() && !event.isUp() || next < 0 || next >= builds.size()) {
+            return false;
+        }
+        selected = next;
+        setScrollAmount(Math.clamp(scrollAmount(), Math.max(0, cellY(next) + cellHeight - height), Math.max(0, cellY(next) - HEADING)));
+        return true;
+    }
+
+    /** In the same column, or the last one of a shorter row. */
+    private int below(int index) {
+        final int last = index < live ? live - 1 : builds.size() - 1;
+        if (index + columns <= last) {
+            return index + columns;
+        }
+        final int first = index < live ? 0 : live;
+        final boolean lastRow = (index - first) / columns == (last - first) / columns;
+        return !lastRow ? last : index < live ? Math.min(builds.size() - 1, live + index % columns) : builds.size();
+    }
+
+    private int above(int index) {
+        if (index < live || index - live >= columns) {
+            return index - columns;
+        }
+        return live == 0 ? -1 : Math.min(live - 1, (rows(live) - 1) * columns + index - live);
+    }
+
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         final Font font = Minecraft.getInstance().font;
@@ -171,7 +213,7 @@ final class BuildGrid extends AbstractScrollArea {
             if (builds.get(index) == null) {
                 requestPageOf(index);
             } else {
-                extractCell(graphics, font, builds.get(index), screenX(index), screenY(index), isOver(index, mouseX, mouseY));
+                extractCell(graphics, font, builds.get(index), screenX(index), screenY(index), isOver(index, mouseX, mouseY) || isFocused() && index == selected);
             }
         }
         graphics.disableScissor();
@@ -195,22 +237,31 @@ final class BuildGrid extends AbstractScrollArea {
             graphics.fakeItem(build.isStructures() ? structures : world, -8, -8);
             graphics.pose().popMatrix();
         }
-        int personRight = right - 4;
-        for (String person : build.getPeople()) {
-            final int personX = personRight - font.width(person) - 5;
-            if (personX < x + 3) {
-                break;
-            }
-            graphics.fill(personX, y + 4, personRight, y + 15, PERSON_FILL);
-            graphics.text(font, person, personX + 3, y + 6, PanelScreen.WHITE);
-            personRight = personX - 2;
-        }
+        extractPeople(graphics, font, build.getPeople(), x + 3, y + 4, right - 4);
         // Capitals are 7 high
         graphics.text(font, font.plainSubstrByWidth(build.getName(), cellWidth - 8), x + 5, pictureBottom + (NAME - 1 - 7) / 2, PanelScreen.WHITE);
     }
 
+    /** From the right. The ones without room are a number. */
+    private static void extractPeople(GuiGraphicsExtractor graphics, Font font, List<String> people, int left, int y, int right) {
+        int end = right;
+        for (int index = 0; index < people.size(); index++) {
+            final int others = people.size() - index - 1;
+            final int room = end - left - 5 - (others == 0 ? 0 : font.width("+" + others) + 7);
+            final boolean fits = index == 0 || font.width(people.get(index)) <= room;
+            final String text = fits ? font.plainSubstrByWidth(people.get(index), room) : "+" + (others + 1);
+            final int start = end - font.width(text) - 5;
+            graphics.fill(start, y, end, y + 11, PERSON_FILL);
+            graphics.text(font, text, start + 3, y + 2, PanelScreen.WHITE);
+            if (!fits) {
+                return;
+            }
+            end = start - 2;
+        }
+    }
+
     @Override
     protected void updateWidgetNarration(NarrationElementOutput output) {
-        output.add(NarratedElementType.TITLE, createNarrationMessage());
+        output.add(NarratedElementType.TITLE, selected < 0 || builds.get(selected) == null ? createNarrationMessage() : Component.literal(builds.get(selected).getName()));
     }
 }

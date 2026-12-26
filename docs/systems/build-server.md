@@ -48,7 +48,7 @@ at once and asks for another page when one of its cells scrolls into view. Picki
 server, and the screens have their own language files.
 
 A cell shows a picture of the build, or a block without one. `BuildCamera` takes it when a builder opens the escape menu or the chat
-in a build, at most every 5 seconds, since every way out goes through one of them and afterwards it is too late. The menus and the
+in a build, at most every 5 seconds and not in the first 10 after coming in, since every way out goes through one of them and afterwards it is too late. The menus and the
 mod's own boxes aren't in it. The mod makes a JPEG of at most 23 KB of it, which fits in one message (`BuildPicture`). The server keeps the
 newest one of each build in `BuildRecords`, with when it was last opened. `LastPlaces` saves those in the store in the same folder as
 where builders were last, so they need no snapshots of their own. The mod asks for a picture with `FindPicture` once its cell shows

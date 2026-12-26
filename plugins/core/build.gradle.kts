@@ -202,6 +202,9 @@ tasks.test {
     inputs.files(listOf("role-assets.sh", "worlds.json", "pull-assets.sh", "used-models.sh", "default-world.sh", "default-worlds.json")
         .map { rootProject.file("docker/server/$it") })
         .withPropertyName("roleAssets").withPathSensitivity(PathSensitivity.RELATIVE)
+    // IdleHeapTest runs with the Java options in it
+    inputs.file(rootProject.file("deploy/network/templates/servers.yaml"))
+        .withPropertyName("serversChart").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // Cross-service tests against real NATS, Postgres and network services, run by networkTest instead of test

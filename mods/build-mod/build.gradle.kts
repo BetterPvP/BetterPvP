@@ -2,7 +2,8 @@ plugins {
     id("net.fabricmc.fabric-loom") version "1.19.7"
 }
 
-version = "1.0.0"
+// The run of the workflow that built it. The mod compares it to look for a newer one
+version = "1.0.${providers.gradleProperty("build").getOrElse("0")}"
 description = "The Fabric mod builders use, see README.md"
 
 dependencies {

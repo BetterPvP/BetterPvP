@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.buildmod;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
@@ -36,6 +37,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -52,17 +54,20 @@ public final class BuildMod implements ClientModInitializer {
     private static final int MENU_WIDTH = 204;
     private static final int HALF_WIDTH = 98;
     private static final int MOST_BUTTONS = 8;
+    private static final int NOTICE_HEIGHT = 46;
 
     private final Outbox outbox = new Outbox();
     private final PlotView plots = new PlotView();
     private final DatapointView datapoints = new DatapointView();
     private final DatapointTools tools = new DatapointTools(datapoints);
+    ModUpdates updates;
     private List<Buttons.Button> buttons = List.of();
     /** The uploaded world the player looks around in. */
     private @Nullable Visit visiting;
 
     @Override
     public void onInitializeClient() {
+        updates = ModUpdates.create();
         PayloadTypeRegistry.serverboundPlay().register(BuildPayload.TYPE, BuildPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(BuildPayload.TYPE, BuildPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(UploadPayload.TYPE, UploadPayload.CODEC);
@@ -90,15 +95,29 @@ public final class BuildMod implements ClientModInitializer {
             if (visiting != null) {
                 extractVisit(graphics, visiting.getName());
             }
+            extractNotice(graphics, visiting == null ? 2 : 40);
         });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof PauseScreen menu && menu.showsPauseMenu()) {
                 addButtons(screen);
+                // The menu blurs the one behind it
+                ScreenEvents.afterExtract(screen).register((shown, graphics, mouseX, mouseY, delta) -> {
+                    // In a small window the buttons need that room
+                    if (Screens.getWidgets(shown).stream().allMatch(widget -> widget.getY() > 2 + NOTICE_HEIGHT)) {
+                        extractNotice(graphics, 2);
+                    }
+                });
             }
         });
     }
 
     private void leave() {
+        updates.leave();
+        forget();
+    }
+
+    /** What a server sent. */
+    private void forget() {
         buttons = List.of();
         visiting = null;
         plots.clear();
@@ -111,7 +130,13 @@ public final class BuildMod implements ClientModInitializer {
     private void receive(Object message) {
         final Minecraft client = Minecraft.getInstance();
         if (message instanceof Buttons shown && shown.getButtons() != null) {
+            updates.greet(shown);
+            if (updates.isOff()) {
+                forget();
+            }
             buttons = shown.getButtons().stream().filter(BuildMod::isUsable).limit(MOST_BUTTONS).toList();
+        } else if (updates.isOff()) {
+            return;
         } else if (message instanceof OpenScreen open && OpenScreen.BUILDS.equals(open.getScreen())) {
             client.gui.setScreen(BuildsScreen.toEnter());
         } else if (message instanceof OpenScreen open && OpenScreen.NEW_BUILD.equals(open.getScreen()) && visiting != null) {
@@ -162,6 +187,23 @@ public final class BuildMod implements ClientModInitializer {
         }
     }
 
+    /** The warning that the mod is old, twice as large as other text where that fits. */
+    private void extractNotice(GuiGraphicsExtractor graphics, int top) {
+        updates.notice().ifPresent(notice -> {
+            final Font font = Minecraft.getInstance().font;
+            final int middle = graphics.guiWidth() / 2;
+            final int scale = 2 * (font.width(notice.getTitle()) + PanelScreen.PADDING) > graphics.guiWidth() ? 1 : 2;
+            final int width = Math.max(scale * font.width(notice.getTitle()), font.width(notice.getWhy())) + 2 * PanelScreen.PADDING;
+            PanelScreen.frame(graphics, middle - width / 2, top, width, NOTICE_HEIGHT);
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(middle, top + 10);
+            graphics.pose().scale(scale);
+            graphics.centeredText(font, notice.getTitle(), 0, 0, notice.getColor());
+            graphics.pose().popMatrix();
+            graphics.centeredText(font, notice.getWhy(), middle, top + 30, PanelScreen.CREAM);
+        });
+    }
+
     private static void extractVisit(GuiGraphicsExtractor graphics, String name) {
         final Font font = Minecraft.getInstance().font;
         final Component title = Component.translatable("betterpvp-build.visit", name);
@@ -190,8 +232,30 @@ public final class BuildMod implements ClientModInitializer {
     }
 
     private void addButtons(Screen screen) {
-        if (buttons.isEmpty()) {
-            return;
+        final List<IconButton> added = new ArrayList<>();
+        // A server only sends one that is too old a link, which is for when it can't update by itself
+        if (!updates.isOff() || updates.isStuck()) {
+            for (Buttons.Button button : buttons) {
+                final IconButton shown = new IconButton(button.getIcon(), Component.literal(button.getLabel()), () -> press(screen, button));
+                // A build can be changed already
+                shown.active = visiting != null || !Press.EDIT_HERE.equals(button.getAction());
+                added.add(shown);
+            }
+        }
+        final List<IconButton> updating = new ArrayList<>();
+        if (updates.isSupported() && !buttons.isEmpty()) {
+            final IconButton update = new IconButton("minecraft:hopper", Component.translatable("betterpvp-build.update.now"), () -> {
+                updates.update();
+                screen.onClose();
+            });
+            update.active = updates.canUpdate();
+            updating.add(update);
+            final IconButton auto = new IconButton("minecraft:clock", Component.translatable(updates.isAuto() ? "betterpvp-build.update.auto-on" : "betterpvp-build.update.auto-off"), () -> {
+                updates.switchAuto();
+                Minecraft.getInstance().gui.setScreen(new PauseScreen(true));
+            });
+            auto.setTooltip(Tooltip.create(Component.translatable("betterpvp-build.update.auto")));
+            updating.add(auto);
         }
         final List<AbstractWidget> widgets = Screens.getWidgets(screen);
         final int left = (screen.width - MENU_WIDTH) / 2;
@@ -199,19 +263,19 @@ public final class BuildMod implements ClientModInitializer {
         final List<AbstractWidget> menu = widgets.stream().filter(widget -> widget.getX() >= left && widget.getRight() <= left + MENU_WIDTH).toList();
         final int top = menu.stream().mapToInt(AbstractWidget::getY).min().orElse(0);
         final int bottom = menu.stream().mapToInt(AbstractWidget::getBottom).max().orElse(0);
-        final int rows = (buttons.size() + 1) / 2;
+        final int rows = (added.size() + 1) / 2 + updating.size() / 2;
         // In a small window the menu moves up, as far as there is room
         final int over = Math.clamp(bottom + rows * (GAP + IconButton.HEIGHT) + GAP - screen.height, 0, Math.max(0, top - GAP));
         menu.forEach(widget -> widget.setY(widget.getY() - over));
-        for (int index = 0; index < buttons.size(); index++) {
-            final Buttons.Button button = buttons.get(index);
-            // The last one takes the whole row when it's alone there
-            final boolean whole = index % 2 == 0 && index == buttons.size() - 1;
-            final IconButton added = new IconButton(left + index % 2 * (MENU_WIDTH - HALF_WIDTH),
-                    bottom - over + GAP + index / 2 * (GAP + IconButton.HEIGHT), whole ? MENU_WIDTH : HALF_WIDTH, button.getIcon(), button.getLabel(), () -> press(screen, button));
-            // A build can be changed already
-            added.active = visiting != null || !Press.EDIT_HERE.equals(button.getAction());
-            widgets.add(added);
+        int y = bottom - over + GAP;
+        for (List<IconButton> group : List.of(added, updating)) {
+            for (int index = 0; index < group.size(); index++) {
+                // The last one takes the whole row when it's alone there
+                final boolean whole = index % 2 == 0 && index == group.size() - 1;
+                group.get(index).setRectangle(whole ? MENU_WIDTH : HALF_WIDTH, IconButton.HEIGHT, left + index % 2 * (MENU_WIDTH - HALF_WIDTH), y + index / 2 * (GAP + IconButton.HEIGHT));
+            }
+            widgets.addAll(group);
+            y += (group.size() + 1) / 2 * (GAP + IconButton.HEIGHT);
         }
     }
 

@@ -42,7 +42,7 @@ jobs:
           cache-disabled: true
 
       - name: Build the mod
-        run: ./gradlew -p mods/build-mod build --console=plain
+        run: ./gradlew -p mods/build-mod build -Pbuild="$GITHUB_RUN_NUMBER" --console=plain
 
       - name: Install a screen and a software renderer
         run: sudo apt-get update -qq && sudo apt-get install -yqq xvfb mesa-vulkan-drivers libgl1-mesa-dri
@@ -77,17 +77,32 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           name: build-mod
+
+      # The mod only takes an update whose signature fits the key in ModUpdates
+      - name: Sign the jar
+        env:
+          SIGNING_KEY: ${{ secrets.BUILD_MOD_SIGNING_KEY }}
+        run: |
+          mv build-mod-*.jar betterpvp-build.jar
+          protocol=$(sed -n 's/.*int PROTOCOL = \([0-9]*\);.*/\1/p' protocol/build-mod-protocol/src/main/java/me/mykindos/betterpvp/buildmod/protocol/Hello.java)
+          test -n "$protocol"
+          depends=$(unzip -p betterpvp-build.jar fabric.mod.json | jq -ce .depends)
+          printf '{"build": %s, "protocol": %s, "depends": %s, "sha256": "%s"}\n' "$GITHUB_RUN_NUMBER" "$protocol" "$depends" "$(sha256sum betterpvp-build.jar | cut -d ' ' -f 1)" > said.json
+          signature=$(openssl pkeyutl -sign -rawin -inkey <(printf '%s\n' "$SIGNING_KEY") -in said.json | base64 -w0)
+          test -n "$signature"
+          { echo "$signature"; cat said.json; } > betterpvp-build.signed
 
       # One release that always has the newest jar, since the mod's Update button links to it
       # The tag sits on the default branch, since GitHub may refuse one on a commit with other workflows. The notes name the commit
       - name: Put the jar on the release
         run: |
-          mv build-mod-*.jar betterpvp-build.jar
           notes="The Fabric mod for the build team, for Minecraft 26.3. Needs Fabric API. Built from $GITHUB_SHA."
           gh release view build-mod > /dev/null 2>&1 \
             || gh release create build-mod --title "Build mod" --notes "$notes" --latest=false
-          gh release upload build-mod betterpvp-build.jar --clobber
+          gh release upload build-mod betterpvp-build.jar betterpvp-build.signed --clobber
           gh release edit build-mod --notes "$notes"

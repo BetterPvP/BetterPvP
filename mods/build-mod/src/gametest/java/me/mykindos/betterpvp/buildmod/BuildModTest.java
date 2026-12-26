@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +55,10 @@ import me.mykindos.betterpvp.buildmod.protocol.GoTo;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
 import me.mykindos.betterpvp.buildmod.protocol.HideModels;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
+import me.mykindos.betterpvp.buildmod.protocol.Effects;
+import me.mykindos.betterpvp.buildmod.protocol.FindEffects;
+import me.mykindos.betterpvp.buildmod.protocol.FindModelMotion;
+import me.mykindos.betterpvp.buildmod.protocol.ModelMotion;
 import me.mykindos.betterpvp.buildmod.protocol.ModelAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
@@ -193,7 +198,8 @@ public final class BuildModTest implements FabricClientGameTest {
                         .property(DatapointProperty.of("model", DatapointProperty.Kind.MODEL, "Model", "What it looks like").require())
                         .property(DatapointProperty.of("animation", DatapointProperty.Kind.ANIMATION, "Animation", "What it does"))
                         .property(DatapointProperty.of("size", DatapointProperty.Kind.NUMBER, "Size", "How large"))
-                        .property(DatapointProperty.of("speed", DatapointProperty.Kind.NUMBER, "Speed", "How fast")).build(),
+                        .property(DatapointProperty.of("speed", DatapointProperty.Kind.NUMBER, "Speed", "How fast"))
+                        .property(DatapointProperty.of("color", DatapointProperty.Kind.COLOR, "Colour", "Hex or a colour name")).build(),
                 DatapointType.builder().id(Datapoint.PROP).name("Prop").group("General").icon("no_such_item").shape(Shape.PERSPECTIVE)
                         .property(DatapointProperty.of("model", DatapointProperty.Kind.MODEL, "Model", "What it looks like"))
                         .property(DatapointProperty.of("size", DatapointProperty.Kind.NUMBER, "Size", "How large"))
@@ -874,9 +880,130 @@ public final class BuildModTest implements FabricClientGameTest {
         send.accept(new ModelAnimations("sign", List.of("idle", "swing")));
         context.waitTicks(5);
         received.clear();
+        seeAllModels(context, send);
+        send.accept(new ModelAnimations("sign", List.of("idle", "swing")));
+        context.waitTicks(5);
         clickLine(context, "swing");
         press(context, "Place");
         received.clear();
+    }
+
+    /** Goes to the grid of all models, sets one up beside it and places that. */
+    private void seeAllModels(ClientGameTestContext context, Consumer<Object> send) {
+        press(context, "See all");
+        context.waitForScreen(ModelsScreen.class);
+        context.waitTicks(5);
+        expect("what the grid asks for", List.of(new FindEffects(), new FindModelMotion("bench", null), new FindModelMotion("lamp", null), new FindModelMotion("sign", null)),
+                List.copyOf(received).stream().filter(message -> !(message instanceof AimModel)).toList());
+        received.clear();
+        final float[] still = {0, 0.5F, 0, 0, 0, 0, 1, 1, 1, 1};
+        send.accept(new ModelMotion("lamp", null, 0, 1, List.of("post"), ModelMotion.pack(still)));
+        send.accept(new ModelMotion("bench", null, 0, 1, List.of("seat"), ModelMotion.pack(still)));
+        send.accept(swinging(null));
+        // Broken ones, which any server can send
+        send.accept(new ModelMotion("sign", "swing", 1, 1 << 30, List.of("board"), "none"));
+        send.accept(new ModelMotion(null, null, -1, 0, null, null));
+        context.waitTicks(5);
+        expect("every model", List.of("bench", "lamp", "sign"), models(context));
+        context.takeScreenshot("all-models-with-effects");
+        send.accept(new Effects(List.of("bench")));
+        context.waitTicks(3);
+        expect("the models that aren't effects", List.of("lamp", "sign"), models(context));
+
+        expect("a model that moves", false, sameCells(context, 1));
+        expect("a model without an animation", true, sameCells(context, 0));
+        press(context, "Pause animations");
+        context.waitTicks(3);
+        expect("a model whose animation is paused", true, sameCells(context, 1));
+        press(context, "Pause animations");
+
+        final int wide = context.computeOnClient(client -> models(client).getWidth());
+        context.runOnClient(client -> {
+            final ModelGrid grid = models(client);
+            grid.mouseClicked(mouse(new int[]{grid.screenX(1) + 9, grid.screenY(1) + 9}, InputConstants.MOUSE_BUTTON_LEFT), false);
+        });
+        final List<Integer> widths = new ArrayList<>();
+        for (int tick = 0; tick < 12; tick++) {
+            context.waitTicks(1);
+            widths.add(context.computeOnClient(client -> models(client).getWidth()));
+        }
+        final int narrow = widths.getLast();
+        if (narrow >= wide || widths.stream().noneMatch(width -> width > narrow && width < wide) || !widths.equals(widths.stream().sorted(Comparator.reverseOrder()).toList())) {
+            throw new AssertionError("It went from " + wide + " to " + widths);
+        }
+        context.takeScreenshot("all-models-one");
+
+        press(context, "Animation");
+        context.waitForScreen(PickScreen.class);
+        context.waitTicks(3);
+        clickLine(context, "swing");
+        context.waitForScreen(ModelsScreen.class);
+        expect("how another animation moves", new FindModelMotion("sign", "swing"), take(context));
+        send.accept(swinging("swing"));
+        press(context, "Colour");
+        context.waitForScreen(PickScreen.class);
+        context.waitTicks(3);
+        clickLine(context, "red");
+        context.waitForScreen(ModelsScreen.class);
+        for (String property : List.of("Speed", "Size")) {
+            context.runOnClient(client -> {
+                final FactorSlider slider = client.gui.screen().children().stream().filter(FactorSlider.class::isInstance).map(FactorSlider.class::cast)
+                        .filter(found -> found.getName().getString().equals(property)).findAny().orElseThrow();
+                slider.onClick(mouse(new int[]{slider.getX() + slider.getWidth() * 3 / 4, slider.getY() + 5}, InputConstants.MOUSE_BUTTON_LEFT), false);
+            });
+        }
+        context.waitTicks(3);
+        context.takeScreenshot("all-models-set");
+        received.clear();
+        press(context, "Place");
+        expect("what is in the hand", Map.of("model", "sign", "animation", "swing", "color", "red", "speed", "3.3", "size", "4.2"), aimed(context).getProperties());
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(3);
+        received.clear();
+        context.getInput().pressKey(InputConstants.KEY_6);
+        context.waitForScreen(ModelScreen.class);
+        send.accept(new Choices(Datapoint.MODEL, "model", "", 3, List.of("bench", "lamp", "sign")));
+        context.waitTicks(3);
+    }
+
+    /** A board that goes around. */
+    private static ModelMotion swinging(String animation) {
+        final int moments = 8;
+        final float[] numbers = new float[ModelMotion.NUMBERS * moments];
+        for (int moment = 0; moment < moments; moment++) {
+            final double half = Math.PI * moment / moments;
+            final float[] place = {0, 1, 0, 0, (float) Math.sin(half), 0, (float) Math.cos(half), 1, 1, 1};
+            for (int number = 0; number < place.length; number++) {
+                numbers[number * moments + moment] = place[number];
+            }
+        }
+        return new ModelMotion("sign", animation, 2, moments, List.of("board"), ModelMotion.pack(numbers));
+    }
+
+    private static ModelGrid models(Minecraft client) {
+        return client.gui.screen().children().stream().filter(ModelGrid.class::isInstance).map(ModelGrid.class::cast).findAny().orElseThrow();
+    }
+
+    private static List<String> models(ClientGameTestContext context) {
+        return context.computeOnClient(client -> models(client).getModels());
+    }
+
+    /** Whether a cell of the grid looks the same a moment later. */
+    private static boolean sameCells(ClientGameTestContext context, int index) {
+        final int[] cell = context.computeOnClient(client -> {
+            final int scale = client.getWindow().getGuiScale();
+            return new int[]{(models(client).screenX(index) + 2) * scale, (models(client).screenY(index) + 2) * scale, 34 * scale};
+        });
+        final List<Integer> looks = new ArrayList<>();
+        for (int look = 0; look < 2; look++) {
+            try {
+                looks.add(Arrays.hashCode(ImageIO.read(context.takeScreenshot("cell-" + index).toFile()).getRGB(cell[0], cell[1], cell[2], cell[2], null, 0, cell[2])));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            context.waitTicks(7);
+        }
+        return looks.getFirst().equals(looks.getLast());
     }
 
     private AimModel shown(ClientGameTestContext context) {

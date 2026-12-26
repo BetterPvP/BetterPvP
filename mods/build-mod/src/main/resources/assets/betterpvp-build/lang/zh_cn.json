@@ -137,5 +137,10 @@
   "betterpvp-build.models.place": "放置",
   "betterpvp-build.models.animations": "动画",
   "betterpvp-build.models.still": "没有动画",
+  "betterpvp-build.models.browse": "查看全部",
+  "betterpvp-build.models.effects": "特效",
+  "betterpvp-build.models.pause": "暂停动画",
+  "betterpvp-build.models.plain": "无",
+  "betterpvp-build.models.reset": "重置",
   "betterpvp-build.models.turn": "拖动旋转，滚动调整大小"
 }

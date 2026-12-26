@@ -35,6 +35,8 @@ class BuildModCodecTest {
                 new FindDatapoints(), new Datapoints(true, List.of("dock"), List.of(datapoint)), new PutDatapoint(1, datapoint), new DatapointChanged(datapoint),
                 new DatapointAnswer(1, "Id is missing", "id"), new RemoveDatapoint("1"), new DatapointRemoved("1"),
                 new AimModel(datapoint, 2.5), new AimModel(null, 0), new FindAnimations("lamp"), new ModelAnimations("lamp", List.of("swing")),
+                new FindModelMotion("lamp", null), new FindModelMotion("lamp", "swing"), new ModelMotion("lamp", "swing", 1.5F, 2, List.of("post"), "AA=="),
+                new FindEffects(), new Effects(List.of("smoke")),
                 new FindChoices("shown_item", "item", "sword"), new Choices("shown_item", "item", "sword", 1, List.of("iron_sword")),
                 new FindPicture("spawn"), BuildPicture.of("spawn", 5, new byte[]{1, 2}),
                 new BuildPage("spawn", 50, 51, 1, 7, "spawn", List.of(new BuildPage.Build("spawn", List.of("Mira"), true, true, 5))));
@@ -69,6 +71,27 @@ class BuildModCodecTest {
     private static StructureBlocks structure(int width, int height, int length, String blocks) {
         return (StructureBlocks) BuildModCodec.decode(BuildModCodec.encode(new StructureBlocks("ship1", width, height, length, 0, 1, 0, 90,
                 List.of("minecraft:stone"), blocks))).orElseThrow();
+    }
+
+    @Test
+    @DisplayName("how a model moves arrives as it was sent, unless it doesn't fit its bones")
+    void modelMotions() {
+        final float[] numbers = new float[2 * ModelMotion.NUMBERS];
+        numbers[3] = -1.5F;
+        numbers[19] = 64;
+        assertArrayEquals(numbers, motion(2, List.of("post"), ModelMotion.pack(numbers)).unpack().orElseThrow());
+        assertEquals(Optional.empty(), motion(3, List.of("post"), ModelMotion.pack(numbers)).unpack());
+        assertEquals(Optional.empty(), motion(2, List.of("post", "top"), ModelMotion.pack(numbers)).unpack());
+        assertEquals(Optional.empty(), motion(0, List.of("post"), ModelMotion.pack(numbers)).unpack());
+        assertEquals(Optional.empty(), motion(1 << 30, List.of("post"), ModelMotion.pack(numbers)).unpack());
+        assertEquals(Optional.empty(), motion(2, null, ModelMotion.pack(numbers)).unpack());
+        assertEquals(Optional.empty(), motion(2, List.of("post"), "%").unpack());
+        assertEquals(Optional.empty(), motion(2, List.of("post"), "AAAA").unpack());
+        assertEquals(Optional.empty(), motion(2, List.of("post"), null).unpack());
+    }
+
+    private static ModelMotion motion(int moments, List<String> bones, String places) {
+        return new ModelMotion("lamp", null, 1, moments, bones, places);
     }
 
     @Test

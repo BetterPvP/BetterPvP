@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.buildmod.protocol.Center;
 import me.mykindos.betterpvp.buildmod.protocol.Choices;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointAnswer;
+import me.mykindos.betterpvp.buildmod.protocol.Effects;
 import me.mykindos.betterpvp.buildmod.protocol.FindAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.GoTo;
@@ -66,6 +67,8 @@ final class DatapointTools {
     private final KeyMapping hideStructures = key("structures", InputConstants.KEY_J);
     private final KeyMapping finish = key("finish", InputConstants.KEY_RETURN);
     private final MapGround ground = new MapGround();
+    @Getter
+    private final ModelMotions motions = new ModelMotions();
     private boolean on;
     @Getter
     private Shape shape = Shape.POINT;
@@ -256,6 +259,7 @@ final class DatapointTools {
         saving.clear();
         reset();
         models.clear();
+        motions.clear();
         forgetChoices();
     }
 
@@ -506,6 +510,8 @@ final class DatapointTools {
             screen.show();
         } else if (Minecraft.getInstance().gui.screen() instanceof ModelScreen screen) {
             screen.show();
+        } else if (Minecraft.getInstance().gui.screen() instanceof ModelsScreen screen) {
+            screen.show();
         }
     }
 
@@ -524,6 +530,13 @@ final class DatapointTools {
         return List.of();
     }
 
+    void show(Effects effects) {
+        motions.show(effects);
+        if (Minecraft.getInstance().gui.screen() instanceof ModelsScreen screen) {
+            screen.show();
+        }
+    }
+
     boolean knowsAnimationsOf(String model) {
         return animations != null && animations.getModel().equals(model);
     }
@@ -537,6 +550,8 @@ final class DatapointTools {
         if (Minecraft.getInstance().gui.screen() instanceof PickScreen screen) {
             screen.show();
         } else if (Minecraft.getInstance().gui.screen() instanceof ModelScreen screen) {
+            screen.show();
+        } else if (Minecraft.getInstance().gui.screen() instanceof ModelsScreen screen) {
             screen.show();
         }
     }

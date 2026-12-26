@@ -15,7 +15,9 @@ import me.mykindos.betterpvp.buildmod.protocol.DatapointRemoved;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointTypeList;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.Effects;
 import me.mykindos.betterpvp.buildmod.protocol.ModelAnimations;
+import me.mykindos.betterpvp.buildmod.protocol.ModelMotion;
 import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
@@ -29,6 +31,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -94,6 +97,7 @@ public final class BuildMod implements ClientModInitializer {
             }
         });
         tools.register();
+        PictureInPictureRendererRegistry.register(context -> new FigureRenderer());
         LevelRenderEvents.COLLECT_SUBMITS.register(datapoints::drawInWorld);
         LevelRenderEvents.COLLECT_SUBMITS.register(plots::drawNames);
         LevelRenderEvents.END_MAIN.register(context -> camera.shoot(Minecraft.getInstance()));
@@ -186,6 +190,10 @@ public final class BuildMod implements ClientModInitializer {
             tools.show(choices);
         } else if (message instanceof ModelAnimations animations) {
             tools.show(animations);
+        } else if (message instanceof ModelMotion motion) {
+            tools.getMotions().show(motion);
+        } else if (message instanceof Effects effects) {
+            tools.show(effects);
         } else if (message instanceof StructureBlocks blocks) {
             datapoints.show(blocks);
         } else if (message instanceof DatapointRemoved removed) {

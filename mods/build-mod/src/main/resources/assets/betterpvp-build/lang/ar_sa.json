@@ -137,5 +137,10 @@
   "betterpvp-build.models.place": "وضع",
   "betterpvp-build.models.animations": "الحركات",
   "betterpvp-build.models.still": "لا توجد حركات",
+  "betterpvp-build.models.browse": "عرض الكل",
+  "betterpvp-build.models.effects": "المؤثرات",
+  "betterpvp-build.models.pause": "إيقاف الحركات مؤقتًا",
+  "betterpvp-build.models.plain": "بدون",
+  "betterpvp-build.models.reset": "إعادة تعيين",
   "betterpvp-build.models.turn": "اسحب لتدويره، ومرر لتغيير حجمه"
 }

@@ -137,5 +137,10 @@
   "betterpvp-build.models.place": "Letak",
   "betterpvp-build.models.animations": "Animasi",
   "betterpvp-build.models.still": "Tiada animasi",
+  "betterpvp-build.models.browse": "Lihat semua",
+  "betterpvp-build.models.effects": "Kesan",
+  "betterpvp-build.models.pause": "Jeda animasi",
+  "betterpvp-build.models.plain": "Tiada",
+  "betterpvp-build.models.reset": "Tetapkan semula",
   "betterpvp-build.models.turn": "Seret untuk memutar, tatal untuk saiz"
 }

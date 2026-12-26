@@ -137,5 +137,10 @@
   "betterpvp-build.models.place": "Postaw",
   "betterpvp-build.models.animations": "Animacje",
   "betterpvp-build.models.still": "Brak animacji",
+  "betterpvp-build.models.browse": "Wszystkie",
+  "betterpvp-build.models.effects": "Efekty",
+  "betterpvp-build.models.pause": "Wstrzymaj animacje",
+  "betterpvp-build.models.plain": "Brak",
+  "betterpvp-build.models.reset": "Resetuj",
   "betterpvp-build.models.turn": "Przeciągnij, aby obrócić, kółko zmienia rozmiar"
 }

@@ -70,8 +70,6 @@ jobs:
 
       # Only the jars the image holds
       - name: Build the suite
-        env:
-          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
         run: ./gradlew clansJars --console=plain
 
       - name: Install restic

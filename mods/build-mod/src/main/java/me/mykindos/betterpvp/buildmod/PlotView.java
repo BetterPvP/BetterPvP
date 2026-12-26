@@ -75,7 +75,7 @@ final class PlotView {
         (resizing == null ? here(client) : find(resizing)).ifPresent(structure -> {
             final AABB box = boxOf(structure);
             WorldMarks.box(box, PanelScreen.ORANGE, false);
-            if (marked != null) {
+            if (marked != null && !WorldMarks.hidden) {
                 Gizmos.rect(box.getMinPosition(), box.getMaxPosition(), Direction.valueOf(marked.name()), GizmoStyle.fill(SIDE_FILL));
             }
         });

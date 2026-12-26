@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.buildmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -24,8 +25,10 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import javax.imageio.ImageIO;
 import me.mykindos.betterpvp.buildmod.protocol.AimModel;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
+import me.mykindos.betterpvp.buildmod.protocol.BuildPicture;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.Center;
 import me.mykindos.betterpvp.buildmod.protocol.Choices;
@@ -43,6 +46,7 @@ import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
 import me.mykindos.betterpvp.buildmod.protocol.FindAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
+import me.mykindos.betterpvp.buildmod.protocol.FindPicture;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructureBlocks;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
@@ -83,6 +87,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -96,11 +101,15 @@ import net.minecraft.world.level.material.MapColor;
 public final class BuildModTest implements FabricClientGameTest {
 
     private final BlockingQueue<Object> received = new LinkedBlockingQueue<>();
+    /** Taken and asked for in between everything else. */
+    private final BlockingQueue<Object> pictures = new LinkedBlockingQueue<>();
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        ServerPlayNetworking.registerGlobalReceiver(BuildPayload.TYPE, (payload, player) ->
-                received.add(payload.read().orElseThrow()));
+        ServerPlayNetworking.registerGlobalReceiver(BuildPayload.TYPE, (payload, player) -> {
+            final Object message = payload.read().orElseThrow();
+            (message instanceof BuildPicture || message instanceof FindPicture ? pictures : received).add(message);
+        });
         ServerPlayNetworking.registerGlobalReceiver(UploadPayload.TYPE, (payload, player) ->
                 received.add(UploadPart.decode(payload.message).orElseThrow()));
 
@@ -997,18 +1006,61 @@ public final class BuildModTest implements FabricClientGameTest {
         return new Datapoint(datapoint.getId(), datapoint.getType(), datapoint.getName(), datapoint.getShape(), datapoint.getPositions(), yaw, 0, datapoint.getProperties());
     }
 
+    /** What the server gets when a menu opens in a build, without the menu and the mod's own boxes. */
+    private byte[] takePicture(ClientGameTestContext context, Consumer<Object> send) {
+        context.runOnClient(client -> client.gui.setScreen(null));
+        send.accept(new Visit(null, null));
+        final int[] at = context.computeOnClient(client -> {
+            client.player.setYRot(0);
+            client.player.setXRot(20);
+            return new int[]{client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ()};
+        });
+        send.accept(new DatapointTypeList(List.of(DatapointType.builder().id("peace").name("No fighting").group("Clans").shape(Shape.BOX).build())));
+        send.accept(new Datapoints(true, List.of(), List.of(datapoint("all", "peace", Shape.BOX, Map.of(), at, -3, 0, 4, 3, 3, 8))));
+        // Not more often than once in 5 seconds
+        context.waitTicks(110);
+        pictures.clear();
+        context.getInput().pressKey(InputConstants.KEY_T);
+        context.waitForScreen(ChatScreen.class);
+        context.waitTicks(20);
+        context.takeScreenshot("chat");
+        expect("whether the boxes are back", false, WorldMarks.hidden);
+        final BuildPicture picture = (BuildPicture) take(context, pictures);
+        expect("the world of a picture", "minecraft:overworld", picture.getBuild());
+        final byte[] jpeg = picture.bytes().orElseThrow();
+        try {
+            final BufferedImage image = ImageIO.read(new ByteArrayInputStream(jpeg));
+            expect("the size of a picture", List.of(BuildPicture.WIDTH, BuildPicture.HEIGHT), List.of(image.getWidth(), image.getHeight()));
+            Files.write(Path.of("screenshots", "picture.jpg"), jpeg);
+            // The box is blue, and so is nothing else in the lower half
+            expect("blue in the picture", 0L, IntStream.range(0, 320 * 60).map(index -> image.getRGB(index % 320, 120 + index / 320))
+                    .filter(color -> ARGB.blue(color) > ARGB.green(color) + 40).count());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        context.runOnClient(client -> client.gui.setScreen(null));
+        send.accept(new Datapoints(true, List.of(), List.of()));
+        return jpeg;
+    }
+
     /** Two hundred builds, of which the client only asks for the pages it shows. */
     private void useTheList(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
         final Consumer<Object> send = message -> server.runOnServer(running ->
                 ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(message)));
+        final byte[] picture = takePicture(context, send);
         send.accept(new OpenScreen(OpenScreen.BUILDS));
         expect("the first request", new FindBuilds("", 0), take(context));
         send.accept(page("", 0, 200));
         context.waitTicks(5);
+        expect("the pictures that show", Set.of(new FindPicture("build-0"), new FindPicture("build-4"), new FindPicture("build-8")), Set.copyOf(pictures));
+        List.of("build-0", "build-4").forEach(build -> send.accept(BuildPicture.of(build, 5, picture)));
+        send.accept(BuildPicture.of("build-8", 5, new byte[]{(byte) 0xFF, (byte) 0xD8, 0, 0}));
+        context.waitTicks(5);
+        expect("pictures that are asked for once", 3, pictures.size());
         context.takeScreenshot("builds");
         expect("requests before scrolling", List.of(), List.copyOf(received));
 
-        context.runOnClient(client -> list(client).setScrollAmount(list(client).maxScrollAmount()));
+        context.runOnClient(client -> grid(client).setScrollAmount(grid(client).maxScrollAmount()));
         expect("the request after scrolling down", new FindBuilds("", 150), take(context));
         send.accept(page("", 150, 200));
         context.waitTicks(5);
@@ -1023,17 +1075,17 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().typeChars("a");
         expect("the search", new FindBuilds("a", 0), take(context));
         send.accept(page("", 0, 200));
-        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("broken", null, false, false, false))));
-        send.accept(new BuildPage("a", 0, 0, null, List.of()));
+        send.accept(new BuildPage("a", 0, 1, 0, 1, null, List.of(new BuildPage.Build("broken", null, false, false, 0))));
+        send.accept(new BuildPage("a", 0, 0, 0, 0, null, List.of()));
         context.waitTicks(5);
         context.takeScreenshot("builds-none");
-        expect("rows without a match", 0, context.<Integer, RuntimeException>computeOnClient(client -> list(client).children().size()));
+        expect("the first without a match", null, context.computeOnClient(client -> grid(client).first()));
 
-        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false, false, false))));
+        send.accept(new BuildPage("a", 0, 1, 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false, false, 0))));
         context.waitTicks(5);
         final double[] row = context.computeOnClient(client -> {
             final double scale = client.getWindow().getGuiScale();
-            return new double[]{(list(client).getX() + 60) * scale, (list(client).getY() + 12) * scale};
+            return new double[]{(grid(client).screenX(0) + 40) * scale, (grid(client).screenY(0) + 30) * scale};
         });
         context.getInput().setCursorPos(row[0], row[1]);
         context.waitTicks(3);
@@ -1044,6 +1096,18 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         expect("the build that was clicked", new EnterBuild("castle"), take(context));
 
+        send.accept(new OpenScreen(OpenScreen.BUILDS));
+        take(context);
+        send.accept(page("", 0, 40));
+        context.waitTicks(5);
+        context.getInput().pressKey(InputConstants.KEY_TAB);
+        context.getInput().pressKey(InputConstants.KEY_RIGHT);
+        context.getInput().pressKey(InputConstants.KEY_DOWN);
+        context.getInput().pressKey(InputConstants.KEY_DOWN);
+        context.waitTicks(3);
+        context.takeScreenshot("builds-keys");
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        expect("the build that the arrow keys came to", new EnterBuild("build-5"), take(context));
         send.accept(new OpenScreen(OpenScreen.BUILDS));
         take(context);
         send.accept(page("", 0, 40));
@@ -1061,7 +1125,7 @@ public final class BuildModTest implements FabricClientGameTest {
         context.waitTicks(5);
         context.takeScreenshot("build-to-copy");
         context.runOnClient(client -> client.gui.screen().mouseClicked(new MouseButtonEvent(
-                list(client).getX() + 60, list(client).getY() + 12, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
+                grid(client).screenX(0) + 40, grid(client).screenY(0) + 30, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
         context.waitTicks(3);
         context.takeScreenshot("new-build-copy");
         press(context, "Create");
@@ -1412,17 +1476,21 @@ public final class BuildModTest implements FabricClientGameTest {
     }
 
     private static BuildPage page(String search, int offset, int total) {
-        return new BuildPage(search, offset, total, "build-7", IntStream.range(offset, Math.min(offset + 50, total))
-                .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : List.of(), index % 5 == 0, index % 3 == 0, index == 1))
+        return new BuildPage(search, offset, total, 5, total, "build-7", IntStream.range(offset, Math.min(offset + 50, total))
+                .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : index == 2 ? List.of("WWWWWWWWWWWWWWWW", "Ada") : List.of(), index < 5, index == 1, index % 4 == 0 ? 5 : 0))
                 .toList());
     }
 
-    private static BuildsList list(Minecraft client) {
-        return client.gui.screen().children().stream().filter(BuildsList.class::isInstance).map(BuildsList.class::cast)
+    private static BuildGrid grid(Minecraft client) {
+        return client.gui.screen().children().stream().filter(BuildGrid.class::isInstance).map(BuildGrid.class::cast)
                 .findAny().orElseThrow();
     }
 
     private Object take(ClientGameTestContext context) {
+        return take(context, received);
+    }
+
+    private static Object take(ClientGameTestContext context, BlockingQueue<Object> received) {
         context.waitFor(client -> !received.isEmpty());
         return received.remove();
     }

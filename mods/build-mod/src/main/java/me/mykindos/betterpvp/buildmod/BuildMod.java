@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
+import me.mykindos.betterpvp.buildmod.protocol.BuildPicture;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.Choices;
 import me.mykindos.betterpvp.buildmod.protocol.DatapointAnswer;
@@ -38,6 +39,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -60,6 +62,8 @@ public final class BuildMod implements ClientModInitializer {
     private final PlotView plots = new PlotView();
     private final DatapointView datapoints = new DatapointView();
     private final DatapointTools tools = new DatapointTools(datapoints);
+    private final BuildCamera camera = new BuildCamera();
+    private final BuildAlbum album = new BuildAlbum();
     ModUpdates updates;
     private List<Buttons.Button> buttons = List.of();
     /** The uploaded world the player looks around in. */
@@ -86,11 +90,13 @@ public final class BuildMod implements ClientModInitializer {
                 NoclipMode.tick(client);
                 tools.tick(client);
                 datapoints.tick(client);
+                camera.tick(client);
             }
         });
         tools.register();
         LevelRenderEvents.COLLECT_SUBMITS.register(datapoints::drawInWorld);
         LevelRenderEvents.COLLECT_SUBMITS.register(plots::drawNames);
+        LevelRenderEvents.END_MAIN.register(context -> camera.shoot(Minecraft.getInstance()));
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("betterpvp-build", "visit"), (graphics, delta) -> {
             if (visiting != null) {
                 extractVisit(graphics, visiting.getName());
@@ -98,6 +104,10 @@ public final class BuildMod implements ClientModInitializer {
             extractNotice(graphics, visiting == null ? 2 : 40);
         });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            // Datapoints are only sent in a build
+            if ((screen instanceof PauseScreen || screen instanceof ChatScreen) && client.level != null && datapoints.isIn(client.level)) {
+                camera.aim();
+            }
             if (screen instanceof PauseScreen menu && menu.showsPauseMenu()) {
                 addButtons(screen);
                 // The menu blurs the one behind it
@@ -123,6 +133,8 @@ public final class BuildMod implements ClientModInitializer {
         plots.clear();
         datapoints.clear();
         tools.clear();
+        camera.cancel();
+        album.clear();
         NoclipMode.set(false);
         outbox.clear();
     }
@@ -138,11 +150,13 @@ public final class BuildMod implements ClientModInitializer {
         } else if (updates.isOff()) {
             return;
         } else if (message instanceof OpenScreen open && OpenScreen.BUILDS.equals(open.getScreen())) {
-            client.gui.setScreen(BuildsScreen.toEnter());
+            client.gui.setScreen(BuildsScreen.toEnter(album));
         } else if (message instanceof OpenScreen open && OpenScreen.NEW_BUILD.equals(open.getScreen()) && visiting != null) {
-            client.gui.setScreen(new NewBuildScreen(null, visiting.getId(), visiting.getId(), visiting.getName()));
+            client.gui.setScreen(new NewBuildScreen(album, null, visiting.getId(), visiting.getId(), visiting.getName()));
         } else if (message instanceof BuildPage page && client.gui.screen() instanceof BuildsScreen builds) {
             builds.show(page);
+        } else if (message instanceof BuildPicture picture) {
+            album.show(picture);
         } else if (message instanceof OpenScreen open && OpenScreen.UPLOADS.equals(open.getScreen())) {
             client.gui.setScreen(new UploadsScreen(outbox));
         } else if (message instanceof PublishOptions options && PublishScreen.isUsable(options)) {

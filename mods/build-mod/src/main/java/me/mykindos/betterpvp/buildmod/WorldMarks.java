@@ -20,6 +20,8 @@ import net.minecraft.world.phys.Vec3;
 @UtilityClass
 class WorldMarks {
 
+    /** Set while a picture of the build is taken. */
+    boolean hidden;
     private static final float LINE = 3;
     /** The dark edge that a line keeps on both sides. */
     private static final float EDGE = 2.5F;
@@ -30,11 +32,17 @@ class WorldMarks {
     private static final int PADDING = 2;
 
     static void box(AABB box, int color, boolean filled) {
+        if (hidden) {
+            return;
+        }
         Gizmos.cuboid(box, GizmoStyle.stroke(PanelScreen.EDGE, LINE + 2 * EDGE));
         Gizmos.cuboid(new AABB(closer(box.getMinPosition()), closer(box.getMaxPosition())), filled ? GizmoStyle.strokeAndFill(color, LINE, color & 0xFFFFFF | INSIDE) : GizmoStyle.stroke(color, LINE));
     }
 
     static void arrow(Vec3 from, Vec3 to, int color) {
+        if (hidden) {
+            return;
+        }
         Gizmos.arrow(from, to, PanelScreen.EDGE, LINE + 2 * EDGE);
         Gizmos.arrow(closer(from), closer(to), color, LINE);
     }
@@ -46,6 +54,9 @@ class WorldMarks {
 
     /** Draws names through everything, the nearest over the others. */
     static void labels(LevelRenderContext context, List<Label> labels) {
+        if (hidden) {
+            return;
+        }
         final CameraRenderState camera = context.levelState().cameraRenderState;
         final Font font = Minecraft.getInstance().font;
         final List<Label> farthestFirst = labels.stream().sorted(Comparator.comparingDouble((Label label) -> label.at.distanceToSqr(camera.pos)).reversed()).toList();

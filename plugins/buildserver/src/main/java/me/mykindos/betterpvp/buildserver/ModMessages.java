@@ -4,15 +4,18 @@ import dev.brauw.mapper.session.event.RegionsSavedEvent;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.AimModel;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
+import me.mykindos.betterpvp.buildmod.protocol.BuildPicture;
 import me.mykindos.betterpvp.buildmod.protocol.Buttons;
 import me.mykindos.betterpvp.buildmod.protocol.Center;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
@@ -25,6 +28,7 @@ import me.mykindos.betterpvp.buildmod.protocol.FindAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.FindDatapoints;
+import me.mykindos.betterpvp.buildmod.protocol.FindPicture;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructureBlocks;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
@@ -51,6 +55,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 
 /** Talks to the build mod of builders. A visitor's mod gets no answer, so it shows nothing. */
@@ -78,13 +83,14 @@ class ModMessages implements PluginMessageListener, Listener {
     private final Movement movement;
     private final PlacedModels models;
     private final StructurePreviews previews;
+    private final BuildRecords records;
 
     @Inject
     ModMessages(BuildServerPlugin plugin, Builds builds, LivePlaces live, BuildEntrance entrance, UploadReceiver receiver,
                 UploadLibrary library, Clipboards clipboards, Visits visits, Publisher publisher,
                 StructureWorlds structures, StructureList structureList, StructurePublisher structurePublisher,
                 PlotEditor plotEditor, DatapointCatalog datapointCatalog, DatapointEditor datapoints, PropertyValues values,
-                Movement movement, PlacedModels models, StructurePreviews previews) {
+                Movement movement, PlacedModels models, StructurePreviews previews, BuildRecords records) {
         this.plugin = plugin;
         this.builds = builds;
         this.live = live;
@@ -104,6 +110,7 @@ class ModMessages implements PluginMessageListener, Listener {
         this.movement = movement;
         this.models = models;
         this.previews = previews;
+        this.records = records;
     }
 
     void register() {
@@ -123,6 +130,7 @@ class ModMessages implements PluginMessageListener, Listener {
                 send(player, new DatapointTypeList(datapointCatalog.getTypes()));
                 datapoints.show(player);
                 sendButtons(player);
+                records.visited(player.getWorld());
             }
             case FindDatapoints find -> datapoints.show(player);
             case PutDatapoint put -> datapoints.put(player, put);
@@ -151,6 +159,8 @@ class ModMessages implements PluginMessageListener, Listener {
             case Press press when Press.EDIT_HERE.equals(press.getAction()) && visits.uploadOf(player.getWorld()).isPresent() ->
                     send(player, new OpenScreen(OpenScreen.NEW_BUILD));
             case FindBuilds find when find.getSearch() != null -> find(player, find.getSearch(), Math.max(0, find.getOffset()));
+            case BuildPicture picture -> records.keep(player, picture);
+            case FindPicture find when find.getBuild() != null && records.pictureOf(find.getBuild()) != null -> send(player, records.pictureOf(find.getBuild()));
             case EnterBuild enter when enter.getName() != null -> entrance.open(player, enter.getName());
             case CreateBuild create when create.getName() != null -> entrance.create(player, create.getName(), create.getFrom());
             case FindUploads find -> findUploads(player);
@@ -167,10 +177,20 @@ class ModMessages implements PluginMessageListener, Listener {
         if (!Builders.isBuilder(player)) {
             return;
         }
+        records.visited(event.getFrom());
+        records.visited(player.getWorld());
         datapoints.show(player);
         // One button is only there in the world of a set of structures
         if (structures.find(player.getWorld()).isPresent() != structures.find(event.getFrom()).isPresent()) {
             sendButtons(player);
+        }
+    }
+
+    /** Before {@link Autosave} saves it. */
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        if (Builders.isBuilder(event.getPlayer())) {
+            records.visited(event.getPlayer().getWorld());
         }
     }
 
@@ -238,15 +258,19 @@ class ModMessages implements PluginMessageListener, Listener {
         });
     }
 
+    /** What is live comes first, and then what was opened last. The names are in order already. */
     private BuildPage page(Player viewer, Collection<String> names, String search, int offset) {
         final String wanted = search.toLowerCase(Locale.ROOT);
-        final List<String> found = names.stream().filter(name -> name.toLowerCase(Locale.ROOT).contains(wanted)).toList();
         final Map<String, List<String>> people = plugin.getServer().getOnlinePlayers().stream()
                 .filter(player -> BuildNames.of(player.getWorld()).isPresent())
                 .collect(Collectors.groupingBy(player -> BuildNames.of(player.getWorld()).orElseThrow(),
                         Collectors.mapping(Player::getName, Collectors.toList())));
-        return new BuildPage(search, offset, found.size(), hereOf(viewer), found.stream().skip(offset).limit(PAGE)
-                .map(name -> new BuildPage.Build(name, people.getOrDefault(name, List.of()), live.getBuilds().contains(name), live.isPublished(name), structures.find(name).isPresent()))
+        final Set<String> isLive = live.getBuilds();
+        final List<String> found = names.stream()
+                .filter(name -> Stream.concat(Stream.of(name), people.getOrDefault(name, List.of()).stream()).anyMatch(text -> text.toLowerCase(Locale.ROOT).contains(wanted)))
+                .sorted(Comparator.comparing((String name) -> !isLive.contains(name)).thenComparing(records::openedAt, Comparator.reverseOrder())).toList();
+        return new BuildPage(search, offset, found.size(), (int) found.stream().filter(isLive::contains).count(), found.hashCode(), hereOf(viewer), found.stream().skip(offset).limit(PAGE)
+                .map(name -> new BuildPage.Build(name, people.getOrDefault(name, List.of()), isLive.contains(name), structures.find(name).isPresent(), records.picturedAt(name)))
                 .toList());
     }
 

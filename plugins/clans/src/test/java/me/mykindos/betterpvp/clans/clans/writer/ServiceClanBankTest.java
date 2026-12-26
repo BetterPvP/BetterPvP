@@ -55,7 +55,7 @@ class ServiceClanBankTest {
         manager = harness.getComponent().clanManager();
         bus = new LocalMessageBus(() -> "test");
         service = new FakeService();
-        final ServiceLedger ledger = new ServiceLedger(service, Runnable::run, bus, account -> null);
+        final ServiceLedger ledger = new ServiceLedger(service, this::oneAtATime, bus, account -> null);
         bank = WriterFixtures.serviceClanBank(harness.getPlugin(), ledger, manager);
         clan = new Clan(7);
         clan.setName("Wolves");
@@ -133,6 +133,14 @@ class ServiceClanBankTest {
         bus.subscribe("test.delivered", message -> reached.set(true));
         bus.publish(BusMessage.of("test.delivered", Map.of()));
         harness.await(reached::get);
+    }
+
+    /**
+     * Stands in for the main thread. The bus delivers the ledger's own announcements on another thread, and a balance
+     * is only safe when they and the answers to postings never run at the same time.
+     */
+    private synchronized void oneAtATime(Runnable task) {
+        task.run();
     }
 
     private Movement fromClan(long amount) {

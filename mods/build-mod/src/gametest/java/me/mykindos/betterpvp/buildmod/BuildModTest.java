@@ -1441,23 +1441,26 @@ public final class BuildModTest implements FabricClientGameTest {
 
     /** Five buttons under those of the game, also in the smallest window it scales for. */
     private static void seeMenu(ClientGameTestContext context) {
-        for (int height : new int[]{1080, 480}) {
-            context.getInput().resizeWindow(height == 1080 ? 1920 : 640, height);
-            context.waitTicks(3);
-            context.runOnClient(client -> {
-                client.gui.setScreen(new PauseScreen(true));
-                final Screen menu = client.gui.screen();
-                final List<IconButton> ours = Screens.getWidgets(menu).stream().filter(IconButton.class::isInstance).map(IconButton.class::cast).toList();
-                final int above = Screens.getWidgets(menu).stream().filter(widget -> !(widget instanceof IconButton)).mapToInt(AbstractWidget::getBottom).max().orElseThrow();
-                if (ours.isEmpty() || ours.stream().anyMatch(button -> button.getY() < above || button.getBottom() > menu.height)) {
-                    throw new AssertionError("The buttons aren't between %d and %d".formatted(above, menu.height));
-                }
-            });
-            context.takeScreenshot("escape-menu-" + height);
-            context.runOnClient(client -> client.gui.setScreen(null));
-        }
+        seeMenuAt(context, 1920, 1080);
+        seeMenuAt(context, 640, 480);
         context.getInput().resizeWindow(1920, 1080);
         context.waitTicks(3);
+    }
+
+    private static void seeMenuAt(ClientGameTestContext context, int width, int height) {
+        context.getInput().resizeWindow(width, height);
+        context.waitTicks(3);
+        context.runOnClient(client -> {
+            client.gui.setScreen(new PauseScreen(true));
+            final Screen menu = client.gui.screen();
+            final List<IconButton> ours = Screens.getWidgets(menu).stream().filter(IconButton.class::isInstance).map(IconButton.class::cast).toList();
+            final int above = Screens.getWidgets(menu).stream().filter(widget -> !(widget instanceof IconButton)).mapToInt(AbstractWidget::getBottom).max().orElseThrow();
+            if (ours.isEmpty() || ours.stream().anyMatch(button -> button.getY() < above || button.getBottom() > menu.height)) {
+                throw new AssertionError("The buttons aren't between %d and %d".formatted(above, menu.height));
+            }
+        });
+        context.takeScreenshot("escape-menu-" + height);
+        context.runOnClient(client -> client.gui.setScreen(null));
     }
 
     static void hover(ClientGameTestContext context, int index) {

@@ -9,9 +9,9 @@ import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 
 /**
  * The cannon item and what happens to a cannon once it is placed: aiming, loading, firing and breaking. Built only
- * where ModelEngine, which draws the cannons, is installed.
+ * where Golem, which draws the cannons, is installed.
  */
-@PluginAdapter("ModelEngine")
+@PluginAdapter("Golem")
 public final class CannonsFeature extends BaseFeature {
 
     private final CannonFactory factory;

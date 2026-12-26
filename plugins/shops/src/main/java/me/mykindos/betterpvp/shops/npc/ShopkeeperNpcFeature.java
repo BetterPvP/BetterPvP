@@ -8,7 +8,7 @@ import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
  * Shopkeeper NPCs spawned at the main world's {@code shops:<type>} data points.
  */
 @PluginAdapter("Mapper")
-@PluginAdapter("ModelEngine")
+@PluginAdapter("Golem")
 public final class ShopkeeperNpcFeature extends BaseFeature {
 
     private final ShopsSceneContent sceneContent;

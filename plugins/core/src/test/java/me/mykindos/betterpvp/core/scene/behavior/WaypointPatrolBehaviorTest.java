@@ -1,6 +1,11 @@
 package me.mykindos.betterpvp.core.scene.behavior;
 
 import com.destroystokyo.paper.entity.ai.MobGoals;
+import dev.brauw.golem.api.Act;
+import dev.brauw.golem.api.ShownModel;
+import dev.brauw.golem.api.Wearer;
+import me.mykindos.betterpvp.core.models.Clips;
+import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
 import me.mykindos.betterpvp.core.scene.npc.NPC;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -22,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -73,6 +79,26 @@ class WaypointPatrolBehaviorTest {
         patrol.stop();
         verify(mob).setAI(false);
         assertEquals(1, navigator.stops);
+    }
+
+    @Test
+    @DisplayName("a model walks and stands with the patrol's clips, and one of its own stays without")
+    void modelsGetTheClips() {
+        final ShownModel model = mock(ShownModel.class);
+        final Wearer wearer = mock(Wearer.class);
+        when(wearer.getModels()).thenReturn(List.of(model));
+        final ModeledNPC modeled = mock(ModeledNPC.class);
+        when(modeled.isInitialized()).thenReturn(true);
+        when(modeled.getEntity()).thenReturn(mob);
+        when(modeled.getWearer()).thenReturn(wearer);
+        final List<Waypoint> route = List.of(new Waypoint(at(10, 0)), new Waypoint(at(20, 0)));
+
+        new WaypointPatrolBehavior(modeled, route, PatrolMode.CIRCULAR, 1.0, "stroll", null).navigator(navigator).start();
+        verify(model).setAct(Act.WALK, Clips.loop("stroll", 0.2));
+        verify(model, never()).setAct(eq(Act.IDLE), any());
+
+        new WaypointPatrolBehavior(modeled, route, PatrolMode.CIRCULAR, 1.0, null, "rest").navigator(navigator).start();
+        verify(model).setAct(Act.IDLE, Clips.loop("rest", 0.2));
     }
 
     @Test

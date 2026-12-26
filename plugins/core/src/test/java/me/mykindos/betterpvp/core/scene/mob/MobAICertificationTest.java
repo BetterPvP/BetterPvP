@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.scene.mob;
 
-import com.ticxo.modelengine.api.animation.property.IAnimationProperty;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture.TestMob;
 import me.mykindos.betterpvp.core.scene.mob.ai.AIControl;
 import me.mykindos.betterpvp.core.scene.mob.ai.AIController;
@@ -88,11 +87,11 @@ class MobAICertificationTest {
         final TestMob mob = fixture.spawn("knight", created -> created.getAi().add(component));
         fixture.watcher();
         mob.tick();
-        when(fixture.handler.isPlayingAnimation("death")).thenReturn(true);
+        fixture.nowPlaying("death");
         tick(mob, 3);
         assertFalse(component.isRunning());
 
-        when(fixture.handler.isPlayingAnimation("death")).thenReturn(false);
+        fixture.nowPlaying();
         mob.tick();
 
         assertTrue(mob.isActive());
@@ -232,23 +231,6 @@ class MobAICertificationTest {
     }
 
     @Test
-    void ac7_stoppingAHeldClipBlendsItOutOverAFifthOfASecond() {
-        final TestMob mob = fixture.spawn("knight", created -> {
-            created.setAnimation(MobAnimation.IDLE, "idle");
-            created.setAnimation(MobAnimation.WALK, "walk");
-        });
-        final IAnimationProperty walk = mock(IAnimationProperty.class);
-        when(fixture.handler.getAnimation("walk")).thenReturn(walk);
-        mob.getAnimations().play(MobAnimation.WALK);
-
-        mob.getAnimations().play(MobAnimation.IDLE);
-
-        final InOrder order = inOrder(walk, fixture.handler);
-        order.verify(walk).setLerpOutTime(0.2);
-        order.verify(fixture.handler).stopAnimation("walk");
-    }
-
-    @Test
     void ac7_aHeldClipThatIsNoLongerPlayingIsStillStopped() {
         final TestMob mob = fixture.spawn("knight", created -> {
             created.setAnimation(MobAnimation.IDLE, "idle");
@@ -258,6 +240,6 @@ class MobAICertificationTest {
 
         assertDoesNotThrow(() -> mob.getAnimations().play(MobAnimation.IDLE));
 
-        verify(fixture.handler).stopAnimation("walk");
+        verify(fixture.animations).stop("walk");
     }
 }

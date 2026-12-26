@@ -1,19 +1,21 @@
 package me.mykindos.betterpvp.core.scene.behavior;
 
-import com.ticxo.modelengine.api.model.ActiveModel;
-import me.mykindos.betterpvp.core.scene.HasModeledEntity;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
+import dev.brauw.golem.api.Play;
+import dev.brauw.golem.api.ShownModel;
+import dev.brauw.golem.api.Wearer;
+import me.mykindos.betterpvp.core.models.Clips;
+import me.mykindos.betterpvp.core.scene.HasModels;
 
 import java.util.List;
 
 /**
- * Plays a sequence of ModelEngine animations on a modeled scene entity at a fixed interval.
+ * Plays a sequence of animations on a modeled scene entity at a fixed interval.
  * <p>
  * Each tick the behaviour checks whether enough time has elapsed since the last animation
  * was played. If so, it advances to the next animation in the sequence (wrapping back to
- * the first after the last) and plays it on all {@link ActiveModel}s attached to the entity.
+ * the first after the last) and plays it on all models the entity wears.
  * <p>
- * Works on any entity implementing {@link HasModeledEntity}
+ * Works on any entity implementing {@link HasModels}
  * ({@link me.mykindos.betterpvp.core.scene.npc.ModeledNPC} or
  * {@link me.mykindos.betterpvp.core.scene.prop.ModeledProp}).
  *
@@ -26,7 +28,7 @@ import java.util.List;
  */
 public class AnimationSequenceBehavior implements SceneBehavior {
 
-    private final HasModeledEntity owner;
+    private final HasModels owner;
     private final List<String> sequence;
     private final long intervalMs;
 
@@ -38,7 +40,7 @@ public class AnimationSequenceBehavior implements SceneBehavior {
      * @param sequence   Ordered list of animation IDs to cycle through.
      * @param intervalMs Milliseconds between each animation step.
      */
-    public AnimationSequenceBehavior(HasModeledEntity owner, List<String> sequence, long intervalMs) {
+    public AnimationSequenceBehavior(HasModels owner, List<String> sequence, long intervalMs) {
         if (sequence.isEmpty()) throw new IllegalArgumentException("Animation sequence must not be empty");
         this.owner = owner;
         this.sequence = List.copyOf(sequence);
@@ -50,12 +52,12 @@ public class AnimationSequenceBehavior implements SceneBehavior {
         if (System.currentTimeMillis() - lastPlayed < intervalMs) return;
         lastPlayed = System.currentTimeMillis();
 
-        final var modeledEntity = owner.getModeledEntity();
-        if (modeledEntity == null) return;
+        final Wearer wearer = owner.getWearer();
+        if (wearer == null) return;
 
-        final String animationId = sequence.get(index);
-        for (ActiveModel model : modeledEntity.getModels().values()) {
-            ModelEngineHelper.playAnimation(model, animationId);
+        final Play play = Clips.of(sequence.get(index), 0, 0, 1, true);
+        for (ShownModel model : wearer.getModels()) {
+            model.getAnimations().play(play);
         }
         index = (index + 1) % sequence.size();
     }

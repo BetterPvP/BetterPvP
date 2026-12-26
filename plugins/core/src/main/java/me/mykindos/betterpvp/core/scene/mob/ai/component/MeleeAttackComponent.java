@@ -1,14 +1,14 @@
 package me.mykindos.betterpvp.core.scene.mob.ai.component;
 
-import com.ticxo.modelengine.api.animation.property.IAnimationProperty;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.ModeledEntity;
+import dev.brauw.golem.api.PlayingAnimation;
+import dev.brauw.golem.api.ShownModel;
+import dev.brauw.golem.api.Wearer;
 import jakarta.inject.Provider;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptHandler;
+import me.mykindos.betterpvp.core.scene.behavior.ModelScriptDispatcher;
+import me.mykindos.betterpvp.core.scene.behavior.ModelScriptHandler;
 import me.mykindos.betterpvp.core.scene.mob.SceneMob;
 import me.mykindos.betterpvp.core.scene.mob.ai.AIComponent;
 import me.mykindos.betterpvp.core.scene.mob.ai.AIControl;
@@ -89,7 +89,7 @@ public class MeleeAttackComponent implements AIComponent {
     @Range(from = 0, to = Long.MAX_VALUE)
     private long windupMillis = 0L;
     /**
-     * If set, the strike lands when the attack animation fires the ModelEngine script keyframe
+     * If set, the strike lands when the attack animation fires the script keyframe
      * {@code betterpvp:<strikeKeyframe>} rather than on the {@link #windupMillis} timer. {@code null}
      * (the default) uses the timer. Lets a slow swing connect on the exact frame the model "hits".
      */
@@ -104,16 +104,16 @@ public class MeleeAttackComponent implements AIComponent {
     /** When the current swing began, for the {@link #windupMillis} timer. */
     private long swingStartMillis = 0L;
     /** Keyframe handlers registered with the dispatcher while active (one per model). */
-    private final List<ModelEngineScriptHandler> scriptHandlers = new ArrayList<>();
+    private final List<ModelScriptHandler> scriptHandlers = new ArrayList<>();
     /** The keyframe dispatcher, only asked for once the mob has a model. */
-    private final Provider<ModelEngineScriptDispatcher> dispatcher;
+    private final Provider<ModelScriptDispatcher> dispatcher;
 
-    public MeleeAttackComponent(SceneMob mob, Provider<ModelEngineScriptDispatcher> dispatcher,
+    public MeleeAttackComponent(SceneMob mob, Provider<ModelScriptDispatcher> dispatcher,
                                 DamageEventProcessor damageEventProcessor) {
         this(mob, System::currentTimeMillis, dispatcher, damageEventProcessor);
     }
 
-    public MeleeAttackComponent(SceneMob mob, LongSupplier clock, Provider<ModelEngineScriptDispatcher> dispatcher,
+    public MeleeAttackComponent(SceneMob mob, LongSupplier clock, Provider<ModelScriptDispatcher> dispatcher,
                                 DamageEventProcessor damageEventProcessor) {
         this.mob = mob;
         this.clock = clock;
@@ -228,20 +228,20 @@ public class MeleeAttackComponent implements AIComponent {
 
     /** Registers a keyframe handler per active model so {@code betterpvp:<strikeKeyframe>} lands the hit. */
     private void registerScriptHandlers() {
-        final ModeledEntity modeled = mob.getModeledEntity();
-        if (modeled == null) {
+        final Wearer wearer = mob.getWearer();
+        if (wearer == null) {
             return;
         }
-        final ModelEngineScriptDispatcher dispatcher = this.dispatcher.get();
-        for (ActiveModel model : modeled.getModels().values()) {
-            final ModelEngineScriptHandler handler = new ModelEngineScriptHandler() {
+        final ModelScriptDispatcher dispatcher = this.dispatcher.get();
+        for (ShownModel model : wearer.getModels()) {
+            final ModelScriptHandler handler = new ModelScriptHandler() {
                 @Override
-                public ActiveModel getModel() {
+                public ShownModel getModel() {
                     return model;
                 }
 
                 @Override
-                public void onScript(IAnimationProperty property, String script) {
+                public void onScript(PlayingAnimation playing, String script) {
                     if (script.equals(strikeKeyframe) && pendingTarget != null) {
                         strike();
                     }

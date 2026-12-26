@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.supplycrate;
 
+import dev.brauw.golem.api.ModelClickEvent;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import com.ticxo.modelengine.api.events.BaseEntityInteractEvent;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -11,7 +11,6 @@ import org.bukkit.Sound;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.inventory.EquipmentSlot;
 
 import java.util.Iterator;
 import java.util.Optional;
@@ -29,13 +28,13 @@ public class SupplyCrateListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onRightClick(BaseEntityInteractEvent event) {
-        if (event.isSecondary() || event.getSlot() != EquipmentSlot.HAND || event.getAction() != BaseEntityInteractEvent.Action.INTERACT) {
+    public void onRightClick(ModelClickEvent event) {
+        if (event.isHit()) {
             return;
         }
 
         final Optional<SupplyCrate> supplyCrateOptional = controller.getSupplyCrates().stream()
-                .filter(stored -> stored.getBackingEntity() == event.getBaseEntity())
+                .filter(stored -> stored.getModel().equals(event.getModel()))
                 .findFirst();
         if (supplyCrateOptional.isEmpty()) {
             return; // Not a supply crate

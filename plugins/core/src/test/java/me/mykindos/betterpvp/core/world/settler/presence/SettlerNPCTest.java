@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
@@ -96,9 +95,9 @@ class SettlerNPCTest {
         final Location first = lastTrip();
 
         fixture.moveBodyTo(first);
-        clearInvocations(fixture.pathfinder, fixture.handler);
+        clearInvocations(fixture.pathfinder, fixture.animations);
         tick(mob, 1);
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("idle"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("idle"));
 
         fixture.advance(4_999);
         tick(mob, 5);

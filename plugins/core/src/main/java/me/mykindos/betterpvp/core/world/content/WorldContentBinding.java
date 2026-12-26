@@ -24,7 +24,7 @@ public class WorldContentBinding {
     Supplier<List<WorldContent>> content;
 
     /**
-     * Holds the content back until ModelEngine has registered its models, and applies it again every time it does, so
+     * Holds the content back until Golem has read its models, and applies it again every time it does, so
      * anything wearing a model never spawns without one.
      */
     @With

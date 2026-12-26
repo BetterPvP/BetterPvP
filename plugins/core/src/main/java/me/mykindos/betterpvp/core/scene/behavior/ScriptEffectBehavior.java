@@ -1,15 +1,14 @@
 package me.mykindos.betterpvp.core.scene.behavior;
 
-import com.ticxo.modelengine.api.animation.property.IAnimationProperty;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.bone.ModelBone;
+import dev.brauw.golem.api.PlayingAnimation;
+import dev.brauw.golem.api.ShownBone;
+import dev.brauw.golem.api.ShownModel;
+import dev.brauw.golem.format.Bone;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.scene.SceneEntity;
 import me.mykindos.betterpvp.core.scene.effect.SceneEffect;
 import me.mykindos.betterpvp.core.scene.effect.SceneEffectRegistry;
 import me.mykindos.betterpvp.core.scene.effect.ScriptSpec;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.util.Vector;
@@ -23,7 +22,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Plays sounds and particles authored as ModelEngine script keyframes, so an animator can add a
+ * Plays sounds and particles authored as script keyframes, so an animator can add a
  * footstep or a spark without touching Java.
  * <p>
  * Attach it once and every {@code betterpvp:<kind>;<params>} instruction on the model's animations
@@ -37,8 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * }</pre>
  *
  * <h3>Where an effect happens</h3>
- * ModelEngine's script keyframes live on the animation's global timeline - {@code null} is passed
- * where a bone would be - so there is no owning bone to read. An instruction therefore names its own:
+ * Script keyframes live on the animation's global timeline, so there is no owning bone to read. An instruction therefore names its own:
  * {@code b|bone=head} anchors to that bone and follows it through the animation, and without one the
  * effect plays at the entity itself. {@code at=x,y,z} nudges it along the world axes and
  * {@code fwd=0.4} along the entity's facing.
@@ -46,18 +44,17 @@ import java.util.concurrent.ConcurrentHashMap;
  * One instruction can cover several places at once. {@code b=hand_left,hand_right} plays the effect
  * at each, and a trailing {@code *} takes every bone with that prefix - {@code b=fx_*} fires at
  * {@code fx_wheel}, {@code fx_pipe} and any anchor added to the model later, without the keyframe
- * changing. Bone names are unique per model (ModelEngine renames duplicates to their UUID), so this
+ * changing. Bone names are unique per model, so this
  * is how a repeated effect is authored. Prefixes are expanded when the instruction is first seen.
  */
 @CustomLog
-public class ScriptEffectBehavior extends ModelEngineScriptBehavior {
+public class ScriptEffectBehavior extends ModelScriptBehavior {
 
     /** Cached for instructions that are not ours, so an unknown keyframe costs one map lookup. */
     private static final Binding IGNORED = new Binding(origin -> {}, List.of(), new Vector(), 0);
 
     private final SceneEntity owner;
     private final SceneEffectRegistry registry;
-    private final Core plugin;
 
     /** Parsed instructions by their raw script string; keyframes repeat, the parse should not. */
     private final Map<String, Binding> bindings = new ConcurrentHashMap<>();
@@ -65,28 +62,23 @@ public class ScriptEffectBehavior extends ModelEngineScriptBehavior {
     /** Bone names already reported as missing, so a broken anchor is one log line, not one per frame. */
     private final Set<String> missingBones = ConcurrentHashMap.newKeySet();
 
-    ScriptEffectBehavior(@NotNull Core plugin, @NotNull SceneEntity owner, @NotNull ActiveModel model,
-                         @NotNull ModelEngineScriptDispatcher dispatcher, @NotNull SceneEffectRegistry registry) {
+    ScriptEffectBehavior(@NotNull SceneEntity owner, @NotNull ShownModel model,
+                         @NotNull ModelScriptDispatcher dispatcher, @NotNull SceneEffectRegistry registry) {
         super(model, dispatcher);
         this.owner = owner;
-        this.plugin = plugin;
         this.registry = registry;
     }
 
     @Override
-    public void onScript(IAnimationProperty property, String script) {
+    public void onScript(PlayingAnimation playing, String script) {
         final Binding binding = bindings.computeIfAbsent(script, this::bind);
         if (binding == IGNORED) {
             return;
         }
 
-        // Script keyframes fire from ModelEngine's async model tick, and both the origin lookup and
-        // the effect itself touch the world.
-        UtilServer.runTask(plugin, () -> {
-            for (Location origin : origins(binding)) {
-                binding.effect.play(origin);
-            }
-        });
+        for (Location origin : origins(binding)) {
+            binding.effect.play(origin);
+        }
     }
 
     private Binding bind(String script) {
@@ -141,14 +133,12 @@ public class ScriptEffectBehavior extends ModelEngineScriptBehavior {
     private List<String> withPrefix(String prefix) {
         final String lowered = prefix.toLowerCase(Locale.ROOT);
         final List<String> matches = new ArrayList<>();
-        for (String bone : getModel().getBones().keySet()) {
-            if (bone.toLowerCase(Locale.ROOT).startsWith(lowered)) {
-                matches.add(bone);
-            }
-        }
+        getModel().getModel().allBones().map(Bone::getId)
+                .filter(id -> id.toLowerCase(Locale.ROOT).startsWith(lowered))
+                .forEach(matches::add);
         if (matches.isEmpty()) {
             log.warn("Script keyframe anchors to '{}*', and model '{}' has no bone with that prefix",
-                    prefix, getModel().getBlueprint().getName()).submit();
+                    prefix, getModel().getModel().getName()).submit();
         }
         return matches;
     }
@@ -170,15 +160,15 @@ public class ScriptEffectBehavior extends ModelEngineScriptBehavior {
 
         final List<Location> origins = new ArrayList<>(binding.bones.size());
         for (String name : binding.bones) {
-            final ModelBone bone = getModel().getBone(name).orElse(null);
+            final Location bone = getModel().getBone(name).flatMap(ShownBone::getLocation).orElse(null);
             if (bone == null) {
                 if (missingBones.add(name)) {
                     log.warn("Script keyframe anchors to bone '{}', which model '{}' does not have",
-                            name, getModel().getBlueprint().getName()).submit();
+                            name, getModel().getModel().getName()).submit();
                 }
                 continue;
             }
-            origins.add(displace(bone.getLocation().clone(), binding, entity));
+            origins.add(displace(bone, binding, entity));
         }
         return origins;
     }

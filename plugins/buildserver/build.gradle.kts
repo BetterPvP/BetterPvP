@@ -79,7 +79,7 @@ tasks.processResources {
 tasks.test {
     useJUnitPlatform()
     // RoleJarsTest and PublishKeyTest read these, so a change to one reruns the tests
-    inputs.files(rootDir.resolve("docker/server/roles.json"), rootDir.resolve("docker/server/plugins.json"),
+    inputs.files(rootDir.resolve("docker/server/roles.json"), rootDir.resolve("settings.gradle.kts"), rootDir.resolve("docker/server/plugins.json"),
         rootDir.resolve("build.gradle.kts"),
         fileTree(rootDir.resolve("deploy")) { include("**/*.yaml", "**/*.tpl") }).withPathSensitivity(PathSensitivity.RELATIVE)
 }

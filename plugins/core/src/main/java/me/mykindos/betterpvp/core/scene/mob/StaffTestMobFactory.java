@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.core.scene.mob;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
+import me.mykindos.betterpvp.core.scene.behavior.ModelScriptDispatcher;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
@@ -15,11 +15,11 @@ import org.jetbrains.annotations.NotNull;
 @Singleton
 public class StaffTestMobFactory extends SceneObjectFactory {
 
-    private final Provider<ModelEngineScriptDispatcher> dispatcher;
+    private final Provider<ModelScriptDispatcher> dispatcher;
     private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    StaffTestMobFactory(@NotNull SceneObjectRegistry registry, Provider<ModelEngineScriptDispatcher> dispatcher,
+    StaffTestMobFactory(@NotNull SceneObjectRegistry registry, Provider<ModelScriptDispatcher> dispatcher,
                         @NotNull DamageEventProcessor damageEventProcessor) {
         super("testmob", registry);
         this.dispatcher = dispatcher;

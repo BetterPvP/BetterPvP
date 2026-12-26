@@ -5,7 +5,7 @@ import lombok.With;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** How a settler is shown: the ModelEngine model, a skin blueprint to remap it with, and the animations it plays. */
+/** How a settler is shown: the model, another model it takes its skin from, and the animations it plays. */
 @Value
 public class SettlerLook {
 

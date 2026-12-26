@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import dagger.Binds;
 import dagger.Module;
 import dagger.Provides;
+import dev.brauw.golem.api.Forma;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.chat.filter.impl.DatabaseFilterService;
@@ -41,10 +42,13 @@ import me.mykindos.betterpvp.core.world.site.SiteInstanceStore;
 import me.mykindos.betterpvp.core.world.site.SlimeWorldLoader;
 import me.mykindos.betterpvp.core.world.site.storage.DatabaseSiteStorage;
 import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
+import org.bukkit.Bukkit;
+
+import java.util.Objects;
 
 /**
  * How Dagger builds the core services that have no injected constructor: each interface from its implementation,
- * and the role gate and Agones SDK from this server's environment.
+ * the role gate and Agones SDK from this server's environment, and Golem from the services plugins register.
  */
 @Module
 interface CoreBindingsModule {
@@ -66,6 +70,12 @@ interface CoreBindingsModule {
 
     @Binds
     Excursions excursions(NetworkExcursions excursions);
+
+    /** Golem registers this when it enables, which is after Core, so it can only be asked for later. */
+    @Provides
+    static Forma forma() {
+        return Objects.requireNonNull(Bukkit.getServicesManager().load(Forma.class), "Golem isn't running, or its models module is off");
+    }
 
     @Provides
     @Singleton

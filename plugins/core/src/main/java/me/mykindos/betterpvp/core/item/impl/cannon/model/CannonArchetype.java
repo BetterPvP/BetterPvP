@@ -23,7 +23,7 @@ public class CannonArchetype {
     /** Stable id, persisted with every cannon and used as the {@code /cannon spawn} type. */
     private final @NotNull String id;
 
-    /** ModelEngine model id worn by cannons of this kind. */
+    /** Model worn by cannons of this kind. */
     @Builder.Default
     private final @NotNull String modelId = "cannon";
 

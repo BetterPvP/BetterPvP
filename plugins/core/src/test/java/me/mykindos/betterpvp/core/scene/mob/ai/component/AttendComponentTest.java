@@ -16,9 +16,6 @@ import static me.mykindos.betterpvp.core.scene.mob.MobFixture.tick;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 
@@ -81,7 +78,7 @@ class AttendComponentTest {
         assertFalse(looking.isRunning());
         verify(fixture.pathfinder, atLeastOnce()).stopPathfinding();
         verify(fixture.body, atLeastOnce()).lookAt(player.getEyeLocation());
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("idle"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("idle"));
     }
 
     @Test

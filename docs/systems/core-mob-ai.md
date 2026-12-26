@@ -6,7 +6,7 @@ Status: Approved · Last verified: 2026-10-08, 9276a60b9
 
 `core/scene/mob/` runs code-driven mobs. A `SceneMob` is an NPC whose behaviour is a stack of `AIComponent`s that
 an `AIController` arbitrates each tick, much like vanilla goals but in code we own. The body is a vanilla mob (the factory picks it) with
-its vanilla goals removed, optionally hidden under a ModelEngine model. Logical animation states map to model clips
+its vanilla goals removed, optionally hidden under a Golem model. Logical animation states map to model clips
 through providers. Settlers (`SettlerNPC`) are the one user on `camps` today.
 
 ## Main types
@@ -81,11 +81,12 @@ A `SceneMob` gets its body in one of the two ways every `SceneObject` does.
 `onInit` runs on every spawn, so a chunk-managed mob starts from scratch each time. It:
 
 1. Clears the components, target and threat, and resets the activation state.
-2. With a `modelId`, binds that ModelEngine model, turns on the hurt tint unless `damageTint` is null (red by
-   default), and hides and silences the host when it is a `Mob`.
-3. Removes every vanilla goal from the body.
-4. Makes a new `Navigator` and `AnimationController`, sets `homeAnchor` to where the body stands, and attaches the
-   sound behaviour.
+2. Removes every vanilla goal from the body, and silences it when the mob has a `modelId`.
+3. Makes a new `Navigator` and `AnimationController`, which holds IDLE from the start.
+4. With a `modelId`, puts that Golem model on the body, which hides the body, and sets the colour it flashes when hurt
+   to `damageTint` (red by default, null for none). Golem's own idle and walk are off where the mob maps clips to
+   IDLE and WALK, so one clip plays at a time. Then sets `homeAnchor` to where the body stands and attaches the sound
+   behaviour.
 5. Calls `registerComponents()`, then puts `OrderToSpotComponent` and then `AttendComponent` on top with `addFirst`.
    Attend is always highest, orders second.
 
@@ -182,7 +183,7 @@ Melee attack starts with a target and runs while it is valid. Out of reach it ch
 by `attackRange` (2.5) overlapping the target's. In reach it swings once per `cooldownMillis`, playing ATTACK and the
 ATTACK sound. After a swing it stays rooted for `freezeMillis`, which defaults to the cooldown, and 0 turns it off.
 The hit lands at once, after `windupMillis`, or when the model fires the `betterpvp:<strikeKeyframe>` script keyframe
-through `ModelEngineScriptDispatcher`. A late hit misses if the target died or left reach. Stopping drops the pending
+through `ModelScriptDispatcher`. A late hit misses if the target died or left reach. Stopping drops the pending
 hit and plays IDLE.
 
 Look at target faces the target's eyes each tick while there is one.
@@ -213,8 +214,8 @@ A one-shot state is forced, so it replays on every request and layers over the l
 status 4 (the vanilla swing) to every player tracking the body. Other unmapped states do nothing.
 
 `force(state)` restarts the clip and holds it if it loops. `play(clipId)` plays a raw clip without restarting one
-already playing, and `force(clipId)` restarts it. A clip id `blueprint:clip` plays another blueprint's clip on the bones
-both rigs have. With no model bound, clip calls do nothing and `hasModel` is false.
+already playing, and `force(clipId)` restarts it. A clip id `model:clip` plays another model's clip on the bones
+both models have. With no model bound, clip calls do nothing and `hasModel` is false.
 
 `AnimationProvider.resolve(mob, reentry)` carries the fresh-entry flag. `fixed` always returns its clip. `random`
 and `sequential` pick again only on a fresh entry and return the last pick on a refresh, so a held loop is not
@@ -254,7 +255,7 @@ From outside, `replan()` makes a mob reconsider (settlers do it when an assignme
 - A chunk-managed mob loses its whole AI state on every chunk load: pending orders, threat, rest timers and home are
   reset. Home becomes wherever the body spawns.
 - `attend` and `orderTo` do nothing before the first `onInit`, since their components do not exist yet.
-- Stopping a held clip sets its lerp-out to 0.2 s first, through the playing clip, since ModelEngine's stop call takes no blend time.
+- A clip fades out over the time it was played with, 0.2 s for held clips, since stopping it takes no time of its own.
 - Retaliate forgets an attacker it can no longer find, such as one that logged out, and drops it as the target.
 - `WanderComponent` without `rest` uses `moveTo`, which never searches again. Only `travelTo` trips recover from no
   path or a stuck body.

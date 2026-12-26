@@ -17,9 +17,9 @@ public class Compatibility {
     public static boolean ITEMS_ADDER = Bukkit.getPluginManager().getPlugin("ItemsAdder") != null;
 
     /**
-     * Whether the server is running ModelEngine
+     * Whether the server is running Golem
      */
-    public static boolean MODEL_ENGINE = Bukkit.getPluginManager().getPlugin("ModelEngine") != null;
+    public static boolean GOLEM = Bukkit.getPluginManager().getPlugin("Golem") != null;
 
 
 

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.item;
 
+import dev.brauw.golem.api.ShownModel;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -27,7 +28,9 @@ import me.mykindos.betterpvp.core.item.component.impl.TooltipSpriteComponent;
 import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.item.config.ConfigEntry;
 import me.mykindos.betterpvp.core.item.model.WeaponItem;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
+import me.mykindos.betterpvp.core.models.Clips;
+import me.mykindos.betterpvp.core.models.Models;
+import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.selector.entity.EntityFilters;
@@ -60,7 +63,7 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
 
     @Inject
     KatanaHinokami(Champions champions, EffectManager effectManager, CooldownManager cooldownManager,
-                   DamageEventProcessor damageEventProcessor) {
+                   DamageEventProcessor damageEventProcessor, Models models) {
         super(champions, translatableName("champions.item.hinokami-katana.name"), Item.model("hinokami_katana"), ItemRarity.MYTHICAL, List.of(Group.MELEE));
         this.config = Config.item(champions, this);
 
@@ -74,11 +77,11 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
                 damageEventProcessor);
         this.battoDoInteraction = new BattoDoInteraction(champions, config.fork("batto_do"), damageEventProcessor);
 
-        addBaseComponent(buildInteractions(champions, cooldownManager));
+        addBaseComponent(buildInteractions(champions, cooldownManager, models));
         addBaseComponent(TooltipSpriteComponent.of("\uE006"));
     }
 
-    private InteractionContainerComponent buildInteractions(Champions champions, CooldownManager cooldownManager) {
+    private InteractionContainerComponent buildInteractions(Champions champions, CooldownManager cooldownManager, Models models) {
         // Utility interactions
         final SoundInteraction slashSFX = SoundInteraction.of(
                 new SoundEffect(Sound.ENTITY_BLAZE_BURN, 2f, 1.4f),
@@ -87,10 +90,10 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
         final FilterInteraction meleeDamageFilter = FilterInteraction.meleeDamage();
 
         // VFX interactions
-        final VFXInteraction slashFX = createSlashVFX(champions);
-        final VFXInteraction hitFX = createHitVFX(champions);
-        final VFXInteraction hardSlashFX = createHardSlashVFX(champions);
-        final VFXInteraction battoDoFX = createBattoDoVFX(champions);
+        final VFXInteraction slashFX = createSlashVFX(champions, models);
+        final VFXInteraction hitFX = createHitVFX(champions, models);
+        final VFXInteraction hardSlashFX = createHardSlashVFX(champions, models);
+        final VFXInteraction battoDoFX = createBattoDoVFX(champions, models);
 
         // Selector for primary attack
         final SelectorInteraction slashSelector = new SelectorInteraction(this::slashDamage);
@@ -129,43 +132,45 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
                 .build();
     }
 
-    private VFXInteraction createSlashVFX(Champions champions) {
-        final VFXInteraction vfx = new VFXInteraction(champions, "lsi_kaen_slash", 15L);
+    private VFXInteraction createSlashVFX(Champions champions, Models models) {
+        final VFXInteraction vfx = new VFXInteraction(champions, models, "lsi_kaen_slash", 15L);
         vfx.setLocationMutator((actor, context) ->
                 actor.getEntity().getLocation().add(actor.getEntity().getLocation().getDirection().multiply(0.5)));
         vfx.setModelConsumer(model ->
-                ModelEngineHelper.randomAnimation(model, "slash_1", "slash_2", "slash_3", "slash_4"));
+                playAnimation(model, "slash_" + UtilMath.randomInt(1, 5), 1));
         return vfx;
     }
 
-    private VFXInteraction createHitVFX(Champions champions) {
-        final VFXInteraction vfx = new VFXInteraction(champions, "lsi_kaen_hit", 10L);
+    private VFXInteraction createHitVFX(Champions champions, Models models) {
+        final VFXInteraction vfx = new VFXInteraction(champions, models, "lsi_kaen_hit", 10L);
         vfx.setLocationMutator((actor, context) -> {
             final Entity damagee = context.get(DAMAGE_EVENT).orElseThrow().getDamagee();
             final Vector direction = damagee.getLocation().toVector().subtract(actor.getLocation().toVector()).normalize();
             return damagee.getLocation().add(direction.multiply(-0.5));
         });
         vfx.setModelConsumer(model ->
-                ModelEngineHelper.randomAnimation(model, "hit_1", "hit_2", "hit_3", "hit_4"));
+                playAnimation(model, "hit_" + UtilMath.randomInt(1, 5), 1));
         return vfx;
     }
 
-    private VFXInteraction createHardSlashVFX(Champions champions) {
-        final VFXInteraction vfx = new VFXInteraction(champions, "lsi_kaen_hard_slash", 15L);
+    private VFXInteraction createHardSlashVFX(Champions champions, Models models) {
+        final VFXInteraction vfx = new VFXInteraction(champions, models, "lsi_kaen_hard_slash", 15L);
         vfx.setModelConsumer(model -> {
-            model.setScale(1.2);
-            ModelEngineHelper.playAnimation(model, "animation");
+            model.setSize(1.2f);
+            playAnimation(model, "animation", 1);
         });
         return vfx;
     }
 
-    private VFXInteraction createBattoDoVFX(Champions champions) {
-        final VFXInteraction vfx = new VFXInteraction(champions, "lsi_kaen_batto", 20L);
-        vfx.setModelConsumer(model -> {
-            model.setScale(1.0);
-            ModelEngineHelper.playAnimation(model, "animation", 0.2f);
-        });
+    private VFXInteraction createBattoDoVFX(Champions champions, Models models) {
+        final VFXInteraction vfx = new VFXInteraction(champions, models, "lsi_kaen_batto", 20L);
+        // The clip is half a second long, so at half speed it fills the 20 ticks that the model stays
+        vfx.setModelConsumer(model -> playAnimation(model, "animation", 0.5));
         return vfx;
+    }
+
+    private static void playAnimation(ShownModel model, String animation, double speed) {
+        model.getAnimations().play(Clips.of(animation, 0, 0, speed, true));
     }
 
     private void slashDamage(InteractionActor actor, InteractionContext context, LivingEntity target) {

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.scene.mob.animation;
 
+import me.mykindos.betterpvp.core.models.Clips;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.PacketEventsAPI;
 import com.github.retrooper.packetevents.manager.player.PlayerManager;
@@ -20,11 +21,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -73,15 +73,15 @@ class AnimationControllerTest {
     void ac19_aLoopingStateIsHeldAndReResolvedEveryTick() {
         final TestMob mob = modelled();
         final List<Boolean> entries = new ArrayList<>();
-        mob.setAnimation(MobAnimation.IDLE, recording(entries, "idle"));
+        mob.setAnimation(MobAnimation.WALK, recording(entries, "walk"));
         final AnimationController animations = mob.getAnimations();
 
-        animations.play(MobAnimation.IDLE);
+        animations.play(MobAnimation.WALK);
         animations.tick();
         animations.tick();
 
         assertEquals(List.of(true, false, false), entries);
-        verify(fixture.handler, times(3)).playAnimation("idle", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations, times(3)).play(Clips.of("walk", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -93,13 +93,13 @@ class AnimationControllerTest {
         mob.setAnimation(MobAnimation.WALK, recording(walk, "walk"));
         final AnimationController animations = mob.getAnimations();
 
-        animations.play(MobAnimation.IDLE);
-        animations.play(MobAnimation.IDLE);
+        animations.play(MobAnimation.WALK);
         animations.play(MobAnimation.WALK);
         animations.play(MobAnimation.IDLE);
+        animations.play(MobAnimation.WALK);
 
-        assertEquals(List.of(true, false, true), idle);
-        assertEquals(List.of(true), walk);
+        assertEquals(List.of(true, false, true), walk);
+        assertEquals(List.of(true), idle);
     }
 
     @Test
@@ -111,7 +111,7 @@ class AnimationControllerTest {
         animations.play(MobAnimation.HURT);
         animations.tick();
 
-        verify(fixture.handler, times(2)).playAnimation("walk", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations, times(2)).play(Clips.of("walk", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -122,10 +122,10 @@ class AnimationControllerTest {
 
         animations.play(MobAnimation.IDLE);
 
-        final InOrder order = inOrder(fixture.handler);
-        order.verify(fixture.handler).playAnimation("walk", 0.2, 0.2, 1.0, false);
-        order.verify(fixture.handler).stopAnimation("walk");
-        order.verify(fixture.handler).playAnimation("idle", 0.2, 0.2, 1.0, false);
+        final InOrder order = inOrder(fixture.animations);
+        order.verify(fixture.animations).play(Clips.of("walk", 0.2, 0.2, 1.0, false));
+        order.verify(fixture.animations).stop("walk");
+        order.verify(fixture.animations).play(Clips.of("idle", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -139,9 +139,9 @@ class AnimationControllerTest {
         combat.set(true);
         animations.tick();
 
-        final InOrder order = inOrder(fixture.handler);
-        order.verify(fixture.handler).stopAnimation("walk");
-        order.verify(fixture.handler).playAnimation("walk_combat", 0.2, 0.2, 1.0, false);
+        final InOrder order = inOrder(fixture.animations);
+        order.verify(fixture.animations).stop("walk");
+        order.verify(fixture.animations).play(Clips.of("walk_combat", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -153,7 +153,7 @@ class AnimationControllerTest {
         animations.tick();
         animations.play(MobAnimation.WALK);
 
-        verify(fixture.handler, never()).stopAnimation(anyString());
+        verify(fixture.animations, never()).stop(anyString());
     }
 
     @Test
@@ -164,7 +164,7 @@ class AnimationControllerTest {
         animations.play(MobAnimation.HURT);
         animations.play(MobAnimation.HURT);
 
-        verify(fixture.handler, times(2)).playAnimation("hurt", 0.2, 0.2, 1.0, true);
+        verify(fixture.animations, times(2)).play(Clips.of("hurt", 0.2, 0.2, 1.0, true));
     }
 
     @Test
@@ -194,7 +194,7 @@ class AnimationControllerTest {
             verify(firstUser).sendPacket(packets.constructed().getFirst());
             verify(secondUser).sendPacket(packets.constructed().getFirst());
         }
-        verify(fixture.handler, never()).playAnimation(anyString(), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, never()).play(any());
     }
 
     @Test
@@ -208,7 +208,7 @@ class AnimationControllerTest {
 
             packetEvents.verifyNoInteractions();
         }
-        verify(fixture.handler, never()).playAnimation(anyString(), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, never()).play(any());
     }
 
     @Test
@@ -219,8 +219,8 @@ class AnimationControllerTest {
         animations.force(MobAnimation.IDLE);
         animations.tick();
 
-        verify(fixture.handler).playAnimation("idle", 0.2, 0.2, 1.0, true);
-        verify(fixture.handler).playAnimation("idle", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations).play(Clips.of("idle", 0.2, 0.2, 1.0, true));
+        verify(fixture.animations).play(Clips.of("idle", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -232,8 +232,8 @@ class AnimationControllerTest {
         animations.force(MobAnimation.HURT);
         animations.tick();
 
-        verify(fixture.handler).playAnimation("hurt", 0.2, 0.2, 1.0, true);
-        verify(fixture.handler, times(2)).playAnimation("walk", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations).play(Clips.of("hurt", 0.2, 0.2, 1.0, true));
+        verify(fixture.animations, times(2)).play(Clips.of("walk", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -246,10 +246,10 @@ class AnimationControllerTest {
         animations.play("roar", 2.0);
         animations.force("roar", 2.0);
 
-        verify(fixture.handler).playAnimation("roar", 0.2, 0.2, 1.0, false);
-        verify(fixture.handler).playAnimation("roar", 0.2, 0.2, 1.0, true);
-        verify(fixture.handler).playAnimation("roar", 0.2, 0.2, 2.0, false);
-        verify(fixture.handler).playAnimation("roar", 0.2, 0.2, 2.0, true);
+        verify(fixture.animations).play(Clips.of("roar", 0.2, 0.2, 1.0, false));
+        verify(fixture.animations).play(Clips.of("roar", 0.2, 0.2, 1.0, true));
+        verify(fixture.animations).play(Clips.of("roar", 0.2, 0.2, 2.0, false));
+        verify(fixture.animations).play(Clips.of("roar", 0.2, 0.2, 2.0, true));
     }
 
     @Test
@@ -269,7 +269,7 @@ class AnimationControllerTest {
         animations.force("roar");
 
         assertFalse(animations.hasModel());
-        verifyNoInteractions(fixture.handler);
+        verifyNoInteractions(fixture.animations);
     }
 
     @Test
@@ -292,8 +292,8 @@ class AnimationControllerTest {
         animations.play(MobAnimation.WORK);
         animations.tick();
 
-        verify(fixture.handler).stopAnimation("walk");
-        verify(fixture.handler, times(2)).playAnimation("hammer", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations).stop("walk");
+        verify(fixture.animations, times(2)).play(Clips.of("hammer", 0.2, 0.2, 1.0, false));
     }
 
     @Test
@@ -310,9 +310,9 @@ class AnimationControllerTest {
         animations.play(MobAnimation.WALK);
         animations.play(MobAnimation.IDLE);
 
-        verify(fixture.handler).stopAnimation("hammer");
-        verify(fixture.handler).playAnimation("saw", 0.2, 0.2, 1.0, false);
-        verify(fixture.handler).playAnimation("walk_settler", 0.2, 0.2, 1.0, false);
-        verify(fixture.handler).playAnimation("idle_settler", 0.2, 0.2, 1.0, false);
+        verify(fixture.animations).stop("hammer");
+        verify(fixture.animations).play(Clips.of("saw", 0.2, 0.2, 1.0, false));
+        verify(fixture.animations).play(Clips.of("walk_settler", 0.2, 0.2, 1.0, false));
+        verify(fixture.animations).play(Clips.of("idle_settler", 0.2, 0.2, 1.0, false));
     }
 }

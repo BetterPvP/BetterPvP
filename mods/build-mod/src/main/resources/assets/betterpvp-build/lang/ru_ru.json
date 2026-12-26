@@ -47,6 +47,8 @@
   "betterpvp-build.update.too-new": "Мод для строительства новее, чем этот сервер",
   "betterpvp-build.update.restart": "Перезапустите игру",
   "betterpvp-build.update.how": "Обновите его в меню паузы",
+  "betterpvp-build.update.by-hand": "Скачайте новую версию из меню паузы",
+  "betterpvp-build.update.needs": "Новой версии нужен более новый Minecraft, Fabric или Fabric API",
   "betterpvp-build.update.loading": "Загружается новая версия",
   "betterpvp-build.update.failed": "Не удалось обновить. Попробуйте ещё раз в меню паузы",
   "betterpvp-build.update.too-new.why": "Здесь он выключен, пока сервер не обновят",

@@ -47,6 +47,8 @@
   "betterpvp-build.update.too-new": "Le mod de construction est plus récent que ce serveur",
   "betterpvp-build.update.restart": "Relance le jeu",
   "betterpvp-build.update.how": "Mets-le à jour dans le menu Échap",
+  "betterpvp-build.update.by-hand": "Télécharge la nouvelle version depuis le menu Échap",
+  "betterpvp-build.update.needs": "La nouvelle version demande un Minecraft, Fabric ou Fabric API plus récent",
   "betterpvp-build.update.loading": "Téléchargement de la nouvelle version",
   "betterpvp-build.update.failed": "La mise à jour a échoué. Réessaie dans le menu Échap",
   "betterpvp-build.update.too-new.why": "Il est désactivé ici jusqu'à la mise à jour du serveur",

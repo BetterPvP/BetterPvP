@@ -47,6 +47,8 @@
   "betterpvp-build.update.too-new": "建築MODがこのサーバーより新しいです",
   "betterpvp-build.update.restart": "ゲームを再起動してください",
   "betterpvp-build.update.how": "ポーズメニューで更新してください",
+  "betterpvp-build.update.by-hand": "ポーズメニューから新しいバージョンを入手してください",
+  "betterpvp-build.update.needs": "新しいバージョンには、より新しいMinecraft、Fabric、またはFabric APIが必要です",
   "betterpvp-build.update.loading": "新しいバージョンをダウンロード中",
   "betterpvp-build.update.failed": "更新に失敗しました。ポーズメニューでもう一度お試しください",
   "betterpvp-build.update.too-new.why": "サーバーが更新されるまでここでは無効です",

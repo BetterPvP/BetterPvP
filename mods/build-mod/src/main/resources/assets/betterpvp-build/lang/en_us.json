@@ -47,6 +47,8 @@
   "betterpvp-build.update.too-new": "The build mod is newer than this server",
   "betterpvp-build.update.restart": "Restart the game",
   "betterpvp-build.update.how": "Update it in the escape menu",
+  "betterpvp-build.update.by-hand": "Get the new version from the escape menu",
+  "betterpvp-build.update.needs": "The new version needs a newer Minecraft, Fabric or Fabric API",
   "betterpvp-build.update.loading": "Downloading the new version",
   "betterpvp-build.update.failed": "The update failed. Try again in the escape menu",
   "betterpvp-build.update.too-new.why": "It is off here until the server is updated",

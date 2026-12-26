@@ -11,15 +11,21 @@ import java.security.SignatureException;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Map;
 import lombok.Value;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.VersionParsingException;
+import net.fabricmc.loader.api.metadata.version.VersionPredicate;
 
-/** What the Build mod workflow says about the newest version, signed with a key that only it has. */
+/** What the Build mod workflow says about the newest version, signed with its key. */
 @Value
 class ModRelease {
 
     int build;
     /** Which servers it works with, see {@link me.mykindos.betterpvp.buildmod.protocol.Hello}. */
     int protocol;
+    /** The versions of the game, the loader and other mods that it needs, by their id. */
+    Map<String, String> depends;
     /** Of the jar. */
     String sha256;
 
@@ -44,6 +50,18 @@ class ModRelease {
             throw new SignatureException("It can't be read", e);
         }
         throw new SignatureException("The signature isn't ours");
+    }
+
+    /** Whether the loader would start it. Otherwise it goes on with the old one. */
+    boolean canStart() {
+        return depends.entrySet().stream().allMatch(needed -> {
+            try {
+                final VersionPredicate version = VersionPredicate.parse(needed.getValue());
+                return FabricLoader.getInstance().getModContainer(needed.getKey()).filter(mod -> version.test(mod.getMetadata().getVersion())).isPresent();
+            } catch (VersionParsingException e) {
+                return false;
+            }
+        });
     }
 
     void check(byte[] jar) throws GeneralSecurityException {

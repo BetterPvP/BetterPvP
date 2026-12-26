@@ -47,6 +47,8 @@
   "betterpvp-build.update.too-new": "De bouwmod is nieuwer dan deze server",
   "betterpvp-build.update.restart": "Start het spel opnieuw",
   "betterpvp-build.update.how": "Werk hem bij in het pauzemenu",
+  "betterpvp-build.update.by-hand": "Haal de nieuwe versie via het pauzemenu",
+  "betterpvp-build.update.needs": "De nieuwe versie heeft een nieuwere Minecraft, Fabric of Fabric API nodig",
   "betterpvp-build.update.loading": "De nieuwe versie wordt gedownload",
   "betterpvp-build.update.failed": "Het bijwerken is mislukt. Probeer het opnieuw in het pauzemenu",
   "betterpvp-build.update.too-new.why": "Hij staat hier uit tot de server is bijgewerkt",

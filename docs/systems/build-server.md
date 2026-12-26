@@ -35,9 +35,9 @@ both sides skip types and fields they don't know. `Hello` carries the mod's prot
 
 `Buttons` carries the server's side of both numbers. The mod is off on a server that it doesn't work with, in either direction:
 it ignores everything but `Buttons`, and a warning says why. `ModUpdates` looks at the `build-mod` release when one of our servers
-answers, at most every ten minutes. The file there has a signature that only the `Build mod` workflow can make, with the secret
-`BUILD_MOD_SIGNING_KEY`. It says the number of the newest jar, its protocol and its checksum. A newer jar that the server
-can follow gets a warning. Update mod in the escape menu downloads it, or Auto beside it does so by itself. The new jar goes beside the
+answers, at most every ten minutes. The `Build mod` workflow signs the file there with the secret `BUILD_MOD_SIGNING_KEY`, and the mod has
+the public half of that key. It says the number of the newest jar, its protocol, what it depends on and its checksum. A newer jar that the server
+can follow gets a warning. One that this Minecraft, Fabric or Fabric API can't start isn't downloaded. Update mod in the escape menu downloads it, or Auto beside it does so by itself. The new jar goes beside the
 old one, since Windows keeps that locked, and Fabric starts the newest of the two. The mod deletes the old one on the next start.
 
 The Builds button is a `Press` that `ModMessages` answers with `OpenScreen`. The screen asks for the builds with

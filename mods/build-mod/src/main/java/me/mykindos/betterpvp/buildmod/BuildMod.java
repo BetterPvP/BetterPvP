@@ -54,6 +54,7 @@ public final class BuildMod implements ClientModInitializer {
     private static final int MENU_WIDTH = 204;
     private static final int HALF_WIDTH = 98;
     private static final int MOST_BUTTONS = 8;
+    private static final int NOTICE_HEIGHT = 46;
 
     private final Outbox outbox = new Outbox();
     private final PlotView plots = new PlotView();
@@ -100,7 +101,12 @@ public final class BuildMod implements ClientModInitializer {
             if (screen instanceof PauseScreen menu && menu.showsPauseMenu()) {
                 addButtons(screen);
                 // The menu blurs the one behind it
-                ScreenEvents.afterExtract(screen).register((shown, graphics, mouseX, mouseY, delta) -> extractNotice(graphics, 2));
+                ScreenEvents.afterExtract(screen).register((shown, graphics, mouseX, mouseY, delta) -> {
+                    // In a small window the buttons need that room
+                    if (Screens.getWidgets(shown).stream().allMatch(widget -> widget.getY() > 2 + NOTICE_HEIGHT)) {
+                        extractNotice(graphics, 2);
+                    }
+                });
             }
         });
     }
@@ -188,7 +194,7 @@ public final class BuildMod implements ClientModInitializer {
             final int middle = graphics.guiWidth() / 2;
             final int scale = 2 * (font.width(notice.getTitle()) + PanelScreen.PADDING) > graphics.guiWidth() ? 1 : 2;
             final int width = Math.max(scale * font.width(notice.getTitle()), font.width(notice.getWhy())) + 2 * PanelScreen.PADDING;
-            PanelScreen.frame(graphics, middle - width / 2, top, width, 46);
+            PanelScreen.frame(graphics, middle - width / 2, top, width, NOTICE_HEIGHT);
             graphics.pose().pushMatrix();
             graphics.pose().translate(middle, top + 10);
             graphics.pose().scale(scale);
@@ -227,8 +233,8 @@ public final class BuildMod implements ClientModInitializer {
 
     private void addButtons(Screen screen) {
         final List<IconButton> added = new ArrayList<>();
-        // A server only offers one that is too old a link, which is for when it can't update by itself
-        if (!updates.isOff() || updates.isTooOld() && (!updates.isSupported() || updates.getState() == ModUpdates.State.FAILED)) {
+        // A server only sends one that is too old a link, which is for when it can't update by itself
+        if (!updates.isOff() || updates.isStuck()) {
             for (Buttons.Button button : buttons) {
                 final IconButton shown = new IconButton(button.getIcon(), Component.literal(button.getLabel()), () -> press(screen, button));
                 // A build can be changed already

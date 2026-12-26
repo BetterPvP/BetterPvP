@@ -47,6 +47,8 @@
   "betterpvp-build.update.too-new": "建筑模组比此服务器新",
   "betterpvp-build.update.restart": "请重启游戏",
   "betterpvp-build.update.how": "在暂停菜单中更新",
+  "betterpvp-build.update.by-hand": "在暂停菜单中获取新版本",
+  "betterpvp-build.update.needs": "新版本需要更新的 Minecraft、Fabric 或 Fabric API",
   "betterpvp-build.update.loading": "正在下载新版本",
   "betterpvp-build.update.failed": "更新失败。请在暂停菜单中重试",
   "betterpvp-build.update.too-new.why": "服务器更新之前，它在这里不可用",

@@ -91,7 +91,8 @@ jobs:
           mv build-mod-*.jar betterpvp-build.jar
           protocol=$(sed -n 's/.*int PROTOCOL = \([0-9]*\);.*/\1/p' protocol/build-mod-protocol/src/main/java/me/mykindos/betterpvp/buildmod/protocol/Hello.java)
           test -n "$protocol"
-          printf '{"build": %s, "protocol": %s, "sha256": "%s"}\n' "$GITHUB_RUN_NUMBER" "$protocol" "$(sha256sum betterpvp-build.jar | cut -d ' ' -f 1)" > said.json
+          depends=$(unzip -p betterpvp-build.jar fabric.mod.json | jq -ce .depends)
+          printf '{"build": %s, "protocol": %s, "depends": %s, "sha256": "%s"}\n' "$GITHUB_RUN_NUMBER" "$protocol" "$depends" "$(sha256sum betterpvp-build.jar | cut -d ' ' -f 1)" > said.json
           signature=$(openssl pkeyutl -sign -rawin -inkey <(printf '%s\n' "$SIGNING_KEY") -in said.json | base64 -w0)
           test -n "$signature"
           { echo "$signature"; cat said.json; } > betterpvp-build.signed

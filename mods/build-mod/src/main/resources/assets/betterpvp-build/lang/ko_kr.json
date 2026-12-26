@@ -47,6 +47,8 @@
   "betterpvp-build.update.too-new": "건축 모드가 이 서버보다 새 버전입니다",
   "betterpvp-build.update.restart": "게임을 다시 시작하세요",
   "betterpvp-build.update.how": "일시 정지 메뉴에서 업데이트하세요",
+  "betterpvp-build.update.by-hand": "일시 정지 메뉴에서 새 버전을 받으세요",
+  "betterpvp-build.update.needs": "새 버전에는 더 최신 Minecraft, Fabric 또는 Fabric API가 필요합니다",
   "betterpvp-build.update.loading": "새 버전을 다운로드하는 중",
   "betterpvp-build.update.failed": "업데이트에 실패했습니다. 일시 정지 메뉴에서 다시 시도하세요",
   "betterpvp-build.update.too-new.why": "서버가 업데이트될 때까지 여기서는 꺼져 있습니다",

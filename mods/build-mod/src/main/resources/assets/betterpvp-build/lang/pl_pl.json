@@ -47,6 +47,8 @@
   "betterpvp-build.update.too-new": "Mod do budowania jest nowszy niż ten serwer",
   "betterpvp-build.update.restart": "Uruchom grę ponownie",
   "betterpvp-build.update.how": "Zaktualizuj go w menu pauzy",
+  "betterpvp-build.update.by-hand": "Pobierz nową wersję z menu pauzy",
+  "betterpvp-build.update.needs": "Nowa wersja wymaga nowszego Minecrafta, Fabric lub Fabric API",
   "betterpvp-build.update.loading": "Pobieranie nowej wersji",
   "betterpvp-build.update.failed": "Aktualizacja się nie udała. Spróbuj ponownie w menu pauzy",
   "betterpvp-build.update.too-new.why": "Jest tu wyłączony, dopóki serwer nie zostanie zaktualizowany",

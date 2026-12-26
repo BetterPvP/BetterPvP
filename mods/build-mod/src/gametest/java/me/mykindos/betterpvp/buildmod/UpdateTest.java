@@ -49,6 +49,7 @@ final class UpdateTest {
     private URI address;
     private KeyPair keys;
     private Path folder;
+    private String depends = "{\"minecraft\": \"~26.3\"}";
 
     UpdateTest(ClientGameTestContext context, Consumer<Object> send) {
         this.context = context;
@@ -117,6 +118,15 @@ final class UpdateTest {
         expect("the mods until the next start", List.of("betterpvp-build-11.jar", "mod.jar"), mods());
         expect("the new mod", new String(JAR, StandardCharsets.UTF_8), Files.readString(folder.resolve("betterpvp-build-11.jar")));
 
+        // One that this game can't start
+        depends = "{\"minecraft\": \">=99\"}";
+        offer(BUILD + 1, Hello.PROTOCOL, keys);
+        start(BUILD, "betterpvp-build-11.jar");
+        expectNotice("The build mod is out of date");
+        expect("whether it can be updated", false, canUpdate());
+        depends = "{\"minecraft\": \"~26.3\"}";
+        offer(BUILD + 1, Hello.PROTOCOL, keys);
+
         // The next start is one of the new mod
         start(BUILD + 1, "betterpvp-build-11.jar");
         expectNotice(null);
@@ -126,22 +136,34 @@ final class UpdateTest {
         press(2);
         context.waitTicks(3);
         offer(BUILD + 2, Hello.PROTOCOL, keys);
+        release.remove("betterpvp-build.jar");
         start(BUILD + 1, "betterpvp-build-11.jar");
+        context.waitFor(client -> mod.updates.getState() == ModUpdates.State.FAILED);
+        expect("whether it can be tried again", true, canUpdate());
+        // Another one came out since it looked
+        offer(BUILD + 3, Hello.PROTOCOL, keys);
+        press(1);
         context.waitFor(client -> mod.updates.getState() == ModUpdates.State.READY);
         expect("the setting", "Auto: On", labels(context).getLast());
-        expect("whether the button works", false, context.<Boolean, RuntimeException>computeOnClient(client -> mod.updates.canUpdate()));
+        expect("whether the button works", false, canUpdate());
+        expect("the mods after that", List.of("betterpvp-build-11.jar", "betterpvp-build-13.jar"), mods());
 
         // A server that it doesn't work with
         release.clear();
         start(BUILD, "mod.jar");
         send.accept(new Buttons(Hello.PROTOCOL + 1, Hello.PROTOCOL + 1, List.of(new Buttons.Button("update", "minecraft:hopper", "Get the mod", "https://example.com/mod.jar"))));
         expectNotice("The build mod is too old");
+        expect("the way out when there is no release", List.of("Get the mod", "Update mod", "Auto: On"), labels(context));
         send.accept(new OpenScreen(OpenScreen.BUILDS));
         context.waitTicks(3);
         expect("a screen while it is off", null, context.computeOnClient(client -> client.gui.screen()));
         send.accept(new Buttons(0, Hello.PROTOCOL - 1, ANSWER.getButtons()));
         expectNotice("The build mod is newer than this server");
         expect("the buttons while it is off", List.of("Update mod", "Auto: On"), labels(context));
+    }
+
+    private boolean canUpdate() {
+        return context.<Boolean, RuntimeException>computeOnClient(client -> mod.updates.canUpdate());
     }
 
     /** Starts the mod as a build of its own, and lets the server answer. */
@@ -152,7 +174,7 @@ final class UpdateTest {
     }
 
     private void offer(int build, int protocol, KeyPair signer) throws GeneralSecurityException {
-        final byte[] said = "{\"build\": %d, \"protocol\": %d, \"sha256\": \"%s\"}\n".formatted(build, protocol, HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(JAR)))
+        final byte[] said = "{\"build\": %d, \"protocol\": %d, \"depends\": %s, \"sha256\": \"%s\"}\n".formatted(build, protocol, depends, HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(JAR)))
                 .getBytes(StandardCharsets.UTF_8);
         final Signature signature = Signature.getInstance("Ed25519");
         signature.initSign(signer.getPrivate());

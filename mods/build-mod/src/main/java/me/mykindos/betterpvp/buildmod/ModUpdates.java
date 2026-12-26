@@ -143,18 +143,15 @@ final class ModUpdates {
         final long now = System.nanoTime();
         if (isSupported() && (checked == null || now - checked > BETWEEN_CHECKS.toNanos())) {
             checked = now;
-            load("betterpvp-build.signed").thenApply(bytes -> {
-                try {
-                    return ModRelease.read(bytes, key);
-                } catch (GeneralSecurityException e) {
-                    throw new CompletionException(e);
-                }
-            }).whenCompleteAsync((found, error) -> {
+            find().whenCompleteAsync((found, error) -> {
                 if (error != null) {
                     LOGGER.warn("Could not look for a newer build mod", error);
                     return;
                 }
                 newest = found;
+                if (state == State.FAILED) {
+                    state = State.IDLE;
+                }
                 updateAlone();
             }, game);
         }
@@ -166,7 +163,7 @@ final class ModUpdates {
     }
 
     private void updateAlone() {
-        if (isAuto() && state == State.IDLE && isOutdated()) {
+        if (isAuto() && state == State.IDLE && isOutdated() && newest.canStart()) {
             update();
         }
     }
@@ -189,15 +186,30 @@ final class ModUpdates {
         return server != null && newest != null && newest.getBuild() > build && newest.getProtocol() <= server.getProtocol();
     }
 
-    /** Whether a builder can start it. */
+    /** Whether a builder can start it. By itself it only tries once in a while, so they can after it failed. */
     boolean canUpdate() {
-        return !isAuto() && isOutdated() && (state == State.IDLE || state == State.FAILED);
+        return isOutdated() && newest.canStart() && (state == State.IDLE && !isAuto() || state == State.FAILED);
+    }
+
+    /** Whether the only way left is to download it by hand. */
+    boolean isStuck() {
+        return isTooOld() && (state == State.IDLE && !canUpdate() || state == State.FAILED);
+    }
+
+    private CompletableFuture<ModRelease> find() {
+        return load("betterpvp-build.signed").thenApply(bytes -> {
+            try {
+                return ModRelease.read(bytes, key);
+            } catch (GeneralSecurityException e) {
+                throw new CompletionException(e);
+            }
+        });
     }
 
     void update() {
         state = State.LOADING;
-        final ModRelease wanted = newest;
-        load("betterpvp-build.jar").thenAccept(bytes -> {
+        // There can be a newer one since it was last looked for, and the jar is always that of the newest
+        find().thenCombine(load("betterpvp-build.jar"), (wanted, bytes) -> {
             try {
                 wanted.check(bytes);
                 // The loader takes the newest of two, so the old one can stay until the next start
@@ -205,12 +217,13 @@ final class ModUpdates {
                 final Path part = target.resolveSibling(target.getFileName() + ".part");
                 Files.write(part, bytes);
                 Files.move(part, target, StandardCopyOption.REPLACE_EXISTING);
+                return wanted;
             } catch (GeneralSecurityException e) {
                 throw new CompletionException(e);
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
-        }).whenCompleteAsync((done, error) -> {
+        }).whenCompleteAsync((installed, error) -> {
             if (error != null) {
                 LOGGER.error("Could not update the build mod", error);
                 state = State.FAILED;
@@ -246,7 +259,7 @@ final class ModUpdates {
         final String why = switch (state) {
             case LOADING -> "loading";
             case FAILED -> "failed";
-            default -> "how";
+            default -> newest != null && !newest.canStart() ? "needs" : isStuck() ? "by-hand" : "how";
         };
         return Optional.of(notice(isTooOld() ? "too-old" : "outdated", why, PanelScreen.ORANGE));
     }

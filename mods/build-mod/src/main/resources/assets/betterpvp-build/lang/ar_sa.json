@@ -47,6 +47,8 @@
   "betterpvp-build.update.too-new": "مود البناء أحدث من هذا الخادم",
   "betterpvp-build.update.restart": "أعد تشغيل اللعبة",
   "betterpvp-build.update.how": "حدّثه من قائمة الإيقاف",
+  "betterpvp-build.update.by-hand": "احصل على الإصدار الجديد من قائمة الإيقاف",
+  "betterpvp-build.update.needs": "يحتاج الإصدار الجديد إلى إصدار أحدث من Minecraft أو Fabric أو Fabric API",
   "betterpvp-build.update.loading": "يجري تنزيل الإصدار الجديد",
   "betterpvp-build.update.failed": "فشل التحديث. حاول مرة أخرى من قائمة الإيقاف",
   "betterpvp-build.update.too-new.why": "إنه متوقف هنا إلى أن يُحدَّث الخادم",

@@ -11,6 +11,8 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Marker;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -54,6 +56,25 @@ class PlacedModelTest {
     void others() {
         assertEquals(Optional.empty(), PlacedModel.of(at.getWorld().spawn(at, Marker.class)));
         assertEquals(Optional.empty(), PlacedModel.of(at.getWorld().spawn(at, ArmorStand.class)));
+    }
+
+    @Test
+    @DisplayName("are never in the world while someone aims or looks at them")
+    void aimed() {
+        final Plugin plugin = MockBukkit.createMockPlugin();
+        final Player player = MockBukkit.getMock().addPlayer();
+        final PlacedModel lamp = PlacedModel.builder().model("lamp").build();
+        lamp.aim(plugin, player, at);
+        final Marker aimed = PlacedModel.aimedBy(player).orElseThrow();
+        assertEquals(Optional.of(lamp), PlacedModel.of(aimed));
+        assertEquals(Optional.empty(), PlacedModel.roomOf(aimed));
+        lamp.preview(plugin, player, at, 2.5);
+        final Marker looked = PlacedModel.aimedBy(player).orElseThrow();
+        assertEquals(Optional.of(lamp), PlacedModel.of(looked));
+        assertEquals(Optional.of(2.5), PlacedModel.roomOf(looked));
+        assertTrue(at.getWorld().getEntitiesByClass(Marker.class).isEmpty());
+        PlacedModel.stopAiming(plugin, player);
+        assertTrue(PlacedModel.aimedBy(player).isEmpty());
     }
 
     @Test

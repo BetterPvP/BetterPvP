@@ -18,7 +18,7 @@ import org.bukkit.Registry;
 @Singleton
 class PropertyValues {
 
-    private static final int SHOWN = 100;
+    private static final int SHOWN = 1000;
 
     private final DatapointCatalog catalog;
     private final AssetNames assets;

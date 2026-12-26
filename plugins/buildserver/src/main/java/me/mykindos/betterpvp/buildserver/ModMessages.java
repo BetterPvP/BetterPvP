@@ -122,7 +122,7 @@ class ModMessages implements PluginMessageListener, Listener {
             }
             case FindDatapoints find -> datapoints.show(player);
             case PutDatapoint put -> datapoints.put(player, put);
-            case AimModel aim -> models.aim(player, aim.getModel());
+            case AimModel aim -> models.aim(player, aim);
             case FindAnimations find when find.getModel() != null -> send(player, new ModelAnimations(find.getModel(), models.animationsOf(find.getModel())));
             case TurnIntoModels turn -> datapoints.turnIntoModels(player, turn.getId());
             case RemoveDatapoint remove -> datapoints.remove(player, remove.getId());

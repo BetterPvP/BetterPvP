@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 import lombok.Getter;
@@ -80,8 +81,10 @@ final class DatapointTools {
     private @Nullable DatapointScreen saving;
     private @Nullable FindChoices asked;
     private @Nullable Choices choices;
-    /** The model whose animations the server was last asked for. */
+    /** The model whose animations are wanted. */
     private @Nullable String animated;
+    /** Whether the next tick asks for them. Arrow keys can pass several models in one. */
+    private boolean asksAnimations;
     private @Nullable ModelAnimations animations;
 
     private KeyMapping key(String name, int key) {
@@ -208,6 +211,7 @@ final class DatapointTools {
         asked = null;
         choices = null;
         animated = null;
+        asksAnimations = false;
         animations = null;
     }
 
@@ -291,6 +295,10 @@ final class DatapointTools {
 
     /** Shows what a click would do. */
     void tick(Minecraft client) {
+        if (asksAnimations) {
+            asksAnimations = false;
+            ClientPlayNetworking.send(BuildPayload.of(new FindAnimations(animated)));
+        }
         view.modelsShown = isOn(client) && modelsChosen;
         models.tick(client, view.modelsShown);
         if (!isOn(client) || client.gui.screen() != null) {
@@ -382,15 +390,19 @@ final class DatapointTools {
 
     /** What a property can be. Empty until the server has answered, and then the list shows again. */
     Choices choices(DatapointType type, DatapointProperty property, String search) {
+        return knownChoices(type, property, search).orElseGet(() -> new Choices(type.getId(), property.getKey(), search, 0, List.of()));
+    }
+
+    Optional<Choices> knownChoices(DatapointType type, DatapointProperty property, String search) {
         final FindChoices wanted = new FindChoices(type.getId(), property.getKey(), search);
         if (choices != null && new FindChoices(choices.getDatapointType(), choices.getProperty(), choices.getSearch()).equals(wanted)) {
-            return choices;
+            return Optional.of(choices);
         }
         if (!wanted.equals(asked)) {
             asked = wanted;
             ClientPlayNetworking.send(BuildPayload.of(wanted));
         }
-        return new Choices(type.getId(), property.getKey(), search, 0, List.of());
+        return Optional.empty();
     }
 
     void show(Choices sent) {
@@ -402,19 +414,28 @@ final class DatapointTools {
         if (Minecraft.getInstance().gui.screen() instanceof PickScreen screen) {
             screen.foot = sent.getFound() <= sent.getValues().size() ? null : Component.translatable("betterpvp-build.pick.first", sent.getValues().size(), sent.getFound());
             screen.show();
+        } else if (Minecraft.getInstance().gui.screen() instanceof ModelScreen screen) {
+            screen.show();
         }
     }
 
     /** The animations of a model. Empty until the server has answered, and then the list shows again. */
     List<String> animationsOf(String model) {
-        if (animations != null && animations.getModel().equals(model)) {
+        if (knowsAnimationsOf(model)) {
+            // An answer for another one that is still on its way would take their place
+            animated = model;
+            asksAnimations = false;
             return animations.getAnimations();
         }
         if (!model.equals(animated)) {
             animated = model;
-            ClientPlayNetworking.send(BuildPayload.of(new FindAnimations(model)));
+            asksAnimations = true;
         }
         return List.of();
+    }
+
+    boolean knowsAnimationsOf(String model) {
+        return animations != null && animations.getModel().equals(model);
     }
 
     void show(ModelAnimations sent) {
@@ -424,6 +445,8 @@ final class DatapointTools {
         }
         animations = sent;
         if (Minecraft.getInstance().gui.screen() instanceof PickScreen screen) {
+            screen.show();
+        } else if (Minecraft.getInstance().gui.screen() instanceof ModelScreen screen) {
             screen.show();
         }
     }

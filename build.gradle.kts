@@ -47,8 +47,6 @@ repositories {
 
 val jacocoVersion = libs.versions.jacoco.get()
 
-val golemToken: String = providers.environmentVariable("GOLEM_PACKAGES_TOKEN").getOrElse("")
-
 subprojects {
     if (project.name == "private") {
         return@subprojects
@@ -80,16 +78,9 @@ subprojects {
           url =  uri("http://repo.mykindos.me:8081/repository/maven-public/")
             isAllowInsecureProtocol = true
         }
-        // Golem is in a private package, so reading it takes a GitHub token with read:packages. One published to the local
-        // Maven folder comes first.
+        // Golem's API. One published to the local Maven folder comes first.
         exclusiveContent {
-            forRepositories(mavenLocal(), maven("https://maven.pkg.github.com/betterpvp/Golem") {
-                name = "Golem"
-                credentials {
-                    username = "token"
-                    password = golemToken
-                }
-            })
+            forRepositories(mavenLocal(), maven("https://repo.brauw.dev/releases"))
             filter { includeGroup("dev.brauw.golem") }
         }
         gradlePluginPortal()

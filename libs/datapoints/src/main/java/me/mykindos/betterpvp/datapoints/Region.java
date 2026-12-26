@@ -13,6 +13,9 @@ import java.util.UUID;
 @JsonSubTypes({
         @JsonSubTypes.Type(value = PointRegion.class, name = "PointRegion"),
         @JsonSubTypes.Type(value = PerspectiveRegion.class, name = "PerspectiveRegion"),
+        @JsonSubTypes.Type(value = CuboidRegion.class, name = "CuboidRegion"),
+        @JsonSubTypes.Type(value = PolygonRegion.class, name = "PolygonRegion"),
+        @JsonSubTypes.Type(value = PathRegion.class, name = "PathRegion"),
 })
 public interface Region {
 
@@ -39,6 +42,11 @@ public interface Region {
     enum RegionType {
         POINT,
         /** A point with a direction. */
-        PERSPECTIVE
+        PERSPECTIVE,
+        CUBOID,
+        /** Several cuboids that count as one. */
+        POLYGON,
+        /** Points in the order they are visited. */
+        PATH
     }
 }

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.buildmod;
 
 import java.util.List;
+import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import net.minecraft.client.Minecraft;
@@ -11,6 +12,11 @@ import org.jetbrains.annotations.Nullable;
 /** What can be picked in a {@link PickScreen}. */
 final class PickList extends IronList<PickList.LineRow> {
 
+    /** The name of the line that stays lit. Null for none. */
+    private @Nullable String chosen;
+    /** Hears the name of each line that the arrow keys come to. Null when only a click or Enter picks one. */
+    @Nullable Consumer<String> browsed;
+
     PickList(Minecraft client, int x, int y, int width, int height) {
         super(client, x, y, width, height);
     }
@@ -19,6 +25,26 @@ final class PickList extends IronList<PickList.LineRow> {
         final double scrolled = scrollAmount();
         replaceEntries(lines.stream().map(LineRow::new).toList());
         setScrollAmount(scrolled);
+    }
+
+    /** Shows them with one lit, from which the arrow keys go on. */
+    void show(List<Line> lines, @Nullable String chosen) {
+        this.chosen = chosen;
+        show(lines);
+        children().stream().filter(LineRow::isChosen).findFirst().ifPresent(super::setSelected);
+    }
+
+    /** Lights another of those that show. */
+    void choose(String name) {
+        chosen = name;
+    }
+
+    @Override
+    public void setSelected(@Nullable LineRow row) {
+        super.setSelected(row);
+        if (browsed != null && row != null && row.isUsable() && !row.isChosen()) {
+            browsed.accept(row.line.getName());
+        }
     }
 
     @Value
@@ -67,6 +93,11 @@ final class PickList extends IronList<PickList.LineRow> {
         @Override
         boolean isUsable() {
             return line.getPick() != null;
+        }
+
+        @Override
+        boolean isChosen() {
+            return line.getPick() != null && line.getName().equals(chosen);
         }
 
         @Override

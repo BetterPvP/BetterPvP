@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
@@ -409,6 +410,46 @@ class DatapointsTest {
         place(shown.getLast());
     }
 
+    @Test
+    @DisplayName("keep the direction of each point, which the mod doesn't show")
+    void directions() throws IOException {
+        final World world = mira.getWorld();
+        final List<Location> stops = List.of(new Location(world, 0, 64, 0, 90, 10), new Location(world, 5, 64, 0, -45, 0),
+                new Location(world, 0, 64, 0, 180, 0));
+        final Location spot = new Location(world, 9, 64, 9, 30, 5);
+        MapperFiles.write(world, List.of(new PathRegion("npc_route", stops, tags("id:ada")), new PointRegion("chest", spot)));
+        say(mira, new FindDatapoints());
+        final List<Datapoint> shown = last(toMira, Datapoints.class).getDatapoints();
+        final Datapoint route = shown.getFirst();
+        final List<Datapoint.Position> at = route.getPositions();
+        final Datapoint.Position elsewhere = new Datapoint.Position(7, 64, 7);
+
+        place(with(route, Map.of("id", "bob")));
+        assertEquals(stops, stopsOf(world));
+        place(with(shown.getLast(), Map.of("locked", "")));
+        assertEquals(spot, ((PointRegion) MapperFiles.allDatapoints(world).getLast()).getLocation());
+
+        // Moving a path draws all of it again, so the clicks are a little off
+        place(through(route, List.of(new Datapoint.Position(0.4, 64, 0.3), new Datapoint.Position(4.6, 64, 0.2), elsewhere, at.get(2))));
+        assertEquals(List.of(90f, -45f, 0f, 180f), stopsOf(world).stream().map(Location::getYaw).toList());
+        assertEquals(10, stopsOf(world).getFirst().getPitch());
+        place(through(route, List.of(at.get(0), at.get(1), at.get(2))));
+        assertEquals(stops, stopsOf(world));
+
+        place(through(route, List.of(at.get(0), elsewhere, at.get(2))));
+        assertEquals(List.of(stops.get(0), new Location(world, 7, 64, 7, -45, 0), stops.get(2)), stopsOf(world));
+        place(through(route, List.of(elsewhere, at.get(0), at.get(2))));
+        assertEquals(List.of(-45f, 90f, 180f), stopsOf(world).stream().map(Location::getYaw).toList());
+    }
+
+    private static Datapoint through(Datapoint old, List<Datapoint.Position> positions) {
+        return new Datapoint(old.getId(), old.getType(), old.getName(), old.getShape(), positions, 0, 0, old.getProperties());
+    }
+
+    private static List<Location> stopsOf(World world) {
+        return ((PathRegion) MapperFiles.allDatapoints(world).getFirst()).getPoints();
+    }
+
     private static RegionOptions tags(String... tags) {
         return RegionOptions.builder().color(RegionColor.PURPLE).tags(new LinkedHashSet<>(List.of(tags))).build();
     }
@@ -472,24 +513,40 @@ class DatapointsTest {
     @Test
     @DisplayName("aren't placed while a builder only aims a model, which ends when they leave")
     void aiming() {
-        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer", "size", "2.0", "skin", ""))));
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer", "size", "2.0", "skin", "")), 0));
         final Marker aimed = PlacedModel.aimedBy(mira).orElseThrow();
         assertEquals(PlacedModel.builder().model("skin_farmer").size(2).build(), PlacedModel.of(aimed).orElseThrow());
         assertEquals(-45, aimed.getYaw());
         assertTrue(mira.getWorld().getEntitiesByClass(Marker.class).isEmpty());
 
-        say(mira, new AimModel(model(null, Map.of("model", "lamp"))));
+        say(mira, new AimModel(model(null, Map.of("model", "lamp")), 0));
         assertTrue(PlacedModel.aimedBy(mira).isEmpty());
-        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer"))));
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer")), 0));
         mira.teleport(server.getWorlds().getFirst().getSpawnLocation());
         assertTrue(PlacedModel.aimedBy(mira).isEmpty());
-        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer"))));
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer")), 0));
         assertTrue(PlacedModel.aimedBy(mira).isEmpty());
     }
 
     @Test
-    @DisplayName("tell which animations they have")
-    void animations() {
+    @DisplayName("show to one builder who only looks at them, with the animations they have")
+    void previews() {
+        final PlacedModel dancing = PlacedModel.builder().model("skin_farmer").animation("dance").build();
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer", "animation", "dance")), 2.5));
+        final Marker looked = PlacedModel.aimedBy(mira).orElseThrow();
+        assertEquals(dancing, PlacedModel.of(looked).orElseThrow());
+        assertEquals(Optional.of(2.5), PlacedModel.roomOf(looked));
+        assertTrue(PlacedModel.aimedBy(theo).isEmpty());
+        assertTrue(mira.getWorld().getEntitiesByClass(Marker.class).isEmpty());
+
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer")), 0));
+        assertTrue(PlacedModel.aimedBy(mira).flatMap(PlacedModel::roomOf).isEmpty());
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer")), 5000));
+        assertTrue(PlacedModel.aimedBy(mira).isEmpty());
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer")), 2.5));
+        say(mira, new AimModel(null, 0));
+        assertTrue(PlacedModel.aimedBy(mira).isEmpty());
+
         say(mira, new FindAnimations("skin_farmer"));
         assertEquals(new ModelAnimations("skin_farmer", List.of()), toMira.getLast());
         me.mykindos.betterpvp.placedmodel.ModelAnimations.set(plugin, Map.of("skin_farmer", List.of("dance", "idle")));

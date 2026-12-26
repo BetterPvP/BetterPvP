@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.buildserver;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -56,13 +57,19 @@ class RoleJarsTest {
     }
 
     @Test
-    @DisplayName("the image has the version of Golem that our plugins are compiled against")
+    @DisplayName("the image's Golem jar is pinned for the API version that our plugins are compiled against")
     void golem() throws IOException {
         final Matcher version = Pattern.compile("\"golem-api\"\\)\\.version\\(\"([^\"]+)\"\\)")
                 .matcher(Files.readString(ROOT.resolve("settings.gradle.kts")));
         assertTrue(version.find());
-        final String jar = "golem-" + version.group(1) + ".jar";
-        assertTrue(Files.readString(ROOT.resolve("docker/server/plugins.json")).contains("\"file\": \"" + jar + "\""), jar);
+        for (JsonElement plugin : read("docker/server/plugins.json").getAsJsonArray("plugins")) {
+            final JsonObject entry = plugin.getAsJsonObject();
+            if (entry.get("name").getAsString().equals("Golem")) {
+                assertEquals(version.group(1), entry.get("api").getAsString());
+                return;
+            }
+        }
+        fail("plugins.json has no Golem");
     }
 
     private static Set<String> jarsOf(String role) throws IOException {

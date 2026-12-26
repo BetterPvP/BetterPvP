@@ -115,5 +115,9 @@
   "betterpvp-build.pick.model": "اختر نموذجًا",
   "betterpvp-build.bar.model": "التمرير للتدوير، مع Shift للحجم",
   "betterpvp-build.pick.models": "كل النماذج",
-  "betterpvp-build.shape.model": "نموذج"
+  "betterpvp-build.shape.model": "نموذج",
+  "betterpvp-build.models.place": "وضع",
+  "betterpvp-build.models.animations": "الحركات",
+  "betterpvp-build.models.still": "لا توجد حركات",
+  "betterpvp-build.models.turn": "اسحب أو مرر لتدويره"
 }

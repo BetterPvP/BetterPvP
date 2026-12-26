@@ -149,6 +149,7 @@ public final class BuildModTest implements FabricClientGameTest {
                 context.takeScreenshot("update-link");
                 expect("what a link tells the server", List.of(), List.copyOf(received));
                 context.runOnClient(client -> client.gui.setScreen(null));
+                new UpdateTest(context, message -> server.runOnServer(running -> ServerPlayNetworking.send(connection.getServerPlayer(), BuildPayload.of(message)))).run();
             }
             try (TestDedicatedServerConnection connection = server.connect()) {
                 connection.waitForChunksDownload();
@@ -1296,7 +1297,7 @@ public final class BuildModTest implements FabricClientGameTest {
     }
 
     /** The labels of the mod's buttons in a fresh escape menu. */
-    private static List<String> labels(ClientGameTestContext context) {
+    static List<String> labels(ClientGameTestContext context) {
         return context.computeOnClient(client -> {
             final Screen menu = new PauseScreen(true);
             client.gui.setScreen(menu);
@@ -1328,7 +1329,7 @@ public final class BuildModTest implements FabricClientGameTest {
         context.waitTicks(3);
     }
 
-    private static void hover(ClientGameTestContext context, int index) {
+    static void hover(ClientGameTestContext context, int index) {
         final double[] position = context.computeOnClient(client -> {
             final IconButton button = Screens.getWidgets(client.gui.screen()).stream()
                     .filter(IconButton.class::isInstance).map(IconButton.class::cast).toList().get(index);
@@ -1339,7 +1340,7 @@ public final class BuildModTest implements FabricClientGameTest {
         context.waitTicks(3);
     }
 
-    private static void expect(String what, Object expected, Object actual) {
+    static void expect(String what, Object expected, Object actual) {
         if (expected == null ? actual != null : !expected.equals(actual)) {
             throw new AssertionError("Expected %s to be %s but got %s".formatted(what, expected, actual));
         }

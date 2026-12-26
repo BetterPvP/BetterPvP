@@ -33,6 +33,13 @@ Someone without `betterpvp.build.join` gets no answer, and every `Press` checks 
 both sides skip types and fields they don't know. `Hello` carries the mod's protocol number. When it is below
 `Hello.OLDEST`, the proxies answer with an Update the mod button that opens the download, whichever server the player is on.
 
+`Buttons` carries the server's side of both numbers. The mod is off on a server that it doesn't work with, in either direction:
+it ignores everything but `Buttons`, and a warning says why. `ModUpdates` looks at the `build-mod` release when one of our servers
+answers, at most every ten minutes. The file there has a signature that only the `Build mod` workflow can make, with the secret
+`BUILD_MOD_SIGNING_KEY`. It says the number of the newest jar, its protocol and its checksum. A newer jar that the server
+can follow gets a warning. Update mod in the escape menu downloads it, or Auto beside it does so by itself. The new jar goes beside the
+old one, since Windows keeps that locked, and Fabric starts the newest of the two. The mod deletes the old one on the next start.
+
 The Builds button is a `Press` that `ModMessages` answers with `OpenScreen`. The screen asks for the builds with
 `FindBuilds`, which holds the search, and gets 50 at a time in a `BuildPage`. It shows a row for every match at once and asks
 for another page when one of its rows scrolls into view. A set of structures has an icon of its own. Picking one sends `EnterBuild`, which does the same as

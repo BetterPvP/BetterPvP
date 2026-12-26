@@ -20,8 +20,8 @@ final class IconButton extends AbstractButton {
     private final ItemStack icon;
     private final Runnable action;
 
-    IconButton(int x, int y, int width, String icon, String label, Runnable action) {
-        super(x, y, width, HEIGHT, Component.literal(label));
+    IconButton(String icon, Component label, Runnable action) {
+        super(0, 0, 0, HEIGHT, label);
         this.icon = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(icon)));
         this.action = action;
     }

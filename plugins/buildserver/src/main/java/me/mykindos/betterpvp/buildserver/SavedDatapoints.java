@@ -117,6 +117,9 @@ class SavedDatapoints {
         }
         final List<Location> positions = datapoint.getPositions().stream()
                 .map(at -> new Location(world, at.getX(), at.getY(), at.getZ(), datapoint.getYaw(), datapoint.getPitch())).toList();
+        if (old != null && shapeOf(old) == datapoint.getShape() && (datapoint.getShape() == Shape.POINT || datapoint.getShape() == Shape.PATH)) {
+            keepDirections(positions, positionsOf(old).toList());
+        }
         return switch (datapoint.getShape()) {
             case POINT -> new PointRegion(id, name, positions.getFirst(), options.build());
             case PERSPECTIVE -> new PerspectiveRegion(id, name, positions.getFirst(), options.build(), datapoint.getYaw(), datapoint.getPitch());
@@ -134,6 +137,29 @@ class SavedDatapoints {
                 yield new PolygonRegion(id, name, boxes, options.build());
             }
         };
+    }
+
+    /**
+     * The mod only knows the direction of a perspective. The points of a path have one too, which residents turn to at each stop.
+     * With as many points as before, one of them was moved at most. Otherwise the points that stayed are found by their place.
+     */
+    private static void keepDirections(List<Location> positions, List<Location> before) {
+        int next = 0;
+        for (int i = 0; i < positions.size(); i++) {
+            final Location at = positions.get(i);
+            int same = i;
+            if (positions.size() != before.size()) {
+                same = next;
+                while (same < before.size() && !before.get(same).toVector().equals(at.toVector())) {
+                    same++;
+                }
+            }
+            if (same < before.size()) {
+                at.setYaw(before.get(same).getYaw());
+                at.setPitch(before.get(same).getPitch());
+                next = same + 1;
+            }
+        }
     }
 
     private static String nameOf(Datapoint datapoint, @Nullable DatapointType type, @Nullable Region old, @Nullable DatapointType oldType) {

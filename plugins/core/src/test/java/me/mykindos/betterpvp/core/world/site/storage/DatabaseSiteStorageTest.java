@@ -4,6 +4,7 @@ import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import me.mykindos.betterpvp.core.database.AsyncDSLContext;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
+import me.mykindos.betterpvp.core.framework.feature.TestPostgres;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -43,7 +44,7 @@ class DatabaseSiteStorageTest {
 
     @BeforeAll
     static void startPostgres() throws Exception {
-        postgres = EmbeddedPostgres.start();
+        postgres = TestPostgres.start(EmbeddedPostgres.builder());
         final String migration = new String(DatabaseSiteStorageTest.class.getClassLoader()
                 .getResourceAsStream("core-migrations/postgres/site/V20261126_1__Create_site_records.sql")
                 .readAllBytes(), StandardCharsets.UTF_8);

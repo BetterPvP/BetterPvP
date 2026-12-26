@@ -19,7 +19,6 @@ import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointProperty.Kind;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
-import me.mykindos.betterpvp.placedmodel.ModelColors;
 import me.mykindos.betterpvp.placedmodel.ModelDrawer;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import net.kyori.adventure.text.Component;
@@ -201,9 +200,6 @@ class PlacedModels implements Listener {
         final float speed = number(properties, "speed");
         if (speed > FASTEST || speed > 0 && speed < SLOWEST) {
             return invalid("speed");
-        }
-        if (properties.containsKey("color") && ModelColors.parse(properties.get("color")).isEmpty()) {
-            return invalid("color");
         }
         return Optional.empty();
     }

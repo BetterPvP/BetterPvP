@@ -27,7 +27,7 @@ class RoleJarsTest {
     @Test
     @DisplayName("the build server runs its own plugin and the building ones, and none of our game plugins")
     void buildServer() throws IOException {
-        assertEquals(Set.of("buildserver", "fastasyncvoxelsniper", "fastasyncworldedit", "luckperms", "mapper",
+        assertEquals(Set.of("buildserver", "fastasyncvoxelsniper", "fastasyncworldedit", "golem", "luckperms", "mapper",
                 "modeldrawer", "viaversion"), jarsOf("build"));
     }
 
@@ -41,6 +41,16 @@ class RoleJarsTest {
                 assertTrue(jars.contains("core"), role + " runs " + jars);
             }
         }
+    }
+
+    @Test
+    @DisplayName("the image has the version of Golem that our plugins are compiled against")
+    void golem() throws IOException {
+        final Matcher version = Pattern.compile("\"golem-api\"\\)\\.version\\(\"([^\"]+)\"\\)")
+                .matcher(Files.readString(ROOT.resolve("settings.gradle.kts")));
+        assertTrue(version.find());
+        final String jar = "golem-" + version.group(1) + ".jar";
+        assertTrue(Files.readString(ROOT.resolve("docker/server/plugins.json")).contains("\"file\": \"" + jar + "\""), jar);
     }
 
     private static Set<String> jarsOf(String role) throws IOException {

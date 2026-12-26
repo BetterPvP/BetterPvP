@@ -12,10 +12,10 @@ import java.util.List;
 
 /**
  * Puts the cannons players placed back into each world as it loads. Built only where Mapper, which loads world
- * content, and ModelEngine, which draws the cannons, are installed.
+ * content, and Golem, which draws the cannons, are installed.
  */
 @PluginAdapter("Mapper")
-@PluginAdapter("ModelEngine")
+@PluginAdapter("Golem")
 public final class CannonWorldFeature extends BaseFeature {
 
     private final Core core;

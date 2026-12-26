@@ -1,8 +1,6 @@
 package me.mykindos.betterpvp.core.world.settler.presence;
 
 import com.destroystokyo.paper.entity.Pathfinder;
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.generator.blueprint.ModelBlueprint;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
@@ -12,7 +10,6 @@ import me.mykindos.betterpvp.core.scene.mob.MobFixture;
 import me.mykindos.betterpvp.core.scene.mob.SceneMob;
 import me.mykindos.betterpvp.core.scene.mob.animation.MobAnimation;
 import me.mykindos.betterpvp.core.scene.mob.listener.MobCombatListener;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.settler.Roster;
@@ -54,7 +51,6 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -75,7 +71,6 @@ class SettlerPresenceTest {
     private final MobFixture fixture = settlers.fixture;
     private final MockedStatic<TagBehavior> tags = settlers.tags;
     private final MockedStatic<BoneTagAnchor> boneTags = settlers.boneTags;
-    private final MockedStatic<ModelEngineHelper> helper = settlers.helper;
     private final List<List<?>> particles = settlers.particles;
     private final SettlerSite site = settlers.site;
     private final Roster roster = settlers.roster;
@@ -255,10 +250,9 @@ class SettlerPresenceTest {
 
         combat.onDamage(hit);
 
-        final InOrder order = inOrder(fixture.model, fixture.modeled);
-        order.verify(fixture.model).setCanHurt(false);
-        order.verify(fixture.modeled).markHurt();
-        verify(fixture.model, never()).setCanHurt(true);
+        final InOrder order = inOrder(fixture.model, fixture.wearer);
+        order.verify(fixture.model).setHurtColour(null);
+        order.verify(fixture.wearer).flash();
     }
 
     @Test
@@ -269,38 +263,36 @@ class SettlerPresenceTest {
 
         materialize(settler);
 
-        fixture.modelEngine.verify(() -> ModelEngineAPI.createActiveModel(MODEL));
-        verify(fixture.modeled).addModel(fixture.model, true);
-        verify(fixture.model).setScale(1.2);
-        verify(fixture.model).setHitboxScale(1.5);
+        verify(fixture.models).wear(fixture.body, MODEL);
+        verify(fixture.model).setSize(1.2f);
+        // Together with the size, one and a half times the file's own.
+        verify(fixture.model).setHitboxSize(1.25f);
     }
 
     @Test
-    void ac4_remapsTheModelWithTheSkinWhenItIsInstalled() {
+    void ac4_wearsTheLooksSkin() {
         modelInstalled();
-        final ModelBlueprint skin = mock(ModelBlueprint.class);
-        fixture.modelEngine.when(() -> ModelEngineAPI.getBlueprint("skin_rare")).thenReturn(skin);
-        helper.when(() -> ModelEngineHelper.remapModel(any(), any())).thenAnswer(invocation -> null);
+        when(fixture.model.setSkin("skin_rare")).thenReturn(true);
         settlers.look = new SettlerLook(MODEL, "skin_rare", "idle", "walk", "work", 1.0);
         final Settler settler = idle();
         install();
 
         materialize(settler);
 
-        helper.verify(() -> ModelEngineHelper.remapModel(fixture.model, skin));
+        verify(fixture.model).setSkin("skin_rare");
     }
 
     @Test
-    void ac4_aSkinThatIsNotInstalledIsSkipped() {
+    void ac4_aSettlerWhoseSkinIsNotInstalledStillShowsItsModel() {
         modelInstalled();
-        helper.when(() -> ModelEngineHelper.remapModel(any(), any())).thenAnswer(invocation -> null);
         settlers.look = new SettlerLook(MODEL, "skin_missing", "idle", "walk", "work", 1.0);
         final Settler settler = idle();
         install();
 
         materialize(settler);
 
-        helper.verify(() -> ModelEngineHelper.remapModel(any(), any()), never());
+        verify(fixture.models).wear(fixture.body, MODEL);
+        boneTags.verify(() -> BoneTagAnchor.addNameplate(eq(npc(settler)), eq(fixture.model), eq("head"), any(Component.class), any()));
     }
 
     @Test
@@ -310,8 +302,7 @@ class SettlerPresenceTest {
 
         materialize(settler);
 
-        fixture.modelEngine.verify(() -> ModelEngineAPI.createActiveModel(anyString()), never());
-        verify(fixture.modeled, never()).addModel(any(), anyBoolean());
+        verify(fixture.models, never()).wear(any(), anyString());
     }
 
     @Test
@@ -394,7 +385,7 @@ class SettlerPresenceTest {
         fixture.moveBodyTo(farm);
         tickNpc(npc(settler), 2);
 
-        verify(fixture.handler, atLeastOnce()).playAnimation(eq("work"), anyDouble(), anyDouble(), anyDouble(), anyBoolean());
+        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("work"));
     }
 
     @Test

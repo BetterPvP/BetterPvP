@@ -14,16 +14,16 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/** Spawn builds without ModelEngine, and its cannons come only with it. */
+/** Spawn builds without Golem, and its cannons come only with it. */
 @DisplayName("Spawn's cannons")
 class SpawnCannonFeatureTest {
 
     @Test
-    @DisplayName("come from a feature that needs ModelEngine")
-    void cannonFeatureNeedsModelEngine() {
+    @DisplayName("come from a feature that needs Golem")
+    void cannonFeatureNeedsGolem() {
         final Set<String> needs = Arrays.stream(SpawnCannonFeature.class.getAnnotationsByType(PluginAdapter.class))
                 .map(PluginAdapter::value).collect(Collectors.toSet());
-        assertEquals(Set.of("Mapper", "ModelEngine"), needs);
+        assertEquals(Set.of("Mapper", "Golem"), needs);
     }
 
     @Test

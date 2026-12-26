@@ -78,8 +78,7 @@ public class SceneMaterializationController implements Listener {
 
         // If the chunk's entities are already present (object registered while a player is nearby, or content loading
         // into a world whose spawn chunks never unloaded), show it - on the same deferred path as a chunk load, for the
-        // same reason: a model bound in the caller's tick races ModelEngine, and content loading at server start is
-        // exactly when that race is lost.
+        // same reason: one path for both, so an object finds the same state either way.
         if (world.isChunkLoaded(cx, cz) && world.getChunkAt(cx, cz).isEntitiesLoaded()) {
             materializeSoon(object, world.getChunkAt(cx, cz));
         }

@@ -56,7 +56,7 @@ starting-settlers:
 # How settlers look. 'default' is used for anything a kind does not set, and for any model or skin that is not
 # installed yet, so settlers show up before their own models exist. A kind ('worker' or 'resident') overrides it, and
 # its 'rarities' section overrides that again for one rarity.
-# model: the ModelEngine model. skin: a blueprint whose bones replace the model's. idle, walk and work: animations,
+# model: the model. skin: a model whose bones replace the model's. idle, walk and work: animations,
 # where work plays while the settler stands at its workplace. A clip of another model is 'model:clip'. size: how large it is shown.
 looks:
   default: {model: scene_market_1, skin: skin_farmer, idle: vendor_stand_2, walk: customer_2_walk, work: vendor_table_1, size: 1.0}

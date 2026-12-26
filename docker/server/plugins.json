@@ -28,6 +28,13 @@
       "replaces": "FastAsyncWorldEdit*.jar"
     },
     {
+      "name": "Golem",
+      "file": "golem-0.1.0-4b0abd5.jar",
+      "url": "https://maven.pkg.github.com/betterpvp/Golem/dev/brauw/golem/golem/0.1.0-4b0abd5/golem-0.1.0-4b0abd5.jar",
+      "sha256": "9d0e334278099d84abe720688c3f074f5477d68f536c239ce6b7b8bd1fb97d3c",
+      "replaces": "golem*.jar"
+    },
+    {
       "name": "LibsDisguises",
       "file": "LibsDisguises-26.9.26-Free.jar",
       "sha256": "9faebc62a34ca57d704b2f7ecbfb12aa1e7a123b2b920590857d593261d6ec5a",

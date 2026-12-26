@@ -5,9 +5,9 @@ import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
- * The builder's box, which hands out a roll of its loot table when opened. Built only where ModelEngine is installed.
+ * The builder's box, which hands out a roll of its loot table when opened. Built only where Golem is installed.
  */
-@PluginAdapter("ModelEngine")
+@PluginAdapter("Golem")
 public final class BuildersBoxFeature extends BaseFeature {
 
     @Inject

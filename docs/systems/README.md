@@ -13,6 +13,7 @@ update it in the same pull request when the code changes. `AGENTS.md` covers the
 | [core-construction.md](core-construction.md) | Structures, jobs, checks, blueprints and structure views |
 | [core-settlers.md](core-settlers.md) | Settlers: rosters, rolling, crews, recruiting and bodies |
 | [core-mob-ai.md](core-mob-ai.md) | Code-driven mobs: AI components, arbitration, navigation and animation |
+| [core-models.md](core-models.md) | Models on entities and in the world, and which plugin draws them |
 | [core-cutscenes.md](core-cutscenes.md) | Camera and dialogue cutscenes |
 | [core-dialogs.md](core-dialogs.md) | Full-screen custom dialogs: the dialog canvas library |
 | [core-gui-screens.md](core-gui-screens.md) | GUI screen files: the schema, the runtime and pack generation |

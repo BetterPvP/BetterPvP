@@ -83,14 +83,16 @@ while read -r file path value; do
   [[ -n $file ]] && set_yaml "$file" "$path" "$value"
 done <<<"${BPVP_CONFIG_SET:-}"
 
-# The players' resource pack was generated with this setting. Models look wrong on a server without it.
-set_yaml plugins/ModelEngine/config.yml '.["Model-Generator"]["Use-New-Rotation"]' true
+# The players' resource pack was generated with this setting. ModelEngine's models look wrong on a server without it.
+modelengine=(plugins/ModelEngine*.jar)
+if [[ ${#modelengine[@]} -gt 0 ]]; then
+  set_yaml plugins/ModelEngine/config.yml '.["Model-Generator"]["Use-New-Rotation"]' true
+fi
 
-# Golem draws the models that are placed in worlds, from the same files. Without the second setting it sends every change
-# of a model through PacketEvents, which has no use for them and makes that several times slower.
-mkdir -p plugins/Golem plugins/ModelEngine/blueprints
-ln -sfn ../ModelEngine/blueprints plugins/Golem/models
+# Without this, Golem sends every change of a model through PacketEvents, which has no use for them and makes that
+# several times slower.
 set_yaml plugins/Golem/config.yml .forma.skip-handlers '[pe-encoder-packetevents]'
+"$image/split-models.sh" --undo .
 
 # Build assets: structures into plugins/Core/schematics, the worlds worlds.json lists for the role into worlds/<name>, and
 # the models models.json lists for it into plugins/ModelEngine/blueprints, with those that are placed in its worlds and
@@ -136,6 +138,7 @@ if [[ -d worlds/templates && ! -e templates ]]; then
   mv worlds/templates templates
 fi
 
+"$image/split-models.sh" .
 "$image/default-world.sh" "$role" "$image/default-worlds.json"
 
 echo "Starting $role on build ${BPVP_REVISION:-dev} with $(wc -l < .bpvp-jars) plugin jars"

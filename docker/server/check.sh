@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks a server image against the local docker-compose stack.
 #   docker/server/check.sh <image>
-# Starts it as role all and waits for Paper's "Done", then checks a camp server drops MythicMobs and Dungeons.
+# Starts it as role all and waits for Paper's "Done", then checks a camp server drops MythicMobs, ModelEngine and Dungeons.
 set -euo pipefail
 image=${1:?usage: check.sh <image>}
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -55,10 +55,10 @@ for _ in $(seq 30); do
   sleep 1
 done
 docker exec "$name-camp" ls plugins > /tmp/bpvp-camp-plugins.txt
-if grep -Eiq '^(mythicmobs.*|dungeons)\.jar$' /tmp/bpvp-camp-plugins.txt; then
+if grep -Eiq '^(mythicmobs.*|modelengine.*|dungeons)\.jar$' /tmp/bpvp-camp-plugins.txt; then
   cat /tmp/bpvp-camp-plugins.txt
-  echo "FAIL: a camp server still has MythicMobs or Dungeons" >&2
+  echo "FAIL: a camp server still has MythicMobs, ModelEngine or Dungeons" >&2
   exit 1
 fi
 grep -qx core.jar /tmp/bpvp-camp-plugins.txt || { cat /tmp/bpvp-camp-plugins.txt; echo "FAIL: camp has no core.jar" >&2; exit 1; }
-echo "ok: role camp has no MythicMobs or Dungeons jar"
+echo "ok: role camp has no MythicMobs, ModelEngine or Dungeons jar"

@@ -21,6 +21,17 @@ h3 + p, .big + p { margin-top: 12px }
 .cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; margin-top: 64px }
 .stack { display: flex; flex-direction: column; gap: 24px; margin-top: 56px }
 
+/* Code beside what its parts do, or .code on its own for the full width. */
+.sample { display: grid; grid-template-columns: 1120px 1fr; gap: 48px; margin-top: 56px; align-items: start }
+.sample .stack { margin-top: 0 }
+.code { background: #102038; border-radius: 12px; padding: 40px }
+h2 + .code { margin-top: 56px }
+.code pre { margin: 0; font-family: "JetBrains Mono", monospace; font-size: 24px; line-height: 1.6; color: #f8fbff }
+
+/* A screenshot and its caption. */
+.shot { width: 1664px; height: 660px; object-fit: contain; margin-top: 40px }
+.caption { margin-top: 24px }
+
 /* One number beside its reasons. */
 .why { display: grid; grid-template-columns: 640px 1fr; gap: 96px; margin-top: 88px; align-items: center }
 .why .stack { margin-top: 0 }

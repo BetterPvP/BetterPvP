@@ -33,11 +33,13 @@ import me.mykindos.betterpvp.buildmod.protocol.CreatePlot;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
+import me.mykindos.betterpvp.buildmod.protocol.FindStructureBlocks;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.MissingModel;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
 import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
+import me.mykindos.betterpvp.buildmod.protocol.StructureBlocks;
 import me.mykindos.betterpvp.buildmod.protocol.Structures;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import me.mykindos.betterpvp.structure.CapturedRegion;
@@ -561,6 +563,31 @@ class StructureWorldsTest {
         assertEquals("camps/tower", plots().get("camps/tower_1").getAsset());
         tell(new CreatePlot("War Drum", "Upgrades"));
         assertEquals("camps/upgrades/war_drum", plots().get("camps/upgrades/war_drum").getAsset());
+    }
+
+    @Test
+    @DisplayName("the mod gets the blocks of a structure that game servers have, which are loaded from the asset store once")
+    void previews() throws IOException {
+        Files.writeString(assetFolder.resolve(assets.versions.getFirst().getId()).resolve("great_hall_3.structure"), "broken");
+        tell(new EnterBuild(SET));
+        final int loaded = assets.loaded.size();
+        sent.clear();
+        tell(new FindStructureBlocks("camps/great_hall_2"));
+        final StructureBlocks blocks = (StructureBlocks) sent.getLast();
+        assertEquals(new StructureBlocks("camps/great_hall_2", 5, 6, 5, 0, 1, 0, 90, List.of("minecraft:stone", "minecraft:gold_block"), blocks.getBlocks()), blocks);
+        final short[] unpacked = blocks.unpack().orElseThrow();
+        assertEquals(List.of(5 * 6 * 5, 1, 1, 2, 2), List.of(unpacked.length, (int) unpacked[0], (int) unpacked[24], (int) unpacked[25], (int) unpacked[149]));
+
+        tell(new FindStructureBlocks("camps/great_hall_1"));
+        assertEquals("camps/great_hall_1", ((StructureBlocks) sent.getLast()).getStructure());
+        assertEquals(loaded + 1, assets.loaded.size());
+
+        sent.clear();
+        tell(new FindStructureBlocks("camps/great_hall_3"));
+        assertEquals(loaded + 1, assets.loaded.size());
+        tell(new FindStructureBlocks("camps/nothing_1"));
+        tell(new FindStructureBlocks(null));
+        assertEquals(List.of(), sent);
     }
 
     @Test

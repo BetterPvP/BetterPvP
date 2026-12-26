@@ -40,6 +40,7 @@ import me.mykindos.betterpvp.buildmod.protocol.EnterStructure;
 import me.mykindos.betterpvp.buildmod.protocol.FindAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
+import me.mykindos.betterpvp.buildmod.protocol.FindStructureBlocks;
 import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.GoTo;
@@ -59,6 +60,7 @@ import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.TurnIntoModels;
 import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
 import me.mykindos.betterpvp.buildmod.protocol.StartUpload;
+import me.mykindos.betterpvp.buildmod.protocol.StructureBlocks;
 import me.mykindos.betterpvp.buildmod.protocol.Structures;
 import me.mykindos.betterpvp.buildmod.protocol.UploadPart;
 import me.mykindos.betterpvp.buildmod.protocol.UploadStatus;
@@ -392,6 +394,7 @@ public final class BuildModTest implements FabricClientGameTest {
         placeModels(context, send, at);
         seeGrounds(context, server, send, at);
         turnProps(context, send, at);
+        structures(context, send, at);
 
         context.getInput().pressKey(InputConstants.KEY_B);
         context.waitTicks(3);
@@ -469,6 +472,52 @@ public final class BuildModTest implements FabricClientGameTest {
         send.accept(new Noclip(false));
         context.waitTicks(5);
         expect("collisions", false, context.<Boolean, RuntimeException>computeOnClient(client -> client.player.noPhysics));
+    }
+
+    /** What the game places at a datapoint, turned the way that the datapoint faces. */
+    private void structures(ClientGameTestContext context, Consumer<Object> send, int[] at) {
+        send.accept(new DatapointTypeList(List.of(
+                DatapointType.builder().id("berth").name("Ship berth").group("Ships").shape(Shape.PERSPECTIVE)
+                        .property(DatapointProperty.of("structure", DatapointProperty.Kind.STRUCTURE, "Ship", "Which ship").withStructure("ships/*")).build(),
+                DatapointType.builder().id("upgrade").name("Upgrade spot").group("Camps").shape(Shape.PERSPECTIVE).unturned(true)
+                        .property(DatapointProperty.of("structure", DatapointProperty.Kind.STRUCTURE, "Upgrade", "Whose build").withStructure("ships/*")).build())));
+        final Datapoint north = datapoint("north", "berth", Shape.PERSPECTIVE, Map.of("structure", "hut"), at, -6, 0, 9);
+        send.accept(new Datapoints(true, List.of(), List.of(north, turned(datapoint("east", "berth", Shape.PERSPECTIVE, Map.of("structure", "hut"), at, 0, 0, 9), 90),
+                turned(datapoint("fixed", "upgrade", Shape.PERSPECTIVE, Map.of("structure", "hut"), at, 6, 0, 9), 90),
+                datapoint("empty", "berth", Shape.PERSPECTIVE, Map.of(), at, 3, 0, 5))));
+        context.waitTicks(5);
+        expect("the blocks asked for once", new FindStructureBlocks("ships/hut"), take(context));
+        // A floor with walls on two sides, a chest, a window and stairs at the front
+        final List<String> palette = List.of("minecraft:oak_planks", "minecraft:cobblestone", "minecraft:chest[facing=south]", "minecraft:light_blue_stained_glass",
+                "minecraft:oak_stairs[facing=north]", "minecraft:oak_leaves[persistent=true]", "minecraft:no_such_block", "minecraft:bell[attachment=floor,facing=north]");
+        final short[] blocks = new short[5 * 4 * 5];
+        for (int side = 0; side < 5; side++) {
+            for (int depth = 0; depth < 4; depth++) {
+                blocks[side + 5 * depth] = 1;
+            }
+            blocks[side + 5 * 4] = (short) (side == 2 ? 5 : 0);
+            for (int height = 1; height < 4; height++) {
+                blocks[side + 5 * 5 * height] = (short) (side == 2 && height == 2 ? 4 : 2);
+            }
+        }
+        blocks[2 + 5 * (1 + 5)] = 3;
+        blocks[5 * (1 + 5)] = 6;
+        blocks[4 + 5 * (1 + 5)] = 7;
+        blocks[4 + 5 * (2 + 5)] = 8;
+        send.accept(new StructureBlocks("ships/hut", 5, 4, 5, 2, 0, 2, 0, palette, StructureBlocks.pack(blocks)));
+        // One that nobody asked for, and one that is broken
+        send.accept(new StructureBlocks("ships/other", 1, 1, 1, 0, 0, 0, 0, palette, StructureBlocks.pack(new short[]{1})));
+        context.waitTicks(5);
+        context.takeScreenshot("structures");
+        context.getInput().pressKey(InputConstants.KEY_J);
+        context.waitTicks(3);
+        context.takeScreenshot("structures-hidden");
+        context.getInput().pressKey(InputConstants.KEY_J);
+        send.accept(new StructureBlocks("ships/hut", 500, 400, 5, 2, 0, 2, 0, palette, "broken"));
+        context.waitTicks(3);
+        expect("nothing else asked for", List.of(), List.copyOf(received));
+        send.accept(new Datapoints(true, List.of(), List.of()));
+        context.waitTicks(3);
     }
 
     /** Making models of one prop and of all that can be one. */
@@ -795,6 +844,10 @@ public final class BuildModTest implements FabricClientGameTest {
         final List<Datapoint.Position> placed = IntStream.range(0, positions.length / 3).mapToObj(index -> new Datapoint.Position(
                 at[0] + positions[index * 3] + 0.5, at[1] + positions[index * 3 + 1], at[2] + positions[index * 3 + 2] + 0.5)).toList();
         return new Datapoint(id, type, "spawn_" + id, shape, placed, 160, 5, properties);
+    }
+
+    private static Datapoint turned(Datapoint datapoint, float yaw) {
+        return new Datapoint(datapoint.getId(), datapoint.getType(), datapoint.getName(), datapoint.getShape(), datapoint.getPositions(), yaw, 0, datapoint.getProperties());
     }
 
     /** Two hundred builds, of which the client only asks for the pages it shows. */

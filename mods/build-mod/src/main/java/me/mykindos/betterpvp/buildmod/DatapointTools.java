@@ -64,6 +64,7 @@ final class DatapointTools {
     private final KeyMapping middle = key("middle", InputConstants.KEY_X);
     private final KeyMapping list = key("list", InputConstants.KEY_C);
     private final KeyMapping hideModels = key("models", InputConstants.KEY_H);
+    private final KeyMapping hideStructures = key("structures", InputConstants.KEY_J);
     private final KeyMapping finish = key("finish", InputConstants.KEY_RETURN);
     /** The groups of the list that stay unfolded. What the build needs is one of them. */
     private final Set<String> unfolded = new HashSet<>(Set.of(DatapointsScreen.NEEDED));
@@ -124,7 +125,8 @@ final class DatapointTools {
             if (isOn(Minecraft.getInstance())) {
                 DatapointBar.extract(graphics, chosen(), label(), hand == null || hand.getType() == null ? ItemStack.EMPTY : TypeGrid.iconOf(hand.getType()));
                 DatapointBar.extractTools(graphics, tools());
-                DatapointBar.extractSwitches(graphics, List.of(new DatapointBar.Tool(hideModels, modelsHidden ? "models-off" : "models", !modelsHidden)));
+                DatapointBar.extractSwitches(graphics, List.of(new DatapointBar.Tool(hideModels, modelsHidden ? "models-off" : "models", !modelsHidden),
+                        new DatapointBar.Tool(hideStructures, view.structuresHidden ? "structures-off" : "structures", !view.structuresHidden)));
             } else {
                 hotbar.extractRenderState(graphics, delta);
             }
@@ -183,6 +185,9 @@ final class DatapointTools {
                 modelsHidden = !modelsHidden;
                 ClientPlayNetworking.send(BuildPayload.of(new HideModels(modelsHidden)));
             }
+        }
+        while (hideStructures.consumeClick()) {
+            view.structuresHidden = !view.structuresHidden;
         }
         if (!isOn(client)) {
             reset();
@@ -243,6 +248,7 @@ final class DatapointTools {
     void clear() {
         on = false;
         modelsHidden = false;
+        view.structuresHidden = false;
         saving.clear();
         reset();
         models.clear();

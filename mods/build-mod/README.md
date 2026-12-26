@@ -4,7 +4,7 @@ The Fabric mod builders use on Minecraft 26.3. It adds buttons below Disconnect 
 
 The mod holds no list of buttons and no rules. It says hello to every server it joins. When the player may build, our proxy answers with the Build server button, and the build server answers with its own buttons. Anywhere else nothing answers, so the mod shows nothing. A pressed button goes back as its action, and whoever receives it checks the permission again.
 
-In a build, B swaps the hotbar for a bar with the five shapes of a datapoint. N flies through blocks, Z and X stand in the middle of a block, and C lists every datapoint. All keys can be changed under Controls.
+In a build, B swaps the hotbar for a bar with the five shapes of a datapoint. N flies through blocks, Z and X stand in the middle of a block, and C lists every datapoint. H and J show or hide the models and structures that stand at them. All keys can be changed under Controls.
 
 The messages are in [`protocol/build-mod-protocol`](../../protocol/build-mod-protocol), whose sources the mod compiles itself. [The build server](../../docs/systems/build-server.md) has the other side.
 

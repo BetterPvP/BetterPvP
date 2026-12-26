@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.datapoint;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import lombok.Builder;
 import lombok.Singular;
@@ -33,6 +35,8 @@ public class DatapointType {
     boolean person;
     /** Set when it is about what a player sees from there, so a builder places it where they stand and look. */
     boolean viewpoint;
+    /** Set when the structure it places keeps the direction it was saved in, whichever way the datapoint faces. */
+    boolean unturned;
     @Singular List<DatapointProperty> properties;
 
     /** Whether a saved datapoint is of this type. Spaces around its name don't count, as the minigames ignore them. */
@@ -49,6 +53,12 @@ public class DatapointType {
         }
         return region.length() > this.region.length() && region.regionMatches(true, 0, this.region, 0, this.region.length())
                 && property(regionProperty).accepts(region.substring(this.region.length()).toLowerCase(Locale.ROOT));
+    }
+
+    /** The structure that the game places at a datapoint with these properties. */
+    public Optional<String> structureOf(Map<String, String> filledIn) {
+        return properties.stream().filter(property -> property.getStructure() != null && !filledIn.getOrDefault(property.getKey(), "").isBlank())
+                .map(property -> property.getStructure().replace("*", filledIn.get(property.getKey()))).findFirst();
     }
 
     public DatapointProperty property(String key) {

@@ -21,6 +21,8 @@ class FolderAssets implements AssetStore {
     final List<AssetVersion> versions = new ArrayList<>();
     /** Who published each version. */
     final List<String> authors = new ArrayList<>();
+    /** The versions that were downloaded. */
+    final List<AssetVersion> loaded = new ArrayList<>();
     boolean down;
     boolean downAfterPublish;
     boolean readOnly;
@@ -61,6 +63,7 @@ class FolderAssets implements AssetStore {
     public CompletableFuture<Void> load(AssetVersion version, Path folder) {
         try {
             Folders.mirror(root.resolve(version.getId()), folder);
+            loaded.add(version);
             return CompletableFuture.completedFuture(null);
         } catch (IOException e) {
             return CompletableFuture.failedFuture(e);

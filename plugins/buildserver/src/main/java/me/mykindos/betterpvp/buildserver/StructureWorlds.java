@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -195,19 +196,27 @@ class StructureWorlds {
         return plots;
     }
 
-    /** The structures of an asset, and the size of plot that each needs. Game servers put its files in the folder that the asset is in. */
+    /** The file of each structure in the folder of an asset. Game servers put them in the folder that the asset is in. */
+    static Map<String, Path> files(Path folder, String asset) throws IOException {
+        final String parent = asset.substring(0, asset.lastIndexOf('/') + 1);
+        final Map<String, Path> files = new HashMap<>();
+        for (Path file : Folders.files(folder)) {
+            final String name = file.getFileName().toString();
+            if (file.getParent().equals(folder) && name.endsWith(FILE_END)) {
+                files.put(parent + name.substring(0, name.length() - FILE_END.length()), file);
+            }
+        }
+        return files;
+    }
+
+    /** The structures of an asset, and the size of plot that each needs. */
     private Map<Plot, Schematic> readAll(Path folder, String asset) {
         final Map<Plot, Schematic> structures = new TreeMap<>(Comparator.comparing(Plot::getStructure, BY_STAGE));
-        final String parent = asset.substring(0, asset.lastIndexOf('/') + 1);
         try {
-            for (Path file : Folders.files(folder)) {
-                final String name = file.getFileName().toString();
-                if (file.getParent().equals(folder) && name.endsWith(FILE_END)) {
-                    try (InputStream in = Files.newInputStream(file)) {
-                        final Schematic schematic = format.read(in);
-                        structures.put(sizeOf(parent + name.substring(0, name.length() - FILE_END.length()), asset, schematic)
-                                .withFile(Folders.hash(file)), schematic);
-                    }
+            for (Map.Entry<String, Path> file : files(folder, asset).entrySet()) {
+                try (InputStream in = Files.newInputStream(file.getValue())) {
+                    final Schematic schematic = format.read(in);
+                    structures.put(sizeOf(file.getKey(), asset, schematic).withFile(Folders.hash(file.getValue())), schematic);
                 }
             }
             Folders.delete(folder);

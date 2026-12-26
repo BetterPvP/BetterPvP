@@ -218,6 +218,21 @@ downloads from S3. As long as the asset store can't be read, any name is fine.
 `Datapoints` also says which types the build can't do without, from `places.json`, for what it is live as. `Publisher`
 refuses a build with a datapoint that lacks a required property.
 
+### The structures they place
+
+Some datapoints place a structure in the game: a ship at its berth, a building where a new camp starts and an upgrade at its
+spot. The mod draws that structure where it will stand, also while the datapoint is moved. J hides and shows them, for that
+builder alone. Nothing of it is a block in the world, so it can't be broken, walked on or saved.
+
+A property says which structure its value stands for with `withStructure`, where `*` is the value: `camps/*_1` for the first
+stage of a building. The structure turns with the datapoint in quarter turns, the way the game places it. A type with
+`unturned` keeps the direction it was saved in, such as an upgrade, which turns with the building it belongs to.
+
+The mod asks for a structure until it has it (`FindStructureBlocks`) and gets its blocks compressed (`StructureBlocks`).
+`StructurePreviews` reads them from the asset store and keeps them, so each version is downloaded once while the server runs.
+The mod works out the visible sides once (`StructureMesh`) and draws them at full brightness. Water, and the models and datapoints
+inside a structure, aren't shown.
+
 ## Placed models
 
 A model that is only there to look at is part of the build, like a block. `PlacedModel` in `libs/placed-models` keeps it in the

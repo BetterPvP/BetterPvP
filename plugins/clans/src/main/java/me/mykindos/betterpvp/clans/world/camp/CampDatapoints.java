@@ -21,15 +21,15 @@ public class CampDatapoints {
     public static final DatapointType START = DatapointType.builder().id("camp_start").name("Structure spot").group("Camps").icon("campfire")
             .shape(Shape.PERSPECTIVE).region(StartingCamp.MARKER)
             .property(DatapointProperty.choice("structure", "Structure", "What a new camp starts with here",
-                    "great_hall", "barracks", "dock", "workshop", "storehouse").require()).build();
+                    "great_hall", "barracks", "dock", "workshop", "storehouse").require().withStructure("camps/*_1")).build();
 
     public static final DatapointType UPGRADE = DatapointType.builder().id("upgrade_spot").name("Upgrade spot").group("Camps").icon("netherite_upgrade_smithing_template")
-            .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region("upgrade:").regionProperty("upgrade")
+            .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region("upgrade:").regionProperty("upgrade").unturned(true)
             .property(DatapointProperty.choice("upgrade", "Upgrade", "Whose build is placed here",
                     "standing_orders", "guest_quarters", "camp_ledger", "rival_board", "deputy_steward", "prosperity_breakdown",
                     "great_bell", "supply_crate", "infirmary_cot", "casualty_board", "muster_roll", "second_door",
                     "harbourmaster", "salvage_bin", "build_queue", "rush_order", "job_board", "surveyors_table",
-                    "crew_report", "sorting_table", "tally_board", "rank_lockbox", "item_finder", "remote_access").require()).build();
+                    "crew_report", "sorting_table", "tally_board", "rank_lockbox", "item_finder", "remote_access").require().withStructure("camps/upgrades/*")).build();
 
     public static final DatapointType RESPAWN = DatapointType.builder().id("respawn").name("Respawn point").group("Camps").icon("totem_of_undying").viewpoint(true)
             .shape(Shape.PERSPECTIVE).shape(Shape.POINT).region(CampRespawn.MARKER).build();

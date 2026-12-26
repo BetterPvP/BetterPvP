@@ -26,9 +26,11 @@ public class DatapointProperty {
     @Nullable String needs;
     /** What {@link #needs} has to be. Null when any value will do. */
     @Nullable String needsValue;
+    /** The structure that the game places there for a value, with {@code *} for the value. Null when it places none. */
+    @Nullable String structure;
 
     public static DatapointProperty of(String key, Kind kind, String name, String description) {
-        return new DatapointProperty(key, name, description, kind, false, null, null, null, null);
+        return new DatapointProperty(key, name, description, kind, false, null, null, null, null, null);
     }
 
     public static DatapointProperty choice(String key, String name, String description, String... choices) {

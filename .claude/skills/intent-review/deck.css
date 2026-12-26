@@ -25,6 +25,7 @@ h3 + p, .big + p { margin-top: 12px }
 .sample { display: grid; grid-template-columns: 1120px 1fr; gap: 48px; margin-top: 56px; align-items: start }
 .sample .stack { margin-top: 0 }
 .code { background: #102038; border-radius: 12px; padding: 40px }
+h2 + .code { margin-top: 56px }
 .code pre { margin: 0; font-family: "JetBrains Mono", monospace; font-size: 24px; line-height: 1.6; color: #f8fbff }
 
 /* A screenshot and its caption. */

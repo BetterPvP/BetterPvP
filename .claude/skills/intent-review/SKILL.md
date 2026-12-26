@@ -35,14 +35,17 @@ Leave out lists of what was added, removed or changed, and tours of files and cl
 1. Read the feature's tickets and pull requests, and the parts of the code that carry a decision. Look up every number
    and claim. When the reason for a decision isn't written anywhere, say so on the slide instead of guessing one.
 2. Decide what someone should understand after the deck, and pick the slides that get them there.
-3. Look for a deck of the same feature first, and update it if it exists. Otherwise create one with the Slides type,
-   titled with the feature's name in plain words.
+3. Look for a deck with the feature's main ticket in its title first, and update it if it exists. Otherwise create one
+   with the Slides type, titled with the feature's name in plain words and that ticket, such as
+   `Mobs in code (CLANS-123)`.
 4. Keep one idea per slide, with about 40 words besides the code. A code sample fits on one slide, about 12 lines, and
    shows only what the reader would write. Sources and exact figures go in the speaker notes.
 5. Animate only what explains something, such as a flow that moves or steps that arrive in order. It plays by itself
    within about a second, and the still slide has to make sense too.
 6. Look at every slide once, and fix text that is cut off, tiny or overlapping.
-7. Hand over the link in the conversation. When the feature changes what a slide says, update the same deck.
+7. When the deck turned up a decision or an open question that isn't written down, add it to the feature's ticket, or to
+   its pull request while that is open, without mentioning the deck.
+8. Hand over the link in the conversation. When the feature changes what a slide says, update the same deck.
 
 Copy `deck.css` from this folder as it is. `slides.html` holds example slides to pick from: copy the ones that fit,
 replace the capitals, and combine or change them when the feature needs something else. The look is light: pale blue

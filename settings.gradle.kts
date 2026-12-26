@@ -16,7 +16,7 @@ listOf("build-mod-protocol", "network-protocol", "clans-protocol", "sessions", "
     include(":$it")
     project(":$it").projectDir = file("protocol/$it")
 }
-listOf("structure-format", "datapoint-types", "placed-models", "metrics", "service-lease", "hotswap-agent").forEach {
+listOf("structure-format", "datapoint-types", "datapoints", "placed-models", "metrics", "service-lease", "hotswap-agent").forEach {
     include(":$it")
     project(":$it").projectDir = file("libs/$it")
 }
@@ -143,6 +143,9 @@ dependencyResolutionManagement {
             library("mythic", "io.lumine", "Mythic-Dist").version("5.14.0-SNAPSHOT")
 
             library("modelengine", "com.ticxo.modelengine", "ModelEngine").version("R4.2.0")
+
+            // Golem, our model plugin. docker/server/plugins.json pins the same version.
+            library("golem", "dev.brauw.golem", "golem-api").version("0.1.0-4b0abd5")
 
             // Library - McPets
             library("mcpets", "fr.nocsy", "mcpets").version("4.1.10")

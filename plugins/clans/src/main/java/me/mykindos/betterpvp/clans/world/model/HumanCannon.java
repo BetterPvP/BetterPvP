@@ -34,7 +34,7 @@ import java.util.Map;
  * menu paired with the data-point that marks the landing site. A destination whose point is missing from the map is
  * simply not offered.
  * <p>
- * Cannons are drawn with ModelEngine, so {@code SpawnCannonFeature} adds it to Spawn only where ModelEngine is installed.
+ * Cannons are drawn with Golem, so {@code SpawnCannonFeature} adds it to Spawn only where Golem is installed.
  */
 @Singleton
 public class HumanCannon implements WorldContent {

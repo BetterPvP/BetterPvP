@@ -17,7 +17,7 @@ dependencies {
     compileOnly(project(":progression"))
     compileOnly(project(":shops"))
     compileOnly(libs.packetevents)
-    compileOnly(libs.modelengine)
+    compileOnly(libs.golem)
 
     // Core loads the Dagger runtime for every plugin
     compileOnly(libs.dagger)
@@ -40,7 +40,7 @@ dependencies {
     // needs them to create every skill
     testRuntimeOnly(libs.libsdisguises)
     testRuntimeOnly(libs.packetevents)
-    testRuntimeOnly(libs.modelengine)
+    testImplementation(libs.golem)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

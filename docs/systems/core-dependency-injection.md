@@ -113,7 +113,7 @@ into the map. Adding one is a class plus one line:
 `FeatureRegistry.enable` does this in order:
 
 1. It builds only the features this server allows: `@RunsOn` (the server role) and `@PluginAdapter` (an optional
-   plugin such as ModelEngine or PacketEvents) on the feature class decide.
+   plugin such as Golem or PacketEvents) on the feature class decide.
 2. It registers every feature's content before any feature's listeners or `enable()` run, so one feature's
    `enable()` can use another's items.
 3. It registers listeners (with Bukkit and the `UpdateEventExecutor`), tickers, commands and reloadables, reloading

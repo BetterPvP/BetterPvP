@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.listener;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
-import com.ticxo.modelengine.api.animation.BlueprintAnimation;
-import com.ticxo.modelengine.api.animation.handler.IPriorityHandler;
-import com.ticxo.modelengine.api.model.ActiveModel;
+import dev.brauw.golem.api.Play;
+import dev.brauw.golem.api.ShownModel;
+import dev.brauw.golem.format.Animation;
 import io.papermc.paper.event.entity.EntityMoveEvent;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -63,7 +63,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -112,14 +111,12 @@ public class CannonListener implements Listener {
         }
         cannonService.persist(cannon);
 
-        final ActiveModel model = cannon.getActiveModel();
+        final ShownModel model = cannon.getShownModel();
         if (model == null) {
             return;
         }
-        final IPriorityHandler animations = (IPriorityHandler) model.getAnimationHandler();
-        animations.playAnimation("load", 0, 0, 0.5, true);
-        // Keep the barrel closed after the clip finishes
-        Objects.requireNonNull(animations.getAnimation("load")).setForceLoopMode(BlueprintAnimation.LoopMode.HOLD);
+        // Held, so the barrel stays closed until the shot.
+        model.getAnimations().play(Play.builder().animation("load").speed(0.5f).loop(Animation.Loop.HOLD).force(true).build());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -129,11 +126,10 @@ public class CannonListener implements Listener {
         new SoundEffect("betterpvp", "prop.cannon.fire", 1f, 2f).play(location);
         new SoundEffect("betterpvp", "prop.cannon.ringing", 1f, 1.1f).play(location);
 
-        final ActiveModel model = cannon.getActiveModel();
+        final ShownModel model = cannon.getShownModel();
         if (model != null) {
-            final IPriorityHandler animations = (IPriorityHandler) model.getAnimationHandler();
-            animations.playAnimation("shoot", 0, 0, 1, true);
-            Objects.requireNonNull(animations.getAnimation("load")).setForceLoopMode(BlueprintAnimation.LoopMode.ONCE);
+            model.getAnimations().play(Play.builder().animation("shoot").force(true).build());
+            model.getAnimations().stop("load");
         }
 
         UtilServer.runTaskLater(core, () ->

@@ -1,10 +1,10 @@
 package me.mykindos.betterpvp.shops.npc.impl.reforger;
 
-import com.ticxo.modelengine.api.animation.property.IAnimationProperty;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptBehavior;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
+import dev.brauw.golem.api.PlayingAnimation;
+import dev.brauw.golem.api.ShownBone;
+import dev.brauw.golem.api.ShownModel;
+import me.mykindos.betterpvp.core.scene.behavior.ModelScriptBehavior;
+import me.mykindos.betterpvp.core.scene.behavior.ModelScriptDispatcher;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.shops.Shops;
@@ -13,37 +13,35 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.util.Vector;
 
-public class ReforgerScriptBehavior extends ModelEngineScriptBehavior {
+public class ReforgerScriptBehavior extends ModelScriptBehavior {
 
     private final ReforgerNPC reforgerNPC;
     private final Shops plugin;
 
-    public ReforgerScriptBehavior(ReforgerNPC reforgerNPC, Shops plugin, ActiveModel model, ModelEngineScriptDispatcher dispatcher) {
+    public ReforgerScriptBehavior(ReforgerNPC reforgerNPC, Shops plugin, ShownModel model, ModelScriptDispatcher dispatcher) {
         super(model, dispatcher);
         this.plugin = plugin;
         this.reforgerNPC = reforgerNPC;
     }
 
     @Override
-    public boolean acceptsScript(IAnimationProperty property, String script) {
-        return super.acceptsScript(property, script) && ModelEngineHelper.isExclusivelyPlayingAnimation(getModel(), "idle");
+    public boolean acceptsScript(PlayingAnimation playing, String script) {
+        return playing.getAnimation().getName().equals("idle") && getModel().getAnimations().playing().size() == 1;
     }
 
     @Override
-    public void onScript(IAnimationProperty property, String script) {
-        UtilServer.runTask(plugin, () -> {
-            switch (script) {
-                case "head_hit" -> playHeadHit();
-                case "sweat_throw" -> playSweatThrow();
-                case "anvil_hit" -> playAnvilHit();
-            }
-        });
+    public void onScript(PlayingAnimation playing, String script) {
+        switch (script) {
+            case "head_hit" -> playHeadHit();
+            case "sweat_throw" -> playSweatThrow();
+            case "anvil_hit" -> playAnvilHit();
+        }
     }
 
     private void playHeadHit() {
         final Location location = reforgerNPC.getEntity().getLocation();
         new SoundEffect(Sound.ENTITY_PLAYER_SMALL_FALL, 2f, 0.05f).play(location);
-        final Location headLocation = this.getModel().getBone("head").orElseThrow().getLocation().clone();
+        final Location headLocation = this.getModel().getBone("head").flatMap(ShownBone::getLocation).orElseThrow();
         headLocation.add(location.getDirection().multiply(0.1));
 
         Particle.SPLASH.builder()

@@ -1,10 +1,7 @@
 package me.mykindos.betterpvp.clans.world.props;
 
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.animation.ModelState;
-import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import com.ticxo.modelengine.api.model.ActiveModel;
-import com.ticxo.modelengine.api.model.ModeledEntity;
+import dev.brauw.golem.api.Act;
+import dev.brauw.golem.api.ShownModel;
 import dev.brauw.mapper.Mapper;
 import dev.brauw.mapper.region.PerspectiveRegion;
 import jakarta.inject.Inject;
@@ -12,6 +9,8 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
+import me.mykindos.betterpvp.core.models.Clips;
+import me.mykindos.betterpvp.core.models.ModelTint;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
@@ -30,8 +29,6 @@ import me.mykindos.betterpvp.core.scene.behavior.TagBehavior;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.scene.prop.InteractiveProp;
 import me.mykindos.betterpvp.core.scene.prop.SimpleProp;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
-import me.mykindos.betterpvp.core.utilities.ModelTint;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.mapper.RegionTags;
@@ -70,7 +67,7 @@ import java.util.Set;
  * <ul>
  *   <li><b>Identity</b> - {@code id:} names this placement so code that answers its clicks can tell it from its twin
  *       on another island. {@code type:} names a {@link PropArchetype}.</li>
- *   <li><b>Look</b> - {@code model:} the ModelEngine blueprint, {@code skin:} a blueprint remapped over it,
+ *   <li><b>Look</b> - {@code model:} the model, {@code skin:} another model whose bones show in place of its own,
  *       {@code idle:} the animation it rests in, {@code size:} how large it renders, {@code color:} what it is tinted
  *       (whole model and/or per bone — see {@link ModelTint}), {@code hitbox:} how big it is to click. A prop with no
  *       {@code model:} is invisible, which is exactly what a clickable hotspot on a hand-built structure wants to
@@ -126,7 +123,8 @@ public class WorldProps implements WorldContent {
      * Adds props to every world's content.
      */
     public void register() {
-        contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
+        contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this))
+                .withRequiresModels(true));
     }
 
     @Override
@@ -172,7 +170,7 @@ public class WorldProps implements WorldContent {
 
         prop.addDecorator(object -> {
             final SimpleProp self = (SimpleProp) object;
-            final ActiveModel model = buildModel(self, modelId, skinId, idleAnimation, hitbox, size, tint);
+            final ShownModel model = buildModel(self, modelId, skinId, idleAnimation, hitbox, size, tint);
 
             nameplate(self, model, tags);
             ambience(self, tags);
@@ -184,7 +182,7 @@ public class WorldProps implements WorldContent {
             if (self instanceof InteractiveProp clickable) {
                 clickable.setInteractionHandler(player -> {
                     if (model != null && !interactAnimation.isBlank()) {
-                        ModelEngineHelper.playAnimation(model, interactAnimation, 0.2, 0.1, 1.0, false);
+                        model.getAnimations().play(Clips.of(interactAnimation, 0.2, 0.1, 1.0, false));
                     }
                     sceneInteractions.run(interaction, player, placement);
                 });
@@ -216,35 +214,22 @@ public class WorldProps implements WorldContent {
      * @return the model, or {@code null} if this prop has none
      */
     @Nullable
-    private ActiveModel buildModel(@NotNull SimpleProp prop, @NotNull String modelId, @NotNull String skinId,
+    private ShownModel buildModel(@NotNull SimpleProp prop, @NotNull String modelId, @NotNull String skinId,
                                    @NotNull String idleAnimation, double hitbox, double size, @Nullable ModelTint tint) {
         if (modelId.isBlank()) {
             return null;
         }
 
-        final ModeledEntity modeled = prop.getModeledEntity();
-        if (modeled == null) {
-            log.warn("Prop could not bind a ModeledEntity for model '{}'", modelId).submit();
-            return null;
-        }
-
-        final ActiveModel model = ModelEngineAPI.createActiveModel(modelId);
-        model.setScale(size);
-        model.setHitboxScale(hitbox);
+        final ShownModel model = skinId.isBlank() ? prop.wear(modelId) : prop.wear(modelId, skinId);
+        model.setSize((float) size);
+        model.setHitboxSize((float) (hitbox / size));
         if (!idleAnimation.isBlank()) {
-            model.getAnimationHandler().setDefaultProperty(
-                    new AnimationHandler.DefaultProperty(ModelState.IDLE, idleAnimation, 0, 0, 1));
+            model.setAct(Act.IDLE, Clips.loop(idleAnimation, 0));
         }
-        modeled.addModel(model, true);
-        if (!skinId.isBlank()) {
-            ModelEngineHelper.remapModel(model, ModelEngineAPI.getBlueprint(skinId));
-        }
-        // After the remap: a re-pointed bone renders from its own tint, so colouring first would leave a skinned prop
-        // untinted.
         if (tint != null) {
             final Set<String> unknown = tint.apply(model);
             if (!unknown.isEmpty()) {
-                log.warn("Prop model '{}' has no renderer bone called {} - that part keeps its own colour",
+                log.warn("Prop model '{}' has no bone with cubes called {} - that part keeps its own colour",
                         modelId, String.join(", ", unknown)).submit();
             }
         }
@@ -254,7 +239,7 @@ public class WorldProps implements WorldContent {
         return model;
     }
 
-    private void nameplate(@NotNull SimpleProp prop, @Nullable ActiveModel model, @NotNull RegionTags tags) {
+    private void nameplate(@NotNull SimpleProp prop, @Nullable ShownModel model, @NotNull RegionTags tags) {
         final String name = tags.getString("name", "");
         if (name.isBlank()) {
             return;

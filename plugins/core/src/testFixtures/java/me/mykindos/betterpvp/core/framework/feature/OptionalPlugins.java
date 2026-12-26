@@ -26,6 +26,7 @@ public final class OptionalPlugins {
     /** The packages of each optional plugin that some {@code @PluginAdapter} targets. */
     public static final Map<String, List<String>> PACKAGES = Map.of(
             "Champions", List.of("me.mykindos.betterpvp.champions."),
+            "Golem", List.of("dev.brauw.golem."),
             "Mapper", List.of("dev.brauw.mapper."),
             "ModelEngine", List.of("com.ticxo.modelengine."),
             "MythicMobs", List.of("io.lumine.mythic."),

@@ -6,6 +6,7 @@
 # PLUGIN_STORE_BUCKET is the bucket whose plugins/<sha256>/<file> holds the third-party and paid jars, read with the
 # usual AWS credentials. PLUGIN_DIR is a local folder of jars to use instead, matched by sha256 and only read.
 # A plugins.json entry with a url is downloaded from there, and the store is only read when that fails.
+# GOLEM_PACKAGES_TOKEN is a GitHub token with read:packages, for the jars in our private packages.
 # With ASSETS_BUCKET, ASSETS_AWS_ACCESS_KEY_ID, ASSETS_AWS_SECRET_ACCESS_KEY and ASSETS_RESTIC_PASSWORD set, the image
 # also pins the newest build assets in a release manifest.
 set -euo pipefail
@@ -39,10 +40,6 @@ for jar in "$jars"/*.jar; do
   cp "$jar" "$out/bpvp/plugins/"
   found=$((found + 1))
 done
-# Golem isn't published anywhere, so its jar is kept with the private modules.
-if [[ -d private/golem ]]; then
-  cp private/golem/*.jar "$out/bpvp/plugins/"
-fi
 (( found > 0 )) || { echo "no BetterPvP jars in $jars, run ./gradlew shadowJar first" >&2; exit 1; }
 
 # Copies the jar in PLUGIN_DIR with <sha256>, by its own name first, to <dest>.
@@ -60,8 +57,12 @@ local_copy() {
 
 # Downloads <url> to <dest> and checks it has <sha256>.
 download() {
-  local url=$1 sha=$2 dest=$3
-  curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 300 -o "$dest" "$url" || return 1
+  local url=$1 sha=$2 dest=$3 login=""
+  # Only GitHub gets the token, and curl leaves it out when GitHub sends it on to its file storage
+  if [[ $url == https://maven.pkg.github.com/* ]]; then
+    login="header = \"Authorization: Bearer ${GOLEM_PACKAGES_TOKEN:-}\""
+  fi
+  curl -fsSL -K <(echo "$login") --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 300 -o "$dest" "$url" || return 1
   if ! echo "$sha  $dest" | sha256sum -c --status -; then
     echo "$url does not match its sha256" >&2
     return 1

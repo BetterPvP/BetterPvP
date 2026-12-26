@@ -1,13 +1,11 @@
 package me.mykindos.betterpvp.shops.npc.impl;
 
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.animation.ModelState;
-import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import com.ticxo.modelengine.api.model.ActiveModel;
+import dev.brauw.golem.api.Act;
+import dev.brauw.golem.api.ShownModel;
+import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.utilities.model.Actor;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.shops.shops.ShopManager;
@@ -22,7 +20,7 @@ public class Shopkeeper2NPC extends ModeledNPC implements Actor {
     private final String shopName;
     private final String shopkeeperName;
     private final String skinBlueprint;
-    private ActiveModel model;
+    private ShownModel model;
 
     public Shopkeeper2NPC(SceneObjectFactory factory, ShopManager shopManager, String shopName, String shopkeeperName, String skinBlueprint) {
         super(factory);
@@ -35,11 +33,9 @@ public class Shopkeeper2NPC extends ModeledNPC implements Actor {
     @Override
     protected void onInit() {
         super.onInit();
-        this.model = ModelEngineAPI.createActiveModel("scene_market_1");
-        this.model.setHitboxScale(1.5);
-        this.model.getAnimationHandler().setDefaultProperty(new AnimationHandler.DefaultProperty(ModelState.IDLE, "vendor_table_2", 0, 0, 1));
-        this.getModeledEntity().addModel(model, true);
-        ModelEngineHelper.remapModel(this.model, ModelEngineAPI.getBlueprint(skinBlueprint));
+        this.model = wear("scene_market_1", skinBlueprint);
+        this.model.setHitboxSize(1.5f);
+        this.model.setAct(Act.IDLE, Clips.loop("vendor_table_2", 0));
 
         BoneTagAnchor.addNameplate(this,
                 this.model,
@@ -54,7 +50,7 @@ public class Shopkeeper2NPC extends ModeledNPC implements Actor {
         this.shopManager.showShopMenu(runner, shopName);
 
         // VFX
-        this.model.getAnimationHandler().playAnimation("vendor_table_2_interact", 0.2, 3, 1.0, false);
+        this.model.getAnimations().play(Clips.of("vendor_table_2_interact", 0.2, 3, 1.0, false));
 
         // SFX
         new SoundEffect(Sound.ENTITY_VILLAGER_YES).play(runner);

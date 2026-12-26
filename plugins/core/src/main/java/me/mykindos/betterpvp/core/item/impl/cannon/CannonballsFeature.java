@@ -6,7 +6,7 @@ import me.mykindos.betterpvp.core.item.impl.cannon.listener.CannonRideListener;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
 
 /**
- * Cannonballs and cannon rides. They work without ModelEngine, so a server without it still knows the ammo players
+ * Cannonballs and cannon rides. They work without Golem, so a server without it still knows the ammo players
  * carry, and a ride in progress still ends cleanly.
  */
 public final class CannonballsFeature extends BaseFeature {

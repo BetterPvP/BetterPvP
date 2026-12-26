@@ -7,3 +7,4 @@ depend: [Core]
 api-version: '26.3'
 softdepend:
   - Shops
+  - Golem

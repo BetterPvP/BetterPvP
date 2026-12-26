@@ -1,18 +1,16 @@
 package me.mykindos.betterpvp.shops.npc.impl.attuner;
 
+import dev.brauw.golem.api.Act;
+import dev.brauw.golem.api.ShownModel;
 import jakarta.inject.Provider;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
-import com.ticxo.modelengine.api.ModelEngineAPI;
-import com.ticxo.modelengine.api.animation.ModelState;
-import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
-import com.ticxo.modelengine.api.model.ActiveModel;
+import me.mykindos.betterpvp.core.models.Clips;
+import me.mykindos.betterpvp.core.scene.behavior.ModelScriptDispatcher;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.attunement.GuiAttunement;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.utilities.model.Actor;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.shops.Shops;
@@ -26,13 +24,13 @@ public class AttunerNPC extends ModeledNPC implements Actor {
     private final RuneSlotDistributionRegistry runeDistributionRegistry;
     private final ItemFactory itemFactory;
     private final Shops plugin;
-    private final Provider<ModelEngineScriptDispatcher> dispatcher;
+    private final Provider<ModelScriptDispatcher> dispatcher;
     private final String roleName;
     private final String shopkeeperName;
     private final String skinBlueprint;
-    private ActiveModel model;
+    private ShownModel model;
 
-    public AttunerNPC(Shops plugin, SceneObjectFactory factory, Provider<ModelEngineScriptDispatcher> dispatcher, RuneSlotDistributionRegistry runeDistributionRegistry, ItemFactory itemFactory, String roleName, String shopkeeperName, String skinBlueprint) {
+    public AttunerNPC(Shops plugin, SceneObjectFactory factory, Provider<ModelScriptDispatcher> dispatcher, RuneSlotDistributionRegistry runeDistributionRegistry, ItemFactory itemFactory, String roleName, String shopkeeperName, String skinBlueprint) {
         super(factory);
         this.plugin = plugin;
         this.dispatcher = dispatcher;
@@ -46,11 +44,9 @@ public class AttunerNPC extends ModeledNPC implements Actor {
     @Override
     protected void onInit() {
         super.onInit();
-        this.model = ModelEngineAPI.createActiveModel("scene_blacksmith_5_interactive");
-        this.model.setHitboxScale(1.5);
-        this.model.getAnimationHandler().setDefaultProperty(new AnimationHandler.DefaultProperty(ModelState.IDLE, "idle", 0, 0, 1));
-        this.getModeledEntity().addModel(model, true);
-        ModelEngineHelper.remapModel(this.model, ModelEngineAPI.getBlueprint(skinBlueprint));
+        this.model = wear("scene_blacksmith_5_interactive", skinBlueprint);
+        this.model.setHitboxSize(1.5f);
+        this.model.setAct(Act.IDLE, Clips.loop("idle", 0));
 
         BoneTagAnchor.addNameplate(this,
                 this.model,
@@ -67,7 +63,7 @@ public class AttunerNPC extends ModeledNPC implements Actor {
         new GuiAttunement(runner, itemFactory, runeDistributionRegistry).show(runner);
 
         // VFX
-        this.model.getAnimationHandler().playAnimation("interact", 0.5, 3, 1.2, false);
+        this.model.getAnimations().play(Clips.of("interact", 0.5, 3, 1.2, false));
 
         // SFX
         new SoundEffect(Sound.ENTITY_VILLAGER_YES).play(runner);

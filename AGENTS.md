@@ -44,6 +44,7 @@ Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, 
 | | `build-mod-protocol` | What the build mod says to the proxies and the build server |
 | `libs/` | `structure-format` | Schematic capture and loading |
 | | `datapoint-types` | What a type of datapoint is: its shapes, name and properties |
+| | `datapoints` | The datapoints of a world: their shapes, and reading and writing the files that hold them |
 | | `placed-models` | The models that stand in worlds like blocks, saved as markers |
 | | `metrics` | Prometheus exporter and NATS metrics |
 | | `service-lease` | The lease a service holds so only one instance does the work |

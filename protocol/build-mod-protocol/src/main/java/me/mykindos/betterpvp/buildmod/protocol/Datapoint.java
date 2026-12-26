@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.buildmod.protocol;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import lombok.AllArgsConstructor;
 import lombok.Value;
 import me.mykindos.betterpvp.datapoint.Shape;
 
@@ -41,10 +42,18 @@ public class Datapoint {
     }
 
     @Value
+    @AllArgsConstructor
     public static class Position {
 
         double x;
         double y;
         double z;
+        /** Where someone who stops here faces. For a {@link Shape#PATH} only. */
+        float yaw;
+        float pitch;
+
+        public Position(double x, double y, double z) {
+            this(x, y, z, 0, 0);
+        }
     }
 }

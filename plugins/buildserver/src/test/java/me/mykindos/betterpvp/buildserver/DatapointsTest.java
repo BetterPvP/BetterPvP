@@ -416,7 +416,7 @@ class DatapointsTest {
     }
 
     @Test
-    @DisplayName("keep the direction of each point, which the mod doesn't show")
+    @DisplayName("keep the direction of each stop, and take the one that a builder gives it")
     void directions() throws IOException {
         final World world = mira.getWorld();
         final List<Location> stops = List.of(new Location(world, 0, 64, 0, 90, 10), new Location(world, 5, 64, 0, -45, 0),
@@ -427,24 +427,16 @@ class DatapointsTest {
         final List<Datapoint> shown = last(toMira, Datapoints.class).getDatapoints();
         final Datapoint route = shown.getFirst();
         final List<Datapoint.Position> at = route.getPositions();
-        final Datapoint.Position elsewhere = new Datapoint.Position(7, 64, 7);
+        assertEquals(List.of(90f, -45f, 180f), at.stream().map(Datapoint.Position::getYaw).toList());
 
         place(with(route, Map.of("id", "bob")));
         assertEquals(stops, stopsOf(world));
         place(with(shown.getLast(), Map.of("locked", "")));
         assertEquals(spot, ((PointRegion) MapperFiles.allDatapoints(world).getLast()).getLocation());
 
-        // Moving a path draws all of it again, so the clicks are a little off
-        place(through(route, List.of(new Datapoint.Position(0.4, 64, 0.3), new Datapoint.Position(4.6, 64, 0.2), elsewhere, at.get(2))));
-        assertEquals(List.of(90f, -45f, 0f, 180f), stopsOf(world).stream().map(Location::getYaw).toList());
-        assertEquals(10, stopsOf(world).getFirst().getPitch());
-        place(through(route, List.of(at.get(0), at.get(1), at.get(2))));
-        assertEquals(stops, stopsOf(world));
-
-        place(through(route, List.of(at.get(0), elsewhere, at.get(2))));
-        assertEquals(List.of(stops.get(0), new Location(world, 7, 64, 7, -45, 0), stops.get(2)), stopsOf(world));
-        place(through(route, List.of(elsewhere, at.get(0), at.get(2))));
-        assertEquals(List.of(-45f, 90f, 180f), stopsOf(world).stream().map(Location::getYaw).toList());
+        // A new stop, one that moved and one that only turned
+        place(through(route, List.of(at.get(0), new Datapoint.Position(5, 64, 1, 45, 0), new Datapoint.Position(7, 64, 7, 200, 0), new Datapoint.Position(0, 64, 0, 10, 0))));
+        assertEquals(List.of(stops.get(0), new Location(world, 5, 64, 1, 45, 0), new Location(world, 7, 64, 7, 200, 0), new Location(world, 0, 64, 0, 10, 0)), stopsOf(world));
     }
 
     private static Datapoint through(Datapoint old, List<Datapoint.Position> positions) {

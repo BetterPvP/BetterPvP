@@ -386,9 +386,24 @@ public final class BuildModTest implements FabricClientGameTest {
         context.takeScreenshot("bar-path");
         context.getInput().pressKey(InputConstants.KEY_RETURN);
         final PutDatapoint route = (PutDatapoint) take(context);
-        expect("the points of the path", 2, route.getDatapoint().getPositions().size());
+        expect("which way each stop faces", List.of(0F, 20F), route.getDatapoint().getPositions().stream().map(Datapoint.Position::getYaw).toList());
+        expect("looking straight ahead", List.of(0F, 0F), route.getDatapoint().getPositions().stream().map(Datapoint.Position::getPitch).toList());
         send.accept(new DatapointAnswer(route.getRequest(), null, null));
         context.waitFor(client -> client.gui.screen() == null);
+
+        final Datapoint walk = datapoint("walk", "route", Shape.PATH, Map.of("id", "market"), at, -3, 0, 6, 0, 0, 8, 3, 0, 5);
+        final List<Datapoint.Position> stops = IntStream.range(0, 3).mapToObj(index -> {
+            final Datapoint.Position stop = walk.getPositions().get(index);
+            return new Datapoint.Position(stop.getX(), stop.getY(), stop.getZ(), 90 + index * 90, 0);
+        }).toList();
+        final Datapoint turning = new Datapoint(walk.getId(), walk.getType(), walk.getName(), Shape.PATH, stops, 0, 0, walk.getProperties());
+        send.accept(new Datapoints(true, List.of(), List.of(turning)));
+        context.runOnClient(client -> {
+            client.player.setYRot(0);
+            client.player.setXRot(12);
+        });
+        context.waitTicks(5);
+        context.takeScreenshot("route-directions");
 
         useTools(context, send, at);
         placeModels(context, send, at);

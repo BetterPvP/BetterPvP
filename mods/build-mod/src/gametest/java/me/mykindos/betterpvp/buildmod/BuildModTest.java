@@ -317,6 +317,9 @@ public final class BuildModTest implements FabricClientGameTest {
         context.takeScreenshot("properties-refused");
         press(context, "Save");
         final PutDatapoint again = (PutDatapoint) take(context);
+        // Someone can be back in the types before the server has saved it
+        pressInForm(context, "Type");
+        context.waitForScreen(TypeScreen.class);
         send.accept(new DatapointAnswer(again.getRequest(), null, null));
         context.waitFor(client -> client.gui.screen() == null);
 
@@ -342,6 +345,7 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         final PutDatapoint moved = (PutDatapoint) take(context);
         expect("the id after a move", "1", moved.getDatapoint().getId());
+        expect("where it looks after a move", List.of(160F, 5F), List.of(moved.getDatapoint().getYaw(), moved.getDatapoint().getPitch()));
         expect("the properties after a move", Map.of("name", "Ada", "old", "kept"), moved.getDatapoint().getProperties());
         send.accept(new DatapointAnswer(moved.getRequest(), "Someone else deleted it.", null));
         context.waitForScreen(DatapointScreen.class);
@@ -783,7 +787,7 @@ public final class BuildModTest implements FabricClientGameTest {
     private static Datapoint datapoint(String id, String type, Shape shape, Map<String, String> properties, int[] at, double... positions) {
         final List<Datapoint.Position> placed = IntStream.range(0, positions.length / 3).mapToObj(index -> new Datapoint.Position(
                 at[0] + positions[index * 3] + 0.5, at[1] + positions[index * 3 + 1], at[2] + positions[index * 3 + 2] + 0.5)).toList();
-        return new Datapoint(id, type, "spawn_" + id, shape, placed, 160, 0, properties);
+        return new Datapoint(id, type, "spawn_" + id, shape, placed, 160, 5, properties);
     }
 
     /** Two hundred builds, of which the client only asks for the pages it shows. */

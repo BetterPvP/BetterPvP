@@ -77,6 +77,7 @@ final class DatapointTools {
     private @Nullable DatapointDraft hand;
     /** Which way it looks, unless the builder's own view counts. */
     private float yaw;
+    private float pitch;
     private int request;
     /** What each request was sent from that the server hasn't answered. */
     private final Map<Integer, DatapointScreen> saving = new HashMap<>();
@@ -180,7 +181,7 @@ final class DatapointTools {
             client.gui.setScreen(new DatapointsScreen(this, unfolded));
         }
         while (client.options.keyPickItem.consumeClick()) {
-            view.aimedAt(client).ifPresent(datapoint -> prepare(new DatapointDraft(datapoint, view.typeOf(datapoint)).copy(), datapoint.getYaw()));
+            view.aimedAt(client).ifPresent(datapoint -> prepare(new DatapointDraft(datapoint, view.typeOf(datapoint)).copy(), datapoint.getYaw(), datapoint.getPitch()));
         }
         for (int slot = 0; slot < client.options.keyHotbarSlots.length; slot++) {
             while (client.options.keyHotbarSlots[slot].consumeClick()) {
@@ -255,7 +256,7 @@ final class DatapointTools {
         final DatapointDraft draft = new DatapointDraft(shape);
         client.gui.setScreen(new TypeScreen(null, shapeName(), view.typesFor(shape).stream().filter(draft::canBecome).toList(), view.missing(), true, type -> {
             draft.become(type);
-            prepare(draft, ModelTool.facing(client));
+            prepare(draft, ModelTool.facing(client), 0);
             client.gui.setScreen(null);
         }));
     }
@@ -317,7 +318,7 @@ final class DatapointTools {
         final boolean faces = shape == Shape.PERSPECTIVE;
         final boolean fromView = faces && isFromView();
         draft.place(positions.stream().map(at -> new Datapoint.Position(round(at.x), round(at.y), round(at.z))).toList(),
-                fromView ? client.player.getYRot() % 360 : faces ? yaw : 0, fromView ? client.player.getXRot() : 0);
+                fromView ? client.player.getYRot() % 360 : faces ? yaw : 0, fromView ? client.player.getXRot() : faces ? pitch : 0);
     }
 
     private static double round(double coordinate) {
@@ -361,12 +362,12 @@ final class DatapointTools {
     }
 
     void move(DatapointDraft draft) {
-        prepare(draft, draft.getYaw());
+        prepare(draft, draft.getYaw(), draft.getPitch());
         Minecraft.getInstance().gui.setScreen(null);
     }
 
     /** Makes the next place one for this draft. */
-    private void prepare(DatapointDraft draft, float yaw) {
+    private void prepare(DatapointDraft draft, float yaw, float pitch) {
         if (draft.isModel()) {
             choose(DatapointBar.MODELS);
             models.take(draft, yaw);
@@ -374,6 +375,7 @@ final class DatapointTools {
             choose(draft.getShape().ordinal());
             hand = draft;
             this.yaw = ModelTool.wrap(yaw);
+            this.pitch = pitch;
         }
     }
 
@@ -381,7 +383,7 @@ final class DatapointTools {
     void placeNext(DatapointType type) {
         final DatapointDraft draft = new DatapointDraft(type.getShapes().contains(shape) ? shape : type.getShapes().iterator().next());
         draft.become(type);
-        prepare(draft, ModelTool.facing(Minecraft.getInstance()));
+        prepare(draft, ModelTool.facing(Minecraft.getInstance()), 0);
         Minecraft.getInstance().gui.setScreen(null);
     }
 
@@ -429,7 +431,8 @@ final class DatapointTools {
             return;
         }
         models.accept(screen.getDraft());
-        if (client.gui.screen() == screen || client.gui.screen() instanceof PickScreen pick && pick.getParent() == screen) {
+        if (client.gui.screen() == screen || client.gui.screen() instanceof PickScreen pick && pick.getParent() == screen
+                || client.gui.screen() instanceof TypeScreen types && types.getParent() == screen) {
             client.gui.setScreen(null);
         }
     }

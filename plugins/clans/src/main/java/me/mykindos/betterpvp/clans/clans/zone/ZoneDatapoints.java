@@ -9,7 +9,7 @@ import me.mykindos.betterpvp.datapoint.Shape;
 @UtilityClass
 public class ZoneDatapoints {
 
-    public static final DatapointType ZONE = DatapointType.builder().id("zone").name("Zone").group("Clans / Zones")
+    public static final DatapointType ZONE = DatapointType.builder().id("zone").name("Zone").group("Spawn").icon("iron_sword")
             .shape(Shape.BOX).region("").regionProperty("zone")
             .property(DatapointProperty.choice("zone", "Zone", "Which rules apply here", "spawn", "fields").require()).build();
 }

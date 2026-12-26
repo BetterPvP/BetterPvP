@@ -148,7 +148,7 @@ change get no new version.
 
 ## Datapoint types
 
-A type says what a datapoint is for: the shapes it can have, its name and group, and its properties, such as the name and
+A type says what a datapoint is for: the shapes it can have, its name, group and icon, and its properties, such as the name and
 skin of an NPC. Each feature defines the types it reads in a class beside it, such as `ShipDatapoints` beside `ShipService`,
 and each plugin lists its own in one class, such as `ClansDatapoints`. The classes are in `libs/datapoint-types`.
 
@@ -187,13 +187,19 @@ names a dark backdrop, so they stand out on bright ground as well. The names ove
 `person` shows a still figure instead, which is only drawn and never in the world. Hiding the interface (F1) hides them too.
 
 `DatapointTools` is the bar that B puts in the place of the hotbar. It takes the clicks, the number keys and the scroll wheel
-before the game sees them, so the inventory never changes. The bar knows the five shapes and no types, and has a sixth slot for
-models (see [Placed models](#placed-models)). A left click places a
-corner or a point, Enter finishes a polygon or a path, and a right click takes back the last click or opens the smallest
-datapoint that is aimed at. `DatapointScreen` builds its fields from the properties of the type, `DatapointPicks` has the
+before the game sees them, so the inventory never changes. The bar has a slot for each of the five shapes, and a sixth for
+models (see [Placed models](#placed-models)). The number key of a shape opens `TypeScreen`, with every type that shape can have,
+and the picked one stays in the hand until a right click empties it. A left click places a
+corner or a point, and Enter finishes a polygon or a path. The form only opens when the type needs something filled in. A right
+click takes back the last corner, empties the hand, or opens the smallest datapoint that is aimed at, in that order.
+
+What the next click places shows where the mouse is. A perspective faces the builder at first, and the scroll wheel turns it. A type
+with `viewpoint`, such as a camera, goes where the builder stands and looks the way they do, and so does one without a type.
+
+`DatapointScreen` builds its fields from the properties of the type, `DatapointPicks` has the
 lists it opens, and `DatapointDraft` holds what is filled in, with the properties that no type knows.
 
-A middle click copies the type and properties of a datapoint for the next one. An id has to stay the only one, so it isn't
+A middle click takes a copy of a datapoint in the hand, with its type and properties. An id has to stay the only one, so it isn't
 copied. `DatapointsScreen` (C) lists what the build still needs and every datapoint by type, and takes someone to one (`GoTo`).
 
 `Movement` on the server decides about everything that moves a builder: noclip (N, `Noclip`), standing in the middle of a block

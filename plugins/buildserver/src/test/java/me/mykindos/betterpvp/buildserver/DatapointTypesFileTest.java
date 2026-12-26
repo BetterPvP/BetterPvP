@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.DatapointTypes;
 import me.mykindos.betterpvp.datapoint.MapperTags;
 import me.mykindos.betterpvp.datapoint.Shape;
+import org.bukkit.Material;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -73,6 +74,14 @@ class DatapointTypesFileTest {
         assertEquals(Set.of("map_icon"), matching(Shape.POINT, "market", Set.of("icon:banner_red")));
         assertEquals(Set.of(), matching(Shape.POINT, "npc_resident", Set.of()));
         assertEquals(Set.of(), matching(Shape.POINT, "something_else", Set.of()));
+    }
+
+    @Test
+    @DisplayName("have an icon each, and only what a player sees from is placed from the builder's view")
+    void icons() {
+        assertEquals(List.of(), types.stream().filter(type -> type.getIcon() == null || Material.matchMaterial(type.getIcon()) == null).map(DatapointType::getId).toList());
+        assertEquals(Set.of("camera", "arrival", "respawn", "ship_board", "game_spawn", "game_team_spawn"),
+                types.stream().filter(DatapointType::isViewpoint).map(DatapointType::getId).collect(Collectors.toSet()));
     }
 
     @Test

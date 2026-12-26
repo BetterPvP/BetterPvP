@@ -11,11 +11,11 @@ import java.util.List;
 @UtilityClass
 public class SceneDatapoints {
 
-    public static final DatapointType TEXT = DatapointType.builder().id("text").name("Text").group("Clans / Spawn")
+    public static final DatapointType TEXT = DatapointType.builder().id("text").name("Text").group("Spawn").icon("oak_sign")
             .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region(ClansTextDisplayContent.PREFIX).regionProperty("text")
             .property(DatapointProperty.choice("text", "Text", "Which text floats here", "build_editor", "class_selector").require()).build();
 
-    public static final DatapointType TRAVELER = DatapointType.builder().id("traveler").person(true).name("Travel Hub").group("Clans / Spawn")
+    public static final DatapointType TRAVELER = DatapointType.builder().id("traveler").person(true).name("Travel Hub").group("Spawn").icon("compass")
             .shape(Shape.PERSPECTIVE).region("clans:traveler").build();
 
     public static final List<DatapointType> ALL = List.of(TEXT, TRAVELER);

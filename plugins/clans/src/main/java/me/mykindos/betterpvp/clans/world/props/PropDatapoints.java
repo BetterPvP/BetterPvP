@@ -10,7 +10,7 @@ import me.mykindos.betterpvp.datapoint.Shape;
 @UtilityClass
 public class PropDatapoints {
 
-    public static final DatapointType PROP = DatapointType.builder().id("prop").name("Prop").group("General")
+    public static final DatapointType PROP = DatapointType.builder().id("prop").name("Prop").group("General").icon("armor_stand")
             .shape(Shape.PERSPECTIVE).region(WorldProps.PROP_POINT)
             .property(DatapointProperty.id("Identifies this prop to whatever answers its clicks"))
             .property(DatapointProperty.of("type", Kind.TEXT, "Type", "Code behind this prop, if it needs any"))

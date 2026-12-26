@@ -2,7 +2,7 @@
 
 Builders work on a server of its own, apart from the ones players are on. It runs `plugins/buildserver` and none of the
 other BetterPvP plugins, so it holds no player data and has no game rules. `plugins/buildserver` needs
-FastAsyncWorldEdit, Golem and Mapper, and carries Dagger, Jackson, `libs/datapoints`, `libs/structure-format`,
+FastAsyncWorldEdit and Golem, and carries Dagger, Jackson, `libs/datapoints`, `libs/structure-format`,
 `libs/datapoint-types` and `libs/placed-models` in its own jar, since Core is not there to load them.
 
 ## Who gets in

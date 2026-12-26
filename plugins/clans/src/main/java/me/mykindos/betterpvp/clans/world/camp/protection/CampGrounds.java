@@ -9,7 +9,7 @@ import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.zone.CompositeBounds;
 import me.mykindos.betterpvp.core.world.zone.GlobalBounds;
 import me.mykindos.betterpvp.core.world.zone.RegionBounds;

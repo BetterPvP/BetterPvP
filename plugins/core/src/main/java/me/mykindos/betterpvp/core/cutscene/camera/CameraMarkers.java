@@ -5,7 +5,7 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
 import org.bukkit.Location;
 import org.bukkit.World;

@@ -49,13 +49,6 @@
       "replaces": "LuckPerms*.jar"
     },
     {
-      "name": "Mapper",
-      "file": "Mapper-2.0.1.jar",
-      "url": "https://github.com/BetterPvP/Mapper/releases/download/2.0.1/Mapper-2.0.1.jar",
-      "sha256": "ea9fb7dd43ce6da17324e96e443acd3caeb8f7b147e60f2ea701024a2287a73d",
-      "replaces": "Mapper*.jar"
-    },
-    {
       "name": "MCPets",
       "file": "MCPets-4.2.1-26.3.jar",
       "sha256": "385e1017937e5d7edaf978ca45371acd2678bca6a6378793c18f415a2704fc2b",

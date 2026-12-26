@@ -14,8 +14,8 @@ import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentScope;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSelector;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
-import me.mykindos.betterpvp.core.world.mapper.RegionTags;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionTags;
 import me.mykindos.betterpvp.core.world.zone.RegionBounds;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneGameMode;
@@ -50,7 +50,7 @@ import java.util.Set;
 
 /**
  * Loads resource nodes from {@code scenes/props/*.yml} (one file per node type) into individual {@link World}s. For
- * each definition it matches Mapper regions in a world — by tag (every region carrying the tag) or by name — and per
+ * each definition it matches regions in a world — by tag (every region carrying the tag) or by name — and per
  * match builds the gate {@link Zone}, spawns the {@link ResourceNodeProp} label, and registers the node with
  * {@link ResourceNodeManager}. A world that appears after startup (e.g. a discovery island cloned from a template at
  * runtime) gets its nodes without disturbing any other world.
@@ -65,7 +65,7 @@ import java.util.Set;
  * <h3>Per-world tracking</h3>
  * Definitions ({@code scenes/props/*.yml}, parsed and template-merged) are world-agnostic and parsed once, then reused
  * to scan every world. Spawned state is owned by each world's content scope, so a world going away tears down only
- * its own nodes. Zone keys are namespaced with the sanitised world name so cloned worlds, which carry identical Mapper
+ * its own nodes. Zone keys are namespaced with the sanitised world name so cloned worlds, which carry identical
  * region ids, never collide in the zone manager.
  */
 @CustomLog
@@ -337,7 +337,7 @@ public class ResourceNodeContent implements WorldContent {
     }
 
     /**
-     * Resolves where a node's labels go: every Mapper point/perspective marker tagged {@code label} that lies inside
+     * Resolves where a node's labels go: every point/perspective marker tagged {@code label} that lies inside
      * the node's region (full 3D containment, the same test zone membership uses, so nodes can share x/z columns).
      * Falls back to a single auto-computed label above the region centre when no markers are present.
      */
@@ -375,7 +375,7 @@ public class ResourceNodeContent implements WorldContent {
 
     /**
      * Namespaces the zone key with the sanitised world name, alongside the region id, so worlds cloned from the same
-     * template (which carry identical Mapper region ids) register distinct {@link Zone}s instead of silently
+     * template (which carry identical region ids) register distinct {@link Zone}s instead of silently
      * overwriting one another in {@link ZoneManager}.
      */
     static @NotNull Key nodeKey(@NotNull Region region, @NotNull World world) {

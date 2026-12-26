@@ -29,7 +29,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
- * Captures a player's WorldEdit selection — its blocks <em>and</em> the Mapper data-points standing inside it — into a
+ * Captures a player's WorldEdit selection — its blocks <em>and</em> the data-points standing inside it — into a
  * single {@link Schematic}.
  * <p>
  * Blocks and data-points are read in one operation against one anchor, which is the whole point: saved separately they
@@ -49,7 +49,7 @@ import java.util.function.Predicate;
  * Without one, the builder's position is used and the save says so — a plain decorative build does not need the
  * ceremony.
  * <p>
- * {@code Region} here is Mapper's; WorldEdit's same-named selection type is spelled out where it appears.
+ * {@code Region} here is a data-point; WorldEdit's same-named selection type is spelled out where it appears.
  */
 @Singleton
 @CustomLog

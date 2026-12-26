@@ -3,5 +3,5 @@ main: me.mykindos.betterpvp.game.GamePlugin
 name: Game
 load: POSTWORLD
 version: '1.0'
-depend: [Core, Champions, Mapper]
+depend: [Core, Champions]
 api-version: '26.3'

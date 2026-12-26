@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.core.world.content;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import org.bukkit.Bukkit;
 import org.bukkit.World;

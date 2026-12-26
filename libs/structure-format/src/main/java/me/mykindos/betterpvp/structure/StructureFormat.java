@@ -13,7 +13,7 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
- * A structure: blocks and the Mapper data-points that belong with them, in one file.
+ * A structure: blocks and the data-points that belong with them, in one file.
  * <p>
  * Two entries in a zip, each written by the serializer that already handles it well — {@code blocks.schem} by
  * FastAsyncWorldEdit, {@code regions.json} by {@link CapturedRegionCodec}. Nothing about block storage is reinvented, so

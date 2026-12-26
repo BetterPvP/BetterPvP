@@ -1,6 +1,6 @@
 # The training mine outside spawn — a new player's first pickaxe swing.
 #
-# Binds to every Mapper region named 'training_mine'. Tag the region 'safe' (so PvP is off) but NOT 'no_build':
+# Binds to every region named 'training_mine'. Tag the region 'safe' (so PvP is off) but NOT 'no_build':
 # the node's own rule handles mining, and no_build would deny it before this ever sees the break.
 #
 # The node's own zone puts players inside it in survival, so the mine is swingable wherever it is placed - no game-mode

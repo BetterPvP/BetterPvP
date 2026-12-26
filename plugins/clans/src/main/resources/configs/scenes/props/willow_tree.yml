@@ -1,6 +1,6 @@
 # Example tree resource node.
 #
-# A tree is a Mapper PERSPECTIVE data-point (a point with a facing) named 'willow'. Place one wherever you want a
+# A tree is a PERSPECTIVE data-point (a point with a facing) named 'willow'. Place one wherever you want a
 # tree; its location is the paste anchor and its yaw (snapped to 90 degrees) is the rotation. Tag it 'level:NN' /
 # 'name:...' to override per placement. Several markers = several trees.
 #

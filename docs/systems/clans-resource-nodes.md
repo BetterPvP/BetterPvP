@@ -4,12 +4,12 @@ Resource nodes are harvestable points of interest (ore fields, trees, fishing po
 generic framework that replaced the old Fields system.
 
 **The model:** the *mechanic* is code (one archetype per kind — `ore`, `tree`, `fishing`), and each *node* is data — a
-tagged Mapper region plus a YAML file. Adding "Birch Tree Lv40" or "Iron Mine Lv30" is a new tagged region (+ maybe one
+tagged region plus a YAML file. Adding "Birch Tree Lv40" or "Iron Mine Lv30" is a new tagged region (+ maybe one
 YAML file), never new code.
 
 To create content you touch three things:
 
-1. A **Mapper data-point** (region) in the world, tagged so a node binds to it.
+1. A **data-point** (region) in the world, tagged so a node binds to it.
 2. A **node YAML file** at `plugins/Clans/scenes/props/<name>.yml` describing the node.
 3. External assets the node references — a **loot table** (in Supabase) and, for trees, **schematic files**.
 
@@ -22,7 +22,7 @@ After changes, reload with `/clans reload` (or restart). Defaults for the YAML l
 
 ```yaml
 archetype: ore | tree | fishing   # which mechanic
-match:                            # how this node binds to Mapper regions (pick ONE)
+match:                            # how this node binds to regions (pick ONE)
   name: copper_mine_1             #   a region with this exact name
 profession: Mining                # Mining | Woodcutting | Fishing (capitalised). Drives XP. Optional.
 level: 25                         # minimum profession level to harvest (gate). Default 0 (ungated).
@@ -71,7 +71,7 @@ Per archetype, one-shot means:
 > Definitions are **world-agnostic**: a node binds to *every* matching region in *every* loaded world. Place the same
 > tag in two worlds and you get a node in each — no `world` field to set.
 
-### Region tags (set in Mapper, on the region)
+### Region tags (set on the region with the build mod)
 
 - The **match tag** (e.g. `copper_mine`) — binds the region to the node file.
 - `level:NN` — overrides `level` for *this* placement (e.g. one richer copper mine at `level:40`).
@@ -93,7 +93,7 @@ that is a property of the surrounding zone: give its entry in `zones/<continent>
 
 ### Labels
 
-By default a node gets one auto-label floating above its centre. To place labels yourself, drop Mapper **point or
+By default a node gets one auto-label floating above its centre. To place labels yourself, drop **point or
 perspective** data-points tagged `label` **inside the node's region**. Each becomes a label; if you place several,
 every player sees only the **nearest** one (handled efficiently by `ResourceNodeLabelService`). Because association is
 full 3D containment, nodes can share x/z columns.
@@ -353,7 +353,7 @@ tree:
 3. Build/`//copy` each fell frame the same way (same origin), ending with the stump. Keep debris within the standing
    footprint so regrow clears it.
 
-**Placing trees:** drop a **perspective** Mapper data-point tagged `willow` wherever you want a tree, facing the
+**Placing trees:** drop a **perspective** data-point tagged `willow` wherever you want a tree, facing the
 direction it should fell. Repeat for as many trees as you like — one schematic set, many markers, any orientation. Tag
 `level:`/`name:` to tune individual trees.
 
@@ -393,7 +393,7 @@ the `fish`/item entry types).
 
 | Need | Where |
 |---|---|
-| Add/spawn a node | tag a Mapper region + a `scenes/props/<name>.yml` |
+| Add/spawn a node | tag a region + a `scenes/props/<name>.yml` |
 | Share config across nodes | a `parent:` template (deep-merged; template-only files in a subfolder) |
 | Per-placement tuning | region tags `level:NN`, `name:...` |
 | Per-player depletion | `archetype: personal_ore` |

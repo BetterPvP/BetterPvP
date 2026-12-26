@@ -22,11 +22,11 @@ import java.util.List;
 
 /**
  * The scene object for a single resource node — its floating "Name \n Level N" labels, its gate {@link Zone}, and the
- * binding to a Mapper {@link Region} and a {@link ResourceArchetype}. One prop represents the whole node (an ore field,
+ * binding to a {@link Region} and a {@link ResourceArchetype}. One prop represents the whole node (an ore field,
  * a tree, a pond): the archetype manages whatever lies inside the zone, so a field of hundreds of ore blocks is still a
  * single scene object. It is ticked by {@code SceneTicker}, driving the archetype's respawn each tick.
  * <p>
- * Labels are operator-placed: the loader resolves one or more positions (Mapper {@code label} markers, or a single
+ * Labels are operator-placed: the loader resolves one or more positions ({@code label} markers, or a single
  * auto-computed fallback). The backing entity is the first label; any extras are spawned in {@link #onInit()} and
  * attached to this prop's lifecycle. When there is more than one label, {@link ResourceNodeLabelService} shows each
  * player only the nearest.

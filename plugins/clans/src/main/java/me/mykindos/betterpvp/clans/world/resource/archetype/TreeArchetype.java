@@ -376,7 +376,7 @@ public class TreeArchetype implements ResourceArchetype {
     }
 
     /**
-     * Identifies a tree marker by world and Mapper region id. A world cloned at runtime from a template carries the
+     * Identifies a tree marker by world and region id. A world cloned at runtime from a template carries the
      * template's {@code dataPoints.json}, so its markers share the template's region ids — the world qualifies the id
      * so a placement in one world is never resolved from another's cache entry.
      */

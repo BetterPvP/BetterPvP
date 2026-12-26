@@ -18,7 +18,7 @@ import java.util.Optional;
  * <p>
  * A builder's check on what a berth will do at runtime: the rotation is worked out exactly as a real paste does, from
  * the difference between the structure's captured facing and the target's. The data-points are reported rather than
- * registered, since they belong to whoever pasted the structure, not to the world's Mapper file. {@code /structure undo}
+ * registered, since they belong to whoever pasted the structure, not to the world's datapoint file. {@code /structure undo}
  * takes it back out.
  */
 @Singleton

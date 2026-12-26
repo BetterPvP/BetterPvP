@@ -5,7 +5,7 @@ plugins {
 
 version = "1.0.0"
 group = "me.mykindos.betterpvp.structure"
-description = "The .structure file format: blocks and Mapper datapoints in one file"
+description = "The .structure file format: blocks and datapoints in one file"
 
 publishing {
     publications {

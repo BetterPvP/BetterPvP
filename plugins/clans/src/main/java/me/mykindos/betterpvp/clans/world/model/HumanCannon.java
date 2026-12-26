@@ -14,7 +14,7 @@ import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonDestination;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonProp;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonProperties;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.datapoints.PointRegion;
 import org.bukkit.Location;
 import org.bukkit.World;

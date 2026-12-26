@@ -25,7 +25,7 @@ import java.util.function.Function;
  * <p>
  * A template is {@code <template>.polar} under the template root. Its bytes are read once and kept, so every world
  * after the first is built without touching the disk. Files beside Minecraft's own that content reads from the world
- * folder, such as Mapper data, come from the {@code <template>} folder and are copied into the world's folder before
+ * folder, such as datapoints, come from the {@code <template>} folder and are copied into the world's folder before
  * it loads. Closing a world unloads it without saving and deletes that folder.
  */
 @CustomLog

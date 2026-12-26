@@ -29,7 +29,7 @@ public class Site {
     /** How long the crossing takes from particular sites, by the id of the site departed from. */
     @NotNull Map<String, TransitTiming> routes;
 
-    /** The Mapper marker naming this site's landing spots. */
+    /** The marker naming this site's landing spots. */
     @NotNull String arrivalMarker;
 
     /** Which of those spots a party is put down at. */

@@ -1,4 +1,4 @@
-package me.mykindos.betterpvp.core.world.mapper;
+package me.mykindos.betterpvp.core.world.datapoint;
 
 import me.mykindos.betterpvp.datapoints.CuboidRegion;
 import me.mykindos.betterpvp.datapoints.PathRegion;

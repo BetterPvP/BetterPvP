@@ -7,7 +7,7 @@ import me.mykindos.betterpvp.core.map.PointOfInterest;
 import me.mykindos.betterpvp.core.map.events.MapPointOfInterestEvent;
 import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
-import me.mykindos.betterpvp.core.world.mapper.RegionTags;
+import me.mykindos.betterpvp.core.world.datapoint.RegionTags;
 import me.mykindos.betterpvp.datapoints.PointRegion;
 import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.Bukkit;

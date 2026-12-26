@@ -1,6 +1,6 @@
 # Example ore resource node.
 #
-# Binds to every Mapper region named 'copper_mine'. A region tag 'level:NN' overrides the level per placement,
+# Binds to every region named 'copper_mine'. A region tag 'level:NN' overrides the level per placement,
 # and 'name:Some Name' overrides the label.
 #
 # A node can carry several degrade chains at once ('chains'). The region is scanned once at load and every
@@ -16,7 +16,7 @@
 # (the block can't be mined - its damage is cancelled, so no cracking animation). Loot is per-stage: each mined block
 # drops its own table, or vanilla.
 #
-# Labels: place Mapper point/perspective data-points tagged 'label' INSIDE this region where you want the
+# Labels: place point/perspective data-points tagged 'label' INSIDE this region where you want the
 # "Name / Level N" text to float (the marker must be within the region bounds, so nodes can share x/z columns).
 # Place several for several labels - each player only sees the nearest one. With no 'label' marker inside the
 # region, a single label is auto-placed above the region centre.

@@ -41,7 +41,7 @@ Root package, the rules and the data:
 | `StructureStorage` | Chest, trapped chest and barrel contents kept on the record, with its `Slot` per container |
 | `StructureShapes` | Where a structure's build lands: placement, named points, upgrade pieces, cached footprints and bounds |
 | `FitCheck` | Build zone and clearance check for a placement |
-| `BuildZones` | World content turning Mapper cuboids named `build_zone` into zones |
+| `BuildZones` | World content turning cuboids named `build_zone` into zones |
 | `Worksite` | One site's holding in its loaded world, with its `ConstructionSite` |
 | `SiteHolding` | The same without a world, for checks that work while the world is unloaded. Package-private |
 
@@ -187,7 +187,7 @@ A new kind of site:
 2. Override `blocked` for the site's own gates, `jobRules` for holds and pace, `demolishRefund` for its share and
    `contents` for whatever else a structure holds.
 3. Register it with `ConstructionSites.register` under the site id.
-4. Bind `BuildZones` and `StructureViews.content()` to the site's worlds, and name Mapper cuboids `build_zone`. The cuboid's
+4. Bind `BuildZones` and `StructureViews.content()` to the site's worlds, and name cuboids `build_zone`. The cuboid's
    other markers become zone tags, which is how `requiredZoneTag` is met.
 
 A new structure:

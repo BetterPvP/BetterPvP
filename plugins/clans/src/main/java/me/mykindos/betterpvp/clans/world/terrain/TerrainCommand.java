@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.terrain.TerrainClassifier;
 import me.mykindos.betterpvp.core.world.terrain.TerrainMask;
 import me.mykindos.betterpvp.core.world.terrain.TerrainSampler;
@@ -38,7 +38,7 @@ import java.util.Map;
 
 /**
  * World-agnostic terrain zoning tooling. {@code /terrain scan [key=value…]} classifies the world the player is standing
- * in into ocean, beach, mountain and interior from a handful of Mapper markers and installs the resulting zones;
+ * in into ocean, beach, mountain and interior from a handful of markers and installs the resulting zones;
  * {@code /terrain info} reports the last scan.
  * <p>
  * Scan settings come from the per-world config profile ({@link TerrainConfig}); any setting can be overridden for a
@@ -47,11 +47,11 @@ import java.util.Map;
 @Singleton
 public class TerrainCommand extends Command {
 
-    /** Mapper data-point that seeds the ocean flood-fill (a point in open water). */
+    /** Data-point that seeds the ocean flood-fill (a point in open water). */
     static final String OCEAN_SEED = "ocean_seed";
-    /** Mapper data-point that seeds the mountain flood-fill (a point on the summit). */
+    /** Data-point that seeds the mountain flood-fill (a point on the summit). */
     static final String MOUNTAIN_PEAK = "mountain_peak";
-    /** Optional Mapper cuboid bounding the scan; falls back to the world border when absent. */
+    /** Optional cuboid bounding the scan; falls back to the world border when absent. */
     static final String SCAN_BOUNDS = "scan_bounds";
 
     @Inject

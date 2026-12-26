@@ -20,7 +20,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Where a camp's resource chests are and how much they hold. A resource chest is a Mapper point named
+ * Where a camp's resource chests are and how much they hold. A resource chest is a point named
  * {@code resource_chest} captured in a structure's build, sitting on the chest block, so each stage of a structure
  * decides how many it has.
  * <p>

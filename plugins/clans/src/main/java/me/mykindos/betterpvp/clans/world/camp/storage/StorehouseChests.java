@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A camp's item chests: chests in a Storehouse's build carrying a Mapper point named {@code item_chest}. They count by
+ * A camp's item chests: chests in a Storehouse's build carrying a point named {@code item_chest}. They count by
  * the same rule as resource chests, and their contents are the Storehouse's own storage, so whatever is put into one
  * is written back to the structure's record.
  */

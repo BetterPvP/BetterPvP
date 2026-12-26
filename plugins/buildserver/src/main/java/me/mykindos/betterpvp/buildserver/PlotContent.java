@@ -52,7 +52,7 @@ class PlotContent {
             }
             digest.update((byte) 0);
         }
-        // Mapper keeps no order
+        // Their order in the world says nothing
         schematic.getRegions().stream().map(PlotContent::describe).sorted()
                 .forEach(datapoint -> digest.update(datapoint.getBytes(StandardCharsets.UTF_8)));
         return HexFormat.of().formatHex(digest.digest());

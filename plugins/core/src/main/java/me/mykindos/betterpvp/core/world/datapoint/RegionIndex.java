@@ -1,4 +1,4 @@
-package me.mykindos.betterpvp.core.world.mapper;
+package me.mykindos.betterpvp.core.world.datapoint;
 
 import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.World;
@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * One world's Mapper regions, grouped by data-point name and bound to that world.
+ * One world's regions, grouped by data-point name and bound to that world.
  * <p>
  * Content used to be handed a flat {@code Collection<Region>} and scan it once per data-point, which costs a full pass
  * per lookup - and every piece of content on a world repeats those passes. Grouping once at load time turns each lookup

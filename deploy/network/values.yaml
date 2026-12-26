@@ -37,6 +37,7 @@ publicAddress: betterpvp.net
 
 # replicas is how many servers a new fleet starts with. A running fleet keeps what its autoscaler, Placement or
 # `kubectl scale` gave it. counters are the capacities core reports, config is added to BPVP_CONFIG_SET.
+# memory is a role's own limit in place of server.memory.
 fleets:
   spawn:
     replicas: 1
@@ -54,6 +55,8 @@ fleets:
       - plugins/Clans/config.yml .clans.camp.visitors 4
   dungeon:
     replicas: 1
+    # Opening a dungeon map in an older format loads the game's data converter, which stays in memory until a restart.
+    memory: 3584Mi
     buffer: {bufferSize: 1, minReplicas: 1, maxReplicas: 20}
     counters: {players: 100, camp-slots: 0}
   event:

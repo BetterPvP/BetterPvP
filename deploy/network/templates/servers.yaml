@@ -117,5 +117,5 @@ spec:
           requests:
             memory: {{ $.Values.server.memoryRequest }}
           limits:
-            memory: {{ $.Values.server.memory }}
+            memory: {{ $fleet.memory | default $.Values.server.memory }}
 {{- end }}

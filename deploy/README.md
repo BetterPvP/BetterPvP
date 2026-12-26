@@ -56,7 +56,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 | `ASSETS_BUCKET`, `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | | Read-only build assets access. Unset, servers start without worlds, structures and models |
 | `BUILD_STORE_REPOSITORY`, `BUILD_STORE_AWS_ACCESS_KEY_ID`, `BUILD_STORE_AWS_SECRET_ACCESS_KEY`, `BUILD_STORE_RESTIC_PASSWORD` | | Where the build server keeps builds, see [The build server](#the-build-server). Unset, no build can be made or opened |
 | `ASSETS_PUBLISH_AWS_ACCESS_KEY_ID`, `ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY` | | The key the build server publishes builds with, see [The build server](#the-build-server). Unset, nobody can publish from the game |
-| `SERVER_MEMORY` | `3Gi` | Memory limit of each Paper server |
+| `SERVER_MEMORY` | `3Gi` | Memory limit of each Paper server, except roles with their own `memory` in `values.yaml` |
 | `SERVER_MEMORY_REQUEST` | `2200Mi` | Memory the scheduler sets aside for each Paper server |
 | `NODE_MEMORY` | host RAM less 6 GB | Memory of the k3d node, for example `24g`. The node evicts pods when less than 1 GB is free. Applies only when `up.sh` creates the cluster |
 | `ROLES` | `spawn resource camp dungeon event build` | The role fleets to run. The others are stopped |

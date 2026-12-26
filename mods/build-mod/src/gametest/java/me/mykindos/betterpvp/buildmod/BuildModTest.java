@@ -535,6 +535,20 @@ public final class BuildModTest implements FabricClientGameTest {
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             final PutDatapoint placed = (PutDatapoint) take(context);
             expect("what is placed", fast, placed.getDatapoint());
+            if (click == 0) {
+                send.accept(new DatapointAnswer(placed.getRequest(), "Too fast", "speed"));
+                context.waitForScreen(DatapointScreen.class);
+                expect("an empty hand while what was in it is wrong", null, aimed(context));
+                typeInto(context, 1, "4");
+                press(context, "Save");
+                final PutDatapoint corrected = (PutDatapoint) take(context);
+                expect("the corrected speed", "54", corrected.getDatapoint().getProperties().get("speed"));
+                fast.getProperties().put("speed", "54");
+                send.accept(new DatapointAnswer(corrected.getRequest(), null, null));
+                context.waitTicks(5);
+                received.clear();
+                continue;
+            }
             send.accept(new DatapointAnswer(placed.getRequest(), null, null));
             context.waitTicks(3);
         }

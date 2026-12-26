@@ -51,6 +51,7 @@ class PlacedModels implements Listener {
             .build();
     private static final float SMALLEST = 0.05F;
     private static final float LARGEST = 16;
+    private static final float SLOWEST = 0.01F;
     private static final float FASTEST = 10;
     private static final double MOST_ROOM = 64;
 
@@ -186,7 +187,8 @@ class PlacedModels implements Listener {
         if (size < SMALLEST || size > LARGEST) {
             return invalid("size");
         }
-        if (number(properties, "speed") > FASTEST) {
+        final float speed = number(properties, "speed");
+        if (speed > FASTEST || speed > 0 && speed < SLOWEST) {
             return invalid("speed");
         }
         if (properties.containsKey("color") && ModelColors.parse(properties.get("color")).isEmpty()) {

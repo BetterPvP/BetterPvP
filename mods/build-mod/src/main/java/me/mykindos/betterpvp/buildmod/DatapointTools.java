@@ -381,13 +381,17 @@ final class DatapointTools {
         saving = null;
         if (answer.getProblem() != null) {
             screen.refuse(answer.getProblem(), answer.getProperty());
+            models.refuse(screen.getDraft());
             // It can have been saved without a screen, after a move
             if (client.gui.screen() == null) {
                 client.gui.setScreen(screen);
             } else if (client.gui.screen() != screen) {
                 client.player.sendSystemMessage(Component.literal(answer.getProblem()).withColor(PanelScreen.ORANGE));
             }
-        } else if (client.gui.screen() == screen || client.gui.screen() instanceof PickScreen pick && pick.getParent() == screen) {
+            return;
+        }
+        models.accept(screen.getDraft());
+        if (client.gui.screen() == screen || client.gui.screen() instanceof PickScreen pick && pick.getParent() == screen) {
             client.gui.setScreen(null);
         }
     }

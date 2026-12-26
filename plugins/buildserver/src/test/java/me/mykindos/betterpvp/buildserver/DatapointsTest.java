@@ -454,6 +454,11 @@ class DatapointsTest {
         say(theo, new FindDatapoints());
         assertEquals(List.of(changed), last(toTheo, Datapoints.class).getDatapoints());
 
+        for (String speed : List.of("11", "0.0005")) {
+            say(mira, new PutDatapoint(7, model(null, Map.of("model", "skin_farmer", "speed", speed))));
+            assertEquals("speed", last(toMira, DatapointAnswer.class).getProperty());
+        }
+
         // Someone who opened it before the change still has its first id
         final Datapoint again = place(model(placed.getId(), Map.of("model", "skin_farmer", "size", "2.0")));
         say(theo, new FindDatapoints());

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import lombok.Getter;
 import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -24,6 +25,7 @@ final class DatapointScreen extends PanelScreen {
 
     private final DatapointTools tools;
     private final DatapointPicks picks;
+    @Getter
     private final DatapointDraft draft;
     private DatapointForm form;
     private Button save;

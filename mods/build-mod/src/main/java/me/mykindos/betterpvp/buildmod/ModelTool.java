@@ -29,6 +29,7 @@ final class ModelTool {
     private static final int TURN = 15;
     private static final int FACING = 45;
     private static final int REST = 10;
+    private static final int RESIZED = 20;
     private static final float SMALLEST = 0.1F;
     private static final float LARGEST = 16;
     private static final AimModel NOTHING = new AimModel(null, 0);
@@ -43,8 +44,11 @@ final class ModelTool {
     @Nullable String looked;
     /** How many ticks a click does nothing, so that a double click doesn't remove what just moved. */
     private int rest;
-    /** The placed one whose size changes for as long as Shift or Control is held. */
+    /** The placed one whose size changed last, until the server's answer can be expected in the world. */
     private @Nullable DatapointDraft resized;
+    private int resizedFor;
+    /** What the server didn't take from the hand. It goes back there once it is right. */
+    private @Nullable DatapointDraft refused;
     /** Whether the server doesn't have its size yet. */
     private boolean resizes;
     /** Whether they know how to turn it. */
@@ -62,6 +66,7 @@ final class ModelTool {
 
     void drop() {
         hand = null;
+        refused = null;
     }
 
     Component label() {
@@ -121,13 +126,16 @@ final class ModelTool {
         if (!isSizing(client)) {
             return false;
         }
-        if (resized == null) {
-            resized = tools.getView().aimedAt(client).map(model -> new DatapointDraft(model, tools.getView().typeOf(model))).orElse(null);
-        }
-        if (resized == null) {
+        final Datapoint model = tools.getView().aimedAt(client).orElse(null);
+        if (model == null) {
             return false;
         }
+        // Each change gives it another id, but it stays where it is
+        if (resized == null || !resized.getPositions().equals(model.getPositions())) {
+            resized = new DatapointDraft(model, tools.getView().typeOf(model));
+        }
         resize(resized.getProperties(), steps);
+        resizedFor = RESIZED;
         resizes = true;
         return true;
     }
@@ -168,6 +176,8 @@ final class ModelTool {
             return;
         }
         if (hand == null) {
+            resized = null;
+            resizes = false;
             tools.getView().aimedAt(client).ifPresentOrElse(model -> tools.delete(new DatapointDraft(model, null)), () -> pick(client));
             return;
         }
@@ -186,6 +196,21 @@ final class ModelTool {
         new DatapointScreen(tools, placed).save();
     }
 
+    /** The next one would be refused as well, so the hand stays empty until this one is right. */
+    void refuse(DatapointDraft draft) {
+        if (hand != null && draft.isModel() && draft.getId() == null) {
+            refused = draft;
+            hand = null;
+        }
+    }
+
+    void accept(DatapointDraft draft) {
+        if (draft == refused) {
+            hand = draft.copy();
+            refused = null;
+        }
+    }
+
     /** Lets the server show what is aimed. */
     void tick(Minecraft client, boolean isChosen) {
         rest = Math.max(0, rest - 1);
@@ -194,7 +219,7 @@ final class ModelTool {
             resizes = false;
             new DatapointScreen(tools, resized).save();
         }
-        if (!isChosen || !isSizing(client)) {
+        if (!isChosen || client.gui.screen() != null || --resizedFor <= 0) {
             resized = null;
         }
         final AimModel model = !isChosen ? NOTHING : client.gui.screen() instanceof ModelScreen screen ? screen.preview() : aim(client);

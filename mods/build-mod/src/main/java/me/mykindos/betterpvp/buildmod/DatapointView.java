@@ -46,6 +46,8 @@ final class DatapointView {
     private @Nullable Placed preview;
     /** Whether models are marked, and can be aimed at instead of datapoints. */
     boolean modelsShown;
+    /** Whether the server hides models, so that nothing stands in the box of one. */
+    boolean modelsHidden;
     /** Stands in for everyone, one after the other. It isn't in the world, so nothing can touch it. */
     private @Nullable ClientMannequin figure;
 
@@ -199,7 +201,7 @@ final class DatapointView {
                 final AABB space = person ? personAt(placed.positions.getFirst()) : placed.bounds;
                 final Vec3 from = space.getCenter();
                 // The real model stands in its box
-                WorldMarks.box(space, color, !person && !hasModel(datapoint));
+                WorldMarks.box(space, color, !person && (modelsHidden || !hasModel(datapoint)));
                 if (datapoint.getShape() == Shape.PERSPECTIVE) {
                     WorldMarks.arrow(from, from.add(Vec3.directionFromRotation(datapoint.getPitch(), datapoint.getYaw()).scale(1.2)), color);
                 }

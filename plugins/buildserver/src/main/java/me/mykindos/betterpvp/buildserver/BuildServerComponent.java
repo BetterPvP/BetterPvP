@@ -4,6 +4,7 @@ import dagger.BindsInstance;
 import dagger.Component;
 import dev.brauw.golem.api.Forma;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.placedmodel.ModelDrawer;
 import me.mykindos.betterpvp.structure.SchematicFormat;
 
 @Singleton
@@ -38,6 +39,6 @@ interface BuildServerComponent {
     interface Factory {
         BuildServerComponent create(@BindsInstance BuildServerPlugin plugin, @BindsInstance BuildStore store,
                                     @BindsInstance AssetStore assets, @BindsInstance SchematicFormat structures,
-                                    @BindsInstance Forma forma);
+                                    @BindsInstance Forma forma, @BindsInstance ModelDrawer drawer);
     }
 }

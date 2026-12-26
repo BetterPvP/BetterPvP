@@ -29,6 +29,7 @@ import me.mykindos.betterpvp.buildmod.protocol.FindStructures;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.GoTo;
 import me.mykindos.betterpvp.buildmod.protocol.Hello;
+import me.mykindos.betterpvp.buildmod.protocol.HideModels;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
 import me.mykindos.betterpvp.buildmod.protocol.ModelAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.Noclip;
@@ -123,6 +124,7 @@ class ModMessages implements PluginMessageListener, Listener {
             case FindDatapoints find -> datapoints.show(player);
             case PutDatapoint put -> datapoints.put(player, put);
             case AimModel aim -> models.aim(player, aim);
+            case HideModels hide -> models.hide(player, hide.isHidden());
             case FindAnimations find when find.getModel() != null -> send(player, new ModelAnimations(find.getModel(), models.animationsOf(find.getModel())));
             case TurnIntoModels turn -> datapoints.turnIntoModels(player, turn.getId());
             case RemoveDatapoint remove -> datapoints.remove(player, remove.getId());

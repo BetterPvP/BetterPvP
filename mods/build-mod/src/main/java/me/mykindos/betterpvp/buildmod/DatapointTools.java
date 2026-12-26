@@ -20,6 +20,7 @@ import me.mykindos.betterpvp.buildmod.protocol.DatapointAnswer;
 import me.mykindos.betterpvp.buildmod.protocol.FindAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.FindChoices;
 import me.mykindos.betterpvp.buildmod.protocol.GoTo;
+import me.mykindos.betterpvp.buildmod.protocol.HideModels;
 import me.mykindos.betterpvp.buildmod.protocol.ModelAnimations;
 import me.mykindos.betterpvp.buildmod.protocol.Noclip;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
@@ -62,6 +63,7 @@ final class DatapointTools {
     private final KeyMapping floor = key("floor", InputConstants.KEY_Z);
     private final KeyMapping middle = key("middle", InputConstants.KEY_X);
     private final KeyMapping list = key("list", InputConstants.KEY_C);
+    private final KeyMapping hideModels = key("models", InputConstants.KEY_H);
     private final KeyMapping finish = key("finish", InputConstants.KEY_RETURN);
     /** The groups of the list that stay unfolded. What the build needs is one of them. */
     private final Set<String> unfolded = new HashSet<>(Set.of(DatapointsScreen.NEEDED));
@@ -71,6 +73,8 @@ final class DatapointTools {
     /** The slot after the shapes. */
     private final ModelTool models = new ModelTool(this);
     private boolean modelsChosen;
+    /** Whether the server hides the models of others from this player. */
+    private boolean modelsHidden;
     /** The spots clicked so far, for a shape that takes more than one. */
     private final List<Vec3> drawn = new ArrayList<>();
     /** What a click places: one that moves, or one that every click copies. Null while no type is picked. */
@@ -119,12 +123,21 @@ final class DatapointTools {
         HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, hotbar -> (graphics, delta) -> {
             if (isOn(Minecraft.getInstance())) {
                 DatapointBar.extract(graphics, chosen(), label(), hand == null || hand.getType() == null ? ItemStack.EMPTY : TypeGrid.iconOf(hand.getType()));
-                DatapointBar.extractTools(graphics, models.isHolding() ? List.of(noclip, floor, middle, list, Minecraft.getInstance().options.keySwapOffhand)
-                        : List.of(noclip, floor, middle, list));
+                DatapointBar.extractTools(graphics, tools());
+                DatapointBar.extractSwitches(graphics, List.of(new DatapointBar.Tool(hideModels, modelsHidden ? "models-off" : "models", !modelsHidden)));
             } else {
                 hotbar.extractRenderState(graphics, delta);
             }
         });
+    }
+
+    private List<DatapointBar.Tool> tools() {
+        final List<DatapointBar.Tool> tools = new ArrayList<>(List.of(new DatapointBar.Tool(noclip, "noclip", NoclipMode.isOn()), new DatapointBar.Tool(floor, "floor", false),
+                new DatapointBar.Tool(middle, "mid", false), new DatapointBar.Tool(list, "list", false)));
+        if (models.isHolding()) {
+            tools.add(new DatapointBar.Tool(Minecraft.getInstance().options.keySwapOffhand, "edit", false));
+        }
+        return tools;
     }
 
     private boolean isOn(Minecraft client) {
@@ -163,6 +176,12 @@ final class DatapointTools {
         while (noclip.consumeClick()) {
             if (view.isShown(client)) {
                 ClientPlayNetworking.send(BuildPayload.of(new Noclip(!NoclipMode.isOn())));
+            }
+        }
+        while (hideModels.consumeClick()) {
+            if (view.isShown(client)) {
+                modelsHidden = !modelsHidden;
+                ClientPlayNetworking.send(BuildPayload.of(new HideModels(modelsHidden)));
             }
         }
         if (!isOn(client)) {
@@ -223,6 +242,7 @@ final class DatapointTools {
 
     void clear() {
         on = false;
+        modelsHidden = false;
         saving.clear();
         reset();
         models.clear();
@@ -345,6 +365,7 @@ final class DatapointTools {
             ClientPlayNetworking.send(BuildPayload.of(new FindAnimations(animated)));
         }
         view.preview(null);
+        view.modelsHidden = modelsHidden;
         view.modelsShown = isOn(client) && modelsChosen;
         models.tick(client, view.modelsShown);
         if (!isOn(client) || client.gui.screen() != null) {

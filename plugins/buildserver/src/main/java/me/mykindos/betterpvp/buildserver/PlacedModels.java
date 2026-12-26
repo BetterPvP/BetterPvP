@@ -20,6 +20,7 @@ import me.mykindos.betterpvp.datapoint.DatapointProperty.Kind;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
 import me.mykindos.betterpvp.placedmodel.ModelColors;
+import me.mykindos.betterpvp.placedmodel.ModelDrawer;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -58,14 +59,16 @@ class PlacedModels implements Listener {
     private final BuildServerPlugin plugin;
     private final DatapointChecks checks;
     private final Forma forma;
+    private final ModelDrawer drawer;
     /** What took the place of each marker that changed. Someone else can still have the old one open. */
     private final Map<UUID, UUID> newer = new HashMap<>();
 
     @Inject
-    PlacedModels(BuildServerPlugin plugin, DatapointChecks checks, Forma forma) {
+    PlacedModels(BuildServerPlugin plugin, DatapointChecks checks, Forma forma, ModelDrawer drawer) {
         this.plugin = plugin;
         this.checks = checks;
         this.forma = forma;
+        this.drawer = drawer;
     }
 
     /** Those in the chunks that are loaded. */
@@ -147,6 +150,11 @@ class PlacedModels implements Listener {
         } else {
             model.preview(plugin, player, at, aim.getRoom());
         }
+    }
+
+    /** The one in their hand keeps showing. */
+    void hide(Player player, boolean hidden) {
+        drawer.setHidden(player, hidden);
     }
 
     /** Empty for a model this server doesn't have as well. */

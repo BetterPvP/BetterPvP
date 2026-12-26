@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +20,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Marker;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.slf4j.Logger;
 
 /**
@@ -38,6 +41,8 @@ public class ModelDrawer implements Listener, Runnable {
     private final Map<Integer, ShownModel> shown = new HashMap<>();
     /** What was logged, since one missing model can stand in a world a hundred times. */
     private final Set<String> reported = new HashSet<>();
+    /** The players who chose not to see any. */
+    private final Set<UUID> blind = new HashSet<>();
     private Set<Marker> unplaced = Set.of();
     private boolean isLoaded;
 
@@ -77,6 +82,18 @@ public class ModelDrawer implements Listener, Runnable {
         erase(event.getEntity());
     }
 
+    /** Hides every model from one player, those that are still to come included, until they leave. */
+    public void setHidden(Player player, boolean hidden) {
+        if (hidden ? blind.add(player.getUniqueId()) : blind.remove(player.getUniqueId())) {
+            shown.values().forEach(model -> model.setHidden(player, hidden));
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        blind.remove(event.getPlayer().getUniqueId());
+    }
+
     private void erase(Entity marker) {
         final ShownModel model = shown.remove(marker.getEntityId());
         if (model != null) {
@@ -88,6 +105,8 @@ public class ModelDrawer implements Listener, Runnable {
         PlacedModel.of(marker).ifPresent(placed -> forma.get().spawn(placed.getModel(), marker.getLocation()).ifPresentOrElse(model -> {
             model.setSize(placed.getSize());
             dress(marker, model, placed);
+            // In the tick it is made, so that it never shows for them
+            blind.forEach(id -> model.setHidden(Bukkit.getPlayer(id), true));
             shown.put(marker.getEntityId(), model);
         }, () -> report(marker, "model", placed.getModel())));
     }

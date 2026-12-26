@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.placedmodel;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.contains;
 import static org.mockito.Mockito.mock;
@@ -206,6 +207,32 @@ class ModelDrawerTest {
         drawer.run();
         verify(lamp, times(2)).remove();
         assertTrue(at.getWorld().getEntitiesByClass(Marker.class).isEmpty());
+    }
+
+    @Test
+    @DisplayName("are hidden from who asked, also when they come later, until they leave")
+    void hidden() {
+        final ModelDrawer drawer = new ModelDrawer(() -> forma, logger);
+        MockBukkit.getMock().getPluginManager().registerEvents(drawer, plugin);
+        final PlayerMock mira = MockBukkit.getMock().addPlayer();
+        final PlayerMock tovan = MockBukkit.getMock().addPlayer();
+        final ShownModel lamp = knows("lamp");
+        final ShownModel sign = knows("sign");
+        load();
+        add(PlacedModel.builder().model("lamp").build());
+        drawer.setHidden(mira, true);
+        verify(lamp).setHidden(mira, true);
+        add(PlacedModel.builder().model("sign").build());
+        verify(sign).setHidden(mira, true);
+        drawer.setHidden(mira, false);
+        verify(lamp).setHidden(mira, false);
+        verify(sign).setHidden(mira, false);
+
+        drawer.setHidden(mira, true);
+        mira.disconnect();
+        add(PlacedModel.builder().model("sign").build());
+        verify(sign, times(2)).setHidden(mira, true);
+        verify(lamp, never()).setHidden(eq(tovan), anyBoolean());
     }
 
     @Test

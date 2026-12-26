@@ -148,8 +148,8 @@ change get no new version.
 
 ## Datapoint types
 
-A type says what a datapoint is for: the shapes it can have, its name, group and icon, and its properties, such as the name and
-skin of an NPC. Each feature defines the types it reads in a class beside it, such as `ShipDatapoints` beside `ShipService`,
+A type says what a datapoint is for: the shapes it can have, its name, group and icon, and its properties, such as the name
+and skin of an NPC. Each feature defines the types it reads in a class beside it, such as `ShipDatapoints` beside `ShipService`,
 and each plugin lists its own in one class, such as `ClansDatapoints`. The classes are in `libs/datapoint-types`.
 
 Building the plugins runs those lists (`writeDatapointTypes` in the build server's `build.gradle.kts`) and puts all types in
@@ -253,6 +253,10 @@ turns it and scrolling changes the size it is taken in, and its animations are l
 closer by when there are blocks in the way, and sends it with the same message (`AimModel#room`). `AimedModels` measures the
 model and gives it the size that fits. The mod asks for every model when the list opens, so a search needs no answer from the
 server unless there are more than `PropertyValues` sends at once.
+
+H hides every model from the builder who presses it, those of props included, and shows them again (`HideModels`). Others keep
+seeing them. `ModelDrawer#setHidden` hides the ones that come later too, until the builder leaves the server. The model in
+the hand keeps showing, and so do the boxes of datapoints.
 
 The build server asks Golem for the animations of a model when the mod wants them (`FindAnimations`). A property of the kind
 `ANIMATION` offers those of the model in the same datapoint. The server saves any other name as well, since a build can be older

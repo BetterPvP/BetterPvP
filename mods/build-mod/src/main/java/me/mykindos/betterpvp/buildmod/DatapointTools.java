@@ -27,6 +27,7 @@ import me.mykindos.betterpvp.buildmod.protocol.TurnIntoModels;
 import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -96,7 +97,11 @@ final class DatapointTools {
     }
 
     void register() {
-        ground.register();
+        ClientChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> {
+            if (view.isIn(level)) {
+                ground.keep(level, chunk);
+            }
+        });
         // Before the game looks at the keys
         ClientTickEvents.START_CLIENT_TICK.register(this::readKeys);
         ClientPreAttackCallback.EVENT.register((client, player, clicks) -> {
@@ -247,6 +252,7 @@ final class DatapointTools {
         on = false;
         modelsHidden = false;
         view.structuresHidden = false;
+        ground.clear();
         saving.clear();
         reset();
         models.clear();

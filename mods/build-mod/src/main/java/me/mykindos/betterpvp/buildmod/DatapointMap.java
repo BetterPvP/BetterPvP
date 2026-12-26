@@ -40,6 +40,8 @@ final class DatapointMap extends AbstractWidget {
     private static final int MARGIN = 12;
     /** How far the mouse can be from a datapoint. */
     private static final int REACH = 4;
+    /** Half as wide as an icon with its background. */
+    private static final int ICON = 5;
     /** More of one type than this would hide the ground as icons. */
     private static final int MOST_ICONS = 20;
 
@@ -56,6 +58,8 @@ final class DatapointMap extends AbstractWidget {
     private double middleZ;
     private double zoom = 1;
     private boolean moved = true;
+    private double pressedX;
+    private double pressedY;
     private boolean dragged;
 
     DatapointMap(int x, int y, int width, int height, DatapointView view, MapGround ground, BiConsumer<List<Datapoint>, Boolean> clicked) {
@@ -139,6 +143,8 @@ final class DatapointMap extends AbstractWidget {
             return false;
         }
         dragged = false;
+        pressedX = event.x();
+        pressedY = event.y();
         if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             choose(event, true);
         }
@@ -147,6 +153,10 @@ final class DatapointMap extends AbstractWidget {
 
     @Override
     protected void onDrag(MouseButtonEvent event, double overX, double overY) {
+        // A hand is never quite still
+        if (!dragged && Math.hypot(event.x() - pressedX, event.y() - pressedY) < REACH) {
+            return;
+        }
         middleX -= overX / zoom;
         middleZ -= overY / zoom;
         dragged = true;
@@ -258,8 +268,17 @@ final class DatapointMap extends AbstractWidget {
                     (int) Math.round(screenX(Math.floor(Math.max(one.getX(), other.getX())) + 1)), (int) Math.round(screenY(Math.floor(Math.max(one.getZ(), other.getZ())) + 1))};
         }
 
+        private double iconX() {
+            return isArea() ? box(0)[0] + ICON : screenX(datapoint.getPositions().getFirst().getX());
+        }
+
+        private double iconY() {
+            return isArea() ? box(0)[1] + ICON : screenY(datapoint.getPositions().getFirst().getZ());
+        }
+
         private double distance(double mouseX, double mouseY) {
-            double nearest = Double.MAX_VALUE;
+            // All of the icon counts
+            double nearest = icon.isEmpty() ? Double.MAX_VALUE : Math.max(Math.abs(iconX() - mouseX), Math.abs(iconY() - mouseY)) - ICON + REACH;
             if (isArea()) {
                 for (int index = 0; index + 1 < datapoint.getPositions().size(); index += 2) {
                     final int[] box = box(index);
@@ -321,10 +340,9 @@ final class DatapointMap extends AbstractWidget {
 
         /** Half as large as in an inventory. For an area it is in the corner. */
         private void drawIcon(GuiGraphicsExtractor graphics) {
-            final Datapoint.Position at = datapoint.getPositions().getFirst();
-            final double x = isArea() ? box(0)[0] + 5 : screenX(at.getX());
-            final double y = isArea() ? box(0)[1] + 5 : screenY(at.getZ());
-            square(graphics, x, y, 5, 0xB0000000);
+            final double x = iconX();
+            final double y = iconY();
+            square(graphics, x, y, ICON, 0xB0000000);
             graphics.pose().pushMatrix();
             graphics.pose().translate(Math.round(x) - 4, Math.round(y) - 4);
             graphics.pose().scale(0.5F);

@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.buildmod;
 
 import java.util.HashMap;
 import java.util.Map;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,11 +20,15 @@ final class MapGround {
     private final Map<Long, int[]> chunks = new HashMap<>();
     private @Nullable ClientLevel level;
 
-    void register() {
-        ClientChunkEvents.CHUNK_UNLOAD.register((from, chunk) -> {
-            enter(from);
-            look(from, chunk);
-        });
+    /** Remembers how a chunk looks that is about to go. */
+    void keep(ClientLevel from, LevelChunk chunk) {
+        enter(from);
+        look(from, chunk);
+    }
+
+    void clear() {
+        chunks.clear();
+        level = null;
     }
 
     private void enter(ClientLevel next) {

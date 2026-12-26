@@ -88,9 +88,13 @@ final class MapList extends IronList<MapList.LineRow> {
                 graphics.text(minecraft.font, line.getAction(), actionX(), textY, aimed ? PanelScreen.ORANGE : PanelScreen.GRAY);
                 end = actionX() - 7;
             }
-            graphics.text(minecraft.font, line.getDetail(), end - minecraft.font.width(line.getDetail()), textY, PanelScreen.GRAY);
-            graphics.text(minecraft.font, minecraft.font.plainSubstrByWidth(line.getName(), end - minecraft.font.width(line.getDetail()) - 5 - getX() - 23),
-                    getX() + 23, textY, PanelScreen.WHITE);
+            final String name = minecraft.font.plainSubstrByWidth(line.getName(), end - getX() - 23);
+            graphics.text(minecraft.font, name, getX() + 23, textY, PanelScreen.WHITE);
+            // The name counts, so the rest only shows when there is room for it
+            final int detailX = end - minecraft.font.width(line.getDetail());
+            if (detailX >= getX() + 28 + minecraft.font.width(name)) {
+                graphics.text(minecraft.font, line.getDetail(), detailX, textY, PanelScreen.GRAY);
+            }
         }
 
         @Override

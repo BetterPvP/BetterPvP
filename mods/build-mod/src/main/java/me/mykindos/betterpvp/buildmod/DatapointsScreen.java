@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import me.mykindos.betterpvp.buildmod.MapList.Line;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
@@ -11,6 +12,7 @@ import me.mykindos.betterpvp.datapoint.DatapointType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -31,10 +33,13 @@ final class DatapointsScreen extends PanelScreen {
     private MapList list;
     /** The type that shows alone. Null for all. */
     private @Nullable String type;
-    /** What was under a click, when that was more than one. */
-    private List<Datapoint> picked = List.of();
+    /** The ids of what was under a click, when that was more than one. */
+    private Set<String> picked = Set.of();
     /** Turning every prop takes a second click. */
     private boolean sure;
+    private Button turn;
+    /** The change of the datapoints that shows. */
+    private int shown;
 
     DatapointsScreen(DatapointTools tools, MapGround ground) {
         super(text("datapoints.title"), 632, 352);
@@ -61,28 +66,25 @@ final class DatapointsScreen extends PanelScreen {
         search.setValue(typed);
         search.setHint(text("builds.search").copy().withColor(GRAY));
         search.setResponder(changed -> {
-            picked = List.of();
+            picked = Set.of();
             list.setScrollAmount(0);
             show();
         });
         final DatapointMap before = map;
         map = new DatapointMap(x + 1, start + 1, wide - 2, high - 2, tools.getView(), ground, this::click);
-        final long props = tools.getView().props();
-        final boolean turns = Datapoint.PROP.equals(type) && props > 0;
-        list = new MapList(minecraft, listX, start, x + inside - listX, turns ? high - ROW - GAP : high);
+        final double scrolled = list == null ? 0 : list.scrollAmount();
+        list = new MapList(minecraft, listX, start, x + inside - listX, high);
         addRenderableWidget(search);
         addRenderableWidget(map);
         addRenderableWidget(list);
-        if (turns) {
-            addRenderableWidget(Button.builder(text(sure ? "datapoints.turn-sure" : "datapoints.turn", props), button -> {
-                if (sure) {
-                    tools.turnIntoModels(null);
-                } else {
-                    sure = true;
-                    rebuildWidgets();
-                }
-            }).bounds(listX, start + high - ROW, x + inside - listX, ROW).build());
-        }
+        turn = addRenderableWidget(Button.builder(Component.empty(), button -> {
+            if (sure) {
+                tools.turnIntoModels(null);
+            } else {
+                sure = true;
+                show();
+            }
+        }).bounds(listX, start + high - ROW, x + inside - listX, ROW).build());
         if (before == null) {
             ground.refresh(minecraft.level, minecraft.player.blockPosition(), minecraft.options.getEffectiveRenderDistance());
             map.fit(all());
@@ -90,11 +92,28 @@ final class DatapointsScreen extends PanelScreen {
             map.copy(before);
         }
         show();
+        list.setScrollAmount(scrolled);
     }
 
     @Override
     protected void setInitialFocus() {
         setInitialFocus(search);
+    }
+
+    /** Others can change them meanwhile. */
+    @Override
+    public void tick() {
+        if (shown != tools.getView().changes) {
+            show();
+        }
+    }
+
+    /** Typing always searches. */
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        final boolean used = super.mouseReleased(event);
+        setFocused(search);
+        return used;
     }
 
     @Override
@@ -112,22 +131,31 @@ final class DatapointsScreen extends PanelScreen {
 
     private void show() {
         final DatapointView view = tools.getView();
+        shown = view.changes;
+        final long props = view.props();
+        turn.visible = Datapoint.PROP.equals(type) && props > 0;
+        turn.setMessage(text(sure ? "datapoints.turn-sure" : "datapoints.turn", props));
+        list.setHeight((turn.visible ? turn.getY() - GAP : turn.getBottom()) - list.getY());
+        final String typed = search.getValue().strip();
         final List<Map.Entry<Datapoint, Double>> found = view.byDistance(minecraft.player.position()).stream().filter(entry -> type == null || type.equals(typeOf(view, entry.getKey())))
-                .filter(entry -> DatapointPicks.matches(view.nameOf(entry.getKey()) + " " + String.join(" ", entry.getKey().getProperties().values()), search.getValue().strip())).toList();
+                .filter(entry -> DatapointPicks.matches(view.nameOf(entry.getKey()) + " " + String.join(" ", entry.getKey().getProperties().values()), typed)).toList();
         map.show(found.stream().map(Map.Entry::getKey).toList());
         final List<Line> lines = new ArrayList<>();
-        if (!picked.isEmpty() || !search.getValue().isBlank()) {
-            found.stream().filter(entry -> picked.isEmpty() || picked.contains(entry.getKey())).map(entry -> line(entry.getKey(), entry.getValue())).forEach(lines::add);
+        if (picked.isEmpty()) {
+            view.missing().stream().filter(missing -> DatapointPicks.matches(missing.getName() + " " + missing.getGroup(), typed))
+                    .forEach(missing -> lines.add(new Line(TypeGrid.iconOf(missing), missing.getName(), "", text("datapoints.place"), null, () -> tools.placeNext(missing), null, false)));
+        }
+        if (!picked.isEmpty() || !typed.isEmpty()) {
+            found.stream().filter(entry -> picked.isEmpty() || picked.contains(entry.getKey().getId())).map(entry -> line(entry.getKey(), entry.getValue())).forEach(lines::add);
             list.note = lines.isEmpty() ? text("pick.none") : null;
             if (!picked.isEmpty()) {
                 lines.addFirst(new Line(ItemStack.EMPTY, text("back").getString(), "", null, null, () -> {
-                    picked = List.of();
+                    picked = Set.of();
                     show();
                 }, null, false));
             }
         } else {
             list.note = null;
-            view.missing().forEach(missing -> lines.add(new Line(TypeGrid.iconOf(missing), missing.getName(), "", text("datapoints.place"), null, () -> tools.placeNext(missing), null, false)));
             addTypes(lines);
         }
         list.show(lines);
@@ -153,7 +181,7 @@ final class DatapointsScreen extends PanelScreen {
         return new Line(icon, name, String.valueOf(count), null, null, () -> {
             type = chosen ? null : id;
             sure = false;
-            rebuildWidgets();
+            show();
         }, id, chosen);
     }
 
@@ -165,7 +193,7 @@ final class DatapointsScreen extends PanelScreen {
 
     private void click(List<Datapoint> found, boolean right) {
         if (found.size() > 1) {
-            picked = found;
+            picked = found.stream().map(Datapoint::getId).collect(Collectors.toSet());
             list.setScrollAmount(0);
             show();
         } else if (right) {

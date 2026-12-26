@@ -458,8 +458,18 @@ public final class BuildModTest implements FabricClientGameTest {
         expect("the types, with what is missing", List.of("Arrival", "All", "NPC", "Route", "No type"), lines(context));
         expect("what is on the map", Set.of("way", "ada", "tovan", "note"), onMap(context).keySet());
         context.takeScreenshot("list");
-        clickLine(context, "NPC");
+        final int[] row = context.computeOnClient(client -> rows(client).filter(line -> line.getNarration().getString().equals("NPC")).map(line -> new int[]{line.getX() + 5, line.getY() + 5}).findFirst().orElseThrow());
+        context.runOnClient(client -> {
+            client.gui.screen().mouseClicked(mouse(row, InputConstants.MOUSE_BUTTON_LEFT), false);
+            client.gui.screen().mouseReleased(mouse(row, InputConstants.MOUSE_BUTTON_LEFT));
+        });
         expect("a type alone", Set.of("ada", "tovan"), onMap(context).keySet());
+        context.getInput().typeChars("tov");
+        context.waitTicks(2);
+        expect("typing after a click on a type", Set.of("tovan"), onMap(context).keySet());
+        search(context, "arr");
+        expect("a search for what is missing", List.of("Arrival"), lines(context));
+        search(context, "");
         expect("the types beside it", List.of("Arrival", "All", "NPC", "Route", "No type"), lines(context));
 
         final int[] ada = onMap(context).get("ada");
@@ -474,6 +484,10 @@ public final class BuildModTest implements FabricClientGameTest {
         });
         expect("the map after dragging", true, near(ada, onMap(context).get("ada"), -20, 30));
         expect("what dragging sends", List.of(), List.copyOf(received));
+        final int[] stood = onMap(context).get("ada");
+        send.accept(new DatapointChanged(datapoint("ada", "npc", Shape.PERSPECTIVE, Map.of("name", "Ada"), at, 5, 0, 9)));
+        context.waitTicks(3);
+        expect("where someone else moved it", true, onMap(context).get("ada")[1] > stood[1] + 3);
         clickMap(context, "ada", InputConstants.MOUSE_BUTTON_RIGHT);
         context.waitForScreen(DatapointScreen.class);
         press(context, "Cancel");
@@ -901,6 +915,10 @@ public final class BuildModTest implements FabricClientGameTest {
             }
             return found.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().get(entry.getValue().size() / 2)));
         });
+    }
+
+    private static void search(ClientGameTestContext context, String text) {
+        context.runOnClient(client -> client.gui.screen().children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow().setValue(text));
     }
 
     private static boolean near(int[] before, int[] after, int overX, int overY) {

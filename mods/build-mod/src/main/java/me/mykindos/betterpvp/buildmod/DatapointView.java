@@ -50,11 +50,14 @@ final class DatapointView {
     /** Whether the server hides models, so that nothing stands in the box of one. */
     boolean modelsHidden;
     private final StructureView structures = new StructureView();
+    /** Goes up with every change, for a screen that shows them. */
+    int changes;
     boolean structuresHidden;
     /** Stands in for everyone, one after the other. It isn't in the world, so nothing can touch it. */
     private @Nullable ClientMannequin figure;
 
     void setTypes(@Nullable List<DatapointType> sent) {
+        changes++;
         types.clear();
         if (sent != null) {
             sent.stream().filter(DatapointView::isUsable).forEach(type -> types.put(type.getId(), type));
@@ -62,6 +65,7 @@ final class DatapointView {
     }
 
     void show(Minecraft client, Datapoints sent) {
+        changes++;
         if (sent.isFirst() || client.level != level) {
             datapoints.clear();
             structures.clear();
@@ -75,6 +79,7 @@ final class DatapointView {
 
     void put(@Nullable Datapoint datapoint) {
         if (isUsable(datapoint)) {
+            changes++;
             datapoints.put(datapoint.getId(), new Placed(datapoint));
         }
     }
@@ -84,10 +89,12 @@ final class DatapointView {
     }
 
     void remove(@Nullable String id) {
+        changes++;
         datapoints.remove(id);
     }
 
     void clear() {
+        changes++;
         types.clear();
         datapoints.clear();
         structures.clear();
@@ -98,6 +105,11 @@ final class DatapointView {
 
     boolean isShown(Minecraft client) {
         return client.level != null && client.level == level && client.player != null && !client.gui.hud.isHidden();
+    }
+
+    /** Whether a world is the one that the datapoints are in. */
+    boolean isIn(ClientLevel other) {
+        return other == level;
     }
 
     /** Models show by themselves, so they are only marked for who works on them. */

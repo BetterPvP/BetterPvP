@@ -216,8 +216,11 @@ final class ModelsScreen extends PanelScreen {
         if (all == null) {
             all = tools.knownChoices(type, type.property("model"), "").orElse(null);
         }
+        // With every name here, a search needs no answer from the server
+        final Choices known = all == null || all.getFound() <= all.getValues().size() ? all
+                : tools.knownChoices(type, type.property("model"), typed).orElse(null);
         final List<String> here = tools.getView().valuesOf(Datapoint.MODEL, "model");
-        final Stream<String> found = filter == Filter.HERE ? here.stream() : all == null ? Stream.empty() : all.getValues().stream();
+        final Stream<String> found = filter == Filter.HERE ? here.stream() : known == null ? Stream.empty() : known.getValues().stream();
         // A search in all of them finds effects as well
         grid.show(found.filter(name -> DatapointPicks.matches(name, typed)).filter(name -> switch (filter) {
             case ALL -> !typed.isEmpty() || !tools.getMotions().isEffect(name);

@@ -43,6 +43,7 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.slf4j.LoggerFactory;
 
 @DisplayName("How models move, for the mod's menus")
 class ModelPreviewsTest {
@@ -58,6 +59,7 @@ class ModelPreviewsTest {
         server = MockBukkit.mock();
         final BuildServerPlugin plugin = mock(BuildServerPlugin.class);
         when(plugin.getServer()).thenReturn(server);
+        when(plugin.getSLF4JLogger()).thenReturn(LoggerFactory.getLogger("test"));
         when(plugin.isEnabled()).thenReturn(true);
         previews = new ModelPreviews(plugin, forma);
         mira = new PlayerMock(server, "Mira") {
@@ -159,6 +161,18 @@ class ModelPreviewsTest {
         when(forma.model("gone")).thenReturn(Optional.empty());
         previews.send(mira, "gone", null);
         assertEquals(List.of(), ((ModelMotion) answer()).getBones());
+    }
+
+    @Test
+    @DisplayName("of a broken model have no bones, and don't hide which others are effects")
+    void broken() {
+        final Model broken = model("broken", 255, Map.of("idle", 1F));
+        when(forma.places(eq(broken), any(), anyDouble(), eq(true))).thenReturn(List.of());
+        assertEquals(List.of(), ask(broken, null).getBones());
+
+        when(forma.models()).thenAnswer(call -> List.of(broken, model("smoke", 10, Map.of("puff", 1F))));
+        previews.sendEffects(mira);
+        assertEquals(new Effects(List.of("smoke")), answer());
     }
 
     @Test

@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.buildmod;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.io.Reader;
@@ -64,7 +63,7 @@ final class ModelMotions {
                 sizes.put(model.getKey(), bones);
             });
             return sizes;
-        } catch (IOException | JsonParseException | IllegalStateException | NullPointerException broken) {
+        } catch (IOException | RuntimeException broken) {
             // Any pack can have a file with this name
             return Map.of();
         }

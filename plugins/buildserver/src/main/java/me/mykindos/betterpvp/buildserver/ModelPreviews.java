@@ -18,6 +18,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -26,9 +27,11 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
+import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.Effects;
 import me.mykindos.betterpvp.buildmod.protocol.ModelMotion;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.messaging.Messenger;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3fc;
@@ -59,26 +62,47 @@ class ModelPreviews {
         this.main = plugin.getServer().getScheduler().getMainThreadExecutor(plugin);
     }
 
-    /** Sends one without bones for a model that this server doesn't have. */
+    /** Sends one without bones for a model that this server doesn't have or can't show. The mod waits for an answer to each. */
     void send(Player player, String name, @Nullable String animation) {
+        final ModelMotion none = new ModelMotion(name, animation, 0, 1, List.of(), ModelMotion.pack(new float[0]));
         final Model model = forma.model(name).orElse(null);
-        if (model == null) {
-            ModMessages.send(plugin, player, new ModelMotion(name, animation, 0, 1, List.of(), ModelMotion.pack(new float[0])));
-            return;
+        CompletableFuture.supplyAsync(() -> model == null ? none : tryMotionOf(model, animation).orElse(none))
+                .thenAcceptAsync(motion -> ModMessages.send(plugin, player, motion), main);
+    }
+
+    private Optional<ModelMotion> tryMotionOf(Model model, @Nullable String animation) {
+        try {
+            final ModelMotion motion = motionOf(model, animation);
+            if (BuildModCodec.encode(motion).length <= Messenger.MAX_MESSAGE_SIZE) {
+                return Optional.of(motion);
+            }
+            plugin.getSLF4JLogger().warn("{} moves too much to show in the build mod's menus", model.getName());
+        } catch (RuntimeException e) {
+            plugin.getSLF4JLogger().error("Could not work out how {} moves", model.getName(), e);
         }
-        CompletableFuture.supplyAsync(() -> motionOf(model, animation)).thenAcceptAsync(motion -> ModMessages.send(plugin, player, motion), main);
+        return Optional.empty();
     }
 
     void sendEffects(Player player) {
         final List<Model> models = List.copyOf(forma.models());
         if (!models.equals(searched)) {
             searched = models;
-            effects = CompletableFuture.supplyAsync(() -> new Effects(models.parallelStream().filter(this::isEffect).map(Model::getName).sorted().toList()));
+            effects = CompletableFuture.supplyAsync(() -> new Effects(models.parallelStream().filter(this::looksLikeEffect).map(Model::getName).sorted().toList()));
         }
         effects.thenAcceptAsync(found -> ModMessages.send(plugin, player, found), main);
     }
 
-    ModelMotion motionOf(Model model, @Nullable String wanted) {
+    /** One broken model doesn't hide the others. */
+    private boolean looksLikeEffect(Model model) {
+        try {
+            return isEffect(model);
+        } catch (RuntimeException e) {
+            plugin.getSLF4JLogger().error("Could not look at {}", model.getName(), e);
+            return false;
+        }
+    }
+
+    private ModelMotion motionOf(Model model, @Nullable String wanted) {
         final Set<String> known = model.getAnimations().keySet();
         final String animation = Stream.of(Objects.requireNonNullElse(wanted, IDLE), IDLE).filter(known::contains).findFirst()
                 // An effect shows what it is by any of them

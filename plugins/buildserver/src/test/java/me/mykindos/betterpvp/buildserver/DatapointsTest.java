@@ -429,12 +429,17 @@ class DatapointsTest {
         place(with(shown.getLast(), Map.of("locked", "")));
         assertEquals(spot, ((PointRegion) MapperFiles.allDatapoints(world).getLast()).getLocation());
 
-        place(through(route, List.of(at.get(0), at.get(1), elsewhere, at.get(2))));
-        assertEquals(List.of(stops.get(0), stops.get(1), new Location(world, 7, 64, 7), stops.get(2)), stopsOf(world));
-        place(through(route, at));
+        // Moving a path draws all of it again, so the clicks are a little off
+        place(through(route, List.of(new Datapoint.Position(0.4, 64, 0.3), new Datapoint.Position(4.6, 64, 0.2), elsewhere, at.get(2))));
+        assertEquals(List.of(90f, -45f, 0f, 180f), stopsOf(world).stream().map(Location::getYaw).toList());
+        assertEquals(10, stopsOf(world).getFirst().getPitch());
+        place(through(route, List.of(at.get(0), at.get(1), at.get(2))));
         assertEquals(stops, stopsOf(world));
+
         place(through(route, List.of(at.get(0), elsewhere, at.get(2))));
         assertEquals(List.of(stops.get(0), new Location(world, 7, 64, 7, -45, 0), stops.get(2)), stopsOf(world));
+        place(through(route, List.of(elsewhere, at.get(0), at.get(2))));
+        assertEquals(List.of(-45f, 90f, 180f), stopsOf(world).stream().map(Location::getYaw).toList());
     }
 
     private static Datapoint through(Datapoint old, List<Datapoint.Position> positions) {

@@ -4,6 +4,7 @@ import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import me.mykindos.betterpvp.core.database.AsyncDSLContext;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
+import me.mykindos.betterpvp.core.framework.feature.TestPostgres;
 import me.mykindos.betterpvp.ledger.LedgerAccounts;
 import me.mykindos.betterpvp.ledger.LedgerEntry;
 import me.mykindos.betterpvp.ledger.LedgerPosting;
@@ -32,7 +33,7 @@ class DatabaseLedgerJournalTest {
 
     @BeforeAll
     static void startPostgres() throws Exception {
-        postgres = EmbeddedPostgres.start();
+        postgres = TestPostgres.start(EmbeddedPostgres.builder());
         try (Connection connection = postgres.getPostgresDatabase().getConnection();
              Statement statement = connection.createStatement()) {
             statement.execute(migration("V20261127_1__Create_ledger_entries.sql"));

@@ -78,6 +78,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -119,6 +120,7 @@ public final class BuildModTest implements FabricClientGameTest {
                 connection.waitForClientboundPackets();
                 expect("buttons", List.of("Build server", "Leave"), labels(context));
 
+                seeMenu(context);
                 context.runOnClient(client -> client.gui.setScreen(new PauseScreen(true)));
                 hover(context, 1);
                 context.takeScreenshot("escape-menu");
@@ -737,13 +739,13 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().typeChars("a");
         expect("the search", new FindBuilds("a", 0), take(context));
         send.accept(page("", 0, 200));
-        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("broken", null, false, false))));
+        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("broken", null, false, false, false))));
         send.accept(new BuildPage("a", 0, 0, null, List.of()));
         context.waitTicks(5);
         context.takeScreenshot("builds-none");
         expect("rows without a match", 0, context.<Integer, RuntimeException>computeOnClient(client -> list(client).children().size()));
 
-        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false, false))));
+        send.accept(new BuildPage("a", 0, 1, null, List.of(new BuildPage.Build("castle", List.of(), false, false, false))));
         context.waitTicks(5);
         final double[] row = context.computeOnClient(client -> {
             final double scale = client.getWindow().getGuiScale();
@@ -805,7 +807,7 @@ public final class BuildModTest implements FabricClientGameTest {
         send.accept(new Uploads(List.of(new Uploads.Upload("w", "spawn_final", Uploads.Upload.WORLD, 173_000_000),
                 new Uploads.Upload("a", "tower", Uploads.Upload.SCHEMATIC, 1_300_000),
                 new Uploads.Upload("b", "a gate with a very long name of 40 letters", Uploads.Upload.SCHEMATIC, 90_000)), true));
-        context.runOnClient(client -> client.gui.screen().onFilesDrop(files));
+        context.runOnClient(client -> ((UploadsScreen) client.gui.screen()).pick(files));
 
         expect("the offer", new StartUpload(1, "ship_v3.schem", ship.length), take(context));
         context.waitTicks(10);
@@ -886,6 +888,13 @@ public final class BuildModTest implements FabricClientGameTest {
 
         openStructures(context, send);
         press(context, "Publish 67");
+        context.waitForScreen(ConfirmScreen.class);
+        context.takeScreenshot("structures-sure");
+        expect("what is published before anyone is sure", List.of(), List.copyOf(received));
+        press(context, "Cancel");
+        expect("the request for the states when the list is back", new FindStructures(), take(context));
+        press(context, "Publish 67");
+        press(context, "Publish");
         expect("what is published", new PublishStructures(), take(context));
 
         openStructures(context, send);
@@ -969,6 +978,11 @@ public final class BuildModTest implements FabricClientGameTest {
         context.waitTicks(5);
         context.takeScreenshot("publish");
         press(context, "Publish");
+        context.waitForScreen(ConfirmScreen.class);
+        expect("what is published before anyone is sure", List.of(), List.copyOf(received));
+        press(context, "Cancel");
+        press(context, "Publish");
+        press(context, "Publish");
         expect("the build and where it is live", new PublishBuild("New spawn", "Camp"), take(context));
 
         send.accept(new PublishOptions("New spawn", List.of(
@@ -990,6 +1004,17 @@ public final class BuildModTest implements FabricClientGameTest {
         context.waitTicks(3);
         expect("a publish without what the place needs", List.of(), List.copyOf(received));
         press(context, "Back");
+
+        send.accept(new PublishOptions("New spawn", List.of(new PublishOptions.Place("Camp", "Old camp", List.of(arrival))), List.of()));
+        context.waitTicks(5);
+        press(context, "Change");
+        context.waitTicks(3);
+        clickRow(context, 1);
+        context.waitTicks(3);
+        press(context, "Publish");
+        context.waitTicks(3);
+        context.takeScreenshot("publish-sure");
+        context.runOnClient(client -> client.gui.setScreen(null));
 
         send.accept(new PublishOptions("New spawn", List.of(new PublishOptions.Place("Camp", "New spawn", List.of(arrival))),
                 List.of(new MissingModel("lamp", MissingModel.NOT_IN_PACK), new MissingModel("old_sign", MissingModel.UNPUBLISHED))));
@@ -1104,7 +1129,7 @@ public final class BuildModTest implements FabricClientGameTest {
 
     private static BuildPage page(String search, int offset, int total) {
         return new BuildPage(search, offset, total, "build-7", IntStream.range(offset, Math.min(offset + 50, total))
-                .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : List.of(), index % 5 == 0, index % 3 == 0))
+                .mapToObj(index -> new BuildPage.Build("build-" + index, index % 7 == 0 ? List.of("Mira", "Tovan") : List.of(), index % 5 == 0, index % 3 == 0, index == 1))
                 .toList());
     }
 
@@ -1130,12 +1155,33 @@ public final class BuildModTest implements FabricClientGameTest {
         });
     }
 
+    /** Five buttons under those of the game, also in the smallest window it scales for. */
+    private static void seeMenu(ClientGameTestContext context) {
+        for (int height : new int[]{1080, 480}) {
+            context.getInput().resizeWindow(height == 1080 ? 1920 : 640, height);
+            context.waitTicks(3);
+            context.runOnClient(client -> {
+                client.gui.setScreen(new PauseScreen(true));
+                final Screen menu = client.gui.screen();
+                final List<IconButton> ours = Screens.getWidgets(menu).stream().filter(IconButton.class::isInstance).map(IconButton.class::cast).toList();
+                final int above = Screens.getWidgets(menu).stream().filter(widget -> !(widget instanceof IconButton)).mapToInt(AbstractWidget::getBottom).max().orElseThrow();
+                if (ours.isEmpty() || ours.stream().anyMatch(button -> button.getY() < above || button.getBottom() > menu.height)) {
+                    throw new AssertionError("The buttons aren't between %d and %d".formatted(above, menu.height));
+                }
+            });
+            context.takeScreenshot("escape-menu-" + height);
+            context.runOnClient(client -> client.gui.setScreen(null));
+        }
+        context.getInput().resizeWindow(1920, 1080);
+        context.waitTicks(3);
+    }
+
     private static void hover(ClientGameTestContext context, int index) {
         final double[] position = context.computeOnClient(client -> {
             final IconButton button = Screens.getWidgets(client.gui.screen()).stream()
                     .filter(IconButton.class::isInstance).map(IconButton.class::cast).toList().get(index);
             final double scale = client.getWindow().getGuiScale();
-            return new double[]{(button.getX() + IconButton.SIZE / 2.0) * scale, (button.getY() + IconButton.SIZE / 2.0) * scale};
+            return new double[]{(button.getX() + button.getWidth() / 2.0) * scale, (button.getY() + button.getHeight() / 2.0) * scale};
         });
         context.getInput().setCursorPos(position[0], position[1]);
         context.waitTicks(3);

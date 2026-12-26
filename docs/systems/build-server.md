@@ -24,7 +24,7 @@ server, and `/leave` on the build server. The rest of `/server` is part of Core,
 
 ## The mod
 
-[`mods/build-mod`](../../mods/build-mod/README.md) adds buttons to the escape menu of builders. It says `Hello` on
+[`mods/build-mod`](../../mods/build-mod/README.md) adds buttons to the escape menu of builders, below Disconnect. It says `Hello` on
 every server it joins, as a plugin message on `betterpvp:build`. `BuildModListener` on the proxies answers with the Build
 server button, and on the build server it lets the message through to `ModMessages`, which answers with the buttons
 there. A `Press` names the action of the button. The proxies answer Build server and Leave, since both move the player.
@@ -35,14 +35,14 @@ both sides skip types and fields they don't know. `Hello` carries the mod's prot
 
 The Builds button is a `Press` that `ModMessages` answers with `OpenScreen`. The screen asks for the builds with
 `FindBuilds`, which holds the search, and gets 50 at a time in a `BuildPage`. It shows a row for every match at once and asks
-for another page when one of its rows scrolls into view. Picking one sends `EnterBuild`, which does the same as
+for another page when one of its rows scrolls into view. A set of structures has an icon of its own. Picking one sends `EnterBuild`, which does the same as
 `/builds open`. New build sends `CreateBuild` with the name and the build to copy, if any. Buttons get their text from the
 server, and the screens have their own language files.
 
 ## Uploads
 
-The Uploads button opens a screen that takes worlds and schematics dropped on the game, and lists everything that was
-uploaded. A schematic is a `.schem` or `.schematic` file, and loading one puts it on the player's WorldEdit clipboard. A
+The Uploads button opens a screen that takes worlds and schematics dropped on the game or picked in the computer's own file
+window, and lists everything that was uploaded. A schematic is a `.schem` or `.schematic` file, and loading one puts it on the player's WorldEdit clipboard. A
 world is a zip or its folder, which the mod zips with only the files the server uses.
 
 A file travels over the game's own connection, so there is no address to upload to and nobody uploads who isn't on the build
@@ -274,7 +274,7 @@ up with whatever shows the structure, as scene objects that are never saved with
 
 ## Publishing
 
-The Publish button publishes the build the player is in. It is there for players with `betterpvp.build.publish`, when the
+The Publish button publishes the build the player is in, after a screen that says what it replaces. It is there for players with `betterpvp.build.publish`, when the
 server has a login that can write to the asset store in `ASSETS_PUBLISH_AWS_ACCESS_KEY_ID` and
 `ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY`. `Publisher` checks the permission again for every request.
 

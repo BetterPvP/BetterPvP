@@ -174,7 +174,7 @@ class PublisherTest {
         tell(new PublishBuild("Spawn", "Spawn"));
         assertEquals("old spawn", Files.readString(assets.newest().resolve("region.mca")));
         assertTrue(listed("Spawn").isLive());
-        assertEquals(new BuildPage.Build("New spawn", List.of(), false, true), listed("New spawn"));
+        assertEquals(new BuildPage.Build("New spawn", List.of(), false, true, false), listed("New spawn"));
     }
 
     @Test
@@ -235,7 +235,7 @@ class PublisherTest {
         assertEquals("builds/build--004eew-0020spawn", assets.versions.getLast().getAsset());
         assertEquals(90, Worlds.readLevel(assets.newest().resolve("level.dat")).getInt("SpawnY"));
         assertTrue(listed("Spawn").isLive());
-        assertEquals(new BuildPage.Build("New spawn", List.of("Mira"), false, true), listed("New spawn"));
+        assertEquals(new BuildPage.Build("New spawn", List.of("Mira"), false, true, false), listed("New spawn"));
     }
 
     @Test

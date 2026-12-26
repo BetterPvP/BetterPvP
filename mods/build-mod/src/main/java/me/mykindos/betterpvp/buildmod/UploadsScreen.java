@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.buildmod;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.Consumer;
 import me.mykindos.betterpvp.buildmod.protocol.DeleteUpload;
 import me.mykindos.betterpvp.buildmod.protocol.FindUploads;
 import me.mykindos.betterpvp.buildmod.protocol.LoadUpload;
@@ -10,16 +11,18 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jetbrains.annotations.Nullable;
 
 /** Takes files and folders that are dropped on the game, and lists what was uploaded. */
 final class UploadsScreen extends PanelScreen {
 
     private static final int ROW = 20;
     private static final int GAP = 6;
-    private static final int BOX = 62;
+    private static final int BOX = 72;
     private static final int BOX_GAP = 10;
     private static final int DASH = 6;
     private static final int BOX_FILL = 0xFF0B0909;
@@ -31,6 +34,8 @@ final class UploadsScreen extends PanelScreen {
     private List<Uploads.Upload> uploads = List.of();
     private boolean canDelete;
     private UploadsList list;
+    /** Whether the computer has no window to pick files in. */
+    private boolean noWindow;
 
     UploadsScreen(Outbox outbox) {
         super(Component.translatable("betterpvp-build.uploads.title"), 338, 312);
@@ -47,6 +52,15 @@ final class UploadsScreen extends PanelScreen {
         list = addRenderableWidget(new UploadsList(minecraft, x, first, inside, last - first - GAP, this::load, this::delete));
         addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.back"), button -> onClose())
                 .bounds(x, last, inside, ROW).build());
+        final int boxWidth = boxWidth();
+        final int half = (boxWidth - 2 * GAP - 4) / 2;
+        final int browse = boxTop() + BOX - ROW - GAP;
+        addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.uploads.folder"), button -> FileWindow.folder(sameServer()))
+                .bounds(x + GAP, browse, half, ROW).build());
+        addRenderableWidget(Button.builder(Component.literal(".zip…"), button -> FileWindow.files("zip", sameServer()))
+                .bounds(x + boxWidth - GAP - half, browse, half, ROW).build());
+        addRenderableWidget(Button.builder(Component.literal(".schem…"), button -> FileWindow.files("schem;schematic", sameServer()))
+                .bounds(x + inside - boxWidth + GAP, browse, boxWidth - 2 * GAP, ROW).build());
         // What was there before, until the server answers
         if (!uploads.isEmpty()) {
             refresh();
@@ -54,8 +68,30 @@ final class UploadsScreen extends PanelScreen {
         find();
     }
 
+    private int boxWidth() {
+        return (panelWidth - 2 * PADDING - BOX_GAP) / 2;
+    }
+
     private int boxTop() {
         return top + HEADER + 9;
+    }
+
+    /** The game goes on while the window is open, so the player can be on another server when they pick something. */
+    private Consumer<@Nullable List<Path>> sameServer() {
+        final ClientPacketListener connection = minecraft.getConnection();
+        return files -> {
+            if (minecraft.getConnection() == connection) {
+                pick(files);
+            }
+        };
+    }
+
+    /** Null when there is no window to pick in. */
+    void pick(@Nullable List<Path> files) {
+        noWindow = files == null;
+        if (files != null) {
+            onFilesDrop(files);
+        }
     }
 
     @Override
@@ -103,15 +139,13 @@ final class UploadsScreen extends PanelScreen {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractBackground(graphics, mouseX, mouseY, delta);
-        final int boxWidth = (panelWidth - 2 * PADDING - BOX_GAP) / 2;
-        box(graphics, left + PADDING, boxWidth, world, "betterpvp-build.uploads.drop-world",
-                Component.translatable("betterpvp-build.uploads.folder-or-zip"));
-        box(graphics, left + panelWidth - PADDING - boxWidth, boxWidth, schematic, "betterpvp-build.uploads.drop-schematic",
-                Component.literal(".schem, .schematic"));
+        final int boxWidth = boxWidth();
+        box(graphics, left + PADDING, boxWidth, world, "betterpvp-build.uploads.drop-world");
+        box(graphics, left + panelWidth - PADDING - boxWidth, boxWidth, schematic, "betterpvp-build.uploads.drop-schematic");
     }
 
-    /** They only say what can be dropped, which works anywhere on the screen. */
-    private void box(GuiGraphicsExtractor graphics, int x, int boxWidth, ItemStack icon, String title, Component files) {
+    /** Dropping works anywhere on the screen. */
+    private void box(GuiGraphicsExtractor graphics, int x, int boxWidth, ItemStack icon, String title) {
         final int right = x + boxWidth;
         final int y = boxTop();
         final int bottom = y + BOX;
@@ -126,7 +160,6 @@ final class UploadsScreen extends PanelScreen {
             graphics.fill(right - 1, dash, right, Math.min(bottom, dash + DASH), BOX_EDGE);
         }
         graphics.fakeItem(icon, middle - 8, y + 8);
-        graphics.centeredText(font, Component.translatable(title), middle, y + 31, WHITE);
-        graphics.centeredText(font, files, middle, y + 45, GRAY);
+        graphics.centeredText(font, Component.translatable(title), middle, y + 31, noWindow ? ORANGE : WHITE);
     }
 }

@@ -102,10 +102,9 @@ final class StructuresScreen extends PanelScreen {
         ClientPlayNetworking.send(BuildPayload.of(new EnterStructure(structure)));
     }
 
-    /** Back to the game, where the server says how it goes. */
     private void publish() {
-        onClose();
-        ClientPlayNetworking.send(BuildPayload.of(new PublishStructures()));
+        final long changed = plots.get().getStructures().stream().filter(PlotView::isToPublish).count();
+        PublishScreen.confirm(this, Component.translatable("betterpvp-build.structures.sure", changed), Component.translatable("betterpvp-build.publish.seen"), new PublishStructures());
     }
 
     private enum Tab {

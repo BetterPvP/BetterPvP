@@ -140,7 +140,15 @@ final class UpdateTest {
         start(BUILD + 1, "betterpvp-build-11.jar");
         context.waitFor(client -> mod.updates.getState() == ModUpdates.State.FAILED);
         expect("whether it can be tried again", true, canUpdate());
-        // Another one came out since it looked
+        // One that this game can't start came out since it looked
+        depends = "{\"minecraft\": \">=99\"}";
+        offer(BUILD + 3, Hello.PROTOCOL, keys);
+        press(1);
+        context.waitTicks(20);
+        expect("the update to one that can't start", ModUpdates.State.FAILED, mod.updates.getState());
+        expect("the mods after that one", List.of("betterpvp-build-11.jar"), mods());
+        depends = "{\"minecraft\": \"~26.3\"}";
+        // And then one that it can
         offer(BUILD + 3, Hello.PROTOCOL, keys);
         press(1);
         context.waitFor(client -> mod.updates.getState() == ModUpdates.State.READY);

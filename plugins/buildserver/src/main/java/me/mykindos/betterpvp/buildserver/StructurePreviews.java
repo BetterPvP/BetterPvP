@@ -15,6 +15,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.StructureBlocks;
 import me.mykindos.betterpvp.structure.Schematic;
 import me.mykindos.betterpvp.structure.SchematicFormat;
@@ -25,9 +26,6 @@ import org.jetbrains.annotations.Nullable;
 /** Gives the mod the structures that game servers have, to show them at the datapoints that place them. */
 @Singleton
 class StructurePreviews {
-
-    /** The packed blocks of the largest message, with room for the names of the blocks. */
-    private static final int LONGEST = Messenger.MAX_MESSAGE_SIZE * 3 / 4;
 
     private final BuildServerPlugin plugin;
     private final AssetStore store;
@@ -90,7 +88,7 @@ class StructurePreviews {
             final Schematic schematic = format.read(in);
             if ((long) schematic.getWidth() * schematic.getHeight() * schematic.getLength() <= StructureBlocks.LARGEST) {
                 final StructureBlocks blocks = blocksOf(structure, schematic);
-                if (blocks.getBlocks().length() <= LONGEST) {
+                if (BuildModCodec.encode(blocks).length <= Messenger.MAX_MESSAGE_SIZE) {
                     return Optional.of(blocks);
                 }
             }

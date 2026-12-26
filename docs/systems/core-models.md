@@ -25,7 +25,8 @@ another model. `ModelTint` reads and applies colours.
 | Scenes, NPCs, props, cannons, supply crates, settlers, `SceneMob`s and weapon effects | Golem |
 | Mobs that come from MythicMobs, with their health bars | ModelEngine |
 
-Both plugins run on one server and read the same model files. An entity only ever wears the models of one of them.
+Servers with MythicMobs run both plugins, and the others only Golem. Golem reads every model of its server, and ModelEngine
+only those that MythicMobs' files name (see `docker/server/README.md`). An entity only ever wears the models of one of them.
 `ModelEngineUsesTest` keeps ModelEngine out of the rest of Core.
 
 ## Hits

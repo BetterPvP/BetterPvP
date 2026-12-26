@@ -18,7 +18,6 @@ dependencies {
 
     compileOnly(project(":core"))
     compileOnly(libs.libsdisguises)
-    compileOnly(libs.mapper)
     compileOnly(libs.golem)
 
     // Core loads the Dagger runtime for every plugin
@@ -33,7 +32,6 @@ dependencies {
     testImplementation(project(":core"))
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.dagger)
-    testImplementation(libs.mapper)
     testImplementation(libs.golem)
     testImplementation("org.mockito:mockito-core:5.23.0")
     testRuntimeOnly(files(jooqForTests))

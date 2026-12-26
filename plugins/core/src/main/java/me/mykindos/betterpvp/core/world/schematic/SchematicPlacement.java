@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world.schematic;
 
-import dev.brauw.mapper.region.Region;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import lombok.Getter;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.structure.BlockTransform;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.Schematic;

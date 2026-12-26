@@ -13,7 +13,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | Feature | spawn | resource | camp | dungeon | event | Needs |
 |---|:-:|:-:|:-:|:-:|:-:|---|
 | AuctionHouseFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| ShopkeeperNpcFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, Golem |
+| ShopkeeperNpcFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Golem |
 | ShopsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 <!-- /shops -->
 
@@ -99,12 +99,12 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ClansChampionsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Champions |
 | ClansCombatFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansItemsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| ClansSceneFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, Golem |
+| ClansSceneFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Golem |
 | ClansSettingsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| ClansWorldContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| ClansWorldContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ExplosionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | MapFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| MapIconsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| MapIconsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | PersonalOreViewFeature | ✓ | ✓ | ✓ | ✓ | ✓ | packetevents |
 | PillageFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ProgressionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Progression |
@@ -112,7 +112,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ResourceNodesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | SailingFeature | ✓ | ✓ | ✓ |  |  | |
 | ShipsFeature | ✓ | ✓ | ✓ |  |  | |
-| SpawnCannonFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, Golem |
+| SpawnCannonFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Golem |
 | TerrainFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | TrainingMineFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | TravelHubOnJoinFeature |  |  |  |  |  | |

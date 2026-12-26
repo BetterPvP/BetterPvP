@@ -2,14 +2,14 @@ package me.mykindos.betterpvp.clans.clans.map;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.Region;
-import dev.brauw.mapper.session.event.RegionsSavedEvent;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.map.PointOfInterest;
 import me.mykindos.betterpvp.core.map.events.MapPointOfInterestEvent;
-import me.mykindos.betterpvp.core.utilities.MapperHelper;
+import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
+import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.core.world.mapper.RegionTags;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -25,17 +25,14 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Contributes map icons from Mapper datapoints, replacing the old hardcoded server-location icons. Any
- * {@link PointRegion} tagged {@code icon:<type>} becomes a map icon at that exact block, with an optional
- * {@code caption:<text>} — in any world, hot-reloaded when the map is saved. Placement and labelling are entirely
- * builder-authored.
+ * Contributes map icons from datapoints. Any {@link PointRegion} tagged {@code icon:<type>} becomes a map icon at that
+ * exact block, with an optional {@code caption:<text>}, in any world.
  * <p>
- * Results are cached per world and rebuilt on {@link RegionsSavedEvent}, so the per-tick point-of-interest sweep just
- * reads the cache.
+ * Results are cached per world until the plugin reloads, so the per-tick point-of-interest sweep just reads the cache.
  */
 @CustomLog
 @Singleton
-public class MapperIconProvider implements Listener {
+public class MapIconProvider implements Listener, Reloadable {
 
     static final String ICON_TAG = "icon";
     static final String CAPTION_TAG = "caption";
@@ -44,7 +41,7 @@ public class MapperIconProvider implements Listener {
     private final Map<String, List<PointOfInterest>> iconsByWorld = new ConcurrentHashMap<>();
 
     @Inject
-    MapperIconProvider() {
+    MapIconProvider() {
     }
 
     @EventHandler
@@ -54,14 +51,14 @@ public class MapperIconProvider implements Listener {
         }
     }
 
-    @EventHandler
-    public void onRegionsSaved(RegionsSavedEvent event) {
-        iconsByWorld.put(event.getWorld().getName(), build(event.getWorld()));
+    @Override
+    public void reload() {
+        iconsByWorld.clear();
     }
 
     private List<PointOfInterest> build(World world) {
         final List<PointOfInterest> icons = new ArrayList<>();
-        MapperHelper.readRegions(world).ifPresent(regions -> {
+        WorldDatapoints.readRegions(world).ifPresent(regions -> {
             for (Region region : regions) {
                 if (!(region instanceof PointRegion point)) {
                     continue;

@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.recruit;
 
-import dev.brauw.mapper.region.PointRegion;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
@@ -47,6 +46,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
+import me.mykindos.betterpvp.datapoints.PointRegion;
 
 /**
  * Candidates waiting at a camp's Dock, standing in a ring around its {@code settler_arrival} point. Right-clicking

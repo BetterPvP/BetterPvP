@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.clans.world.veloran.gateway;
 
-import dev.brauw.mapper.region.CuboidRegion;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.scene.prop.Prop;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
-import me.mykindos.betterpvp.core.world.zone.RegionBounds;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;

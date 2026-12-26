@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.buildserver;
 
-import dev.brauw.mapper.region.Region;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.util.HashMap;
@@ -10,6 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import me.mykindos.betterpvp.buildmod.protocol.MissingModel;
 import me.mykindos.betterpvp.buildmod.protocol.Structures;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -88,10 +88,10 @@ class StructureList {
     }
 
     private CompletableFuture<Void> look(World world) {
-        final List<Region> datapoints = MapperFiles.allDatapoints(world);
-        CompletableFuture<Void> looked = CompletableFuture.completedFuture(null);
+        final CompletableFuture<List<Region>> datapoints = CompletableFuture.supplyAsync(() -> BuildDatapoints.allDatapoints(world), main);
+        CompletableFuture<Void> looked = datapoints.thenAccept(read -> { });
         for (Plot plot : Plots.read(world).getPlots()) {
-            looked = looked.thenComposeAsync(earlier -> reader.read(world, plot, datapoints), main)
+            looked = looked.thenComposeAsync(earlier -> reader.read(world, plot, datapoints.join()), main)
                     .thenCompose(content -> models.missing(UsedModels.in(content.getSchematic())).exceptionally(error -> List.of()).thenAcceptAsync(missing -> Plots.read(world).find(plot.getStructure())
                             // It may have been published since the look began
                             .ifPresent(now -> looked(now.getStructure(), content.stateOn(now), missing)), main));

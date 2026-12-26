@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.brauw.mapper.tag.TagRegistry;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -87,17 +86,5 @@ class DatapointTypeTest {
 
         assertThrows(IllegalArgumentException.class, () -> DatapointTypes.main(new String[]{
                 file.toString(), DatapointTypeTest.class.getName(), DatapointTypeTest.class.getName()}));
-    }
-
-    @Test
-    @DisplayName("offers its properties in Mapper's editor, without the one its name holds")
-    void mapperTags() {
-        final TagRegistry registry = new TagRegistry();
-        MapperTags.register(registry, TYPES);
-        assertTrue(registry.match("ship_berth", "id:north").isPresent());
-        assertTrue(registry.match("shops:farmer", "size:1.2").isPresent());
-        assertFalse(registry.match("shops:farmer", "size:big").isPresent());
-        assertFalse(registry.match("shops:farmer", "type:farmer").isPresent());
-        assertTrue(registry.match("anything", "hidden").isPresent());
     }
 }

@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.game.impl.ctf.controller;
 
-import dev.brauw.mapper.region.PerspectiveRegion;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.framework.hat.PacketHatController;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.manager.MapManager;
 import me.mykindos.betterpvp.game.framework.manager.PlayerListManager;

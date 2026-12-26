@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.buildserver;
 
-import dev.brauw.mapper.region.Region;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.IOException;
@@ -16,6 +15,7 @@ import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.structure.SchematicFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
@@ -98,7 +98,7 @@ class StructurePublisher {
      */
     private CompletableFuture<Map<String, List<Plot>>> collectChanged(World world, Path work, List<Component> messages) {
         final Map<String, List<Plot>> changed = new TreeMap<>();
-        final List<Region> datapoints = MapperFiles.allDatapoints(world);
+        final List<Region> datapoints = BuildDatapoints.allDatapoints(world);
         CompletableFuture<Void> collected = CompletableFuture.completedFuture(null);
         for (Plot plot : Plots.read(world).getPlots()) {
             collected = collected.thenComposeAsync(earlier -> reader.read(world, plot, datapoints), main).thenCompose(content -> {

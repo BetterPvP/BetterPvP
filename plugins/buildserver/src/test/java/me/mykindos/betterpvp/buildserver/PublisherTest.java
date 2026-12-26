@@ -5,12 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.papermc.paper.entity.TeleportFlag;
-import dev.brauw.mapper.export.JsonExportStrategy;
-import dev.brauw.mapper.region.PathRegion;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.Region;
-import dev.brauw.mapper.region.RegionOptions;
 import com.sun.net.httpserver.HttpServer;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -41,6 +35,12 @@ import me.mykindos.betterpvp.buildmod.protocol.MissingModel;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
 import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
+import me.mykindos.betterpvp.datapoints.DatapointFiles;
+import me.mykindos.betterpvp.datapoints.PathRegion;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.Region;
+import me.mykindos.betterpvp.datapoints.RegionOptions;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
 import net.kyori.adventure.text.Component;
@@ -65,7 +65,10 @@ import org.mockbukkit.mockbukkit.world.WorldMock;
 @DisplayName("Publishing")
 class PublisherTest {
 
-    private static final String SPAWN_DATAPOINTS = "[{'@ctype': 'PerspectiveRegion', 'name': 'ship_arrive'}, {'@ctype': 'PerspectiveRegion', 'name': 'Ship_Berth'}]";
+    /** As Mapper saved them. */
+    private static final String SPAWN_DATAPOINTS = """
+            [{"@ctype": "PerspectiveRegion", "id": "4b1d0000-0000-4000-8000-000000000001", "name": "ship_arrive", "location": {"x": 1.5, "y": 64.0, "z": 1.5}, "options": {"color": "WHITE", "tags": []}, "yaw": 90.0, "pitch": 0.0},
+             {"@ctype": "PerspectiveRegion", "id": "4b1d0000-0000-4000-8000-000000000002", "name": "Ship_Berth", "location": {"x": 1.5, "y": 64.0, "z": 2.5}, "options": {"color": "WHITE", "tags": ["id:south"]}, "yaw": 90.0, "pitch": 0.0}]""";
 
     @TempDir
     private Path storeFolder;
@@ -245,7 +248,9 @@ class PublisherTest {
     @Test
     @DisplayName("the mod is told what each place needs, and a build without it is refused")
     void needsDatapoints() throws IOException {
-        Files.writeString(folder().resolve("dataPoints.json"), "[{'@ctype': 'PerspectiveRegion', 'name': 'ship_arrive'}, {'@ctype': 'PointRegion', 'name': 'ship_berth'}]");
+        Files.writeString(folder().resolve("dataPoints.json"), """
+                [{"@ctype": "PerspectiveRegion", "id": "4b1d0000-0000-4000-8000-000000000001", "name": "ship_arrive", "location": {"x": 1.5, "y": 64.0, "z": 1.5}, "options": {"color": "WHITE", "tags": []}, "yaw": 90.0, "pitch": 0.0},
+                 {"@ctype": "PointRegion", "id": "4b1d0000-0000-4000-8000-000000000002", "name": "ship_berth", "location": {"x": 1.5, "y": 64.0, "z": 2.5}, "options": {"color": "WHITE", "tags": []}}]""");
         tell(new Press(Press.PUBLISH));
         final PublishOptions options = (PublishOptions) sent.getLast();
         assertEquals("New spawn", options.getBuild());
@@ -259,7 +264,7 @@ class PublisherTest {
 
     /** What a build with these datapoints is refused for. */
     private String refusal(Region... datapoints) throws IOException {
-        MapperFiles.write(mira.getWorld(), List.of(datapoints));
+        DatapointFiles.write(mira.getWorld().getWorldPath(), List.of(datapoints));
         lastMessage();
         tell(new PublishBuild("New spawn", null));
         String shown = null;
@@ -385,8 +390,8 @@ class PublisherTest {
         assertEquals(List.of(new MissingModel("old_lamp", MissingModel.UNPUBLISHED)), ((PublishOptions) sent.getLast()).getMissingModels());
 
         // The game shows the model of a prop from its datapoint
-        Files.writeString(folder().resolve("dataPoints.json"), new JsonExportStrategy().serialize(List.of(
-                datapoint("prop", "id:1", "Model: dock lamp", "skin:sign"), datapoint("prop", "skin:unseen"), datapoint("note", "model:unread"))));
+        DatapointFiles.write(folder(), List.of(
+                datapoint("prop", "id:1", "Model: dock lamp", "skin:sign"), datapoint("prop", "skin:unseen"), datapoint("note", "model:unread")));
         tell(new Press(Press.PUBLISH));
         assertEquals(List.of("dock lamp", "old_lamp"), ((PublishOptions) sent.getLast()).getMissingModels().stream().map(MissingModel::getName).toList());
 

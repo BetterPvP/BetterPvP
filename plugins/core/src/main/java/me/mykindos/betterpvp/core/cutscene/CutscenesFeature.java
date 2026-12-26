@@ -14,7 +14,7 @@ public final class CutscenesFeature extends BaseFeature {
     @Inject
     CutscenesFeature(CutsceneManager manager, CameraMarkers markers, CutsceneValidator validator,
                      CutsceneSignalListener signalListener, CutsceneCommand command) {
-        listen(manager, markers, validator, signalListener);
+        listen(manager, validator, signalListener);
         command(command);
         reload(markers);
     }

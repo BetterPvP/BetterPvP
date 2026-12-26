@@ -85,8 +85,9 @@ spec:
           {{- end }}
           # An idle server allocates so little that Java collects nothing for minutes, and it reports its start-up garbage
           # to Placement as heap in use. This collects after 30 seconds without a collection.
+          # Compact headers take 4 bytes off every object, and a server holds tens of millions of small ones.
           - name: JAVA_OPTS
-            value: -XX:MaxRAMPercentage=60 -XX:+UseG1GC -XX:G1PeriodicGCInterval=30000
+            value: -XX:MaxRAMPercentage=60 -XX:+UseG1GC -XX:+UseCompactObjectHeaders -XX:G1PeriodicGCInterval=30000
           {{- if ne $role "build" }}
           - name: BPVP_CONFIG_SET
             value: |

@@ -60,7 +60,7 @@ public final class SmokeServer {
                 .withEnv("BPVP_DB_PASSWORD", DB_PASSWORD)
                 // The screenshot client may join again right after it leaves
                 .withEnv("BPVP_CONFIG_SET", "bukkit.yml .settings.connection-throttle -1")
-                .withEnv("JAVA_OPTS", "-Xmx3G -XX:+UseG1GC")
+                .withEnv("JAVA_OPTS", "-Xmx3G -XX:+UseG1GC -XX:+UseCompactObjectHeaders")
                 .withCopyToContainer(Transferable.of(serverProperties()), "/config/server.properties")
                 .withLogConsumer(logTo(log))
                 .withLogConsumer(waiting)

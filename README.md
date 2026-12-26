@@ -22,7 +22,7 @@ Repository containing all of BetterPvP's plugins and services. [AGENTS.md](AGENT
 2. Create your Postgres server. If you have Docker installed, you can use the bundled `docker-compose.yml` file to create both servers by running the `setup.sh` script in the `docker` folder
 3. Compiling needs no login. The API of our model plugin, Golem, comes from `https://repo.brauw.dev/releases`. To try a change to Golem, run `./gradlew publishToMavenLocal -Pversion=<version>` in a clone of it, with the version of `golem-api` in `settings.gradle.kts`. Gradle looks in the local Maven folder first.
 
-    Core, Clans and Shops only show models on a server that has the Golem plugin. Its jar is in a private GitHub package: `docker/server/plugins.json` holds the address, and downloading it takes a classic GitHub token with `read:packages`, from an account that can read the Golem repository.
+    Core, Clans and Shops only show models on a server that has the Golem plugin. Its jar is in our private Maven repository: `docker/server/plugins.json` holds the address, and downloading it takes a login. Ask the maintainer for one.
 4. Compile the project using the Gradle task `assemble` to properly shade all project dependencies:
     ```bash
     ./gradlew assemble

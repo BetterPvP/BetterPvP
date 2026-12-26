@@ -90,36 +90,21 @@ public class ActionBar implements IDisplayQueue<DisplayObject<Component>> {
 
     protected Component nextComponent(Gamer gamer) {
         synchronized (lock) {
-            if (components.isEmpty()) {
-                return EMPTY;
-            }
-
-            Pair<PriorityData, DisplayObject<Component>> peekPair = components.peek();
-            DisplayObject<Component> display = peekPair.getRight();
-            Component advComponent = display.getProvider().apply(gamer);
-
-            //peek component is not valid, try and find a valid one
-            if (advComponent == null) {
-                //components iterator/splititerator methods are not guaranteed any order, filter for one
-                Pair<PriorityData, DisplayObject<Component>> pair = components.stream().filter(priorityDataDisplayComponentPair ->
-                        priorityDataDisplayComponentPair.getRight().getProvider().apply(gamer) != null).findFirst().orElse(null);
-
-                if (pair == null) {
-                    //there is not a valid component, return null
-                    return null;
+            // The head of the queue comes first, the rest in no particular order. Each provider is asked once,
+            // since one that depends on time or on the held item can have nothing to show when asked again.
+            for (Pair<PriorityData, DisplayObject<Component>> pair : components) {
+                final DisplayObject<Component> display = pair.getRight();
+                final Component component = display.getProvider().apply(gamer);
+                if (component == null) {
+                    continue;
                 }
 
-                //update display/advcomponent
-                display = pair.getRight();
-                advComponent = display.getProvider().apply(gamer);
+                if (display instanceof TimedComponent timed) {
+                    timed.startTime();
+                }
+                return component.shadowColorIfAbsent(SHADOW);
             }
-
-            // At this point, the `component` will not be null because we know that there is at least one element in the queue
-            if (display instanceof TimedComponent timed) {
-                timed.startTime();
-            }
-
-            return advComponent.shadowColorIfAbsent(SHADOW);
+            return EMPTY;
         }
     }
 

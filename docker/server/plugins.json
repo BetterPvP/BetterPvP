@@ -29,9 +29,9 @@
     },
     {
       "name": "Golem",
-      "file": "golem-0.1.0-4b0abd5.jar",
-      "url": "https://maven.pkg.github.com/betterpvp/Golem/dev/brauw/golem/golem/0.1.0-4b0abd5/golem-0.1.0-4b0abd5.jar",
-      "sha256": "9d0e334278099d84abe720688c3f074f5477d68f536c239ce6b7b8bd1fb97d3c",
+      "file": "golem-0.1.0-df79749.jar",
+      "url": "https://maven.pkg.github.com/betterpvp/Golem/dev/brauw/golem/golem/0.1.0-df79749/golem-0.1.0-df79749.jar",
+      "sha256": "e19f47a2bf8cfb23093a99ff6891de2b59c082842ab63757f22aad9283e045f0",
       "replaces": "golem*.jar"
     },
     {

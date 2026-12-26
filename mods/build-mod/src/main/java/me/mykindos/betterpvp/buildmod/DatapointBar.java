@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.buildmod;
 
 import java.util.List;
 import java.util.Locale;
+import lombok.Value;
 import lombok.experimental.UtilityClass;
 import me.mykindos.betterpvp.datapoint.Shape;
 import net.minecraft.client.KeyMapping;
@@ -31,28 +32,34 @@ class DatapointBar {
     private static final int LABEL_FILL = 0xD7120E0E;
 
     private static final int TOOL = 20;
-    private static final List<String> TOOL_ICONS = List.of("noclip", "floor", "mid", "list", "edit");
     /** The hearts are as wide as the hotbar. */
     private static final int HALF_HOTBAR = 91;
 
     /** The tools left of the hearts, each with its key over it, and where the player is. */
-    static void extractTools(GuiGraphicsExtractor graphics, List<KeyMapping> keys) {
+    static void extractTools(GuiGraphicsExtractor graphics, List<Tool> tools) {
         final Minecraft client = Minecraft.getInstance();
-        final int left = graphics.guiWidth() / 2 - HALF_HOTBAR - 8 - keys.size() * (TOOL + GAP);
-        final int top = graphics.guiHeight() - TOOL - 3;
-        for (int index = 0; index < keys.size(); index++) {
-            final int x = left + index * (TOOL + GAP);
-            // Only the first one stays on
-            final boolean lit = index == 0 && NoclipMode.isOn();
-            graphics.fill(x, top, x + TOOL, top + TOOL, PanelScreen.EDGE);
-            graphics.fill(x + 1, top + 1, x + TOOL - 1, top + TOOL - 1, lit ? PanelScreen.ORANGE : PanelScreen.IRON);
-            graphics.fill(x + 2, top + 2, x + TOOL - 2, top + TOOL - 2, lit ? CHOSEN_FILL : SLOT_FILL);
-            icon(graphics, TOOL_ICONS.get(index), x + (TOOL - ICON) / 2, top + (TOOL - ICON) / 2);
-            final Component key = keys.get(index).getTranslatedKeyMessage();
-            label(graphics, client.font.plainSubstrByWidth(key.getString(), TOOL), x + TOOL / 2, top - 12);
-        }
+        final int left = graphics.guiWidth() / 2 - HALF_HOTBAR - 8 - tools.size() * (TOOL + GAP);
+        extractRow(graphics, tools, left);
         final String at = String.format(Locale.ROOT, "%.1f  %.1f  %.1f", client.player.getX(), client.player.getY(), client.player.getZ());
-        label(graphics, at, left + client.font.width(at) / 2 + 4, top - 26);
+        label(graphics, at, left + client.font.width(at) / 2 + 4, graphics.guiHeight() - TOOL - 29);
+    }
+
+    /** What can be hidden, right of the food. */
+    static void extractSwitches(GuiGraphicsExtractor graphics, List<Tool> switches) {
+        extractRow(graphics, switches, graphics.guiWidth() / 2 + HALF_HOTBAR + 8 + GAP);
+    }
+
+    private static void extractRow(GuiGraphicsExtractor graphics, List<Tool> tools, int left) {
+        final int top = graphics.guiHeight() - TOOL - 3;
+        for (int index = 0; index < tools.size(); index++) {
+            final Tool tool = tools.get(index);
+            final int x = left + index * (TOOL + GAP);
+            graphics.fill(x, top, x + TOOL, top + TOOL, PanelScreen.EDGE);
+            graphics.fill(x + 1, top + 1, x + TOOL - 1, top + TOOL - 1, tool.lit ? PanelScreen.ORANGE : PanelScreen.IRON);
+            graphics.fill(x + 2, top + 2, x + TOOL - 2, top + TOOL - 2, tool.lit ? CHOSEN_FILL : SLOT_FILL);
+            icon(graphics, tool.icon, x + (TOOL - ICON) / 2, top + (TOOL - ICON) / 2);
+            label(graphics, Minecraft.getInstance().font.plainSubstrByWidth(tool.key.getTranslatedKeyMessage().getString(), TOOL), x + TOOL / 2, top - 12);
+        }
     }
 
     private static void icon(GuiGraphicsExtractor graphics, String name, int x, int y) {
@@ -85,5 +92,14 @@ class DatapointBar {
         if (!inHand.isEmpty()) {
             graphics.fakeItem(inHand, graphics.guiWidth() / 2 - Minecraft.getInstance().font.width(label) / 2 - 23, labelY - 5);
         }
+    }
+
+    @Value
+    static class Tool {
+
+        KeyMapping key;
+        String icon;
+        /** Whether it is on. */
+        boolean lit;
     }
 }

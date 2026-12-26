@@ -22,7 +22,8 @@ public class BuildServerPlugin extends JavaPlugin {
         BuildTranslations.register();
         final Forma forma = Objects.requireNonNull(getServer().getServicesManager().load(Forma.class),
                 "Golem's config has its module forma off, so nothing can draw models");
-        component = DaggerBuildServerComponent.factory().create(this, createStore(), createAssetStore(), createStructureFormat(), forma);
+        final ModelDrawer drawer = new ModelDrawer(() -> forma, getSLF4JLogger());
+        component = DaggerBuildServerComponent.factory().create(this, createStore(), createAssetStore(), createStructureFormat(), forma, drawer);
         getServer().getPluginManager().registerEvents(component.arrivals(), this);
         getServer().getPluginManager().registerEvents(component.lifecycle(), this);
         getServer().getPluginManager().registerEvents(component.autosave(), this);
@@ -32,7 +33,6 @@ public class BuildServerPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(component.placedModels(), this);
         getServer().getPluginManager().registerEvents(component.propModels(), this);
         getServer().getPluginManager().registerEvents(component.worldEditEntities(), this);
-        final ModelDrawer drawer = new ModelDrawer(() -> forma, getSLF4JLogger());
         getServer().getPluginManager().registerEvents(drawer, this);
         getServer().getScheduler().runTaskTimer(this, new AimedModels(forma, drawer), 1, 1);
         getServer().getScheduler().runTaskTimer(this, drawer, 1, 5);

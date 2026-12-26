@@ -113,6 +113,7 @@
   "key.betterpvp-build.noclip": "穿墙飞行",
   "key.betterpvp-build.floor": "在地面居中",
   "key.betterpvp-build.middle": "在方块内居中",
+  "key.betterpvp-build.models": "显示或隐藏模型",
   "key.betterpvp-build.list": "数据点列表",
   "betterpvp-build.pick.model": "选择模型",
   "betterpvp-build.bar.model": "滚轮旋转，按住 Shift 调整大小",

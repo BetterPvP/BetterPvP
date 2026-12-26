@@ -2,8 +2,6 @@ package me.mykindos.betterpvp.clans.world.props;
 
 import dev.brauw.golem.api.Act;
 import dev.brauw.golem.api.ShownModel;
-import dev.brauw.mapper.Mapper;
-import dev.brauw.mapper.region.PerspectiveRegion;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -30,9 +28,9 @@ import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.scene.prop.InteractiveProp;
 import me.mykindos.betterpvp.core.scene.prop.SimpleProp;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
-import me.mykindos.betterpvp.core.world.mapper.RegionTags;
-import me.mykindos.betterpvp.datapoint.MapperTags;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionTags;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -86,7 +84,6 @@ import java.util.Set;
 @Singleton
 public class WorldProps implements WorldContent {
 
-    // Package-private: PropValidator checks the same data-point and must agree with this class about its name.
     static final String PROP_POINT = "prop";
 
     /** Beyond this, ambient sound and particles are not computed at all. */
@@ -103,7 +100,6 @@ public class WorldProps implements WorldContent {
     private final Clans clans;
     private final ScriptEffects scriptEffects;
 
-    private boolean tagsRegistered;
 
     @Inject
     WorldProps(@NotNull ClansSceneObjectFactory objectFactory,
@@ -129,8 +125,6 @@ public class WorldProps implements WorldContent {
 
     @Override
     public @NotNull List<SceneSpawn> sceneObjects(@NotNull World world, @NotNull RegionIndex regions) {
-        registerTags();
-
         final List<PerspectiveRegion> markers = regions.find(PROP_POINT, PerspectiveRegion.class);
         if (markers.isEmpty()) {
             return List.of();
@@ -322,26 +316,4 @@ public class WorldProps implements WorldContent {
         }
     }
 
-    /**
-     * Tells Mapper's in-world editor which tags a prop takes.
-     * <p>
-     * Done once, on the first world that asks. Not in the constructor, because that now runs during plugin enable when
-     * Mapper may not be ready to take them; not per load either, since the definitions are identical for every world
-     * and this content is asked about all of them.
-     */
-    private void registerTags() {
-        if (tagsRegistered) {
-            return;
-        }
-        tagsRegistered = true;
-
-        try {
-            MapperTags.register(Mapper.get().getTagRegistry(), List.of(PropDatapoints.PROP));
-            Mapper.get().getValidationRegistry().register(new PropValidator(archetypes));
-        } catch (Throwable throwable) {
-            // Editor convenience only - it must never stop props from spawning. Throwable, not Exception: an older
-            // Mapper surfaces here as NoClassDefFoundError/NoSuchMethodError.
-            log.warn("Could not register prop tags - check the Mapper plugin version", throwable).submit();
-        }
-    }
 }

@@ -1,4 +1,4 @@
-package me.mykindos.betterpvp.core.world.mapper;
+package me.mykindos.betterpvp.core.world.datapoint;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

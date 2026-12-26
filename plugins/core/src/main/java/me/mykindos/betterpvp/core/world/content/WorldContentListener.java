@@ -15,8 +15,8 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Drives {@link WorldContentService} off the server, world and plugin lifecycle.
  * <p>
- * The start-up sweep waits for {@link ServerStartEvent} because Mapper data is only readable by then, and because every
- * plugin declares its content during enable, so sweeping earlier would find nothing to install.
+ * The start-up sweep waits for {@link ServerStartEvent} because every plugin declares its content during enable, so
+ * sweeping earlier would find nothing to install.
  */
 @Singleton
 public class WorldContentListener implements Listener {

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.schematic;
 
-import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.Schematic;
 import org.bukkit.block.data.Bisected;
@@ -18,7 +18,7 @@ import java.util.TreeMap;
 /**
  * The order a structure's blocks go down in, as layers, so a building can rise a layer at a time.
  * <p>
- * By default every Y level is a layer, bottom up. A builder can override that with a Mapper cuboid tagged
+ * By default every Y level is a layer, bottom up. A builder can override that with a cuboid tagged
  * {@code layer:<n>} captured with the structure: every block inside it goes down as part of layer key {@code n} instead
  * of its own height. Keys are ordered ascending, and an unmarked block's key is its height above the schematic's lowest
  * level, so {@code layer:-1} lands before the foundations (scaffolding) and {@code layer:1000} after the roof.

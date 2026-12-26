@@ -23,7 +23,7 @@ class SpawnCannonFeatureTest {
     void cannonFeatureNeedsGolem() {
         final Set<String> needs = Arrays.stream(SpawnCannonFeature.class.getAnnotationsByType(PluginAdapter.class))
                 .map(PluginAdapter::value).collect(Collectors.toSet());
-        assertEquals(Set.of("Mapper", "Golem"), needs);
+        assertEquals(Set.of("Golem"), needs);
     }
 
     @Test

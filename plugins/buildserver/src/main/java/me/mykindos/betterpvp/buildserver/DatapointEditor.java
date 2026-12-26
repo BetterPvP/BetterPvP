@@ -1,18 +1,14 @@
 package me.mykindos.betterpvp.buildserver;
 
-import dev.brauw.mapper.Mapper;
-import dev.brauw.mapper.region.Region;
-import dev.brauw.mapper.session.EditSession;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.IOException;
-import java.util.ArrayList;
+import java.io.UncheckedIOException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.stream.Stream;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
@@ -23,6 +19,8 @@ import me.mykindos.betterpvp.buildmod.protocol.Datapoints;
 import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
+import me.mykindos.betterpvp.datapoints.DatapointFiles;
+import me.mykindos.betterpvp.datapoints.Region;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -32,8 +30,8 @@ import org.bukkit.plugin.messaging.Messenger;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Changes the datapoints of builds for the mod, and shows everyone there what changed. The file that Mapper saves is read
- * and written each time, so what someone saves with Mapper's own commands counts as well. Runs on the main thread.
+ * Changes the datapoints of builds for the mod, and shows everyone there what changed. The file is read and written each
+ * time. Runs on the main thread.
  */
 @Singleton
 class DatapointEditor {
@@ -95,7 +93,7 @@ class DatapointEditor {
             return;
         }
         if (all.size() == 1) {
-            // The mod can't make one this large, but Mapper can
+            // The mod can't make one this large, but an older build can have one
             plugin.getSLF4JLogger().warn("The datapoint {} is too large for the mod", all.getFirst().getId());
             ModMessages.send(plugin, player, new Datapoints(message.isFirst(), message.getNeeded(), List.of()));
             return;
@@ -149,10 +147,6 @@ class DatapointEditor {
             answer(player, request, null, DatapointChecks.message("failed"));
             return;
         }
-        inMapper(world, session -> {
-            session.getRegions().stream().filter(datapoint -> datapoint.getId().equals(changed.getId())).findAny()
-                    .ifPresentOrElse(datapoint -> session.replaceRegion(datapoint, changed), () -> session.addRegion(changed));
-        });
         answer(player, request, null, null);
         ModMessages.sendAll(plugin, world, new DatapointChanged(message));
     }
@@ -174,8 +168,6 @@ class DatapointEditor {
     }
 
     private void tellRemoved(World world, String id) {
-        inMapper(world, session -> List.copyOf(session.getRegions()).stream()
-                .filter(datapoint -> datapoint.getId().toString().equals(id)).forEach(session::removeRegion));
         ModMessages.sendAll(plugin, world, new DatapointRemoved(id));
     }
 
@@ -232,18 +224,11 @@ class DatapointEditor {
         ModMessages.send(plugin, player, new DatapointAnswer(request.getRequest(), problem == null ? null : BuildTranslations.plain(player, problem), property));
     }
 
-    /** Someone who edits with Mapper saves the list it holds, so that has to change too. */
-    private static void inMapper(World world, Consumer<EditSession> change) {
-        if (Mapper.isInitialized()) {
-            Mapper.get().getSessionManager().getSessions().stream().filter(session -> session.getWorld().equals(world)).forEach(change);
-        }
-    }
-
     /** Empty when the file is broken. */
     private Optional<List<Region>> read(World world) {
         try {
-            return Optional.of(new ArrayList<>(MapperFiles.readableDatapoints(world)));
-        } catch (IOException | RuntimeException e) {
+            return Optional.of(BuildDatapoints.allDatapoints(world));
+        } catch (UncheckedIOException e) {
             plugin.getSLF4JLogger().error("Could not read the datapoints of {}", world.getKey(), e);
             return Optional.empty();
         }
@@ -251,7 +236,7 @@ class DatapointEditor {
 
     private boolean write(World world, List<Region> datapoints) {
         try {
-            MapperFiles.write(world, datapoints);
+            DatapointFiles.write(world.getWorldPath(), datapoints);
             props.show(world, datapoints.stream().map(this::toMessage).toList());
             return true;
         } catch (IOException e) {

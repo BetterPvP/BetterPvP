@@ -13,23 +13,15 @@ import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import dev.brauw.golem.api.Forma;
 import dev.brauw.golem.format.Animation;
 import dev.brauw.golem.format.Model;
-import dev.brauw.mapper.export.JsonExportStrategy;
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PathRegion;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.PolygonRegion;
-import dev.brauw.mapper.region.Region;
-import dev.brauw.mapper.region.RegionColor;
-import dev.brauw.mapper.region.RegionOptions;
-import dev.brauw.mapper.session.event.RegionsSavedEvent;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import io.papermc.paper.entity.TeleportFlag;
 import io.papermc.paper.event.player.PlayerFailMoveEvent;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -59,6 +51,15 @@ import me.mykindos.betterpvp.buildmod.protocol.PutDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.RemoveDatapoint;
 import me.mykindos.betterpvp.buildmod.protocol.TurnIntoModels;
 import me.mykindos.betterpvp.datapoint.Shape;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.DatapointFiles;
+import me.mykindos.betterpvp.datapoints.PathRegion;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.PolygonRegion;
+import me.mykindos.betterpvp.datapoints.Region;
+import me.mykindos.betterpvp.datapoints.RegionColor;
+import me.mykindos.betterpvp.datapoints.RegionOptions;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -199,7 +200,7 @@ class DatapointsTest {
         assertEquals("ship_berth", berth.getName());
         assertEquals(new DatapointChanged(berth), toTheo.getLast());
 
-        final PerspectiveRegion saved = (PerspectiveRegion) MapperFiles.allDatapoints(mira.getWorld()).getFirst();
+        final PerspectiveRegion saved = (PerspectiveRegion) BuildDatapoints.allDatapoints(mira.getWorld()).getFirst();
         assertEquals("ship_berth", saved.getName());
         assertTrue(saved.getOptions().getTags().contains("id:north"));
         assertEquals(-3.5, saved.getLocation().getX());
@@ -210,7 +211,7 @@ class DatapointsTest {
 
         say(theo, new RemoveDatapoint(berth.getId()));
         assertEquals(new DatapointRemoved(berth.getId()), toMira.getLast());
-        assertTrue(MapperFiles.allDatapoints(mira.getWorld()).isEmpty());
+        assertTrue(BuildDatapoints.allDatapoints(mira.getWorld()).isEmpty());
     }
 
     @Test
@@ -288,17 +289,6 @@ class DatapointsTest {
     }
 
     @Test
-    @DisplayName("show again for everyone when someone saves with Mapper")
-    void savedWithMapper() throws IOException {
-        final World world = mira.getWorld();
-        final List<Region> saved = List.of(new PointRegion("note", new Location(world, 1, 2, 3)));
-        MapperFiles.write(world, saved);
-        toTheo.clear();
-        new RegionsSavedEvent(world, file().toFile(), saved, mira).callEvent();
-        assertEquals(List.of("note"), last(toTheo, Datapoints.class).getDatapoints().stream().map(Datapoint::getName).toList());
-    }
-
-    @Test
     @DisplayName("can have any shape, and a value that is part of the name")
     void shapes() {
         final List<Datapoint> placed = Stream.of(
@@ -308,10 +298,10 @@ class DatapointsTest {
                 datapoint("shopkeeper", Shape.PERSPECTIVE, Map.of("shop", "farmer"), 0.5, 0, 0.5)).map(this::place).toList();
         assertEquals(List.of("npc_route", "dock", "force_beach", "shops:farmer"), placed.stream().map(Datapoint::getName).toList());
         assertEquals(3, placed.getFirst().getPositions().size());
-        assertTrue(MapperFiles.allDatapoints(mira.getWorld()).get(1).contains(new Location(mira.getWorld(), 2, 2, 2)));
+        assertTrue(BuildDatapoints.allDatapoints(mira.getWorld()).get(1).contains(new Location(mira.getWorld(), 2, 2, 2)));
         assertEquals(4, placed.get(2).getPositions().size());
         assertEquals(Map.of("terrain", "beach"), placed.get(2).getProperties());
-        assertTrue(MapperFiles.allDatapoints(mira.getWorld()).get(2).getOptions().getTags().isEmpty());
+        assertTrue(BuildDatapoints.allDatapoints(mira.getWorld()).get(2).getOptions().getTags().isEmpty());
     }
 
     @Test
@@ -370,14 +360,14 @@ class DatapointsTest {
     void many() throws IOException {
         final World world = mira.getWorld();
         final RegionOptions options = tags("note:" + "x".repeat(200_000));
-        MapperFiles.write(world, IntStream.range(0, 7).<Region>mapToObj(index -> new PointRegion("note", new Location(world, index, 0, 0), options)).toList());
+        DatapointFiles.write(world.getWorldPath(), IntStream.range(0, 7).<Region>mapToObj(index -> new PointRegion("note", new Location(world, index, 0, 0), options)).toList());
         say(mira, new FindDatapoints());
         final List<Datapoints> parts = toMira.stream().map(Datapoints.class::cast).toList();
         assertEquals(List.of(true, false), parts.stream().map(Datapoints::isFirst).toList());
         assertEquals(7, parts.stream().mapToInt(part -> part.getDatapoints().size()).sum());
 
         final Region huge = new PointRegion("huge", mira.getLocation(), tags("note:" + "x".repeat(2_000_000)));
-        MapperFiles.write(world, List.of(huge, new PointRegion("small", mira.getLocation())));
+        DatapointFiles.write(world.getWorldPath(), List.of(huge, new PointRegion("small", mira.getLocation())));
         toMira.clear();
         say(mira, new FindDatapoints());
         assertEquals(List.of("small"), toMira.stream().flatMap(part -> ((Datapoints) part).getDatapoints().stream()).map(Datapoint::getName).toList());
@@ -394,8 +384,8 @@ class DatapointsTest {
                 new PathRegion("npc_route", List.of(at, at.clone().add(1, 0, 0)), tags("id:ada")),
                 new PolygonRegion("force_ocean", List.of(new CuboidRegion("force_ocean", at, at.clone().add(2, 2, 2)))),
                 new PointRegion("something", at));
-        MapperFiles.write(world, old);
-        final List<String> before = lines(world).subList(1, 5);
+        DatapointFiles.write(world.getWorldPath(), old);
+        final List<JsonElement> before = lines(world).subList(1, 5);
 
         say(mira, new FindDatapoints());
         final List<Datapoint> shown = last(toMira, Datapoints.class).getDatapoints();
@@ -406,7 +396,7 @@ class DatapointsTest {
         final Datapoint moved = place(with(shown.getFirst(), Map.of("team", "red", "Mood", "Calm", "marker", "", "new", "1")));
         assertEquals("Spawnpoint_Red ", moved.getName());
         assertEquals(before, lines(world).subList(1, 5));
-        final Region changed = MapperFiles.allDatapoints(world).getFirst();
+        final Region changed = BuildDatapoints.allDatapoints(world).getFirst();
         assertEquals(old.getFirst().getId(), changed.getId());
         assertEquals(RegionColor.PURPLE, changed.getOptions().getColor());
 
@@ -422,7 +412,7 @@ class DatapointsTest {
         final List<Location> stops = List.of(new Location(world, 0, 64, 0, 90, 10), new Location(world, 5, 64, 0, -45, 0),
                 new Location(world, 0, 64, 0, 180, 0));
         final Location spot = new Location(world, 9, 64, 9, 30, 5);
-        MapperFiles.write(world, List.of(new PathRegion("npc_route", stops, tags("id:ada")), new PointRegion("chest", spot)));
+        DatapointFiles.write(world.getWorldPath(), List.of(new PathRegion("npc_route", stops, tags("id:ada")), new PointRegion("chest", spot)));
         say(mira, new FindDatapoints());
         final List<Datapoint> shown = last(toMira, Datapoints.class).getDatapoints();
         final Datapoint route = shown.getFirst();
@@ -432,7 +422,7 @@ class DatapointsTest {
         place(with(route, Map.of("id", "bob")));
         assertEquals(stops, stopsOf(world));
         place(with(shown.getLast(), Map.of("locked", "")));
-        assertEquals(spot, ((PointRegion) MapperFiles.allDatapoints(world).getLast()).getLocation());
+        assertEquals(spot, ((PointRegion) BuildDatapoints.allDatapoints(world).getLast()).getLocation());
 
         // A new stop, one that moved and one that only turned
         place(through(route, List.of(at.get(0), new Datapoint.Position(5, 64, 1, 45, 0), new Datapoint.Position(7, 64, 7, 200, 0), new Datapoint.Position(0, 64, 0, 10, 0))));
@@ -444,16 +434,16 @@ class DatapointsTest {
     }
 
     private static List<Location> stopsOf(World world) {
-        return ((PathRegion) MapperFiles.allDatapoints(world).getFirst()).getPoints();
+        return ((PathRegion) BuildDatapoints.allDatapoints(world).getFirst()).getPoints();
     }
 
     private static RegionOptions tags(String... tags) {
-        return RegionOptions.builder().color(RegionColor.PURPLE).tags(new LinkedHashSet<>(List.of(tags))).build();
+        return RegionOptions.builder().color(RegionColor.PURPLE).tags(new HashSet<>(List.of(tags))).build();
     }
 
     /** What each datapoint looks like in the file. */
-    private static List<String> lines(World world) {
-        return MapperFiles.allDatapoints(world).stream().map(datapoint -> new JsonExportStrategy().serialize(List.of(datapoint))).toList();
+    private static List<JsonElement> lines(World world) throws IOException {
+        return JsonParser.parseString(Files.readString(world.getWorldPath().resolve(DatapointFiles.DATAPOINTS))).getAsJsonArray().asList();
     }
 
     @Test
@@ -598,11 +588,11 @@ class DatapointsTest {
         place(prop(Map.of("model", "skin_farmer"), 3.5));
 
         say(mira, new TurnIntoModels(clicked.getId()));
-        assertEquals(4, MapperFiles.allDatapoints(world).size());
+        assertEquals(4, BuildDatapoints.allDatapoints(world).size());
         toTheo.clear();
         say(mira, new TurnIntoModels(one.getId()));
         assertEquals(new DatapointRemoved(one.getId()), last(toTheo, DatapointRemoved.class));
-        assertEquals(3, MapperFiles.allDatapoints(world).size());
+        assertEquals(3, BuildDatapoints.allDatapoints(world).size());
         final Marker marker = world.getEntitiesByClass(Marker.class).iterator().next();
         assertEquals(PlacedModel.builder().model("skin_farmer").skin("skin_farmer").size(1.5F).color("red").animation("wave").build(), PlacedModel.of(marker).orElseThrow());
         assertEquals(new Location(world, 0.5, 64, 0.5, 90, 0), marker.getLocation());
@@ -610,7 +600,7 @@ class DatapointsTest {
         say(mira, new TurnIntoModels(null));
         assertEquals(Component.translatable("buildserver.datapoint.turned", NamedTextColor.GREEN, Component.text("2")), lastMessage());
         assertEquals(3, world.getEntitiesByClass(Marker.class).size());
-        assertEquals(List.of(clicked.getId()), MapperFiles.allDatapoints(world).stream().map(datapoint -> datapoint.getId().toString()).toList());
+        assertEquals(List.of(clicked.getId()), BuildDatapoints.allDatapoints(world).stream().map(datapoint -> datapoint.getId().toString()).toList());
         assertEquals(1, shownIn(world).size());
     }
 
@@ -619,10 +609,10 @@ class DatapointsTest {
     void notTurned() throws IOException {
         final World world = mira.getWorld();
         final RegionOptions huge = tags("model:skin_farmer", "size:40");
-        MapperFiles.write(world, List.of(new PerspectiveRegion("prop", new Location(world, 0, 64, 0), huge)));
+        DatapointFiles.write(world.getWorldPath(), List.of(new PerspectiveRegion("prop", new Location(world, 0, 64, 0), huge)));
         say(mira, new TurnIntoModels(null));
         assertEquals(Component.translatable("buildserver.datapoint.value", NamedTextColor.RED, Component.text("Size")), lastMessage());
-        assertEquals(1, MapperFiles.allDatapoints(world).size());
+        assertEquals(1, BuildDatapoints.allDatapoints(world).size());
         assertTrue(world.getEntitiesByClass(Marker.class).isEmpty());
     }
 
@@ -644,7 +634,7 @@ class DatapointsTest {
         final Datapoint kept = place(berth("north"));
         say(visitor, new PutDatapoint(1, berth("south")));
         say(visitor, new RemoveDatapoint(kept.getId()));
-        assertEquals(1, MapperFiles.allDatapoints(mira.getWorld()).size());
+        assertEquals(1, BuildDatapoints.allDatapoints(mira.getWorld()).size());
 
         theo.teleport(server.getWorlds().getFirst().getSpawnLocation());
         toTheo.clear();
@@ -656,7 +646,7 @@ class DatapointsTest {
         say(mira, new PutDatapoint(1, null));
         say(mira, new PutDatapoint(1, datapoint("dock", Shape.BOX, Map.of(), 0, 0, 0)));
         say(mira, new PutDatapoint(1, datapoint("ship_berth", Shape.PERSPECTIVE, Map.of("id", "a"), 1e9, 0, 0)));
-        assertEquals(1, MapperFiles.allDatapoints(mira.getWorld()).size());
+        assertEquals(1, BuildDatapoints.allDatapoints(mira.getWorld()).size());
 
         // A broken file would come back without the datapoints that are still in it
         Files.writeString(file(), "[{");
@@ -675,7 +665,7 @@ class DatapointsTest {
     }
 
     @Test
-    @DisplayName("that Mapper can't read stop every change, since it would drop them")
+    @DisplayName("that can't be read stop every change, since it would drop them")
     void unreadable() throws IOException {
         place(berth("north"));
         final String broken = Files.readString(file()).replace("PerspectiveRegion", "FutureRegion");

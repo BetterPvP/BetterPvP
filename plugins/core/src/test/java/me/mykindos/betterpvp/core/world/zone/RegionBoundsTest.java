@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world.zone;
 
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.PolygonRegion;
-import dev.brauw.mapper.region.Region;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.PolygonRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -24,7 +24,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@DisplayName("Region bounds follow their Mapper region, with a footprint and chunks worked out once")
+@DisplayName("Region bounds follow their region, with a footprint and chunks worked out once")
 class RegionBoundsTest {
 
     private final World world = mock(World.class);
@@ -32,7 +32,6 @@ class RegionBoundsTest {
 
     @BeforeEach
     void setUp() {
-        // Mapper's regions log through Bukkit, so a server has to exist
         MockBukkit.mock();
     }
 

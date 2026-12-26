@@ -10,7 +10,7 @@ import org.bukkit.entity.Player;
 import java.util.List;
 
 /**
- * Builder tooling for structures — a build and its Mapper data-points saved and placed as one thing.
+ * Builder tooling for structures — a build and its data-points saved and placed as one thing.
  *
  * @see me.mykindos.betterpvp.core.world.schematic.StructureFormat
  */

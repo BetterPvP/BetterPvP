@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.game.framework.model.world;
 
-import dev.brauw.mapper.metadata.MapMetadata;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
+import me.mykindos.betterpvp.datapoints.MapMetadata;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

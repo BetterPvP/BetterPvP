@@ -1,15 +1,15 @@
 package me.mykindos.betterpvp.structure;
 
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PathRegion;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.PolygonRegion;
-import dev.brauw.mapper.region.Region;
-import dev.brauw.mapper.region.RegionOptions;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.PathRegion;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.PolygonRegion;
+import me.mykindos.betterpvp.datapoints.Region;
+import me.mykindos.betterpvp.datapoints.RegionOptions;
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;
 
@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * One Mapper data-point captured into a {@link Schematic}, stored in the same anchor-relative space as the blocks.
+ * One data-point captured into a {@link Schematic}, stored in the same anchor-relative space as the blocks.
  * <p>
  * Every region type is reduced to an ordered list of points, so rotation and translation are applied once rather than
  * per type — a cuboid is its two corners, a path is its waypoints, a polygon is its children's corners in pairs. Only
@@ -59,7 +59,7 @@ public class CapturedRegion {
      * Rebuilds this region in the world, with {@code at} as the anchor and the structure turned {@code quarterTurns}
      * times.
      *
-     * @return a live Mapper region, positioned and rotated to match the pasted blocks
+     * @return a live region, positioned and rotated to match the pasted blocks
      */
     public @NotNull Region rebuild(@NotNull Location at, int quarterTurns) {
         return rebuild(at, quarterTurns, Set.of());

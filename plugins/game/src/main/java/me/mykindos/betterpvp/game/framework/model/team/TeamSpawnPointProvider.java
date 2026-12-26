@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.game.framework.model.team;
 
 import com.google.common.base.Preconditions;
-import dev.brauw.mapper.region.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
 import me.mykindos.betterpvp.game.framework.AbstractGame;
 import me.mykindos.betterpvp.game.framework.TeamGame;
 import me.mykindos.betterpvp.game.framework.model.spawnpoint.SpawnPointProvider;

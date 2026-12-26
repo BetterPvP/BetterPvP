@@ -18,6 +18,3 @@ dependencies:
     Golem:
       load: BEFORE
       required: true
-    Mapper:
-      load: BEFORE
-      required: true

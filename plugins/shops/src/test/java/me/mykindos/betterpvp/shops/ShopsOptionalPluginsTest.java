@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 class ShopsOptionalPluginsTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"Golem", "Mapper"})
+    @ValueSource(strings = "Golem")
     void shopsBuildsWithoutAnOptionalPlugin(String plugin) {
         assertDoesNotThrow(() -> OptionalPlugins.buildWithout(plugin, "me.mykindos.betterpvp.shops.DaggerShopsComponent"));
     }

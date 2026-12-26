@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.world.content;
 
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
-import me.mykindos.betterpvp.core.utilities.MapperHelper;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import org.bukkit.Bukkit;
@@ -36,7 +36,7 @@ import static org.mockito.Mockito.when;
 class WorldContentIsolationTest {
 
     private MockedStatic<Bukkit> bukkit;
-    private MockedStatic<MapperHelper> mapper;
+    private MockedStatic<WorldDatapoints> mapper;
     private final List<World> worlds = new ArrayList<>();
     private final ZoneManager zones = mock(ZoneManager.class);
     private World world;
@@ -46,9 +46,9 @@ class WorldContentIsolationTest {
     void setUp() {
         bukkit = Mockito.mockStatic(Bukkit.class);
         bukkit.when(Bukkit::getWorlds).thenReturn(worlds);
-        mapper = Mockito.mockStatic(MapperHelper.class);
-        mapper.when(() -> MapperHelper.isBuildWorld(any())).thenReturn(false);
-        mapper.when(() -> MapperHelper.readRegions(any())).thenReturn(Optional.empty());
+        mapper = Mockito.mockStatic(WorldDatapoints.class);
+        mapper.when(() -> WorldDatapoints.isBuildWorld(any())).thenReturn(false);
+        mapper.when(() -> WorldDatapoints.readRegions(any())).thenReturn(Optional.empty());
         world = mock(World.class);
         when(world.getName()).thenReturn("world");
         worlds.add(world);

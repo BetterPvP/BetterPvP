@@ -6,13 +6,13 @@ import com.sk89q.worldedit.IncompleteRegionException;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.math.BlockVector3;
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PathRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.PolygonRegion;
-import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.utilities.MapperHelper;
+import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.PathRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.PolygonRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.structure.BlockLooks;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.FaweSchematicFormat;
@@ -29,7 +29,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
- * Captures a player's WorldEdit selection — its blocks <em>and</em> the Mapper data-points standing inside it — into a
+ * Captures a player's WorldEdit selection — its blocks <em>and</em> the data-points standing inside it — into a
  * single {@link Schematic}.
  * <p>
  * Blocks and data-points are read in one operation against one anchor, which is the whole point: saved separately they
@@ -49,7 +49,7 @@ import java.util.function.Predicate;
  * Without one, the builder's position is used and the save says so — a plain decorative build does not need the
  * ceremony.
  * <p>
- * {@code Region} here is Mapper's; WorldEdit's same-named selection type is spelled out where it appears.
+ * {@code Region} here is a data-point; WorldEdit's same-named selection type is spelled out where it appears.
  */
 @Singleton
 @CustomLog
@@ -121,7 +121,7 @@ public class StructureCapture {
     private @NotNull List<Region> regionsInside(@NotNull World world, @NotNull Predicate<Location> inSelection) {
         // For editing: a structure is captured in the build world where its data-points live, which is exactly the
         // world content is not allowed to spawn from.
-        final var authored = MapperHelper.readRegionsForEditing(world);
+        final var authored = WorldDatapoints.readRegionsForEditing(world);
         if (authored.isEmpty()) {
             return List.of();
         }

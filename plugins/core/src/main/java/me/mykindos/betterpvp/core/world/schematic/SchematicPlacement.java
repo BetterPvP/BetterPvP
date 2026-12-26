@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world.schematic;
 
-import dev.brauw.mapper.region.Region;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import lombok.Getter;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.structure.BlockTransform;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.Schematic;
@@ -154,7 +154,7 @@ public final class SchematicPlacement {
 
     /**
      * The schematic's captured data-points, positioned and turned to match the blocks. They are not part of the
-     * world's Mapper file, so whoever placed the structure hands them to the content pipeline for this session only.
+     * world's datapoint file, so whoever placed the structure hands them to the content pipeline for this session only.
      */
     public @NotNull List<Region> markers() {
         return markers(Set.of());

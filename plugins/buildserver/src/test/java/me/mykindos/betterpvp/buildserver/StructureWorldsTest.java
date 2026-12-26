@@ -4,10 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.brauw.mapper.export.JsonExportStrategy;
-import dev.brauw.mapper.export.model.RegionCollection;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.Region;
 import io.papermc.paper.entity.TeleportFlag;
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,6 +13,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -41,12 +38,17 @@ import me.mykindos.betterpvp.buildmod.protocol.PublishStructures;
 import me.mykindos.betterpvp.buildmod.protocol.ResizePlot;
 import me.mykindos.betterpvp.buildmod.protocol.StructureBlocks;
 import me.mykindos.betterpvp.buildmod.protocol.Structures;
+import me.mykindos.betterpvp.datapoints.DatapointFiles;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.Schematic;
 import me.mykindos.betterpvp.structure.StructureAnchor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -215,7 +217,7 @@ class StructureWorldsTest {
             assertEquals(StructureWorlds.GROUND - 1, plot.getMinY(), "the anchor stands on the ground");
             assertTrue(plots.values().stream().noneMatch(other -> other != plot && other.isNear(plot, Plots.GAP)), "too close: " + plot);
         }
-        final List<Region> datapoints = new JsonExportStrategy().read(world.getWorldPath().resolve("dataPoints.json").toFile());
+        final List<Region> datapoints = DatapointFiles.readAll(world.getWorldPath());
         assertEquals(2 * plots.size(), datapoints.size());
         final Plot hall = plots.get("camps/great_hall_2");
         final Location door = datapoints.stream().filter(datapoint -> datapoint.getName().equals("door_of_great_hall_2"))
@@ -261,7 +263,7 @@ class StructureWorldsTest {
         assertEquals(Structures.Structure.PUBLISHED, states().get("Barracks 1"));
         final Plot smaller = after.get("camps/great_hall_1");
         assertEquals(Material.AIR, mira.getWorld().getType(smaller.getMaxX() + 1, StructureWorlds.GROUND, smaller.getMinZ()));
-        assertEquals(1, MapperFiles.allDatapoints(mira.getWorld()).stream().filter(datapoint -> datapoint.getName().equals("door_of_great_hall_1")).count());
+        assertEquals(1, BuildDatapoints.allDatapoints(mira.getWorld()).stream().filter(datapoint -> datapoint.getName().equals("door_of_great_hall_1")).count());
 
         final Plot added = after.get("camps/barracks_2");
         assertEquals(larger.getMinZ(), added.getMinZ());
@@ -275,7 +277,7 @@ class StructureWorldsTest {
         final World world = mira.getWorld();
         for (Plot plot : plots().values()) {
             if (!plot.getStructure().equals("camps/barracks_1")) {
-                MapperFiles.removeDatapoints(world, plot);
+                BuildDatapoints.removeDatapoints(world, plot);
             }
         }
         publish("camps/barracks", Map.of("barracks_1", 7));
@@ -283,7 +285,7 @@ class StructureWorldsTest {
         tell(new EnterBuild(SET));
         final Plot barracks = plots().get("camps/barracks_1");
         assertEquals(7, barracks.getMaxX() - barracks.getMinX() + 1);
-        assertEquals(2, MapperFiles.allDatapoints(world).size());
+        assertEquals(2, BuildDatapoints.allDatapoints(world).size());
     }
 
     @Test
@@ -380,7 +382,7 @@ class StructureWorldsTest {
         try (InputStream in = Files.newInputStream(assetFolder.resolve("version-0/great_hall_2.structure"))) {
             before = new TextFormat().read(in);
         }
-        final CompletableFuture<PlotContent> reading = new PlotReader().read(mira.getWorld(), plots().get("camps/great_hall_2"), MapperFiles.allDatapoints(mira.getWorld()));
+        final CompletableFuture<PlotContent> reading = new PlotReader().read(mira.getWorld(), plots().get("camps/great_hall_2"), BuildDatapoints.allDatapoints(mira.getWorld()));
         settle();
         final PlotContent content = reading.join();
         final Schematic after = content.getSchematic();
@@ -426,7 +428,7 @@ class StructureWorldsTest {
         final List<Location> placed = mira.getWorld().getEntitiesByClass(Marker.class).stream().map(Entity::getLocation).toList();
         assertEquals(4, placed.size(), "those of the newer version, without the one that its taller plot covers");
         assertEquals(2, placed.stream().filter(new Location(world, plot.getMinX() + 1.25, plot.getMaxY() + 1, plot.getMinZ() + 0.5, 90, 0)::equals).count());
-        assertEquals(12, MapperFiles.allDatapoints(mira.getWorld()).size());
+        assertEquals(12, BuildDatapoints.allDatapoints(mira.getWorld()).size());
     }
 
     @Test
@@ -440,7 +442,7 @@ class StructureWorldsTest {
         assertEquals(Structures.Structure.NO_MODEL, barracks.getState());
         assertEquals(new MissingModel("lamp", MissingModel.UNPUBLISHED), barracks.getMissingModel());
         tell(new PublishStructures());
-        assertEquals("buildserver.publish.no-changes", lastMessage());
+        assertEquals("buildserver.publish.model-unpublished", lastMessage());
         assertEquals(versions, assets.versions.size());
     }
 
@@ -492,6 +494,46 @@ class StructureWorldsTest {
         assertEquals(published, plots());
     }
 
+    /** What publishing says when the plot of the barracks has these datapoints besides its anchor. */
+    private String publishBarracks(String... datapoints) throws IOException {
+        final World world = mira.getWorld();
+        final Plot plot = plots().get("camps/barracks_1");
+        final List<Region> all = BuildDatapoints.allDatapoints(world);
+        final List<Region> before = new ArrayList<>(PlotReader.inside(world, plot, all));
+        before.remove(before.stream().filter(datapoint -> datapoint.getName().equals(StructureAnchor.POINT)).findFirst().orElseThrow());
+        all.removeAll(before);
+        Stream.of(datapoints).map(name -> new PerspectiveRegion(name, new Location(world, plot.getMinX(), plot.getMinY(), plot.getMinZ()))).forEach(all::add);
+        DatapointFiles.write(world.getWorldPath(), all);
+        lastMessage();
+        tell(new PublishStructures());
+        mira.nextComponentMessage();
+        return PlainTextComponentSerializer.plainText().serialize(GlobalTranslator.render(mira.nextComponentMessage(), Locale.ENGLISH));
+    }
+
+    @Test
+    @DisplayName("a structure with a datapoint that can't work is left out, and a ship can do without a boarding point or a helm")
+    void checksDatapoints() throws IOException {
+        tell(new EnterBuild(SET));
+        final Plot plot = plots().get("camps/barracks_1");
+        final String corner = " at " + plot.getMinX() + " " + plot.getMinY() + " " + plot.getMinZ() + ". ";
+        final String refused = "Barracks 1 can't be published because of the ";
+        assertEquals(refused + "Structure anchor" + corner + "A structure can only have one Structure anchor", publishBarracks("structure_anchor"));
+        assertEquals(refused + "Boarding point" + corner + "A structure can only have one Boarding point", publishBarracks("ship_board", "ship_board"));
+        assertEquals(refused + "Ship helm" + corner + "A structure can only have one Ship helm", publishBarracks("ship_helm", "ship_helm"));
+        assertEquals(refused + "Navigator" + corner + "Ship berth is missing", publishBarracks("npc_navigator"));
+        assertEquals(5, assets.versions.size());
+
+        blockOf("camps/great_hall_1").setType(Material.DIAMOND_BLOCK);
+        final String published = "Structures published: 1. They go live when the servers restart";
+        assertEquals(refused + "Navigator" + corner + "Ship berth is missing\n" + published, publishBarracks("npc_navigator"));
+        assertEquals("camps/great_hall", assets.versions.getLast().getAsset());
+
+        assertEquals("Barracks 1 is a ship without this datapoint: Ship helm\n" + published, publishBarracks("ship_board"));
+        assertEquals("Barracks 1 is a ship without this datapoint: Boarding point\n" + published, publishBarracks("ship_helm"));
+        assertEquals(published, publishBarracks("ship_board", "ship_helm"));
+        assertEquals(published, publishBarracks());
+    }
+
     @Test
     @DisplayName("files that a killed server left are not published")
     void leftovers() throws IOException {
@@ -510,11 +552,11 @@ class StructureWorldsTest {
     void withoutAnchor() throws IOException {
         tell(new EnterBuild(SET));
         final Plot bell = plots().get("camps/upgrades/great_bell");
-        final Path file = mira.getWorld().getWorldPath().resolve("dataPoints.json");
-        final RegionCollection datapoints = new JsonExportStrategy().read(file.toFile());
+        final Path world = mira.getWorld().getWorldPath();
+        final List<Region> datapoints = DatapointFiles.readAll(world);
         datapoints.removeIf(datapoint -> datapoint.getName().equals(StructureAnchor.POINT)
                 && ((PerspectiveRegion) datapoint).getLocation().getBlockX() == bell.getMinX() && ((PerspectiveRegion) datapoint).getLocation().getBlockZ() == bell.getMinZ());
-        new JsonExportStrategy().export(datapoints, file.toFile());
+        DatapointFiles.write(world, datapoints);
         blockOf("camps/upgrades/great_bell").setType(Material.BELL);
 
         assertEquals(Structures.Structure.NO_ANCHOR, states().get("Great Bell"));
@@ -549,7 +591,7 @@ class StructureWorldsTest {
         assertEquals(hall.getMinZ() - 4, mira.getLocation().getBlockZ());
         assertEquals(Structures.Structure.NO_ANCHOR, states().get("Great Hall 3"));
 
-        MapperFiles.addDatapoints(mira.getWorld(), List.of(new PerspectiveRegion(StructureAnchor.POINT,
+        BuildDatapoints.addDatapoints(mira.getWorld(), List.of(new PerspectiveRegion(StructureAnchor.POINT,
                 new Location(mira.getWorld(), hall.getMinX() + 2, hall.getMinY(), hall.getMinZ() + 2))));
         assertEquals(Structures.Structure.NEW, states().get("Great Hall 3"));
         tell(new PublishStructures());

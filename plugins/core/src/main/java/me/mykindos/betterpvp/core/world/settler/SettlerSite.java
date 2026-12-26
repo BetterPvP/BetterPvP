@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.core.world.settler;
 
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewNumbers;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.Location;

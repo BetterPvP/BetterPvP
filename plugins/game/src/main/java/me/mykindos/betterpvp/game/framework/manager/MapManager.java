@@ -4,15 +4,14 @@ import com.google.common.base.Preconditions;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.Mapper;
-import dev.brauw.mapper.export.JsonExportStrategy;
-import dev.brauw.mapper.metadata.MapMetadata;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.SneakyThrows;
+import me.mykindos.betterpvp.datapoints.DatapointFiles;
+import me.mykindos.betterpvp.datapoints.MapMetadata;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.AbstractGame;
 import me.mykindos.betterpvp.game.framework.ServerController;
@@ -139,9 +138,8 @@ public class MapManager {
                 return null;
             }
 
-            MapMetadata metadata = Mapper.get().getMetadataManager().loadMetadata(metadataStream);
-            final JsonExportStrategy json = (JsonExportStrategy) Mapper.get().getExportManager().getAvailableStrategies().get("json");
-            if (metadata == null || metadata.getGameMode().isEmpty()) {
+            MapMetadata metadata = DatapointFiles.readMetadata(metadataStream);
+            if (metadata.getGameMode() == null || metadata.getGameMode().isEmpty()) {
                 return null;
             }
 
@@ -151,7 +149,7 @@ public class MapManager {
                 return null;
             }
 
-            List<Region> regions = json.read(regionsStream);
+            List<Region> regions = DatapointFiles.read(regionsStream);
             PerspectiveRegion spawnpoint = regions.stream()
                     .filter(region -> region instanceof PerspectiveRegion)
                     .filter(region -> region.getName().equals("spawnpoint"))

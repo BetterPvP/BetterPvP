@@ -31,7 +31,7 @@ if [[ $level != world ]]; then
 fi
 
 # A map in the older folder layout has its region folder at the top, and Paper converts it on the first start. It leaves
-# files behind that are not Minecraft's own, such as Mapper's data points, so those are copied to where the converted map
+# files behind that are not Minecraft's own, such as its datapoints, so those are copied to where the converted map
 # will be. The old region folder is still there after a conversion that was cut short, which then starts over.
 if [[ -d $map/region ]]; then
   converted=$map/dimensions/minecraft/overworld

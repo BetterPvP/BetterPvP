@@ -126,9 +126,6 @@ dependencyResolutionManagement {
             library("json", "org.json", "json").version("20250107")
             library("jexl3", "org.apache.commons", "commons-jexl3").version("3.4.0")
 
-            // Library - Mapper
-            library("mapper", "com.github.BetterPvP", "Mapper").version("2.0.1")
-
             // Library - UI
             library("sidebar-api", "net.megavex", "scoreboard-library-api").versionRef("sidebar")
             library("sidebar-impl", "net.megavex", "scoreboard-library-implementation").versionRef("sidebar")

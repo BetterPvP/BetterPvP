@@ -10,7 +10,7 @@ import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSelector;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.terrain.TerrainMask;
 import me.mykindos.betterpvp.core.world.terrain.TerrainType;
 import me.mykindos.betterpvp.core.world.zone.ColumnMaskBounds;

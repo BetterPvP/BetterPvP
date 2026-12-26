@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.core.world.zone;
 
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.PolygonRegion;
-import dev.brauw.mapper.region.Region;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.PolygonRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Free-form {@link ZoneBounds} backed by a Mapper {@link Region}. The region is the source of truth; nothing is
+ * Free-form {@link ZoneBounds} backed by a {@link Region}. The region is the source of truth; nothing is
  * persisted. Containment delegates straight to {@link Region#contains(Location)}, and the overlapping chunks are
  * precomputed once so the owning zone can be registered into the spatial index.
  */
@@ -23,7 +23,7 @@ public final class RegionBounds implements ZoneBounds {
     private final LongSet chunks;
     /**
      * The XZ footprint as {@code minX, minZ, maxX, maxZ} quads, or {@code null} for a shape whose footprint we cannot
-     * describe. Precomputed because the map asks per column and the Mapper getters clone a {@link Location} per call.
+     * describe. Precomputed because the map asks per column and the region's getters clone a {@link Location} per call.
      */
     private final int[] footprint;
 
@@ -34,7 +34,7 @@ public final class RegionBounds implements ZoneBounds {
     }
 
     /**
-     * @param region the Mapper region to wrap (must already have its world set)
+     * @param region the region to wrap (must already have its world set)
      * @return a bounds delegating to the region
      */
     public static RegionBounds of(@NotNull Region region) {

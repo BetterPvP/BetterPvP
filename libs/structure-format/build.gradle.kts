@@ -5,7 +5,7 @@ plugins {
 
 version = "1.0.0"
 group = "me.mykindos.betterpvp.structure"
-description = "The .structure file format: blocks and Mapper datapoints in one file"
+description = "The .structure file format: blocks and datapoints in one file"
 
 publishing {
     publications {
@@ -22,7 +22,7 @@ publishing {
 // module's own classes.
 dependencies {
     compileOnly(libs.bundles.paper)
-    compileOnly(libs.mapper)
+    api(project(":datapoints"))
     compileOnly(libs.fawe)
     compileOnly(libs.fawebukkit) {
         exclude(group = "org.lz4", module = "lz4-java")
@@ -33,7 +33,6 @@ dependencies {
     annotationProcessor(libs.lombok)
 
     testImplementation(libs.bundles.test)
-    testImplementation(libs.mapper)
     testImplementation(libs.fawe) {
         isTransitive = false
     }

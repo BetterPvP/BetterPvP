@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.game.impl.domination.model;
 
-import dev.brauw.mapper.region.CuboidRegion;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapNativeStat;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
 import me.mykindos.betterpvp.game.framework.model.Lifecycled;
 import me.mykindos.betterpvp.game.framework.model.stats.StatManager;
 import me.mykindos.betterpvp.game.framework.model.team.Team;

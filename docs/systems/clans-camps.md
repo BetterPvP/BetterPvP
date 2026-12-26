@@ -18,7 +18,7 @@ clan id, so the site framework works in numbers throughout.
   Great Hall at version N, versions counting from 0) and the overflow drop after a demolish.
 - `CampConfig`: `configs/camps.yml`: chest capacity, deposit values by item key, overflow items, claim layers and
   default rank permissions.
-- `resource/`: `CampResources` (the ledger), `ResourceChests` (Mapper points named `resource_chest` in a structure's
+- `resource/`: `CampResources` (the ledger), `ResourceChests` (points named `resource_chest` in a structure's
   build), `ResourceChestDeposit` (right-click a resource chest to deposit everything it takes, refused whole if over
   capacity) and `ResourceOverflow`.
 - `structure/`: `CampStructures` registers every camp structure (code: id, tier, requirements, flags) as a
@@ -53,7 +53,7 @@ clan id, so the site framework works in numbers throughout.
 - `upgrade/`: each effect class declares its upgrade through `CampUpgrades.declare` and checks `CampUpgrades.has`.
   Numbers are in `camps.yml` `structures.<id>.upgrades.<id>`. `structure/UpgradePieces` handles piece clicks.
 - `Camps.isMember` (the clan) is who may use a camp structure that is not public.
-- `CampContent`: `CampGrounds`, the dock, core's `BuildZones` (Mapper cuboids named `build_zone`), `StartingCamp`,
+- `CampContent`: `CampGrounds`, the dock, core's `BuildZones` (cuboids named `build_zone`), `StartingCamp`,
   `StarterCrew`, core's `StructureViews`, core's `SettlerPresence`, the Steward, `DockArrivals` and the Deputy
   Steward, in that order.
 

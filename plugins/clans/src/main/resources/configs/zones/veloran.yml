@@ -1,6 +1,6 @@
 # Zone definitions for the Veloran continent.
 #
-# Each top-level key is a Mapper data-point (region) name. Tags grant composable capabilities:
+# Each top-level key is a data-point (region) name. Tags grant composable capabilities:
 #   SAFE      - combat is suppressed (enforced by ClansCombatListener)
 #   NO_BUILD  - block break/place and container access are denied (NoBuildRule)
 #   FIELDS    - the area is a Fields-style resource zone (resource-node harvesting + isFields() checks)

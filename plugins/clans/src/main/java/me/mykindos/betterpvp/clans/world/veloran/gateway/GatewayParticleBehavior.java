@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.clans.world.veloran.gateway;
 
-import dev.brauw.mapper.region.CuboidRegion;
 import me.mykindos.betterpvp.core.scene.behavior.SceneBehavior;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
-import org.bukkit.Bukkit;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;

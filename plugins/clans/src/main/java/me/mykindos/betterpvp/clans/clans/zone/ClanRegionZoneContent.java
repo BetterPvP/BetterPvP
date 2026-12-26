@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.clans.clans.zone;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.region.CuboidRegion;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -19,6 +18,7 @@ import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneGameMode;
 import me.mykindos.betterpvp.core.world.zone.ZoneRuleContainer;
 import me.mykindos.betterpvp.core.world.zone.Zones;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
 import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
 import org.bukkit.World;

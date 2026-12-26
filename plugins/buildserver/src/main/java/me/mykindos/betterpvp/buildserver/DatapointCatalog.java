@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.buildserver;
 
-import dev.brauw.mapper.region.Region;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.IOException;
@@ -14,6 +13,7 @@ import java.util.stream.Stream;
 import lombok.Getter;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.DatapointTypes;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.jetbrains.annotations.Nullable;
 
 /** The types of datapoints that the game reads, from the file that the build of our plugins writes, and the one for models. */

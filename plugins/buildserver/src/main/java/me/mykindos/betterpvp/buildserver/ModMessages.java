@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.buildserver;
 
-import dev.brauw.mapper.session.event.RegionsSavedEvent;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.util.Collection;
@@ -198,12 +197,6 @@ class ModMessages implements PluginMessageListener, Listener {
         if (Builders.isBuilder(event.getPlayer())) {
             records.visited(event.getPlayer().getWorld());
         }
-    }
-
-    /** Mapper's own save replaces the whole list. */
-    @EventHandler
-    public void onSaved(RegionsSavedEvent event) {
-        datapoints.showAll(event.getWorld());
     }
 
     private void sendButtons(Player player) {

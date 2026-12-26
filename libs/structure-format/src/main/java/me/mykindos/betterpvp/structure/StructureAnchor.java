@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.structure;
 
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.Region;
 import lombok.experimental.UtilityClass;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;
 

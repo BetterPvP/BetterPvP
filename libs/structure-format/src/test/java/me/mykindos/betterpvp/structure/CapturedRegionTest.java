@@ -1,25 +1,29 @@
 package me.mykindos.betterpvp.structure;
 
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PathRegion;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.PolygonRegion;
-import dev.brauw.mapper.region.Region;
-import dev.brauw.mapper.region.RegionOptions;
-import org.bukkit.Bukkit;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.PathRegion;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.PolygonRegion;
+import me.mykindos.betterpvp.datapoints.Region;
+import me.mykindos.betterpvp.datapoints.RegionOptions;
 import org.bukkit.Location;
-import org.bukkit.Server;
 import org.bukkit.World;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
-import java.util.logging.Logger;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,20 +35,6 @@ class CapturedRegionTest {
     private static final double EPSILON = 1e-6;
 
     private final World world = mock(World.class);
-
-    /**
-     * Mapper's region classes log through Bukkit in their static initialiser, so a server has to exist before any of
-     * them is touched or the class fails to initialise.
-     */
-    @BeforeAll
-    static void installServer() {
-        if (Bukkit.getServer() != null) {
-            return;
-        }
-        final Server server = mock(Server.class);
-        when(server.getLogger()).thenReturn(Logger.getLogger("captured-region-test"));
-        Bukkit.setServer(server);
-    }
 
     private Location at(double x, double y, double z) {
         return new Location(world, x, y, z);
@@ -220,5 +210,34 @@ class CapturedRegionTest {
 
         assertEquals(7.5, placed.getX(), EPSILON);
         assertEquals(-2.5, placed.getZ(), EPSILON);
+    }
+
+    /** {@code regions.json} and {@code placed.txt} hold what the format wrote and placed while datapoints were Mapper's classes. */
+    @Test
+    @DisplayName("an older structure file is placed with the same data-points, in all four directions")
+    void olderFile() throws IOException {
+        final List<CapturedRegion> captured = CapturedRegionCodec.read(resource("regions.json")).getRegions();
+        final List<String> placed = IntStream.range(0, 4).boxed()
+                .flatMap(turns -> captured.stream().map(region -> placed(region, at(-40, 70, 8), turns))).toList();
+        assertEquals(new String(resource("placed.txt").readAllBytes(), StandardCharsets.UTF_8).lines().toList(), placed);
+    }
+
+    private static InputStream resource(String name) {
+        return Objects.requireNonNull(CapturedRegionTest.class.getResourceAsStream(name));
+    }
+
+    private static String placed(CapturedRegion captured, Location anchor, int turns) {
+        final Region region = captured.rebuild(anchor, turns);
+        final List<Location> points = switch (region) {
+            case PerspectiveRegion marker -> List.of(marker.getLocation());
+            case PointRegion marker -> List.of(marker.getLocation());
+            case CuboidRegion box -> List.of(box.getMin(), box.getMax());
+            case PathRegion path -> path.getPoints();
+            case PolygonRegion area -> area.getChildren().stream().flatMap(box -> Stream.of(box.getMin(), box.getMax())).toList();
+            default -> throw new IllegalStateException(region.getName());
+        };
+        return turns + " " + region.getType() + " " + region.getName() + " " + new TreeSet<>(region.getOptions().getTags()) + points.stream()
+                .map(at -> " " + at.getX() + "," + at.getY() + "," + at.getZ() + "," + at.getYaw() + "," + at.getPitch())
+                .collect(Collectors.joining());
     }
 }

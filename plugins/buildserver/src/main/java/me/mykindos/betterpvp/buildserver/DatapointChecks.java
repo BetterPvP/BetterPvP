@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.buildserver;
 
-import dev.brauw.mapper.region.Region;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.util.List;
@@ -14,6 +13,7 @@ import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointProperty.Kind;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.placedmodel.ModelColors;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.Nullable;

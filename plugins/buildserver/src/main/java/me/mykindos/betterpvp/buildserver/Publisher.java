@@ -3,18 +3,23 @@ package me.mykindos.betterpvp.buildserver;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import me.mykindos.betterpvp.buildmod.protocol.MissingModel;
 import me.mykindos.betterpvp.buildmod.protocol.PublishBuild;
 import me.mykindos.betterpvp.buildmod.protocol.PublishOptions;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -63,7 +68,7 @@ class Publisher {
             return;
         }
         final World world = player.getWorld();
-        final Set<String> placed = datapointsIn(world);
+        final Set<String> placed = placedIn(datapointsIn(world).orElse(List.of()));
         // The models are read from its files
         world.save(true);
         live.read().thenApplyAsync(read -> modelsIn(world.getWorldPath())).thenCompose(models::missing).exceptionally(error -> {
@@ -91,14 +96,19 @@ class Publisher {
             tell(player, NamedTextColor.RED, "no-build");
             return;
         }
-        final Set<String> placed = datapointsIn(world);
+        final Optional<List<Region>> datapoints = datapointsIn(world);
+        if (datapoints.isEmpty()) {
+            tell(player, NamedTextColor.RED, "failed", build);
+            return;
+        }
+        final Set<String> placed = placedIn(datapoints.get());
         final Optional<String> missing = place.stream().flatMap(chosen -> chosen.getDatapoints().stream())
                 .filter(name -> !placed.contains(name)).findFirst();
         if (missing.isPresent()) {
             tell(player, NamedTextColor.RED, "missing", build, place.orElseThrow().getName(), missing.get());
             return;
         }
-        final Optional<Component> problem = checks.find(build, MapperFiles.allDatapoints(world));
+        final Optional<Component> problem = checks.find(build, datapoints.get());
         if (problem.isPresent()) {
             player.sendMessage(problem.get());
             return;
@@ -164,7 +174,7 @@ class Publisher {
         return rules(live.liveIn(name), world)
                 .thenCompose(rules -> {
                     try {
-                        MapperFiles.finish(files);
+                        BuildDatapoints.finish(files);
                         GameWorld.replace(world, files, spawn);
                         models.write(used, world.resolve(ModelSources.FILE));
                     } catch (IOException e) {
@@ -195,13 +205,20 @@ class Publisher {
         }
     }
 
-    private Set<String> datapointsIn(World world) {
+    /** Empty when the file is broken. */
+    private Optional<List<Region>> datapointsIn(World world) {
         try {
-            return MapperFiles.datapointsIn(world.getWorldPath());
-        } catch (IOException | RuntimeException e) {
+            return Optional.of(BuildDatapoints.allDatapoints(world));
+        } catch (UncheckedIOException e) {
             plugin.getSLF4JLogger().error("Could not read the datapoints of {}", world.getKey(), e);
-            return Set.of();
+            return Optional.empty();
         }
+    }
+
+    /** The names of those that have a direction. Places take no other kind. */
+    private static Set<String> placedIn(List<Region> datapoints) {
+        return datapoints.stream().filter(PerspectiveRegion.class::isInstance)
+                .map(datapoint -> datapoint.getName().toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
     }
 
     private void delete(Path folder) {

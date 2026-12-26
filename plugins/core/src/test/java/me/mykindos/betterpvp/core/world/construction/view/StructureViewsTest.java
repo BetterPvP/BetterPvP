@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.world.construction.view;
 
-import dev.brauw.mapper.region.Region;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.world.construction.ComponentKeys;
@@ -37,6 +36,7 @@ import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.Schematic;

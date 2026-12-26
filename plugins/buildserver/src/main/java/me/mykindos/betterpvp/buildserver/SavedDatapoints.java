@@ -1,12 +1,5 @@
 package me.mykindos.betterpvp.buildserver;
 
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PathRegion;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.PolygonRegion;
-import dev.brauw.mapper.region.Region;
-import dev.brauw.mapper.region.RegionOptions;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -22,6 +15,13 @@ import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.Shape;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.PathRegion;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.PolygonRegion;
+import me.mykindos.betterpvp.datapoints.Region;
+import me.mykindos.betterpvp.datapoints.RegionOptions;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.util.BoundingBox;

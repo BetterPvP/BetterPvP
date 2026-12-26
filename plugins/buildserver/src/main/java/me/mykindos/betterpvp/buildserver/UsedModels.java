@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
+import me.mykindos.betterpvp.datapoints.DatapointFiles;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;
 import me.mykindos.betterpvp.structure.Schematic;
 import net.kyori.adventure.nbt.BinaryTag;
@@ -33,7 +34,7 @@ class UsedModels {
 
     /** Those in the folder of a build, wherever they are in it. */
     static Set<String> in(Path build) throws IOException {
-        final Set<String> names = MapperFiles.allDatapoints(build).stream()
+        final Set<String> names = DatapointFiles.readAll(build).stream()
                 .flatMap(datapoint -> named(datapoint.getName(), SavedDatapoints.tagsOf(datapoint))).collect(Collectors.toCollection(TreeSet::new));
         final Path entities = build.resolve("entities");
         if (!Files.isDirectory(entities)) {

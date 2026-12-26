@@ -1,15 +1,15 @@
 package me.mykindos.betterpvp.structure;
 
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PathRegion;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.PolygonRegion;
-import dev.brauw.mapper.region.Region;
-import dev.brauw.mapper.region.RegionOptions;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.PathRegion;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.PolygonRegion;
+import me.mykindos.betterpvp.datapoints.Region;
+import me.mykindos.betterpvp.datapoints.RegionOptions;
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;
 

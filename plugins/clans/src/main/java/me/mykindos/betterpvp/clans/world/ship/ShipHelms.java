@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans.world.ship;
 import dev.brauw.golem.api.ShownModel;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.region.PointRegion;
 import lombok.CustomLog;
 import lombok.RequiredArgsConstructor;
 import me.mykindos.betterpvp.clans.Clans;
@@ -21,6 +20,7 @@ import me.mykindos.betterpvp.core.scene.prop.InteractiveProp;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.mapper.RegionTags;
 import me.mykindos.betterpvp.core.world.site.crew.CrewService;
+import me.mykindos.betterpvp.datapoints.PointRegion;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -55,7 +55,6 @@ import java.util.concurrent.ConcurrentHashMap;
 @Singleton
 public class ShipHelms implements WorldContent {
 
-    // Package-private: ShipValidator checks the same data-point and must agree with this class about its name.
     static final String HELM_POINT = "ship_helm";
 
     /** The wheel a player sees and clicks. Mounted on the wall the marker faces, so its facing comes off the marker. */

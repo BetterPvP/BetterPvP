@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import dev.brauw.mapper.region.Region;
+import me.mykindos.betterpvp.datapoints.Region;
 import net.kyori.adventure.key.Key;
 import org.bukkit.World;
 import org.junit.jupiter.api.DisplayName;

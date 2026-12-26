@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import dev.brauw.mapper.region.Region;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.behavior.SceneBehavior;
 import me.mykindos.betterpvp.core.scene.prop.Prop;
 import me.mykindos.betterpvp.core.world.zone.Zone;
+import me.mykindos.betterpvp.datapoints.Region;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
 import org.bukkit.Location;

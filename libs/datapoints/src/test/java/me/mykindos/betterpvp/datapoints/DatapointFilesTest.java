@@ -42,6 +42,9 @@ class DatapointFilesTest {
             [{"@ctype": "PointRegion", "id": "00000000-0000-0000-0000-000000000001", "name": "old", "shine": {"a": [1]},
               "location": {"x": 1, "y": 2, "z": 3}, "options": {"color": "RED", "tags": []}}]""";
 
+    private static final String NO_NAME = """
+            [{"@ctype": "PointRegion", "location": {"x": 1, "y": 2, "z": 3}, "options": {"color": "RED", "tags": []}}]""";
+
     @TempDir
     private Path world;
 
@@ -182,7 +185,7 @@ class DatapointFilesTest {
 
     @Test
     void refusesToChangeAFileItWouldLoseSomethingOf() throws IOException {
-        for (String content : List.of(UNKNOWN_SHAPE, UNKNOWN_FIELD, "[] []",
+        for (String content : List.of(UNKNOWN_SHAPE, UNKNOWN_FIELD, NO_NAME, "[null]", "[] []",
                 "[{\"@ctype\": \"PointRegion\"", "", "null", "{}")) {
             Files.writeString(world.resolve(DatapointFiles.DATAPOINTS), content);
 

@@ -1,22 +1,16 @@
 package me.mykindos.betterpvp.core.cutscene.camera;
 
-import dev.brauw.mapper.Mapper;
-import dev.brauw.mapper.region.PerspectiveRegion;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.utilities.MapperHelper;
+import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
-import me.mykindos.betterpvp.datapoint.MapperTags;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.server.ServerLoadEvent;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -31,50 +25,20 @@ import java.util.concurrent.ConcurrentHashMap;
  * ({@code id:whats_new/harbour}) so two cutscenes may both have a "harbour" without colliding.
  * <p>
  * Indexed per world and cached, because the same cutscene is expected to run in every world cloned from a template and
- * each of those has its own copy of the markers. A world with no data-points (or with Mapper absent) reads as an empty
+ * each of those has its own copy of the markers. A world with no data-points reads as an empty
  * index rather than an error, which is the normal case for most worlds on the server.
  */
 @Singleton
 @CustomLog
-public class CameraMarkers implements Reloadable, Listener {
+public class CameraMarkers implements Reloadable {
 
-    /** The Mapper data-point every camera angle is authored as. */
+    /** The data-point every camera angle is authored as. */
     public static final String CAMERA_POINT = "camera";
 
     private final Map<UUID, Map<String, PerspectiveRegion>> byWorld = new ConcurrentHashMap<>();
 
-    private boolean tagsRegistered;
-
     @Inject
     CameraMarkers() {
-    }
-
-    /**
-     * Teaches the map editor about the {@code camera} data-point once every plugin is up.
-     * <p>
-     * Done here rather than lazily on first lookup because the point of it is the editor: a builder placing markers
-     * has usually not played a cutscene yet, and tags registered only once one runs would arrive after they were
-     * needed.
-     */
-    @EventHandler
-    public void onServerLoad(ServerLoadEvent event) {
-        registerTags();
-    }
-
-    private void registerTags() {
-        if (tagsRegistered) {
-            return;
-        }
-        tagsRegistered = true;
-
-        try {
-            MapperTags.register(Mapper.get().getTagRegistry(), List.of(CameraDatapoints.CAMERA));
-            Mapper.get().getValidationRegistry().register(new CameraValidator());
-        } catch (Throwable throwable) {
-            // Editor convenience only - it must never stop cutscenes from playing. Throwable, not Exception: an older
-            // Mapper surfaces here as NoClassDefFoundError/NoSuchMethodError.
-            log.warn("Could not register camera tags - check the Mapper plugin version", throwable).submit();
-        }
     }
 
     /**
@@ -110,13 +74,8 @@ public class CameraMarkers implements Reloadable, Listener {
     }
 
     private @NotNull Map<String, PerspectiveRegion> build(@NotNull World world) {
-        try {
-            return MapperHelper.readRegions(world)
-                    .map(regions -> RegionIndex.of(world, regions).byId(CAMERA_POINT, PerspectiveRegion.class))
-                    .orElseGet(Map::of);
-        } catch (Exception exception) {
-            // An unmapped world, or Mapper absent entirely. Both mean "no camera angles here", not a failure.
-            return Map.of();
-        }
+        return WorldDatapoints.readRegions(world)
+                .map(regions -> RegionIndex.of(world, regions).byId(CAMERA_POINT, PerspectiveRegion.class))
+                .orElseGet(Map::of);
     }
 }

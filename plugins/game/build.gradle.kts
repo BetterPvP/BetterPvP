@@ -15,7 +15,6 @@ val jooqForTests: Configuration = configurations.detachedConfiguration(dependenc
 dependencies {
     compileOnly(libs.bundles.paper)
     paperweight.paperDevBundle(libs.versions.paper)
-    compileOnly(libs.mapper)
 
     compileOnly(libs.libsdisguises)
     compileOnly(project(":core"))
@@ -35,7 +34,6 @@ dependencies {
     testImplementation(testFixtures(project(":core")))
     testImplementation(project(":champions"))
     testImplementation(libs.dagger)
-    testImplementation(libs.mapper)
     testImplementation("org.mockito:mockito-core:5.23.0")
     testRuntimeOnly(files(jooqForTests))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

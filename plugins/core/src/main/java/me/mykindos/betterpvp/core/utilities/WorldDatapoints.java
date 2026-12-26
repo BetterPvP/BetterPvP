@@ -1,20 +1,24 @@
 package me.mykindos.betterpvp.core.utilities;
 
-import dev.brauw.mapper.Mapper;
-import dev.brauw.mapper.export.JsonExportStrategy;
-import dev.brauw.mapper.export.model.RegionCollection;
-import dev.brauw.mapper.region.Region;
+import lombok.CustomLog;
+import me.mykindos.betterpvp.datapoints.DatapointFiles;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-public final class MapperHelper {
+/** The datapoints of the worlds this server runs, read from the files in their folders. */
+@CustomLog
+public final class WorldDatapoints {
 
-    private MapperHelper() {
+    private WorldDatapoints() {
     }
 
     /**
@@ -23,52 +27,38 @@ public final class MapperHelper {
     public static final String BUILD_GAME_MODE = "Build";
 
     /**
-     * Whether this world is being built rather than played, from its Mapper {@code metadata.json}.
+     * Whether this world is being built rather than played, from its {@code metadata.json}.
      * <p>
      * A build world's data-points are a work in progress: half-placed markers, a resident with no route yet, a berth
      * naming a structure that has not been captured. Spawning content from them puts NPCs and hulls in the way of the
      * person authoring them, and every content system would otherwise have to learn that on its own.
      */
     public static boolean isBuildWorld(@NotNull World world) {
-        try {
-            return BUILD_GAME_MODE.equalsIgnoreCase(Mapper.get().getMetadataManager().loadMetadata(world).getGameMode());
-        } catch (IllegalArgumentException exception) {
-            // No metadata file at all - an ordinary unmapped world, not a build one.
+        final File metadata = new File(world.getWorldFolder(), DatapointFiles.METADATA);
+        if (!metadata.isFile()) {
             return false;
         }
-    }
-
-    /**
-     * A world's regions, or nothing at all if it {@link #isBuildWorld(World) is being built}.
-     */
-    public static RegionCollection getRegions(@NotNull World world) {
-        if (isBuildWorld(world)) {
-            return new RegionCollection();
+        try (InputStream content = Files.newInputStream(metadata.toPath())) {
+            return BUILD_GAME_MODE.equalsIgnoreCase(DatapointFiles.readMetadata(content).getGameMode());
+        } catch (IOException exception) {
+            log.error("Could not read {}, so '{}' counts as a world to play in", metadata, world.getName(), exception).submit();
+            return false;
         }
-
-        final Mapper mapper = Mapper.get();
-        // Asking the storage manager rather than assuming <world>/dataPoints.json keeps us on whatever
-        // location Mapper is configured to use, which is no longer fixed.
-        final File dataPointsFile = mapper.getStorageManager().getRegionsFile(world);
-        final JsonExportStrategy loadStrategy = (JsonExportStrategy) mapper.getExportManager()
-                .getAvailableStrategies()
-                .get("json");
-        return loadStrategy.read(dataPointsFile);
     }
 
     /**
      * Reads a world's regions only if it has any authored at all.
      * <p>
      * Most worlds on the server are not mapped - survival worlds, freshly cloned instances that carry no data-points -
-     * and asking for regions there is a normal outcome, not a failure. Use this over {@link #getRegions(World)} when
-     * scanning worlds generically, so an unmapped world reads as "nothing here" rather than an error.
+     * and asking for regions there is a normal outcome, not a failure. An unmapped world reads as "nothing here" rather
+     * than an error.
      *
      * A world that {@link #isBuildWorld(World) is being built} also reads as empty, so nothing is spawned into a map
      * somebody is still authoring.
      *
-     * @return the world's regions, or empty if it has no data-points file
+     * @return the world's regions, or empty if it has no data-points file or a broken one
      */
-    public static Optional<RegionCollection> readRegions(@NotNull World world) {
+    public static Optional<List<Region>> readRegions(@NotNull World world) {
         return isBuildWorld(world) ? Optional.empty() : readRegionsForEditing(world);
     }
 
@@ -78,17 +68,18 @@ public final class MapperHelper {
      * {@code .structure} is the case this exists for: it happens in a build world by definition, and a capture that
      * silently dropped the build's data-points would produce a hull with no helm.
      */
-    public static Optional<RegionCollection> readRegionsForEditing(@NotNull World world) {
-        final Mapper mapper = Mapper.get();
-        final File dataPointsFile = mapper.getStorageManager().getRegionsFile(world);
-        if (dataPointsFile == null || !dataPointsFile.isFile()) {
+    public static Optional<List<Region>> readRegionsForEditing(@NotNull World world) {
+        final File datapoints = new File(world.getWorldFolder(), DatapointFiles.DATAPOINTS);
+        if (!datapoints.isFile()) {
             return Optional.empty();
         }
-
-        final JsonExportStrategy loadStrategy = (JsonExportStrategy) mapper.getExportManager()
-                .getAvailableStrategies()
-                .get("json");
-        return Optional.ofNullable(loadStrategy.read(dataPointsFile));
+        try (InputStream content = Files.newInputStream(datapoints.toPath())) {
+            return Optional.of(DatapointFiles.read(content));
+        } catch (IOException exception) {
+            // Players can still use the blocks of the world
+            log.error("Could not read {}, so '{}' has no datapoints", datapoints, world.getName(), exception).submit();
+            return Optional.empty();
+        }
     }
 
     /**

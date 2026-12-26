@@ -1,7 +1,5 @@
 package me.mykindos.betterpvp.clans.world.veloran.gateway;
 
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PerspectiveRegion;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -17,6 +15,8 @@ import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneRuleContainer;
 import me.mykindos.betterpvp.core.world.zone.Zones;
 import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscovery;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;

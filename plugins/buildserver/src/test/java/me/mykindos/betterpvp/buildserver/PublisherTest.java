@@ -299,7 +299,7 @@ class PublisherTest {
         assertEquals("New spawn can't be published because of the Prop at 1 64 -4. Particle: there is no smoek", refusal(facing("prop", "particle:smoek")));
         assertEquals(1, assets.versions.size());
 
-        assertEquals("New spawn is published", refusal(facing("npc_resident", "name:Cobb", "id:Cobb", "route:Harbour"), path("id:harbour"),
+        assertEquals("New spawn is published", refusal(facing("npc_resident", "name:Cobb", "id:Cobb", "route:Harbour", "mode:Backtrack"), path("id:harbour"),
                 facing("npc_display", "resident:cobb", "item:bread"), facing("npc_navigator", "ship:north"), facing("ship_berth", "id:north"), facing("something_else", "route:none")));
     }
 

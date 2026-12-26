@@ -112,11 +112,13 @@ class StructurePublisher {
                     messages.add(problem.get());
                     return CompletableFuture.completedFuture(null);
                 }
-                messages.addAll(checks.findLacking(structure, placed));
                 return models.missing(UsedModels.in(content.getSchematic())).thenAccept(missing -> {
                     if (missing.isEmpty()) {
+                        messages.addAll(checks.findLacking(structure, placed));
                         final String file = write(content, filesOf(plot.getAsset(), work), plot.fileName());
                         changed.computeIfAbsent(plot.getAsset(), asset -> new ArrayList<>()).add(plot.withPublished(content.getHash()).withFile(file));
+                    } else {
+                        messages.add(Publisher.missing(structure, missing.getFirst()));
                     }
                 });
             });

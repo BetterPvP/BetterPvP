@@ -92,6 +92,8 @@ class SavedDatapoints {
         final Map<String, String> properties = new LinkedHashMap<>();
         datapoint.getProperties().forEach((key, value) -> properties.put(spell(key, type), value.strip()));
         if (type != null) {
+            type.getProperties().stream().filter(property -> property.getChoices() != null)
+                    .forEach(property -> properties.computeIfPresent(property.getKey(), (key, value) -> value.toLowerCase(Locale.ROOT)));
             type.getProperties().stream().filter(property -> property.getKind() != DatapointProperty.Kind.FLAG)
                     .forEach(property -> properties.remove(property.getKey(), ""));
         }

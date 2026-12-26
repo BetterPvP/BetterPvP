@@ -443,7 +443,7 @@ class StructureWorldsTest {
         assertEquals(Structures.Structure.NO_MODEL, barracks.getState());
         assertEquals(new MissingModel("lamp", MissingModel.UNPUBLISHED), barracks.getMissingModel());
         tell(new PublishStructures());
-        assertEquals("buildserver.publish.no-changes", lastMessage());
+        assertEquals("buildserver.publish.model-unpublished", lastMessage());
         assertEquals(versions, assets.versions.size());
     }
 

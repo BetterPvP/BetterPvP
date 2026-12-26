@@ -347,7 +347,7 @@ mod greys out its button while one is missing, and the server refuses such a bui
 names its type, where it is and what is wrong: a required property is empty, a value isn't valid, it names a route, berth or NPC
 that isn't in the build, another one of its type has the same id, or it has the name of a type and a shape that the type can't
 have. A datapoint with a name that no type has is never wrong. A structure is checked with the datapoints on its own plot.
-One with a problem is left out when the others are published, as is one with two anchors, boarding points or helms.
+One with a problem is left out when the others are published, as is one with two anchors, boarding points or helms, and the message says why.
 A ship without a boarding point or a helm is published with a warning. A structure counts as a ship when it has one of
 the two, or an anchor with a capacity.
 

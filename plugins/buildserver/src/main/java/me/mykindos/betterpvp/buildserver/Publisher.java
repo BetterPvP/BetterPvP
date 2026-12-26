@@ -104,8 +104,12 @@ class Publisher {
             return;
         }
         run(player, build, work -> send(build, place.orElse(null), world.getSpawnLocation(), player.getName(), work)
-                .thenApply(lacking -> lacking.map(model -> message("model-" + model.getReason(), build, model.getName()).color(NamedTextColor.RED))
+                .thenApply(lacking -> lacking.map(model -> missing(build, model))
                         .orElseGet(() -> place.isPresent() ? message("live", build, place.get().getName()) : message("done", build))));
+    }
+
+    static Component missing(String build, MissingModel model) {
+        return message("model-" + model.getReason(), build, model.getName()).color(NamedTextColor.RED);
     }
 
     /**

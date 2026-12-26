@@ -2,21 +2,12 @@ package me.mykindos.betterpvp.clans.world.resource;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.Mapper;
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.Region;
-import dev.brauw.mapper.tag.PatternTag;
-import dev.brauw.mapper.tag.SimpleTag;
-import dev.brauw.mapper.tag.Tag;
-import dev.brauw.mapper.tag.TagRegistry;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
-import me.mykindos.betterpvp.core.utilities.MapperHelper;
+import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
@@ -29,6 +20,10 @@ import me.mykindos.betterpvp.core.world.zone.RegionBounds;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneGameMode;
 import me.mykindos.betterpvp.core.world.zone.ZoneRuleContainer;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -88,7 +83,6 @@ public class ResourceNodeContent implements WorldContent {
     private static final String PARENT_KEY = "parent";
 
     private @Nullable List<Pair<ResourceNodeDefinition, ResourceArchetype>> definitions;
-    private boolean tagsRegistered;
 
     @Inject
     ResourceNodeContent(Clans clans, ClientManager clientManager, ResourceNodeFactory factory,
@@ -177,66 +171,6 @@ public class ResourceNodeContent implements WorldContent {
         }
         definitions = parsed;
         log.info("Parsed {} resource node definition(s) from {} file(s)", parsed.size(), files.length).submit();
-
-        if (!parsed.isEmpty() && !tagsRegistered) {
-            registerTags(parsed);
-            tagsRegistered = true;
-        }
-    }
-
-    /**
-     * Registers this framework's region tags with Mapper so they are offered in the in-world tag GUI/commands when a
-     * builder edits a resource region. Mapper offers a tag on a region keyed by the region's <em>name</em>
-     * ({@link Tag#supportsRegion}), so we collect every node's binding identifier — its {@code match.name}, or its
-     * {@code match.tag} which by convention doubles as the region name — and offer the shared modifier tags
-     * ({@code level:NN}, {@code name:...}, {@code label}) across all of them at once. Each tag-bound node additionally
-     * contributes its own marker {@link SimpleTag} so the binding tag itself is suggestable.
-     * <p>
-     * Mapper's {@link TagRegistry} is process-global and append-only (it has no unregister), so this runs once per
-     * server lifetime even though {@link #ensureDefinitionsParsed()} could otherwise re-run on module reload — tags for
-     * regions added to a map after startup become available on a full restart.
-     */
-    private void registerTags(@NotNull List<Pair<ResourceNodeDefinition, ResourceArchetype>> definitions) {
-        final Set<String> regionNames = new LinkedHashSet<>();
-        final Map<String, Region.RegionType> expectedTypes = new HashMap<>();
-        for (Pair<ResourceNodeDefinition, ResourceArchetype> entry : definitions) {
-            final ResourceNodeDefinition definition = entry.getLeft();
-            final String regionName = definition.getMatchName();
-            if (regionName == null || regionName.isBlank()) {
-                continue;
-            }
-            regionNames.add(regionName);
-            expectedTypes.put(regionName.toLowerCase(Locale.ROOT), entry.getRight().regionType());
-        }
-        if (regionNames.isEmpty()) {
-            return;
-        }
-
-        final TagRegistry tagRegistry = Mapper.get().getTagRegistry();
-        tagRegistry.register(
-                new PatternTag("level", "level:\\d+", "level:<number>",
-                        "Overrides the required profession level for this placement", true, regionNames),
-                new PatternTag("name", "name:.+", "name:<text>",
-                        "Overrides the display name for this placement", true, regionNames));
-        log.info("Registered resource node tags on {} region name(s)", regionNames.size()).submit();
-
-        registerValidator(expectedTypes);
-    }
-
-    /**
-     * Registers the save-time check for these node regions.
-     * <p>
-     * Guarded separately from tag registration, and on {@link Throwable} rather than
-     * {@link Exception}: an older Mapper without the validation API surfaces as
-     * {@link NoClassDefFoundError}, and a missing editor convenience must never stop nodes loading.
-     */
-    private void registerValidator(@NotNull Map<String, Region.RegionType> expectedTypes) {
-        try {
-            Mapper.get().getValidationRegistry().register(new ResourceNodeValidator(expectedTypes));
-        } catch (Throwable throwable) {
-            log.warn("Could not register the resource node validator - check the Mapper plugin version",
-                    throwable).submit();
-        }
     }
 
     /** Recursively maps {@code <id> -> file} for every {@code .yml} under {@code folder}, so templates can be referenced by id. */
@@ -346,7 +280,7 @@ public class ResourceNodeContent implements WorldContent {
         final Class<? extends Region> regionClass =
                 type == Region.RegionType.PERSPECTIVE ? PerspectiveRegion.class : CuboidRegion.class;
         if (definition.getMatchName() != null) {
-            return new ArrayList<>(MapperHelper.findRegions(regions, definition.getMatchName(), regionClass));
+            return new ArrayList<>(WorldDatapoints.findRegions(regions, definition.getMatchName(), regionClass));
         }
         return List.of();
     }

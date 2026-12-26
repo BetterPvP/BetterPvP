@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.game.framework.module.powerup;
 
-import dev.brauw.mapper.region.PointRegion;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.datapoints.PointRegion;
 import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.manager.MapManager;

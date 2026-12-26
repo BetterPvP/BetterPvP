@@ -2,8 +2,8 @@
 
 Builders work on a server of its own, apart from the ones players are on. It runs `plugins/buildserver` and none of the
 other BetterPvP plugins, so it holds no player data and has no game rules. `plugins/buildserver` needs
-FastAsyncWorldEdit, Golem and Mapper, and carries Dagger, Jackson, `libs/structure-format`, `libs/datapoint-types` and `libs/placed-models` in its own jar, since
-Core is not there to load them.
+FastAsyncWorldEdit, Golem and Mapper, and carries Dagger, Jackson, `libs/datapoints`, `libs/structure-format`,
+`libs/datapoint-types` and `libs/placed-models` in its own jar, since Core is not there to load them.
 
 ## Who gets in
 
@@ -171,30 +171,29 @@ Building the plugins runs those lists (`writeDatapointTypes` in the build server
 the build server's jar as `datapoint-types.json`, so the build server knows them without the plugins. The task runs without
 a server, so a type can only use constants. A new plugin with types has to be added to that task.
 
-A datapoint is saved the way Mapper saves it, as a name with tags. The type isn't saved. `DatapointType.matches` finds it from
-the shape and the name:
+A datapoint is saved as a shape and a name with tags. The type isn't saved. `DatapointType.matches` finds it from the shape and
+the name:
 
 - Most types have one name, such as `npc_resident`.
 - With a `regionProperty`, the name holds the value of that property, such as `shops:blacksmith` for the shop.
 - With a `mark`, the type is known by a tag and can have any name, such as a map icon by `icon`.
 
-The game's own checks of saved datapoints don't change, and it ignores tags it doesn't know. `MapperTags` offers the
-properties as tags in Mapper's editor, on the build server and on the game servers.
+The game's own checks of saved datapoints don't change, and it ignores tags it doesn't know.
 
 Quest NPCs are named in the panel and have no type.
 
 ### Changing them with the mod
 
 A builder's mod gets every type when it starts (`DatapointTypeList`) and the datapoints of the build when they enter
-it (`Datapoints`). They come again when someone saves with Mapper. `PutDatapoint` places or changes one and
+it (`Datapoints`). `PutDatapoint` places or changes one and
 `RemoveDatapoint` deletes one. `DatapointAnswer` says what is wrong with it, or that it is saved, and everyone in the
 build gets the change.
 
-`DatapointEditor` reads and writes `dataPoints.json` for each change, so what someone saves with Mapper counts as well, and
-two people who change different datapoints lose nothing. The last one to change the same datapoint wins, and one that was
+`DatapointEditor` reads and writes `dataPoints.json` for each change, so two people who change different datapoints lose nothing.
+It refuses every change while the file has something it can't read, since writing the rest back would drop that. The last one to change the same datapoint wins, and one that was
 deleted meanwhile doesn't come back. The other datapoints are written as they were read. Each
 stop of a path has a direction of its own, which a resident turns to while they pause there. The mod gets it and sends it back.
-A point keeps the one that was saved, since the mod doesn't get that. A change also goes into the list of anyone who is editing that world with Mapper, since Mapper saves that list as a whole.
+A point keeps the one that was saved, since the mod doesn't get that.
 
 The mod's `DatapointView` draws every datapoint near the player as its shape, with a color for each shape, another for placed
 models and gray for one without a type. None of them is green, since most ground is. `WorldMarks` gives lines a dark edge and
@@ -340,8 +339,16 @@ server has a login that can write to the asset store in `ASSETS_PUBLISH_AWS_ACCE
 `ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY`. `Publisher` checks the permission again for every request.
 
 `PublishOptions` tells the mod which places there are, what is live in each, and which of the datapoints a place needs are
-placed in this build. Those needs come from `places.json`, and what is placed from the `dataPoints.json` Mapper saved. The
+placed in this build. Those needs come from `places.json`, and what is placed from its `dataPoints.json`. The
 mod greys out its button while one is missing, and the server refuses such a build too.
+
+`PublishChecks` looks at every datapoint of the build, and refuses it at the first one that can't work in the game. The message
+names its type, where it is and what is wrong: a required property is empty, a value isn't valid, it names a route, berth or NPC
+that isn't in the build, another one of its type has the same id, or it has the name of a type and a shape that the type can't
+have. A datapoint with a name that no type has is never wrong. A structure is checked with the datapoints on its own plot.
+One with a problem is left out when the others are published, as is one with two anchors, boarding points or helms, and the message says why.
+A ship without a boarding point or a helm is published with a warning. A structure counts as a ship when it has one of
+the two, or an anchor with a capacity.
 
 The same goes for a model that is placed in the build and that players wouldn't see. `UsedModels` finds the names of all placed
 models in the saved world and of those that props and residents have, and `ModelSources` says which of them no group of models in the asset store has, or the resource
@@ -358,7 +365,7 @@ Going live adds a version of the place's world to the asset store, with who publ
 `GameWorld.replace` moves its spawn to the one of the build. Without a place, the build is published as
 `builds/build-<name>`, a world no server loads by itself.
 
-Two files change on the way. `MapperFiles` takes the game mode out of Mapper's `metadata.json` when it is Build, since game
+Two files change on the way. `BuildDatapoints` takes the game mode out of `metadata.json` when it is Build, since game
 servers ignore the datapoints of such a world. The camp's own map, `data/bpvp_map.dat`, stays as it was in the world the
 build was made from, so after big changes `/map reset` in the new world has to draw it again.
 

@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.core.world.mapper;
 
-import dev.brauw.mapper.region.Region;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 

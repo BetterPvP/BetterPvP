@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.buildserver;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.brauw.mapper.tag.TagRegistry;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -15,7 +14,6 @@ import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
 import me.mykindos.betterpvp.datapoint.DatapointProperty;
 import me.mykindos.betterpvp.datapoint.DatapointType;
 import me.mykindos.betterpvp.datapoint.DatapointTypes;
-import me.mykindos.betterpvp.datapoint.MapperTags;
 import me.mykindos.betterpvp.datapoint.Shape;
 import org.bukkit.Material;
 import org.junit.jupiter.api.DisplayName;
@@ -90,20 +88,6 @@ class DatapointTypesFileTest {
         final DatapointType prop = types.stream().filter(type -> type.getId().equals(Datapoint.PROP)).findAny().orElseThrow();
         final Map<String, String> looks = Stream.of("model", "skin", "size", "color", "idle").collect(Collectors.toMap(key -> prop.property(key).getKey(), key -> "x"));
         assertTrue(new Datapoint(null, prop.getId(), "", Shape.PERSPECTIVE, List.of(), 0, 0, looks).canBecomeModel());
-    }
-
-    @Test
-    @DisplayName("are offered in Mapper's own editor")
-    void inMapper() {
-        final TagRegistry registry = new TagRegistry();
-        MapperTags.register(registry, types);
-        assertTrue(registry.match("prop", "sound_interval:40").isPresent());
-        assertTrue(registry.match("prop", "dwell:40").isEmpty());
-        assertTrue(registry.match("prop", "spin:-90").isPresent());
-        assertTrue(registry.match("prop", "size:-1").isEmpty());
-        assertTrue(registry.match("build_zone", "near_water").isPresent());
-        assertTrue(registry.match("copper_mine", "level:3").isPresent());
-        assertTrue(registry.match("ship_berth", "level:3").isEmpty());
     }
 
     private Set<String> matching(Shape shape, String name, Set<String> tags) {

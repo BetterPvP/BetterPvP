@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.world.construction;
 
-import dev.brauw.mapper.region.CuboidRegion;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
@@ -8,6 +7,7 @@ import me.mykindos.betterpvp.core.world.mapper.RegionTags;
 import me.mykindos.betterpvp.core.world.zone.RegionBounds;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneRuleContainer;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
 import net.kyori.adventure.key.Key;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;

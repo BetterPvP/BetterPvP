@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.Region;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.BlockBreakRule;
 import me.mykindos.betterpvp.core.world.zone.ZoneInteraction;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerFishEvent;

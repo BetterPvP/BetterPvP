@@ -1,15 +1,15 @@
 package me.mykindos.betterpvp.core.world.content;
 
-import dev.brauw.mapper.region.Region;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
-import me.mykindos.betterpvp.core.utilities.MapperHelper;
+import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
@@ -227,12 +227,12 @@ public class WorldContentService {
 
         // A map still being authored gets nothing at all, not even the contributors, whose structures would otherwise
         // paste themselves over whatever the builder is working on.
-        if (MapperHelper.isBuildWorld(world)) {
+        if (WorldDatapoints.isBuildWorld(world)) {
             return Optional.empty();
         }
 
         final List<Region> authored = new ArrayList<>();
-        MapperHelper.readRegions(world).ifPresent(authored::addAll);
+        WorldDatapoints.readRegions(world).ifPresent(authored::addAll);
 
         final List<Region> regions = new ArrayList<>(authored);
         for (RegionContributor contributor : contributors) {

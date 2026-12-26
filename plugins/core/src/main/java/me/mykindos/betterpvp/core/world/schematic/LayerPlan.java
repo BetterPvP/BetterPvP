@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.schematic;
 
-import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.Schematic;
 import org.bukkit.block.data.Bisected;

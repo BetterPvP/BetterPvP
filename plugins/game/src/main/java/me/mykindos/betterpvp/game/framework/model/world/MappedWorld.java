@@ -1,13 +1,13 @@
 package me.mykindos.betterpvp.game.framework.model.world;
 
-import dev.brauw.mapper.metadata.MapMetadata;
-import dev.brauw.mapper.region.PerspectiveRegion;
-import dev.brauw.mapper.region.Region;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
+import me.mykindos.betterpvp.datapoints.MapMetadata;
+import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
+import me.mykindos.betterpvp.datapoints.Region;
 import net.lingala.zip4j.ZipFile;
 import org.bukkit.Difficulty;
 import org.bukkit.GameRules;

@@ -2,10 +2,6 @@ package me.mykindos.betterpvp.clans.world.terrain;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import dev.brauw.mapper.export.model.RegionCollection;
-import dev.brauw.mapper.region.CuboidRegion;
-import dev.brauw.mapper.region.PointRegion;
-import dev.brauw.mapper.region.PolygonRegion;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.map.MapZoneStyleRegistry;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
@@ -13,7 +9,7 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
-import me.mykindos.betterpvp.core.utilities.MapperHelper;
+import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
@@ -22,6 +18,10 @@ import me.mykindos.betterpvp.core.world.terrain.TerrainMask;
 import me.mykindos.betterpvp.core.world.terrain.TerrainSampler;
 import me.mykindos.betterpvp.core.world.terrain.TerrainScanParameters;
 import me.mykindos.betterpvp.core.world.terrain.TerrainType;
+import me.mykindos.betterpvp.datapoints.CuboidRegion;
+import me.mykindos.betterpvp.datapoints.PointRegion;
+import me.mykindos.betterpvp.datapoints.Region;
+import me.mykindos.betterpvp.datapoints.PolygonRegion;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -126,7 +126,7 @@ public class TerrainCommand extends Command {
                             TerrainConfig.getString(config, name, "beachMaterials", "SAND,RED_SAND,GRAVEL,SANDSTONE"))));
             final int maxScanChunks = flagInt(flags, "maxScanChunks", TerrainConfig.maxScanChunks(config, name));
 
-            final RegionCollection authored = MapperHelper.readRegionsForEditing(world).orElseGet(RegionCollection::new);
+            final List<Region> authored = WorldDatapoints.readRegionsForEditing(world).orElseGet(List::of);
             final RegionIndex index = RegionIndex.of(world, authored);
             final List<int[]> oceanSeeds = seeds(index, OCEAN_SEED);
             final List<int[]> mountainSeeds = seeds(index, MOUNTAIN_PEAK);
@@ -182,7 +182,7 @@ public class TerrainCommand extends Command {
                     + mask.coveredChunks(TerrainType.OCEAN).size() + " ocean, "
                     + mask.coveredChunks(TerrainType.BEACH).size() + " beach, "
                     + mask.coveredChunks(TerrainType.MOUNTAIN).size() + " mountain chunks.", NamedTextColor.GREEN));
-            if (MapperHelper.isBuildWorld(world)) {
+            if (WorldDatapoints.isBuildWorld(world)) {
                 UtilMessage.message(player, "Clans", Component.text(
                         "This world is in Build mode, so its zones stay inactive until it is set playable.", NamedTextColor.GRAY));
             }

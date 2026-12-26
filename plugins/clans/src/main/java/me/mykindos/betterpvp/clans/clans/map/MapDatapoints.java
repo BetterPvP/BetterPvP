@@ -11,7 +11,7 @@ import me.mykindos.betterpvp.datapoint.Shape;
 public class MapDatapoints {
 
     public static final DatapointType ICON = DatapointType.builder().id("map_icon").name("Map icon").group("Map").icon("globe_banner_pattern")
-            .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region("map_icon").mark(MapperIconProvider.ICON_TAG)
-            .property(DatapointProperty.of(MapperIconProvider.ICON_TAG, Kind.MAP_ICON, "Icon", "The icon on the map").require())
-            .property(DatapointProperty.of(MapperIconProvider.CAPTION_TAG, Kind.TEXT, "Caption", "The text under the icon")).build();
+            .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region("map_icon").mark(MapIconProvider.ICON_TAG)
+            .property(DatapointProperty.of(MapIconProvider.ICON_TAG, Kind.MAP_ICON, "Icon", "The icon on the map").require())
+            .property(DatapointProperty.of(MapIconProvider.CAPTION_TAG, Kind.TEXT, "Caption", "The text under the icon")).build();
 }

@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.structure;
 
-import dev.brauw.mapper.region.Region;
+import me.mykindos.betterpvp.datapoints.Region;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

@@ -8,7 +8,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * The {@link PropArchetype}s available to {@code type:} tags, claimed by name.
@@ -32,10 +31,5 @@ public class PropArchetypeRegistry {
     @Nullable
     public PropArchetype get(@NotNull String key) {
         return archetypes.get(key.toLowerCase(Locale.ROOT));
-    }
-
-    /** The claimed names, for validation messages that can tell a builder what they meant to type. */
-    public @NotNull Set<String> keys() {
-        return archetypes.keySet();
     }
 }

@@ -82,7 +82,7 @@ docker build -t ghcr.io/betterpvp/server:local build/image
 docker/server/check.sh ghcr.io/betterpvp/server:local
 ```
 
-`stage.sh` takes the paid and url-less jars from `PLUGIN_DIR`, a local folder it only reads, or else needs AWS credentials that can read the plugin store (`plugins/<sha256>/<file>` in the playtest bucket, see BetterPvP/playtest `docs/plugins.md`). A jar with a url is downloaded from there, and the store is only read when that fails. Golem's url is a private package, so it needs a GitHub token with `read:packages` in `GOLEM_PACKAGES_TOKEN`. Every jar is checked against its sha256.
+`stage.sh` takes the paid and url-less jars from `PLUGIN_DIR`, a local folder it only reads, or else needs AWS credentials that can read the plugin store (`plugins/<sha256>/<file>` in the playtest bucket, see BetterPvP/playtest `docs/plugins.md`). A jar with a url is downloaded from there, and the store is only read when that fails. Golem's url is in our private Maven repository, so it needs a login for that in `REPO_BRAUW_READ_USER` and `REPO_BRAUW_READ_PASSWORD`. Its `api` is the version of `golem-api` made from the same commit, which has to be the one in `settings.gradle.kts`. Every jar is checked against its sha256.
 
 `check.sh` starts the image as `all` against the docker-compose Postgres in a database of its own and waits for `Done`. It then checks a `camp` server has no MythicMobs or Dungeons jar.
 

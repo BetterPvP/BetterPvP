@@ -177,8 +177,9 @@ build gets the change.
 
 `DatapointEditor` reads and writes `dataPoints.json` for each change, so what someone saves with Mapper counts as well, and
 two people who change different datapoints lose nothing. The last one to change the same datapoint wins, and one that was
-deleted meanwhile doesn't come back. The other datapoints are written as they were read. A change also goes into the list of
-anyone who is editing that world with Mapper, since Mapper saves that list as a whole.
+deleted meanwhile doesn't come back. The other datapoints are written as they were read. The mod only has the
+direction of a perspective, so a point keeps the one that was saved, and a stop of a path takes that of the old stop within 1.5
+blocks. A change also goes into the list of anyone who is editing that world with Mapper, since Mapper saves that list as a whole.
 
 The mod's `DatapointView` draws every datapoint near the player as its shape, with a color for each shape, another for placed
 models and gray for one without a type. None of them is green, since most ground is. `WorldMarks` gives lines a dark edge and

@@ -44,7 +44,6 @@ class StructurePointsTest {
 
     @BeforeEach
     void setUp() {
-        // Mapper's regions log through Bukkit's logger
         MockBukkit.mock();
         catalogue.register(type());
         final List<CapturedRegion> points = List.of(

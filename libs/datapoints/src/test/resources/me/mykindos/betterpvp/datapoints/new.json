@@ -1,0 +1,101 @@
+[ {
+  "@ctype" : "PointRegion",
+  "id" : "4b1d0000-0000-4000-8000-000000000001",
+  "name" : "point",
+  "location" : {
+    "x" : 0.1,
+    "y" : -64.0,
+    "z" : 1.00000005E7,
+    "yaw" : 33.3,
+    "pitch" : -12.5
+  },
+  "options" : {
+    "color" : "BLUE",
+    "tags" : [ "route:market", "talks" ]
+  }
+}, {
+  "@ctype" : "PerspectiveRegion",
+  "id" : "4b1d0000-0000-4000-8000-000000000001",
+  "name" : "npc",
+  "location" : {
+    "x" : 0.1,
+    "y" : -64.0,
+    "z" : 1.00000005E7,
+    "yaw" : 33.3,
+    "pitch" : -12.5
+  },
+  "options" : {
+    "color" : "BLUE",
+    "tags" : [ "route:market", "talks" ]
+  },
+  "yaw" : 33.3,
+  "pitch" : -12.5
+}, {
+  "@ctype" : "CuboidRegion",
+  "id" : "4b1d0000-0000-4000-8000-000000000001",
+  "name" : "box",
+  "min" : {
+    "x" : -4.0,
+    "y" : 70.25,
+    "z" : 8.0
+  },
+  "max" : {
+    "x" : 0.1,
+    "y" : -64.0,
+    "z" : 1.00000005E7,
+    "yaw" : 33.3,
+    "pitch" : -12.5
+  },
+  "options" : {
+    "color" : "BLUE",
+    "tags" : [ "route:market", "talks" ]
+  }
+}, {
+  "@ctype" : "PolygonRegion",
+  "id" : "4b1d0000-0000-4000-8000-000000000001",
+  "name" : "polygon",
+  "children" : [ {
+    "@ctype" : "CuboidRegion",
+    "id" : "4b1d0000-0000-4000-8000-000000000001",
+    "name" : "box",
+    "min" : {
+      "x" : -4.0,
+      "y" : 70.25,
+      "z" : 8.0
+    },
+    "max" : {
+      "x" : 0.1,
+      "y" : -64.0,
+      "z" : 1.00000005E7,
+      "yaw" : 33.3,
+      "pitch" : -12.5
+    },
+    "options" : {
+      "color" : "BLUE",
+      "tags" : [ "route:market", "talks" ]
+    }
+  } ],
+  "options" : {
+    "color" : "BLUE",
+    "tags" : [ "route:market", "talks" ]
+  }
+}, {
+  "@ctype" : "PathRegion",
+  "id" : "4b1d0000-0000-4000-8000-000000000001",
+  "name" : "path",
+  "points" : [ {
+    "x" : 0.1,
+    "y" : -64.0,
+    "z" : 1.00000005E7,
+    "yaw" : 33.3,
+    "pitch" : -12.5
+  }, {
+    "x" : -4.0,
+    "y" : 70.25,
+    "z" : 8.0
+  } ],
+  "options" : {
+    "color" : "BLUE",
+    "tags" : [ "route:market", "talks" ]
+  }
+} ]

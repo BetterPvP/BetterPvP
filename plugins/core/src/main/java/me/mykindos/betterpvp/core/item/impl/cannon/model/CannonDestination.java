@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Somewhere a passenger cannon can fire a rider to.
  * <p>
- * Destinations are declared by whatever owns the cannon - an island's {@code WorldContent} reading them from Mapper
+ * Destinations are declared by whatever owns the cannon - an island's {@code WorldContent} reading them from
  * data-points, typically - and attached to the cannon, so core never has to know the names of any particular map's
  * landmarks.
  */

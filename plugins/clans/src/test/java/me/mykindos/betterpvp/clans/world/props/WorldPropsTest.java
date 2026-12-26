@@ -18,7 +18,7 @@ import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
 import me.mykindos.betterpvp.datapoints.RegionOptions;
 import org.bukkit.Location;

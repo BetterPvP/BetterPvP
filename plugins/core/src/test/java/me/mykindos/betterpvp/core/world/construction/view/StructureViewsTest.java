@@ -28,7 +28,7 @@ import me.mykindos.betterpvp.core.world.construction.StructureUpgrade;
 import me.mykindos.betterpvp.core.world.construction.TestStructureType;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContentScope;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.schematic.BlockBatchStore;
 import me.mykindos.betterpvp.core.world.schematic.RenderedBuild;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;

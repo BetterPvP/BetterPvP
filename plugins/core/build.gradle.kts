@@ -79,7 +79,6 @@ dependencies {
     testImplementation(libs.dagger)
     testCompileOnly(libs.lombok)
     testAnnotationProcessor(libs.lombok)
-    // Mapper is compileOnly for the plugin (it is a server dependency), but the schematic tests build real regions.
     // MythicMobs mobs wear ModelEngine models. Everything else wears Golem's.
     testImplementation(libs.modelengine)
     testImplementation(libs.mythic)

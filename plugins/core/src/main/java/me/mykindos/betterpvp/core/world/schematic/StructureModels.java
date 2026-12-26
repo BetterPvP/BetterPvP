@@ -4,7 +4,7 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
 import me.mykindos.betterpvp.datapoints.Region;
 import me.mykindos.betterpvp.placedmodel.PlacedModel;

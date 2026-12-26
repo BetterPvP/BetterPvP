@@ -14,7 +14,7 @@ import me.mykindos.betterpvp.clans.world.model.Dock;
 import me.mykindos.betterpvp.clans.world.ship.ShipInteractions;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.zone.GlobalBounds;
 import me.mykindos.betterpvp.core.world.zone.NoBuildRule;
 import me.mykindos.betterpvp.core.world.zone.Zone;

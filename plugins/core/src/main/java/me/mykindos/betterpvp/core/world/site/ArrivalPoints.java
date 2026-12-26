@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.core.world.site;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.core.utilities.WorldDatapoints;
-import me.mykindos.betterpvp.core.world.mapper.RegionTags;
+import me.mykindos.betterpvp.core.world.datapoint.RegionTags;
 import me.mykindos.betterpvp.datapoints.PerspectiveRegion;
 import me.mykindos.betterpvp.datapoints.Region;
 import org.bukkit.Location;
@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Where a party is put down when it reaches a world, read from that world's Mapper markers. Which marker name counts
+ * Where a party is put down when it reaches a world, read from that world's markers. Which marker name counts
  * is the caller's to say, since a site may be entered more than one way.
  */
 @CustomLog

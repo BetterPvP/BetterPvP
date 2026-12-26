@@ -366,7 +366,6 @@ lp group builder permission set betterpvp.build.join true
 lp group builder permission set worldedit.* true
 lp group builder permission set fawe.bypass true
 lp group builder permission set voxelsniper.* true
-lp group builder permission set mapper.use true
 lp creategroup leadbuilder
 lp group leadbuilder parent add builder
 lp group leadbuilder permission set betterpvp.build.publish true

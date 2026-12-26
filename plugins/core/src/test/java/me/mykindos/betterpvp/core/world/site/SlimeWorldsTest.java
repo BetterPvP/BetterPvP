@@ -36,7 +36,7 @@ class SlimeWorldsTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        // A template the size of a real camp, with Mapper data beside it and world data that must not be copied.
+        // A template the size of a real camp, with datapoints beside it and world data that must not be copied.
         final byte[] polar = new byte[2 * 1024 * 1024];
         new Random(7).nextBytes(polar);
         Files.createDirectories(container.resolve("templates/camps"));
@@ -70,7 +70,7 @@ class SlimeWorldsTest {
         assertTrue(millis < 1000, "opening took " + millis + "ms");
         assertEquals("camps/2", world.getName());
         assertEquals(2, loader.created, "the template is built from memory once it has been read");
-        assertTrue(Files.isRegularFile(folderOf("camps/2").resolve("regions.json")), "Mapper data comes along");
+        assertTrue(Files.isRegularFile(folderOf("camps/2").resolve("regions.json")), "datapoints come along");
         assertFalse(Files.exists(folderOf("camps/2").resolve("level.dat")), "world data comes from the slime file");
         assertFalse(Files.exists(folderOf("camps/2").resolve("region")));
     }

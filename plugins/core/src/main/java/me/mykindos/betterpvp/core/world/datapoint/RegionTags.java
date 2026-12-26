@@ -1,4 +1,4 @@
-package me.mykindos.betterpvp.core.world.mapper;
+package me.mykindos.betterpvp.core.world.datapoint;
 
 import me.mykindos.betterpvp.datapoints.Region;
 import org.jetbrains.annotations.NotNull;
@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Typed view over a Mapper region's {@code getOptions().getTags()} ({@code Set<String>}).
+ * Typed view over a region's {@code getOptions().getTags()} ({@code Set<String>}).
  * <p>
  * Two tag shapes are understood: bare markers (e.g. {@code "tree"}, {@code "ore"}) and {@code key:value} pairs
  * (e.g. {@code "level:67"}, {@code "node:willow"}, {@code "name:Willow Tree"}). Keys are matched case-insensitively;
@@ -24,12 +24,10 @@ public final class RegionTags {
     private final Map<String, String> values = new HashMap<>();
 
     /**
-     * Reads a region's tags. Mapper leaves the tag set null on an untagged region, so this is the safe way to get a
-     * view of any region rather than only ones somebody has tagged.
+     * Reads a region's tags.
      */
     public static @NotNull RegionTags of(@NotNull Region region) {
-        final Set<String> tags = region.getOptions().getTags();
-        return new RegionTags(tags == null ? Set.of() : tags);
+        return new RegionTags(region.getOptions().getTags());
     }
 
     public RegionTags(@NotNull Set<String> tags) {

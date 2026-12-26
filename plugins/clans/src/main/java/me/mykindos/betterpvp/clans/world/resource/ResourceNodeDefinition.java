@@ -3,13 +3,13 @@ package me.mykindos.betterpvp.clans.world.resource;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Value;
-import me.mykindos.betterpvp.core.world.mapper.RegionTags;
+import me.mykindos.betterpvp.core.world.datapoint.RegionTags;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Parsed contents of one {@code scenes/props/<node>.yml} file: the archetype, how it binds to Mapper regions, the
+ * Parsed contents of one {@code scenes/props/<node>.yml} file: the archetype, how it binds to regions, the
  * profession gate, the loot table, and respawn timing. The archetype-specific block (e.g. {@code tree:}, {@code ore:},
  * {@code fishing:}) is exposed verbatim via {@link #getArchetypeSection()} so each archetype reads its own knobs.
  * <p>

@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.core.world.construction;
 
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
-import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
-import me.mykindos.betterpvp.core.world.mapper.RegionTags;
+import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
+import me.mykindos.betterpvp.core.world.datapoint.RegionTags;
 import me.mykindos.betterpvp.core.world.zone.RegionBounds;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneRuleContainer;
@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Turns Mapper cuboids named {@code build_zone} into zones structures may be built in. Any other tag on the cuboid
+ * Turns cuboids named {@code build_zone} into zones structures may be built in. Any other tag on the cuboid
  * (for example {@code near_water}) is carried onto the zone, so a structure can ask for a particular kind of ground.
  * <p>
  * Content, so whichever module owns a kind of site binds it to the worlds it belongs in.

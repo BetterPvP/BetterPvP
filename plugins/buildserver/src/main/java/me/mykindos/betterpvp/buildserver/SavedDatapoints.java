@@ -6,7 +6,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -27,7 +26,7 @@ import org.bukkit.World;
 import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.Nullable;
 
-/** Turns what Mapper saves into what the mod shows, and back. The game reads tags as {@code key:value} or as {@code key}. */
+/** Turns what is saved into what the mod shows, and back. The game reads tags as {@code key:value} or as {@code key}. */
 @UtilityClass
 class SavedDatapoints {
 
@@ -42,8 +41,7 @@ class SavedDatapoints {
     }
 
     static Set<String> tagsOf(Region region) {
-        // Mapper leaves it out for a datapoint without tags
-        return Objects.requireNonNullElse(region.getOptions().getTags(), Set.of());
+        return region.getOptions().getTags();
     }
 
     static Datapoint read(Region region, @Nullable DatapointType type) {
@@ -121,7 +119,7 @@ class SavedDatapoints {
         final List<Location> positions = datapoint.getPositions().stream()
                 .map(at -> new Location(world, at.getX(), at.getY(), at.getZ(), at.getYaw(), at.getPitch())).toList();
         if (old instanceof PointRegion point && datapoint.getShape() == Shape.POINT) {
-            // Mapper gives a point a direction, which the mod doesn't get
+            // A saved point can have a direction, which the mod doesn't get
             positions.getFirst().setYaw(point.getLocation().getYaw());
             positions.getFirst().setPitch(point.getLocation().getPitch());
         }
@@ -129,7 +127,7 @@ class SavedDatapoints {
             case POINT -> new PointRegion(id, name, positions.getFirst(), options.build());
             case PERSPECTIVE -> new PerspectiveRegion(id, name, positions.getFirst(), options.build(), datapoint.getYaw(), datapoint.getPitch());
             case BOX -> {
-                // Mapper only sorts the corners of a new one
+                // Only a new region sorts its corners
                 final BoundingBox box = BoundingBox.of(positions.get(0), positions.get(1));
                 yield new CuboidRegion(id, name, box.getMin().toLocation(world), box.getMax().toLocation(world), options.build());
             }

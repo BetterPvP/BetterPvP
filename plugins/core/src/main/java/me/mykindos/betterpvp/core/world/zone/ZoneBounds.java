@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * A bounds is one of:
  * <ul>
- *     <li>{@link RegionBounds} - free-form, backed by a Mapper region (loaded, never saved).</li>
+ *     <li>{@link RegionBounds} - free-form, backed by a region (loaded, never saved).</li>
  *     <li>{@link ChunkBounds} - chunk-aligned, a set of chunk keys (the only saved shape, used for clan territory).</li>
  *     <li>{@link ColumnMaskBounds} - the footprint one terrain type occupies in a scanned mask.</li>
  *     <li>{@link GlobalBounds} - a predicate over a whole world (ambient, e.g. "in water"); not chunk-indexable.</li>

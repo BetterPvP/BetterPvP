@@ -21,7 +21,7 @@ import java.util.List;
  * Captures, once per tick, everything the cursor layer needs about the server: where every player is, which way they
  * face and which clan they belong to. Viewers then filter that snapshot instead of sweeping the player list themselves.
  * <p>
- * Points of interest are refreshed on a much slower cadence, since Mapper-authored icons and dynamic providers do not
+ * Points of interest are refreshed on a much slower cadence, since authored icons and dynamic providers do not
  * move between ticks.
  */
 @Singleton

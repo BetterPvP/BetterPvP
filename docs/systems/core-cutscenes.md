@@ -39,7 +39,7 @@ A factory, not an instance — it is built per viewer, so gates and text can alr
 
 ## Camera markers
 
-A shot names a Mapper `camera` data-point (a **perspective** marker — the facing *is* the shot) by its `id:` tag:
+A shot names a `camera` data-point (a **perspective** marker — the facing *is* the shot) by its `id:` tag:
 
 ```
 camera   id:whats_new/mine

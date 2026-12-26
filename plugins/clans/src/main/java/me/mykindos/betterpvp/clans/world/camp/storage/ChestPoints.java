@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Where the chests carrying a Mapper point of one name sit in a structure's build as it stands, each with the storage
+ * Where the chests carrying a point of one name sit in a structure's build as it stands, each with the storage
  * slot it is kept under. Worked out once for each stage and position of a structure.
  */
 @Singleton

@@ -107,7 +107,7 @@ public class UtilWorld {
 
     /**
      * Creates or loads a world, keeping the files a world in the older layout carries besides Minecraft's own, such as
-     * Mapper's data points or a terrain mask. They are moved into the world's storage folder before Paper imports it,
+     * its datapoints or a terrain mask. They are moved into the world's storage folder before Paper imports it,
      * so they are there when the world loads, and saved data Paper does not bring across is restored after.
      */
     public static @Nullable World createWorld(@NotNull WorldCreator creator) {

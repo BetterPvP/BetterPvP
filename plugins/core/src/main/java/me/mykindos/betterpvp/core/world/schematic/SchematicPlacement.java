@@ -154,7 +154,7 @@ public final class SchematicPlacement {
 
     /**
      * The schematic's captured data-points, positioned and turned to match the blocks. They are not part of the
-     * world's Mapper file, so whoever placed the structure hands them to the content pipeline for this session only.
+     * world's datapoint file, so whoever placed the structure hands them to the content pipeline for this session only.
      */
     public @NotNull List<Region> markers() {
         return markers(Set.of());

@@ -4,7 +4,7 @@ import lombok.Value;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A panel-authored quest-giver NPC. Placement comes from a Mapper PointRegion
+ * A panel-authored quest-giver NPC. Placement comes from a PointRegion
  * named with {@link #id}; this carries only the appearance and identity — the NPC
  * starts no content of its own (quests auto-start from their own root objective).
  *

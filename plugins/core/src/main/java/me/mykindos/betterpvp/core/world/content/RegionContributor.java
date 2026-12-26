@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Supplies data-points that are not in a world's Mapper file.
+ * Supplies data-points that are not in a world's datapoint file.
  * <p>
  * Everything the content pipeline installs is driven by data-points read off disk, which works right up until something
  * puts a build into the world at runtime, so a ship pasted at a berth brings its helm, its crew NPC and its hull bounds
@@ -23,7 +23,7 @@ public interface RegionContributor {
 
     /**
      * @param world    the world being loaded
-     * @param authored what the world's own Mapper file declares, since a contributor is usually triggered by a marker in
+     * @param authored what the world's own datapoint file declares, since a contributor is usually triggered by a marker in
      *                 here (a berth saying which structure belongs at it), so it is handed over rather than re-read
      * @return the regions to add to this world's index for this load, or empty if this contributor has nothing here
      */

@@ -183,7 +183,11 @@ final class ModUpdates {
 
     /** Whether there is a newer one that works with this server. The servers can be behind the newest. */
     private boolean isOutdated() {
-        return server != null && newest != null && newest.getBuild() > build && newest.getProtocol() <= server.getProtocol();
+        return server != null && newest != null && isNewer(newest, server);
+    }
+
+    private boolean isNewer(ModRelease found, Buttons server) {
+        return found.getBuild() > build && found.getProtocol() <= server.getProtocol();
     }
 
     /** Whether a builder can start it. By itself it only tries once in a while, so they can after it failed. */
@@ -208,8 +212,12 @@ final class ModUpdates {
 
     void update() {
         state = State.LOADING;
+        final Buttons joined = server;
         // There can be a newer one since it was last looked for, and the jar is always that of the newest
         find().thenCombine(load("betterpvp-build.jar"), (wanted, bytes) -> {
+            if (!isNewer(wanted, joined) || !wanted.canStart()) {
+                throw new IllegalStateException("Build " + wanted.getBuild() + " doesn't work with this game or this server");
+            }
             try {
                 wanted.check(bytes);
                 // The loader takes the newest of two, so the old one can stay until the next start

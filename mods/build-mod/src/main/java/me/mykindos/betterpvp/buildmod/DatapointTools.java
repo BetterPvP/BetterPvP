@@ -3,13 +3,11 @@ package me.mykindos.betterpvp.buildmod;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Stream;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -66,8 +64,7 @@ final class DatapointTools {
     private final KeyMapping hideModels = key("models", InputConstants.KEY_H);
     private final KeyMapping hideStructures = key("structures", InputConstants.KEY_J);
     private final KeyMapping finish = key("finish", InputConstants.KEY_RETURN);
-    /** The groups of the list that stay unfolded. What the build needs is one of them. */
-    private final Set<String> unfolded = new HashSet<>(Set.of(DatapointsScreen.NEEDED));
+    private final MapGround ground = new MapGround();
     private boolean on;
     @Getter
     private Shape shape = Shape.POINT;
@@ -99,6 +96,7 @@ final class DatapointTools {
     }
 
     void register() {
+        ground.register();
         // Before the game looks at the keys
         ClientTickEvents.START_CLIENT_TICK.register(this::readKeys);
         ClientPreAttackCallback.EVENT.register((client, player, clicks) -> {
@@ -202,7 +200,7 @@ final class DatapointTools {
             ClientPlayNetworking.send(BuildPayload.of(new Center(true)));
         }
         while (list.consumeClick()) {
-            client.gui.setScreen(new DatapointsScreen(this, unfolded));
+            client.gui.setScreen(new DatapointsScreen(this, ground));
         }
         while (client.options.keyPickItem.consumeClick()) {
             view.aimedAt(client).ifPresent(datapoint -> prepare(new DatapointDraft(datapoint, view.typeOf(datapoint)).copy(), datapoint.getYaw(), datapoint.getPitch()));
@@ -366,7 +364,7 @@ final class DatapointTools {
         } else if (models.isHolding()) {
             models.drop();
         } else {
-            view.aimedAt(client).ifPresent(datapoint -> client.gui.setScreen(new DatapointScreen(this, new DatapointDraft(datapoint, view.typeOf(datapoint)))));
+            view.aimedAt(client).ifPresent(this::edit);
         }
     }
 
@@ -418,6 +416,10 @@ final class DatapointTools {
         draft.become(type);
         prepare(draft, ModelTool.facing(Minecraft.getInstance()), 0);
         Minecraft.getInstance().gui.setScreen(null);
+    }
+
+    void edit(Datapoint datapoint) {
+        Minecraft.getInstance().gui.setScreen(new DatapointScreen(this, new DatapointDraft(datapoint, view.typeOf(datapoint))));
     }
 
     void goTo(Datapoint datapoint) {

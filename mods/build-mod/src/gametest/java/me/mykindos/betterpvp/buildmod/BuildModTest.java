@@ -10,13 +10,16 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
@@ -87,6 +90,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.level.material.MapColor;
 
 /** Starts the game with the mod, joins a server that plays the part of ours and uses what it sends. */
 public final class BuildModTest implements FabricClientGameTest {
@@ -451,15 +455,58 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().pressKey(InputConstants.KEY_C);
         context.waitForScreen(DatapointsScreen.class);
         context.waitTicks(3);
-        expect("the groups, with what is missing", List.of("- Still needed", "Arrival", "+ NPC", "+ Route", "+ No type"), lines(context));
-        clickLine(context, "+ NPC");
-        expect("an unfolded group", List.of("- Still needed", "Arrival", "- NPC", "NPC: Ada", "NPC: Tovan", "+ Route", "+ No type"), lines(context));
+        expect("the types, with what is missing", List.of("Arrival", "All", "NPC", "Route", "No type"), lines(context));
+        expect("what is on the map", Set.of("way", "ada", "tovan", "note"), onMap(context).keySet());
         context.takeScreenshot("list");
+        clickLine(context, "NPC");
+        expect("a type alone", Set.of("ada", "tovan"), onMap(context).keySet());
+        expect("the types beside it", List.of("Arrival", "All", "NPC", "Route", "No type"), lines(context));
+
+        final int[] ada = onMap(context).get("ada");
+        final int[] tovan = onMap(context).get("tovan");
+        context.runOnClient(client -> client.gui.screen().mouseScrolled(ada[0], ada[1], 0, 1));
+        expect("what is under the mouse after scrolling", true, near(ada, onMap(context).get("ada"), 0, 0));
+        expect("what is beside it", true, onMap(context).get("tovan")[0] > tovan[0] + 2);
+        context.runOnClient(client -> {
+            client.gui.screen().mouseClicked(mouse(ada, InputConstants.MOUSE_BUTTON_LEFT), false);
+            client.gui.screen().mouseDragged(mouse(new int[]{ada[0] - 20, ada[1] + 30}, InputConstants.MOUSE_BUTTON_LEFT), -20, 30);
+            client.gui.screen().mouseReleased(mouse(new int[]{ada[0] - 20, ada[1] + 30}, InputConstants.MOUSE_BUTTON_LEFT));
+        });
+        expect("the map after dragging", true, near(ada, onMap(context).get("ada"), -20, 30));
+        expect("what dragging sends", List.of(), List.copyOf(received));
+        clickMap(context, "ada", InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitForScreen(DatapointScreen.class);
+        press(context, "Cancel");
+        context.waitTicks(2);
+        context.getInput().pressKey(InputConstants.KEY_C);
+        context.waitForScreen(DatapointsScreen.class);
+        clickMap(context, "ada", InputConstants.MOUSE_BUTTON_LEFT);
+        expect("where a click on the map goes", new GoTo("ada"), take(context));
+
+        context.getInput().pressKey(InputConstants.KEY_C);
+        context.waitForScreen(DatapointsScreen.class);
         context.getInput().typeChars("calm");
         context.waitTicks(3);
-        expect("a search for a value", List.of("- Route", "Route: docks"), lines(context));
+        expect("a search for a value", List.of("Route: docks"), lines(context));
+        expect("a search on the map", Set.of("way"), onMap(context).keySet());
+        context.takeScreenshot("list-search");
         clickLine(context, "Route: docks");
         expect("where to go", new GoTo("way"), take(context));
+
+        // Nobody has been near the last one
+        send.accept(new Datapoints(true, List.of("arrival"), List.of(datapoint("low", "npc", Shape.POINT, Map.of("name", "Low"), at, 5, 0, 5),
+                datapoint("high", "npc", Shape.POINT, Map.of("name", "High"), at, 5, 9, 5), datapoint("far", "npc", Shape.POINT, Map.of("name", "Far"), at, 2000, 0, 5))));
+        context.waitTicks(2);
+        context.getInput().pressKey(InputConstants.KEY_C);
+        context.waitForScreen(DatapointsScreen.class);
+        expect("a datapoint where nothing is loaded", true, onMap(context).containsKey("far"));
+        clickMap(context, onMap(context).containsKey("low") ? "low" : "high", InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        expect("those above each other", Set.of("Back", "NPC: Low", "NPC: High"), Set.copyOf(lines(context)));
+        context.takeScreenshot("list-above");
+        clickLine(context, "NPC: High");
+        expect("the one that was picked", new GoTo("high"), take(context));
+        expect("anything else", List.of(), List.copyOf(received));
 
         context.getInput().pressKey(InputConstants.KEY_C);
         context.waitForScreen(DatapointsScreen.class);
@@ -571,6 +618,7 @@ public final class BuildModTest implements FabricClientGameTest {
         context.getInput().pressKey(InputConstants.KEY_C);
         context.waitForScreen(DatapointsScreen.class);
         context.waitTicks(3);
+        clickLine(context, "Prop");
         context.takeScreenshot("props-list");
         press(context, "Turn 2 props into models");
         expect("one click on all", List.of(), List.copyOf(received));
@@ -597,6 +645,35 @@ public final class BuildModTest implements FabricClientGameTest {
         send.accept(new Datapoints(true, List.of(), marks));
         context.waitTicks(20);
         context.takeScreenshot("datapoints-grounds");
+        // The same ground from above, with a pond, a hill and an area
+        server.runCommand("fill %d %d %d %d %d %d minecraft:water".formatted(at[0] - 20, at[1] - 1, at[2] - 12, at[0] - 9, at[1] - 1, at[2] - 3));
+        for (int step = 0; step < 5; step++) {
+            server.runCommand("fill %d %d %d %d %d %d minecraft:stone".formatted(at[0] + 4 + step, at[1] + step, at[2] - 14 + step, at[0] + 18 - step, at[1] + step, at[2] - 3 - step));
+        }
+        marks.add(datapoint("area", "peace", Shape.BOX, Map.of(), at, -22, -1, -14, 0, 6, 0));
+        send.accept(new Datapoints(true, List.of("arrival", "route"), marks));
+        context.waitTicks(20);
+        expect("the colors from above", List.of(MapColor.SNOW, MapColor.WATER, MapColor.STONE, MapColor.GRASS).stream().map(color -> color.calculateARGBColor(
+                color == MapColor.WATER ? MapColor.Brightness.HIGH : MapColor.Brightness.NORMAL)).toList(), context.computeOnClient(client -> {
+                    final MapGround ground = new MapGround();
+                    ground.refresh(client.level, client.player.blockPosition(), 4);
+                    return Stream.of(new int[]{8, 8}, new int[]{-15, -6}, new int[]{11, -8}, new int[]{0, -20}).map(over -> {
+                        final int x = at[0] + over[0];
+                        final int z = at[2] + over[1];
+                        return ground.chunk(x >> 4, z >> 4)[(z & 15) * 16 + (x & 15)];
+                    }).toList();
+                }));
+        context.getInput().pressKey(InputConstants.KEY_C);
+        context.waitForScreen(DatapointsScreen.class);
+        context.waitTicks(3);
+        context.takeScreenshot("map");
+        expect("whether an area is found at its edge", true, onMap(context).containsKey("area"));
+        clickMap(context, "area", InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitForScreen(DatapointScreen.class);
+        press(context, "Cancel");
+        context.waitTicks(2);
+        server.runCommand("fill %d %d %d %d %d %d minecraft:grass_block".formatted(at[0] - 20, at[1] - 1, at[2] - 12, at[0] - 9, at[1] - 1, at[2] - 3));
+        server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(at[0] + 4, at[1], at[2] - 14, at[0] + 18, at[1] + 4, at[2] - 3));
         send.accept(new Datapoints(true, List.of(), List.of()));
         server.runCommand("fill %d %d %d %d %d %d minecraft:air".formatted(at[0] - 10, at[1], at[2] + 13, at[0] + 10, at[1] + 5, at[2] + 13));
         server.runCommand("fill %d %d %d %d %d %d minecraft:grass_block".formatted(at[0] - 10, at[1] - 1, at[2] + 4, at[0] + 10, at[1] - 1, at[2] + 13));
@@ -802,8 +879,45 @@ public final class BuildModTest implements FabricClientGameTest {
 
     /** What can be picked. */
     private static List<String> lines(ClientGameTestContext context) {
-        return context.computeOnClient(client -> client.gui.screen().children().stream().filter(PickList.class::isInstance).map(PickList.class::cast)
-                .flatMap(list -> list.children().stream()).filter(PickList.LineRow::isUsable).map(row -> row.getNarration().getString()).toList());
+        return context.computeOnClient(client -> rows(client).map(row -> row.getNarration().getString()).toList());
+    }
+
+    private static Stream<? extends IronList<?>.Row> rows(Minecraft client) {
+        return client.gui.screen().children().stream().filter(IronList.class::isInstance).flatMap(list -> ((IronList<?>) list).children().stream()).filter(IronList.Row::isUsable);
+    }
+
+    /** Where the mouse finds each datapoint on the map. */
+    private static Map<String, int[]> onMap(ClientGameTestContext context) {
+        return context.computeOnClient(client -> {
+            final DatapointMap map = client.gui.screen().children().stream().filter(DatapointMap.class::isInstance).map(DatapointMap.class::cast).findFirst().orElseThrow();
+            final Map<String, List<int[]>> found = new HashMap<>();
+            for (int x = map.getX(); x < map.getRight(); x++) {
+                for (int y = map.getY(); y < map.getBottom(); y++) {
+                    final List<Datapoint> under = map.at(x, y);
+                    if (!under.isEmpty()) {
+                        found.computeIfAbsent(under.getFirst().getId(), id -> new ArrayList<>()).add(new int[]{x, y});
+                    }
+                }
+            }
+            return found.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().get(entry.getValue().size() / 2)));
+        });
+    }
+
+    private static boolean near(int[] before, int[] after, int overX, int overY) {
+        return Math.abs(before[0] + overX - after[0]) <= 2 && Math.abs(before[1] + overY - after[1]) <= 2;
+    }
+
+    private static MouseButtonEvent mouse(int[] at, int button) {
+        return new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(button, 0));
+    }
+
+    private static void clickMap(ClientGameTestContext context, String id, int button) {
+        final int[] at = onMap(context).get(id);
+        context.runOnClient(client -> {
+            final Screen screen = client.gui.screen();
+            screen.mouseClicked(mouse(at, button), false);
+            screen.mouseReleased(mouse(at, button));
+        });
     }
 
     private static List<String> types(ClientGameTestContext context) {
@@ -825,8 +939,7 @@ public final class BuildModTest implements FabricClientGameTest {
     }
 
     private static void clickLine(ClientGameTestContext context, String name) {
-        context.runOnClient(client -> client.gui.screen().children().stream().filter(PickList.class::isInstance).map(PickList.class::cast)
-                .flatMap(list -> list.children().stream()).filter(row -> row.isUsable() && row.getNarration().getString().equals(name)).findFirst().orElseThrow().use());
+        context.runOnClient(client -> rows(client).filter(row -> row.getNarration().getString().equals(name)).findFirst().orElseThrow().use());
         context.waitTicks(3);
     }
 

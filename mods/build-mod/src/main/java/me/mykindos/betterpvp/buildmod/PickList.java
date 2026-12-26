@@ -53,32 +53,8 @@ final class PickList extends IronList<PickList.LineRow> {
         String name;
         /** Shown behind it. */
         String detail;
-        /** What a click does, on the right. The detail is behind the name then. Null when that needs no words. */
-        @Nullable Component action;
         /** Null for a heading. */
         @Nullable Runnable pick;
-        boolean group;
-
-        Line(String name, String detail, @Nullable Runnable pick) {
-            this(name, detail, null, pick);
-        }
-
-        Line(String name, String detail, @Nullable Component action, @Nullable Runnable pick) {
-            this.name = name;
-            this.detail = detail;
-            this.action = action;
-            this.pick = pick;
-            this.group = false;
-        }
-
-        /** One that folds what is under it. */
-        Line(String name, boolean open, int size, Runnable fold) {
-            this.name = (open ? "- " : "+ ") + name;
-            this.detail = String.valueOf(size);
-            this.action = null;
-            this.pick = fold;
-            this.group = true;
-        }
 
         static Line heading(String key) {
             return new Line(Component.translatable("betterpvp-build." + key).getString(), "", null);
@@ -116,16 +92,9 @@ final class PickList extends IronList<PickList.LineRow> {
                 heading(graphics, line.getName(), getX(), right, textY + 2);
                 return;
             }
-            graphics.text(minecraft.font, line.getName(), getX() + 7, textY, line.isGroup() ? PanelScreen.CREAM : PanelScreen.WHITE);
+            graphics.text(minecraft.font, line.getName(), getX() + 7, textY, PanelScreen.WHITE);
             // The name counts, so the rest makes room for it
             final int room = right - getX() - 24 - minecraft.font.width(line.getName());
-            if (line.getAction() != null) {
-                final int actionX = right - 7 - minecraft.font.width(line.getAction());
-                graphics.text(minecraft.font, line.getAction(), actionX, textY, PanelScreen.ORANGE);
-                graphics.text(minecraft.font, minecraft.font.plainSubstrByWidth(line.getDetail(), Math.max(0, room - right + actionX)),
-                        getX() + 15 + minecraft.font.width(line.getName()), textY, PanelScreen.GRAY);
-                return;
-            }
             final String detail = minecraft.font.plainSubstrByWidth(line.getDetail(), Math.max(0, room));
             graphics.text(minecraft.font, detail, right - 7 - minecraft.font.width(detail), textY, PanelScreen.GRAY);
         }

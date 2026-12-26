@@ -140,7 +140,7 @@ class ArgumentTypesTest {
         final PlayerNameArgumentType type = new PlayerNameArgumentType(effectManager, clientManager);
 
         assertEquals("Valid_Name1", type.convert("Valid_Name1"));
-        assertEquals("Invalid Playername bad-name",
+        assertEquals("Invalid player name bad-name",
                 message(assertThrows(CommandSyntaxException.class, () -> type.convert("bad-name"))));
         assertThrows(CommandSyntaxException.class, () -> type.convert("a".repeat(17)));
     }

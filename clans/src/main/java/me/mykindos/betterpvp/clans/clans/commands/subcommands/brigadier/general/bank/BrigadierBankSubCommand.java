@@ -31,7 +31,7 @@ public class BrigadierBankSubCommand extends BrigadierClanSubCommand {
 
     @Override
     protected ClanMember.MemberRank requiredMemberRank() {
-        return ClanMember.MemberRank.MEMBER;
+        return ClanMember.MemberRank.RECRUIT;
     }
 
     /**

@@ -41,7 +41,7 @@ class GeneralCommandsParityTest {
         final YamlConfiguration config = commandsConfig();
         // The legacy name, aliases and effective rank of each command
         final Map<Class<? extends BrigadierCommand>, Object[]> expected = Map.ofEntries(
-                Map.entry(DailyCommand.class, new Object[]{"daily", Set.of(), "PLAYER"}),
+                Map.entry(DailyCommand.class, new Object[]{"daily", Set.of(), "ADMIN"}),
                 Map.entry(DiscordCommand.class, new Object[]{"discord", Set.of(), "PLAYER"}),
                 Map.entry(IgnoreCommand.class, new Object[]{"ignore", Set.of(), "PLAYER"}),
                 Map.entry(KillCommand.class, new Object[]{"kill", Set.of(), "PLAYER"}),

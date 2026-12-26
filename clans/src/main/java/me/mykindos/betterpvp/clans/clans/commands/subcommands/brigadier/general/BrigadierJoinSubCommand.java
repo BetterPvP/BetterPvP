@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.clans.clans.commands.BrigadierClansCommand;
 import me.mykindos.betterpvp.clans.clans.events.MemberJoinClanEvent;
 import me.mykindos.betterpvp.clans.commands.arguments.BPvPClansArgumentTypes;
 import me.mykindos.betterpvp.clans.commands.arguments.exceptions.ClanArgumentException;
+import me.mykindos.betterpvp.clans.commands.arguments.types.clan.ClanArgument;
 import me.mykindos.betterpvp.clans.commands.commands.ClanBrigadierCommand;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -84,7 +85,7 @@ public class BrigadierJoinSubCommand extends ClanBrigadierCommand {
                                     return Command.SINGLE_SUCCESS;
                                 })
                 )
-                .then(BrigadierNodes.argument("Joinable Clan", BPvPClansArgumentTypes.joinableClan(),
+                .then(BrigadierNodes.argument("Joinable Clan", joinableClan(),
                                         (source) -> !this.executorHasAClan(source) && !this.senderIsAdministrating(source))
                                 .executes(context -> {
                                     final Clan target = context.getArgument("Joinable Clan", Clan.class);
@@ -94,6 +95,7 @@ public class BrigadierJoinSubCommand extends ClanBrigadierCommand {
                                     final Client client = getClientFromExecutor(context);
 
                                     clanManager.canJoinClan(client, target);
+                                    clanManager.canJoinFromThrow(player.getLocation(), target);
 
                                     doJoin(player, target);
                                     return Command.SINGLE_SUCCESS;
@@ -113,6 +115,11 @@ public class BrigadierJoinSubCommand extends ClanBrigadierCommand {
         component = component.appendNewline();
         component = component.append(clanRequirementLine(false, inClan));
         return component;
+    }
+
+    private ClanArgument joinableClan() {
+        return new ClanArgument("Joinable Clan", clanManager,
+                (executor, target) -> clanManager.canJoinClan(clientManager.search().online(executor), target));
     }
 
     /**

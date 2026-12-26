@@ -19,19 +19,52 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Prompts the sender with a list of Clans, guarantees a valid Clan return
+ * Prompts the sender with the Clans that pass a check, guarantees a valid Clan return.
+ * Without a player executor, such as from console, every Clan passes.
  */
 @Singleton
 public class ClanArgument extends BPvPArgumentType<Clan, String> implements CustomArgumentType.Converted<Clan, String> {
-    protected final ClanManager clanManager;
+    private final ClanManager clanManager;
+    private final Check<Player> check;
+
+    /**
+     * Decides whether a target {@link Clan} can be named by an executor, given as a {@link Player} or their {@link Clan}.
+     */
+    @FunctionalInterface
+    public interface Check<T> {
+        /**
+         * @throws CommandSyntaxException if the target is invalid
+         */
+        void check(T executor, Clan target) throws CommandSyntaxException;
+    }
+
     @Inject
     protected ClanArgument(ClanManager clanManager) {
-        super("Clan");
-        this.clanManager = clanManager;
+        this("Clan", clanManager, (executor, target) -> { });
     }
+
+    public ClanArgument(String name, ClanManager clanManager, Check<Player> check) {
+        super(name);
+        this.clanManager = clanManager;
+        this.check = check;
+    }
+
+    /**
+     * @param check compares the executor's {@link Clan} to the target. Skipped when the executor has no {@link Clan}.
+     */
+    public static ClanArgument ofRelation(String name, ClanManager clanManager, Check<Clan> check) {
+        return new ClanArgument(name, clanManager, (executor, target) -> {
+            final Optional<Clan> executorClan = clanManager.getClanByPlayer(executor);
+            if (executorClan.isPresent()) {
+                check.check(executorClan.get(), target);
+            }
+        });
+    }
+
     /**
      * Converts the value from the native type to the custom argument type.
      *
@@ -63,7 +96,7 @@ public class ClanArgument extends BPvPArgumentType<Clan, String> implements Cust
         final @Nullable Player executor = executingPlayer(sourceStack);
         if (executor == null) return target;
 
-        executorClanChecker(executor, target);
+        check.check(executor, target);
 
         return target;
     }
@@ -95,7 +128,7 @@ public class ClanArgument extends BPvPArgumentType<Clan, String> implements Cust
                 .filter(clan -> {
                     if (executor == null) return true;
                     try {
-                        executorClanChecker(executor, clan);
+                        check.check(executor, clan);
                         return true;
                     } catch (CommandSyntaxException ignored) {
                         return false;
@@ -106,21 +139,4 @@ public class ClanArgument extends BPvPArgumentType<Clan, String> implements Cust
                 .forEach(builder::suggest);
         return builder.buildFuture();
     }
-
-    /**
-     * With the given {@link Clan}, check if the given {@link Clan} can be matched against
-     * should throw a {@link CommandSyntaxException} if invalid
-     * @param executor the {@link Player} that is the executor
-     * @param target the {@link Clan} that is being checked
-     * @throws CommandSyntaxException if target is invalid
-     */
-    protected void executorClanChecker(@NotNull final Player executor, @NotNull final Clan target) throws CommandSyntaxException {
-        //Intentionally left empty
-    }
-
-    @Nullable
-    protected Clan getClanByExecutor(@Nullable Player executor) {
-        return clanManager.getClanByPlayer(executor).orElse(null);
-    }
-
 }

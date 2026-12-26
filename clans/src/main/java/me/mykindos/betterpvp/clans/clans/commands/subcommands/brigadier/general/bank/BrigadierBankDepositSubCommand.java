@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
@@ -35,7 +36,7 @@ public class BrigadierBankDepositSubCommand extends BrigadierClanSubCommand {
 
     @Override
     protected ClanMember.MemberRank requiredMemberRank() {
-        return ClanMember.MemberRank.ADMIN;
+        return ClanMember.MemberRank.RECRUIT;
     }
 
     /**
@@ -80,9 +81,10 @@ public class BrigadierBankDepositSubCommand extends BrigadierClanSubCommand {
 
                             final Gamer gamer = executorClient.getGamer();
 
-                            int amountToDeposit = context.getArgument("amount", Integer.class);
+                            final int amountToDeposit = context.getArgument("amount", Integer.class);
                             if (gamer.getBalance() < amountToDeposit) {
-                                amountToDeposit = gamer.getBalance();
+                                UtilMessage.message(executor, "clans.prefix", "clans.command.clan.bank.deposit.insufficient-funds");
+                                return Command.SINGLE_SUCCESS;
                             }
 
                             executorClan.saveProperty(ClanProperty.BALANCE, executorClan.getBalance() + amountToDeposit);

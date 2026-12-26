@@ -57,7 +57,7 @@ class ClanArgumentExceptionTest {
 
     /**
      * Throws every error type in {@link ClanArgumentException} with placeholder arguments. A number stands in for
-     * each dynamic argument, since the claim cooldown reads its argument as a {@link Double}.
+     * each dynamic argument, since the claim cooldown reads its argument as a {@link Number}.
      */
     private static CommandSyntaxException create(Object type) {
         return switch (type) {
@@ -155,5 +155,12 @@ class ClanArgumentExceptionTest {
     void pillageErrorsHaveSpace() {
         assertEquals("Foo cannot do this action while pillaging or being pillaged by Bar",
                 ClanArgumentException.CLAN_CANNOT_ACTION_CLAN_WHILE_PILLAGING.create(clan("Foo"), clan("Bar")).getRawMessage().getString());
+    }
+
+    @Test
+    @DisplayName("the claim cooldown takes the long that ClanManager passes")
+    void claimCooldownTakesLong() {
+        assertEquals("This territory was recently disbanded and cannot be claimed for 5.0 Minutes",
+                ClanArgumentException.TERRITORY_ON_CLAIM_COOLDOWN.create(300_000L).getRawMessage().getString());
     }
 }

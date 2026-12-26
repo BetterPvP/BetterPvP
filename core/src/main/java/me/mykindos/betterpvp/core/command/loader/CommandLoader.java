@@ -17,7 +17,6 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Set;
 
 @CustomLog
@@ -98,8 +97,12 @@ public class CommandLoader extends Loader {
             command.setEnabled(plugin.getConfig().getOrSaveBoolean(enabledPath, true));
             command.setRequiredRank(Rank.valueOf(plugin.getConfig().getOrSaveString(rankPath, "ADMIN").toUpperCase()));
 
-            Objects.requireNonNull(Bukkit.getCommandMap().getCommand(command.getName()))
-                    .setPermission(command.getRequiredRank().getPermission());
+            final org.bukkit.command.Command registered = Bukkit.getCommandMap().getCommand(command.getName());
+            if (registered == null) {
+                log.warn("Command {} is not registered, so its permission was not reloaded", command.getName()).submit();
+            } else {
+                registered.setPermission(command.getRequiredRank().getPermission());
+            }
 
             loadSubCommandsConfig(command, "command." + command.getName().toLowerCase() + ".");
 

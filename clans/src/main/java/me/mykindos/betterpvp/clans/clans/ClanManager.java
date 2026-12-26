@@ -41,6 +41,7 @@ import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
+import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import me.mykindos.betterpvp.core.world.zone.Zones;
 import me.mykindos.betterpvp.core.utilities.model.data.CustomDataType;
@@ -1109,12 +1110,12 @@ public class ClanManager extends Manager<Long, Clan> {
             throw ClanArgumentException.CLAN_MUST_NOT_BE_SAME.create(origin, target);
         }
 
-        if (!(origin.isAllied(target) || !origin.isEnemy(target))) {
+        if (!origin.isAllied(target) && !origin.isEnemy(target)) {
             throw ClanArgumentException.CLAN_NOT_ALLY_OR_ENEMY_OF_CLAN.create(origin, target);
         }
 
         if (origin.isEnemy(target) && inviteHandler.isInvited(target, origin, "Neutral")) {
-            throw ArgumentException.TARGET_ALREADY_INVITED_BY_ORIGIN_TYPE.create(origin.getName(), target.getName(), "Ally");
+            throw ArgumentException.TARGET_ALREADY_INVITED_BY_ORIGIN_TYPE.create(origin.getName(), target.getName(), "Neutral");
         }
 
     }
@@ -1186,19 +1187,36 @@ public class ClanManager extends Manager<Long, Clan> {
     }
 
     /**
-     * Verifies that the origin {@link ClanMember} can promot the target {@link ClanMember}
-     * by throwing a {@link CommandSyntaxException} if it cannot
+     * Verifies that the target {@link ClanMember} ranks below the origin {@link ClanMember}
+     * by throwing a {@link CommandSyntaxException} if it does not
+     * @param origin the {@link ClanMember} acting on the target
+     * @param target the {@link ClanMember} being acted on
+     * @throws CommandSyntaxException if the target is the origin, or has an equal or higher rank
+     */
+    public void targetIsLowerRankThrow(ClanMember origin, ClanMember target) throws CommandSyntaxException {
+        if (origin.equals(target)) {
+            throw ClanArgumentException.MEMBER_CLAN_CANNOT_ACTION_SELF.create();
+        }
+
+        if (origin.getRank().getPrivilege() <= target.getRank().getPrivilege()) {
+            throw ClanArgumentException.MEMBER_CANNOT_ACTION_MEMBER_RANK.create(target.getClientName());
+        }
+    }
+
+    /**
+     * Verifies that the origin {@link ClanMember} can promote the target {@link ClanMember}
+     * by throwing a {@link CommandSyntaxException} if it cannot.
+     * The new rank must stay below the origin's, except for a leader, who can hand over the clan.
      * @param origin the {@link ClanMember} looking to promote the target
      * @param target the {@link ClanMember} to be promoted
      * @throws CommandSyntaxException if this {@link ClanMember} cannot promote the target {@link ClanMember}
      */
-    public void targetIsLowerRankThrow(ClanMember origin, ClanMember target) throws CommandSyntaxException {
-        if (origin.getRank().getPrivilege() < target.getRank().getPrivilege()) {
-            throw ClanArgumentException.MEMBER_CANNOT_ACTION_MEMBER_RANK.create(target.getClientName());
-        }
+    public void canPromoteThrow(ClanMember origin, ClanMember target) throws CommandSyntaxException {
+        targetIsLowerRankThrow(origin, target);
 
-        if (origin.equals(target)) {
-            throw ClanArgumentException.MEMBER_CLAN_CANNOT_ACTION_SELF.create();
+        if (origin.getRank() != ClanMember.MemberRank.LEADER
+                && target.getRank().getPrivilege() + 1 >= origin.getRank().getPrivilege()) {
+            throw ClanArgumentException.MEMBER_CANNOT_ACTION_MEMBER_RANK.create(target.getClientName());
         }
     }
 
@@ -1267,6 +1285,22 @@ public class ClanManager extends Manager<Long, Clan> {
     }
 
     /**
+     * Verifies that a player standing at the {@link Location} can join the target {@link Clan}
+     * by throwing a {@link CommandSyntaxException} if they cannot
+     * @param location where the joining player stands
+     * @param target the {@link Clan} to join
+     * @throws CommandSyntaxException if the location is unsafe and in the territory of another {@link Clan}
+     */
+    public void canJoinFromThrow(final Location location, final Clan target) throws CommandSyntaxException {
+        if (isSafe(location)) return;
+
+        final Optional<Clan> locationClan = getClanByLocation(location);
+        if (locationClan.isPresent() && !locationClan.get().equals(target)) {
+            throw ClanArgumentException.JOIN_UNSAFE_LOCATION.create();
+        }
+    }
+
+    /**
      * Verifies that the origin {@link Clan} can enemy the target {@link Clan}
      * by throwing a {@link CommandSyntaxException} if it cannot
      * @param origin the {@link Clan} looking to enemy the target
@@ -1298,12 +1332,11 @@ public class ClanManager extends Manager<Long, Clan> {
      * @throws CommandSyntaxException if this {@link Chunk} is invalid for the {@link Player origin} to claim
      */
     public void canClaimThrow(@NotNull final Player origin, @NotNull final Clan originClan, @NotNull final Chunk chunk) throws CommandSyntaxException {
-        if (chunk.getWorld().getName().equalsIgnoreCase(BPvPWorld.BOSS_WORLD_NAME)
-                && !chunk.getWorld().getName().equalsIgnoreCase(BPvPWorld.MAIN_WORLD_NAME)) {
+        if (!chunk.getWorld().getName().equalsIgnoreCase(BPvPWorld.MAIN_WORLD_NAME)) {
             throw ClanArgumentException.CANNOT_CLAIM_WORLD.create();
         }
 
-        if (originClan.getTerritory().size() > getMaximumClaimsForClan(originClan)) {
+        if (originClan.getTerritory().size() >= getMaximumClaimsForClan(originClan)) {
             throw ClanArgumentException.CANNOT_CLAIM_MORE_TERRITORY.create();
         }
 
@@ -1311,6 +1344,15 @@ public class ClanManager extends Manager<Long, Clan> {
         if (locationClanOptional.isPresent()) {
             final Clan locationClan = locationClanOptional.get();
             throw ClanArgumentException.CLAN_ALREADY_CLAIMS_TERRITORY.create(locationClan);
+        }
+
+        final Zone zone = zoneManager.getZoneAt(origin.getLocation());
+        if (zone != null && !zone.hasTag(Zones.WILDERNESS)) {
+            throw ClanArgumentException.CANNOT_CLAIM_ZONE.create();
+        }
+
+        if (adjacentToWorldBorder(chunk)) {
+            throw ClanArgumentException.CANNOT_CLAIM_WORLD_BORDER.create();
         }
 
         if (adjacentOtherClans(chunk, originClan)) {

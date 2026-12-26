@@ -12,13 +12,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.Value;
 
 /**
  * The forms a command can be run in, such as {@code /x} and {@code /x <player>}, and the command tree they make up.
  */
 final class CommandForms {
 
-    private record Form(List<CommandArgument<?>> arguments, Command<CommandSourceStack> command) {
+    @Value
+    private static class Form {
+        List<CommandArgument<?>> arguments;
+        Command<CommandSourceStack> command;
     }
 
     private final List<Form> forms = new ArrayList<>();
@@ -42,7 +46,7 @@ final class CommandForms {
     }
 
     void addTo(LiteralArgumentBuilder<CommandSourceStack> root) {
-        forms.forEach(form -> attach(root, form.arguments(), form.command()));
+        forms.forEach(form -> attach(root, form.getArguments(), form.getCommand()));
     }
 
     /**
@@ -51,8 +55,8 @@ final class CommandForms {
     void addHintsTo(LiteralArgumentBuilder<CommandSourceStack> root, Command<CommandSourceStack> hint) {
         final Set<List<CommandArgument<?>>> incomplete = new LinkedHashSet<>();
         for (Form form : forms) {
-            for (int length = 0; length < form.arguments().size(); length++) {
-                incomplete.add(form.arguments().subList(0, length));
+            for (int length = 0; length < form.getArguments().size(); length++) {
+                incomplete.add(form.getArguments().subList(0, length));
             }
         }
         incomplete.stream()
@@ -65,14 +69,14 @@ final class CommandForms {
      */
     String usages(String prefix, CommandSourceStack source) {
         return forms.stream()
-                .map(Form::arguments)
+                .map(Form::getArguments)
                 .filter(arguments -> arguments.stream().allMatch(argument -> argument.canUse(source)))
                 .map(arguments -> prefix + usage(arguments))
                 .collect(Collectors.joining("\n"));
     }
 
     private boolean hasForm(List<CommandArgument<?>> arguments) {
-        return forms.stream().anyMatch(form -> form.arguments().equals(arguments));
+        return forms.stream().anyMatch(form -> form.getArguments().equals(arguments));
     }
 
     private static String usage(List<CommandArgument<?>> arguments) {

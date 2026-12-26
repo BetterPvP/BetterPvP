@@ -2,13 +2,17 @@ package me.mykindos.betterpvp.clans.clans.commands;
 
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Answers;
 import org.reflections.Reflections;
 
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -74,5 +78,35 @@ class ClanCommandParityTest {
                 "sethome", "setdominance", "setenergy", "setexp", "stuck", "trust", "tutorial", "unclaim", "untrust"));
         missing.removeAll(paths);
         assertTrue(missing.isEmpty(), "missing from Brigadier /clan: " + missing);
+    }
+
+    @Test
+    @DisplayName("every /clan subcommand has a rank in commands.yml, since a missing one falls back to ADMIN")
+    void everySubcommandHasARank() throws Exception {
+        final YamlConfiguration config;
+        try (InputStream stream = ClanCommandParityTest.class.getResourceAsStream("/configs/permissions/commands.yml")) {
+            config = YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        }
+        final Set<String> missing = new TreeSet<>();
+        for (Class<?> type : new Reflections("me.mykindos.betterpvp.clans").getTypesAnnotatedWith(BrigadierSubCommand.class)) {
+            if (Modifier.isAbstract(type.getModifiers())) {
+                continue;
+            }
+            final BrigadierCommand command = instantiate(type);
+            final Class<?> parent = type.getAnnotation(BrigadierSubCommand.class).value();
+            if (parent == BrigadierClansCommand.class) {
+                addIfUnranked(config, "clan." + command.getName(), missing);
+            } else if (parent.isAnnotationPresent(BrigadierSubCommand.class)
+                    && parent.getAnnotation(BrigadierSubCommand.class).value() == BrigadierClansCommand.class) {
+                addIfUnranked(config, "clan." + instantiate(parent).getName() + "." + command.getName(), missing);
+            }
+        }
+        assertTrue(missing.isEmpty(), "no requiredRank for: " + missing);
+    }
+
+    private static void addIfUnranked(YamlConfiguration config, String path, Set<String> missing) {
+        if (!config.isSet(path + ".requiredRank")) {
+            missing.add(path);
+        }
     }
 }

@@ -11,7 +11,8 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.BrigadierClansCommand;
 import me.mykindos.betterpvp.clans.clans.commands.subcommands.brigadier.BrigadierClanSubCommand;
 import me.mykindos.betterpvp.clans.clans.events.ClanUntrustEvent;
-import me.mykindos.betterpvp.clans.commands.arguments.BPvPClansArgumentTypes;
+import me.mykindos.betterpvp.clans.commands.arguments.exceptions.ClanArgumentException;
+import me.mykindos.betterpvp.clans.commands.arguments.types.clan.ClanArgument;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
@@ -68,7 +69,7 @@ public class BrigadierUntrustCommand extends BrigadierClanSubCommand {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> define() {
         return BrigadierNodes.literal(getName())
-                .then(Commands.argument("Trusted Clan", BPvPClansArgumentTypes.trustedClan())
+                .then(Commands.argument("Trusted Clan", trustedClan())
                         .executes(context -> {
                             final Clan target = context.getArgument("Trusted Clan", Clan.class);
                             final Player executor = getPlayerFromExecutor(context);
@@ -80,4 +81,11 @@ public class BrigadierUntrustCommand extends BrigadierClanSubCommand {
                 );
     }
 
+    private ClanArgument trustedClan() {
+        return ClanArgument.ofRelation("Trusted Clan", clanManager, (origin, target) -> {
+            if (!origin.hasTrust(target)) {
+                throw ClanArgumentException.CLAN_DOES_NOT_TRUST_CLAN.create(origin, target);
+            }
+        });
+    }
 }

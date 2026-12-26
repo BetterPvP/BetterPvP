@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
@@ -80,9 +81,10 @@ public class BrigadierBankWithdrawSubCommand extends BrigadierClanSubCommand {
 
                             final Gamer gamer = executorClient.getGamer();
 
-                            int amountToWithdraw = context.getArgument("amount", Integer.class);
+                            final int amountToWithdraw = context.getArgument("amount", Integer.class);
                             if (executorClan.getBalance() < amountToWithdraw) {
-                                amountToWithdraw = executorClan.getBalance();
+                                UtilMessage.message(executor, "clans.prefix", "clans.command.clan.bank.withdraw.insufficient-funds");
+                                return Command.SINGLE_SUCCESS;
                             }
 
                             executorClan.saveProperty(ClanProperty.BALANCE, executorClan.getBalance() - amountToWithdraw);

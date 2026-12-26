@@ -12,7 +12,7 @@ sendskills:
   requiredRank: PLAYER
   enabled: true
 skilldescription:
-  requiredRank: ADMIN
+  requiredRank: PLAYER
   enabled: true
 legends:
   requiredRank: ADMIN

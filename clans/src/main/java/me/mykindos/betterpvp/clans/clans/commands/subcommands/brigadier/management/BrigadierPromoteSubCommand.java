@@ -72,7 +72,7 @@ public class BrigadierPromoteSubCommand extends BrigadierClanSubCommand {
     public LiteralArgumentBuilder<CommandSourceStack> define() {
         return BrigadierNodes.literal(getName())
                 .then(BrigadierNodes.argument("Promotable Clan Member",
-                                        BPvPClansArgumentTypes.lowerRankClanMember(),
+                                        BPvPClansArgumentTypes.promotableClanMember(),
                                     sourceStack -> this.executorHasAClan(sourceStack) && !senderIsAdministrating(sourceStack))
                         .executes(context -> {
                             final ClanMember target = context.getArgument("Promotable Clan Member", ClanMember.class);

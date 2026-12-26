@@ -115,6 +115,9 @@ clan:
   killlogs:
     requiredRank: PLAYER
     enabled: true
+  tutorial:
+    requiredRank: PLAYER
+    enabled: true
 allychat:
   requiredRank: PLAYER
   enabled: true

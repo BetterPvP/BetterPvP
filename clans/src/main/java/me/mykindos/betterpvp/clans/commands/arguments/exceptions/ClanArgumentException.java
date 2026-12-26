@@ -102,6 +102,10 @@ public class ClanArgumentException {
             (originName, allyName, size) -> translatable("clans.command.error.ally_max_squad_join", originName, allyName, size)
     );
 
+    public static final SimpleCommandExceptionType JOIN_UNSAFE_LOCATION = new SimpleCommandExceptionType(
+            translatable("clans.command.error.join_unsafe_location")
+    );
+
     //leave
     public static final SimpleCommandExceptionType LEADER_CANNOT_LEAVE = new SimpleCommandExceptionType(
             translatable("clans.command.error.leader_cannot_leave")
@@ -118,6 +122,14 @@ public class ClanArgumentException {
 
     public static final SimpleCommandExceptionType CANNOT_CLAIM_WORLD = new SimpleCommandExceptionType(
             translatable("clans.command.error.claim_world")
+    );
+
+    public static final SimpleCommandExceptionType CANNOT_CLAIM_ZONE = new SimpleCommandExceptionType(
+            translatable("clans.command.error.claim_zone")
+    );
+
+    public static final SimpleCommandExceptionType CANNOT_CLAIM_WORLD_BORDER = new SimpleCommandExceptionType(
+            translatable("clans.command.error.claim_world_border")
     );
 
     public static final ClanCommandExceptionType CLAN_ALREADY_CLAIMS_TERRITORY = new ClanCommandExceptionType(
@@ -137,7 +149,7 @@ public class ClanArgumentException {
     );
 
     public static final DynamicCommandExceptionType TERRITORY_ON_CLAIM_COOLDOWN = new DynamicCommandExceptionType(
-            time -> translatable("clans.command.error.claim_cooldown", UtilTime.getTime((Double) time, 1))
+            time -> translatable("clans.command.error.claim_cooldown", UtilTime.getTime(((Number) time).doubleValue(), 1))
     );
 
     //unclaim

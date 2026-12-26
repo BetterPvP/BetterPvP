@@ -49,7 +49,7 @@ class ChampionsCommandsParityTest {
                 BuildCommand.class, new Object[]{"build", Set.of(), "ADMIN"},
                 KitCommand.class, new Object[]{"kit", Set.of(), "ADMIN"},
                 SendSkillsCommand.class, new Object[]{"sendskills", Set.of("sendskill", "sendbuild"), "PLAYER"},
-                SkillDescription.class, new Object[]{"skilldescription", Set.of(), "ADMIN"},
+                SkillDescription.class, new Object[]{"skilldescription", Set.of(), "PLAYER"},
                 LegendsCommand.class, new Object[]{"legends", Set.of(), "ADMIN"},
                 RunesCommand.class, new Object[]{"runes", Set.of(), "ADMIN"},
                 PromptBuildCommand.class, new Object[]{"promptbuild", Set.of(), "ADMIN"},

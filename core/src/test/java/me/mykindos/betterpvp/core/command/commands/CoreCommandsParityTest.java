@@ -162,7 +162,7 @@ class CoreCommandsParityTest {
         final YamlConfiguration config = commandsConfig();
         // The legacy name, aliases and effective rank of each command
         final Map<Class<? extends BrigadierCommand>, Object[]> expected = Map.ofEntries(
-                Map.entry(DailyCommand.class, new Object[]{"daily", Set.of(), "PLAYER"}),
+                Map.entry(DailyCommand.class, new Object[]{"daily", Set.of(), "ADMIN"}),
                 Map.entry(DiscordCommand.class, new Object[]{"discord", Set.of(), "PLAYER"}),
                 Map.entry(IgnoreCommand.class, new Object[]{"ignore", Set.of(), "PLAYER"}),
                 Map.entry(KillCommand.class, new Object[]{"kill", Set.of(), "PLAYER"}),
@@ -190,8 +190,8 @@ class CoreCommandsParityTest {
                 Map.entry(AdminMessageCommand.class, new Object[]{"messageadmin", Set.of("ma"), "HELPER"}),
                 Map.entry(AdminReplyCommand.class, new Object[]{"replyadmin", Set.of("ra"), "HELPER"}),
                 Map.entry(AdminVanishCommand.class, new Object[]{"vanish", Set.of("v"), "ADMIN"}),
-                Map.entry(BroadcastCommand.class, new Object[]{"broadcast", Set.of("bc"), "ADMIN"}),
-                Map.entry(FreezeCommand.class, new Object[]{"freeze", Set.of("unfreeze"), "ADMIN"}),
+                Map.entry(BroadcastCommand.class, new Object[]{"broadcast", Set.of("bc"), "MODERATOR"}),
+                Map.entry(FreezeCommand.class, new Object[]{"freeze", Set.of("unfreeze"), "MODERATOR"}),
                 Map.entry(InvSeeCommand.class, new Object[]{"invsee", Set.of("openinv"), "ADMIN"}),
                 Map.entry(ItemInfoCommand.class, new Object[]{"iteminfo", Set.of(), "ADMIN"}),
                 Map.entry(KickCommand.class, new Object[]{"kick", Set.of(), "ADMIN"}),
@@ -268,7 +268,7 @@ class CoreCommandsParityTest {
                 Map.entry(AdminOfflineMessagesCommand.class, new Object[]{"adminofflinemessages", Set.of(), "ADMIN"}),
                 Map.entry(RewardsCommand.class, new Object[]{"rewards", Set.of("inventory"), "PLAYER"}),
                 Map.entry(RewardsTestCommand.class, new Object[]{"rewardstest", Set.of(), "ADMIN"}),
-                Map.entry(TestStatsCommand.class, new Object[]{"statsmenu", Set.of(), "ADMIN"}),
+                Map.entry(TestStatsCommand.class, new Object[]{"statsmenu", Set.of(), "PLAYER"}),
                 Map.entry(ClientCommand.class, new Object[]{"client", Set.of(), "ADMIN"}),
                 Map.entry(PunishCommand.class, new Object[]{"punish", Set.of(), "TRIAL_MOD"}),
                 Map.entry(LegacyPunishmentCommand.class, new Object[]{"legacypunish", Set.of("lp"), "ADMIN"}),

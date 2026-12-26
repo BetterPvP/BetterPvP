@@ -1,5 +1,5 @@
 auctionhouse:
-  requiredRank: PLAYER
+  requiredRank: ADMIN
   enabled: true
 cancelallauctions:
   requiredRank: ADMIN

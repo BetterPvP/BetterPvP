@@ -173,7 +173,7 @@ class BrigadierKickSubCommandTest {
     @Test
     @DisplayName("without a clan there is no form to use, so it is an unknown command")
     void unknownWithoutClan() {
-        when(client.hasRank(Rank.ADMIN)).thenReturn(true);
+        when(client.isAdministrating()).thenReturn(true);
         when(clanManager.getClanByPlayer(player)).thenReturn(Optional.empty());
 
         final CommandSyntaxException refused = assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("kick", source));

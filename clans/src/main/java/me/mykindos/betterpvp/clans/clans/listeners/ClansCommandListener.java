@@ -7,8 +7,11 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.events.ClanCreateEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanKickMemberEvent;
+import me.mykindos.betterpvp.clans.clans.events.MemberDemoteEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberJoinClanEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberLeaveClanEvent;
+import me.mykindos.betterpvp.clans.clans.events.MemberPromoteEvent;
+import me.mykindos.betterpvp.clans.clans.events.MemberRankEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -44,6 +47,23 @@ public class ClansCommandListener extends ClanListener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMemberKick(ClanKickMemberEvent event) {
         final Player target = Bukkit.getPlayer(event.getClanMember().getUuid());
+        if (target != null) {
+            UtilServer.runTaskLater(JavaPlugin.getPlugin(Clans.class), target::updateCommands, 1L);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMemberPromote(MemberPromoteEvent event) {
+        updateCommandsAfterRankChange(event);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMemberDemote(MemberDemoteEvent event) {
+        updateCommandsAfterRankChange(event);
+    }
+
+    private void updateCommandsAfterRankChange(MemberRankEvent event) {
+        final Player target = event.getClanMember().getPlayer();
         if (target != null) {
             UtilServer.runTaskLater(JavaPlugin.getPlugin(Clans.class), target::updateCommands, 1L);
         }

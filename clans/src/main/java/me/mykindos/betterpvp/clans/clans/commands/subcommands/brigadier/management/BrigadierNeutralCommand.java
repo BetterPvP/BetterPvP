@@ -11,7 +11,7 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.BrigadierClansCommand;
 import me.mykindos.betterpvp.clans.clans.commands.subcommands.brigadier.BrigadierClanSubCommand;
 import me.mykindos.betterpvp.clans.clans.events.ClanRequestNeutralEvent;
-import me.mykindos.betterpvp.clans.commands.arguments.BPvPClansArgumentTypes;
+import me.mykindos.betterpvp.clans.commands.arguments.types.clan.ClanArgument;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
@@ -69,7 +69,7 @@ public class BrigadierNeutralCommand extends BrigadierClanSubCommand {
     public LiteralArgumentBuilder<CommandSourceStack> define() {
         return BrigadierNodes.literal(getName())
                 .then(BrigadierNodes.argument("Neutralable Clan",
-                                BPvPClansArgumentTypes.neutralableClan())
+                                ClanArgument.ofRelation("Neutralable Clan", clanManager, clanManager::canNeutralThrow))
                         .executes(context -> {
                             Clan target = context.getArgument("Neutralable Clan", Clan.class);
                             final Player player = getPlayerFromExecutor(context);

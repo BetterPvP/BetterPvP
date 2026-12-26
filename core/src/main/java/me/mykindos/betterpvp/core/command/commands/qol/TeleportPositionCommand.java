@@ -3,14 +3,15 @@ package me.mykindos.betterpvp.core.command.commands.qol;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
+import io.papermc.paper.command.brigadier.argument.resolvers.FinePositionResolver;
+import io.papermc.paper.math.FinePosition;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -47,21 +48,18 @@ public class TeleportPositionCommand extends BrigadierCommand {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> define() {
         return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("x", StringArgumentType.word())
-                        .then(BrigadierNodes.argument("y", StringArgumentType.word())
-                                .then(BrigadierNodes.argument("z", StringArgumentType.word())
-                                        .executes(context -> {
-                                            final Player player = getPlayerFromExecutor(context);
-                                            final Location location = UtilLocation.getTeleportLocation(player.getLocation(), new String[]{
-                                                    context.getArgument("x", String.class),
-                                                    context.getArgument("y", String.class),
-                                                    context.getArgument("z", String.class)});
-                                            player.teleport(location);
-                                            UtilMessage.message(player, "core.prefix.teleport", "core.command.teleportposition.success",
-                                                    Component.text(location.getX(), NamedTextColor.GREEN),
-                                                    Component.text(location.getY(), NamedTextColor.GREEN),
-                                                    Component.text(location.getZ(), NamedTextColor.GREEN));
-                                            return Command.SINGLE_SUCCESS;
-                                        }))));
+                .then(BrigadierNodes.argument("position", ArgumentTypes.finePosition())
+                        .executes(context -> {
+                            final Player player = getPlayerFromExecutor(context);
+                            final FinePosition position = context.getArgument("position", FinePositionResolver.class)
+                                    .resolve(context.getSource());
+                            final Location location = player.getLocation().set(position.x(), position.y(), position.z());
+                            player.teleport(location);
+                            UtilMessage.message(player, "core.prefix.teleport", "core.command.teleportposition.success",
+                                    Component.text(location.getX(), NamedTextColor.GREEN),
+                                    Component.text(location.getY(), NamedTextColor.GREEN),
+                                    Component.text(location.getZ(), NamedTextColor.GREEN));
+                            return Command.SINGLE_SUCCESS;
+                        }));
     }
 }

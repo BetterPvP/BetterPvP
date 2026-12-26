@@ -599,11 +599,11 @@ public class ClanEventListener extends ClanListener {
         this.clanManager.getRepository().deleteClanMember(clan, target);
         clan.getMembers().remove(target);
 
-        UtilMessage.message(player, "clans.prefix", "clans.command.clan.kick.success-self", Component.text(target.getName(), NamedTextColor.YELLOW));
+        UtilMessage.message(player, "clans.prefix", "clans.command.clan.kick.success-self", Component.text(target.getClientName(), NamedTextColor.YELLOW));
         clan.getMembers().forEach(member -> {
             Player clanPlayer = Bukkit.getPlayer(member.getUuid());
             if (clanPlayer != null) {
-                UtilMessage.message(clanPlayer, "clans.prefix", "clans.command.clan.kick.success-clan", Component.text(target.getName(), NamedTextColor.YELLOW));
+                UtilMessage.message(clanPlayer, "clans.prefix", "clans.command.clan.kick.success-clan", Component.text(target.getClientName(), NamedTextColor.YELLOW));
             }
         });
 

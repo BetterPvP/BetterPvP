@@ -11,8 +11,8 @@ import io.papermc.paper.command.brigadier.Commands;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.BrigadierClansCommand;
-import me.mykindos.betterpvp.clans.commands.arguments.BPvPClansArgumentTypes;
 import me.mykindos.betterpvp.clans.commands.arguments.exceptions.ClanArgumentException;
+import me.mykindos.betterpvp.clans.commands.arguments.types.clan.ClanArgument;
 import me.mykindos.betterpvp.clans.commands.commands.ClanBrigadierCommand;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
@@ -66,7 +66,7 @@ public class BrigadierSetDominanceCommand extends ClanBrigadierCommand {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> define() {
         return BrigadierNodes.literal(getName())
-                .then(Commands.argument("Target Clan", BPvPClansArgumentTypes.enemyClan())
+                .then(Commands.argument("Target Clan", enemyClan())
                         //do it by clan you are in
                         .then(Commands.argument("Dominance", DoubleArgumentType.doubleArg(-100.0, 100.0))
                                 .executes(context -> {
@@ -83,28 +83,32 @@ public class BrigadierSetDominanceCommand extends ClanBrigadierCommand {
     }
 
     private void applyNewDominance(Clan target, Clan origin, double newDominance) throws CommandSyntaxException {
-        //the clan the DOM will be applied to
-        final Clan applyClan = newDominance > 0 ? target : origin;
-        //the Clan the DOM will be zeroed to
-        final Clan zeroClan = newDominance > 0 ? origin : target;
+        // A clan's own entry holds its dominance over the other clan
+        final Clan gainingClan = newDominance > 0 ? origin : target;
+        final Clan losingClan = newDominance > 0 ? target : origin;
 
         final double actualDominance = Math.abs(newDominance);
 
-        final ClanEnemy applyClanEnemy = applyClan.getEnemy(zeroClan).orElseThrow(() -> ClanArgumentException.CLAN_NOT_ENEMY_OF_CLAN.create(applyClan, zeroClan));
-        final ClanEnemy zeroClanEnemy = zeroClan.getEnemy(applyClan).orElseThrow(() -> ClanArgumentException.CLAN_NOT_ENEMY_OF_CLAN.create(zeroClan, applyClan));
+        final ClanEnemy gainingEntry = gainingClan.getEnemy(losingClan).orElseThrow(() -> ClanArgumentException.CLAN_NOT_ENEMY_OF_CLAN.create(gainingClan, losingClan));
+        final ClanEnemy losingEntry = losingClan.getEnemy(gainingClan).orElseThrow(() -> ClanArgumentException.CLAN_NOT_ENEMY_OF_CLAN.create(losingClan, gainingClan));
 
-        applyClanEnemy.setDominance(actualDominance);
-        zeroClanEnemy.setDominance(0);
+        gainingEntry.setDominance(actualDominance);
+        losingEntry.setDominance(0);
 
-        clanManager.getRepository().updateDominance(applyClan, applyClanEnemy);
-        clanManager.getRepository().updateDominance(zeroClan, zeroClanEnemy);
+        clanManager.getRepository().updateDominance(gainingClan, gainingEntry);
+        clanManager.getRepository().updateDominance(losingClan, losingEntry);
 
-        zeroClan.messageClan("clans.command.clan.set-dominance.clan-notification", new Object[]{
-                Component.text(applyClan.getName(), NamedTextColor.RED), Component.text(actualDominance + "%", NamedTextColor.GREEN)}, null, true);
-        applyClan.messageClan("clans.command.clan.set-dominance.target-notification", new Object[]{
-                Component.text(zeroClan.getName(), NamedTextColor.RED), Component.text("-" + actualDominance + "%", NamedTextColor.RED)}, null, true);
-
+        gainingClan.messageClan("clans.command.clan.set-dominance.clan-notification", new Object[]{
+                Component.text(losingClan.getName(), NamedTextColor.RED), Component.text(actualDominance + "%", NamedTextColor.GREEN)}, null, true);
+        losingClan.messageClan("clans.command.clan.set-dominance.target-notification", new Object[]{
+                Component.text(gainingClan.getName(), NamedTextColor.RED), Component.text("-" + actualDominance + "%", NamedTextColor.RED)}, null, true);
     }
 
-
+    private ClanArgument enemyClan() {
+        return ClanArgument.ofRelation("Enemy Clan", clanManager, (origin, target) -> {
+            if (!origin.isEnemy(target)) {
+                throw ClanArgumentException.CLAN_NOT_ENEMY_OF_CLAN.create(origin, target);
+            }
+        });
+    }
 }

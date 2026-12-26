@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.BrigadierClansCommand;
 import me.mykindos.betterpvp.clans.clans.commands.subcommands.brigadier.BrigadierClanSubCommand;
 import me.mykindos.betterpvp.clans.clans.events.ClanEnemyEvent;
-import me.mykindos.betterpvp.clans.commands.arguments.BPvPClansArgumentTypes;
+import me.mykindos.betterpvp.clans.commands.arguments.types.clan.ClanArgument;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
@@ -69,7 +69,7 @@ public class BrigadierEnemyCommand extends BrigadierClanSubCommand {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> define() {
         return BrigadierNodes.literal(getName())
-                .then(Commands.argument("Enemyable Clan", BPvPClansArgumentTypes.enemyableClan())
+                .then(Commands.argument("Enemyable Clan", ClanArgument.ofRelation("Enemyable Clan", clanManager, clanManager::canEnemyThrow))
                         .executes(context -> {
                             final Clan target = context.getArgument("Enemyable Clan", Clan.class);
                             final Player player = getPlayerFromExecutor(context);

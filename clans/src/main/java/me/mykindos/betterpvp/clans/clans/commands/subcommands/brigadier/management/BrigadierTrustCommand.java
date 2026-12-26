@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.BrigadierClansCommand;
 import me.mykindos.betterpvp.clans.clans.commands.subcommands.brigadier.BrigadierClanSubCommand;
 import me.mykindos.betterpvp.clans.clans.events.ClanRequestTrustEvent;
-import me.mykindos.betterpvp.clans.commands.arguments.BPvPClansArgumentTypes;
+import me.mykindos.betterpvp.clans.commands.arguments.types.clan.ClanArgument;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
@@ -69,7 +69,7 @@ public class BrigadierTrustCommand extends BrigadierClanSubCommand {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> define() {
         return BrigadierNodes.literal(getName())
-                .then(Commands.argument("Trustable Clan", BPvPClansArgumentTypes.trustableClan())
+                .then(Commands.argument("Trustable Clan", ClanArgument.ofRelation("Trustable Clan", clanManager, clanManager::canTrustThrow))
                         .executes(context -> {
                             final Clan target = context.getArgument("Trustable Clan", Clan.class);
                             final Player player = getPlayerFromExecutor(context);

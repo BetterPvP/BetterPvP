@@ -8,7 +8,7 @@ customeffect:
   requiredRank: ADMIN
   enabled: true
 daily:
-  requiredRank: PLAYER
+  requiredRank: ADMIN
   enabled: true
 discord:
   requiredRank: PLAYER
@@ -86,10 +86,10 @@ vanish:
   requiredRank: ADMIN
   enabled: true
 broadcast:
-  requiredRank: ADMIN
+  requiredRank: MODERATOR
   enabled: true
 freeze:
-  requiredRank: ADMIN
+  requiredRank: MODERATOR
   enabled: true
 invsee:
   requiredRank: ADMIN
@@ -341,7 +341,7 @@ rewardstest:
   requiredRank: ADMIN
   enabled: true
 statsmenu:
-  requiredRank: ADMIN
+  requiredRank: PLAYER
   enabled: true
 balance:
   requiredRank: PLAYER

@@ -92,8 +92,6 @@ jobs:
       # Without the private modules, so the suite builds on any branch. Only the jars the image holds.
       - name: Build the plugins
         if: steps.store.outputs.ready == 'true'
-        env:
-          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
         run: ./gradlew clansJars :smoke-test:smokeTestClasses --console=plain
 
       - name: Stage the image
@@ -103,7 +101,8 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.PLUGIN_STORE_AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.PLUGIN_STORE_AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ vars.PLUGIN_STORE_REGION || 'us-east-2' }}
-          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
+          REPO_BRAUW_READ_USER: ${{ secrets.REPO_BRAUW_READ_USER }}
+          REPO_BRAUW_READ_PASSWORD: ${{ secrets.REPO_BRAUW_READ_PASSWORD }}
         run: docker/server/stage.sh "$RUNNER_TEMP/image"
 
       - name: Build the image

@@ -10,7 +10,7 @@ import me.mykindos.betterpvp.datapoint.Shape;
 @UtilityClass
 public class ArrivalDatapoints {
 
-    public static final DatapointType ARRIVAL = DatapointType.builder().id("arrival").name("Arrival point").group("General")
+    public static final DatapointType ARRIVAL = DatapointType.builder().id("arrival").name("Arrival point").group("General").icon("ender_eye").viewpoint(true)
             .shape(Shape.PERSPECTIVE).region(ArrivalPoints.DEFAULT_MARKER)
             .property(DatapointProperty.of("name", Kind.TEXT, "Name", "What this landing is called, for a destination that picks a fixed one")).build();
 }

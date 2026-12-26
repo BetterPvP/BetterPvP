@@ -12,11 +12,11 @@ import java.util.List;
 @UtilityClass
 public class ResidentDatapoints {
 
-    public static final DatapointType ROUTE = DatapointType.builder().id("route").name("Route").group("General")
+    public static final DatapointType ROUTE = DatapointType.builder().id("route").name("Route").group("General").icon("lead")
             .shape(Shape.PATH).region(Residents.ROUTE_POINT)
             .property(DatapointProperty.id("Names this route, so an NPC can walk it").require()).build();
 
-    public static final DatapointType NPC = DatapointType.builder().id("npc").person(true).name("NPC").group("General")
+    public static final DatapointType NPC = DatapointType.builder().id("npc").person(true).name("NPC").group("General").icon("villager_spawn_egg")
             .shape(Shape.PERSPECTIVE).region(Residents.RESIDENT_POINT)
             .property(DatapointProperty.of("name", Kind.TEXT, "Name", "Name shown on the nameplate").require())
             .property(DatapointProperty.of("skin", Kind.MODEL, "Skin", "Model its skin comes from. Without one it looks like a farmer"))
@@ -35,7 +35,7 @@ public class ResidentDatapoints {
                     "Walk the route exactly (direct), or find a way between its points (path)", "direct", "path").onlyWith("route"))
             .build();
 
-    public static final DatapointType SHOWN_ITEM = DatapointType.builder().id("shown_item").name("Shown item").group("General")
+    public static final DatapointType SHOWN_ITEM = DatapointType.builder().id("shown_item").name("Shown item").group("General").icon("item_frame")
             .shape(Shape.POINT).shape(Shape.PERSPECTIVE).region(Residents.DISPLAY_POINT)
             .property(DatapointProperty.pointingAt(NPC, "resident", "NPC", "Whose item this is").require())
             .property(DatapointProperty.of("item", Kind.MATERIAL, "Item", "Material shown here").require())

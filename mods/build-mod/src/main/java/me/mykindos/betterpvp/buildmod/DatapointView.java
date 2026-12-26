@@ -19,6 +19,7 @@ import net.minecraft.client.entity.ClientMannequin;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -41,6 +42,8 @@ final class DatapointView {
     private @Nullable ClientLevel level;
     /** The id of the one that the player aims at with the tools. */
     @Nullable String marked;
+    /** What the next click would place. */
+    private @Nullable Placed preview;
     /** Whether models are marked, and can be aimed at instead of datapoints. */
     boolean modelsShown;
     /** Stands in for everyone, one after the other. It isn't in the world, so nothing can touch it. */
@@ -77,6 +80,7 @@ final class DatapointView {
     void clear() {
         types.clear();
         datapoints.clear();
+        preview = null;
         level = null;
         figure = null;
     }
@@ -91,8 +95,9 @@ final class DatapointView {
                 .filter(placed -> placed.bounds.distanceToSqr(eye) < FURTHEST * FURTHEST).toList();
     }
 
-    Collection<DatapointType> getTypes() {
-        return types.values();
+    /** The types that a shape can have. */
+    List<DatapointType> typesFor(Shape shape) {
+        return types.values().stream().filter(type -> type.getShapes().contains(shape)).toList();
     }
 
     @Nullable DatapointType typeOf(Datapoint datapoint) {
@@ -162,9 +167,12 @@ final class DatapointView {
         }
     }
 
-    /** Draws a shape that isn't placed yet. */
-    void preview(Shape shape, List<Vec3> positions) {
-        draw(new Placed(new Datapoint(null, null, "", shape, positions.stream().map(at -> new Datapoint.Position(at.x, at.y, at.z)).toList(), 0, 0, Map.of())));
+    /** Draws one that isn't placed yet. Null for none. */
+    void preview(@Nullable Datapoint datapoint) {
+        preview = datapoint == null ? null : new Placed(datapoint);
+        if (preview != null) {
+            draw(preview);
+        }
     }
 
     int colorOf(Datapoint datapoint) {
@@ -184,12 +192,14 @@ final class DatapointView {
         switch (datapoint.getShape()) {
             case POINT, PERSPECTIVE -> {
                 // A person shows as a figure, which faces the right way by itself
-                if (isPerson(datapoint)) {
+                final boolean person = isPerson(datapoint);
+                if (person && datapoint.getId() != null) {
                     break;
                 }
-                final Vec3 from = placed.bounds.getCenter();
+                final AABB space = person ? personAt(placed.positions.getFirst()) : placed.bounds;
+                final Vec3 from = space.getCenter();
                 // The real model stands in its box
-                WorldMarks.box(placed.bounds, color, !hasModel(datapoint));
+                WorldMarks.box(space, color, !person && !hasModel(datapoint));
                 if (datapoint.getShape() == Shape.PERSPECTIVE) {
                     WorldMarks.arrow(from, from.add(Vec3.directionFromRotation(datapoint.getPitch(), datapoint.getYaw()).scale(1.2)), color);
                 }
@@ -254,24 +264,37 @@ final class DatapointView {
             // It can't be drawn without one
             figure.setId(Integer.MIN_VALUE);
         }
-        final EntityRenderDispatcher renderer = client.getEntityRenderDispatcher();
         final Vec3 camera = context.levelState().cameraRenderState.pos;
         for (Placed placed : near(camera)) {
             if (isPerson(placed.datapoint)) {
-                final Vec3 feet = placed.positions.getFirst();
-                figure.snapTo(feet, placed.datapoint.getYaw(), placed.datapoint.getPitch());
-                figure.setYBodyRot(placed.datapoint.getYaw());
-                figure.setYHeadRot(placed.datapoint.getYaw());
-                figure.setOldPosAndRot();
-                figure.yBodyRotO = figure.yBodyRot;
-                figure.yHeadRotO = figure.yHeadRot;
-                final EntityRenderState state = renderer.extractEntity(figure, 1);
-                renderer.submit(state, context.levelState().cameraRenderState, feet.x - camera.x, feet.y - camera.y, feet.z - camera.z,
-                        context.poseStack(), context.submitNodeCollector());
+                submitFigure(context, placed, false);
             }
+        }
+        if (preview != null && isPerson(preview.datapoint)) {
+            submitFigure(context, preview, true);
         }
         // A build can have hundreds of models
         WorldMarks.labels(context, near(camera).stream().filter(placed -> !isModel(placed) || placed.datapoint.getId().equals(marked)).map(this::label).toList());
+    }
+
+    private void submitFigure(LevelRenderContext context, Placed placed, boolean faint) {
+        final Vec3 camera = context.levelState().cameraRenderState.pos;
+        final Vec3 feet = placed.positions.getFirst();
+        figure.snapTo(feet, placed.datapoint.getYaw(), placed.datapoint.getPitch());
+        figure.setYBodyRot(placed.datapoint.getYaw());
+        figure.setYHeadRot(placed.datapoint.getYaw());
+        figure.setOldPosAndRot();
+        figure.yBodyRotO = figure.yBodyRot;
+        figure.yHeadRotO = figure.yHeadRot;
+        final EntityRenderDispatcher renderer = Minecraft.getInstance().getEntityRenderDispatcher();
+        final EntityRenderState state = renderer.extractEntity(figure, 1);
+        if (faint && state instanceof LivingEntityRenderState living) {
+            // The way a spectator sees someone who is invisible
+            living.isInvisible = true;
+            living.isInvisibleToPlayer = false;
+        }
+        renderer.submit(state, context.levelState().cameraRenderState, feet.x - camera.x, feet.y - camera.y, feet.z - camera.z,
+                context.poseStack(), context.submitNodeCollector());
     }
 
     /** Any server can send types, and a broken one would crash the game. */
@@ -290,6 +313,10 @@ final class DatapointView {
 
     private static boolean isFull(@Nullable List<?> list) {
         return list != null && list.stream().allMatch(Objects::nonNull);
+    }
+
+    private static AABB personAt(Vec3 feet) {
+        return AABB.ofSize(feet, 0.6, 0, 0.6).expandTowards(0, PERSON_HEIGHT, 0);
     }
 
     /** The blocks at both corners and everything between them. */
@@ -323,7 +350,7 @@ final class DatapointView {
         /** What can be aimed at. */
         private Stream<AABB> space(boolean person) {
             return switch (datapoint.getShape()) {
-                case POINT, PERSPECTIVE -> Stream.of(person ? AABB.ofSize(positions.getFirst(), 0.6, 0, 0.6).expandTowards(0, PERSON_HEIGHT, 0) : bounds);
+                case POINT, PERSPECTIVE -> Stream.of(person ? personAt(positions.getFirst()) : bounds);
                 case BOX, POLYGON -> IntStream.range(0, positions.size() / 2).mapToObj(index -> blocks(positions.get(index * 2), positions.get(index * 2 + 1)));
                 // A line is too thin to aim at, but its corners aren't
                 case PATH -> positions.stream().map(at -> AABB.ofSize(at, 0.6, 0.6, 0.6));

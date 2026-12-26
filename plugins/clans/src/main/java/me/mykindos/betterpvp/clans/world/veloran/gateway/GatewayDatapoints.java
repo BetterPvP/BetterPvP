@@ -10,13 +10,13 @@ import java.util.List;
 @UtilityClass
 public class GatewayDatapoints {
 
-    public static final DatapointType GATEWAY = DatapointType.builder().id("gateway").name("Gateway").group("Clans / Gateways")
+    public static final DatapointType GATEWAY = DatapointType.builder().id("gateway").name("Gateway").group("Gateways").icon("echo_shard")
             .shape(Shape.BOX).region(SunderedGate.REGION_NAME).build();
 
-    public static final DatapointType PORTAL = DatapointType.builder().id("gateway_portal").name("Gateway portal").group("Clans / Gateways")
+    public static final DatapointType PORTAL = DatapointType.builder().id("gateway_portal").name("Gateway portal").group("Gateways").icon("ender_eye")
             .shape(Shape.BOX).region(SunderedGate.PORTAL_NAME).build();
 
-    public static final DatapointType MARKER = DatapointType.builder().id("gateway_marker").name("Gateway portal centre").group("Clans / Gateways")
+    public static final DatapointType MARKER = DatapointType.builder().id("gateway_marker").name("Portal centre").group("Gateways").icon("ender_pearl")
             .shape(Shape.PERSPECTIVE).region(SunderedGate.PORTAL_MARKER_NAME).build();
 
     public static final List<DatapointType> ALL = List.of(GATEWAY, PORTAL, MARKER);

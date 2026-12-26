@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
 /** The bar with a slot for each shape and one for models, in the place of the hotbar. */
 @UtilityClass
@@ -65,7 +66,7 @@ class DatapointBar {
         graphics.centeredText(font, text, middle, y, PanelScreen.WHITE);
     }
 
-    static void extract(GuiGraphicsExtractor graphics, int chosen, Component label) {
+    static void extract(GuiGraphicsExtractor graphics, int chosen, Component label, ItemStack inHand) {
         final int wide = SLOTS * (SLOT + GAP) - GAP + APART;
         final int left = (graphics.guiWidth() - wide) / 2;
         final int top = graphics.guiHeight() - HEIGHT - 3;
@@ -81,5 +82,8 @@ class DatapointBar {
         // Health and food show above the bar in survival
         final int labelY = Minecraft.getInstance().gameMode.canHurtPlayer() ? top - 35 : top - 16;
         label(graphics, label.getString(), graphics.guiWidth() / 2, labelY);
+        if (!inHand.isEmpty()) {
+            graphics.fakeItem(inHand, graphics.guiWidth() / 2 - Minecraft.getInstance().font.width(label) / 2 - 23, labelY - 5);
+        }
     }
 }

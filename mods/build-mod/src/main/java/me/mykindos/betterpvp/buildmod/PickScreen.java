@@ -22,21 +22,16 @@ final class PickScreen extends PanelScreen {
     private final Screen parent;
     private final Component hint;
     private final Function<String, List<PickList.Line>> lines;
-    /** A button beside Back. */
-    private final @Nullable Component other;
-    private final @Nullable Runnable pickOther;
     /** Shown under the list. */
     @Nullable Component foot;
     private EditBox search;
     private PickList list;
 
-    PickScreen(Screen parent, Component title, Component hint, Function<String, List<PickList.Line>> lines, @Nullable Component other, @Nullable Runnable pickOther) {
+    PickScreen(Screen parent, Component title, Component hint, Function<String, List<PickList.Line>> lines) {
         super(title, 338, 312);
         this.parent = parent;
         this.hint = hint;
         this.lines = lines;
-        this.other = other;
-        this.pickOther = pickOther;
     }
 
     @Override
@@ -59,11 +54,7 @@ final class PickScreen extends PanelScreen {
         list = new PickList(minecraft, x, first + ROW + GAP, inside, last - first - ROW - 2 * GAP - 14);
         addRenderableWidget(search);
         addRenderableWidget(list);
-        final int wide = other == null ? inside : (inside - GAP) / 2;
-        if (other != null) {
-            addRenderableWidget(Button.builder(other, button -> pickOther.run()).bounds(x, last, wide, ROW).build());
-        }
-        addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.back"), button -> onClose()).bounds(x + inside - wide, last, wide, ROW).build());
+        addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.back"), button -> onClose()).bounds(x, last, inside, ROW).build());
         show();
     }
 

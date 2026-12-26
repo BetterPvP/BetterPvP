@@ -17,8 +17,10 @@ public class DatapointType {
     String id;
     /** What builders call it. */
     String name;
-    /** Where it belongs, such as {@code Clans / Ships}. Builders can search on it. */
+    /** Where it belongs, such as {@code Ships}. Builders see its types together, and can search on it. */
     String group;
+    /** The item that builders know it by. */
+    @Nullable String icon;
     /** How it can be drawn, the usual way first. */
     @Singular List<Shape> shapes;
     /** The name it is saved with, or what that name starts with when a property holds the rest. */
@@ -29,6 +31,8 @@ public class DatapointType {
     @Nullable String mark;
     /** Whether someone stands there in the game. Builders see a figure in their place. */
     boolean person;
+    /** Set when it is about what a player sees from there, so a builder places it where they stand and look. */
+    boolean viewpoint;
     @Singular List<DatapointProperty> properties;
 
     /** Whether a saved datapoint is of this type. Spaces around its name don't count, as the minigames ignore them. */

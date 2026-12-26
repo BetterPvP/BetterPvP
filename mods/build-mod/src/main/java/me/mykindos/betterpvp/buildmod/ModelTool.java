@@ -88,9 +88,17 @@ final class ModelTool {
 
     /** Takes a new one of what they looked at. */
     void choose(Minecraft client, DatapointDraft draft) {
-        // It starts out facing them
-        take(draft, Math.round((client.player.getYRot() + 180) / FACING) * FACING);
+        take(draft, facing(client));
         client.gui.setScreen(null);
+    }
+
+    /** What is placed starts out facing them. */
+    static float facing(Minecraft client) {
+        return wrap(Math.round((client.player.getYRot() + 180) / FACING) * FACING);
+    }
+
+    static float turn(float yaw, int steps) {
+        return wrap(yaw + steps * TURN);
     }
 
     static float wrap(float degrees) {
@@ -153,12 +161,12 @@ final class ModelTool {
         if (isSizing(client)) {
             resize(hand.getProperties(), steps);
         } else {
-            yaw = wrap(yaw + steps * TURN);
+            yaw = turn(yaw, steps);
         }
     }
 
     /** On a quarter of a block, and on the surface that is aimed at. Empty in the air. */
-    private static Optional<Datapoint.Position> spot(Minecraft client) {
+    static Optional<Datapoint.Position> spot(Minecraft client) {
         if (!(client.player.pick(REACH, 1, false) instanceof BlockHitResult hit) || hit.getType() == HitResult.Type.MISS) {
             return Optional.empty();
         }

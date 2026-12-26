@@ -27,11 +27,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** Reads and writes the files in the folder of a world that hold its datapoints. */
+/** Reads and writes the files in the folder of a world that hold its datapoints and what it is. */
 @UtilityClass
 public class DatapointFiles {
 
     public static final String DATAPOINTS = "dataPoints.json";
+    public static final String METADATA = "metadata.json";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DatapointFiles.class);
     private static final TypeReference<List<Region>> REGIONS = new TypeReference<>() {
@@ -99,6 +100,11 @@ public class DatapointFiles {
         final Path written = world.resolve("new-" + DATAPOINTS);
         STRICT.writerFor(REGIONS).writeValue(written.toFile(), datapoints);
         Files.move(written, world.resolve(DATAPOINTS), StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /** @throws IOException when the file is broken */
+    public static MapMetadata readMetadata(InputStream file) throws IOException {
+        return LENIENT.readValue(file, MapMetadata.class);
     }
 
     private static final class UnknownFields extends DeserializationProblemHandler {

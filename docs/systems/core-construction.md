@@ -201,4 +201,4 @@ Hand players a blueprint with `BlueprintSessions.blueprintFor` or `blueprintToMo
 - Demolish removes the structure before it drops contents, so a `StructureContents` sees the holding without it.
 - `ConstructionAction.ADVANCE` and `JobKind.ADVANCE` read `UPGRADE` from old records, stage reads `version`, and a job's `targetStage` reads `targetVersion`.
 - `PlacedStructure.unread` holds what a record has that nothing reads, such as the upgrades it was given, and writes it
-  back. A saved `FIT_UPGRADE` job is set aside there as `upgradeJob`, which leaves the structure without a job.
+  back. A saved `FIT_UPGRADE` job is kept in `upgradeJob`, which leaves the structure without a job.

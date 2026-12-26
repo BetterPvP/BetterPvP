@@ -3,11 +3,14 @@ package me.mykindos.betterpvp.core.world.construction;
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonGetter;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
@@ -33,6 +36,9 @@ public class PlacedStructure {
     private StructurePosition position;
     private StructureCondition condition;
     private @Nullable Job job;
+    /** A saved job that was fitting an upgrade. Nothing runs it, so the structure is free. */
+    @Getter(AccessLevel.NONE)
+    private @Nullable JsonNode upgradeJob;
     /** When it was last knocked out, which is when one that repairs itself starts doing so. */
     private @Nullable Long disabledAt;
     /** What its containers hold, by {@link StructureStorage} slot. Null when they are all empty. */
@@ -59,14 +65,25 @@ public class PlacedStructure {
         unread.put(name, value);
     }
 
-    /** Reads its job, setting aside one that was fitting an upgrade so the structure is free. */
     @JsonSetter("job")
     void readJob(@NotNull JsonNode saved) throws JsonProcessingException {
         if ("FIT_UPGRADE".equals(saved.path("kind").asText())) {
-            unread.put("upgradeJob", saved);
+            upgradeJob = saved;
         } else {
             job = SiteStorage.MAPPER.treeToValue(saved, Job.class);
         }
+    }
+
+    /** Writes a job that was fitting an upgrade back where it was read from, until another job takes its place. */
+    @JsonGetter("job")
+    @Nullable Object writeJob() {
+        return job == null ? upgradeJob : job;
+    }
+
+    @JsonGetter("upgradeJob")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable JsonNode writeUpgradeJob() {
+        return job == null ? null : upgradeJob;
     }
 
     public @NotNull StructureStatus status(long now) {

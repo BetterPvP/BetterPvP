@@ -93,7 +93,7 @@ class SavedCampTest {
         }
         final JsonNode workshop = after.at("/holding/structures/0");
         assertEquals(before.at("/holding/structures/0/upgrades"), workshop.get("upgrades"));
-        assertEquals(before.at("/holding/structures/0/job"), workshop.get("upgradeJob"));
+        assertEquals(before.at("/holding/structures/0/job"), workshop.get("job"));
     }
 
     @Test

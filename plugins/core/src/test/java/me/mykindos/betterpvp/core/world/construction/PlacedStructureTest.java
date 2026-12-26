@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.world.construction;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -172,7 +173,15 @@ class PlacedStructureTest {
         assertEquals(StructureStatus.ACTIVE, read.status(0));
         final PlacedStructure again = mapper.readValue(mapper.writeValueAsString(read), PlacedStructure.class);
         assertNull(again.getJob());
-        assertEquals(mapper.readTree(saved).get("job"), mapper.valueToTree(again).get("upgradeJob"));
+        final JsonNode upgradeJob = mapper.readTree(saved).get("job");
+        final JsonNode free = mapper.valueToTree(again);
+        assertEquals(upgradeJob, free.get("job"), "written where it was read from");
+        assertFalse(free.has("upgradeJob"));
+
+        again.setJob(job(JobKind.ADVANCE));
+        final PlacedStructure advancing = mapper.readValue(mapper.writeValueAsString(again), PlacedStructure.class);
+        assertEquals(JobKind.ADVANCE, advancing.getJob().getKind());
+        assertEquals(upgradeJob, mapper.valueToTree(advancing).get("upgradeJob"), "kept beside the job that runs");
     }
 
     @Test

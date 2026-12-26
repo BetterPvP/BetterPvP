@@ -92,8 +92,6 @@ jobs:
       # Without the private modules, so the suite builds on any branch. Only the jars the image holds.
       - name: Build the plugins
         if: steps.store.outputs.ready == 'true'
-        env:
-          GOLEM_PACKAGES_TOKEN: ${{ secrets.GOLEM_PACKAGES_TOKEN }}
         run: ./gradlew clansJars :smoke-test:smokeTestClasses --console=plain
 
       - name: Stage the image

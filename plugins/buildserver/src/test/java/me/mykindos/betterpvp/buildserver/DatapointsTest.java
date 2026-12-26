@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
@@ -472,24 +473,40 @@ class DatapointsTest {
     @Test
     @DisplayName("aren't placed while a builder only aims a model, which ends when they leave")
     void aiming() {
-        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer", "size", "2.0", "skin", ""))));
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer", "size", "2.0", "skin", "")), 0));
         final Marker aimed = PlacedModel.aimedBy(mira).orElseThrow();
         assertEquals(PlacedModel.builder().model("skin_farmer").size(2).build(), PlacedModel.of(aimed).orElseThrow());
         assertEquals(-45, aimed.getYaw());
         assertTrue(mira.getWorld().getEntitiesByClass(Marker.class).isEmpty());
 
-        say(mira, new AimModel(model(null, Map.of("model", "lamp"))));
+        say(mira, new AimModel(model(null, Map.of("model", "lamp")), 0));
         assertTrue(PlacedModel.aimedBy(mira).isEmpty());
-        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer"))));
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer")), 0));
         mira.teleport(server.getWorlds().getFirst().getSpawnLocation());
         assertTrue(PlacedModel.aimedBy(mira).isEmpty());
-        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer"))));
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer")), 0));
         assertTrue(PlacedModel.aimedBy(mira).isEmpty());
     }
 
     @Test
-    @DisplayName("tell which animations they have")
-    void animations() {
+    @DisplayName("show to one builder who only looks at them, with the animations they have")
+    void previews() {
+        final PlacedModel dancing = PlacedModel.builder().model("skin_farmer").animation("dance").build();
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer", "animation", "dance")), 2.5));
+        final Marker looked = PlacedModel.aimedBy(mira).orElseThrow();
+        assertEquals(dancing, PlacedModel.of(looked).orElseThrow());
+        assertEquals(Optional.of(2.5), PlacedModel.roomOf(looked));
+        assertTrue(PlacedModel.aimedBy(theo).isEmpty());
+        assertTrue(mira.getWorld().getEntitiesByClass(Marker.class).isEmpty());
+
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer")), 0));
+        assertTrue(PlacedModel.aimedBy(mira).flatMap(PlacedModel::roomOf).isEmpty());
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer")), 5000));
+        assertTrue(PlacedModel.aimedBy(mira).isEmpty());
+        say(mira, new AimModel(model(null, Map.of("model", "skin_farmer")), 2.5));
+        say(mira, new AimModel(null, 0));
+        assertTrue(PlacedModel.aimedBy(mira).isEmpty());
+
         say(mira, new FindAnimations("skin_farmer"));
         assertEquals(new ModelAnimations("skin_farmer", List.of()), toMira.getLast());
         me.mykindos.betterpvp.placedmodel.ModelAnimations.set(plugin, Map.of("skin_farmer", List.of("dance", "idle")));

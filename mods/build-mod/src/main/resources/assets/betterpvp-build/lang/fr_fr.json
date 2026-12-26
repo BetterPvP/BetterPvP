@@ -115,5 +115,9 @@
   "betterpvp-build.pick.model": "Choisir un modèle",
   "betterpvp-build.bar.model": "Molette : tourner, avec Maj : taille",
   "betterpvp-build.pick.models": "Tous les modèles",
-  "betterpvp-build.shape.model": "Modèle"
+  "betterpvp-build.shape.model": "Modèle",
+  "betterpvp-build.models.place": "Placer",
+  "betterpvp-build.models.animations": "Animations",
+  "betterpvp-build.models.still": "Aucune animation",
+  "betterpvp-build.models.turn": "Glissez ou faites défiler pour le tourner"
 }

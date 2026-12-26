@@ -14,9 +14,12 @@ import org.jetbrains.annotations.Nullable;
 abstract class IronList<R extends IronList<R>.Row> extends ObjectSelectionList<R> {
 
     static final int ROW = 24;
+    /** Above the first row and under the last. */
+    static final int MARGIN = 4;
     private static final int SCROLLBAR = 6;
     private static final int ROW_FILL = 0xFF231C1A;
     private static final int HOVER_FILL = 0xFF4A1A0C;
+    private static final int CHOSEN_FILL = 0xFF7A3212;
     private static final int HOVER_EDGE = 0xFFBE652C;
 
     /** Shown in the middle. Null when there are rows, or while the server hasn't answered. */
@@ -72,6 +75,11 @@ abstract class IronList<R extends IronList<R>.Row> extends ObjectSelectionList<R
 
         abstract void use();
 
+        /** Whether it stays lit, since it is what was picked. */
+        boolean isChosen() {
+            return false;
+        }
+
         /** A heading has no box around it. */
         boolean isBoxed() {
             return true;
@@ -82,12 +90,12 @@ abstract class IronList<R extends IronList<R>.Row> extends ObjectSelectionList<R
 
         @Override
         public final void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
-            final boolean marked = isUsable() && (hovered || IronList.this.isFocused() && getSelected() == this);
+            final boolean marked = isUsable() && (isChosen() || hovered || IronList.this.isFocused() && getSelected() == this);
             final int right = getX() + getWidth();
             final int bottom = getY() + ROW - 3;
             if (isBoxed()) {
-                graphics.fill(getX(), getY(), right, bottom, marked ? HOVER_EDGE : PanelScreen.EDGE);
-                graphics.fill(getX() + 1, getY() + 1, right - 1, bottom - 1, marked ? HOVER_FILL : ROW_FILL);
+                graphics.fill(getX(), getY(), right, bottom, isChosen() ? PanelScreen.ORANGE : marked ? HOVER_EDGE : PanelScreen.EDGE);
+                graphics.fill(getX() + 1, getY() + 1, right - 1, bottom - 1, isChosen() ? CHOSEN_FILL : marked ? HOVER_FILL : ROW_FILL);
             }
             // Capitals are 7 high
             extractInside(graphics, right, getY() + (ROW - 3 - 7) / 2, marked, mouseX);

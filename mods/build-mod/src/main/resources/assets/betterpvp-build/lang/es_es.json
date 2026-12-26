@@ -115,5 +115,9 @@
   "betterpvp-build.pick.model": "Elige un modelo",
   "betterpvp-build.bar.model": "Rueda: girar, con Mayús: tamaño",
   "betterpvp-build.pick.models": "Todos los modelos",
-  "betterpvp-build.shape.model": "Modelo"
+  "betterpvp-build.shape.model": "Modelo",
+  "betterpvp-build.models.place": "Colocar",
+  "betterpvp-build.models.animations": "Animaciones",
+  "betterpvp-build.models.still": "Sin animaciones",
+  "betterpvp-build.models.turn": "Arrastra o usa la rueda para girarlo"
 }

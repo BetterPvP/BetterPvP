@@ -36,6 +36,7 @@ public class PlacedModel {
     private static final NamespacedKey SIZE = key("size");
     private static final NamespacedKey COLOR = key("color");
     private static final NamespacedKey ANIMATION = key("animation");
+    private static final NamespacedKey ROOM = key("room");
 
     /** The name of the datapoint that a model is in a structure file. Its place and direction are those of the model. */
     public static final String DATAPOINT = "placed_model";
@@ -96,11 +97,23 @@ public class PlacedModel {
         player.setMetadata(AIMED, new FixedMetadataValue(plugin, unplaced(at)));
     }
 
+    /** Shows it to one player alone with its middle at a place, as large as fits in so many blocks. */
+    public void preview(Plugin plugin, Player player, Location middle, double room) {
+        final Marker marker = unplaced(middle);
+        marker.getPersistentDataContainer().set(ROOM, PersistentDataType.DOUBLE, room);
+        player.setMetadata(AIMED, new FixedMetadataValue(plugin, marker));
+    }
+
+    /** How many blocks a model that is only looked at has to fit in. Empty for one that is about to be placed. */
+    public static Optional<Double> roomOf(Marker marker) {
+        return Optional.ofNullable(marker.getPersistentDataContainer().get(ROOM, PersistentDataType.DOUBLE));
+    }
+
     public static void stopAiming(Plugin plugin, Player player) {
         player.removeMetadata(AIMED, plugin);
     }
 
-    /** The marker of the model that a player is about to place. */
+    /** The marker of the model that a player is about to place, or looks at. */
     public static Optional<Marker> aimedBy(Player player) {
         return player.getMetadata(AIMED).stream().findFirst().map(value -> (Marker) value.value());
     }

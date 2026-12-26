@@ -115,5 +115,9 @@
   "betterpvp-build.pick.model": "모델 선택",
   "betterpvp-build.bar.model": "휠로 회전, Shift로 크기 조절",
   "betterpvp-build.pick.models": "모든 모델",
-  "betterpvp-build.shape.model": "모델"
+  "betterpvp-build.shape.model": "모델",
+  "betterpvp-build.models.place": "배치",
+  "betterpvp-build.models.animations": "애니메이션",
+  "betterpvp-build.models.still": "애니메이션 없음",
+  "betterpvp-build.models.turn": "드래그하거나 스크롤해 회전"
 }

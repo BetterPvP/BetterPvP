@@ -1,12 +1,9 @@
 package me.mykindos.betterpvp.buildmod;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import me.mykindos.betterpvp.buildmod.protocol.AimModel;
 import me.mykindos.betterpvp.buildmod.protocol.Datapoint;
@@ -34,13 +31,16 @@ final class ModelTool {
     private static final int REST = 10;
     private static final float SMALLEST = 0.1F;
     private static final float LARGEST = 16;
+    private static final AimModel NOTHING = new AimModel(null, 0);
 
     private final DatapointTools tools;
     /** The model to place. Null when a click would remove one instead. */
     private @Nullable DatapointDraft hand;
     private float yaw;
     /** What the server was last told to show. */
-    private @Nullable Datapoint aimed;
+    private AimModel aimed = NOTHING;
+    /** The model that the list opens with. */
+    @Nullable String looked;
     /** How many ticks a click does nothing, so that a double click doesn't remove what just moved. */
     private int rest;
     /** Whether they know how to turn it. */
@@ -69,42 +69,22 @@ final class ModelTool {
         return turned ? holding : Component.translatable("betterpvp-build.bar.model");
     }
 
-    /** The list of every model, with those that stand nearby first. */
     void pick(Minecraft client) {
         final DatapointType type = tools.getView().typeOf(Datapoint.MODEL);
-        if (type == null) {
-            return;
+        if (type != null) {
+            tools.forgetChoices();
+            client.gui.setScreen(new ModelScreen(tools, this, type, looked));
         }
-        tools.forgetChoices();
-        client.gui.setScreen(new PickScreen(null, Component.translatable("betterpvp-build.pick.model"), Component.translatable("betterpvp-build.builds.search"), search -> {
-            final List<PickList.Line> lines = new ArrayList<>();
-            final List<String> near = tools.getView().valuesOf(Datapoint.MODEL, "model").stream().filter(name -> DatapointPicks.matches(name, search)).toList();
-            final List<String> all = tools.choices(type, type.property("model"), search).getValues();
-            Stream.of("pick.used", "pick.models").forEach(heading -> {
-                final List<String> names = heading.equals("pick.used") ? near : all.stream().filter(name -> !near.contains(name)).toList();
-                if (!names.isEmpty()) {
-                    lines.add(PickList.Line.heading(heading));
-                    names.forEach(name -> lines.add(new PickList.Line(name, "", () -> choose(client, type, name))));
-                }
-            });
-            if (lines.isEmpty() && !search.isEmpty()) {
-                // The server takes any name while it can't read the asset store
-                lines.add(new PickList.Line(search, "", () -> choose(client, type, search)));
-            }
-            return lines;
-        }, null, null));
     }
 
-    private void choose(Minecraft client, DatapointType type, String name) {
-        final DatapointDraft draft = new DatapointDraft(Shape.PERSPECTIVE);
-        draft.become(type);
-        draft.getProperties().put("model", name);
+    /** Takes a new one of what they looked at. */
+    void choose(Minecraft client, DatapointDraft draft) {
         // It starts out facing them
         take(draft, Math.round((client.player.getYRot() + 180) / FACING) * FACING);
         client.gui.setScreen(null);
     }
 
-    private static float wrap(float degrees) {
+    static float wrap(float degrees) {
         return ((degrees % 360) + 360) % 360;
     }
 
@@ -169,18 +149,23 @@ final class ModelTool {
     /** Lets the server show what is aimed. */
     void tick(Minecraft client, boolean isChosen) {
         rest = Math.max(0, rest - 1);
-        final Datapoint model = !isChosen || hand == null ? null : spot(client).map(at -> {
-            hand.place(List.of(at), yaw, 0);
-            return hand.toMessage();
-        }).orElse(null);
-        if (!Objects.equals(model, aimed)) {
+        final AimModel model = !isChosen ? NOTHING : client.gui.screen() instanceof ModelScreen screen ? screen.preview() : aim(client);
+        if (!model.equals(aimed)) {
             aimed = model;
-            ClientPlayNetworking.send(BuildPayload.of(new AimModel(model)));
+            ClientPlayNetworking.send(BuildPayload.of(model));
         }
+    }
+
+    private AimModel aim(Minecraft client) {
+        return hand == null ? NOTHING : spot(client).map(at -> {
+            hand.place(List.of(at), yaw, 0);
+            return new AimModel(hand.toMessage(), 0);
+        }).orElse(NOTHING);
     }
 
     void clear() {
         hand = null;
-        aimed = null;
+        aimed = NOTHING;
+        looked = null;
     }
 }

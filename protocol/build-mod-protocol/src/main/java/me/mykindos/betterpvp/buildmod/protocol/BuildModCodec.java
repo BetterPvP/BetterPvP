@@ -24,6 +24,8 @@ public final class BuildModCodec {
             Map.entry("find-builds", FindBuilds.class),
             Map.entry("build-page", BuildPage.class),
             Map.entry("enter-build", EnterBuild.class),
+            Map.entry("find-picture", FindPicture.class),
+            Map.entry("build-picture", BuildPicture.class),
             Map.entry("create-build", CreateBuild.class),
             Map.entry("start-upload", StartUpload.class),
             Map.entry("upload-status", UploadStatus.class),

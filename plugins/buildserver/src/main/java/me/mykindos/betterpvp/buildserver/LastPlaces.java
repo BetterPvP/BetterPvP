@@ -19,7 +19,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 
-/** Where each player was last, so a builder comes back to it on the next build server too. */
+/** Where each player was last, so a builder comes back to it on the next build server too. The {@link BuildRecords} are saved with it. */
 @Singleton
 class LastPlaces {
 
@@ -27,6 +27,7 @@ class LastPlaces {
 
     private final Executor main;
     private final Path folder;
+    private final BuildRecords records;
     @Getter
     private final SavedFolder saved;
     private final Gson gson = new Gson();
@@ -34,11 +35,15 @@ class LastPlaces {
     private boolean changed;
 
     @Inject
-    LastPlaces(BuildServerPlugin plugin, BuildStore store) {
+    LastPlaces(BuildServerPlugin plugin, BuildStore store, BuildRecords records) {
+        this.records = records;
         this.main = plugin.getServer().getScheduler().getMainThreadExecutor(plugin);
         this.folder = plugin.getDataPath().resolve(ENTRY);
         this.saved = new SavedFolder(ENTRY, folder, this::write, store, main, plugin.getSLF4JLogger());
-        this.places = store.load(ENTRY, folder).thenApply(found -> found ? read() : new HashMap<>());
+        this.places = store.load(ENTRY, folder).thenApply(found -> found ? readRecords() : Map.<String, BuildRecords.Entry>of()).thenApplyAsync(saved -> {
+            records.add(saved);
+            return Files.exists(file()) ? read() : new HashMap<>();
+        }, main);
         places.exceptionally(error -> {
             plugin.getSLF4JLogger().error("Could not read where builders were last", error);
             return null;
@@ -63,8 +68,12 @@ class LastPlaces {
     }
 
     private boolean write() throws IOException {
-        if (!changed) {
+        if (!isRead()) {
             return false;
+        }
+        final boolean recorded = records.write(folder);
+        if (!changed) {
+            return recorded;
         }
         Files.createDirectories(folder);
         Files.writeString(file(), gson.toJson(places.join()));
@@ -74,6 +83,14 @@ class LastPlaces {
 
     private boolean isRead() {
         return places.isDone() && !places.isCompletedExceptionally();
+    }
+
+    private Map<String, BuildRecords.Entry> readRecords() {
+        try {
+            return records.read(folder);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private Map<UUID, Place> read() {

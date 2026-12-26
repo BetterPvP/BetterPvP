@@ -41,10 +41,18 @@ can follow gets a warning. One that this Minecraft, Fabric or Fabric API can't s
 old one, since Windows keeps that locked, and Fabric starts the newest of the two. The mod deletes the old one on the next start.
 
 The Builds button is a `Press` that `ModMessages` answers with `OpenScreen`. The screen asks for the builds with
-`FindBuilds`, which holds the search, and gets 50 at a time in a `BuildPage`. It shows a row for every match at once and asks
-for another page when one of its rows scrolls into view. A set of structures has an icon of its own. Picking one sends `EnterBuild`, which does the same as
+`FindBuilds`, which holds the search, and gets 50 at a time in a `BuildPage`. The search finds names and
+the people who are in a build. What is live comes first, and then what a builder was in last. `BuildGrid` has a cell for every match
+at once and asks for another page when one of its cells scrolls into view. Picking one sends `EnterBuild`, which does the same as
 `/builds open`. New build sends `CreateBuild` with the name and the build to copy, if any. Buttons get their text from the
 server, and the screens have their own language files.
+
+A cell shows a picture of the build, or a block without one. `BuildCamera` takes it when a builder opens the escape menu or the chat
+in a build, at most every 5 seconds, since every way out goes through one of them and afterwards it is too late. The menus and the
+mod's own boxes aren't in it. The mod makes a JPEG of at most 23 KB of it, which fits in one message (`BuildPicture`). The server keeps the
+newest one of each build in `BuildRecords`, with when it was last opened. `LastPlaces` saves those in the store in the same folder as
+where builders were last, so they need no snapshots of their own. The mod asks for a picture with `FindPicture` once its cell shows
+(`BuildAlbum`).
 
 ## Uploads
 

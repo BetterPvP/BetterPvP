@@ -18,6 +18,7 @@ final class NewBuildScreen extends PanelScreen {
     private static final int LABEL = 12;
     private static final int LONGEST_NAME = 32;
 
+    private final BuildAlbum album;
     private final @Nullable Screen parent;
     /** The build or uploaded world the player is in. */
     private final @Nullable String here;
@@ -26,8 +27,9 @@ final class NewBuildScreen extends PanelScreen {
     private final String suggestion;
     private EditBox name;
 
-    NewBuildScreen(@Nullable Screen parent, @Nullable String here, @Nullable String from, String suggestion) {
+    NewBuildScreen(BuildAlbum album, @Nullable Screen parent, @Nullable String here, @Nullable String from, String suggestion) {
         super(Component.translatable("betterpvp-build.new.title"), 260, 158);
+        this.album = album;
         this.parent = parent;
         this.here = here;
         this.from = from;
@@ -63,7 +65,7 @@ final class NewBuildScreen extends PanelScreen {
                 fromHere, () -> start(here))).active = here != null;
         addRenderableWidget(new ChoiceButton(x + inside - third, choices, third, ROW,
                 fromOther ? Component.literal(from) : Component.translatable("betterpvp-build.new.copy"),
-                fromOther, () -> minecraft.gui.setScreen(BuildsScreen.toPick(this, picked -> from = picked))));
+                fromOther, () -> minecraft.gui.setScreen(BuildsScreen.toPick(album, this, picked -> from = picked))));
 
         addRenderableWidget(create);
         addRenderableWidget(Button.builder(Component.translatable("betterpvp-build.cancel"), button -> onClose())

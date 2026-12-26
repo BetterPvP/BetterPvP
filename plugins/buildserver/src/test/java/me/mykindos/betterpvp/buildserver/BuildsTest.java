@@ -26,9 +26,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import me.mykindos.betterpvp.buildmod.protocol.BuildModCodec;
 import me.mykindos.betterpvp.buildmod.protocol.BuildPage;
+import me.mykindos.betterpvp.buildmod.protocol.BuildPicture;
 import me.mykindos.betterpvp.buildmod.protocol.CreateBuild;
 import me.mykindos.betterpvp.buildmod.protocol.EnterBuild;
 import me.mykindos.betterpvp.buildmod.protocol.FindBuilds;
+import me.mykindos.betterpvp.buildmod.protocol.FindPicture;
 import me.mykindos.betterpvp.buildmod.protocol.OpenScreen;
 import me.mykindos.betterpvp.buildmod.protocol.Press;
 import me.mykindos.betterpvp.structure.SchematicFormat;
@@ -64,7 +66,7 @@ class BuildsTest {
 
     private static final int MINUTE = 60 * 20;
     /** In every list, since there is always a build for a set of structures. */
-    private static final BuildPage.Build CAMP_STRUCTURES = new BuildPage.Build("Camp structures", List.of(), false, false, true);
+    private static final BuildPage.Build CAMP_STRUCTURES = new BuildPage.Build("Camp structures", List.of(), false, true, 0);
 
     @TempDir
     private Path storeFolder;
@@ -183,16 +185,53 @@ class BuildsTest {
         final BuildPage first = (BuildPage) ask(mira, sent, new FindBuilds("Tower", 0));
         assertEquals(60, first.getTotal());
         assertEquals(50, first.getBuilds().size());
-        assertEquals(new BuildPage.Build("tower-10", List.of(), false, false, false), first.getBuilds().getFirst());
+        assertEquals(new BuildPage.Build("tower-69", List.of("Mira"), false, false, 0), first.getBuilds().getFirst());
         final BuildPage second = (BuildPage) ask(mira, sent, new FindBuilds("Tower", 50));
         assertEquals(10, second.getBuilds().size());
-        assertEquals(new BuildPage.Build("tower-69", List.of("Mira"), false, false, false), second.getBuilds().getLast());
+        assertEquals(new BuildPage.Build("tower-10", List.of(), false, false, 0), second.getBuilds().getLast());
+        assertEquals(List.of("tower-69"), names((BuildPage) ask(mira, sent, new FindBuilds("mir", 0))));
 
         ask(mira, sent, new EnterBuild("castle"));
         assertEquals("castle", BuildNames.of(mira.getWorld()).orElseThrow());
 
         mira.addAttachment(plugin, Builders.PERMISSION, false);
         assertNull(ask(mira, sent, new FindBuilds("", 0)));
+    }
+
+    private static List<String> names(BuildPage page) {
+        return page.getBuilds().stream().map(BuildPage.Build::getName).toList();
+    }
+
+    @Test
+    @DisplayName("the newest picture of a build is kept, and the next build server has it and the order too")
+    void keepsPictures() {
+        final List<Object> sent = new ArrayList<>();
+        final PlayerMock mira = join("Mira", sent);
+        final byte[] old = {(byte) 0xFF, (byte) 0xD8, 1, 1};
+        final byte[] newest = {(byte) 0xFF, (byte) 0xD8, 2, 2};
+        // Nobody is in a build
+        ask(mira, sent, BuildPicture.of(null, 0, old));
+        builds(mira, "new castle");
+        ask(mira, sent, BuildPicture.of(null, 0, old));
+        ask(mira, sent, BuildPicture.of(null, 0, newest));
+        ask(mira, sent, BuildPicture.of(null, 0, new byte[]{1, 2, 3, 4}));
+        ask(mira, sent, BuildPicture.of(null, 0, new byte[BuildPicture.MOST_BYTES + 3]));
+        builds(mira, "new Tower, 2.");
+        assertNull(ask(mira, sent, new FindPicture("Tower, 2.")));
+
+        restart();
+        final PlayerMock theo = join("Theo", sent);
+        final BuildPage page = (BuildPage) ask(theo, sent, new FindBuilds("", 0));
+        assertEquals(List.of("Tower, 2.", "castle", "Camp structures"), names(page));
+        final long taken = page.getBuilds().get(1).getPictured();
+        assertEquals(BuildPicture.of("castle", taken, newest), ask(theo, sent, new FindPicture("castle")));
+
+        builds(theo, "open Tower, 2.");
+        ask(theo, sent, BuildPicture.of(null, 0, old));
+        restart();
+        final PlayerMock mirasReturn = join("Mira", sent);
+        assertEquals(old[2], ((BuildPicture) ask(mirasReturn, sent, new FindPicture("Tower, 2."))).bytes().orElseThrow()[2]);
+        assertEquals(newest[2], ((BuildPicture) ask(mirasReturn, sent, new FindPicture("castle"))).bytes().orElseThrow()[2]);
     }
 
     @Test
@@ -209,7 +248,7 @@ class BuildsTest {
         assertEquals("buildserver.build.list-failed", lastMessage(mira));
 
         store.down = false;
-        assertEquals(new BuildPage("", 0, 2, null, List.of(CAMP_STRUCTURES, new BuildPage.Build("castle", List.of(), false, false, false))),
+        assertEquals(new BuildPage("", 0, 2, 0, null, List.of(CAMP_STRUCTURES, new BuildPage.Build("castle", List.of(), false, false, 0))),
                 ask(mira, sent, new FindBuilds("", 0)));
     }
 
@@ -226,7 +265,7 @@ class BuildsTest {
         final List<Object> sent = new ArrayList<>();
         final PlayerMock mira = join("Mira", sent);
 
-        assertEquals(List.of(CAMP_STRUCTURES, new BuildPage.Build("Spawn", List.of(), true, true, false)), ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getBuilds());
+        assertEquals(List.of(new BuildPage.Build("Spawn", List.of(), true, false, 0), CAMP_STRUCTURES), ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getBuilds());
         ask(mira, sent, new CreateBuild("spawn", null));
         assertEquals("buildserver.build.taken", lastMessage(mira));
 
@@ -262,8 +301,9 @@ class BuildsTest {
         settle();
         assertEquals("camp", Files.readString(file(mira.getWorld())));
         assertEquals("points", Files.readString(mira.getWorld().getWorldPath().resolve("dataPoints.json")));
-        assertEquals(List.of(CAMP_STRUCTURES, new BuildPage.Build("castle", List.of(), true, true, false), new BuildPage.Build("tower", List.of("Mira"), false, false, false)),
-                ((BuildPage) ask(mira, sent, new FindBuilds("", 0))).getBuilds());
+        final BuildPage page = (BuildPage) ask(mira, sent, new FindBuilds("", 0));
+        assertEquals(1, page.getLive());
+        assertEquals(List.of(new BuildPage.Build("castle", List.of(), true, false, 0), new BuildPage.Build("tower", List.of("Mira"), false, false, 0), CAMP_STRUCTURES), page.getBuilds());
     }
 
     @Test
@@ -304,8 +344,7 @@ class BuildsTest {
         final PlayerMock theo = join("Theo", sent);
         ask(theo, sent, new CreateBuild("Third", "New spawn 新"));
         assertEquals("walls", Files.readString(file(theo.getWorld())));
-        assertEquals(List.of("Camp structures", "New spawn 新", "Old spawn, 1.", "Third"), ((BuildPage) ask(theo, sent, new FindBuilds("", 0)))
-                .getBuilds().stream().map(BuildPage.Build::getName).toList());
+        assertEquals(List.of("Third", "New spawn 新", "Old spawn, 1.", "Camp structures"), names((BuildPage) ask(theo, sent, new FindBuilds("", 0))));
 
         restart();
         final PlayerMock again = join("Theo");

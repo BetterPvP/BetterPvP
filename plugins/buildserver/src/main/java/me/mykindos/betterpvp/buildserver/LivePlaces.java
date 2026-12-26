@@ -14,7 +14,6 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -45,7 +44,6 @@ class LivePlaces {
     /** The newest version of each group of models. */
     @Getter
     private volatile Collection<AssetVersion> models = List.of();
-    private volatile Set<String> published = Set.of();
     /** When the asset store was last read. Null until then. */
     private volatile @Nullable Instant known;
     /** The last look at the asset store, which may still go on. */
@@ -92,7 +90,6 @@ class LivePlaces {
             live = newest(versions, AssetVersion.WORLD);
             structures = newest(versions, AssetVersion.STRUCTURE).values();
             models = newest(versions, AssetVersion.MODEL).values();
-            published = versions.stream().map(AssetVersion::getBuild).filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet());
             known = Instant.now();
         }).whenComplete((done, error) -> {
             if (error != null) {
@@ -132,11 +129,6 @@ class LivePlaces {
     /** The builds that are live. */
     Set<String> getBuilds() {
         return places.stream().flatMap(place -> buildOf(place).stream()).collect(Collectors.toUnmodifiableSet());
-    }
-
-    /** Whether a build was ever published. */
-    boolean isPublished(String build) {
-        return published.contains(build) || getBuilds().contains(build);
     }
 
     /** Fills the folder of a build with the world that is live under its name. Answers whether there is one. */

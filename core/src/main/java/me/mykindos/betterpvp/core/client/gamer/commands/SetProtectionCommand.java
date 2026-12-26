@@ -2,16 +2,13 @@ package me.mykindos.betterpvp.core.client.gamer.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -25,77 +22,27 @@ import org.bukkit.entity.Player;
 
 @Singleton
 public class SetProtectionCommand extends BrigadierCommand {
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
+    private final CommandArgument<Double> minutes = CommandArgument.of("minutes", () -> DoubleArgumentType.doubleArg(0));
+
     private final EffectManager effectManager;
 
     @Inject
     public SetProtectionCommand(ClientManager clientManager, EffectManager effectManager) {
-        super(clientManager);
+        super(clientManager, "setprotection", "core.command.set-protection.description");
         this.effectManager = effectManager;
+        playerOnly(input -> setProtection(input.player(), input.get(target), input.get(minutes)), target, minutes);
     }
 
-    @Override
-    public String getName() {
-        return "setprotection";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Set a players PvP protection in minutes";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.set-protection.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    execute(getPlayerFromExecutor(context), getClientFromExecutor(context));
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("player", BPvPArgumentTypes.playerName())
-                        .then(BrigadierNodes.argument("minutes", DoubleArgumentType.doubleArg(0))
-                                .executes(context -> {
-                                    execute(getPlayerFromExecutor(context), getClientFromExecutor(context),
-                                            context.getArgument("player", String.class),
-                                            String.valueOf(context.getArgument("minutes", Double.class)));
-                                    return Command.SINGLE_SUCCESS;
-                                })));
-    }
-
-    public String getUsage() {
-        return getName() + " <player> <duration>";
-    }
-
-    private void execute(Player player, Client client, String... args) {
-        if (args.length < 2) {
-            UtilMessage.message(player, "core.prefix.protection", "core.command.setprotection.usage",
-                    Component.text(getUsage()));
-            return;
-        }
-
-        clientManager.search().offline(args[0]).thenAccept(clientOptional -> {
+    private void setProtection(Player player, String targetName, double minutes) {
+        clientManager.search().offline(targetName).thenAccept(clientOptional -> {
             if (clientOptional.isEmpty()) {
                 UtilMessage.message(player, "core.prefix.protection", "core.command.protection.invalid_player",
-                        Component.text(args[0], NamedTextColor.YELLOW));
+                        Component.text(targetName, NamedTextColor.YELLOW));
                 return;
             }
 
-            double duration;
-            try {
-                duration = Double.parseDouble(args[1]);
-                if (duration < 0) {
-                    throw new NumberFormatException();
-                }
-            } catch (NumberFormatException ignored) {
-                UtilMessage.message(player, "core.prefix.protection", "core.command.setprotection.invalid_duration",
-                        Component.text(args[1], NamedTextColor.GREEN));
-                return;
-            }
-
-            long newDuration = (long) (duration * 60 * 1000L);
+            long newDuration = (long) (minutes * 60 * 1000L);
             String timeString = UtilTime.getTime(newDuration, 1);
             Client target = clientOptional.get();
 

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.command.brigadier;
 
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -11,6 +12,8 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -27,6 +30,7 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -54,36 +58,108 @@ public abstract class BrigadierCommand {
     @Getter
     private Rank requiredRank;
 
+    @Nullable
+    private final String name;
+    @Nullable
+    private final String descriptionKey;
+    private final CommandForms forms = new CommandForms();
+
+    /**
+     * For a command that overrides {@link #getName()}, {@link #getDescription()} and {@link #define()} itself.
+     */
     protected BrigadierCommand(ClientManager clientManager) {
+        this(clientManager, null, null);
+    }
+
+    /**
+     * For a command that registers its forms with {@link #playerOnly} and {@link #anySender}, usually in its constructor.
+     * @param name the name players type, also used for the config path
+     * @param descriptionKey the translation key of the description
+     */
+    protected BrigadierCommand(ClientManager clientManager, @Nullable String name, @Nullable String descriptionKey) {
         this.clientManager = clientManager;
+        this.name = name;
+        this.descriptionKey = descriptionKey;
+    }
+
+    /**
+     * What a form runs, given its input.
+     */
+    @FunctionalInterface
+    public interface Runner<I extends CommandInput> {
+        void run(I input) throws CommandSyntaxException;
+    }
+
+    /**
+     * Turns the raw context into the input a form's runner takes, or refuses the sender by throwing.
+     */
+    @FunctionalInterface
+    public interface InputFactory<I extends CommandInput> {
+        I create(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
+    }
+
+    /**
+     * Registers a form that only a player can execute. Call it once for every form, such as {@code /x} and
+     * {@code /x <player>}. Leaving out an argument shows the usage.
+     */
+    protected final void playerOnly(Runner<PlayerInput> runner, CommandArgument<?>... arguments) {
+        form(context -> new PlayerInput(context, clientManager), runner, arguments);
+    }
+
+    /**
+     * Registers a form that anyone can execute, including the console.
+     * @see #playerOnly
+     */
+    protected final void anySender(Runner<CommandInput> runner, CommandArgument<?>... arguments) {
+        form(CommandInput::new, runner, arguments);
+    }
+
+    /**
+     * Registers a form with its own kind of input, for modules that look up more than the player.
+     */
+    protected final <I extends CommandInput> void form(InputFactory<I> factory, Runner<? super I> runner,
+                                                       CommandArgument<?>... arguments) {
+        forms.add(List.of(arguments), context -> {
+            runner.run(factory.create(context));
+            return Command.SINGLE_SUCCESS;
+        });
     }
 
     /**
      * Used in retrieving path for config options
      * @return the name of this command
      */
-    public abstract String getName();
+    public String getName() {
+        return Objects.requireNonNull(name, () -> getClass().getName() + " has no name");
+    }
 
     /**
-     * Gets the description of this command, used in registration
+     * Gets the description of this command in English
      * @return the description
      */
-    public abstract String getDescription();
+    public String getDescription() {
+        Objects.requireNonNull(descriptionKey, () -> getClass().getName() + " has no description");
+        return PlainTextComponentSerializer.plainText().serialize(Translations.render(getDescriptionComponent(), (Locale) null));
+    }
 
     /**
      * Gets the description as a component, which may be translatable
      * @return the description
      */
     public Component getDescriptionComponent() {
-        return Component.text(getDescription());
+        return descriptionKey == null ? Component.text(getDescription()) : Translations.component(descriptionKey);
     }
 
     /**
      * Define the command, using normal rank based permissions
-     * Requires sender to have required rank and executor to be a player
+     * Builds the registered forms. Override it only for a tree that forms can't express.
      * @return the builder to be used in Build
      */
-    public abstract LiteralArgumentBuilder<CommandSourceStack> define();
+    public LiteralArgumentBuilder<CommandSourceStack> define() {
+        final LiteralArgumentBuilder<CommandSourceStack> root = BrigadierNodes.literal(getName());
+        forms.addTo(root);
+        return root;
+    }
 
     /**
      * Sets the config for this command and its children. Must be done before calling {@link #build()}
@@ -120,9 +196,20 @@ public abstract class BrigadierCommand {
      * @return the build
      */
     public LiteralCommandNode<CommandSourceStack> build() {
+        return build(true);
+    }
+
+    /**
+     * @param withHints whether incomplete forms explain the usage. The usages themselves are listed without hints,
+     *                  since a hint would make an incomplete form look like one that works.
+     */
+    private LiteralCommandNode<CommandSourceStack> build(boolean withHints) {
         LiteralArgumentBuilder<CommandSourceStack> root = define();
+        if (withHints) {
+            forms.addHintsTo(root, this::sendUsage);
+        }
         this.children.forEach(child -> {
-            LiteralCommandNode<CommandSourceStack> childNode = child.build();
+            LiteralCommandNode<CommandSourceStack> childNode = child.build(withHints);
             root.then(childNode);
 
             //add all aliases like Paper does for the root
@@ -133,6 +220,14 @@ public abstract class BrigadierCommand {
         return root.requires(this::requirement).build();
     }
 
+    private int sendUsage(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        final String usages = forms.usages("/" + getPath().replace('.', ' '), context.getSource());
+        if (usages.isEmpty()) {
+            throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().create();
+        }
+        UtilMessage.message(context.getSource().getSender(), "core.prefix.command", "core.command.usage", Component.text(usages));
+        return Command.SINGLE_SUCCESS;
+    }
 
     /**
      * Defines the requirements the root command needs to be runnable
@@ -297,7 +392,7 @@ public abstract class BrigadierCommand {
      * @return one line per usable path of this command, each prefixed with {@code parentUsage} when given
      */
     public String getUsages(CommandSourceStack source, @Nullable String parentUsage) {
-        LiteralCommandNode<CommandSourceStack> node = build();
+        LiteralCommandNode<CommandSourceStack> node = build(false);
         String prefix = parentUsage == null ? node.getUsageText() : parentUsage + " " + node.getUsageText();
         final String[] usages = new CommandDispatcher<CommandSourceStack>().getAllUsage(node, source, true);
         if (usages.length == 0) {

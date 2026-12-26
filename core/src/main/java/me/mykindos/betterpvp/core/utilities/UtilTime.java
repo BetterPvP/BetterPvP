@@ -186,7 +186,15 @@ public class UtilTime {
     }
 
     public static long parseTimeString(String timeStr, String unitStr) throws NumberFormatException, IllegalArgumentException {
-        long time = Long.parseLong(timeStr);
+        return toMillis(Long.parseLong(timeStr), unitStr);
+    }
+
+    /**
+     * @param unitStr a {@link TimeUnit} name or its short version
+     * @return the length in ms
+     * @throws IllegalArgumentException if there is no such unit
+     */
+    public static long toMillis(long time, String unitStr) throws IllegalArgumentException {
         TimeUnit unit = TimeUnit.getByShortVersion(unitStr);
         if (unit == null) {
             unit  = TimeUnit.valueOf(unitStr.toUpperCase());

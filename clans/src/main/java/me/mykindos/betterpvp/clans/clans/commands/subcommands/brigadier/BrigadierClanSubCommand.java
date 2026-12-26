@@ -24,6 +24,10 @@ public abstract class BrigadierClanSubCommand extends ClanBrigadierCommand {
         super(clientManager, clanManager);
     }
 
+    protected BrigadierClanSubCommand(ClientManager clientManager, ClanManager clanManager, String name, String descriptionKey) {
+        super(clientManager, clanManager, name, descriptionKey);
+    }
+
     @Override
     public boolean requirement(CommandSourceStack source) {
         return super.requirement(source) && senderHasClanRank(source);

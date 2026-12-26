@@ -499,7 +499,7 @@ class DatapointsTest {
         say(theo, new FindDatapoints());
         assertEquals(List.of(changed), last(toTheo, Datapoints.class).getDatapoints());
 
-        for (String speed : List.of("11", "0.0005")) {
+        for (String speed : List.of("11", "0.0005", "-1", "NaN")) {
             say(mira, new PutDatapoint(7, model(null, Map.of("model", "skin_farmer", "speed", speed))));
             assertEquals("speed", last(toMira, DatapointAnswer.class).getProperty());
         }

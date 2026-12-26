@@ -14,6 +14,10 @@ import org.jetbrains.annotations.Nullable;
 import javax.sql.DataSource;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -180,17 +184,30 @@ public final class TestPostgres {
                 .migrate();
     }
 
+    /**
+     * Starts a Postgres of this JVM's own, one JVM at a time. It picks a free port some time before it listens there. Two
+     * that start together can pick the same one, and the slower then counts the other's server as its own.
+     */
+    public static synchronized EmbeddedPostgres start(@NotNull EmbeddedPostgres.Builder builder) throws IOException {
+        // One for each user, since the first one to create it is the only one who can write to it
+        final Path file = Path.of(System.getProperty("java.io.tmpdir"),
+                "betterpvp-test-postgres-" + System.getProperty("user.name") + ".lock");
+        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+             FileLock ignored = channel.lock()) {
+            return builder.start();
+        }
+    }
+
     private static synchronized EmbeddedPostgres server() {
         if (postgres == null) {
             try {
                 // Room for the pools of tests that never close their database, until their idle connections go
                 // Nothing it writes has to survive a crash, so it never waits for the disk
-                postgres = EmbeddedPostgres.builder()
+                postgres = start(EmbeddedPostgres.builder()
                         .setServerConfig("max_connections", "300")
                         .setServerConfig("fsync", "off")
                         .setServerConfig("synchronous_commit", "off")
-                        .setServerConfig("full_page_writes", "off")
-                        .start();
+                        .setServerConfig("full_page_writes", "off"));
             } catch (IOException e) {
                 throw new UncheckedIOException("Could not start the embedded Postgres", e);
             }

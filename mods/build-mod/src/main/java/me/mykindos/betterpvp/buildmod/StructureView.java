@@ -13,12 +13,16 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Util;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** The structures that the game places at datapoints, where they will stand. They are only drawn, and never in the world. */
 final class StructureView {
+
+    /** The milliseconds before it asks again. The server says nothing as long as it has none. */
+    private static final long PATIENCE = 60_000;
 
     /** Each that was asked for, by its name. */
     private final Map<String, Shown> structures = new HashMap<>();
@@ -45,11 +49,13 @@ final class StructureView {
         if (structure == null) {
             return;
         }
-        final Shown shown = structures.computeIfAbsent(structure, name -> {
-            ClientPlayNetworking.send(BuildPayload.of(new FindStructureBlocks(name)));
-            return new Shown();
-        });
+        final Shown shown = structures.computeIfAbsent(structure, name -> new Shown());
         if (shown.sent == null) {
+            final long now = Util.getMillis();
+            if (shown.asked == null || now - shown.asked > PATIENCE) {
+                shown.asked = now;
+                ClientPlayNetworking.send(BuildPayload.of(new FindStructureBlocks(structure)));
+            }
             return;
         }
         final Datapoint.Position position = datapoint.getPositions().getFirst();
@@ -78,6 +84,8 @@ final class StructureView {
 
     private static final class Shown {
 
+        /** When the server was last asked. */
+        private @Nullable Long asked;
         /** Null until the server sent it. */
         private @Nullable StructureBlocks sent;
         private short[] blocks;

@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
@@ -45,7 +46,7 @@ final class StructureMesh {
     private final BlockStateModelSet models;
     private final List<Quad> solid = new ArrayList<>();
     private final List<Quad> translucent = new ArrayList<>();
-    /** Blocks that the game draws in a way of its own, such as chests and signs. */
+    /** What the game draws in a way of its own, such as chests, signs and the bell between its posts. */
     private final Map<BlockPos, BlockModelRenderState> special = new LinkedHashMap<>();
 
     StructureMesh(StructureBlocks structure, short[] blocks, ClientLevel level) {
@@ -62,11 +63,12 @@ final class StructureMesh {
                     if (block.isAir()) {
                         continue;
                     }
-                    final int before = solid.size() + translucent.size();
                     renderer.tesselateBlock(this::put, at.getX(), at.getY(), at.getZ(), space, at, block, models.get(block), block.getSeed(at));
-                    if (block.hasBlockEntity() && solid.size() + translucent.size() == before) {
+                    if (block.hasBlockEntity()) {
                         final BlockModelRenderState state = new BlockModelRenderState();
                         resolver.update(state, block, BlockDisplayContext.create());
+                        // Its ordinary sides, such as the posts of a bell, are drawn already
+                        state.setupModel(new Matrix4f(), false);
                         special.put(at, state);
                     }
                 }

@@ -489,7 +489,7 @@ public final class BuildModTest implements FabricClientGameTest {
         expect("the blocks asked for once", new FindStructureBlocks("ships/hut"), take(context));
         // A floor with walls on two sides, a chest, a window and stairs at the front
         final List<String> palette = List.of("minecraft:oak_planks", "minecraft:cobblestone", "minecraft:chest[facing=south]", "minecraft:light_blue_stained_glass",
-                "minecraft:oak_stairs[facing=north]", "minecraft:oak_leaves[persistent=true]", "minecraft:no_such_block", "minecraft:lantern");
+                "minecraft:oak_stairs[facing=north]", "minecraft:oak_leaves[persistent=true]", "minecraft:no_such_block", "minecraft:bell[attachment=floor,facing=north]");
         final short[] blocks = new short[5 * 4 * 5];
         for (int side = 0; side < 5; side++) {
             for (int depth = 0; depth < 4; depth++) {

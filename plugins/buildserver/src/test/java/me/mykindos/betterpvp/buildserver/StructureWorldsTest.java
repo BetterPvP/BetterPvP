@@ -567,7 +567,8 @@ class StructureWorldsTest {
 
     @Test
     @DisplayName("the mod gets the blocks of a structure that game servers have, which are loaded from the asset store once")
-    void previews() {
+    void previews() throws IOException {
+        Files.writeString(assetFolder.resolve(assets.versions.getFirst().getId()).resolve("great_hall_3.structure"), "broken");
         tell(new EnterBuild(SET));
         final int loaded = assets.loaded.size();
         sent.clear();
@@ -582,6 +583,8 @@ class StructureWorldsTest {
         assertEquals(loaded + 1, assets.loaded.size());
 
         sent.clear();
+        tell(new FindStructureBlocks("camps/great_hall_3"));
+        assertEquals(loaded + 1, assets.loaded.size());
         tell(new FindStructureBlocks("camps/nothing_1"));
         tell(new FindStructureBlocks(null));
         assertEquals(List.of(), sent);

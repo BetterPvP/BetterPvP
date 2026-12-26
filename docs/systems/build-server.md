@@ -228,7 +228,7 @@ A property says which structure its value stands for with `withStructure`, where
 stage of a building. The structure turns with the datapoint in quarter turns, the way the game places it. A type with
 `unturned` keeps the direction it was saved in, such as an upgrade, which turns with the building it belongs to.
 
-The mod asks for each structure once per world (`FindStructureBlocks`) and gets its blocks compressed (`StructureBlocks`).
+The mod asks for a structure until it has it (`FindStructureBlocks`) and gets its blocks compressed (`StructureBlocks`).
 `StructurePreviews` reads them from the asset store and keeps them, so each version is downloaded once while the server runs.
 The mod works out the visible sides once (`StructureMesh`) and draws them at full brightness. Water, and the models and datapoints
 inside a structure, aren't shown.

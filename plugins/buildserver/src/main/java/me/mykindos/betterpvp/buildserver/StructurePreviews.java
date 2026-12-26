@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
@@ -73,16 +74,7 @@ class StructurePreviews {
             final Map<String, StructureBlocks> structures = new HashMap<>();
             try {
                 for (Map.Entry<String, Path> file : StructureWorlds.files(folder, version.getAsset()).entrySet()) {
-                    try (InputStream in = Files.newInputStream(file.getValue())) {
-                        final Schematic schematic = format.read(in);
-                        final StructureBlocks blocks = (long) schematic.getWidth() * schematic.getHeight() * schematic.getLength() > StructureBlocks.LARGEST
-                                ? null : blocksOf(file.getKey(), schematic);
-                        if (blocks == null || blocks.getBlocks().length() > LONGEST) {
-                            plugin.getSLF4JLogger().warn("{} is too large to show in the build mod", file.getKey());
-                        } else {
-                            structures.put(file.getKey(), blocks);
-                        }
-                    }
+                    read(file.getKey(), file.getValue()).ifPresent(blocks -> structures.put(file.getKey(), blocks));
                 }
                 Folders.delete(folder);
             } catch (IOException e) {
@@ -90,6 +82,23 @@ class StructurePreviews {
             }
             return structures;
         });
+    }
+
+    /** Empty when it can't be shown, so that one broken file doesn't hide the others or get them downloaded again. */
+    private Optional<StructureBlocks> read(String structure, Path file) {
+        try (InputStream in = Files.newInputStream(file)) {
+            final Schematic schematic = format.read(in);
+            if ((long) schematic.getWidth() * schematic.getHeight() * schematic.getLength() <= StructureBlocks.LARGEST) {
+                final StructureBlocks blocks = blocksOf(structure, schematic);
+                if (blocks.getBlocks().length() <= LONGEST) {
+                    return Optional.of(blocks);
+                }
+            }
+            plugin.getSLF4JLogger().warn("{} is too large to show in the build mod", structure);
+        } catch (IOException | RuntimeException e) {
+            plugin.getSLF4JLogger().error("Could not read {}", structure, e);
+        }
+        return Optional.empty();
     }
 
     private static StructureBlocks blocksOf(String structure, Schematic schematic) {

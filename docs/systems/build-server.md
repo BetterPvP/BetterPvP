@@ -343,6 +343,14 @@ server has a login that can write to the asset store in `ASSETS_PUBLISH_AWS_ACCE
 placed in this build. Those needs come from `places.json`, and what is placed from the `dataPoints.json` Mapper saved. The
 mod greys out its button while one is missing, and the server refuses such a build too.
 
+`PublishChecks` looks at every datapoint of the build, and refuses it at the first one that can't work in the game. The message
+names its type, where it is and what is wrong: a required property is empty, a value isn't valid, it names a route, berth or NPC
+that isn't in the build, another one of its type has the same id, or it has the name of a type and a shape that the type can't
+have. A datapoint with a name that no type has is never wrong. A structure is checked with the datapoints on its own plot.
+One with a problem is left out when the others are published, as is one with two anchors, boarding points or helms.
+A ship without a boarding point or a helm is published with a warning. A structure counts as a ship when it has one of
+the two, or an anchor with a capacity.
+
 The same goes for a model that is placed in the build and that players wouldn't see. `UsedModels` finds the names of all placed
 models in the saved world and of those that props and residents have, and `ModelSources` says which of them no group of models in the asset store has, or the resource
 pack lacks. `PackModels` reads the pack's own list of models from the pack server that `pack-manifest` in the config names.

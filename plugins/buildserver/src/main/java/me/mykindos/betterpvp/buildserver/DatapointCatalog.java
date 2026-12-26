@@ -40,4 +40,9 @@ class DatapointCatalog {
     Optional<DatapointType> of(Region region) {
         return types.stream().filter(type -> type.matches(SavedDatapoints.shapeOf(region), region.getName(), SavedDatapoints.tagsOf(region))).findFirst();
     }
+
+    /** The type that a saved datapoint has the name of, whatever its shape is. */
+    Optional<DatapointType> named(Region region) {
+        return types.stream().filter(type -> type.isNamed(region.getName(), SavedDatapoints.tagsOf(region))).findFirst();
+    }
 }

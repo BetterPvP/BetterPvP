@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -47,6 +48,8 @@ import me.mykindos.betterpvp.structure.Schematic;
 import me.mykindos.betterpvp.structure.StructureAnchor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -490,6 +493,46 @@ class StructureWorldsTest {
         start();
         tell(new EnterBuild(SET));
         assertEquals(published, plots());
+    }
+
+    /** What publishing says when the plot of the barracks has these datapoints besides its anchor. */
+    private String publishBarracks(String... datapoints) throws IOException {
+        final World world = mira.getWorld();
+        final Plot plot = plots().get("camps/barracks_1");
+        final List<Region> all = MapperFiles.allDatapoints(world);
+        final List<Region> before = new ArrayList<>(PlotReader.inside(world, plot, all));
+        before.remove(before.stream().filter(datapoint -> datapoint.getName().equals(StructureAnchor.POINT)).findFirst().orElseThrow());
+        all.removeAll(before);
+        Stream.of(datapoints).map(name -> new PerspectiveRegion(name, new Location(world, plot.getMinX(), plot.getMinY(), plot.getMinZ()))).forEach(all::add);
+        MapperFiles.write(world, all);
+        lastMessage();
+        tell(new PublishStructures());
+        mira.nextComponentMessage();
+        return PlainTextComponentSerializer.plainText().serialize(GlobalTranslator.render(mira.nextComponentMessage(), Locale.ENGLISH));
+    }
+
+    @Test
+    @DisplayName("a structure with a datapoint that can't work is left out, and a ship can do without a boarding point or a helm")
+    void checksDatapoints() throws IOException {
+        tell(new EnterBuild(SET));
+        final Plot plot = plots().get("camps/barracks_1");
+        final String corner = " at " + plot.getMinX() + " " + plot.getMinY() + " " + plot.getMinZ() + ". ";
+        final String refused = "Barracks 1 can't be published because of the ";
+        assertEquals(refused + "Structure anchor" + corner + "A structure can only have one Structure anchor", publishBarracks("structure_anchor"));
+        assertEquals(refused + "Boarding point" + corner + "A structure can only have one Boarding point", publishBarracks("ship_board", "ship_board"));
+        assertEquals(refused + "Ship helm" + corner + "A structure can only have one Ship helm", publishBarracks("ship_helm", "ship_helm"));
+        assertEquals(refused + "Navigator" + corner + "Ship berth is missing", publishBarracks("npc_navigator"));
+        assertEquals(5, assets.versions.size());
+
+        blockOf("camps/great_hall_1").setType(Material.DIAMOND_BLOCK);
+        final String published = "Structures published: 1. They go live when the servers restart";
+        assertEquals(refused + "Navigator" + corner + "Ship berth is missing\n" + published, publishBarracks("npc_navigator"));
+        assertEquals("camps/great_hall", assets.versions.getLast().getAsset());
+
+        assertEquals("Barracks 1 is a ship without this datapoint: Ship helm\n" + published, publishBarracks("ship_board"));
+        assertEquals("Barracks 1 is a ship without this datapoint: Boarding point\n" + published, publishBarracks("ship_helm"));
+        assertEquals(published, publishBarracks("ship_board", "ship_helm"));
+        assertEquals(published, publishBarracks());
     }
 
     @Test

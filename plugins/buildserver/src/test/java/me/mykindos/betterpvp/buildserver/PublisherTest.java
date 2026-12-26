@@ -8,6 +8,7 @@ import io.papermc.paper.entity.TeleportFlag;
 import dev.brauw.mapper.export.JsonExportStrategy;
 import dev.brauw.mapper.region.PathRegion;
 import dev.brauw.mapper.region.PerspectiveRegion;
+import dev.brauw.mapper.region.PointRegion;
 import dev.brauw.mapper.region.Region;
 import dev.brauw.mapper.region.RegionOptions;
 import com.sun.net.httpserver.HttpServer;
@@ -21,6 +22,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -43,6 +45,8 @@ import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
@@ -253,13 +257,60 @@ class PublisherTest {
         assertEquals(1, assets.versions.size());
     }
 
-    @Test
-    @DisplayName("a datapoint that lacks what the game needs from it stops the build from going live")
-    void needsProperties() throws IOException {
-        final Region route = new PathRegion("npc_route", List.of(mira.getLocation(), mira.getLocation()));
-        MapperFiles.write(mira.getWorld(), List.of(route));
+    /** What a build with these datapoints is refused for. */
+    private String refusal(Region... datapoints) throws IOException {
+        MapperFiles.write(mira.getWorld(), List.of(datapoints));
+        lastMessage();
         tell(new PublishBuild("New spawn", null));
-        assertEquals("buildserver.publish.incomplete", lastMessage());
+        String shown = null;
+        for (Component message = mira.nextComponentMessage(); message != null; message = mira.nextComponentMessage()) {
+            shown = PlainTextComponentSerializer.plainText().serialize(GlobalTranslator.render(message, Locale.ENGLISH));
+        }
+        return shown;
+    }
+
+    private Region facing(String name, String... tags) {
+        return new PerspectiveRegion(name, new Location(mira.getWorld(), 1.5, 64, -3.5), tagged(tags));
+    }
+
+    private Region path(String... tags) {
+        return new PathRegion("npc_route", List.of(mira.getLocation(), mira.getLocation()), tagged(tags));
+    }
+
+    private static RegionOptions tagged(String... tags) {
+        return RegionOptions.builder().tags(Set.of(tags)).build();
+    }
+
+    @Test
+    @DisplayName("a datapoint that lacks something or names something that isn't there stops the build from going live, and the message says which")
+    void checksDatapoints() throws IOException {
+        final String npc = "New spawn can't be published because of the NPC at 1 64 -4. ";
+        assertEquals("Id is missing", refusal(path()).split("\\. ")[1]);
+        assertEquals(npc + "Route: there is no harbour", refusal(facing("npc_resident", "name:Cobb", "route:harbour"), path("id:market")));
+        assertEquals("New spawn can't be published because of the Navigator at 1 64 -4. Ship berth: there is no north",
+                refusal(facing("npc_navigator", "ship:north"), facing("ship_berth", "id:south")));
+        assertEquals("New spawn can't be published because of the Shown item at 1 64 -4. NPC: there is no cobb",
+                refusal(facing("npc_display", "resident:cobb", "item:bread")));
+        assertEquals("New spawn can't be published because of the Shown item at 1 64 -4. Item: there is no bred",
+                refusal(facing("npc_display", "resident:cobb", "item:bred"), facing("npc_resident", "name:Cobb", "id:cobb")));
+        assertEquals("New spawn can't be published because of the Camera at 1 64 -4. Another Camera is already called harbour",
+                refusal(facing("camera", "id:harbour"), facing("camera", "id:Harbour")));
+        assertEquals("New spawn can't be published because of the Prop at 1 64 -4. Colour isn't valid", refusal(facing("prop", "model:lamp", "color:warm")));
+        assertEquals("New spawn can't be published because of the Prop at 1 64 -4. Particle: there is no smoek", refusal(facing("prop", "particle:smoek")));
+        assertEquals(1, assets.versions.size());
+
+        assertEquals("New spawn is published", refusal(facing("npc_resident", "name:Cobb", "id:Cobb", "route:Harbour"), path("id:harbour"),
+                facing("npc_display", "resident:cobb", "item:bread"), facing("npc_navigator", "ship:north"), facing("ship_berth", "id:north"), facing("something_else", "route:none")));
+    }
+
+    @Test
+    @DisplayName("a datapoint with the name of a type and a shape that type can't have stops the build from going live")
+    void checksShapes() throws IOException {
+        assertEquals("New spawn can't be published because of the NPC at 1 64 -4. NPC can't have this shape",
+                refusal(new PointRegion("npc_resident", new Location(mira.getWorld(), 1.5, 64, -3.5), tagged("name:Cobb"))));
+        assertEquals("New spawn can't be published because of the Resource area at 1 64 -4. Resource area can't have this shape", refusal(facing("Copper_Mine")));
+        assertEquals("New spawn can't be published because of the Route at 1 64 -4. Route can't have this shape",
+                refusal(new PathRegion("npc_route", List.of(new Location(mira.getWorld(), 1.5, 64, -3.5)), tagged("id:short"))));
         assertEquals(1, assets.versions.size());
     }
 

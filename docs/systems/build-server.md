@@ -196,6 +196,7 @@ click takes back the last corner, empties the hand, or opens the smallest datapo
 What the next click places shows where the mouse is. A perspective faces the builder at first, and the scroll wheel turns it. A type
 with `viewpoint`, such as a camera, goes where the builder stands and looks the way they do, and so does one without a type.
 A stop of a path goes where the mouse is and faces the way the builder looks, which an arrow shows at every stop.
+Moving a path draws all of it again, so each stop takes the new direction, also one that is clicked where it was.
 
 `DatapointScreen` builds its fields from the properties of the type, `DatapointPicks` has the
 lists it opens, and `DatapointDraft` holds what is filled in, with the properties that no type knows.

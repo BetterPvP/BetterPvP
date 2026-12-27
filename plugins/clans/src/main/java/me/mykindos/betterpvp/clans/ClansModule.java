@@ -72,9 +72,6 @@ import me.mykindos.betterpvp.clans.world.camp.hall.CampHallFeature;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampSettlersFeature;
 import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.DatabaseProsperityStore;
 import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.ProsperityStore;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.CampUpgradesFeature;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.CasualtyStore;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.DatabaseCasualtyStore;
 import me.mykindos.betterpvp.clans.world.generic.DayNightConfig;
 import me.mykindos.betterpvp.clans.world.generic.WorldRulesFeature;
 import me.mykindos.betterpvp.clans.world.mine.TrainingMineConfig;
@@ -116,11 +113,6 @@ interface ClansModule {
     @IntoMap
     @ClassKey(CampSettlersFeature.class)
     Feature campSettlers(CampSettlersFeature feature);
-
-    @Binds
-    @IntoMap
-    @ClassKey(CampUpgradesFeature.class)
-    Feature campUpgrades(CampUpgradesFeature feature);
 
     @Binds
     @IntoMap
@@ -383,9 +375,6 @@ interface ClansModule {
 
     @Binds
     ProsperityStore prosperityStore(DatabaseProsperityStore store);
-
-    @Binds
-    CasualtyStore casualtyStore(DatabaseCasualtyStore store);
 
     @Provides
     @Singleton

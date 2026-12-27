@@ -9,9 +9,6 @@ import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
-import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.BuildQueue;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.RushOrder;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.world.construction.ConstructionAction;
 import me.mykindos.betterpvp.core.world.construction.ConstructionResult;
@@ -80,7 +77,7 @@ class StructureActionsMenuTest {
     void setUp() {
         harness = ClansHarness.boot();
         final CampConfig config = MenuProbe.build(CampConfig.class, harness.getPlugin());
-        structures = MenuProbe.build(CampStructures.class, config, new StructureCatalogue(), mock(CampUpgrades.class));
+        structures = MenuProbe.build(CampStructures.class, config, new StructureCatalogue());
         viewer = harness.join("Builder");
         worksite = new Worksite(CAMP, mock(ConstructionSite.class), holding, viewer.getWorld());
 
@@ -93,8 +90,6 @@ class StructureActionsMenuTest {
         when(menus.getConstruction()).thenReturn(construction);
         when(menus.getPermissions()).thenReturn(permissions);
         when(menus.getResources()).thenReturn(resources);
-        when(menus.getBuildQueue()).thenReturn(mock(BuildQueue.class));
-        when(menus.getRushOrder()).thenReturn(mock(RushOrder.class));
         when(menus.holding(CAMP)).thenReturn(Optional.of(holding));
         when(menus.type(anyString())).thenAnswer(invocation -> structures.find(invocation.getArgument(0)));
         when(menus.worksite(viewer, CAMP)).thenReturn(Optional.of(worksite));

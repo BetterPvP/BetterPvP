@@ -124,7 +124,7 @@ class CrewMenu extends AbstractGui implements Windowed {
             view.lore(Translations.component("clans.settler.crew.waiting",
                     Component.text(Math.max(0, minimum - workers))).color(NamedTextColor.RED));
         } else if (job.isHeld()) {
-            view.lore(Translations.component("clans.camp.upgrade.job_board.paused").color(NamedTextColor.RED));
+            view.lore(Translations.component("clans.settler.crew.paused").color(NamedTextColor.RED));
         } else {
             view.lore(Translations.component("clans.settler.crew.done_in",
                     Component.text(UtilTime.humanReadableFormat(Duration.ofMillis(job.remainingMillis(now)))))

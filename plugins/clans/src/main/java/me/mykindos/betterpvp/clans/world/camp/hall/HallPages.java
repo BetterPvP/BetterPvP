@@ -40,8 +40,10 @@ import java.util.stream.Stream;
 @Singleton
 class HallPages {
 
-    /** The structures the Build page offers, in the order they stand on it. */
-    private static final List<String> BUILDABLE = List.of(CampStructures.WORKSHOP, CampStructures.STOREHOUSE);
+    /** How many structures the Build page's art has cards for. */
+    private static final int CARDS = 2;
+    /** How many costs fit side by side on a card. The rest go beside the time. */
+    private static final int COSTS_IN_ROW = 2;
     private static final int ROW = 4;
     private static final int PLACES = 2 * ROW;
     private static final TextColor NAME = TextColor.color(0xFAB854);
@@ -84,9 +86,17 @@ class HallPages {
         return state;
     }
 
-    @NotNull Map<String, Object> build(@NotNull Player player, @NotNull SiteKey key) {
-        return Map.of("structures", BUILDABLE.stream().flatMap(id -> structures.find(id).stream())
-                .map(structure -> structure(player, key, structure)).toList());
+    /** One page of what a clan builds itself, which is everything it can also demolish. */
+    @NotNull Map<String, Object> build(@NotNull Player player, @NotNull SiteKey key, int page) {
+        final List<CampStructure> buildable = structures.all().stream()
+                .filter(structure -> structure.getFlags().isDemolishable()).toList();
+        final int pages = Math.max(1, Math.ceilDiv(buildable.size(), CARDS));
+        final int shown = Math.clamp(page, 1, pages);
+        return Map.of(
+                "structures", buildable.stream().skip((shown - 1L) * CARDS).limit(CARDS)
+                        .map(structure -> structure(player, key, structure)).toList(),
+                "page", shown,
+                "pages", pages);
     }
 
     private @NotNull Map<String, Object> structure(@NotNull Player player, @NotNull SiteKey key,
@@ -105,7 +115,8 @@ class HallPages {
         return Map.of(
                 "id", structure.getId(),
                 "name", render(structure.getDisplayName(), locale),
-                "costs", costs,
+                "costs", costs.stream().limit(COSTS_IN_ROW).toList(),
+                "more_costs", costs.stream().skip(COSTS_IN_ROW).toList(),
                 "time", render(Translations.component("clans.camp.hall.build.minutes",
                         Component.text(first.getBuildTime().toMinutes())), locale),
                 "ready", problem.isEmpty(),
@@ -120,10 +131,12 @@ class HallPages {
         final List<Component> lines = new ArrayList<>();
         lines.add(structure.getDisplayName().color(NAME));
         lines.add(structure.getDescription().color(NamedTextColor.WHITE));
-        lines.add(structure.getId().equals(CampStructures.WORKSHOP)
-                ? muted("clans.camp.hall.build.worker_limit",
-                Component.text(settlerConfig.workers(0, 0) - settlerConfig.workers(0, -1)))
-                : muted("clans.camp.hall.build.chest_storage", Component.text(campConfig.getChestCapacity())));
+        if (structure.getId().equals(CampStructures.WORKSHOP)) {
+            lines.add(muted("clans.camp.hall.build.worker_limit",
+                    Component.text(settlerConfig.workers(0, 0) - settlerConfig.workers(0, -1))));
+        } else if (structure.getId().equals(CampStructures.STOREHOUSE)) {
+            lines.add(muted("clans.camp.hall.build.chest_storage", Component.text(campConfig.getChestCapacity())));
+        }
         lines.add(muted("clans.camp.hall.build.workers", Component.text(first.getWorkers()), Component.text(free)));
         if (problem != null) {
             lines.add(problem);

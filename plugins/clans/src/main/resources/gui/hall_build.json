@@ -2,24 +2,28 @@
   "canvas": {"width": 460, "height": 271},
   "name": {"key": "clans.camp.hall.build.name"},
   "state": {
+    "page": 1,
+    "pages": 9,
     "structures": [
       {
         "id": "workshop",
         "name": "Workshop",
         "costs": [{"icon": "hall/wood_small", "amount": 150, "short": false}, {"icon": "hall/stone_small", "amount": 100, "short": false}],
+        "more_costs": [],
         "time": "20 min",
         "ready": true
       },
       {
-        "id": "storehouse",
-        "name": "Storehouse",
-        "costs": [{"icon": "hall/wood_small", "amount": 120, "short": false}, {"icon": "hall/stone_small", "amount": 60, "short": true}],
-        "time": "15 min",
+        "id": "forge",
+        "name": "Forge",
+        "costs": [{"icon": "hall/wood_small", "amount": 800, "short": false}, {"icon": "hall/stone_small", "amount": 2800, "short": true}],
+        "more_costs": [{"icon": "hall/iron_small", "amount": 700, "short": false}],
+        "time": "1 min",
         "ready": false
       }
     ]
   },
-  "actions": ["start", "blueprint"],
+  "actions": ["start", "previous_structures", "next_structures", "blueprint"],
   "elements": [
     {"icon": "hall/page_build", "width": 460, "height": 252},
     {"icon": "hall/frame_bottom", "y": 252, "width": 460, "height": 19},
@@ -68,6 +72,20 @@
             }
           ]
         },
+        {
+          "repeat": "structure.more_costs",
+          "as": "cost",
+          "max": 1,
+          "layout": {"row": {"x": 60, "y": 108, "cell": [46, 16]}},
+          "children": [
+            {"icon": "{cost.icon}", "width": 16, "height": 16, "tooltip": "{structure.tip}"},
+            {
+              "when": "{cost.short}",
+              "then": [{"text": "{cost.amount}", "x": 17, "y": 5, "style": "armoury_error"}],
+              "else": [{"text": "{cost.amount}", "x": 17, "y": 5, "style": "armoury_text"}]
+            }
+          ]
+        },
         {"icon": "hall/clock", "x": 9, "y": 108, "width": 16, "height": 16, "tooltip": "{structure.tip}"},
         {"text": "{structure.time}", "x": 29, "y": 113, "style": "armoury_text", "tooltip": "{structure.tip}"},
         {
@@ -100,6 +118,43 @@
           ]
         }
       ]
+    },
+    {
+      "when": "{page > 1}",
+      "then": [
+        {
+          "button": "armoury_button",
+          "x": 294,
+          "y": 222,
+          "width": 20,
+          "height": 19,
+          "label": "←",
+          "label_style": "armoury_text",
+          "hover": "armoury_light",
+          "pressed": true,
+          "on_click": "previous_structures"
+        }
+      ],
+      "else": [{"button": "armoury_disabled", "x": 294, "y": 222, "width": 20, "height": 19, "label": "←", "label_style": "armoury_empty"}]
+    },
+    {"text": "{page} / {pages}", "x": 316, "y": 228, "width": 34, "align": "center", "style": "armoury_text"},
+    {
+      "when": "{page < pages}",
+      "then": [
+        {
+          "button": "armoury_button",
+          "x": 352,
+          "y": 222,
+          "width": 20,
+          "height": 19,
+          "label": "→",
+          "label_style": "armoury_text",
+          "hover": "armoury_light",
+          "pressed": true,
+          "on_click": "next_structures"
+        }
+      ],
+      "else": [{"button": "armoury_disabled", "x": 352, "y": 222, "width": 20, "height": 19, "label": "→", "label_style": "armoury_empty"}]
     }
   ],
   "exit": {"label": {"key": "clans.camp.hall.close"}, "width": 80}

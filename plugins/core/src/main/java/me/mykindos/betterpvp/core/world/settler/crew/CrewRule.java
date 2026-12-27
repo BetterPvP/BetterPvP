@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.world.construction.JobRule;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
 import me.mykindos.betterpvp.core.world.construction.StructureType;
-import me.mykindos.betterpvp.core.world.construction.StructureUpgrade;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
@@ -57,8 +56,8 @@ public class CrewRule implements JobRule {
     }
 
     /**
-     * How many Workers {@code job} needs to start: those of the stage it takes the structure to, or of the stage whose
-     * upgrade it fits, or of the stage the structure stands at for a repair or a move.
+     * How many Workers {@code job} needs to start: those of the stage it takes the structure to, or of the stage
+     * the structure stands at for a repair or a move.
      */
     public int minimum(@NotNull PlacedStructure structure, @NotNull Job job) {
         final StructureType type = catalogue.find(structure.getType()).orElse(null);
@@ -68,9 +67,6 @@ public class CrewRule implements JobRule {
         final int stage = switch (job.getKind()) {
             case BUILD, ADVANCE -> job.getTargetStage();
             case REPAIR, MOVE -> structure.getStage();
-            case FIT_UPGRADE -> Optional.ofNullable(job.getUpgrade()).flatMap(type::upgrade)
-                    .map(StructureUpgrade::getStage)
-                    .orElse(-1);
         };
         return type.hasStage(stage) ? type.stage(stage).getWorkers() : 0;
     }

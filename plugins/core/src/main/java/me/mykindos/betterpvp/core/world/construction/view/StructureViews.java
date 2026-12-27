@@ -7,14 +7,12 @@ import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.construction.ConstructionResult;
 import me.mykindos.betterpvp.core.world.construction.ConstructionService;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
-import me.mykindos.betterpvp.core.world.construction.StructurePieceUseEvent;
 import me.mykindos.betterpvp.core.world.construction.StructurePlacedEvent;
 import me.mykindos.betterpvp.core.world.construction.StructureRemovedEvent;
 import me.mykindos.betterpvp.core.world.construction.StructureShapes;
@@ -146,9 +144,7 @@ public class StructureViews implements Listener {
     }
 
     /**
-     * Right-clicks on a structure being built or waiting to be claimed do nothing, so its containers stay shut and its
-     * pieces stay still. Right-clicking an upgrade's piece on an Active structure lets whatever the upgrade does take
-     * the click, for whoever may use it.
+     * Right-clicks on a structure being built or waiting to be claimed do nothing, so its containers stay shut.
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onUse(@NotNull PlayerInteractEvent event) {
@@ -165,13 +161,10 @@ public class StructureViews implements Listener {
         if (status == StructureStatus.READY_TO_CLAIM
                 || structure.getCondition() == StructureCondition.UNDER_CONSTRUCTION) {
             event.setCancelled(true);
-            return;
         }
-        view.pieceAt(block.getX(), block.getY(), block.getZ())
-                .ifPresent(id -> usePiece(event, block.getWorld(), structure, status, id));
     }
 
-    /** The structure whose build or upgrade piece stands on {@code block}, if one is shown there. */
+    /** The structure whose build stands on {@code block}, if one is shown there. */
     public @NotNull Optional<PlacedStructure> structureAt(@NotNull Block block) {
         return Optional.ofNullable(viewAt(block)).map(StructureView::getStructure);
     }
@@ -182,36 +175,11 @@ public class StructureViews implements Listener {
             return null;
         }
         for (StructureView view : loaded.views.values()) {
-            if (view.getStructure() != null && (view.covers(block.getX(), block.getY(), block.getZ())
-                    || view.pieceAt(block.getX(), block.getY(), block.getZ()).isPresent())) {
+            if (view.getStructure() != null && view.covers(block.getX(), block.getY(), block.getZ())) {
                 return view;
             }
         }
         return null;
-    }
-
-    private void usePiece(@NotNull PlayerInteractEvent event, @NotNull World world, @NotNull PlacedStructure structure,
-                          @NotNull StructureStatus status, @NotNull String upgrade) {
-        if (!status.isUsable()) {
-            event.setCancelled(true);
-            return;
-        }
-        sites.worksite(world).ifPresent(worksite -> catalogue.find(structure.getType())
-                .flatMap(type -> type.upgrade(upgrade))
-                .ifPresent(found -> {
-                    if (!sites.canUse(event.getPlayer(), worksite.getKey(), structure)) {
-                        event.setCancelled(true);
-                        UtilMessage.plain(event.getPlayer(),
-                                ConstructionResult.reason("core.construction.not_yours"));
-                        return;
-                    }
-                    final StructurePieceUseEvent use = new StructurePieceUseEvent(event.getPlayer(),
-                            worksite.getKey(), structure, found);
-                    UtilServer.callEvent(use);
-                    if (use.isHandled()) {
-                        event.setCancelled(true);
-                    }
-                }));
     }
 
     /** Writes down a structure container when whoever had it open closes it. */

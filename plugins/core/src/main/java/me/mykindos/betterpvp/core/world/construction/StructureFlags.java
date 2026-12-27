@@ -17,9 +17,6 @@ public class StructureFlags {
     /** Repairs itself after being disabled, without a job. */
     boolean selfRepairing;
 
-    /** Usable by visitors who are not members. */
-    boolean publicUse;
-
     /** Placed already needing a repair, rather than working. */
     boolean startsBroken;
 

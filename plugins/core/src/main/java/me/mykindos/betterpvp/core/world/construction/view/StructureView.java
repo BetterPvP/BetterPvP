@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureStatus;
 import me.mykindos.betterpvp.core.world.construction.StructureStorage;
 import me.mykindos.betterpvp.core.world.construction.StructureType;
-import me.mykindos.betterpvp.core.world.construction.StructureUpgrade;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContentScope;
 import me.mykindos.betterpvp.core.world.schematic.LayerPlan;
@@ -27,16 +26,11 @@ import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 /**
  * One structure as it appears in the world, kept in step with its status.
@@ -44,8 +38,6 @@ import java.util.UUID;
  * A build rises layer by layer with its job's progress and stands whole once the job is done. A structure waiting to be
  * claimed blinks with a glow and is claimed through its label. Anything that changes its shape, a new stage or a move
  * being claimed, takes the old build down and puts the new one up.
- * <p>
- * The pieces of the upgrades it has stand on top of the finished build, and come down before any of it does.
  */
 final class StructureView {
 
@@ -62,9 +54,8 @@ final class StructureView {
     private @Nullable PlacedStructure structure;
     private List<StructureStorage.Slot> slots = List.of();
     private final Set<String> stocked = new HashSet<>();
-    private final Map<String, RenderedBuild> pieces = new HashMap<>();
-    /** The models that builders placed on it, by the build they stand on. Only a finished build has them. */
-    private final Map<RenderedBuild, List<SceneObject>> models = new HashMap<>();
+    /** The models that builders placed on it. Only a finished build has them. */
+    private @Nullable List<SceneObject> models;
     private boolean settled;
 
     StructureView(@NotNull StructureViews views, @NotNull World world, @NotNull WorldContentScope scope) {
@@ -105,59 +96,24 @@ final class StructureView {
             prop.setClaimable(status == StructureStatus.READY_TO_CLAIM);
         }
         if (build.isComplete()) {
-            showModels(build);
-            showPieces(structure, type);
+            showModels();
         }
     }
 
-    /** Puts up the piece of every upgrade the structure has, and takes down any it no longer has. */
-    private void showPieces(@NotNull PlacedStructure structure, @NotNull StructureType type) {
-        final Set<String> wanted = new HashSet<>();
-        for (StructureUpgrade upgrade : type.getUpgrades()) {
-            if (!structure.hasUpgrade(upgrade.getId()) || upgrade.getPiece() == null) {
-                continue;
-            }
-            wanted.add(upgrade.getId());
-            if (pieces.containsKey(upgrade.getId())) {
-                continue;
-            }
-            views.getShapes().pieceOf(world, structure, upgrade).ifPresent(placed -> {
-                final UUID id = UUID.nameUUIDFromBytes((structure.getId() + ":" + upgrade.getId())
-                        .getBytes(StandardCharsets.UTF_8));
-                final RenderedBuild piece = views.getRenderer().open(placed, LayerPlan.of(placed.getSchematic()), id);
-                piece.showAll();
-                showModels(piece);
-                pieces.put(upgrade.getId(), piece);
-            });
+    private void showModels() {
+        if (models == null) {
+            models = StructureModels.of(placement.markers()).stream().map(spawn -> {
+                scope.add(spawn);
+                return spawn.getObject();
+            }).toList();
         }
-        pieces.entrySet().removeIf(entry -> {
-            if (wanted.contains(entry.getKey())) {
-                return false;
-            }
-            hideModels(entry.getValue());
-            entry.getValue().revert();
-            return true;
-        });
     }
 
-    private void hidePieces() {
-        pieces.values().forEach(piece -> {
-            hideModels(piece);
-            piece.revert();
-        });
-        pieces.clear();
-    }
-
-    private void showModels(@NotNull RenderedBuild standing) {
-        models.computeIfAbsent(standing, shown -> StructureModels.of(shown.getPlacement().markers()).stream().map(spawn -> {
-            scope.add(spawn);
-            return spawn.getObject();
-        }).toList());
-    }
-
-    private void hideModels(@NotNull RenderedBuild standing) {
-        models.getOrDefault(standing, List.of()).forEach(SceneObject::remove);
-        models.remove(standing);
+    private void hideModels() {
+        if (models != null) {
+            models.forEach(SceneObject::remove);
+            models = null;
+        }
     }
 
     void blink() {
@@ -191,8 +147,7 @@ final class StructureView {
         shape = null;
         slots = List.of();
         stocked.clear();
-        pieces.clear();
-        List.copyOf(models.keySet()).forEach(this::hideModels);
+        hideModels();
         settled = false;
     }
 
@@ -203,16 +158,6 @@ final class StructureView {
     /** Whether a world position is inside the build's bounds. */
     boolean covers(int x, int y, int z) {
         return placement != null && placement.blockBounds().contains(x + 0.5, y + 0.5, z + 0.5);
-    }
-
-    /** The upgrade whose piece stands on a world position, if one of this structure's does. */
-    @NotNull Optional<String> pieceAt(int x, int y, int z) {
-        for (Map.Entry<String, RenderedBuild> piece : pieces.entrySet()) {
-            if (piece.getValue().getPlacement().blockBounds().contains(x + 0.5, y + 0.5, z + 0.5)) {
-                return Optional.of(piece.getKey());
-            }
-        }
-        return Optional.empty();
     }
 
     /** Writes down the container at a world position, if it is one of this structure's and is standing. */
@@ -235,8 +180,7 @@ final class StructureView {
             return;
         }
         if (layers < plan.size()) {
-            hidePieces();
-            hideModels(build);
+            hideModels();
         }
         final List<StructureStorage.Slot> lowered = new ArrayList<>();
         for (StructureStorage.Slot slot : slots) {
@@ -332,22 +276,17 @@ final class StructureView {
             case PAUSED -> timed("paused", structure, now).color(NamedTextColor.RED);
             case DISABLED -> structure.getJob() == null
                     ? Translations.component("core.construction.label.disabled").color(NamedTextColor.RED)
-                    : underWay(structure, now);
+                    : timed("repairing", structure, now);
             case NEEDS_REPAIR -> structure.getJob() == null
                     ? Translations.component("core.construction.label.needs_repair").color(NamedTextColor.RED)
-                    : underWay(structure, now);
-            case ACTIVE -> structure.getJob() == null ? null : underWay(structure, now);
+                    : timed("repairing", structure, now);
+            case ACTIVE -> structure.getJob() == null ? null : timed("repairing", structure, now);
             case NOT_PLACED -> null;
         };
         if (state == null) {
             return Component.empty();
         }
         return type.getDisplayName().decorate(TextDecoration.BOLD).appendNewline().append(state);
-    }
-
-    /** A label line for a job that leaves the structure standing as it was: a repair, or an upgrade being fitted. */
-    private static @NotNull Component underWay(@NotNull PlacedStructure structure, long now) {
-        return timed(structure.getJob().getKind() == JobKind.FIT_UPGRADE ? "upgrading" : "repairing", structure, now);
     }
 
     /** A label line saying what is being done and how long is left, under {@code core.construction.label.<doing>}. */

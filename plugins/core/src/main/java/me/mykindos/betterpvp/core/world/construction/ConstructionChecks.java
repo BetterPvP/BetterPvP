@@ -73,20 +73,6 @@ public class ConstructionChecks {
     }
 
     /**
-     * Why {@code player} could not fit {@code upgradeId} to structure {@code id} on {@code site}, or empty if they
-     * could. Works whether the site's world is loaded or not.
-     */
-    public @NotNull Optional<Component> upgradeUnavailable(@NotNull Player player, @NotNull SiteKey site,
-                                                           @NotNull UUID id, @NotNull String upgradeId) {
-        return sites.holding(site)
-                .map(at -> resolve(at.getHolding(), id, Optional::of, (structure, type) ->
-                        allowed(player, at, ConstructionAction.PICK_UPGRADE)
-                                .or(() -> upgrade(structure, type, upgradeId, Optional::of,
-                                        upgrade -> afford(at, upgrade.getCost())))))
-                .orElseGet(() -> Optional.of(reason("core.construction.no_holding")));
-    }
-
-    /**
      * Runs {@code body} on the worksite {@code world} belongs to, or gives {@code refused} the reason there is none:
      * the world is no site, or its holding is not loaded.
      */
@@ -113,32 +99,6 @@ public class ConstructionChecks {
             return refused.apply(reason("core.construction.unknown_type"));
         }
         return body.apply(structure.get(), type.get());
-    }
-
-    /**
-     * Runs {@code fitting} with upgrade {@code upgradeId} of {@code type} if {@code structure} can take it, cost
-     * aside, or gives {@code refused} the reason it cannot.
-     */
-    <T> @NotNull T upgrade(@NotNull PlacedStructure structure, @NotNull StructureType type, @NotNull String upgradeId,
-                           @NotNull Function<Component, T> refused, @NotNull Function<StructureUpgrade, T> fitting) {
-        final Optional<StructureUpgrade> found = type.upgrade(upgradeId);
-        if (found.isEmpty()) {
-            return refused.apply(reason("core.construction.unknown_upgrade"));
-        }
-        final StructureUpgrade upgrade = found.get();
-        if (structure.getStage() < upgrade.getStage()) {
-            return refused.apply(reason("core.construction.upgrade_locked"));
-        }
-        if (type.pickedAt(structure, upgrade.getStage()).isPresent()) {
-            return refused.apply(reason("core.construction.upgrade_taken"));
-        }
-        if (structure.getJob() != null) {
-            return refused.apply(reason("core.construction.busy"));
-        }
-        if (structure.getCondition() != StructureCondition.ACTIVE) {
-            return refused.apply(reason("core.construction.upgrade_needs_active"));
-        }
-        return fitting.apply(upgrade);
     }
 
     @NotNull Optional<Component> allowed(@NotNull Player player, @NotNull SiteHolding at,

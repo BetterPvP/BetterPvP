@@ -4,7 +4,7 @@ Status: Approved · Last verified: 2026-10-08, 164ac7dab
 
 ## Purpose
 
-`core/world/construction/` lets players raise, move, advance, upgrade, repair and demolish structures on a site.
+`core/world/construction/` lets players raise, move, advance, repair and demolish structures on a site.
 Jobs run in real time, so work carries on while nobody is there and the world is not loaded. Core knows nothing of
 what owns a site, what pays for building or who counts as a member. The module that owns a kind of site supplies
 all of that through one interface. Camps are the one user today (see `clans-camps.md`).
@@ -15,38 +15,37 @@ Root package, the rules and the data:
 
 | Type | What it is |
 |---|---|
-| `ConstructionSite` | What a site's module supplies: holdings, ledger, permissions, membership, gates, job rules, refund share, contents |
-| `ConstructionSites` | The `ConstructionSite` per site id. Finds the `Worksite` for a world and answers `canUse` and `demolishRefund` |
+| `ConstructionSite` | What a site's module supplies: holdings, ledger, permissions, gates, job rules, refund share, contents |
+| `ConstructionSites` | The `ConstructionSite` per site id. Finds the `Worksite` for a world and answers `demolishRefund` |
 | `ConstructionService` | The actions only. Each one runs the checks, pays, changes the record and fires events |
 | `ConstructionChecks` | Why an action would be refused. Menus and the preview ask it, and the service runs the same checks |
 | `StructureStatusTracker` | Applies job rules, lets self-repairing structures come back, fires `StructureStatusChangeEvent` |
 | `ConstructionAction` | The player actions a site permits or refuses |
 | `ConstructionResult` | Done with the structure, or refused with a red translated reason |
 | `StructureCatalogue` | Every `StructureType`, by id |
-| `StructureType` | One kind of building, as code: tier, required structures, required zone tag, stages, flags, move, repair and upgrades |
+| `StructureType` | One kind of building, as code: tier, required structures, required zone tag, stages, flags, move and repair |
 | `StructureStage` | One step of the stage chain: schematic, cost, build time, minimum Workers |
-| `StructureFlags` | `movable`, `demolishable`, `selfRepairing`, `publicUse`, `startsBroken`, `demolishRefund` |
-| `StructureUpgrade` | One upgrade offered at a stage: cost, time and an optional piece |
+| `StructureFlags` | `movable`, `demolishable`, `selfRepairing`, `startsBroken`, `demolishRefund` |
 | `Holding` | Every structure one owner has in one place. Data only |
-| `PlacedStructure` | One structure: type, stage, position, condition, job, `disabledAt`, storage, picked upgrades |
+| `PlacedStructure` | One structure: type, stage, position, condition, job, `disabledAt`, storage |
 | `StructurePosition` | Anchor block and quarter turns |
 | `StructureCondition` | The building itself: Under construction, Active, Disabled, Needs repair, Not placed |
 | `StructureStatus` | What a player sees, worked out from condition and job. Only Active is usable |
 | `Job` | Work under way, kept as a checkpoint so progress is read without ticking |
-| `JobKind` | Build, Advance, Move, Repair, Fit upgrade |
+| `JobKind` | Build, Advance, Move, Repair |
 | `JobRule` | Something outside a job that holds it or sets its rate |
 | `ResourceCost` | An amount per resource id. Core never learns what the resources are |
 | `ResourceLedger` | Whatever pays for construction on a site |
 | `StructureContents` | Something a structure holds that drops itself on demolish |
 | `StructureStorage` | Chest, trapped chest and barrel contents kept on the record, with its `Slot` per container |
-| `StructureShapes` | Where a structure's build lands: placement, named points, upgrade pieces, cached footprints and bounds |
+| `StructureShapes` | Where a structure's build lands: placement, named points, cached footprints and bounds |
 | `FitCheck` | Build zone and clearance check for a placement |
 | `BuildZones` | World content turning cuboids named `build_zone` into zones |
 | `Worksite` | One site's holding in its loaded world, with its `ConstructionSite` |
 | `SiteHolding` | The same without a world, for checks that work while the world is unloaded. Package-private |
 
-Events: `StructurePlacedEvent`, `StructureRemovedEvent`, `StructureClaimedEvent`, `StructureUpgradedEvent`,
-`StructureStatusChangeEvent` and `StructurePieceUseEvent`.
+Events: `StructurePlacedEvent`, `StructureRemovedEvent`, `StructureClaimedEvent` and
+`StructureStatusChangeEvent`.
 
 `blueprint/`, placing by hand:
 
@@ -60,7 +59,7 @@ Events: `StructurePlacedEvent`, `StructureRemovedEvent`, `StructureClaimedEvent`
 
 - `StructureViews`: world content that shows every structure of a loaded holding and keeps it current. It also guards
   clicks on structures and writes containers down on close. `structureAt` finds the loaded structure a block belongs to.
-- `StructureView`: one structure's blocks, label, claim flash, upgrade pieces and containers. The models that builders placed
+- `StructureView`: one structure's blocks, label, claim flash and containers. The models that builders placed
   on it (`StructureModels`) stand once its build is finished. Package-private.
 - `StructureProp`: the label, a two-line text display that carries a hitbox while it asks for an action. Package-private.
 - `ClaimFlash`: gold glowing block displays over a structure waiting to be claimed. Package-private.
@@ -85,9 +84,7 @@ the same reason the action would give.
   stage 0 build fits, the ledger can afford stage 0.
 - Move: allowed, the type is movable, no job, the new spot fits ignoring the structure itself, the move cost.
 - Advance: a next stage, Active with no job, requirements and gate for that stage, the bigger stage fits, its cost.
-- Upgrade: allowed, a known upgrade, its stage reached and not yet picked from, no job, Active, its cost. A pick the type
-  no longer offers leaves its stage open.
-- `unavailable` and `upgradeUnavailable` take a `SiteKey` and work while the world is unloaded. They skip the fit.
+- `unavailable` takes a `SiteKey` and works while the world is unloaded. It skips the fit.
 
 A required structure counts once it stands finished (`Holding.hasBuilt`). A world that is no site instance refuses a
 build with `core.construction.cannot_build_here`. A site whose holding is not loaded refuses with
@@ -119,30 +116,24 @@ Site-behalf actions check no permission.
 
 - `build`: pays stage 0 and adds the structure Under construction with a Build job.
 - `claim`: needs a finished job that is not held. A build becomes the type's initial condition (Needs repair if it `startsBroken`),
-  an advance moves to its stage, a move to its target, a repair to Active, an upgrade job records the upgrade and fires `StructureUpgradedEvent`.
+  an advance moves to its stage, a move to its target, a repair to Active.
   Fires `StructureClaimedEvent`.
 - `cancel`: refunds what the job spent while it is still running. A cancelled build leaves the holding. Any other job
   leaves the structure as it was.
 - `move`: instant when the move time is zero or the structure is Not placed, which puts it back Active. Otherwise a
   Move job. Storage is kept either way.
-- `advance`, `repair`: player and site-behalf forms. A zero repair time repairs at once.
-- `upgrade`: one upgrade per reached stage. Zero time fits it at once, otherwise a Fit upgrade job. Picked upgrades stay
-  through later advances.
+- `advance`, `repair`: a zero repair time repairs at once.
 - `demolish`: needs a demolishable, standing structure with no job. It refunds the site's share of what reaching its
   stage cost, leaves the holding, then drops every `StructureContents` and its stored items at its centre.
 - `disable` (site-behalf): knocks an Active structure out and stamps `disabledAt`.
-- `finish` (site-behalf): completes a running job at once and clears its holds. Nothing is paid.
 - `grant`: adds a structure with no checks and nothing spent, such as a holding's starting structures.
 
 ### Status
 
 `PlacedStructure.status(now)` derives the status. A held job is Paused and a done one is Ready to claim. A running
-build or move is Under construction and a running advance is Advancing. A repair or upgrade job leaves the status of
+build or move is Under construction and a running advance is Advancing. A repair job leaves the status of
 the condition. Only Active is usable. A Disabled structure whose type is `selfRepairing` goes back to Active once its
 repair time has passed since `disabledAt`, unless a repair job is on it.
-
-`ConstructionSites.canUse` decides who may use a structure's features: anyone if its type is `publicUse`, otherwise
-whoever the site's `isMember` counts.
 
 ### The structure in the world
 
@@ -153,15 +144,12 @@ takes a view down on `StructureRemovedEvent`.
 - A Build job raises the build layer by layer with its progress. Any other job leaves every layer standing.
 - A new stage or a claimed move takes the old build down and puts the new one up.
 - The label stands on the build's `label` point, or above the roof if it has none. Line one is the name. Line two is
-  what is happening and the time left, Ready, Disabled or Needs repair. A running repair or upgrade shows over Disabled
+  what is happening and the time left, Ready, Disabled or Needs repair. A running repair shows over Disabled
   and Needs repair. The whole label is empty when there is nothing to report.
 - While Ready to claim, the structure blinks with a `ClaimFlash` and the label carries a hitbox. Clicking it claims.
-- Upgrade pieces stand on the finished build at each upgrade's `upgrade:<id>` point and come down before any of it.
 - A Not placed structure has nothing in the world.
 
-Right-clicks on a structure that is under construction or Ready to claim do nothing, so its containers stay shut. A
-right-click on an upgrade piece of an Active structure fires `StructurePieceUseEvent` for a player `canUse` allows.
-Anyone else gets `core.construction.not_yours`. A handled event stops the click.
+Right-clicks on a structure that is under construction or Ready to claim do nothing, so its containers stay shut.
 
 ### Storage
 
@@ -183,7 +171,7 @@ Right-click builds or moves there and uses one blueprint up. A refusal keeps the
 A new kind of site:
 
 1. Implement `ConstructionSite`. Return the loaded `Holding`, write it down in `changed`, and supply a
-   `ResourceLedger`, `allows` and `isMember`.
+   `ResourceLedger` and `allows`.
 2. Override `blocked` for the site's own gates, `jobRules` for holds and pace, `demolishRefund` for its share and
    `contents` for whatever else a structure holds.
 3. Register it with `ConstructionSites.register` under the site id.
@@ -194,10 +182,8 @@ A new structure:
 
 1. Implement `StructureType` and register it in `StructureCatalogue`. Keep the code to identity and rules, and read
    the numbers from the module's config.
-2. Give each stage a schematic. Add a `label` point where the label should float, and an `upgrade:<id>` point for
-   each upgrade with a piece.
-3. React to `StructureClaimedEvent`, `StructureUpgradedEvent`, `StructureStatusChangeEvent` or
-   `StructurePieceUseEvent` for what the structure does. Check `StructureStatus.isUsable` before a feature works.
+2. Give each stage a schematic. Add a `label` point where the label should float.
+3. React to `StructureClaimedEvent` or `StructureStatusChangeEvent` for what the structure does. Check `StructureStatus.isUsable` before a feature works.
 
 Hand players a blueprint with `BlueprintSessions.blueprintFor` or `blueprintToMove`.
 
@@ -211,6 +197,8 @@ Hand players a blueprint with `BlueprintSessions.blueprintFor` or `blueprintToMo
 - `StructureShapes` caches footprints and bounds keyed by the schematic service's generation. A schematic reload
   drops the cache, so do not hold on to a footprint across reloads.
 - `StructureStorage` reads only loaded chunks and only container blocks. A missing block means nothing is written.
-- `canUse` gates upgrade pieces only. Who may open a structure's containers is the site's zone rules.
+- Who may open a structure's containers is the site's zone rules.
 - Demolish removes the structure before it drops contents, so a `StructureContents` sees the holding without it.
 - `ConstructionAction.ADVANCE` and `JobKind.ADVANCE` read `UPGRADE` from old records, stage reads `version`, and a job's `targetStage` reads `targetVersion`.
+- `PlacedStructure.unread` holds what a record has that nothing reads, such as the upgrades it was given, and writes it
+  back. A saved `FIT_UPGRADE` job is kept in `upgradeJob`, which leaves the structure without a job.

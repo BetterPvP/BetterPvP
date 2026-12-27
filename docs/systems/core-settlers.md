@@ -39,8 +39,6 @@ assignment).
 - `CrewRule`: the `crew` job rule. It holds a job short of Workers until it starts and sets its rate to the crew's speed.
 - `CrewService`: joins Workers to crews and lets crews go.
 - `CrewNumbers`: a site's crew size, speed cap, extra speed and strength per rarity, and the crew speed they give.
-- `CrewTally`: who did how much of one job, sampled while it runs. `CrewTally.Share` is one Worker's part.
-- `CrewTallies`: a `CrewTally` for each running job on a loaded site, and the last finished one per structure.
 
 `recruit/`, getting settlers:
 
@@ -94,8 +92,7 @@ at once, so a crew that now has enough Workers starts the job. `join` is `enlist
 site `allows` them Assign. A paused job or one waiting for its first crew can be joined.
 
 `CrewRule.minimum` is how many Workers a job needs to start, the `workers` of a stage. A build or advance uses the stage
-it works toward, a repair or move the stage the structure stands at, and a Fit upgrade the stage that offers the
-upgrade. An unknown type, stage or upgrade needs 0, and a job needing 0 runs with no crew at its listed time.
+it works toward, and a repair or move the stage the structure stands at. An unknown type or stage needs 0, and a job needing 0 runs with no crew at its listed time.
 
 `holds` is true while the crew is smaller than the minimum, and it holds only the start (`holdsOnlyTheStart`). A job that
 has run at all never waits for its crew again, so it always finishes on its timer. A settler no longer on the roster
@@ -117,11 +114,6 @@ Leaving a crew:
 `CrewService` releases on `StructureStatusChangeEvent`, `StructureRemovedEvent` and a 5 second sweep of every loaded
 worksite. The sweep catches jobs that finished while their world was closed, and unassigns anyone whose assignment
 points at no job, a finished job or a job whose staff lacks it.
-
-`CrewTallies` samples every loaded worksite every 5 seconds, and on `StructureClaimedEvent`. A tally starts when a job
-is first seen unfinished and counts only progress from then on. Each sample splits the progress since the last between
-the crew by strength. Time the job is held does not count. Progress made after the whole crew left goes to those who worked, in the same proportions.
-`tallies(site)` lists the running tallies, then the last finished one per structure.
 
 ### Rolling
 
@@ -182,8 +174,6 @@ Give a site a settler from content with `SettlerGrants.grant`.
 - Departures older than a week are dropped only when someone else leaves.
 - A crew is let go when the time is up, not when the structure is claimed. A job Ready to claim has no crew.
 - Moving a Worker between crews is two steps: take it off, then join. Joining refuses a busy Worker.
-- Tallies live in memory. A restart starts each one again from where its job stands, and a cancelled job loses its
-  tally.
 - A settler's body is the factory's invulnerable backing entity and its model never flashes hurt, so settlers cannot
   be harmed.
 - Presence never moves a body whose chunk is not loaded. It asks for the post again when the body spawns.

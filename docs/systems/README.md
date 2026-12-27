@@ -19,7 +19,7 @@ update it in the same pull request when the code changes. `AGENTS.md` covers the
 | [core-gui-screens.md](core-gui-screens.md) | GUI screen files: the schema, the runtime and pack generation |
 | [core-hud.md](core-hud.md) | The HUD: the frame around the hotbar and the skill slots |
 | [core-item-access.md](core-item-access.md) | Item capability gating by scope |
-| [clans-camps.md](clans-camps.md) | Camps: records, structures, upgrades and settlers |
+| [clans-camps.md](clans-camps.md) | Camps: records, structures and settlers |
 | [clans-sailing.md](clans-sailing.md) | Voyages, ships and crews |
 | [clans-props.md](clans-props.md) | Authoring data-driven props |
 | [clans-resource-nodes.md](clans-resource-nodes.md) | Authoring resource nodes: ores, trees and fishing |

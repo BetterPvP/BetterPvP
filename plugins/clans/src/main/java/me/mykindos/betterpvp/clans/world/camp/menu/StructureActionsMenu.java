@@ -1,16 +1,12 @@
 package me.mykindos.betterpvp.clans.world.camp.menu;
 
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructure;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.BuildQueue;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.QueuedAction;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.RushOrder;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.menu.button.BackButton;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.model.item.ClickActions;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
@@ -40,7 +36,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
-import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
 
 /**
  * What can be done to one placed structure in its current state, each with what it costs and how long it takes. An
@@ -136,20 +131,6 @@ public class StructureActionsMenu extends AbstractGui implements Windowed {
                     (service, world) -> service.repair(viewer, world, id)));
         }
 
-        final BuildQueue queue = menus.getBuildQueue();
-        final Optional<ConstructionAction> queueable = BuildQueue.queueable(structure, type);
-        final boolean busyElsewhere = menus.holding(camp)
-                .map(holding -> BuildQueue.busyElsewhere(holding, id))
-                .orElse(false);
-        if (queue.isActive(camp) && queueable.isPresent() && busyElsewhere) {
-            buttons.add(queue(structure, type, queueable.get()));
-        }
-
-        final RushOrder rush = menus.getRushOrder();
-        if (job != null && !job.isDone(now) && rush.isActive(camp)) {
-            buttons.add(rush(structure, type, rush.price(job, now)));
-        }
-
         if (type.getFlags().isMovable()) {
             buttons.add(move(type, busy ? ConstructionResult.reason("core.construction.busy")
                     : unaffordable(type.getMoveCost())));
@@ -225,71 +206,6 @@ public class StructureActionsMenu extends AbstractGui implements Windowed {
                         .color(NamedTextColor.GREEN));
             }
             reopen(player);
-        });
-    }
-
-    /** Queues {@code action} to start once the camp's next job is claimed, instead of starting it now. */
-    private @NotNull SimpleItem queue(@NotNull PlacedStructure structure, @NotNull CampStructure type,
-                                      @NotNull ConstructionAction action) {
-        final BuildQueue queue = menus.getBuildQueue();
-        final Optional<QueuedAction> waiting = queue.queued(camp);
-        final Component blocked;
-        if (!menus.getPermissions().allows(viewer, camp.getOwnerId(), action)) {
-            blocked = ConstructionResult.reason("clans.settler.card.not_allowed");
-        } else {
-            blocked = waiting.map(queued -> ConstructionResult.reason("clans.camp.upgrade.build_queue.full",
-                    queue.describe(queued))).orElse(null);
-        }
-        final QueuedAction preview = new QueuedAction(id, type.getId(), action, viewer.getUniqueId());
-        final ItemView.ItemViewBuilder view = view(Material.PAPER,
-                Translations.component("clans.camp.upgrade.build_queue.button", queue.describe(preview)),
-                List.of(Translations.component("clans.camp.upgrade.build_queue.button.description")), blocked);
-        if (blocked == null) {
-            view.action(ClickActions.ALL, Translations.component("clans.camp.menu.structures.act"));
-        }
-        return new SimpleItem(view.build(), click -> {
-            if (blocked != null) {
-                return;
-            }
-            final Player player = click.getPlayer();
-            if (queue.queue(player, camp, structure, action)) {
-                menus.tell(player, Translations.component("clans.camp.upgrade.build_queue.queued",
-                        queue.describe(preview).color(NamedTextColor.WHITE)).color(NamedTextColor.GREEN));
-            }
-            reopen(player);
-        });
-    }
-
-    /** Pays coins from the viewer's own balance to finish the running job at once. */
-    private @NotNull SimpleItem rush(@NotNull PlacedStructure structure, @NotNull CampStructure type, long price) {
-        final RushOrder rush = menus.getRushOrder();
-        final Component blocked = worksite == null
-                ? ConstructionResult.reason("clans.camp.menu.structures.not_in_camp")
-                : rush.problem(viewer, camp, structure).orElse(null);
-        final ItemView.ItemViewBuilder view = view(Material.CLOCK,
-                Translations.component("clans.camp.upgrade.rush_order.button"),
-                List.of(Translations.component("clans.camp.upgrade.rush_order.price",
-                                CoinsTag.of(Component.text(UtilFormat.formatNumber((int) price), NamedTextColor.GOLD))),
-                        Translations.component("clans.camp.upgrade.rush_order.button.description")), blocked);
-        if (blocked == null) {
-            view.action(ClickActions.ALL, Translations.component("clans.camp.menu.structures.act"));
-        }
-        return new SimpleItem(view.build(), click -> {
-            final Player player = click.getPlayer();
-            if (blocked != null || worksite == null) {
-                return;
-            }
-            rush.rush(player, worksite, structure).thenAccept(result -> {
-                if (!result.isSuccess()) {
-                    if (result.getReason() != null) {
-                        menus.tell(player, result.getReason());
-                    }
-                } else {
-                    menus.tell(player, Translations.component("clans.camp.upgrade.rush_order.done",
-                            type.getDisplayName().color(NamedTextColor.WHITE)).color(NamedTextColor.GREEN));
-                }
-                reopen(player);
-            });
         });
     }
 

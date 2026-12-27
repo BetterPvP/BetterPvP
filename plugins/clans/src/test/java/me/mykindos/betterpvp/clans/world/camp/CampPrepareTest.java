@@ -12,12 +12,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
@@ -69,27 +65,6 @@ class CampPrepareTest {
         prepared.join();
         assertEquals(Boolean.TRUE, store.cached(CLAN).orElseThrow().getAllyContainers(),
                 "permissions read before the record are applied once it is held");
-    }
-
-    @Test
-    @DisplayName("items saved in a lockbox move into their Storehouse's storage, beside what its chests hold")
-    void lockboxItemsMoveIntoTheStorehouse() {
-        final UUID storehouse = UUID.randomUUID();
-        final UUID gone = UUID.randomUUID();
-        final CompletableFuture<Void> prepared = camps.prepare(KEY);
-        grants.complete(List.of());
-        record.complete(Optional.of(new SiteRecord("""
-                {"holding": {"structures": [{"id": "%1$s", "type": "storehouse", "condition": "ACTIVE",
-                   "storage": {"1,0,0": ["ZGlydA=="]}}]},
-                 "lockboxes": {"%1$s": ["c3RvbmU=", null], "%2$s": ["aXJvbg=="]}}
-                """.formatted(storehouse, gone).getBytes(StandardCharsets.UTF_8), 1)));
-
-        prepared.join();
-
-        final Camp camp = store.cached(CLAN).orElseThrow();
-        assertEquals(Map.of("1,0,0", List.of("ZGlydA=="), "lockbox", Arrays.asList("c3RvbmU=", null)),
-                camp.getHolding().find(storehouse).orElseThrow().getStorage());
-        assertEquals(Map.of(gone, List.of("aXJvbg==")), camp.getLockboxes(), "one without its Storehouse stays saved");
     }
 
     @Test

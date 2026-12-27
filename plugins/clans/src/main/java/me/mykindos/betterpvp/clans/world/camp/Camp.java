@@ -10,7 +10,6 @@ import lombok.Setter;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.world.construction.ConstructionAction;
 import me.mykindos.betterpvp.core.world.construction.Holding;
-import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
@@ -82,7 +81,7 @@ public class Camp {
     /** What each rank may do to the camp's settlers, or null for the configured defaults. */
     private @Nullable Map<ClanMember.MemberRank, Set<SettlerAction>> settlerPermissions;
 
-    /** Items saved in a Storehouse's lockbox, by structure, until {@link #returnLockboxItems()} moves them out. */
+    /** Items saved in a Storehouse's lockbox, by structure, waiting for room in its chests. */
     private Map<UUID, List<String>> lockboxes = new HashMap<>();
 
     /** What its record holds that nothing reads, such as what structure upgrades kept, written back as it was. */
@@ -97,22 +96,6 @@ public class Camp {
     @JsonAnySetter
     void keepUnread(String name, @Nullable Object value) {
         unread.put(name, value);
-    }
-
-    /**
-     * Moves what each lockbox holds into the storage of its Storehouse. No container has that key, so the items go into
-     * the Storehouse's chests when it is shown, and what does not fit drops there.
-     */
-    void returnLockboxItems() {
-        for (PlacedStructure structure : holding.getStructures()) {
-            final List<String> items = lockboxes.remove(structure.getId());
-            if (items != null) {
-                final Map<String, List<String>> storage = structure.getStorage() == null
-                        ? new HashMap<>() : new HashMap<>(structure.getStorage());
-                storage.put("lockbox", items);
-                structure.setStorage(storage);
-            }
-        }
     }
 
     public int getResource(String resource) {

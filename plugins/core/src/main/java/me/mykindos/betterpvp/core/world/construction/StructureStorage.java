@@ -180,7 +180,8 @@ public final class StructureStorage {
         structure.setStorage(null);
     }
 
-    private static @Nullable Inventory inventory(@NotNull World world, @NotNull Slot slot) {
+    /** What the block standing at {@code slot} holds, or null when no container stands there in a loaded chunk. */
+    public static @Nullable Inventory inventory(@NotNull World world, @NotNull Slot slot) {
         if (!world.isChunkLoaded(slot.getX() >> 4, slot.getZ() >> 4)) {
             return null;
         }
@@ -195,14 +196,15 @@ public final class StructureStorage {
         return block.getState(false) instanceof Container container ? container.getInventory() : null;
     }
 
-    private static @Nullable String encode(@Nullable ItemStack item) {
+    /** An item the way a record keeps it, or null for an empty slot. */
+    public static @Nullable String encode(@Nullable ItemStack item) {
         if (item == null || item.getType().isAir()) {
             return null;
         }
         return Base64.getEncoder().encodeToString(item.serializeAsBytes());
     }
 
-    private static @Nullable ItemStack decode(@Nullable String value) {
+    public static @Nullable ItemStack decode(@Nullable String value) {
         return value == null ? null : ItemStack.deserializeBytes(Base64.getDecoder().decode(value));
     }
 }

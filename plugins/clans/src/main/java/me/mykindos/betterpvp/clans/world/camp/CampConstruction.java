@@ -4,6 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceOverflow;
+import me.mykindos.betterpvp.clans.world.camp.storage.LockboxReturn;
 import me.mykindos.betterpvp.core.world.construction.ConstructionAction;
 import me.mykindos.betterpvp.core.world.construction.ConstructionResult;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSite;
@@ -38,17 +39,19 @@ public class CampConstruction implements ConstructionSite {
     private final CampPermissions permissions;
     private final ResourceOverflow overflow;
     private final CrewRule crews;
+    private final LockboxReturn lockboxReturn;
 
     @Inject
     CampConstruction(@NotNull CampStore store, @NotNull CampResources resources,
                      @NotNull CampPermissions permissions,
                      @NotNull ResourceOverflow overflow, @NotNull CrewRule crews,
-                     @NotNull ConstructionSites sites) {
+                     @NotNull ConstructionSites sites, @NotNull LockboxReturn lockboxReturn) {
         this.store = store;
         this.resources = resources;
         this.permissions = permissions;
         this.overflow = overflow;
         this.crews = crews;
+        this.lockboxReturn = lockboxReturn;
         sites.register(Camps.SITE_ID, this);
     }
 
@@ -98,6 +101,6 @@ public class CampConstruction implements ConstructionSite {
 
     @Override
     public @NotNull List<StructureContents> contents() {
-        return List.of(overflow);
+        return List.of(overflow, lockboxReturn);
     }
 }

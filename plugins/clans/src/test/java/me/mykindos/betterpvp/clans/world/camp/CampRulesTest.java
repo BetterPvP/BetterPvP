@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceChests;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceFixtures;
+import me.mykindos.betterpvp.clans.world.camp.storage.LockboxReturn;
 import me.mykindos.betterpvp.core.components.clans.IClan;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
@@ -72,7 +73,7 @@ class CampRulesTest {
         }).when(writer).setCampPermission(anyLong(), any(CampGrant.class));
         construction = new CampConstruction(store, resources, permissions,
                 ResourceFixtures.resourceOverflow(store, resources, config), mock(CrewRule.class),
-                mock(ConstructionSites.class));
+                mock(ConstructionSites.class), mock(LockboxReturn.class));
     }
 
     @Test

@@ -18,4 +18,7 @@ dependencies {
 
 application {
     mainClass.set("me.mykindos.betterpvp.files.FilesServiceApplication")
+    // Java itself needs about 95 MB beside the heap, so the image's 75% would not fit in the container's 256 MB
+    // Out of heap it exits, so Kubernetes restarts it instead of leaving it running and broken
+    applicationDefaultJvmArgs = listOf("-Xmx96m", "-XX:+ExitOnOutOfMemoryError")
 }

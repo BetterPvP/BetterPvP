@@ -175,17 +175,19 @@ public class CampPermissions {
         }
         final Camp camp = held.get();
         return switch (grant.getScope()) {
-            case RANK_CONSTRUCTION -> toggle(camp.ownPermissions(config.defaultPermissions())
-                            .get(Objects.requireNonNull(grant.getRank())),
-                    ConstructionAction.valueOf(grant.getAction()), grant.isAllowed());
             // Stored grants can name an action there is no longer
+            case RANK_CONSTRUCTION -> ConstructionAction.saved(grant.getAction())
+                    .map(action -> toggle(camp.ownPermissions(config.defaultPermissions())
+                            .get(Objects.requireNonNull(grant.getRank())), action, grant.isAllowed()))
+                    .orElse(false);
             case RANK_SETTLER -> Arrays.stream(SettlerAction.values())
                     .filter(action -> action.name().equals(grant.getAction()))
                     .anyMatch(action -> toggle(camp.ownSettlerPermissions(config.defaultSettlerPermissions())
                             .computeIfAbsent(Objects.requireNonNull(grant.getRank()),
                                     unused -> EnumSet.noneOf(SettlerAction.class)), action, grant.isAllowed()));
-            case ALLY_CONSTRUCTION -> toggle(camp.ownAllyActions(config.defaultAllyActions()),
-                    ConstructionAction.valueOf(grant.getAction()), grant.isAllowed());
+            case ALLY_CONSTRUCTION -> ConstructionAction.saved(grant.getAction())
+                    .map(action -> toggle(camp.ownAllyActions(config.defaultAllyActions()), action, grant.isAllowed()))
+                    .orElse(false);
             case ALLY_CONTAINERS -> {
                 final boolean changed = !Boolean.valueOf(grant.isAllowed()).equals(camp.getAllyContainers());
                 camp.setAllyContainers(grant.isAllowed());

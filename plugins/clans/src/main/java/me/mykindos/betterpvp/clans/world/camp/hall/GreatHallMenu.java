@@ -22,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** What the Steward offers: settlers, hiring, crews, construction, upgrades and permissions, each nested. */
+/** What the Steward offers: settlers, hiring, crews, construction and permissions, each nested. */
 public class GreatHallMenu extends AbstractGui implements Windowed {
 
     GreatHallMenu(@NotNull HallMenus menus, @NotNull Player viewer, @NotNull SiteKey key) {
@@ -37,9 +37,7 @@ public class GreatHallMenu extends AbstractGui implements Windowed {
                 player -> new ConstructionMenu(player, key, List.copyOf(menus.getStructures().all()),
                         menus.getChecks(), menus.getCatalogue(), menus.getBlueprints(),
                         menus.getStructureMenus(), this).show(player)));
-        setItem(21, entry(Material.ANVIL, "upgrades",
-                player -> new UpgradesMenu(menus, player, key, this).show(player)));
-        setItem(23, entry(Material.WRITABLE_BOOK, "permissions",
+        setItem(22, entry(Material.WRITABLE_BOOK, "permissions",
                 player -> new CampPermissionsMenu(key.getOwnerId(), menus.getPermissions(),
                         menus.isLeader(player, key), CampPermissionsMenu.Page.CONSTRUCTION, this).show(player)));
         setItem(31, new BackButton(null, Key.key("betterpvp", "menu/icon/regular/cross_icon"), null));

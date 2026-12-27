@@ -14,10 +14,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The construction actions. A player can build, cancel, claim, move, advance, repair, demolish and fit an upgrade, each
- * checked against the site's permissions. A site can grant, advance, repair, finish and disable structures on its own
- * behalf. Every action runs the {@link ConstructionChecks}, pays through the site's ledger, and fires events for
- * whatever shows the result in the world.
+ * The construction actions. A player can build, cancel, claim, move, advance, repair and demolish, each checked
+ * against the site's permissions. A site can grant and disable structures on its own behalf. Every action runs the
+ * {@link ConstructionChecks}, pays through the site's ledger, and fires events for whatever shows the result in the
+ * world.
  */
 @Singleton
 public class ConstructionService {
@@ -99,11 +99,6 @@ public class ConstructionService {
                 case ADVANCE -> structure.setStage(job.getTargetStage());
                 case MOVE -> structure.setPosition(job.getTarget());
                 case REPAIR -> StructureStatusTracker.repaired(structure);
-                case FIT_UPGRADE -> {
-                    if (job.getUpgrade() != null) {
-                        type.upgrade(job.getUpgrade()).ifPresent(upgrade -> fitted(worksite, structure, upgrade));
-                    }
-                }
             }
             final ConstructionResult result = changed(worksite, structure);
             UtilServer.callEvent(new StructureClaimedEvent(worksite.getKey(), world, structure, job, player));
@@ -145,36 +140,8 @@ public class ConstructionService {
         return act(player, world, id, ConstructionAction.ADVANCE, this::advancing);
     }
 
-    /**
-     * Advances structure {@code id} on the site's own behalf, with no player whose permission to check. Requirements,
-     * fit and cost are checked and paid as usual.
-     */
-    public @NotNull ConstructionResult advance(@NotNull World world, @NotNull UUID id) {
-        return act(world, id, this::advancing);
-    }
-
     public @NotNull ConstructionResult repair(@NotNull Player player, @NotNull World world, @NotNull UUID id) {
         return act(player, world, id, ConstructionAction.REPAIR, this::repairing);
-    }
-
-    /** Repairs structure {@code id} on the site's own behalf, with no player whose permission to check. */
-    public @NotNull ConstructionResult repair(@NotNull World world, @NotNull UUID id) {
-        return act(world, id, this::repairing);
-    }
-
-    /**
-     * Finishes the job on structure {@code id} at once, whatever holds it, so it waits to be claimed. Nobody's
-     * permission is checked and nothing is paid, so the caller decides who may and what it costs.
-     */
-    public @NotNull ConstructionResult finish(@NotNull World world, @NotNull UUID id) {
-        return act(world, id, (worksite, structure, type) -> {
-            final Job job = structure.getJob();
-            if (job == null || job.isDone(tracker.now())) {
-                return ConstructionResult.refused("core.construction.nothing_to_finish");
-            }
-            job.finish(tracker.now());
-            return changed(worksite, structure);
-        });
     }
 
     private @NotNull ConstructionResult advancing(@NotNull Worksite worksite, @NotNull PlacedStructure structure,
@@ -226,32 +193,6 @@ public class ConstructionService {
     }
 
     /**
-     * Fits one of a structure's upgrades. It takes one upgrade from each stage it has reached, while it stands working
-     * with nothing else under way. An upgrade that takes no time is fitted at once, otherwise it is a job claimed like
-     * any other.
-     */
-    public @NotNull ConstructionResult upgrade(@NotNull Player player, @NotNull World world, @NotNull UUID id,
-                                               @NotNull String upgradeId) {
-        return act(player, world, id, ConstructionAction.PICK_UPGRADE, (worksite, structure, type) ->
-                checks.upgrade(structure, type, upgradeId, ConstructionResult::refused, upgrade -> {
-                    final Optional<ConstructionResult> unpaid = pay(worksite, upgrade.getCost());
-                    if (unpaid.isPresent()) {
-                        return unpaid.get();
-                    }
-
-                    if (upgrade.getTime().isZero()) {
-                        fitted(worksite, structure, upgrade);
-                        return changed(worksite, structure);
-                    }
-                    final Job job = Job.start(JobKind.FIT_UPGRADE, upgrade.getTime(), upgrade.getCost(),
-                            structure.getStage(), tracker.now());
-                    job.setUpgrade(upgrade.getId());
-                    structure.setJob(job);
-                    return changed(worksite, structure);
-                }));
-    }
-
-    /**
      * Takes a finished structure down. A share of what it cost comes back, and everything it held is dropped where it
      * stood once it is gone from the holding.
      */
@@ -294,12 +235,6 @@ public class ConstructionService {
             structure.setDisabledAt(tracker.now());
             return changed(worksite, structure);
         });
-    }
-
-    private void fitted(@NotNull Worksite worksite, @NotNull PlacedStructure structure,
-                        @NotNull StructureUpgrade upgrade) {
-        structure.getUpgrades().put(upgrade.getStage(), upgrade.getId());
-        UtilServer.callEvent(new StructureUpgradedEvent(worksite.getKey(), structure, upgrade));
     }
 
     /** Spends {@code cost} from the site's ledger, or gives the refusal if it cannot afford it. */

@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.world.construction;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
@@ -24,6 +25,8 @@ import java.util.UUID;
  */
 @Data
 @NoArgsConstructor
+// Saved on every job by versions with structure upgrades
+@JsonIgnoreProperties("upgrade")
 public class Job {
 
     private JobKind kind;
@@ -44,8 +47,6 @@ public class Job {
     private int targetStage;
     /** Where a move is taking the structure. Null for anything but a move. */
     private @Nullable StructurePosition target;
-    /** The upgrade being fitted. Null for anything but an upgrade. */
-    private @Nullable String upgrade;
 
     public static @NotNull Job start(@NotNull JobKind kind, @NotNull Duration duration, @NotNull ResourceCost spent,
                                      int targetStage, long now) {
@@ -105,13 +106,6 @@ public class Job {
     public void release(@NotNull String reason, long now) {
         checkpoint(now);
         holds.remove(reason);
-    }
-
-    /** Completes it at {@code now} and lets go of whatever held it, so it waits to be claimed. */
-    public void finish(long now) {
-        holds.clear();
-        progress = 1.0;
-        checkpointAt = now;
     }
 
     public void setRate(double rate, long now) {

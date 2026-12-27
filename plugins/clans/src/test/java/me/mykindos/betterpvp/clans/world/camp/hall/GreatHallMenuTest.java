@@ -29,7 +29,7 @@ class GreatHallMenuTest {
                             .filter(page -> mentions(entry.getDisplayName(), "clans.camp.hall." + page + ".name")))
                     .toList();
 
-            assertEquals(List.of("settlers", "hiring", "crews", "construction", "upgrades", "permissions"), pages);
+            assertEquals(List.of("settlers", "hiring", "crews", "construction", "permissions"), pages);
         }
     }
 }

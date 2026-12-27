@@ -10,16 +10,14 @@ import java.util.Set;
 
 /**
  * A structure type named after its id with a capital first letter, with three free ten-minute stages whose builds are
- * named {@code <id>_<stage>}, and the upgrades it is given.
+ * named {@code <id>_<stage>}.
  */
 public final class TestStructureType implements StructureType {
 
     private final String id;
-    private final List<StructureUpgrade> upgrades;
 
-    public TestStructureType(@NotNull String id, @NotNull StructureUpgrade... upgrades) {
+    public TestStructureType(@NotNull String id) {
         this.id = id;
-        this.upgrades = List.of(upgrades);
     }
 
     @Override
@@ -58,10 +56,5 @@ public final class TestStructureType implements StructureType {
     @Override
     public @NotNull StructureFlags getFlags() {
         return StructureFlags.builder().build();
-    }
-
-    @Override
-    public @NotNull List<StructureUpgrade> getUpgrades() {
-        return upgrades;
     }
 }

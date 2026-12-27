@@ -255,7 +255,7 @@ class CrewMenuTest {
         final ItemView jobsItem = view(new CrewJobsMenu(menus, player, worksite, previous), 0).orElseThrow();
 
         for (ItemView item : List.of(crewItem, jobsItem)) {
-            assertTrue(loreMentions(item, "clans.camp.upgrade.job_board.paused"));
+            assertTrue(loreMentions(item, "clans.settler.crew.paused"));
             assertFalse(loreMentions(item, "clans.settler.crew.waiting"));
             assertFalse(loreMentions(item, "clans.settler.crew.done_in"));
         }
@@ -275,7 +275,7 @@ class CrewMenuTest {
 
         for (ItemView item : List.of(crewItem, jobsItem)) {
             assertTrue(text(line(item, "clans.settler.crew.waiting")).contains("3"));
-            assertFalse(loreMentions(item, "clans.camp.upgrade.job_board.paused"));
+            assertFalse(loreMentions(item, "clans.settler.crew.paused"));
         }
     }
 

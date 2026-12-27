@@ -74,7 +74,6 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | CampHallFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CampServerLimitFeature (not on all) |  |  | ✓ |  |  | |
 | CampSettlersFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| CampUpgradesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CampsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ChampionsRewardFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClaimsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |

@@ -4,8 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceOverflow;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.RankLockbox;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.SalvageBin;
+import me.mykindos.betterpvp.clans.world.camp.storage.LockboxReturn;
 import me.mykindos.betterpvp.core.world.construction.ConstructionAction;
 import me.mykindos.betterpvp.core.world.construction.ConstructionResult;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSite;
@@ -40,24 +39,19 @@ public class CampConstruction implements ConstructionSite {
     private final CampPermissions permissions;
     private final ResourceOverflow overflow;
     private final CrewRule crews;
-    private final SalvageBin salvageBin;
-    private final RankLockbox lockbox;
-    private final Camps camps;
+    private final LockboxReturn lockboxReturn;
 
     @Inject
     CampConstruction(@NotNull CampStore store, @NotNull CampResources resources,
                      @NotNull CampPermissions permissions,
                      @NotNull ResourceOverflow overflow, @NotNull CrewRule crews,
-                     @NotNull SalvageBin salvageBin, @NotNull ConstructionSites sites,
-                     @NotNull RankLockbox lockbox, @NotNull Camps camps) {
+                     @NotNull ConstructionSites sites, @NotNull LockboxReturn lockboxReturn) {
         this.store = store;
-        this.camps = camps;
-        this.lockbox = lockbox;
         this.resources = resources;
         this.permissions = permissions;
         this.overflow = overflow;
         this.crews = crews;
-        this.salvageBin = salvageBin;
+        this.lockboxReturn = lockboxReturn;
         sites.register(Camps.SITE_ID, this);
     }
 
@@ -81,11 +75,6 @@ public class CampConstruction implements ConstructionSite {
         return permissions.allows(player, site.getOwnerId(), action);
     }
 
-    @Override
-    public boolean isMember(@NotNull Player player, @NotNull SiteKey site) {
-        return camps.isMember(player, site.getOwnerId());
-    }
-
     /** Tier N needs a Great Hall at its Nth stage. Stages count from zero, tiers from one. */
     @Override
     public @NotNull Optional<Component> blocked(@NotNull SiteKey site, @NotNull Holding holding,
@@ -104,12 +93,6 @@ public class CampConstruction implements ConstructionSite {
                 Component.text(type.getTier())));
     }
 
-    @Override
-    public double demolishRefund(@NotNull SiteKey site, @NotNull PlacedStructure structure,
-                                 @NotNull StructureType type) {
-        return salvageBin.refund(site, type.getFlags().getDemolishRefund());
-    }
-
     /** Every job is worked by a crew of Workers. */
     @Override
     public @NotNull List<JobRule> jobRules() {
@@ -118,6 +101,6 @@ public class CampConstruction implements ConstructionSite {
 
     @Override
     public @NotNull List<StructureContents> contents() {
-        return List.of(overflow, lockbox);
+        return List.of(overflow, lockboxReturn);
     }
 }

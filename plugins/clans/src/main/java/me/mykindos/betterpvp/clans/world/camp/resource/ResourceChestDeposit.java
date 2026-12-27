@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
@@ -124,7 +123,6 @@ public class ResourceChestDeposit implements Listener {
 
         taken.forEach(slot -> inventory.setItem(slot, null));
         resources.add(clanId, camp, amounts);
-        UtilServer.callEvent(new ResourcesDepositedEvent(Camps.keyFor(clanId), player, amounts));
         message(player, Translations.component("clans.camp.deposit.done", describe(amounts).color(NamedTextColor.WHITE),
                 Component.text(held + adding, NamedTextColor.WHITE), Component.text(capacity, NamedTextColor.WHITE))
                 .color(NamedTextColor.GREEN));

@@ -30,20 +30,18 @@ public class CampStructures {
     private final List<CampStructure> structures;
 
     @Inject
-    CampStructures(@NotNull CampConfig config, @NotNull StructureCatalogue catalogue,
-                   @NotNull CampUpgrades upgrades) {
+    CampStructures(@NotNull CampConfig config, @NotNull StructureCatalogue catalogue) {
         final StructureFlags permanent = StructureFlags.builder().demolishable(false).build();
         final StructureFlags ordinary = StructureFlags.builder().build();
         final Set<String> afterHall = Set.of(CampConstruction.GREAT_HALL);
 
         this.structures = List.of(
-                new CampStructure(CampConstruction.GREAT_HALL, 1, Set.of(), null, permanent, config, upgrades),
-                new CampStructure(BARRACKS, 1, afterHall, null, permanent, config, upgrades),
+                new CampStructure(CampConstruction.GREAT_HALL, 1, Set.of(), null, permanent, config),
+                new CampStructure(BARRACKS, 1, afterHall, null, permanent, config),
                 new CampStructure(DOCK, 1, afterHall, null,
-                        StructureFlags.builder().demolishable(false).movable(false).startsBroken(true).build(), config,
-                        upgrades),
-                new CampStructure(WORKSHOP, 1, afterHall, null, ordinary, config, upgrades),
-                new CampStructure(STOREHOUSE, 1, afterHall, null, ordinary, config, upgrades));
+                        StructureFlags.builder().demolishable(false).movable(false).startsBroken(true).build(), config),
+                new CampStructure(WORKSHOP, 1, afterHall, null, ordinary, config),
+                new CampStructure(STOREHOUSE, 1, afterHall, null, ordinary, config));
         structures.forEach(catalogue::register);
     }
 

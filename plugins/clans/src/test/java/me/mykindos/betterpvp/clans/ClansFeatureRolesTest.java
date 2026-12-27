@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ClansFeatureRolesTest {
 
     private static final Set<String> EVERYWHERE = Set.of("BattleFatigueFeature", "CampHallFeature",
-            "CampSettlersFeature", "CampUpgradesFeature", "CampsFeature", "ChampionsRewardFeature", "ClaimsFeature",
+            "CampSettlersFeature", "CampsFeature", "ChampionsRewardFeature", "ClaimsFeature",
             "ClanAuctionsFeature", "ClanBankFeature", "ClanCommandsFeature", "ClanCoreCrystalFeature",
             "ClanDisplayFeature", "ClanEnergyFeature", "ClanFarmingFeature", "ClanInsuranceFeature",
             "ClanLeaderboardFeature", "ClanLifecycleFeature", "ClanMailboxFeature", "ClanQuestsFeature",

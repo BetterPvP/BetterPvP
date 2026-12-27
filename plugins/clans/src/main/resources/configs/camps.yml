@@ -36,10 +36,6 @@ deposit:
 # is code. Each stage names the structure build it uses, what it costs and how long it takes. Stages run in order,
 # the first being what building it produces. Times are in seconds. workers is how many Workers the
 # job that takes the structure to that stage needs to start. Repairs and moves need those of the stage it stands at.
-#
-# upgrades holds the numbers for each upgrade the structure offers. Which upgrades exist, and at which stage, is code.
-# cost and seconds are what fitting it takes (0 seconds fits it at once). It needs the Workers of the stage that offers
-# it. piece is the build placed on the "upgrade:<id>" point in the structure's build, and settings are the upgrade's own.
 structures:
   great_hall:
     icon: BELL
@@ -58,52 +54,6 @@ structures:
         workers: 3
     move: {cost: {}, seconds: 0}
     repair: {cost: {wood: 50, stone: 50}, seconds: 300}
-    upgrades:
-      standing_orders:
-        icon: BOOK
-        cost: {wood: 120, stone: 60}
-        seconds: 900
-        piece: camps/upgrades/standing_orders
-      guest_quarters:
-        icon: WHITE_BED
-        cost: {wood: 300, stone: 150}
-        seconds: 1800
-        piece: camps/upgrades/guest_quarters
-      camp_ledger:
-        icon: WRITABLE_BOOK
-        cost: {wood: 80, stone: 40}
-        seconds: 600
-        piece: camps/upgrades/camp_ledger
-        settings:
-          # How many entries a camp keeps, the oldest dropped first.
-          max-entries: 200
-      rival_board:
-        icon: WHITE_BANNER
-        cost: {wood: 500, stone: 400, iron: 100}
-        seconds: 3600
-        piece: camps/upgrades/rival_board
-        settings:
-          # How many camps ranked just above and just below this one the board shows.
-          above: 5
-          below: 5
-      deputy_steward:
-        icon: ARMOR_STAND
-        cost: {wood: 600, stone: 500, iron: 150}
-        seconds: 3600
-        piece: camps/upgrades/deputy_steward
-      prosperity_breakdown:
-        icon: EMERALD
-        cost: {wood: 250, stone: 150}
-        seconds: 1800
-        piece: camps/upgrades/prosperity_breakdown
-      great_bell:
-        icon: BELL
-        cost: {wood: 300, stone: 200, iron: 80}
-        seconds: 2700
-        piece: camps/upgrades/great_bell
-        settings:
-          # How long a camp waits between rings.
-          cooldown-hours: 24
   barracks:
     icon: RED_BED
     stages:
@@ -121,43 +71,6 @@ structures:
         workers: 3
     move: {cost: {}, seconds: 0}
     repair: {cost: {wood: 30}, seconds: 180}
-    upgrades:
-      supply_crate:
-        icon: BARREL
-        cost: {wood: 60}
-        seconds: 300
-        piece: camps/upgrades/supply_crate
-        settings:
-          # How often one member can be supplied.
-          cooldown-seconds: 300
-          # What they respawn with, by material.
-          items: {bread: 4, torch: 8}
-      infirmary_cot:
-        icon: WHITE_BED
-        cost: {wood: 120, stone: 40}
-        seconds: 600
-        piece: camps/upgrades/infirmary_cot
-        settings:
-          # How long one member waits between tended respawns.
-          cooldown-seconds: 3600
-          # How long the Regeneration lasts, and its level.
-          seconds: 8
-          level: 1
-      casualty_board:
-        icon: SKELETON_SKULL
-        cost: {wood: 60, stone: 20}
-        seconds: 300
-        piece: camps/upgrades/casualty_board
-      muster_roll:
-        icon: WRITABLE_BOOK
-        cost: {wood: 120, stone: 40, iron: 10}
-        seconds: 600
-        piece: camps/upgrades/muster_roll
-      second_door:
-        icon: SPRUCE_DOOR
-        cost: {wood: 150, stone: 60}
-        seconds: 900
-        piece: camps/upgrades/second_door
   dock:
     icon: OAK_BOAT
     stages:
@@ -166,15 +79,6 @@ structures:
         build-seconds: 0
         workers: 1
     repair: {cost: {wood: 60}, seconds: 300}
-    upgrades:
-      harbourmaster:
-        icon: SPYGLASS
-        cost: {wood: 100, iron: 20}
-        seconds: 600
-        piece: camps/upgrades/harbourmaster
-        settings:
-          # How long a camp waits between looking at or choosing the next boat.
-          cooldown-hours: 24
   workshop:
     icon: CRAFTING_TABLE
     stages:
@@ -193,49 +97,6 @@ structures:
     move: {cost: {}, seconds: 0}
     repair: {cost: {wood: 40}, seconds: 180}
     demolish-refund: 0.0
-    upgrades:
-      salvage_bin:
-        icon: COMPOSTER
-        cost: {wood: 80, stone: 40}
-        seconds: 600
-        piece: camps/upgrades/salvage_bin
-        settings:
-          # The share of what a structure cost to reach its stage that demolishing it gives back, when that is more
-          # than the structure's own demolish-refund.
-          refund: 0.5
-      build_queue:
-        icon: PAPER
-        cost: {wood: 160, stone: 80, iron: 20}
-        seconds: 1200
-        piece: camps/upgrades/build_queue
-      rush_order:
-        icon: CLOCK
-        cost: {wood: 250, stone: 150, iron: 60}
-        seconds: 1800
-        piece: camps/upgrades/rush_order
-        settings:
-          # What rushing a job costs, in coins for every minute it has left. Once a day per camp.
-          coins-per-minute: 20
-          # The least a rush ever costs.
-          min-coins: 100
-      job_board:
-        icon: OAK_SIGN
-        cost: {wood: 60, stone: 20}
-        seconds: 300
-        piece: camps/upgrades/job_board
-      surveyors_table:
-        icon: CARTOGRAPHY_TABLE
-        cost: {wood: 140, stone: 80, iron: 10}
-        seconds: 900
-        piece: camps/upgrades/surveyors_table
-        settings:
-          # How long a surveyed next stage shows, in seconds.
-          preview-seconds: 30
-      crew_report:
-        icon: WRITABLE_BOOK
-        cost: {wood: 200, stone: 120, iron: 40}
-        seconds: 1500
-        piece: camps/upgrades/crew_report
   storehouse:
     icon: CHEST
     stages:
@@ -254,38 +115,12 @@ structures:
     move: {cost: {}, seconds: 0}
     repair: {cost: {wood: 40}, seconds: 180}
     demolish-refund: 0.0
-    upgrades:
-      sorting_table:
-        icon: HOPPER
-        cost: {wood: 80, stone: 30}
-        seconds: 600
-        piece: camps/upgrades/sorting_table
-      tally_board:
-        icon: OAK_SIGN
-        cost: {wood: 60}
-        seconds: 300
-        piece: camps/upgrades/tally_board
-      rank_lockbox:
-        icon: IRON_BARS
-        cost: {wood: 60, iron: 20}
-        seconds: 600
-        piece: camps/upgrades/rank_lockbox
-      item_finder:
-        icon: SPYGLASS
-        cost: {wood: 160, stone: 80, iron: 20}
-        seconds: 1200
-        piece: camps/upgrades/item_finder
-      remote_access:
-        icon: ENDER_CHEST
-        cost: {wood: 250, stone: 150, iron: 60}
-        seconds: 1800
-        piece: camps/upgrades/remote_access
 
 # What each rank may do in its camp, until a clan changes it. RECRUIT, MEMBER, ADMIN, LEADER, and ALLY for members of
 # allied clans. ally-containers is whether allies may open the camp's containers.
 permissions:
-  LEADER: [BUILD, CANCEL, MOVE, ADVANCE, CLAIM, DEMOLISH, REPAIR, PICK_UPGRADE]
-  ADMIN: [BUILD, CANCEL, MOVE, ADVANCE, CLAIM, DEMOLISH, REPAIR, PICK_UPGRADE]
+  LEADER: [BUILD, CANCEL, MOVE, ADVANCE, CLAIM, DEMOLISH, REPAIR]
+  ADMIN: [BUILD, CANCEL, MOVE, ADVANCE, CLAIM, DEMOLISH, REPAIR]
   MEMBER: [BUILD, CLAIM, REPAIR]
   RECRUIT: [CLAIM]
   ALLY: []

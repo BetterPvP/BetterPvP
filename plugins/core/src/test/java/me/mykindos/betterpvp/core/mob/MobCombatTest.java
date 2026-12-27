@@ -12,6 +12,7 @@ import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,7 @@ class MobCombatTest {
         when(mobs.find(boss)).thenReturn(Optional.of(mob));
         when(mob.getEntity()).thenReturn(entity);
         when(entity.hasLineOfSight(any(Player.class))).thenReturn(true);
+        when(event.getBukkitCause()).thenReturn(DamageCause.ENTITY_ATTACK);
     }
 
     private void hit(LivingEntity damager, LivingEntity damagee) {
@@ -85,7 +87,7 @@ class MobCombatTest {
     }
 
     @Test
-    @DisplayName("a wall stops a hit, but not an arrow or what the mob threw")
+    @DisplayName("a wall stops a hit, but not an arrow, a fire or what the mob threw")
     void walls() {
         hit(boss, player);
         when(entity.hasLineOfSight(any(Player.class))).thenReturn(false);
@@ -95,6 +97,10 @@ class MobCombatTest {
         assertTrue(combat.processPreCustomDamage(event));
 
         when(mob.is(Hits.REACH_UNSEEN)).thenReturn(false);
+        when(event.getBukkitCause()).thenReturn(DamageCause.FIRE_TICK);
+        assertTrue(combat.processPreCustomDamage(event));
+
+        when(event.getBukkitCause()).thenReturn(DamageCause.ENTITY_ATTACK);
         when(event.getProjectile()).thenReturn(mock(Arrow.class));
         assertTrue(combat.processPreCustomDamage(event));
     }

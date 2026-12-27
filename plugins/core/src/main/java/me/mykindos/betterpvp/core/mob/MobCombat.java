@@ -21,6 +21,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
 
 import java.util.Optional;
 
@@ -59,9 +60,13 @@ public class MobCombat implements CustomDamageAdapter, Listener {
         return true;
     }
 
-    /** An attack that began in the open can end when its target is already around a corner. */
+    /**
+     * An attack that began in the open can end when its target is already around a corner. Fire that it lit goes on, and the
+     * game stops explosions by itself.
+     */
     private static boolean isBehindWall(DamageEvent event, Mob mob) {
         return event.getDamagee() instanceof Player player && event.getProjectile() == null
+                && event.getBukkitCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
                 && !mob.is(Hits.REACH_UNSEEN) && !mob.getEntity().hasLineOfSight(player);
     }
 

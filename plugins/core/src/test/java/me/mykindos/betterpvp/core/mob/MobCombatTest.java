@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.mob;
 
+import dev.brauw.golem.api.mob.Anima;
 import dev.brauw.golem.api.mob.Mob;
 import me.mykindos.betterpvp.core.combat.data.SoundProvider;
 import me.mykindos.betterpvp.core.combat.events.CustomKnockbackEvent;
@@ -7,6 +8,7 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,11 +30,13 @@ import static org.mockito.Mockito.when;
 class MobCombatTest {
 
     private final Mobs mobs = mock(Mobs.class);
+    private final Anima anima = mock(Anima.class);
+    private final DamageSource source = mock(DamageSource.class);
     private final Mob mob = mock(Mob.class);
     private final LivingEntity boss = mock(LivingEntity.class);
     private final Player player = mock(Player.class);
     private final DamageEvent event = mock(DamageEvent.class);
-    private final MobCombat combat = new MobCombat(mobs, mock(DamageEventProcessor.class));
+    private final MobCombat combat = new MobCombat(mobs, () -> Optional.of(anima), mock(DamageEventProcessor.class));
 
     @BeforeEach
     void setUp() {
@@ -44,6 +48,8 @@ class MobCombatTest {
         when(event.getDamager()).thenReturn(damager);
         when(event.getDamagee()).thenReturn(damagee);
         when(event.getLivingDamagee()).thenReturn(damagee);
+        when(event.getDamageSource()).thenReturn(source);
+        when(source.getCausingEntity()).thenReturn(damager);
     }
 
     @Test
@@ -76,16 +82,27 @@ class MobCombatTest {
     }
 
     @Test
-    @DisplayName("a mob goes after the player who hurts it, and makes no sound of ours")
-    void threat() {
+    @DisplayName("a hit on a mob counts for what it takes in the end, and makes no sound of ours")
+    void counted() {
         hit(player, boss);
-        when(event.getDamage()).thenReturn(7.0);
+        when(event.getModifiedDamage()).thenReturn(7.0);
 
         assertTrue(combat.processCustomDamageAdapter(event));
         combat.onDamage(event);
 
-        verify(mob).addThreat(player, 7.0);
+        verify(anima).countDamage(boss, source, 7.0);
         verify(event).setSoundProvider(SoundProvider.NONE);
+    }
+
+    @Test
+    @DisplayName("a hit by a mob counts too, so that the push of the hit follows")
+    void push() {
+        hit(boss, player);
+        when(event.getModifiedDamage()).thenReturn(3.0);
+
+        combat.processCustomDamageAdapter(event);
+
+        verify(anima).countDamage(player, source, 3.0);
     }
 
     @Test

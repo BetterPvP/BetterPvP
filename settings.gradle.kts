@@ -141,7 +141,7 @@ dependencyResolutionManagement {
             library("modelengine", "com.ticxo.modelengine", "ModelEngine").version("R4.2.0")
 
             // The API of Golem, our model plugin. docker/server/plugins.json pins the jar of the same commit, and says so in api.
-            library("golem", "dev.brauw.golem", "golem-api").version("0.1.0-4c809d8")
+            library("golem", "dev.brauw.golem", "golem-api").version("0.1.0-a9f1c40")
 
             // Library - McPets
             library("mcpets", "fr.nocsy", "mcpets").version("4.1.10")

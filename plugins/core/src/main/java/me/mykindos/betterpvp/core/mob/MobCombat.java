@@ -1,7 +1,9 @@
 package me.mykindos.betterpvp.core.mob;
 
+import dev.brauw.golem.api.mob.Anima;
 import dev.brauw.golem.api.mob.Mob;
 import jakarta.inject.Inject;
+import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.adapters.CustomDamageAdapter;
 import me.mykindos.betterpvp.core.combat.data.SoundProvider;
@@ -13,21 +15,26 @@ import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
 import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
+import java.util.Optional;
+
 /** Hits on and by mobs. */
 @Singleton
 public class MobCombat implements CustomDamageAdapter, Listener {
 
     private final Mobs mobs;
+    private final Provider<Optional<Anima>> anima;
 
     @Inject
-    MobCombat(Mobs mobs, DamageEventProcessor processor) {
+    MobCombat(Mobs mobs, Provider<Optional<Anima>> anima, DamageEventProcessor processor) {
         this.mobs = mobs;
+        this.anima = anima;
         processor.registerCustomDamageAdapter(this);
     }
 
@@ -61,16 +68,29 @@ public class MobCombat implements CustomDamageAdapter, Listener {
 
     @Override
     public boolean processCustomDamageAdapter(DamageEvent event) {
-        final Mob mob = mobs.find(event.getDamagee()).orElse(null);
-        if (mob == null) {
+        if (event.getLivingDamagee() != null) {
+            // Golem only sees the game's own damage, which Core takes the place of
+            anima.get().ifPresent(golem -> golem.countDamage(event.getLivingDamagee(), source(event), Math.max(0, event.getModifiedDamage())));
+        }
+        if (mobs.find(event.getDamagee()).isEmpty()) {
             return false;
         }
         if (event.getDamager() instanceof Player player) {
-            // Golem only counts the game's own damage, which Core takes the place of
-            mob.addThreat(player, event.getDamage());
             player.playSound(event.getDamagee().getLocation(), Sound.ENTITY_PLAYER_HURT, 0.6f, 0.8f);
         }
         return true;
+    }
+
+    /** The source of an event names whoever did it only when the game made it, and listeners can change who that is. */
+    private static DamageSource source(DamageEvent event) {
+        final LivingEntity damager = event.getDamager();
+        if (damager == null || damager.equals(event.getDamageSource().getCausingEntity())) {
+            return event.getDamageSource();
+        }
+        return DamageSource.builder(event.getDamageSource().getDamageType())
+                .withCausingEntity(damager)
+                .withDirectEntity(event.getDirectEntity() == null ? damager : event.getDirectEntity())
+                .build();
     }
 
     /** Mobs make sounds of their own when they are hurt. */

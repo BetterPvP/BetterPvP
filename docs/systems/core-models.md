@@ -33,6 +33,8 @@ its world is removed when it loads after a restart.
 
 Hits by and on these mobs go through Core's `DamageEvent`. `MobCombat` applies what a hit of a mob has of its own.
 `Hits` holds what can be said about one: it leaves no immunity, it doesn't knock back, or it spares players who block.
+A hit doesn't reach a player whom the mob can't see, unless it is an arrow or a state of `Hits` says that it does.
+`MobArrows` shoots an arrow that points where it flies and is aimed for the distance.
 Knockback resistance is the game's attribute.
 
 ## Hits on models

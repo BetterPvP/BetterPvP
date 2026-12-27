@@ -19,6 +19,9 @@ public final class Hits {
     /** Whoever holds up a shield isn't hurt at all. */
     public static final State SPARE_BLOCKING = State.named("hits spare blocking");
 
+    /** Its hits also reach whoever it can't see, such as with something that it threw. All others stop at a wall. */
+    public static final State REACH_UNSEEN = State.named("hits reach whoever it can't see");
+
     private Hits() {
     }
 

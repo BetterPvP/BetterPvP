@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.damage.DamageSource;
+import org.bukkit.entity.Arrow;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +34,7 @@ class MobCombatTest {
     private final Anima anima = mock(Anima.class);
     private final DamageSource source = mock(DamageSource.class);
     private final Mob mob = mock(Mob.class);
+    private final org.bukkit.entity.Mob entity = mock(org.bukkit.entity.Mob.class);
     private final LivingEntity boss = mock(LivingEntity.class);
     private final Player player = mock(Player.class);
     private final DamageEvent event = mock(DamageEvent.class);
@@ -42,6 +44,8 @@ class MobCombatTest {
     void setUp() {
         when(mobs.find(any())).thenReturn(Optional.empty());
         when(mobs.find(boss)).thenReturn(Optional.of(mob));
+        when(mob.getEntity()).thenReturn(entity);
+        when(entity.hasLineOfSight(any(Player.class))).thenReturn(true);
     }
 
     private void hit(LivingEntity damager, LivingEntity damagee) {
@@ -78,6 +82,21 @@ class MobCombatTest {
 
         when(player.isBlocking()).thenReturn(true);
         assertFalse(combat.processPreCustomDamage(event));
+    }
+
+    @Test
+    @DisplayName("a wall stops a hit, but not an arrow or what the mob threw")
+    void walls() {
+        hit(boss, player);
+        when(entity.hasLineOfSight(any(Player.class))).thenReturn(false);
+        assertFalse(combat.processPreCustomDamage(event));
+
+        when(mob.is(Hits.REACH_UNSEEN)).thenReturn(true);
+        assertTrue(combat.processPreCustomDamage(event));
+
+        when(mob.is(Hits.REACH_UNSEEN)).thenReturn(false);
+        when(event.getProjectile()).thenReturn(mock(Arrow.class));
+        assertTrue(combat.processPreCustomDamage(event));
     }
 
     @Test

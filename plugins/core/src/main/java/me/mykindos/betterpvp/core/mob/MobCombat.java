@@ -52,8 +52,17 @@ public class MobCombat implements CustomDamageAdapter, Listener {
         if (mob.is(Hits.SPARE_BLOCKING) && event.getDamagee() instanceof Player player && player.isBlocking()) {
             return false;
         }
+        if (isBehindWall(event, mob)) {
+            return false;
+        }
         shape(event, mob);
         return true;
+    }
+
+    /** An attack that began in the open can end when its target is already around a corner. */
+    private static boolean isBehindWall(DamageEvent event, Mob mob) {
+        return event.getDamagee() instanceof Player player && event.getProjectile() == null
+                && !mob.is(Hits.REACH_UNSEEN) && !mob.getEntity().hasLineOfSight(player);
     }
 
     private static void shape(DamageEvent event, Mob mob) {

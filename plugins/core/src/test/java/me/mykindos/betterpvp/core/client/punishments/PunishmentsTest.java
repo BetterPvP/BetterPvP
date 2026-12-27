@@ -407,7 +407,8 @@ class PunishmentsTest {
             command(PunishmentAddCommand.class).execute(staff, staffClient, "Target", "x-ray", "xray");
             awaitCondition(() -> targetClient.getPunishments().size() == 3);
             command(PunishmentCustomCommand.class).execute(staff, staffClient, "mute", "Target", "2", "h", "rude");
-            awaitCondition(() -> targetClient.getPunishments().size() == 4);
+            // The commands log after they punish, on another thread, so the punishment alone doesn't mean its line is there
+            awaitCondition(() -> logs.startingWith("Target was ").size() == 4);
             command(PunishmentRemoveCommand.class).execute(staff, staffClient, "mute", "Target", "appeal", "served");
             // The command logs before it revokes, so the mute ending means its line was submitted
             awaitCondition(() -> !targetClient.hasPunishment(PunishmentTypes.MUTE));

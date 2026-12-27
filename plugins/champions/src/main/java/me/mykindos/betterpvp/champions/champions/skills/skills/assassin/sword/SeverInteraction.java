@@ -20,6 +20,7 @@ import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.ActorKey;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -121,7 +122,7 @@ public class SeverInteraction extends SkillInteraction<Sever> implements Listene
             player.getWorld().playSound(player.getLocation(), Sound.ENTITY_SPIDER_HURT, 1.0F, 0.5F);
         } else {
             effects.addEffect(ent, player, EffectTypes.BLEED, 1, (long) (skill.stat(player, SkillStat.DURATION, skill.getDuration(level)) * 1000L));
-            UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.assassin.sever.severed", Component.text(ent.getName(), NamedTextColor.GREEN));
+            UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.assassin.sever.severed", Translations.keyOrText(ent.getName()).color(NamedTextColor.GREEN));
             UtilMessage.message(ent, skill.getClassType().getDisplayName(), "champions.skill.assassin.sever.severed-by", Component.text(player.getName(), NamedTextColor.GREEN));
             player.getWorld().playSound(player.getLocation(), Sound.ENTITY_SPIDER_HURT, 1.0F, 1.5F);
         }

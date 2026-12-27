@@ -21,6 +21,7 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.ActorKey;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
@@ -130,7 +131,7 @@ public class MarkOfTheWolfInteraction extends PreparedArrowSkillInteraction<Mark
 
         final Component name = name(level);
         UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(target.getName(), NamedTextColor.YELLOW), name);
+                Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), name);
         if (!caster.equals(target) && target instanceof Player targetPlayer) {
             UtilMessage.message(targetPlayer, skill.getClassType().getDisplayName(), "champions.skill.hit-by-alt",
                     Component.text(caster.getName(), NamedTextColor.YELLOW), name);
@@ -226,9 +227,9 @@ public class MarkOfTheWolfInteraction extends PreparedArrowSkillInteraction<Mark
         event.getDamagee().getWorld().playSound(event.getDamagee().getLocation(), Sound.ENTITY_WOLF_AMBIENT, 0.5f, 1.0f);
         final Component name = name(level);
         UtilMessage.message(damager, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(event.getDamagee().getName(), NamedTextColor.YELLOW), name);
+                Translations.keyOrText(event.getDamagee().getName()).color(NamedTextColor.YELLOW), name);
         UtilMessage.message(event.getDamagee(), skill.getClassType().getDisplayName(), "champions.skill.hit-by-alt",
-                Component.text(damager.getName(), NamedTextColor.YELLOW), name);
+                Translations.keyOrText(damager.getName()).color(NamedTextColor.YELLOW), name);
     }
 
     private double duration(@NotNull Player caster, int level) {

@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
@@ -135,7 +136,7 @@ public class GravebindInteraction extends SkillInteraction<Gravebind> {
             UtilMessage.message(enemy, skill.getClassType().getDisplayName(), "champions.skill.hit-by",
                     Component.text(player.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
             UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                    Component.text(enemy.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
+                    Translations.keyOrText(enemy.getName()).color(NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
         }
         return caught;
     }

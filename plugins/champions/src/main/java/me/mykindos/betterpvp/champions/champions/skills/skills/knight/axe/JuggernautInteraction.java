@@ -20,6 +20,7 @@ import me.mykindos.betterpvp.core.interaction.input.EarlyDamageInputs;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.ActorKey;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -147,7 +148,7 @@ public class JuggernautInteraction extends SkillInteraction<BullsCharge> {
                     Component.text(damager.getName(), NamedTextColor.YELLOW), name);
         }
         UtilMessage.message(damager, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(target.getName(), NamedTextColor.YELLOW), name);
+                Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), name);
     }
 
     /**

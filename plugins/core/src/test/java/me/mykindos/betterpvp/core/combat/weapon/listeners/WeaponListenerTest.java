@@ -13,10 +13,13 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemInstanceView;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.model.WeaponItem;
+import me.mykindos.betterpvp.core.locale.TranslationService;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.loot.LootContext;
 import me.mykindos.betterpvp.core.loot.LootSource;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
@@ -27,6 +30,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
+import java.util.Locale;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -80,6 +84,20 @@ class WeaponListenerTest {
     }
 
     @Test
+    @DisplayName("A source named by a translation key is announced in the language of the player")
+    void translatedSourceIsAnnouncedByName() {
+        GlobalTranslator.translator().addSource(TranslationService.translator());
+        TranslationService.translator().registerBundle(getClass().getClassLoader(), "translations.core");
+        final ItemInstance blade = item(ItemRarity.LEGENDARY, mock(WeaponItem.class));
+
+        listener.onSpecialItemDrop(drop(blade, LootSource.of("core.settler.rarity.legendary", "entity:boss")));
+
+        final Component sent = Translations.render(player.nextComponentMessage(), Locale.GERMAN);
+        final String announcement = PlainTextComponentSerializer.plainText().serialize(sent);
+        assertTrue(announcement.startsWith("Announcement> Legendär dropped a legendary"), announcement);
+    }
+
+    @Test
     @DisplayName("A weapon below legendary, or a legendary item that isn't a weapon, is not announced")
     void otherDropsAreQuiet() {
         listener.onSpecialItemDrop(drop(item(ItemRarity.EPIC, mock(WeaponItem.class))));
@@ -108,9 +126,13 @@ class WeaponListenerTest {
     }
 
     private SpecialItemLootEvent drop(ItemInstance item) {
+        return drop(item, LootSource.of("Fishing", "fishing"));
+    }
+
+    private SpecialItemLootEvent drop(ItemInstance item, LootSource source) {
         final LootContext context = mock(LootContext.class);
         when(context.getLocation()).thenReturn(player.getLocation());
-        return new SpecialItemLootEvent(context, item, LootSource.of("Fishing", "fishing"));
+        return new SpecialItemLootEvent(context, item, source);
     }
 
     private static ItemInstance item(ItemRarity rarity, BaseItem base) {

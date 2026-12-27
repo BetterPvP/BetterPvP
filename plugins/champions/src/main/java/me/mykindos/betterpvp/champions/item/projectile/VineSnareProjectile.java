@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.item.projectile;
 
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.projectile.Projectile;
@@ -142,7 +143,7 @@ public class VineSnareProjectile extends Projectile {
         entity.setVelocity(new Vector());
         effectManager.addEffect(target, caster, EffectTypes.ENTANGLED, name, entangleAmplifier, entangleDuration, false);
         if (caster != null) {
-            UtilMessage.message(caster, name, "champions.skill.hit-target", Component.text(target.getName(), NamedTextColor.YELLOW), Component.text(name, NamedTextColor.GREEN));
+            UtilMessage.message(caster, name, "champions.skill.hit-target", Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), Component.text(name, NamedTextColor.GREEN));
             UtilMessage.message(target, name, "champions.skill.hit-by", Component.text(caster.getName(), NamedTextColor.YELLOW), Component.text(name, NamedTextColor.GREEN));
         }
 

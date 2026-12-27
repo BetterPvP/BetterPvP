@@ -123,7 +123,7 @@ public class DamageLogManager extends Manager<String, ConcurrentLinkedDeque<Dama
                         .appendNewline()
                         .append(Component.text("\u25CF", NamedTextColor.DARK_GREEN))
                         .appendSpace()
-                        .append(Component.text(source, NamedTextColor.YELLOW))
+                        .append(Translations.keyOrText(source).color(NamedTextColor.YELLOW))
                         .appendSpace()
                         .append(Component.text("[", NamedTextColor.GRAY))
                         .append(Component.text(UtilFormat.formatNumber(damage, 1), NamedTextColor.YELLOW))

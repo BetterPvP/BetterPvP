@@ -36,8 +36,8 @@ import java.util.Set;
  * One structure as it appears in the world, kept in step with its status.
  * <p>
  * A build rises layer by layer with its job's progress and stands whole once the job is done. A structure waiting to be
- * claimed blinks with a glow and is claimed through its label. Anything that changes its shape, a new stage or a move
- * being claimed, takes the old build down and puts the new one up.
+ * claimed blinks with a glow and is claimed through its label. A claimed move takes the old build down and puts the new
+ * one up.
  */
 final class StructureView {
 
@@ -72,7 +72,7 @@ final class StructureView {
             return;
         }
 
-        final String currentShape = structure.getType() + ":" + structure.getStage() + ":" + structure.getPosition();
+        final String currentShape = structure.getType() + ":" + structure.getPosition();
         if (!currentShape.equals(shape)) {
             rebuild(structure, currentShape);
         }
@@ -207,8 +207,7 @@ final class StructureView {
         }
         if (build.isComplete() && !settled) {
             settled = true;
-            final Location centre = placement.blockBounds().getCenter().toLocation(world);
-            if (StructureStorage.settle(world, structure, slots, centre)) {
+            if (StructureStorage.settle(world, structure, slots)) {
                 views.changed(world);
             }
         }
@@ -271,7 +270,6 @@ final class StructureView {
                                     @NotNull StructureStatus status, long now) {
         final Component state = switch (status) {
             case UNDER_CONSTRUCTION -> timed(isBuilding(structure) ? "building" : "moving", structure, now);
-            case ADVANCING -> timed("advancing", structure, now);
             case READY_TO_CLAIM -> Translations.component("core.construction.label.ready").color(NamedTextColor.GREEN);
             case PAUSED -> timed("paused", structure, now).color(NamedTextColor.RED);
             case DISABLED -> structure.getJob() == null

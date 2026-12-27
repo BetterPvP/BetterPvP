@@ -91,8 +91,8 @@ refuses. On success the site is written down and the job's rules are applied aga
 at once, so a crew that now has enough Workers starts the job. `join` is `enlist` for a player in a world, after the
 site `allows` them Assign. A paused job or one waiting for its first crew can be joined.
 
-`CrewRule.minimum` is how many Workers a job needs to start, the `workers` of a stage. A build or advance uses the stage
-it works toward, and a repair or move the stage the structure stands at. An unknown type or stage needs 0, and a job needing 0 runs with no crew at its listed time.
+`CrewRule.minimum` is how many Workers a job needs to start, the `workers` of its structure's build,
+whatever the job is. An unknown type needs 0, and a job needing 0 runs with no crew at its listed time.
 
 `holds` is true while the crew is smaller than the minimum, and it holds only the start (`holdsOnlyTheStart`). A job that
 has run at all never waits for its crew again, so it always finishes on its timer. A settler no longer on the roster
@@ -162,7 +162,7 @@ A new kind of site:
 
 A construction site with crews:
 
-1. Give each `StructureStage` its `workers`.
+1. Give each `StructureBuild` its `workers`.
 2. In the `SettlerSite`, return the site's `CrewNumbers` from `crewNumbers`. Report `jobRunning` for a Worker on its crew
    while the job runs and is not held.
 3. Return the `CrewRule` from the `ConstructionSite`'s `jobRules`.

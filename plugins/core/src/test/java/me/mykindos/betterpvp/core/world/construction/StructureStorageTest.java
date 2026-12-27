@@ -78,7 +78,7 @@ class StructureStorageTest {
             final World world = worldWith(kept);
             final PlacedStructure structure = withStorage("1,0,0", "9,9,9");
 
-            assertTrue(StructureStorage.settle(world, structure, keptSlot(world), new Location(world, 0, 64, 0)));
+            assertTrue(StructureStorage.settle(world, structure, keptSlot(world)));
 
             verify(kept).addItem(stone);
             verify(world, never()).dropItemNaturally(any(), any(ItemStack.class));
@@ -87,18 +87,24 @@ class StructureStorageTest {
     }
 
     @Test
-    void ac23_whateverDoesNotFitDrops() {
+    void whateverDoesNotFitStaysSavedAndIsStoredOnceThereIsRoom() {
         try (MockedStatic<InternalAPIBridge> bridge = Mockito.mockStatic(InternalAPIBridge.class)) {
             final ItemStack stone = item(bridge);
-            final Inventory full = mock(Inventory.class);
-            when(full.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>(Map.of(0, stone)));
-            when(full.getContents()).thenReturn(new ItemStack[]{stone});
-            final World world = worldWith(full);
-            final Location at = new Location(world, 0, 64, 0);
+            final Inventory chest = mock(Inventory.class);
+            when(chest.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>(Map.of(0, stone)));
+            when(chest.getContents()).thenReturn(new ItemStack[]{stone});
+            final World world = worldWith(chest);
+            final PlacedStructure structure = withStorage("1,0,0", "9,9,9");
 
-            StructureStorage.settle(world, withStorage("1,0,0", "9,9,9"), keptSlot(world), at);
+            StructureStorage.settle(world, structure, keptSlot(world));
 
-            verify(world).dropItemNaturally(at, stone);
+            verify(world, never()).dropItemNaturally(any(), any(ItemStack.class));
+            assertEquals(List.of(ENCODED), structure.getStorage().get("9,9,9"));
+
+            when(chest.addItem(any(ItemStack[].class))).thenReturn(new HashMap<>());
+            StructureStorage.settle(world, structure, keptSlot(world));
+
+            assertEquals(Set.of("1,0,0"), structure.getStorage().keySet());
         }
     }
 

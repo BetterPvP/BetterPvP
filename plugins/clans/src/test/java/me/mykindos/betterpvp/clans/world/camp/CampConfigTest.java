@@ -9,7 +9,7 @@ import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.world.construction.ConstructionAction;
 import me.mykindos.betterpvp.core.world.construction.ResourceCost;
-import me.mykindos.betterpvp.core.world.construction.StructureStage;
+import me.mykindos.betterpvp.core.world.construction.StructureBuild;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import org.bukkit.Material;
 import org.junit.jupiter.api.AfterEach;
@@ -58,20 +58,20 @@ class CampConfigTest {
     }
 
     @Test
-    void aStructureHasItsStagesUpkeepAndIcon() {
+    void aStructureHasItsBuildUpkeepAndIcon() {
         final CampConfig.StructureNumbers hall = config.structure("great_hall").orElseThrow();
 
-        assertEquals(3, hall.getStages().size());
-        final StructureStage second = hall.getStages().get(1);
-        assertEquals("camps/great_hall_2", second.getSchematic());
-        assertEquals(400, second.getCost().get("wood"));
-        assertEquals(Duration.ofHours(1), second.getBuildTime());
-        assertEquals(2, second.getWorkers());
-        assertTrue(hall.getStages().getFirst().getCost().isFree());
+        assertEquals("camps/great_hall_1", hall.getBuild().getSchematic());
+        assertTrue(hall.getBuild().getCost().isFree());
         assertEquals(Material.BELL, hall.getIcon());
         assertEquals(50, hall.getRepairCost().get("stone"));
         assertEquals(Duration.ofMinutes(5), hall.getRepairTime());
         assertTrue(hall.getMoveCost().isFree());
+
+        final StructureBuild barracks = config.structure("barracks").orElseThrow().getBuild();
+        assertEquals(Map.of("wood", 100, "stone", 50), barracks.getCost().getAmounts());
+        assertEquals(Duration.ofMinutes(10), barracks.getTime());
+        assertEquals(1, barracks.getWorkers());
 
         assertTrue(config.structure("castle").isEmpty());
     }
@@ -89,14 +89,6 @@ class CampConfigTest {
     }
 
     @Test
-    void everyStageNeedsTheSpecsMinimumOfWorkers() {
-        for (String structure : List.of("great_hall", "barracks", "workshop", "storehouse")) {
-            assertEquals(List.of(1, 2, 3), config.structure(structure).orElseThrow().getStages().stream()
-                    .map(StructureStage::getWorkers).toList(), structure);
-        }
-    }
-
-    @Test
     void theStandInsCostWhatTheirFirstLevelWill() {
         assertEquals(Map.of("wood", 1000, "stone", 500, "iron", 100), standIn("carpenter").getCost().getAmounts());
         assertEquals(Map.of("wood", 800, "stone", 2800, "iron", 700), standIn("forge").getCost().getAmounts());
@@ -109,13 +101,13 @@ class CampConfigTest {
         }
     }
 
-    private StructureStage standIn(String structure) {
-        return config.structure(structure).orElseThrow().getStages().getFirst();
+    private StructureBuild standIn(String structure) {
+        return config.structure(structure).orElseThrow().getBuild();
     }
 
     @Test
     void theStartingWorkerIsEnoughToRepairTheDock() {
-        assertEquals(1, config.structure("dock").orElseThrow().getStages().getFirst().getWorkers());
+        assertEquals(1, config.structure("dock").orElseThrow().getBuild().getWorkers());
     }
 
     @Test
@@ -133,8 +125,8 @@ class CampConfigTest {
         assertEquals(EnumSet.of(SettlerAction.ASSIGN),
                 config.defaultSettlerPermissions().get(ClanMember.MemberRank.MEMBER));
         final CampConfig.StructureNumbers shed = config.structure("shed").orElseThrow();
-        assertEquals(List.of(new StructureStage("shed", ResourceCost.NONE,
-                Duration.ZERO)), shed.getStages(), "A structure without stages is one free stage named after it");
+        assertEquals(new StructureBuild("shed", ResourceCost.NONE, Duration.ZERO), shed.getBuild(),
+                "A structure without a build has a free one named after it");
         assertEquals(Material.BRICKS, shed.getIcon());
         assertNull(config.overflowItem(ResourceKind.IRON));
     }

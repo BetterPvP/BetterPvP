@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** Every structure a camp has, with its stage and what it is doing. Clicking one opens what can be done to it. */
+/** Every structure a camp has, with what it is doing. Clicking one opens what can be done to it. */
 public class PlacedStructuresMenu extends AbstractGui implements Windowed {
 
     PlacedStructuresMenu(@NotNull StructureMenus menus, @NotNull SiteKey camp, @Nullable Windowed previous) {
@@ -58,14 +58,13 @@ public class PlacedStructuresMenu extends AbstractGui implements Windowed {
         setBackground(Menu.BACKGROUND_ITEM);
     }
 
-    /** A structure's icon, name, stage and status, with how long its job has left if one is running. */
+    /** A structure's icon, name and status, with how long its job has left if one is running. */
     static @NotNull ItemView.ItemViewBuilder summary(@NotNull CampStructure type, @NotNull PlacedStructure structure,
                                                      long now) {
         final StructureStatus status = structure.status(now);
         final ItemView.ItemViewBuilder view = ItemView.builder()
                 .material(type.getIcon())
                 .displayName(type.getDisplayName().color(NamedTextColor.YELLOW).decorate(TextDecoration.BOLD))
-                .lore(type.stageName(structure.getStage()).color(NamedTextColor.GRAY))
                 .lore(Translations.component("clans.camp.menu.structures.status",
                         Translations.component("clans.camp.menu.structures.status." + status.name().toLowerCase(Locale.ROOT))
                                 .color(color(status))).color(NamedTextColor.GRAY));

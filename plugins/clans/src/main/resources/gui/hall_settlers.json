@@ -5,7 +5,7 @@
     "count": 5,
     "cap": 6,
     "page": 1,
-    "pages": 2,
+    "pages": 1,
     "row1": [
       {"kind": "settler", "name": "Aldric"},
       {"kind": "settler", "name": "Mirel"},
@@ -14,9 +14,7 @@
     ],
     "row2": [
       {"kind": "settler", "name": "Hal"},
-      {"kind": "empty", "name": "Empty"},
-      {"kind": "locked", "name": "Locked"},
-      {"kind": "locked", "name": "Locked"}
+      {"kind": "empty", "name": "Empty"}
     ]
   },
   "actions": ["start", "previous", "next"],
@@ -28,8 +26,7 @@
           "switch": "{place.kind}",
           "cases": {
             "settler": [{"icon": "hall/place_settler", "width": 62, "height": 90}],
-            "empty": [{"icon": "hall/place_empty", "width": 62, "height": 90}],
-            "locked": [{"icon": "hall/place_locked", "width": 62, "height": 90}]
+            "empty": [{"icon": "hall/place_empty", "width": 62, "height": 90}]
           }
         },
         {"button": "armoury_clear", "y": 10, "width": 62, "height": 80, "tooltip": "{place.tip}"},

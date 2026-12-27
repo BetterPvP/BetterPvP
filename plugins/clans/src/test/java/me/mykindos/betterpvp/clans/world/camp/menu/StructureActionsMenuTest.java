@@ -103,10 +103,9 @@ class StructureActionsMenuTest {
     }
 
     @Test
-    void anActiveWorkshopCanBeAdvancedMovedOrDemolished() {
+    void anActiveWorkshopCanBeMovedOrDemolished() {
         final StructureActionsMenu menu = open(placed(CampStructures.WORKSHOP, StructureCondition.ACTIVE));
 
-        assertTrue(slotNamed(menu, "clans.camp.menu.structures.action.advance").isPresent());
         assertTrue(slotNamed(menu, "clans.camp.menu.structures.action.move").isPresent());
         assertTrue(slotNamed(menu, "clans.camp.menu.structures.action.demolish").isPresent());
         assertFalse(slotNamed(menu, "clans.camp.menu.structures.action.repair").isPresent());
@@ -146,10 +145,10 @@ class StructureActionsMenuTest {
     @Test
     void aRunningJobCanBeCancelledAndAFinishedOneClaimed() {
         final PlacedStructure building = placed(CampStructures.WORKSHOP, StructureCondition.UNDER_CONSTRUCTION);
-        building.setJob(Job.start(JobKind.BUILD, Duration.ofMinutes(10), ResourceCost.NONE, 0, NOW));
+        building.setJob(Job.start(JobKind.BUILD, Duration.ofMinutes(10), ResourceCost.NONE, NOW));
         assertTrue(slotNamed(open(building), "clans.camp.menu.structures.action.cancel").isPresent());
 
-        building.setJob(Job.start(JobKind.BUILD, Duration.ZERO, ResourceCost.NONE, 0, NOW - 1));
+        building.setJob(Job.start(JobKind.BUILD, Duration.ZERO, ResourceCost.NONE, NOW - 1));
         when(construction.claim(viewer, viewer.getWorld(), building.getId())).thenReturn(ConstructionResult.done(building));
         final StructureActionsMenu ready = open(building);
         click(ready, "clans.camp.menu.structures.action.claim", viewer);
@@ -172,7 +171,7 @@ class StructureActionsMenuTest {
     void anActionSaysWhyItIsRefused() {
         final PlacedStructure workshop = placed(CampStructures.WORKSHOP, StructureCondition.ACTIVE);
         when(resources.canAfford(any(), any())).thenReturn(false);
-        assertTrue(loreMentions(named(open(workshop), "clans.camp.menu.structures.action.advance"),
+        assertTrue(loreMentions(named(open(workshop), "clans.camp.menu.structures.action.move"),
                 "core.construction.cannot_afford"));
 
         when(permissions.allows(any(), anyLong(), any(ConstructionAction.class))).thenReturn(false);

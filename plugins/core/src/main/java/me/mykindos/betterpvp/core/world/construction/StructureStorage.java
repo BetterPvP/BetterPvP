@@ -127,44 +127,44 @@ public final class StructureStorage {
     }
 
     /**
-     * Takes out of the record everything kept for a container {@code slots} no longer has, as a changed build can lose
-     * one, and puts it into the containers that remain. Whatever does not fit is dropped at {@code at}.
+     * Moves everything kept for a container {@code slots} no longer has, as a changed build can lose one, into the
+     * containers that remain. Whatever does not fit stays in the record.
      *
-     * @return whether the record changed
+     * @return whether the record held any
      */
-    public static boolean settle(@NotNull World world, @NotNull PlacedStructure structure, @NotNull List<Slot> slots,
-                                 @NotNull Location at) {
-        final Map<String, List<String>> storage = structure.getStorage();
-        if (storage == null) {
+    public static boolean settle(@NotNull World world, @NotNull PlacedStructure structure, @NotNull List<Slot> slots) {
+        if (structure.getStorage() == null) {
             return false;
         }
-        final Set<String> present = new HashSet<>();
-        slots.forEach(slot -> present.add(slot.getKey()));
-        final List<ItemStack> orphans = new ArrayList<>();
-        final Map<String, List<String>> kept = new HashMap<>();
-        storage.forEach((key, items) -> {
-            if (present.contains(key)) {
-                kept.put(key, items);
-            } else {
-                items.stream().map(StructureStorage::decode).filter(Objects::nonNull).forEach(orphans::add);
-            }
-        });
-        if (orphans.isEmpty()) {
+        final Map<String, List<String>> storage = new HashMap<>(structure.getStorage());
+        final Set<String> orphaned = new HashSet<>(storage.keySet());
+        slots.forEach(slot -> orphaned.remove(slot.getKey()));
+        if (orphaned.isEmpty()) {
             return false;
         }
 
-        for (Slot slot : slots) {
-            final Inventory inventory = inventory(world, slot);
-            if (inventory != null && !orphans.isEmpty()) {
-                final Map<Integer, ItemStack> left = inventory.addItem(orphans.toArray(new ItemStack[0]));
-                orphans.clear();
-                orphans.addAll(left.values());
+        for (String key : orphaned) {
+            final List<String> left = store(world, slots, storage.remove(key));
+            if (!left.isEmpty()) {
+                storage.put(key, left);
             }
         }
-        orphans.forEach(item -> world.dropItemNaturally(at, item));
-        structure.setStorage(kept.isEmpty() ? null : kept);
+        structure.setStorage(storage.isEmpty() ? null : storage);
         slots.forEach(slot -> capture(world, structure, slot));
         return true;
+    }
+
+    /** Puts {@code items} into the containers at {@code slots} and returns those that found no room. */
+    private static @NotNull List<String> store(@NotNull World world, @NotNull List<Slot> slots,
+                                               @NotNull List<String> items) {
+        List<ItemStack> left = items.stream().map(StructureStorage::decode).filter(Objects::nonNull).toList();
+        for (Slot slot : slots) {
+            final Inventory inventory = inventory(world, slot);
+            if (inventory != null && !left.isEmpty()) {
+                left = List.copyOf(inventory.addItem(left.toArray(new ItemStack[0])).values());
+            }
+        }
+        return left.stream().map(StructureStorage::encode).toList();
     }
 
     /** Drops everything the record holds at {@code at} and forgets it. */

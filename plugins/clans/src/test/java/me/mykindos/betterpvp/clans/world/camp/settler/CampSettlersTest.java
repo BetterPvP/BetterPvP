@@ -74,10 +74,9 @@ class CampSettlersTest {
         settlers = new CampSettlers(store, config, service, permissions, shapes, cards, construction, models);
     }
 
-    private PlacedStructure place(String type, int stage, StructureCondition condition) {
+    private PlacedStructure place(String type, StructureCondition condition) {
         final PlacedStructure structure = new PlacedStructure(UUID.randomUUID(), type,
                 new StructurePosition(0, 64, 0, 0), condition);
-        structure.setStage(stage);
         camp.getHolding().getStructures().add(structure);
         return structure;
     }
@@ -91,55 +90,35 @@ class CampSettlersTest {
     }
 
     @Test
-    void ac1_theGreatHallStageSetsThePopulation() {
+    void ac1_aStandingGreatHallLetsACampHaveSettlers() {
         assertEquals(0, settlers.populationCap(SITE), "no Great Hall");
 
-        final PlacedStructure hall = place(CampConstruction.GREAT_HALL, 0, StructureCondition.UNDER_CONSTRUCTION);
+        final PlacedStructure hall = place(CampConstruction.GREAT_HALL, StructureCondition.UNDER_CONSTRUCTION);
         assertEquals(0, settlers.populationCap(SITE), "still under construction");
         hall.setCondition(StructureCondition.NOT_PLACED);
         assertEquals(0, settlers.populationCap(SITE), "not placed");
 
         hall.setCondition(StructureCondition.ACTIVE);
         assertEquals(6, settlers.populationCap(SITE));
-        hall.setStage(1);
-        assertEquals(12, settlers.populationCap(SITE));
-        hall.setStage(2);
-        assertEquals(20, settlers.populationCap(SITE));
-        hall.setStage(5);
-        assertEquals(20, settlers.populationCap(SITE), "later stages keep the last value");
     }
 
     @Test
-    void ac1_laterStagesKeepTheLastValue() {
-        assertEquals(4, SettlerConfig.byStage(List.of(2, 3, 4), 5));
-        assertEquals(0, SettlerConfig.byStage(List.of(2, 3, 4), -1));
-        assertEquals(0, SettlerConfig.byStage(List.of(), 1));
-    }
-
-    @Test
-    void ac2_theWorkerCapFollowsTheGreatHallAndEachWorkshopStage() {
-        final PlacedStructure hall = place(CampConstruction.GREAT_HALL, 0, StructureCondition.ACTIVE);
+    void ac2_aWorkshopAddsAWorker() {
+        place(CampConstruction.GREAT_HALL, StructureCondition.ACTIVE);
         assertEquals(2, settlers.workerCap(SITE));
-        hall.setStage(1);
-        assertEquals(3, settlers.workerCap(SITE));
-        hall.setStage(2);
-        assertEquals(4, settlers.workerCap(SITE));
 
-        hall.setStage(0);
-        final PlacedStructure workshop = place(CampStructures.WORKSHOP, 0, StructureCondition.UNDER_CONSTRUCTION);
+        final PlacedStructure workshop = place(CampStructures.WORKSHOP, StructureCondition.UNDER_CONSTRUCTION);
         assertEquals(2, settlers.workerCap(SITE),
                 "a Workshop under construction adds nothing");
         workshop.setCondition(StructureCondition.ACTIVE);
         assertEquals(3, settlers.workerCap(SITE));
-        workshop.setStage(1);
-        assertEquals(4, settlers.workerCap(SITE));
     }
 
     @Test
     void ac36_settlersGatherAtTheGreatHallsPointOrOnTopOfIt() {
         assertTrue(settlers.home(SITE, world, regions).isEmpty());
 
-        final PlacedStructure hall = place(CampConstruction.GREAT_HALL, 0, StructureCondition.ACTIVE);
+        final PlacedStructure hall = place(CampConstruction.GREAT_HALL, StructureCondition.ACTIVE);
         when(shapes.point(world, hall, CampSettlers.HOME_POINT)).thenReturn(Optional.empty());
         assertEquals(new Location(world, 0.5, 65, 0.5), settlers.home(SITE, world, regions).orElseThrow());
 
@@ -154,10 +133,10 @@ class CampSettlersTest {
     @Test
     void aCrewWorksAtItsOwnSpotsAroundTheStructure() {
         ground(63);
-        final PlacedStructure workshop = place(CampStructures.WORKSHOP, 0, StructureCondition.UNDER_CONSTRUCTION);
-        workshop.setJob(Job.start(JobKind.BUILD, Duration.ofHours(1), ResourceCost.NONE, 0, 0));
+        final PlacedStructure workshop = place(CampStructures.WORKSHOP, StructureCondition.UNDER_CONSTRUCTION);
+        workshop.setJob(Job.start(JobKind.BUILD, Duration.ofHours(1), ResourceCost.NONE, 0));
         final BoundingBox bounds = new BoundingBox(0, 64, 0, 9, 72, 7);
-        when(shapes.boundsOf(world, CampStructures.WORKSHOP, 0, workshop.getPosition())).thenReturn(Optional.of(bounds));
+        when(shapes.boundsOf(world, CampStructures.WORKSHOP, workshop.getPosition())).thenReturn(Optional.of(bounds));
         final Location from = new Location(world, 30, 64, 30);
 
         final List<Location> spots = new ArrayList<>();
@@ -199,8 +178,8 @@ class CampSettlersTest {
     }
 
     private PlacedStructure underConstruction() {
-        final PlacedStructure structure = place(CampStructures.WORKSHOP, 0, StructureCondition.UNDER_CONSTRUCTION);
-        structure.setJob(Job.start(JobKind.BUILD, Duration.ofMinutes(10), ResourceCost.NONE, 0, 0));
+        final PlacedStructure structure = place(CampStructures.WORKSHOP, StructureCondition.UNDER_CONSTRUCTION);
+        structure.setJob(Job.start(JobKind.BUILD, Duration.ofMinutes(10), ResourceCost.NONE, 0));
         return structure;
     }
 

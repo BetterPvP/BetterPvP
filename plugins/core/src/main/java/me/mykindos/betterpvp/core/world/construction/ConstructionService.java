@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The construction actions. A player can build, cancel, claim, move, advance, repair and demolish, each checked
+ * The construction actions. A player can build, cancel, claim, move, repair and demolish, each checked
  * against the site's permissions. A site can grant and disable structures on its own behalf. Every action runs the
  * {@link ConstructionChecks}, pays through the site's ledger, and fires events for whatever shows the result in the
  * world.
@@ -44,15 +44,15 @@ public class ConstructionService {
             if (problem.isPresent()) {
                 return ConstructionResult.refused(problem.get());
             }
-            final StructureStage first = type.stage(0);
-            final Optional<ConstructionResult> unpaid = pay(worksite, first.getCost());
+            final StructureBuild build = type.getBuild();
+            final Optional<ConstructionResult> unpaid = pay(worksite, build.getCost());
             if (unpaid.isPresent()) {
                 return unpaid.get();
             }
 
             final PlacedStructure structure = new PlacedStructure(UUID.randomUUID(), type.getId(), position,
                     StructureCondition.UNDER_CONSTRUCTION);
-            structure.setJob(Job.start(JobKind.BUILD, first.getBuildTime(), first.getCost(), 0, tracker.now()));
+            structure.setJob(Job.start(JobKind.BUILD, build.getTime(), build.getCost(), tracker.now()));
             add(worksite, structure);
             return ConstructionResult.done(structure);
         });
@@ -96,7 +96,6 @@ public class ConstructionService {
             structure.setJob(null);
             switch (job.getKind()) {
                 case BUILD -> structure.setCondition(type.getFlags().initialCondition());
-                case ADVANCE -> structure.setStage(job.getTargetStage());
                 case MOVE -> structure.setPosition(job.getTarget());
                 case REPAIR -> StructureStatusTracker.repaired(structure);
             }
@@ -129,44 +128,15 @@ public class ConstructionService {
                 return changed(worksite, structure);
             }
 
-            final Job job = Job.start(JobKind.MOVE, time, type.getMoveCost(), structure.getStage(), tracker.now());
+            final Job job = Job.start(JobKind.MOVE, time, type.getMoveCost(), tracker.now());
             job.setTarget(target);
             structure.setJob(job);
             return changed(worksite, structure);
         });
     }
 
-    public @NotNull ConstructionResult advance(@NotNull Player player, @NotNull World world, @NotNull UUID id) {
-        return act(player, world, id, ConstructionAction.ADVANCE, this::advancing);
-    }
-
     public @NotNull ConstructionResult repair(@NotNull Player player, @NotNull World world, @NotNull UUID id) {
         return act(player, world, id, ConstructionAction.REPAIR, this::repairing);
-    }
-
-    private @NotNull ConstructionResult advancing(@NotNull Worksite worksite, @NotNull PlacedStructure structure,
-                                                  @NotNull StructureType type) {
-        final int next = structure.getStage() + 1;
-        if (!type.hasStage(next)) {
-            return ConstructionResult.refused("core.construction.max_stage");
-        }
-        if (structure.getJob() != null || structure.getCondition() != StructureCondition.ACTIVE) {
-            return ConstructionResult.refused("core.construction.advance_needs_idle");
-        }
-
-        final Optional<Component> problem = checks.requirements(worksite.siteHolding(), type, next)
-                .or(() -> checks.fit(worksite, type, next, structure.getPosition(), structure.getId()));
-        if (problem.isPresent()) {
-            return ConstructionResult.refused(problem.get());
-        }
-        final StructureStage stage = type.stage(next);
-        final Optional<ConstructionResult> unpaid = pay(worksite, stage.getCost());
-        if (unpaid.isPresent()) {
-            return unpaid.get();
-        }
-
-        structure.setJob(Job.start(JobKind.ADVANCE, stage.getBuildTime(), stage.getCost(), next, tracker.now()));
-        return changed(worksite, structure);
     }
 
     private @NotNull ConstructionResult repairing(@NotNull Worksite worksite, @NotNull PlacedStructure structure,
@@ -187,7 +157,7 @@ public class ConstructionService {
             StructureStatusTracker.repaired(structure);
         } else {
             structure.setJob(Job.start(JobKind.REPAIR, type.getRepairTime(), type.getRepairCost(),
-                    structure.getStage(), tracker.now()));
+                    tracker.now()));
         }
         return changed(worksite, structure);
     }

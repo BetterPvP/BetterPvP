@@ -102,7 +102,7 @@ class CrewMenu extends AbstractGui implements Windowed {
         final Job job = structure.getJob();
         final SiteKey key = worksite.getKey();
         final long now = menus.getTracker().now();
-        final int minimum = menus.getRule().minimum(structure, job);
+        final int minimum = menus.getRule().minimum(structure);
         final int workers = menus.getRule().crew(key, job).size();
         final double speed = job.hasStarted(now) ? job.getRate() : menus.getRule().rate(key, structure, job);
         final Component name = menus.getCatalogue().find(structure.getType())

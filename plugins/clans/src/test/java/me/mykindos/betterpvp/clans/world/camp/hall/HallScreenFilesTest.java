@@ -73,7 +73,6 @@ class HallScreenFilesTest {
                 "auction_house", "watchtower", "shrine")) {
             fits(problems, texts, language, "clans.camp.structure." + structure + ".name", Resources.Font.UI, 94);
         }
-        fits(problems, texts, language, "clans.camp.structure.stand_in.stage", Resources.Font.UI, 94);
         fits(problems, texts, language, "clans.camp.structure.stand_in.description", Resources.Font.UI, 200);
         for (String resource : List.of("wood", "stone", "iron")) {
             fits(problems, texts, language, "clans.camp.resource." + resource, Resources.Font.UI, 70);
@@ -84,7 +83,6 @@ class HallScreenFilesTest {
         fits(problems, texts, language, "clans.camp.hall.resources.food.later", Resources.Font.UI, 108);
         fits(problems, texts, language, "clans.camp.hall.settlers.count", Resources.Font.UI, 94);
         fits(problems, texts, language, "clans.camp.hall.settlers.empty.name", Resources.Font.UI, 60);
-        fits(problems, texts, language, "clans.camp.hall.settlers.locked.name", Resources.Font.UI, 60);
 
         assertEquals(List.of(), problems);
     }

@@ -34,9 +34,15 @@ public class SettlerConfig implements Reloadable {
     /** What new settlers are rolled from. */
     @Getter
     private SettlerTable table;
-    private List<Integer> population = List.of();
-    private List<Integer> workers = List.of();
-    private int workersPerWorkshopStage;
+    /** How many settlers a camp with a Great Hall can have. */
+    @Getter
+    private int population;
+    /** How many of them can be Workers. */
+    @Getter
+    private int workers;
+    /** How many more can be Workers with a Workshop. */
+    @Getter
+    private int workshopWorkers;
     private final Map<String, Map<String, Object>> looks = new HashMap<>();
     private final Map<String, String> portraits = new HashMap<>();
     private final Map<SettlerRarity, Integer> prosperityValues = new EnumMap<>(SettlerRarity.class);
@@ -65,9 +71,9 @@ public class SettlerConfig implements Reloadable {
 
         table = new SettlerTable(List.copyOf(config.getStringList("names.first")),
                 List.copyOf(config.getStringList("names.bynames")), histories);
-        population = List.copyOf(config.getIntegerList("population.by-hall-stage"));
-        workers = List.copyOf(config.getIntegerList("population.workers-by-hall-stage"));
-        workersPerWorkshopStage = config.getInt("population.workers-per-workshop-stage", 1);
+        population = config.getInt("population.settlers", 6);
+        workers = config.getInt("population.workers", 2);
+        workshopWorkers = config.getInt("population.workshop-workers", 1);
 
         looks.clear();
         final ConfigurationSection lookSection = config.getConfigurationSection("looks");
@@ -172,24 +178,6 @@ public class SettlerConfig implements Reloadable {
     /** What one settler of {@code rarity} adds to its camp's Prosperity. */
     public int prosperityValue(@NotNull SettlerRarity rarity) {
         return prosperityValues.getOrDefault(rarity, 0);
-    }
-
-    /** How many settlers a camp can have with its Great Hall at {@code hallStage}, or -1 for no Great Hall. */
-    public int population(int hallStage) {
-        return byStage(population, hallStage);
-    }
-
-    /** How many of a camp's settlers can be Workers, with each structure at the given stage or -1 for none. */
-    public int workers(int hallStage, int workshopStage) {
-        return byStage(workers, hallStage) + (workshopStage + 1) * workersPerWorkshopStage;
-    }
-
-    /** The value for {@code stage} in a list that follows the Great Hall, where later stages keep the last value. */
-    static int byStage(@NotNull List<Integer> values, int stage) {
-        if (stage < 0 || values.isEmpty()) {
-            return 0;
-        }
-        return values.get(Math.min(stage, values.size() - 1));
     }
 
     /** One settler every new camp starts with. */

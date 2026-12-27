@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.Duration;
 import java.util.Arrays;
@@ -25,7 +25,7 @@ class PlacedStructureTest {
     }
 
     private static Job job(JobKind kind) {
-        return Job.start(kind, Duration.ofMinutes(10), ResourceCost.NONE, 1, 0);
+        return Job.start(kind, Duration.ofMinutes(10), ResourceCost.NONE, 0);
     }
 
     @Test
@@ -44,15 +44,6 @@ class PlacedStructureTest {
     }
 
     @Test
-    void ac21_advancingLeavesItStandingButNotUsable() {
-        final PlacedStructure advancing = structure(StructureCondition.ACTIVE);
-        advancing.setJob(job(JobKind.ADVANCE));
-
-        assertEquals(StructureStatus.ADVANCING, advancing.status(MINUTE));
-        assertFalse(advancing.status(MINUTE).isUsable());
-    }
-
-    @Test
     void ac21_aRepairShowsWhatIsBeingRepaired() {
         final PlacedStructure broken = structure(StructureCondition.DISABLED);
         broken.setJob(job(JobKind.REPAIR));
@@ -60,11 +51,10 @@ class PlacedStructureTest {
         assertEquals(StructureStatus.DISABLED, broken.status(MINUTE));
     }
 
-    @ParameterizedTest
-    @EnumSource(value = JobKind.class, names = {"ADVANCE", "MOVE"})
-    void ac1_aDisabledStructureIsDisabledWhileAnyJobButARepairRuns(JobKind kind) {
+    @Test
+    void ac1_aDisabledStructureIsDisabledWhileItIsMoved() {
         final PlacedStructure disabled = structure(StructureCondition.DISABLED);
-        disabled.setJob(job(kind));
+        disabled.setJob(job(JobKind.MOVE));
 
         assertEquals(StructureStatus.DISABLED, disabled.status(MINUTE));
         assertFalse(disabled.status(MINUTE).isUsable());
@@ -100,7 +90,7 @@ class PlacedStructureTest {
         final Holding holding = new Holding();
         final PlacedStructure hall = structure(StructureCondition.UNDER_CONSTRUCTION);
         final Job job = Job.start(JobKind.BUILD, Duration.ofMinutes(10),
-                ResourceCost.of(Map.of("wood", 40, "stone", 10)), 0, 5);
+                ResourceCost.of(Map.of("wood", 40, "stone", 10)), 5);
         job.hold("siege", 7);
         hall.setJob(job);
         hall.setStorage(Map.of("1,0,0", Arrays.asList("c3RvbmU=", null)));
@@ -118,8 +108,7 @@ class PlacedStructureTest {
     void ac25_aMoveJobKeepsItsPaceAndPositionThroughARoundTrip() throws Exception {
         final Holding holding = new Holding();
         final PlacedStructure hall = structure(StructureCondition.ACTIVE);
-        hall.setStage(1);
-        final Job job = Job.start(JobKind.MOVE, Duration.ofMinutes(10), ResourceCost.of(Map.of("wood", 2)), 1, 0);
+        final Job job = Job.start(JobKind.MOVE, Duration.ofMinutes(10), ResourceCost.of(Map.of("wood", 2)), 0);
         job.setRate(2.0, MINUTE);
         job.setTarget(new StructurePosition(30, 64, 5, 3));
         hall.setJob(job);
@@ -130,42 +119,33 @@ class PlacedStructureTest {
                 .getStructures().getFirst();
 
         assertEquals(hall.getPosition(), read.getPosition());
-        assertEquals(1, read.getStage());
         assertEquals(StructureCondition.ACTIVE, read.getCondition());
         assertEquals(new StructurePosition(30, 64, 5, 3), read.getJob().getTarget());
         assertEquals(job.progress(4 * MINUTE), read.getJob().progress(4 * MINUTE), 1e-9);
     }
 
     @Test
-    void aRecordWrittenBeforeStagesStillReads() throws Exception {
-        final String old = "{\"id\":\"" + UUID.randomUUID() + "\",\"type\":\"hall\",\"version\":2,"
-                + "\"condition\":\"ACTIVE\",\"job\":{\"kind\":\"UPGRADE\",\"targetVersion\":3}}";
-
-        final PlacedStructure read = new ObjectMapper().readValue(old, PlacedStructure.class);
-
-        assertEquals(2, read.getStage());
-        assertEquals(JobKind.ADVANCE, read.getJob().getKind());
-        assertEquals(3, read.getJob().getTargetStage());
-    }
-
-    @Test
     void whatNothingReadsIsWrittenBackAsItWas() throws Exception {
-        final String saved = "{\"id\":\"" + UUID.randomUUID() + "\",\"type\":\"hall\",\"stage\":1,\"condition\":\"ACTIVE\","
+        final String saved = "{\"id\":\"" + UUID.randomUUID() + "\",\"type\":\"hall\",\"stage\":2,\"condition\":\"ACTIVE\","
                 + "\"upgrades\":{\"0\":\"lantern\"},"
-                + "\"job\":{\"kind\":\"ADVANCE\",\"targetStage\":2,\"upgrade\":null}}";
+                + "\"job\":{\"kind\":\"MOVE\",\"targetStage\":2,\"upgrade\":null}}";
         final ObjectMapper mapper = new ObjectMapper();
 
         final PlacedStructure read = mapper.readValue(saved, PlacedStructure.class);
 
-        assertEquals(JobKind.ADVANCE, read.getJob().getKind());
-        assertEquals(mapper.readTree(saved).get("upgrades"), mapper.valueToTree(read).get("upgrades"));
+        assertEquals(JobKind.MOVE, read.getJob().getKind());
+        final JsonNode written = mapper.valueToTree(read);
+        assertEquals(mapper.readTree(saved).get("upgrades"), written.get("upgrades"));
+        assertEquals(2, written.get("stage").asInt());
     }
 
-    @Test
-    void aStructureSavedWhileFittingAnUpgradeIsFreeAndItsJobIsKept() throws Exception {
+    @ParameterizedTest
+    @CsvSource({"FIT_UPGRADE, upgradeJob", "ADVANCE, advanceJob", "UPGRADE, advanceJob"})
+    void aStructureSavedWithAJobNothingRunsIsFreeAndTheJobIsKept(String kind, String keptAs) throws Exception {
         final String saved = "{\"id\":\"" + UUID.randomUUID() + "\",\"type\":\"hall\",\"condition\":\"ACTIVE\","
-                + "\"job\":{\"kind\":\"FIT_UPGRADE\",\"upgrade\":\"bell\",\"spent\":{\"amounts\":{\"wood\":5}}}}";
+                + "\"job\":{\"kind\":\"" + kind + "\",\"targetStage\":1,\"spent\":{\"amounts\":{\"wood\":5}}}}";
         final ObjectMapper mapper = new ObjectMapper();
+        final JsonNode job = mapper.readTree(saved).get("job");
 
         final PlacedStructure read = mapper.readValue(saved, PlacedStructure.class);
 
@@ -173,15 +153,15 @@ class PlacedStructureTest {
         assertEquals(StructureStatus.ACTIVE, read.status(0));
         final PlacedStructure again = mapper.readValue(mapper.writeValueAsString(read), PlacedStructure.class);
         assertNull(again.getJob());
-        final JsonNode upgradeJob = mapper.readTree(saved).get("job");
         final JsonNode free = mapper.valueToTree(again);
-        assertEquals(upgradeJob, free.get("job"), "written where it was read from");
-        assertFalse(free.has("upgradeJob"));
+        assertEquals(job, free.get("job"), "written where it was read from");
+        assertFalse(free.has(keptAs));
 
-        again.setJob(job(JobKind.ADVANCE));
-        final PlacedStructure advancing = mapper.readValue(mapper.writeValueAsString(again), PlacedStructure.class);
-        assertEquals(JobKind.ADVANCE, advancing.getJob().getKind());
-        assertEquals(upgradeJob, mapper.valueToTree(advancing).get("upgradeJob"), "kept beside the job that runs");
+        again.setJob(job(JobKind.MOVE));
+        final PlacedStructure moving = mapper.readValue(mapper.writeValueAsString(again), PlacedStructure.class);
+        assertEquals(JobKind.MOVE, moving.getJob().getKind());
+        moving.setJob(null);
+        assertEquals(job, mapper.valueToTree(moving).get(keptAs), "still kept once the other job is over");
     }
 
     @Test

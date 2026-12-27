@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.clans.world.camp.menu;
 
-import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceKind;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructure;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
@@ -16,7 +15,7 @@ import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import me.mykindos.betterpvp.core.world.construction.ConstructionChecks;
 import me.mykindos.betterpvp.core.world.construction.ResourceCost;
 import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
-import me.mykindos.betterpvp.core.world.construction.StructureStage;
+import me.mykindos.betterpvp.core.world.construction.StructureBuild;
 import me.mykindos.betterpvp.core.world.construction.blueprint.BlueprintSessions;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
@@ -29,7 +28,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -57,7 +55,7 @@ public class ConstructionMenu extends AbstractGui implements Windowed {
         this.previous = previous;
         this.viewer = viewer;
         this.camp = camp;
-        this.structures = structures.stream().sorted(Comparator.comparingInt(CampStructure::getTier)).toList();
+        this.structures = List.copyOf(structures);
         this.checks = checks;
         this.catalogue = catalogue;
         this.blueprints = blueprints;
@@ -83,15 +81,13 @@ public class ConstructionMenu extends AbstractGui implements Windowed {
 
     private @NotNull ItemView view(@NotNull CampStructure structure) {
         final Optional<Component> unavailable = checks.unavailable(viewer, camp, structure);
-        final StructureStage first = structure.stage(0);
+        final StructureBuild build = structure.getBuild();
         final ItemView.ItemViewBuilder view = ItemView.builder()
                 .material(structure.getIcon())
                 .displayName(structure.getDisplayName().color(unavailable.isEmpty() ? NamedTextColor.GREEN : NamedTextColor.RED)
                         .decorate(TextDecoration.BOLD))
                 .lore(structure.getDescription().color(NamedTextColor.GRAY))
-                .lore(Component.empty())
-                .lore(Translations.component("clans.camp.menu.build.tier", Component.text(structure.getTier()))
-                        .color(NamedTextColor.GRAY));
+                .lore(Component.empty());
 
         if (!structure.getRequiredStructures().isEmpty()) {
             final List<Component> names = new ArrayList<>();
@@ -101,16 +97,10 @@ public class ConstructionMenu extends AbstractGui implements Windowed {
                     Component.join(JoinConfiguration.commas(true), names).color(NamedTextColor.WHITE))
                     .color(NamedTextColor.GRAY));
         }
-        if (structure.getTier() > 1) {
-            final Component hall = catalogue.find(CampConstruction.GREAT_HALL)
-                    .map(type -> type.getDisplayName()).orElse(Component.empty());
-            view.lore(Translations.component("clans.camp.menu.build.needs_hall", hall,
-                    Component.text(structure.getTier())).color(NamedTextColor.GRAY));
-        }
-        view.lore(Translations.component("clans.camp.menu.build.cost", cost(first.getCost())).color(NamedTextColor.GRAY));
-        view.lore(Translations.component("clans.camp.menu.build.time", first.getBuildTime().isZero()
+        view.lore(Translations.component("clans.camp.menu.build.cost", cost(build.getCost())).color(NamedTextColor.GRAY));
+        view.lore(Translations.component("clans.camp.menu.build.time", build.getTime().isZero()
                 ? Translations.component("clans.camp.menu.build.instant").color(NamedTextColor.WHITE)
-                : Component.text(UtilTime.humanReadableFormat(first.getBuildTime())).color(NamedTextColor.WHITE))
+                : Component.text(UtilTime.humanReadableFormat(build.getTime())).color(NamedTextColor.WHITE))
                 .color(NamedTextColor.GRAY));
 
         unavailable.ifPresentOrElse(problem -> view.lore(Component.empty()).lore(problem),

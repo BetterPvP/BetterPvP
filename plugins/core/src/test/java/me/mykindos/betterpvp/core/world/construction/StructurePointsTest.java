@@ -93,11 +93,6 @@ class StructurePointsTest {
             }
 
             @Override
-            public int getTier() {
-                return 1;
-            }
-
-            @Override
             public @NotNull Set<String> getRequiredStructures() {
                 return Set.of();
             }
@@ -108,8 +103,8 @@ class StructurePointsTest {
             }
 
             @Override
-            public @NotNull List<StructureStage> getStages() {
-                return List.of(new StructureStage("hall", ResourceCost.NONE, Duration.ZERO));
+            public @NotNull StructureBuild getBuild() {
+                return new StructureBuild("hall", ResourceCost.NONE, Duration.ZERO);
             }
 
             @Override

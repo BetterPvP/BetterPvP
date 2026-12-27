@@ -49,7 +49,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Types used throughout: every stage 0 costs 10 wood over 10 minutes and stage 1 costs 20 wood over 5 minutes. The
+ * Types used throughout: each costs 10 wood over 10 minutes. The
  * hall gives half back when demolished, the workshop needs a hall, the dock starts broken, the shed takes 3 minutes
  * and 2 wood to move and 4 minutes and 3 wood to repair, the keep can neither move nor be demolished, the well repairs
  * itself over 4 minutes, and the market is open to the public.
@@ -92,7 +92,7 @@ class ConstructionServiceTest {
         final SchematicPlacement placement = SchematicPlacement.of(
                 new Schematic(1, 1, 1, List.of(new Schematic.PlacedBlock(0, 0, 0, stone()))),
                 new Location(world, 0, 64, 0), 0);
-        when(shapes.placementOf(any(), anyString(), anyInt(), any())).thenReturn(Optional.of(placement));
+        when(shapes.placementOf(any(), anyString(), any())).thenReturn(Optional.of(placement));
         when(shapes.placementOf(any(), any(PlacedStructure.class))).thenReturn(Optional.of(placement));
         when(fitCheck.problem(any(), any(), any(), any(), any())).thenReturn(Optional.empty());
 
@@ -101,7 +101,7 @@ class ConstructionServiceTest {
         catalogue.register(new TestType("dock").flags(StructureFlags.builder().startsBroken(true).build()));
         catalogue.register(new TestType("shed").move(3, 2).repair(4, 3));
         catalogue.register(new TestType("keep").flags(StructureFlags.builder().movable(false).demolishable(false).build()));
-        catalogue.register(new TestType("well").repair(4, 3)
+        catalogue.register(new TestType("well").move(10, 1).repair(4, 3)
                 .flags(StructureFlags.builder().selfRepairing(true).build()));
         catalogue.register(new TestType("market"));
         sites = new ConstructionSites(instances);
@@ -151,8 +151,8 @@ class ConstructionServiceTest {
         assertRefusedOnlyWithout(ConstructionAction.MOVE, () -> service.move(player, world, hall.getId(), target, 0));
         assertRefusedOnlyWithout(ConstructionAction.REPAIR, () -> service.repair(player, world, dock.getId()));
         assertRefusedOnlyWithout(ConstructionAction.CLAIM, () -> service.claim(player, world, building.getId()));
-        assertRefusedOnlyWithout(ConstructionAction.ADVANCE, () -> service.advance(player, world, hall.getId()));
-        assertRefusedOnlyWithout(ConstructionAction.CANCEL, () -> service.cancel(player, world, hall.getId()));
+        service.move(player, world, building.getId(), target, 0);
+        assertRefusedOnlyWithout(ConstructionAction.CANCEL, () -> service.cancel(player, world, building.getId()));
         assertRefusedOnlyWithout(ConstructionAction.DEMOLISH, () -> service.demolish(player, world, hall.getId()));
     }
 
@@ -169,12 +169,7 @@ class ConstructionServiceTest {
     }
 
     @Test
-    void ac3_buildingIsRefusedByTheSitesOwnGateOrWithoutEnoughResources() {
-        site.gate = Component.text("needs a bigger hall");
-        assertFalse(build("hall").isSuccess());
-        assertTrue(checks.unavailable(player, CAMP, type("hall")).isPresent());
-
-        site.gate = null;
+    void ac3_buildingIsRefusedWithoutEnoughResources() {
         site.balance.put("wood", 5);
         assertFalse(build("hall").isSuccess());
         assertEquals(5, site.balance.get("wood"));
@@ -206,13 +201,12 @@ class ConstructionServiceTest {
     }
 
     @Test
-    void ac4_aMoveOrAnAdvanceIgnoresTheStructureItself() {
+    void ac4_aMoveIgnoresTheStructureItself() {
         final PlacedStructure hall = finished("hall");
 
         service.move(player, world, hall.getId(), new Location(world, 30, 64, 0), 0);
-        service.advance(player, world, hall.getId());
 
-        verify(fitCheck, Mockito.times(2)).problem(eq(world), any(), any(), any(), eq(hall.getId()));
+        verify(fitCheck, Mockito.times(1)).problem(eq(world), any(), any(), any(), eq(hall.getId()));
         verify(fitCheck, Mockito.times(1)).problem(eq(world), any(), any(), any(), isNull());
     }
 
@@ -375,12 +369,6 @@ class ConstructionServiceTest {
 
     @Test
     void ac9_claimingEachKindOfJobFinishesItsOwnWork() {
-        final PlacedStructure hall = finished("hall");
-        service.advance(player, world, hall.getId());
-        now.addAndGet(5 * MINUTE);
-        assertTrue(service.claim(player, world, hall.getId()).isSuccess());
-        assertEquals(1, hall.getStage());
-
         final PlacedStructure shed = finished("shed");
         service.move(player, world, shed.getId(), new Location(world, 30, 64, 5), 1);
         now.addAndGet(3 * MINUTE);
@@ -393,8 +381,8 @@ class ConstructionServiceTest {
         assertTrue(service.claim(player, world, shed.getId()).isSuccess());
         assertEquals(StructureCondition.ACTIVE, shed.getCondition());
 
-        assertEquals(5, events.stream().filter(event -> event instanceof StructureClaimedEvent).count(),
-                "the two builds, the advance, the move and the repair");
+        assertEquals(3, events.stream().filter(event -> event instanceof StructureClaimedEvent).count(),
+                "the build, the move and the repair");
     }
 
     @Test
@@ -411,16 +399,15 @@ class ConstructionServiceTest {
 
     @Test
     void ac10_cancellingAnyOtherJobRefundsItAndLeavesTheStructureAsItWas() {
-        final PlacedStructure hall = finished("hall");
-        service.advance(player, world, hall.getId());
-        assertEquals(70, site.balance.get("wood"));
+        final PlacedStructure shed = finished("shed");
+        service.move(player, world, shed.getId(), new Location(world, 30, 64, 5), 0);
+        assertEquals(88, site.balance.get("wood"));
 
-        assertTrue(service.cancel(player, world, hall.getId()).isSuccess());
+        assertTrue(service.cancel(player, world, shed.getId()).isSuccess());
 
         assertEquals(90, site.balance.get("wood"));
-        assertEquals(0, hall.getStage());
-        assertEquals(StructureStatus.ACTIVE, hall.status(now.get()));
-        assertTrue(site.holding.find(hall.getId()).isPresent());
+        assertEquals(StructureStatus.ACTIVE, shed.status(now.get()));
+        assertTrue(site.holding.find(shed.getId()).isPresent());
     }
 
     @Test
@@ -480,44 +467,6 @@ class ConstructionServiceTest {
         assertNull(shed.getJob());
         assertEquals(new StructurePosition(30, 64, 5, 0), shed.getPosition());
         assertEquals(Map.of("1,0,0", List.of("c3RvbmU=")), shed.getStorage());
-    }
-
-    @Test
-    void ac12_advancingRaisesTheStageOnceClaimed() {
-        final PlacedStructure hall = finished("hall");
-
-        assertTrue(service.advance(player, world, hall.getId()).isSuccess());
-        assertEquals(0, hall.getStage(), "not until it is claimed");
-        assertEquals(StructureStatus.ADVANCING, hall.status(now.get()));
-        assertFalse(hall.status(now.get()).isUsable());
-
-        now.addAndGet(5 * MINUTE);
-        service.claim(player, world, hall.getId());
-        assertEquals(1, hall.getStage());
-        assertFalse(service.advance(player, world, hall.getId()).isSuccess(), "there is no stage after that");
-    }
-
-    @Test
-    void ac12_advancingNeedsAnIdleActiveStructureThatFitsAndIsPaidFor() {
-        final PlacedStructure dock = finished("dock");
-        assertFalse(service.advance(player, world, dock.getId()).isSuccess(), "it needs a repair first");
-
-        final PlacedStructure hall = finished("hall");
-        service.advance(player, world, hall.getId());
-        assertFalse(service.advance(player, world, hall.getId()).isSuccess(), "a job is running");
-        service.cancel(player, world, hall.getId());
-
-        site.gate = Component.text("needs a bigger hall");
-        assertFalse(service.advance(player, world, hall.getId()).isSuccess());
-        site.gate = null;
-
-        when(fitCheck.problem(any(), any(), any(), any(), any())).thenReturn(Optional.of(Component.text("overlaps")));
-        assertFalse(service.advance(player, world, hall.getId()).isSuccess());
-        when(fitCheck.problem(any(), any(), any(), any(), any())).thenReturn(Optional.empty());
-
-        site.balance.put("wood", 5);
-        assertFalse(service.advance(player, world, hall.getId()).isSuccess());
-        assertNull(hall.getJob());
     }
 
     @Test
@@ -609,43 +558,34 @@ class ConstructionServiceTest {
     }
 
     @Test
-    void ac1_aDisabledStructureStaysDisabledThroughAnAdvanceOrMoveAndItsClaim() {
-        final PlacedStructure advancing = finished("hall");
-        final PlacedStructure moving = finished("shed");
-        service.advance(player, world, advancing.getId());
-        service.move(player, world, moving.getId(), new Location(world, 30, 64, 5), 0);
-        final List<PlacedStructure> busy = List.of(advancing, moving);
+    void ac1_aDisabledStructureStaysDisabledThroughAMoveAndItsClaim() {
+        final PlacedStructure shed = finished("shed");
+        service.move(player, world, shed.getId(), new Location(world, 30, 64, 5), 0);
         events.clear();
 
-        for (PlacedStructure structure : busy) {
-            assertTrue(service.disable(world, structure.getId()).isSuccess());
-            assertEquals(StructureStatus.DISABLED, structure.status(now.get()));
-            assertFalse(structure.status(now.get()).isUsable());
-        }
-        assertEquals(2, events.stream().filter(event -> event instanceof StructureStatusChangeEvent change
+        assertTrue(service.disable(world, shed.getId()).isSuccess());
+        assertEquals(StructureStatus.DISABLED, shed.status(now.get()));
+        assertFalse(shed.status(now.get()).isUsable());
+        assertEquals(1, events.stream().filter(event -> event instanceof StructureStatusChangeEvent change
                 && change.getTo() == StructureStatus.DISABLED).count());
 
         now.addAndGet(5 * MINUTE);
-        for (PlacedStructure structure : busy) {
-            assertTrue(service.claim(player, world, structure.getId()).isSuccess());
-            assertEquals(StructureCondition.DISABLED, structure.getCondition());
-            assertEquals(StructureStatus.DISABLED, structure.status(now.get()));
-        }
-        assertEquals(1, advancing.getStage());
-        assertEquals(new StructurePosition(30, 64, 5, 0), moving.getPosition());
+        assertTrue(service.claim(player, world, shed.getId()).isSuccess());
+        assertEquals(StructureStatus.DISABLED, shed.status(now.get()));
+        assertEquals(new StructurePosition(30, 64, 5, 0), shed.getPosition());
     }
 
     @Test
-    void ac2_anAdvanceLeavesSelfRepairAlone() {
-        final PlacedStructure advancing = finished("well");
-        service.advance(player, world, advancing.getId());
-        service.disable(world, advancing.getId());
+    void ac2_aMoveLeavesSelfRepairAlone() {
+        final PlacedStructure well = finished("well");
+        service.move(player, world, well.getId(), new Location(world, 30, 64, 5), 0);
+        service.disable(world, well.getId());
 
         now.addAndGet(4 * MINUTE);
         tracker.refresh(sites.worksite(world).orElseThrow());
 
-        assertEquals(StructureCondition.ACTIVE, advancing.getCondition());
-        assertEquals(JobKind.ADVANCE, advancing.getJob().getKind(), "the advance carries on");
+        assertEquals(StructureCondition.ACTIVE, well.getCondition());
+        assertEquals(JobKind.MOVE, well.getJob().getKind(), "the move carries on");
     }
 
     @Test
@@ -695,9 +635,9 @@ class ConstructionServiceTest {
         final PlacedStructure building = build("shed").getStructure();
         assertFalse(service.demolish(player, world, building.getId()).isSuccess());
 
-        final PlacedStructure hall = finished("hall");
-        service.advance(player, world, hall.getId());
-        assertFalse(service.demolish(player, world, hall.getId()).isSuccess());
+        final PlacedStructure moving = finished("shed");
+        service.move(player, world, moving.getId(), new Location(world, 30, 64, 5), 0);
+        assertFalse(service.demolish(player, world, moving.getId()).isSuccess());
 
         final PlacedStructure stored = finished("market");
         stored.setCondition(StructureCondition.NOT_PLACED);
@@ -756,10 +696,6 @@ class ConstructionServiceTest {
         site.denied.clear();
 
         assertSameReason(checks.unavailable(player, CAMP, type("workshop")), build("workshop"));
-
-        site.gate = Component.text("needs a bigger hall");
-        assertSameReason(checks.unavailable(player, CAMP, type("hall")), build("hall"));
-        site.gate = null;
 
         site.balance.put("wood", 5);
         assertSameReason(checks.unavailable(player, CAMP, type("hall")), build("hall"));
@@ -833,7 +769,6 @@ class ConstructionServiceTest {
         private final List<JobRule> rules = new ArrayList<>();
         private final Set<ConstructionAction> denied = EnumSet.noneOf(ConstructionAction.class);
         private boolean loaded = true;
-        private @Nullable Component gate;
         private double refundShare = -1;
         private int changes;
         private int dropsSeenWithoutTheStructure;
@@ -856,12 +791,6 @@ class ConstructionServiceTest {
         @Override
         public boolean allows(@NotNull Player player, @NotNull SiteKey key, @NotNull ConstructionAction action) {
             return !denied.contains(action);
-        }
-
-        @Override
-        public @NotNull Optional<Component> blocked(@NotNull SiteKey key, @NotNull Holding holding,
-                                                    @NotNull StructureType type, int stage) {
-            return Optional.ofNullable(gate);
         }
 
         @Override
@@ -953,11 +882,6 @@ class ConstructionServiceTest {
         }
 
         @Override
-        public int getTier() {
-            return 1;
-        }
-
-        @Override
         public @NotNull Set<String> getRequiredStructures() {
             return required;
         }
@@ -968,10 +892,8 @@ class ConstructionServiceTest {
         }
 
         @Override
-        public @NotNull List<StructureStage> getStages() {
-            return List.of(
-                    new StructureStage(id, ResourceCost.of(Map.of("wood", 10)), Duration.ofMinutes(10)),
-                    new StructureStage(id + "_2", ResourceCost.of(Map.of("wood", 20)), Duration.ofMinutes(5)));
+        public @NotNull StructureBuild getBuild() {
+            return new StructureBuild(id, ResourceCost.of(Map.of("wood", 10)), Duration.ofMinutes(10));
         }
 
         @Override

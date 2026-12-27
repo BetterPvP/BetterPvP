@@ -17,7 +17,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Where a structure's build lands for a given stage and position. Footprints and bounds are kept once worked out,
+ * Where a structure's build lands for a given position. Footprints and bounds are kept once worked out,
  * since the fit check asks for every other structure's bounds each time a ghost moves, and worked out again once the
  * schematics behind them are reloaded.
  */
@@ -38,13 +38,13 @@ public class StructureShapes {
 
     /** The structure as it stands now. */
     public @NotNull Optional<SchematicPlacement> placementOf(@NotNull World world, @NotNull PlacedStructure structure) {
-        return placementOf(world, structure.getType(), structure.getStage(), structure.getPosition());
+        return placementOf(world, structure.getType(), structure.getPosition());
     }
 
-    public @NotNull Optional<SchematicPlacement> placementOf(@NotNull World world, @NotNull String type, int stage,
+    public @NotNull Optional<SchematicPlacement> placementOf(@NotNull World world, @NotNull String type,
                                                              @NotNull StructurePosition position) {
         return catalogue.find(type)
-                .flatMap(found -> schematics.load(found.stage(stage).getSchematic()))
+                .flatMap(found -> schematics.load(found.getBuild().getSchematic()))
                 .map(schematic -> SchematicPlacement.of(schematic, position.toLocation(world), position.getQuarterTurns()));
     }
 
@@ -61,28 +61,28 @@ public class StructureShapes {
         });
     }
 
-    public @NotNull Optional<Footprint> footprintOf(@NotNull World world, @NotNull String type, int stage,
+    public @NotNull Optional<Footprint> footprintOf(@NotNull World world, @NotNull String type,
                                                     @NotNull StructurePosition position) {
-        final String key = key(current(), type, stage, position);
+        final String key = key(current(), type, position);
         final Footprint known = footprints.get(key);
         if (known != null) {
             return Optional.of(known);
         }
-        return placementOf(world, type, stage, position).map(placement -> {
+        return placementOf(world, type, position).map(placement -> {
             footprints.put(key, placement.getFootprint());
             return placement.getFootprint();
         });
     }
 
     /** The structure's bounds, the captured selection turned and moved to where it stands. */
-    public @NotNull Optional<BoundingBox> boundsOf(@NotNull World world, @NotNull String type, int stage,
+    public @NotNull Optional<BoundingBox> boundsOf(@NotNull World world, @NotNull String type,
                                                    @NotNull StructurePosition position) {
-        final String key = key(current(), type, stage, position);
+        final String key = key(current(), type, position);
         final BoundingBox known = bounds.get(key);
         if (known != null) {
             return Optional.of(known.clone());
         }
-        return placementOf(world, type, stage, position).map(placement -> {
+        return placementOf(world, type, position).map(placement -> {
             final BoundingBox box = placement.selectionBounds();
             bounds.put(key, box.clone());
             return box;
@@ -103,9 +103,9 @@ public class StructureShapes {
         return generation;
     }
 
-    private static @NotNull String key(long generation, @NotNull String type, int stage,
+    private static @NotNull String key(long generation, @NotNull String type,
                                        @NotNull StructurePosition position) {
-        return generation + ":" + type + ":" + stage + ":" + position.getX() + ":" + position.getY() + ":"
+        return generation + ":" + type + ":" + position.getX() + ":" + position.getY() + ":"
                 + position.getZ() + ":" + position.getQuarterTurns();
     }
 }

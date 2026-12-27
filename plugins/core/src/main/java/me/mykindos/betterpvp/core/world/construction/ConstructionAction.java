@@ -10,14 +10,12 @@ public enum ConstructionAction {
     BUILD,
     CANCEL,
     MOVE,
-    ADVANCE,
     CLAIM,
     DEMOLISH,
     REPAIR;
 
-    /** The action saved as {@code name}, or empty for one there is not. {@code UPGRADE} is an older name for an advance. */
+    /** The action saved as {@code name}, or empty for one there is not. */
     public static @NotNull Optional<ConstructionAction> saved(@NotNull String name) {
-        return "UPGRADE".equals(name) ? Optional.of(ADVANCE)
-                : Arrays.stream(values()).filter(action -> action.name().equals(name)).findFirst();
+        return Arrays.stream(values()).filter(action -> action.name().equals(name)).findFirst();
     }
 }

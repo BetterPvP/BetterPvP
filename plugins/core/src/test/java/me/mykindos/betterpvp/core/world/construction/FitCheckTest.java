@@ -107,7 +107,7 @@ class FitCheckTest {
         final PlacedStructure other = new PlacedStructure(UUID.randomUUID(), "hall",
                 new StructurePosition(x, 64, 0, 0), StructureCondition.ACTIVE);
         holding.getStructures().add(other);
-        when(shapes.boundsOf(any(), anyString(), anyInt(), any()))
+        when(shapes.boundsOf(any(), anyString(), any()))
                 .thenAnswer(invocation -> Optional.of(at(x).selectionBounds()));
         return other;
     }
@@ -135,11 +135,6 @@ class FitCheckTest {
             }
 
             @Override
-            public int getTier() {
-                return 1;
-            }
-
-            @Override
             public @NotNull Set<String> getRequiredStructures() {
                 return Set.of();
             }
@@ -150,8 +145,8 @@ class FitCheckTest {
             }
 
             @Override
-            public @NotNull List<StructureStage> getStages() {
-                return List.of(new StructureStage("test", ResourceCost.NONE, Duration.ZERO));
+            public @NotNull StructureBuild getBuild() {
+                return new StructureBuild("test", ResourceCost.NONE, Duration.ZERO);
             }
 
             @Override

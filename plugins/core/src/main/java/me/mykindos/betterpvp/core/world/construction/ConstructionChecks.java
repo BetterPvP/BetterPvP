@@ -45,7 +45,7 @@ public class ConstructionChecks {
                                                 @NotNull Location anchor, int quarterTurns) {
         final StructurePosition position = StructurePosition.of(anchor, quarterTurns);
         return locate(world, Optional::of, worksite -> buildProblem(player, worksite, type, position)
-                .or(() -> afford(worksite.siteHolding(), type.stage(0).getCost())));
+                .or(() -> afford(worksite.siteHolding(), type.getBuild().getCost())));
     }
 
     /**
@@ -56,7 +56,7 @@ public class ConstructionChecks {
                                                     @NotNull StructureType type) {
         return sites.holding(site)
                 .map(at -> buildProblem(player, at, type, Optional::empty)
-                        .or(() -> afford(at, type.stage(0).getCost())))
+                        .or(() -> afford(at, type.getBuild().getCost())))
                 .orElseGet(() -> Optional.of(reason("core.construction.no_holding")));
     }
 
@@ -113,14 +113,14 @@ public class ConstructionChecks {
     /** The build checks at {@code worksite} with {@code position}, cost aside. */
     @NotNull Optional<Component> buildProblem(@NotNull Player player, @NotNull Worksite worksite,
                                               @NotNull StructureType type, @NotNull StructurePosition position) {
-        return buildProblem(player, worksite.siteHolding(), type, () -> fit(worksite, type, 0, position, null));
+        return buildProblem(player, worksite.siteHolding(), type, () -> fit(worksite, type, position, null));
     }
 
     private @NotNull Optional<Component> buildProblem(@NotNull Player player, @NotNull SiteHolding at,
                                                       @NotNull StructureType type,
                                                       @NotNull Supplier<Optional<Component>> fit) {
         return allowed(player, at, ConstructionAction.BUILD)
-                .or(() -> requirements(at, type, 0))
+                .or(() -> requirements(at, type))
                 .or(fit);
     }
 
@@ -133,10 +133,10 @@ public class ConstructionChecks {
         if (structure.getJob() != null) {
             return Optional.of(reason("core.construction.busy"));
         }
-        return fit(worksite, type, structure.getStage(), target, structure.getId());
+        return fit(worksite, type, target, structure.getId());
     }
 
-    @NotNull Optional<Component> requirements(@NotNull SiteHolding at, @NotNull StructureType type, int stage) {
+    private @NotNull Optional<Component> requirements(@NotNull SiteHolding at, @NotNull StructureType type) {
         for (String required : type.getRequiredStructures()) {
             if (!at.getHolding().hasBuilt(required)) {
                 final Component name = catalogue.find(required).map(StructureType::getDisplayName)
@@ -144,13 +144,12 @@ public class ConstructionChecks {
                 return Optional.of(reason("core.construction.requires", name));
             }
         }
-        return at.getSite().blocked(at.getKey(), at.getHolding(), type, stage);
+        return Optional.empty();
     }
 
-    @NotNull Optional<Component> fit(@NotNull Worksite worksite, @NotNull StructureType type, int stage,
-                                     @NotNull StructurePosition position, @Nullable UUID ignoring) {
-        final Optional<SchematicPlacement> placement = shapes.placementOf(worksite.getWorld(), type.getId(), stage,
-                position);
+    private @NotNull Optional<Component> fit(@NotNull Worksite worksite, @NotNull StructureType type,
+                                             @NotNull StructurePosition position, @Nullable UUID ignoring) {
+        final Optional<SchematicPlacement> placement = shapes.placementOf(worksite.getWorld(), type.getId(), position);
         if (placement.isEmpty()) {
             return Optional.of(reason("core.construction.no_build"));
         }

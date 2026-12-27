@@ -11,7 +11,7 @@ import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
 import me.mykindos.betterpvp.core.world.construction.StructureFlags;
 import me.mykindos.betterpvp.core.world.construction.StructurePosition;
-import me.mykindos.betterpvp.core.world.construction.StructureStage;
+import me.mykindos.betterpvp.core.world.construction.StructureBuild;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusChangeEvent;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.construction.StructureType;
@@ -73,6 +73,8 @@ final class CrewFixture implements AutoCloseable {
     final CrewRule rule;
     final CrewService crews;
     long now = 10_000L;
+    /** How many Workers a job on a hall needs. */
+    int minimum = 2;
 
     CrewFixture() {
         bukkit = Mockito.mockStatic(Bukkit.class);
@@ -124,19 +126,18 @@ final class CrewFixture implements AutoCloseable {
         return settler;
     }
 
-    /** A Great Hall placed in the holding at {@code stage}, with no job. */
-    PlacedStructure hall(int stage) {
+    /** A Great Hall placed in the holding, with no job. */
+    PlacedStructure hall() {
         final PlacedStructure structure = new PlacedStructure(UUID.randomUUID(), "hall",
                 new StructurePosition(0, 64, 0, 0), StructureCondition.ACTIVE);
-        structure.setStage(stage);
         holding.getStructures().add(structure);
         return structure;
     }
 
-    /** A hall advancing to stage 1 (2 Workers), an hour long, started at {@link #now}. */
-    PlacedStructure advancing() {
-        final PlacedStructure hall = hall(0);
-        hall.setJob(Job.start(JobKind.ADVANCE, Duration.ofHours(1), ResourceCost.NONE, 1, now));
+    /** A hall being moved, an hour long, started at {@link #now}. */
+    PlacedStructure moving() {
+        final PlacedStructure hall = hall();
+        hall.setJob(Job.start(JobKind.MOVE, Duration.ofHours(1), ResourceCost.NONE, now));
         return hall;
     }
 
@@ -221,8 +222,8 @@ final class CrewFixture implements AutoCloseable {
         }
     }
 
-    /** Stage 0 needs 1 Worker and stage 1 needs 2. */
-    static final class Hall implements StructureType {
+    /** Any job on it needs {@link #minimum} Workers. */
+    private final class Hall implements StructureType {
 
         @Override
         public @NotNull String getId() {
@@ -232,11 +233,6 @@ final class CrewFixture implements AutoCloseable {
         @Override
         public @NotNull Component getDisplayName() {
             return Component.text("Hall");
-        }
-
-        @Override
-        public int getTier() {
-            return 1;
         }
 
         @Override
@@ -250,9 +246,8 @@ final class CrewFixture implements AutoCloseable {
         }
 
         @Override
-        public @NotNull List<StructureStage> getStages() {
-            return List.of(new StructureStage("hall_1", ResourceCost.NONE, Duration.ZERO, 1),
-                    new StructureStage("hall_2", ResourceCost.NONE, Duration.ofHours(1), 2));
+        public @NotNull StructureBuild getBuild() {
+            return new StructureBuild("hall", ResourceCost.NONE, Duration.ofHours(1), minimum);
         }
 
         @Override

@@ -52,6 +52,6 @@ public class ConstructionSites {
         final double share = Optional.ofNullable(sites.get(site.getSiteId()))
                 .map(owner -> owner.demolishRefund(site, structure, type))
                 .orElseGet(() -> type.getFlags().getDemolishRefund());
-        return type.costUpTo(structure.getStage()).share(share);
+        return type.getBuild().getCost().share(share);
     }
 }

@@ -70,11 +70,11 @@ class SavedCampTest {
     }
 
     @Test
-    void whatStructureUpgradesSavedIsKeptWhenTheCampIsWrittenAgain() throws Exception {
+    void whatUpgradesAndStagesSavedIsKeptWhenTheCampIsWrittenAgain() throws Exception {
         final String saved = """
                 {"nextBoatKind": "RESIDENT", "reservedCandidate": "%1$s", "queuedAction": {"action": "ADVANCE"},
                  "lockboxes": {"%1$s": ["c3RvbmU=", null]}, "ledger": [{"at": 1, "kind": "WAGES", "args": ["250"]}],
-                 "permissions": {"MEMBER": ["BUILD", "PICK_UPGRADE"]}, "allyActions": ["PICK_UPGRADE", "CLAIM"],
+                 "permissions": {"MEMBER": ["BUILD", "PICK_UPGRADE", "ADVANCE", "UPGRADE"]}, "allyActions": ["PICK_UPGRADE", "CLAIM"],
                  "holding": {"structures": [{"id": "%2$s", "type": "workshop",
                    "position": {"x": 0, "y": 64, "z": 0}, "condition": "ACTIVE", "stage": 1,
                    "upgrades": {"0": "tool_rack"}, "job": {"kind": "FIT_UPGRADE", "upgrade": "job_board"}}]}}
@@ -92,6 +92,7 @@ class SavedCampTest {
             assertEquals(before.get(field), after.get(field), field);
         }
         final JsonNode workshop = after.at("/holding/structures/0");
+        assertEquals(1, workshop.get("stage").asInt());
         assertEquals(before.at("/holding/structures/0/upgrades"), workshop.get("upgrades"));
         assertEquals(before.at("/holding/structures/0/job"), workshop.get("job"));
     }

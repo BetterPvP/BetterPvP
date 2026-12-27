@@ -26,7 +26,7 @@ import me.mykindos.betterpvp.core.menu.dialog.screen.ScreenState;
 import me.mykindos.betterpvp.core.world.construction.ConstructionChecks;
 import me.mykindos.betterpvp.core.world.construction.ResourceCost;
 import me.mykindos.betterpvp.core.world.construction.StructureFlags;
-import me.mykindos.betterpvp.core.world.construction.StructureStage;
+import me.mykindos.betterpvp.core.world.construction.StructureBuild;
 import me.mykindos.betterpvp.core.world.construction.blueprint.BlueprintSessions;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
@@ -97,10 +97,10 @@ class HallScreensTest {
         when(settlers.look(eq(CAMP), any())).thenReturn(config.defaultLook());
         when(checks.unavailable(any(), any(), any())).thenReturn(Optional.empty());
         final List<CampStructure> all = List.of(
-                structure(CampConstruction.GREAT_HALL, 3, false),
-                structure(CampStructures.WORKSHOP, 1, true),
-                structure(CampStructures.STOREHOUSE, 1, true),
-                structure(CampStructures.FORGE, 1, true));
+                structure(CampConstruction.GREAT_HALL, false),
+                structure(CampStructures.WORKSHOP, true),
+                structure(CampStructures.STOREHOUSE, true),
+                structure(CampStructures.FORGE, true));
         when(structures.all()).thenReturn(all);
         doAnswer(call -> {
             page = call.getArgument(1);
@@ -223,8 +223,8 @@ class HallScreensTest {
 
     @Test
     void aThirdCostGoesBesideTheTime() {
-        final StructureStage stage = structures.find(CampStructures.FORGE).orElseThrow().stage(0);
-        when(stage.getCost()).thenReturn(ResourceCost.of(Map.of("wood", 1, "stone", 2, "iron", 3)));
+        final StructureBuild build = structures.find(CampStructures.FORGE).orElseThrow().getBuild();
+        when(build.getCost()).thenReturn(ResourceCost.of(Map.of("wood", 1, "stone", 2, "iron", 3)));
         click("build");
         assertEquals(List.of(), entries("structures").getFirst().get("more_costs"));
 
@@ -245,23 +245,23 @@ class HallScreensTest {
     }
 
     @Test
-    void settlersComeFirstThenRoomForMoreThenWhatTheNextStageOpens() {
+    void settlersComeFirstThenRoomForMore() {
         settler("Aldric Tanner", SettlerRarity.RARE, SettlerKind.WORKER);
         click("settlers");
 
         final List<Map<String, Object>> places = places();
-        assertEquals(List.of("settler", "empty", "empty", "empty", "empty", "empty", "locked", "locked"),
+        assertEquals(List.of("settler", "empty", "empty", "empty", "empty", "empty"),
                 places.stream().map(place -> place.get("kind")).toList());
         assertEquals(Component.text("Aldric", SettlerRarity.RARE.getColor()), places.getFirst().get("name"));
         assertEquals("modelengine:entity/models/farmer", places.getFirst().get("skin"));
         final String tip = plain(places.getFirst().get("tip"));
         assertTrue(tip.contains("Aldric Tanner") && tip.contains("1.6"), tip);
-        assertTrue(plain(places.getLast().get("tip")).contains("Hall stage 2"), plain(places.getLast().get("tip")));
-        assertEquals(2, state.get("pages"));
+        assertEquals(1, state.get("pages"));
     }
 
     @Test
     void thePagerTurnsWithinThePlacesThereAre() {
+        when(settlers.populationCap(CAMP)).thenReturn(12);
         click("settlers");
         click("next");
         assertEquals(2, state.get("page"));
@@ -272,32 +272,20 @@ class HallScreensTest {
         assertEquals(1, state.get("page"));
     }
 
-    @Test
-    void theLastGreatHallStageLeavesNothingLocked() {
-        when(settlers.populationCap(CAMP)).thenReturn(20);
-        click("settlers");
-        click("next");
-        click("next");
-        assertEquals(4, places().size());
-        assertTrue(places().stream().allMatch(place -> place.get("kind").equals("empty")));
-    }
-
     private List<Object> shownStructures() {
         return entries("structures").stream().map(structure -> structure.get("id")).toList();
     }
 
-    private CampStructure structure(String id, int stages, boolean demolishable) {
+    private CampStructure structure(String id, boolean demolishable) {
         final CampStructure structure = mock(CampStructure.class);
-        final StructureStage stage = mock(StructureStage.class);
-        when(stage.getCost()).thenReturn(ResourceCost.of(Map.of("wood", 150, "stone", 100)));
-        when(stage.getBuildTime()).thenReturn(Duration.ofMinutes(20));
-        when(stage.getWorkers()).thenReturn(1);
+        final StructureBuild build = mock(StructureBuild.class);
+        when(build.getCost()).thenReturn(ResourceCost.of(Map.of("wood", 150, "stone", 100)));
+        when(build.getTime()).thenReturn(Duration.ofMinutes(20));
+        when(build.getWorkers()).thenReturn(1);
         when(structure.getId()).thenReturn(id);
         when(structure.getDisplayName()).thenReturn(Component.text(id));
         when(structure.getDescription()).thenReturn(Component.text("What it does"));
-        when(structure.stage(0)).thenReturn(stage);
-        when(structure.getStages()).thenReturn(Stream.generate(() -> stage).limit(stages).toList());
-        when(structure.stageName(1)).thenReturn(Component.text("Hall stage 2"));
+        when(structure.getBuild()).thenReturn(build);
         when(structure.getFlags()).thenReturn(StructureFlags.builder().demolishable(demolishable).build());
         when(structures.find(id)).thenReturn(Optional.of(structure));
         return structure;

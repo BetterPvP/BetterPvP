@@ -17,7 +17,6 @@ import me.mykindos.betterpvp.core.world.construction.Job;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.ResourceCost;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
-import me.mykindos.betterpvp.core.world.construction.StructureStage;
 import me.mykindos.betterpvp.core.world.construction.StructureStatus;
 import me.mykindos.betterpvp.core.world.construction.Worksite;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -106,18 +105,6 @@ public class StructureActionsMenu extends AbstractGui implements Windowed {
                     List.of(Translations.component("clans.camp.menu.structures.action.claim.description")),
                     null, "clans.camp.menu.structures.done.claim", type,
                     (service, world) -> service.claim(viewer, world, id)));
-        }
-
-        final int next = structure.getStage() + 1;
-        if (type.hasStage(next)) {
-            final StructureStage stage = type.stage(next);
-            final Component problem = busy || structure.getCondition() != StructureCondition.ACTIVE
-                    ? ConstructionResult.reason("core.construction.advance_needs_idle") : unaffordable(stage.getCost());
-            buttons.add(button(Material.EXPERIENCE_BOTTLE, ConstructionAction.ADVANCE, null,
-                    Translations.component("clans.camp.menu.structures.action.advance", type.stageName(next)),
-                    List.of(costLine(stage.getCost()), timeLine(stage.getBuildTime())),
-                    problem, "clans.camp.menu.structures.done.advance", type,
-                    (service, world) -> service.advance(viewer, world, id)));
         }
 
         final StructureCondition condition = structure.getCondition();

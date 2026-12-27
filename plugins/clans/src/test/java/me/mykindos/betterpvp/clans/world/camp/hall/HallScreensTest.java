@@ -253,7 +253,7 @@ class HallScreensTest {
         assertEquals(List.of("settler", "empty", "empty", "empty", "empty", "empty"),
                 places.stream().map(place -> place.get("kind")).toList());
         assertEquals(Component.text("Aldric", SettlerRarity.RARE.getColor()), places.getFirst().get("name"));
-        assertEquals("modelengine:entity/models/farmer", places.getFirst().get("skin"));
+        assertEquals("betterpvp:entity/portrait/farmer", places.getFirst().get("skin"));
         final String tip = plain(places.getFirst().get("tip"));
         assertTrue(tip.contains("Aldric Tanner") && tip.contains("1.6"), tip);
         assertEquals(1, state.get("pages"));

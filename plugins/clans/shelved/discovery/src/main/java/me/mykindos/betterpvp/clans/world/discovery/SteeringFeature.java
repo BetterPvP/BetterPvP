@@ -9,9 +9,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * The two deck controls a crew steers with, which are ModelEngine models.
+ * The two deck controls a crew steers with, which are Golem models.
  */
-@PluginAdapter("ModelEngine")
+@PluginAdapter("Golem")
 public final class SteeringFeature implements Feature {
 
     private final List<Listener> listeners;

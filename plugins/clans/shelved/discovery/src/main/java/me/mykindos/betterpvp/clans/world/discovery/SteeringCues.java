@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.clans.world.discovery;
 
-import com.ticxo.modelengine.api.model.ActiveModel;
+import dev.brauw.golem.api.ShownModel;
 import me.mykindos.betterpvp.core.framework.shader.ScreenEffect;
 import me.mykindos.betterpvp.core.framework.shader.ScreenEffectService;
-import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
+import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.minecraft.server.level.ServerPlayer;
@@ -88,7 +88,7 @@ public class SteeringCues {
     }
 
     public void emit(@NotNull Expedition expedition, @NotNull SteeringControls controls, @Nullable Location helm,
-                     @Nullable ActiveModel helmModel, @NotNull List<Player> crew, long now) {
+                     @Nullable ShownModel helmModel, @NotNull List<Player> crew, long now) {
         final double rudder = expedition.getDynamics().getRudder();
         final double swell = swell(rudder);
 
@@ -304,10 +304,10 @@ public class SteeringCues {
      * The wheel's own animation: spinning while it is being wound onto the stops, and a single correcting turn when it
      * starts coming back.
      * <p>
-     * Re-requesting a clip every tick is free because {@code force = false} lets ModelEngine drop a request for
+     * Re-requesting a clip every tick is free because {@code force = false} lets Golem drop a request for
      * something already playing, so there is no need to track what the wheel is in the middle of.
      */
-    private void animateHelm(@Nullable ActiveModel model, double rudder) {
+    private void animateHelm(@Nullable ShownModel model, double rudder) {
         if (model == null) {
             return;
         }
@@ -316,9 +316,9 @@ public class SteeringCues {
         if (!returning) {
             correcting = false;
             if (rudder > DEAD_ZONE) {
-                ModelEngineHelper.playAnimation(model, "spin_right", 0.2, 0.2, 1, false);
+                model.getAnimations().play(Clips.of("spin_right", 0.2, 0.2, 1, false));
             } else if (rudder < -DEAD_ZONE) {
-                ModelEngineHelper.playAnimation(model, "spin_left", 0.2, 0.2, 1, false);
+                model.getAnimations().play(Clips.of("spin_left", 0.2, 0.2, 1, false));
             }
             return;
         }
@@ -327,10 +327,10 @@ public class SteeringCues {
             return;
         }
         if (lastRudder > DEAD_ZONE) {
-            ModelEngineHelper.playAnimation(model, "correct_right", 0.2, 0.2, 1, false);
+            model.getAnimations().play(Clips.of("correct_right", 0.2, 0.2, 1, false));
             correcting = true;
         } else if (lastRudder < -DEAD_ZONE) {
-            ModelEngineHelper.playAnimation(model, "correct_left", 0.2, 0.2, 1, false);
+            model.getAnimations().play(Clips.of("correct_left", 0.2, 0.2, 1, false));
             correcting = true;
         }
     }

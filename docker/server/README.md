@@ -34,8 +34,8 @@ The entrypoint prepares `/data` and starts Paper:
 3. Adds `white-list=false` to `server.properties` when it has no `white-list` line.
 4. Writes the database, server name and realm into `plugins/Core/config.yml`.
 5. Turns the nether and the end off, and lets mobs have more than 1024 health. `BPVP_CONFIG_SET` can change both.
-6. Turns on Golem's mobs for the roles `all`, `dungeon` and `event`, and links Golem's `models` folder to where the assets tool puts them, `plugins/ModelEngine/blueprints`.
-7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. Then the models that are placed in those worlds and structures. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
+6. Turns on Golem's mobs for the roles `all`, `dungeon` and `event`.
+7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. Then the models that are placed in those worlds and structures. Models go into `plugins/Golem/models`. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
 8. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
 9. Makes the world `default-worlds.json` names for the role the one Paper starts on.
 10. Starts Paper with `--world-container worlds`.

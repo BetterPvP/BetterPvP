@@ -17,13 +17,13 @@ import org.jetbrains.annotations.Nullable;
 @Setter
 public class CannonballExplodeEvent extends CustomCancellableEvent {
 
-    /** The firing cannon, or {@code null} if it was destroyed or unloaded while the shot was in the air. */
-    private final @Nullable CannonProp cannon;
+    /** The firing cannon, whose body can be gone since the shot. */
+    private final @NotNull CannonProp cannon;
     private final @NotNull CannonProjectile projectile;
     private final @NotNull Location location;
     private final @Nullable Player player;
 
-    public CannonballExplodeEvent(@Nullable CannonProp cannon, @NotNull CannonProjectile projectile,
+    public CannonballExplodeEvent(@NotNull CannonProp cannon, @NotNull CannonProjectile projectile,
                                   @NotNull Location location, @Nullable Player player) {
         this.cannon = cannon;
         this.projectile = projectile;

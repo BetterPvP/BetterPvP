@@ -10,9 +10,12 @@ import me.mykindos.betterpvp.core.loot.LootContext;
 import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Item;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.Locale;
@@ -46,7 +49,7 @@ public class LootChest extends AwardStrategy {
 
     @Override
     public void award(LootBundle bundle) {
-        final Location location = bundle.getContext().getLocation().clone().add(0, 1, 0);
+        final Location location = onGround(bundle.getContext().getLocation().clone().add(0, 1, 0));
         location.setDirection(location.getDirection().multiply(-1));
 
         final ShownModel chest = manager.get().place(model, location);
@@ -55,6 +58,16 @@ public class LootChest extends AwardStrategy {
             later(ARRIVE_CLIP, () -> chest.getAnimations().play(Clips.of(show.getArriveClip(), 0, 0, 1, true)));
             later(ARRIVE_SOUND, () -> show.getArriveSound().play(location));
         }
+    }
+
+    /** The top of the first block below it, or the place itself above the void. A still model doesn't fall there by itself. */
+    private static Location onGround(Location at) {
+        final World world = at.getWorld();
+        final RayTraceResult ground = world.rayTraceBlocks(at, new Vector(0, -1, 0), Math.max(1, at.getY() - world.getMinHeight()), FluidCollisionMode.NEVER, true);
+        if (ground != null) {
+            at.setY(ground.getHitPosition().getY());
+        }
+        return at;
     }
 
     /** Drops the items one after another. The chest is gone a second after the last. */

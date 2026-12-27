@@ -161,6 +161,10 @@ public class CannonListener implements Listener {
                 continue;
             }
 
+            if (projectile.isLanded()) {
+                continue;
+            }
+
             final Location last = projectile.getLastLocation();
             final Location current = entity.getLocation().clone();
 
@@ -169,8 +173,8 @@ public class CannonListener implements Listener {
                         candidate -> !candidate.equals(entity) && candidate instanceof LivingEntity
                                 && !cannonService.isCannonPart(candidate));
                 if (trace.isPresent()) {
+                    projectile.setLanded(true);
                     projectile.getAmmo().onImpact(projectile, current);
-                    iterator.remove();
                     continue;
                 }
             }
@@ -179,8 +183,8 @@ public class CannonListener implements Listener {
                 final BoundingBox box = entity.getBoundingBox().clone().expand(0.1);
                 if (Geometry.getBoundingBoxCorners(entity.getWorld(), box).stream()
                         .anyMatch(corner -> !corner.getBlock().isPassable())) {
+                    projectile.setLanded(true);
                     projectile.getAmmo().onImpact(projectile, current);
-                    iterator.remove();
                     continue;
                 }
             }
@@ -391,7 +395,7 @@ public class CannonListener implements Listener {
         final UUID ownerUuid = event.getEntity().getPersistentDataContainer()
                 .get(CoreNamespaceKeys.ORIGINAL_OWNER, CustomDataType.UUID);
         final Player player = ownerUuid == null ? null : Bukkit.getPlayer(ownerUuid);
-        final CannonballExplodeEvent explodeEvent = new CannonballExplodeEvent(null, projectile,
+        final CannonballExplodeEvent explodeEvent = new CannonballExplodeEvent(projectile.getCannon(), projectile,
                 event.getEntity().getLocation(), player);
         explodeEvent.callEvent();
 

@@ -21,11 +21,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Where a camp's resource chests are and how much they hold. A resource chest is a point named
- * {@code resource_chest} captured in a structure's build, sitting on the chest block, so each stage of a structure
- * decides how many it has.
+ * {@code resource_chest} captured in a structure's build, sitting on the chest block, so the build decides
+ * how many there are.
  * <p>
- * A structure's chests count once it has been built for the first time and while it stands, including while it is
- * advancing or being moved, since its storage stays usable then.
+ * A structure's chests count once it has been built for the first time and while it stands, including while it is being
+ * moved, since its storage stays usable then.
  */
 @Singleton
 public class ResourceChests {
@@ -78,9 +78,8 @@ public class ResourceChests {
     }
 
     private int count(@NotNull PlacedStructure structure) {
-        final String key = structure.getType() + ":" + structure.getStage();
-        return counts.computeIfAbsent(key, unused -> catalogue.find(structure.getType())
-                .flatMap(type -> schematics.load(type.stage(structure.getStage()).getSchematic()))
+        return counts.computeIfAbsent(structure.getType(), id -> catalogue.find(id)
+                .flatMap(type -> schematics.load(type.getBuild().getSchematic()))
                 .map(schematic -> (int) schematic.getRegions().stream()
                         .filter(region -> MARKER.equalsIgnoreCase(region.getName()))
                         .count())

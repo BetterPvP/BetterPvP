@@ -117,7 +117,7 @@ class StructureStorageWorldTest {
         chestInventory().addItem(new ItemStack(Material.DIAMOND));
 
         StructureStorage.restore(world, structure, chest);
-        assertFalse(StructureStorage.settle(world, structure, List.of(chest), new Location(world, 0, 65, 0)));
+        assertFalse(StructureStorage.settle(world, structure, List.of(chest)));
         StructureStorage.drop(structure, new Location(world, 0, 65, 0));
 
         assertEquals(Material.DIAMOND, chestInventory().getItem(0).getType());
@@ -129,7 +129,7 @@ class StructureStorageWorldTest {
     void settledAlready() {
         final PlacedStructure structure = structure(Map.of("1,0,0", List.of()));
 
-        assertFalse(StructureStorage.settle(world, structure, List.of(chest), new Location(world, 0, 65, 0)));
+        assertFalse(StructureStorage.settle(world, structure, List.of(chest)));
         StructureStorage.drop(structure, new Location(null, 0, 65, 0));
 
         assertEquals(Map.of("1,0,0", List.of()), structure.getStorage());

@@ -14,17 +14,17 @@ clan id, so the site framework works in numbers throughout.
   every 5 seconds, and `Clans.onDisable` waits for a final flush.
 - `Camps.prepare` runs before a camp world opens. It loads the record and reads the permission grants stored apart
   from it at the same time, then applies the grants to the record. If either read fails, the camp does not open.
-- `CampConstruction`: the camp's `ConstructionSite`: holding, ledger, permissions, the tier gate (tier N needs a
-  Great Hall at version N, versions counting from 0) and the overflow drop after a demolish.
+- `CampConstruction`: the camp's `ConstructionSite`: holding, ledger, permissions and the overflow drop after a
+  demolish.
 - `CampConfig`: `configs/camps.yml`: chest capacity, deposit values by item key, overflow items, claim layers and
   default rank permissions.
 - `resource/`: `CampResources` (the ledger), `ResourceChests` (points named `resource_chest` in a structure's
   build), `ResourceChestDeposit` (right-click a resource chest to deposit everything it takes, refused whole if over
   capacity) and `ResourceOverflow`.
-- `structure/`: `CampStructures` registers every camp structure (code: id, tier, requirements, flags) as a
-  `CampStructure` whose numbers (versions with build, cost and time, move, repair, demolish refund, icon) come from
+- `structure/`: `CampStructures` registers every camp structure (code: id, requirements, flags) as a
+  `CampStructure` whose numbers (its build with cost, time and Workers, move, repair, demolish refund, icon) come from
   `camps.yml` `structures.<id>`. Everything from the Carpenter on is a stand-in: it is placed, built, moved and demolished
-  like the others, does nothing, and has one stage. All stand-ins share their stage name and description. `StartingCamp` seeds an empty holding from the skin's `camp_start` perspective
+  like the others and does nothing. All stand-ins share their description. `StartingCamp` seeds an empty holding from the skin's `camp_start` perspective
   markers tagged `structure:<id>` (the Dock starts broken).
 - `menu/`: `ConstructionMenu` (availability via `ConstructionChecks.unavailable`, hands out blueprints) and
   `CampPermissionsMenu` (leader edits, leader row always allowed). Players reach both only through the Steward.
@@ -52,8 +52,9 @@ clan id, so the site framework works in numbers throughout.
   and so is everyone inside when the clan disbands. Its world closes once they are out of it, or after 10 seconds. A kick made on another server reaches
   this one as `ClanMemberRemovedElsewhereEvent`, which `ClanChangeFeed` fires.
 - Structures, jobs, item storage, disabling and self-repair: see `core-construction.md`.
-- A camp has no structure upgrades. What a saved camp holds that nothing reads, such as the upgrades it was given, stays in
-  `unread` on `Camp` and `PlacedStructure` and is written back as it was. The `upgrade_spot` and `item_chest` datapoints
+- A camp structure has one build, with no stages and no upgrades. What a saved camp holds that nothing reads, such as the
+  stage a structure stood at and the upgrades it was given, stays in `unread` on `Camp` and `PlacedStructure` and is
+  written back as it was. The `upgrade_spot` and `item_chest` datapoints
   are marked in the published builds and read by nothing.
 - `storage/LockboxReturn` puts items saved in a Storehouse's lockbox into its chests when the camp opens, leaving out the
   resource chests. What does not fit stays saved for the next time, and drops if the Storehouse is demolished.
@@ -71,10 +72,10 @@ time, so nothing that has to survive that lives in its blocks.
 Worker) and `RecruitConfig` (arrivals, the hiring board, milestones).
 
 - `CampSettlers`: the camp's `SettlerSite`. The roster and recruiting state live on the `Camp` record.
-  - Population follows the Great Hall's highest standing stage (`population.by-hall-stage`, 6, 12, 20). A camp with no
-    standing Great Hall has none. A disabled hall or one needing repair still counts.
-  - The Worker cap is how many of them can be Workers. It follows the hall the same way (`workers-by-hall-stage`, 2, 3,
-    4), plus 1 for each stage of a standing Workshop. A camp already over the cap keeps its Workers.
+  - A camp with a standing Great Hall can have `population.settlers` settlers (6), and one without has none.
+    A disabled hall or one needing repair still counts.
+  - The Worker cap is how many of them can be Workers: `population.workers` (2) with a standing Great Hall, plus
+    `population.workshop-workers` (1) with a standing Workshop. A camp over either cap keeps the settlers it has.
   - Settlers gather at the Great Hall's `settler_home` point, or just above the hall without one. Workers work around the structure whose crew they are on.
   - `WorkRing` places a crew on a rectangle 2.5 blocks outside the structure's bounds. Each Worker
     keeps its own spot while on the crew, moved along to where there is ground. The way there follows the rectangle, so

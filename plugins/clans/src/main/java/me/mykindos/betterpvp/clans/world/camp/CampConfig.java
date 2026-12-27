@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.core.world.construction.ConstructionAction;
 import me.mykindos.betterpvp.core.world.construction.ResourceCost;
-import me.mykindos.betterpvp.core.world.construction.StructureStage;
+import me.mykindos.betterpvp.core.world.construction.StructureBuild;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -20,7 +20,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -126,22 +125,15 @@ public class CampConfig implements Reloadable {
     }
 
     private @NotNull StructureNumbers readStructure(@NotNull String id, @NotNull ConfigurationSection section) {
-        final List<StructureStage> stages = new ArrayList<>();
-        for (Map<?, ?> stage : section.getMapList("stages")) {
-            final Object schematic = stage.get("schematic");
-            final Object seconds = stage.get("build-seconds");
-            final Object workers = stage.get("workers");
-            stages.add(new StructureStage(schematic == null ? id : schematic.toString(),
-                    cost(stage.get("cost")), Duration.ofSeconds(seconds instanceof Number number ? number.longValue() : 0),
-                    workers instanceof Number number ? number.intValue() : 0));
-        }
-        if (stages.isEmpty()) {
-            log.warn("Camp structure '{}' has no stages in camps.yml", id).submit();
-            stages.add(new StructureStage(id, ResourceCost.NONE, Duration.ZERO));
+        final ConfigurationSection build = section.getConfigurationSection("build");
+        if (build == null) {
+            log.warn("Camp structure '{}' has no build in camps.yml", id).submit();
         }
 
         final Material icon = Material.matchMaterial(section.getString("icon", "BRICKS"));
-        return new StructureNumbers(List.copyOf(stages),
+        return new StructureNumbers(build == null ? new StructureBuild(id, ResourceCost.NONE, Duration.ZERO)
+                : new StructureBuild(build.getString("schematic", id), cost(build.get("cost")),
+                        Duration.ofSeconds(build.getLong("seconds", 0)), build.getInt("workers", 0)),
                 cost(section.get("move.cost")), Duration.ofSeconds(section.getLong("move.seconds", 0)),
                 cost(section.get("repair.cost")), Duration.ofSeconds(section.getLong("repair.seconds", 0)),
                 section.getDouble("demolish-refund", 0), icon == null ? Material.BRICKS : icon);
@@ -187,7 +179,7 @@ public class CampConfig implements Reloadable {
     /** One structure's numbers. */
     @Value
     public static class StructureNumbers {
-        List<StructureStage> stages;
+        StructureBuild build;
         ResourceCost moveCost;
         Duration moveTime;
         ResourceCost repairCost;

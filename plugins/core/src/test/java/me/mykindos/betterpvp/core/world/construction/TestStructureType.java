@@ -5,12 +5,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
-import java.util.List;
 import java.util.Set;
 
 /**
- * A structure type named after its id with a capital first letter, with three free ten-minute stages whose builds are
- * named {@code <id>_<stage>}.
+ * A structure type named after its id with a capital first letter, with a free ten-minute build named
+ * after its id.
  */
 public final class TestStructureType implements StructureType {
 
@@ -31,11 +30,6 @@ public final class TestStructureType implements StructureType {
     }
 
     @Override
-    public int getTier() {
-        return 0;
-    }
-
-    @Override
     public @NotNull Set<String> getRequiredStructures() {
         return Set.of();
     }
@@ -46,11 +40,8 @@ public final class TestStructureType implements StructureType {
     }
 
     @Override
-    public @NotNull List<StructureStage> getStages() {
-        return List.of(
-                new StructureStage(id + "_0", ResourceCost.NONE, Duration.ofMinutes(10)),
-                new StructureStage(id + "_1", ResourceCost.NONE, Duration.ofMinutes(10)),
-                new StructureStage(id + "_2", ResourceCost.NONE, Duration.ofMinutes(10)));
+    public @NotNull StructureBuild getBuild() {
+        return new StructureBuild(id, ResourceCost.NONE, Duration.ofMinutes(10));
     }
 
     @Override

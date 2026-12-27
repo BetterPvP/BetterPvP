@@ -31,16 +31,16 @@ class CrewRuleTest {
         fixture.close();
     }
 
-    private static Job job(JobKind kind, int targetStage) {
-        return Job.start(kind, Duration.ofMinutes(5), ResourceCost.NONE, targetStage, 0);
+    private static Job job(JobKind kind) {
+        return Job.start(kind, Duration.ofMinutes(5), ResourceCost.NONE, 0);
     }
 
     @Test
     void ac8_aJobWaitsUntilItsCrewHasItsMinimumOfWorkers() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Job job = hall.getJob();
 
-        assertEquals(2, rule.minimum(hall, job));
+        assertEquals(2, rule.minimum(hall));
         assertTrue(rule.holds(CAMP, hall, job));
 
         job.getStaff().add(fixture.worker(SettlerRarity.LEGENDARY).getId());
@@ -50,34 +50,16 @@ class CrewRuleTest {
     }
 
     @Test
-    void ac9_buildingAndAdvancingNeedTheStageTheyWorkToward() {
-        final PlacedStructure hall = fixture.hall(0);
-        assertEquals(1, rule.minimum(hall, job(JobKind.BUILD, 0)));
-        assertEquals(2, rule.minimum(hall, job(JobKind.ADVANCE, 1)));
-    }
-
-    @Test
-    void ac9_repairsAndMovesNeedTheStageTheStructureStandsAt() {
-        final PlacedStructure hall = fixture.hall(1);
-        assertEquals(2, rule.minimum(hall, job(JobKind.REPAIR, 1)));
-        assertEquals(2, rule.minimum(hall, job(JobKind.MOVE, 1)));
-        assertEquals(1, rule.minimum(fixture.hall(0), job(JobKind.REPAIR, 0)));
-    }
-
-    @Test
     void ac9_whatTheCatalogueDoesNotKnowNeedsNothing() {
-        final PlacedStructure hall = fixture.hall(0);
-        assertEquals(0, rule.minimum(hall, job(JobKind.ADVANCE, 5)), "a stage the type does not have");
-
         final PlacedStructure shed = new PlacedStructure(UUID.randomUUID(), "shed",
                 new StructurePosition(0, 64, 0, 0), StructureCondition.ACTIVE);
-        assertEquals(0, rule.minimum(shed, job(JobKind.BUILD, 0)));
+        assertEquals(0, rule.minimum(shed));
     }
 
     @Test
     void ac11_leaversDoNotCountTowardTheMinimum() {
-        final PlacedStructure hall = fixture.hall(0);
-        final Job job = job(JobKind.BUILD, 0);
+        final PlacedStructure hall = fixture.hall();
+        final Job job = job(JobKind.BUILD);
         hall.setJob(job);
         job.getStaff().add(UUID.randomUUID());
 
@@ -88,7 +70,7 @@ class CrewRuleTest {
 
     @Test
     void aStartedJobIsNeverHeldAgainAndRunsAtItsListedTimeOnceItsCrewIsGone() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Job job = hall.getJob();
         final Settler first = fixture.worker();
         final Settler second = fixture.worker();
@@ -118,8 +100,9 @@ class CrewRuleTest {
 
     /** The rate of a job needing {@code minimum} Workers, 1 or 2, with a crew of {@code rarities}. */
     private double rate(int minimum, SettlerRarity... rarities) {
-        final PlacedStructure hall = fixture.hall(0);
-        final Job job = job(JobKind.BUILD, minimum - 1);
+        final PlacedStructure hall = fixture.hall();
+        fixture.minimum = minimum;
+        final Job job = job(JobKind.BUILD);
         for (SettlerRarity rarity : rarities) {
             job.getStaff().add(fixture.worker(rarity).getId());
         }

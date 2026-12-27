@@ -50,7 +50,7 @@ class ClansDatapointsTest {
         assertEquals(structures.getKeys(false), choices(CampDatapoints.START, "structure"));
         // What builders see in their place
         for (String structure : structures.getKeys(false)) {
-            assertEquals(structures.getMapList(structure + ".stages").getFirst().get("schematic"),
+            assertEquals(structures.getString(structure + ".build.schematic"),
                     CampDatapoints.START.structureOf(Map.of("structure", structure)).orElseThrow());
         }
     }

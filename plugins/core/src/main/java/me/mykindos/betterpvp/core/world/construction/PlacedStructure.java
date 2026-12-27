@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.world.construction;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonGetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -27,23 +26,25 @@ import java.util.UUID;
 @NoArgsConstructor
 public class PlacedStructure {
 
+    /** The kinds of saved job that nothing runs, and where each is kept once another job takes its place. */
+    private static final Map<String, String> UNREAD_JOBS = Map.of(
+            "FIT_UPGRADE", "upgradeJob", "ADVANCE", "advanceJob", "UPGRADE", "advanceJob");
+
     private UUID id;
     /** A {@link StructureType} id. */
     private String type;
-    /** The stage it stands at now. Advancing moves it on only once claimed. */
-    @JsonAlias("version")
-    private int stage;
     private StructurePosition position;
     private StructureCondition condition;
     private @Nullable Job job;
-    /** A saved job that was fitting an upgrade. Nothing runs it, so the structure is free. */
+    /** A saved job of a kind there is not, such as an advance to a later stage. Nothing runs it, so the structure is free. */
     @Getter(AccessLevel.NONE)
-    private @Nullable JsonNode upgradeJob;
+    @Setter(AccessLevel.NONE)
+    private @Nullable JsonNode unreadJob;
     /** When it was last knocked out, which is when one that repairs itself starts doing so. */
     private @Nullable Long disabledAt;
     /** What its containers hold, by {@link StructureStorage} slot. Null when they are all empty. */
     private @Nullable Map<String, List<String>> storage;
-    /** What its record holds that nothing reads, such as the upgrades it was given, written back as it was. */
+    /** What its record holds that nothing reads, such as its stage and the upgrades it was given, written back as it was. */
     @Setter(AccessLevel.NONE)
     private Map<String, Object> unread = new LinkedHashMap<>();
 
@@ -67,23 +68,27 @@ public class PlacedStructure {
 
     @JsonSetter("job")
     void readJob(@NotNull JsonNode saved) throws JsonProcessingException {
-        if ("FIT_UPGRADE".equals(saved.path("kind").asText())) {
-            upgradeJob = saved;
+        if (UNREAD_JOBS.containsKey(saved.path("kind").asText())) {
+            unreadJob = saved;
         } else {
             job = SiteStorage.MAPPER.treeToValue(saved, Job.class);
         }
     }
 
-    /** Writes a job that was fitting an upgrade back where it was read from, until another job takes its place. */
+    /** Writes a job nothing runs back where it was read from. */
     @JsonGetter("job")
     @Nullable Object writeJob() {
-        return job == null ? upgradeJob : job;
+        return job == null ? unreadJob : job;
     }
 
-    @JsonGetter("upgradeJob")
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    @Nullable JsonNode writeUpgradeJob() {
-        return job == null ? null : upgradeJob;
+    /** Puts {@code job} on it, moving a saved job that nothing runs aside to where it is kept. */
+    @JsonIgnore
+    public void setJob(@Nullable Job job) {
+        if (job != null && unreadJob != null) {
+            unread.put(UNREAD_JOBS.get(unreadJob.path("kind").asText()), unreadJob);
+            unreadJob = null;
+        }
+        this.job = job;
     }
 
     public @NotNull StructureStatus status(long now) {
@@ -102,7 +107,6 @@ public class PlacedStructure {
             }
             return switch (job.getKind()) {
                 case BUILD, MOVE -> StructureStatus.UNDER_CONSTRUCTION;
-                case ADVANCE -> StructureStatus.ADVANCING;
                 case REPAIR -> fromCondition();
             };
         }

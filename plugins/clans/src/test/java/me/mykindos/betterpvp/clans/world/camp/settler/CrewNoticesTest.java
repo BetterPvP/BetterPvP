@@ -64,7 +64,7 @@ class CrewNoticesTest {
         when(world.getPlayers()).thenReturn(List.of(member, visitor));
         when(camps.isMember(member, world)).thenReturn(true);
         when(catalogue.find(any())).thenReturn(Optional.empty());
-        when(rule.minimum(any(), any())).thenReturn(4);
+        when(rule.minimum(any())).thenReturn(4);
         notices = new CrewNotices(camps, instances, catalogue, rule);
     }
 
@@ -76,7 +76,7 @@ class CrewNoticesTest {
     private static PlacedStructure structure(String hold) {
         final PlacedStructure structure = new PlacedStructure(UUID.randomUUID(), CampStructures.WORKSHOP,
                 new StructurePosition(0, 64, 0, 0), StructureCondition.UNDER_CONSTRUCTION);
-        final Job job = Job.start(JobKind.BUILD, Duration.ofMinutes(10), ResourceCost.NONE, 0, 0);
+        final Job job = Job.start(JobKind.BUILD, Duration.ofMinutes(10), ResourceCost.NONE, 0);
         if (hold != null) {
             job.hold(hold, 0);
         }

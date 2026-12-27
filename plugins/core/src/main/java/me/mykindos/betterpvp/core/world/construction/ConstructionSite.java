@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.core.world.construction;
 
 import me.mykindos.betterpvp.core.world.site.SiteKey;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -26,16 +25,7 @@ public interface ConstructionSite {
     /** Whether {@code player} may take {@code action} on {@code site}. */
     boolean allows(@NotNull Player player, @NotNull SiteKey site, @NotNull ConstructionAction action);
 
-    /**
-     * Why {@code type} cannot be taken to {@code stage} here, beyond the structures it requires, or empty if nothing
-     * stands in the way. This is where a site's own gates go, such as a tier needing a particular hall.
-     */
-    default @NotNull Optional<Component> blocked(@NotNull SiteKey site, @NotNull Holding holding,
-                                                 @NotNull StructureType type, int stage) {
-        return Optional.empty();
-    }
-
-    /** The share of what {@code structure} cost to reach its stage that demolishing it gives back. */
+    /** The share of what {@code structure} cost to build that demolishing it gives back. */
     default double demolishRefund(@NotNull SiteKey site, @NotNull PlacedStructure structure,
                                   @NotNull StructureType type) {
         return type.getFlags().getDemolishRefund();

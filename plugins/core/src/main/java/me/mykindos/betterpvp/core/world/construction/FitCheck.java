@@ -25,7 +25,7 @@ import java.util.UUID;
 /**
  * Whether a structure can stand somewhere: every column it covers inside a build zone carrying the tag it needs, and its
  * bounds at least {@link #CLEARANCE} blocks from every other structure's bounds. The same check serves a ghost following
- * the player, a placement, a move and an advance, for any position and rotation.
+ * the player, a placement and a move, for any position and rotation.
  */
 @Singleton
 public class FitCheck {
@@ -149,8 +149,8 @@ public class FitCheck {
     }
 
     /**
-     * The bounds of the holding's other structures: where each stands, plus where a move is taking it and the bigger
-     * stage it is advancing into, since that ground is spoken for.
+     * The bounds of the holding's other structures: where each stands, plus where a move is taking it, since that
+     * ground is spoken for.
      */
     private @NotNull List<BoundingBox> occupied(@NotNull World world, @NotNull Holding holding, @Nullable UUID ignoring) {
         final List<BoundingBox> occupied = new ArrayList<>();
@@ -158,16 +158,12 @@ public class FitCheck {
             if (structure.getId().equals(ignoring) || structure.getCondition() == StructureCondition.NOT_PLACED) {
                 continue;
             }
-            shapes.boundsOf(world, structure.getType(), structure.getStage(), structure.getPosition())
+            shapes.boundsOf(world, structure.getType(), structure.getPosition())
                     .ifPresent(occupied::add);
 
             final Job job = structure.getJob();
             if (job != null && job.getKind() == JobKind.MOVE && job.getTarget() != null) {
-                shapes.boundsOf(world, structure.getType(), structure.getStage(), job.getTarget())
-                        .ifPresent(occupied::add);
-            }
-            if (job != null && job.getKind() == JobKind.ADVANCE) {
-                shapes.boundsOf(world, structure.getType(), job.getTargetStage(), structure.getPosition())
+                shapes.boundsOf(world, structure.getType(), job.getTarget())
                         .ifPresent(occupied::add);
             }
         }

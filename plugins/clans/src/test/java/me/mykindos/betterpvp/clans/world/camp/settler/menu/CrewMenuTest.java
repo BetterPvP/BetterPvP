@@ -133,7 +133,7 @@ class CrewMenuTest {
     }
 
     private static Job job(long minutes) {
-        return Job.start(JobKind.BUILD, Duration.ofMinutes(minutes), ResourceCost.NONE, 1, 0);
+        return Job.start(JobKind.BUILD, Duration.ofMinutes(minutes), ResourceCost.NONE, 0);
     }
 
     private static Settler worker(String name, String assignment) {
@@ -220,7 +220,7 @@ class CrewMenuTest {
         final Job held = job(10);
         held.hold("crew", 0);
         final PlacedStructure waiting = structure(held);
-        when(rule.minimum(waiting, held)).thenReturn(4);
+        when(rule.minimum(waiting)).thenReturn(4);
         when(rule.crew(SITE, held)).thenReturn(crewOf(1));
         when(rule.rate(SITE, waiting, held)).thenReturn(1.5);
 
@@ -235,7 +235,7 @@ class CrewMenuTest {
 
         final Job runningJob = job(10);
         final PlacedStructure running = structure(runningJob);
-        when(rule.minimum(running, runningJob)).thenReturn(4);
+        when(rule.minimum(running)).thenReturn(4);
         when(rule.crew(SITE, runningJob)).thenReturn(crewOf(4));
         final ItemView met = view(crewMenu(running), 4).orElseThrow();
         assertEquals(NamedTextColor.GREEN, line(met, "clans.settler.crew.workers").color());
@@ -248,7 +248,7 @@ class CrewMenuTest {
         final Job sieged = job(10);
         sieged.hold("siege", 0);
         final PlacedStructure structure = structure(sieged);
-        when(rule.minimum(structure, sieged)).thenReturn(4);
+        when(rule.minimum(structure)).thenReturn(4);
         when(rule.crew(SITE, sieged)).thenReturn(crewOf(1));
 
         final ItemView crewItem = view(crewMenu(structure), 4).orElseThrow();
@@ -267,7 +267,7 @@ class CrewMenuTest {
         held.hold("siege", 0);
         held.hold(CrewRule.ID, 0);
         final PlacedStructure structure = structure(held);
-        when(rule.minimum(structure, held)).thenReturn(4);
+        when(rule.minimum(structure)).thenReturn(4);
         when(rule.crew(SITE, held)).thenReturn(crewOf(1));
 
         final ItemView crewItem = view(crewMenu(structure), 4).orElseThrow();
@@ -382,7 +382,7 @@ class CrewMenuTest {
 
     @Test
     void ac14_theJobNameFollowsTheJobKind() {
-        final Job repair = Job.start(JobKind.REPAIR, Duration.ofMinutes(5), ResourceCost.NONE, 1, 0);
+        final Job repair = Job.start(JobKind.REPAIR, Duration.ofMinutes(5), ResourceCost.NONE, 0);
         assertTrue(CrewJobsMenu.jobName(repair) instanceof TranslatableComponent);
         assertTrue(loreText(view(crewMenu(structure(repair)), 4).orElseThrow()).contains("clans.settler.crew.job.repair"));
     }

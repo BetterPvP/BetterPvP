@@ -36,14 +36,14 @@ class StructureShapesTest {
         catalogue.register(type());
         when(schematics.generation()).thenReturn(0L);
         when(schematics.load("hall")).thenReturn(Optional.of(one));
-        final BoundingBox before = shapes.boundsOf(world, "hall", 0, HERE).orElseThrow();
-        assertEquals(1, shapes.footprintOf(world, "hall", 0, HERE).orElseThrow().getColumns().size());
+        final BoundingBox before = shapes.boundsOf(world, "hall", HERE).orElseThrow();
+        assertEquals(1, shapes.footprintOf(world, "hall", HERE).orElseThrow().getColumns().size());
 
         when(schematics.generation()).thenReturn(1L);
         when(schematics.load("hall")).thenReturn(Optional.of(three));
 
-        assertEquals(before.getWidthX() + 2, shapes.boundsOf(world, "hall", 0, HERE).orElseThrow().getWidthX(), 1e-9);
-        assertEquals(3, shapes.footprintOf(world, "hall", 0, HERE).orElseThrow().getColumns().size());
+        assertEquals(before.getWidthX() + 2, shapes.boundsOf(world, "hall", HERE).orElseThrow().getWidthX(), 1e-9);
+        assertEquals(3, shapes.footprintOf(world, "hall", HERE).orElseThrow().getColumns().size());
     }
 
     @Test
@@ -53,11 +53,11 @@ class StructureShapesTest {
         catalogue.register(type());
         when(schematics.generation()).thenReturn(0L);
         when(schematics.load("hall")).thenReturn(Optional.of(one));
-        final BoundingBox before = shapes.boundsOf(world, "hall", 0, HERE).orElseThrow();
+        final BoundingBox before = shapes.boundsOf(world, "hall", HERE).orElseThrow();
 
         when(schematics.load("hall")).thenReturn(Optional.of(three));
 
-        assertEquals(before.getWidthX(), shapes.boundsOf(world, "hall", 0, HERE).orElseThrow().getWidthX(), 1e-9);
+        assertEquals(before.getWidthX(), shapes.boundsOf(world, "hall", HERE).orElseThrow().getWidthX(), 1e-9);
     }
 
     /** A build one block deep and {@code blocks} long along x. */
@@ -84,11 +84,6 @@ class StructureShapesTest {
             }
 
             @Override
-            public int getTier() {
-                return 1;
-            }
-
-            @Override
             public @NotNull Set<String> getRequiredStructures() {
                 return Set.of();
             }
@@ -99,8 +94,8 @@ class StructureShapesTest {
             }
 
             @Override
-            public @NotNull List<StructureStage> getStages() {
-                return List.of(new StructureStage("hall", ResourceCost.NONE, Duration.ZERO));
+            public @NotNull StructureBuild getBuild() {
+                return new StructureBuild("hall", ResourceCost.NONE, Duration.ZERO);
             }
 
             @Override

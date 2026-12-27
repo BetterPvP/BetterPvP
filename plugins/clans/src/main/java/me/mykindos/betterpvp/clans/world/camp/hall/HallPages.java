@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
-import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceKind;
@@ -14,7 +13,7 @@ import me.mykindos.betterpvp.clans.world.camp.structure.CampStructure;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.world.construction.ConstructionChecks;
-import me.mykindos.betterpvp.core.world.construction.StructureStage;
+import me.mykindos.betterpvp.core.world.construction.StructureBuild;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerState;
@@ -102,15 +101,15 @@ class HallPages {
     private @NotNull Map<String, Object> structure(@NotNull Player player, @NotNull SiteKey key,
                                                    @NotNull CampStructure structure) {
         final Locale locale = player.locale();
-        final StructureStage first = structure.stage(0);
+        final StructureBuild build = structure.getBuild();
         final Optional<Component> problem = checks.unavailable(player, key, structure);
         final Camp camp = camp(key);
         final List<Map<String, Object>> costs = Stream.of(ResourceKind.values())
-                .filter(kind -> first.getCost().get(kind.id()) > 0)
+                .filter(kind -> build.getCost().get(kind.id()) > 0)
                 .map(kind -> Map.<String, Object>of(
                         "icon", "hall/" + kind.id() + "_small",
-                        "amount", first.getCost().get(kind.id()),
-                        "short", camp.getResource(kind.id()) < first.getCost().get(kind.id())))
+                        "amount", build.getCost().get(kind.id()),
+                        "short", camp.getResource(kind.id()) < build.getCost().get(kind.id())))
                 .toList();
         return Map.of(
                 "id", structure.getId(),
@@ -118,13 +117,13 @@ class HallPages {
                 "costs", costs.stream().limit(COSTS_IN_ROW).toList(),
                 "more_costs", costs.stream().skip(COSTS_IN_ROW).toList(),
                 "time", render(Translations.component("clans.camp.hall.build.minutes",
-                        Component.text(first.getBuildTime().toMinutes())), locale),
+                        Component.text(build.getTime().toMinutes())), locale),
                 "ready", problem.isEmpty(),
-                "tip", structureTip(key, structure, first, problem.orElse(null), locale));
+                "tip", structureTip(key, structure, build, problem.orElse(null), locale));
     }
 
     private @NotNull Component structureTip(@NotNull SiteKey key, @NotNull CampStructure structure,
-                                            @NotNull StructureStage first, @Nullable Component problem,
+                                            @NotNull StructureBuild build, @Nullable Component problem,
                                             @NotNull Locale locale) {
         final long free = settlers.roster(key).orElseGet(Roster::new).inState(SettlerState.IDLE).stream()
                 .filter(Settler::isWorker).count();
@@ -133,24 +132,23 @@ class HallPages {
         lines.add(structure.getDescription().color(NamedTextColor.WHITE));
         if (structure.getId().equals(CampStructures.WORKSHOP)) {
             lines.add(muted("clans.camp.hall.build.worker_limit",
-                    Component.text(settlerConfig.workers(0, 0) - settlerConfig.workers(0, -1))));
+                    Component.text(settlerConfig.getWorkshopWorkers())));
         } else if (structure.getId().equals(CampStructures.STOREHOUSE)) {
             lines.add(muted("clans.camp.hall.build.chest_storage", Component.text(campConfig.getChestCapacity())));
         }
-        lines.add(muted("clans.camp.hall.build.workers", Component.text(first.getWorkers()), Component.text(free)));
+        lines.add(muted("clans.camp.hall.build.workers", Component.text(build.getWorkers()), Component.text(free)));
         if (problem != null) {
             lines.add(problem);
         }
         return lines(lines, locale);
     }
 
-    /** One page of the camp's places: its settlers, then the empty ones, then those the next Great Hall stage opens. */
+    /** One page of the camp's places: its settlers, then the empty ones. */
     @NotNull Map<String, Object> settlers(@NotNull Player player, @NotNull SiteKey key, int page) {
         final Locale locale = player.locale();
         final List<Settler> living = settlers.roster(key).orElseGet(Roster::new).getSettlers();
         final int cap = settlers.populationCap(key);
-        final int nextStage = nextStage(cap);
-        final int places = Math.max(living.size(), nextStage < 0 ? cap : settlerConfig.population(nextStage));
+        final int places = Math.max(living.size(), cap);
         final int pages = Math.max(1, Math.ceilDiv(places, PLACES));
         final int shown = Math.clamp(page, 1, pages);
 
@@ -158,11 +156,8 @@ class HallPages {
         for (int index = (shown - 1) * PLACES; index < Math.min(places, shown * PLACES); index++) {
             if (index < living.size()) {
                 entries.add(settler(key, living.get(index), locale));
-            } else if (index < cap) {
-                entries.add(vacant("empty", MUTED, muted("clans.camp.hall.settlers.empty.tip"), locale));
             } else {
-                entries.add(vacant("locked", NamedTextColor.RED,
-                        muted("clans.camp.hall.settlers.locked.tip", hall().stageName(nextStage)), locale));
+                entries.add(empty(locale));
             }
         }
         final int row = Math.min(ROW, entries.size());
@@ -173,21 +168,6 @@ class HallPages {
                 "pages", pages,
                 "row1", entries.subList(0, row),
                 "row2", entries.subList(row, entries.size()));
-    }
-
-    /** The first Great Hall stage with room for more than {@code cap} settlers, or -1 when none has. */
-    private int nextStage(int cap) {
-        final int stages = hall().getStages().size();
-        for (int stage = 0; stage < stages; stage++) {
-            if (settlerConfig.population(stage) > cap) {
-                return stage;
-            }
-        }
-        return -1;
-    }
-
-    private @NotNull CampStructure hall() {
-        return structures.find(CampConstruction.GREAT_HALL).orElseThrow();
     }
 
     private @NotNull Map<String, Object> settler(@NotNull SiteKey key, @NotNull Settler settler, @NotNull Locale locale) {
@@ -213,14 +193,13 @@ class HallPages {
                 "tip", lines(lines, locale));
     }
 
-    private static @NotNull Map<String, Object> vacant(@NotNull String kind, @NotNull TextColor color,
-                                                       @NotNull Component tip, @NotNull Locale locale) {
-        final Component name = Translations.component("clans.camp.hall.settlers." + kind + ".name").color(color);
+    private static @NotNull Map<String, Object> empty(@NotNull Locale locale) {
+        final Component name = Translations.component("clans.camp.hall.settlers.empty.name").color(MUTED);
         return Map.of(
-                "kind", kind,
+                "kind", "empty",
                 "name", render(name, locale),
-                "skin", SHADOWS + kind,
-                "tip", lines(List.of(name, tip), locale));
+                "skin", SHADOWS + "empty",
+                "tip", lines(List.of(name, muted("clans.camp.hall.settlers.empty.tip")), locale));
     }
 
     private @NotNull Camp camp(@NotNull SiteKey key) {

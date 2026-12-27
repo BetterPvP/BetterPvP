@@ -114,11 +114,9 @@ class BlueprintSessionsTest {
         catalogue.register(new TestStructureType("hall"));
         catalogue.register(new TestStructureType("workshop"));
         for (StructureType type : catalogue.all()) {
-            for (int stage = 0; stage < type.getStages().size(); stage++) {
-                final String name = type.stage(stage).getSchematic();
-                final Schematic schematic = new Schematic(1, 1, 1, 0, 0, 0, List.of(), List.of(), 0f);
-                when(schematics.load(name)).thenReturn(Optional.of(schematic));
-            }
+            final String name = type.getBuild().getSchematic();
+            final Schematic schematic = new Schematic(1, 1, 1, 0, 0, 0, List.of(), List.of(), 0f);
+            when(schematics.load(name)).thenReturn(Optional.of(schematic));
         }
         when(previews.open(any(), any())).thenAnswer(invocation -> {
             final GhostPreview preview = mock(GhostPreview.class);
@@ -171,7 +169,7 @@ class BlueprintSessionsTest {
         hold(blueprint("hall", null));
         sessions.follow();
 
-        assertEquals(List.of(schematic("hall_0")), openedFor, "the hall blueprint previews the hall");
+        assertEquals(List.of(schematic("hall")), openedFor, "the hall blueprint previews the hall");
     }
 
     @Test
@@ -191,23 +189,23 @@ class BlueprintSessionsTest {
     }
 
     @Test
-    void ac4_holdingABuildBlueprintOpensAPreviewOfStageZero() {
+    void ac4_holdingABuildBlueprintOpensAPreviewOfItsBuild() {
         hold(blueprint("hall", null));
 
         sessions.follow();
 
         verify(previews).open(eq(player), any());
-        assertEquals(schematic("hall_0"), openedFor.getFirst());
+        assertEquals(schematic("hall"), openedFor.getFirst());
     }
 
     @Test
-    void ac4_holdingAMoveBlueprintOpensAPreviewOfTheStageTheStructureIsAt() {
-        final PlacedStructure hall = placed("hall", 2);
+    void ac4_holdingAMoveBlueprintOpensAPreviewOfTheStructure() {
+        final PlacedStructure hall = placed("hall");
         hold(blueprint("hall", hall.getId()));
 
         sessions.follow();
 
-        assertEquals(schematic("hall_2"), openedFor.getFirst());
+        assertEquals(schematic("hall"), openedFor.getFirst());
     }
 
     @Test
@@ -241,12 +239,12 @@ class BlueprintSessionsTest {
         verify(actionBar).remove(bar);
         verify(titles).remove(title);
         assertEquals(2, opened.size());
-        assertEquals(schematic("workshop_0"), openedFor.get(1));
+        assertEquals(schematic("workshop"), openedFor.get(1));
     }
 
     @Test
     void ac3_swappingToABlueprintWhoseBuildFailsToLoadClosesTheOldPreviewAndClearsItsTitleAndActionBar() {
-        when(schematics.load("workshop_0")).thenReturn(Optional.empty());
+        when(schematics.load("workshop")).thenReturn(Optional.empty());
         hold(blueprint("hall", null));
         sessions.follow();
         final TitleComponent title = lastTitle();
@@ -359,7 +357,7 @@ class BlueprintSessionsTest {
 
     @Test
     void ac7_aMoveBlueprintIsValidExactlyWhenTheMoveCheckFindsNoProblem() {
-        final PlacedStructure placed = placed("hall", 0);
+        final PlacedStructure placed = placed("hall");
         final int facing = BlockTransform.quarterTurnsBetween(0f, 90f);
         hold(blueprint("hall", placed.getId()));
 
@@ -388,7 +386,7 @@ class BlueprintSessionsTest {
 
     @Test
     void ac7_aRefusedMoveShowsWhateverReasonTheMoveCheckGives() {
-        final PlacedStructure placed = placed("hall", 0);
+        final PlacedStructure placed = placed("hall");
         final Component reason = Component.text("Something odd");
         when(checks.moveProblem(any(), any(), any(), any(), anyInt())).thenReturn(Optional.of(reason));
         hold(blueprint("hall", placed.getId()));
@@ -419,7 +417,7 @@ class BlueprintSessionsTest {
         final StructureType hall = catalogue.find("hall").orElseThrow();
         final int facing = BlockTransform.quarterTurnsBetween(0f, 90f);
         when(construction.build(any(), any(), any(), any(), anyInt()))
-                .thenReturn(ConstructionResult.done(placed("hall", 0)));
+                .thenReturn(ConstructionResult.done(placed("hall")));
         hold(blueprint("hall", null));
         sessions.follow();
 
@@ -431,7 +429,7 @@ class BlueprintSessionsTest {
 
     @Test
     void ac9_aMoveBlueprintAsksTheServiceToMoveAtThePreviewedSpotAndTurn() {
-        final PlacedStructure placed = placed("hall", 0);
+        final PlacedStructure placed = placed("hall");
         final int facing = BlockTransform.quarterTurnsBetween(0f, 90f);
         when(construction.move(any(), any(), any(), any(), anyInt())).thenReturn(ConstructionResult.done(placed));
         hold(blueprint("hall", placed.getId()));
@@ -447,7 +445,7 @@ class BlueprintSessionsTest {
     void ac10_onSuccessOneBlueprintIsUsedThePreviewClosesAndThePlayerIsToldItStarted() {
         final ItemStack held = blueprint("hall", null);
         when(construction.build(any(), any(), any(), any(), anyInt()))
-                .thenReturn(ConstructionResult.done(placed("hall", 0)));
+                .thenReturn(ConstructionResult.done(placed("hall")));
         hold(held);
         sessions.follow();
 
@@ -460,7 +458,7 @@ class BlueprintSessionsTest {
 
     @Test
     void ac10_aMoveThatStartsIsAnnouncedAsAMove() {
-        final PlacedStructure placed = placed("hall", 0);
+        final PlacedStructure placed = placed("hall");
         final ItemStack held = blueprint("hall", placed.getId());
         when(construction.move(any(), any(), any(), any(), anyInt())).thenReturn(ConstructionResult.done(placed));
         hold(held);
@@ -540,10 +538,9 @@ class BlueprintSessionsTest {
         return stack;
     }
 
-    private @NotNull PlacedStructure placed(@NotNull String type, int stage) {
+    private @NotNull PlacedStructure placed(@NotNull String type) {
         final PlacedStructure structure = new PlacedStructure(UUID.randomUUID(), type,
                 new StructurePosition(0, 64, 0, 0), StructureCondition.ACTIVE);
-        structure.setStage(stage);
         holding.getStructures().add(structure);
         return structure;
     }

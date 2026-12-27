@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.world.construction.Job;
 import me.mykindos.betterpvp.core.world.construction.JobRule;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
-import me.mykindos.betterpvp.core.world.construction.StructureType;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
@@ -17,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Jobs are worked by crews of Workers. A job waits until its crew has the minimum number of Workers for the stage it
+ * Jobs are worked by crews of Workers. A job waits until its crew has the minimum number of Workers for the structure it
  * works on, and more or rarer Workers than that make it run faster. Once it has started it never waits for its crew
  * again, and it never runs slower than its listed time, even with nobody left on it.
  */
@@ -42,7 +41,7 @@ public class CrewRule implements JobRule {
 
     @Override
     public boolean holds(@NotNull SiteKey site, @NotNull PlacedStructure structure, @NotNull Job job) {
-        return crew(site, job).size() < minimum(structure, job);
+        return crew(site, job).size() < minimum(structure);
     }
 
     @Override
@@ -52,23 +51,12 @@ public class CrewRule implements JobRule {
 
     @Override
     public double rate(@NotNull SiteKey site, @NotNull PlacedStructure structure, @NotNull Job job) {
-        return numbers(site).speed(crew(site, job), minimum(structure, job));
+        return numbers(site).speed(crew(site, job), minimum(structure));
     }
 
-    /**
-     * How many Workers {@code job} needs to start: those of the stage it takes the structure to, or of the stage
-     * the structure stands at for a repair or a move.
-     */
-    public int minimum(@NotNull PlacedStructure structure, @NotNull Job job) {
-        final StructureType type = catalogue.find(structure.getType()).orElse(null);
-        if (type == null) {
-            return 0;
-        }
-        final int stage = switch (job.getKind()) {
-            case BUILD, ADVANCE -> job.getTargetStage();
-            case REPAIR, MOVE -> structure.getStage();
-        };
-        return type.hasStage(stage) ? type.stage(stage).getWorkers() : 0;
+    /** How many Workers any job on {@code structure} needs to start. */
+    public int minimum(@NotNull PlacedStructure structure) {
+        return catalogue.find(structure.getType()).map(type -> type.getBuild().getWorkers()).orElse(0);
     }
 
     public @NotNull CrewNumbers numbers(@NotNull SiteKey site) {

@@ -13,7 +13,7 @@ class JobTest {
     private static final long MINUTE = 60_000;
 
     private static Job tenMinuteBuild(long start) {
-        return Job.start(JobKind.BUILD, Duration.ofMinutes(10), ResourceCost.NONE, 0, start);
+        return Job.start(JobKind.BUILD, Duration.ofMinutes(10), ResourceCost.NONE, start);
     }
 
     @Test
@@ -72,7 +72,7 @@ class JobTest {
 
     @Test
     void anInstantJobIsDoneStraightAway() {
-        final Job job = Job.start(JobKind.MOVE, Duration.ZERO, ResourceCost.NONE, 0, 0);
+        final Job job = Job.start(JobKind.MOVE, Duration.ZERO, ResourceCost.NONE, 0);
 
         assertTrue(job.isDone(0));
         assertEquals(0, job.remainingMillis(0));

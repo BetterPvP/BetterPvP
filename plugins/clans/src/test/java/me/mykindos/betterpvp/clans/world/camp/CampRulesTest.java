@@ -92,23 +92,6 @@ class CampRulesTest {
     }
 
     @Test
-    void aHigherTierWaitsForTheGreatHall() {
-        final StructureType forge = type("forge", 2);
-
-        assertTrue(construction.blocked(SITE, camp.getHolding(), forge, 0).isPresent(), "no hall at all");
-
-        final PlacedStructure hall = new PlacedStructure(UUID.randomUUID(), CampConstruction.GREAT_HALL,
-                new StructurePosition(), StructureCondition.ACTIVE);
-        camp.getHolding().getStructures().add(hall);
-        assertTrue(construction.blocked(SITE, camp.getHolding(), forge, 0).isPresent(), "a first-stage hall is tier 1");
-
-        hall.setStage(1);
-        assertTrue(construction.blocked(SITE, camp.getHolding(), forge, 0).isEmpty());
-        assertTrue(construction.blocked(SITE, camp.getHolding(), type("storehouse", 1), 0).isEmpty(),
-                "tier 1 never waits");
-    }
-
-    @Test
     void demolishingAChestDropsWhatNoLongerFitsLargestFirst() {
         camp.getResources().put("wood", 300);
         camp.getResources().put("stone", 100);
@@ -236,12 +219,5 @@ class CampRulesTest {
         });
         when(clan.getMemberByUUID(id)).thenReturn(Optional.of(member));
         return player;
-    }
-
-    private static StructureType type(String id, int tier) {
-        final StructureType type = mock(StructureType.class);
-        when(type.getId()).thenReturn(id);
-        when(type.getTier()).thenReturn(tier);
-        return type;
     }
 }

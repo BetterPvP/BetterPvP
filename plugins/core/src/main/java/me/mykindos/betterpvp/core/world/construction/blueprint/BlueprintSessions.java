@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.world.construction.ConstructionChecks;
 import me.mykindos.betterpvp.core.world.construction.ConstructionResult;
 import me.mykindos.betterpvp.core.world.construction.ConstructionService;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
-import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
 import me.mykindos.betterpvp.core.world.construction.StructureType;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
@@ -189,11 +188,7 @@ public class BlueprintSessions implements Listener {
         if (type.isEmpty()) {
             return Optional.empty();
         }
-        final int stage = held.getMoving() == null ? 0 : sites.worksite(player.getWorld())
-                .flatMap(worksite -> worksite.getHolding().find(held.getMoving()))
-                .map(PlacedStructure::getStage)
-                .orElse(0);
-        final Optional<Schematic> schematic = schematics.load(type.get().stage(stage).getSchematic());
+        final Optional<Schematic> schematic = schematics.load(type.get().getBuild().getSchematic());
         if (schematic.isEmpty()) {
             return Optional.empty();
         }

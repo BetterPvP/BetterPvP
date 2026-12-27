@@ -230,7 +230,6 @@ class StructureViewsTest {
 
     @Test
     void ac11_anyOtherJobLeavesEveryLayerStanding() {
-        final PlacedStructure advancing = withJob(active("hall"), JobKind.ADVANCE);
         final PlacedStructure moving = withJob(active("hall"), JobKind.MOVE);
         final PlacedStructure repairing = withJob(placed("hall", StructureCondition.NEEDS_REPAIR), JobKind.REPAIR);
         final PlacedStructure idle = active("hall");
@@ -238,7 +237,7 @@ class StructureViewsTest {
 
         load();
 
-        for (PlacedStructure structure : List.of(advancing, moving, repairing, idle)) {
+        for (PlacedStructure structure : List.of(moving, repairing, idle)) {
             assertEquals(5, builds.get(structure.getId()).getShown(), structure.getJob() == null ? "no job"
                     : structure.getJob().getKind().name());
         }
@@ -284,7 +283,6 @@ class StructureViewsTest {
         final StructureType hall = catalogue.find("hall").orElseThrow();
         assertTimed(hall, building("hall"), "building");
         assertTimed(hall, withJob(active("hall"), JobKind.MOVE), "moving");
-        assertTimed(hall, withJob(active("hall"), JobKind.ADVANCE), "advancing");
         assertTimed(hall, withJob(placed("hall", StructureCondition.NEEDS_REPAIR), JobKind.REPAIR), "repairing");
         assertTimed(hall, withJob(placed("hall", StructureCondition.DISABLED), JobKind.REPAIR), "repairing");
     }
@@ -398,7 +396,7 @@ class StructureViewsTest {
 
     @Test
     void ac17_nothingInAStructureWaitingToBeClaimedCanBeUsed() {
-        final PlacedStructure hall = withJob(active("hall"), JobKind.ADVANCE);
+        final PlacedStructure hall = withJob(active("hall"), JobKind.MOVE);
         now.addAndGet(10 * MINUTE);
         load();
         assertEquals(StructureStatus.READY_TO_CLAIM, hall.status(now.get()));
@@ -465,7 +463,7 @@ class StructureViewsTest {
     @Test
     void ac19_aLabelThatOnlyInformsHasNoHitbox() {
         building("hall");
-        withJob(active("hall"), JobKind.ADVANCE);
+        withJob(active("hall"), JobKind.MOVE);
         building("hall").getJob().hold("siege", now.get());
         placed("hall", StructureCondition.DISABLED);
         placed("hall", StructureCondition.NEEDS_REPAIR);
@@ -725,19 +723,18 @@ class StructureViewsTest {
 
     private @NotNull PlacedStructure building(@NotNull String type) {
         final PlacedStructure structure = placed(type, StructureCondition.UNDER_CONSTRUCTION);
-        structure.setJob(Job.start(JobKind.BUILD, Duration.ofMinutes(10), ResourceCost.NONE, 0, now.get()));
+        structure.setJob(Job.start(JobKind.BUILD, Duration.ofMinutes(10), ResourceCost.NONE, now.get()));
         return structure;
     }
 
     private @NotNull PlacedStructure ready(@NotNull String type) {
         final PlacedStructure structure = building(type);
-        structure.setJob(Job.start(JobKind.BUILD, Duration.ZERO, ResourceCost.NONE, 0, now.get()));
+        structure.setJob(Job.start(JobKind.BUILD, Duration.ZERO, ResourceCost.NONE, now.get()));
         return structure;
     }
 
     private @NotNull PlacedStructure withJob(@NotNull PlacedStructure structure, @NotNull JobKind kind) {
-        structure.setJob(Job.start(kind, Duration.ofMinutes(10), ResourceCost.NONE, structure.getStage() + 1,
-                now.get()));
+        structure.setJob(Job.start(kind, Duration.ofMinutes(10), ResourceCost.NONE, now.get()));
         return structure;
     }
 

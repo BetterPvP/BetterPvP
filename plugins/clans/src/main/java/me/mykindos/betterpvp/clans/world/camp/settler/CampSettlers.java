@@ -38,9 +38,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Everything settlers need from a camp: the roster is kept on the camp record, the Great Hall's stage decides how many
- * settlers and Workers it can have, and each Workshop stage adds more Workers. Settlers gather at the Great Hall, and
- * Workers stand around the structure they are assigned to.
+ * Everything settlers need from a camp: the roster is kept on the camp record, a standing Great Hall lets it have
+ * settlers, and a Workshop more Workers. Settlers gather at the Great Hall, and Workers stand around the structure they
+ * are assigned to.
  */
 @Singleton
 public class CampSettlers implements SettlerSite {
@@ -85,14 +85,14 @@ public class CampSettlers implements SettlerSite {
 
     @Override
     public int populationCap(@NotNull SiteKey site) {
-        return config.population(hallStage(site));
+        return stands(holding(site), CampConstruction.GREAT_HALL) ? config.getPopulation() : 0;
     }
 
     @Override
     public int workerCap(@NotNull SiteKey site) {
         final Holding holding = holding(site);
-        return config.workers(finishedStage(holding, CampConstruction.GREAT_HALL),
-                finishedStage(holding, CampStructures.WORKSHOP));
+        return (stands(holding, CampConstruction.GREAT_HALL) ? config.getWorkers() : 0)
+                + (stands(holding, CampStructures.WORKSHOP) ? config.getWorkshopWorkers() : 0);
     }
 
     @Override
@@ -149,7 +149,7 @@ public class CampSettlers implements SettlerSite {
             return List.of();
         }
         final int spot = workSpot(structure.getId(), structure.getJob(), settler.getId());
-        return shapes.boundsOf(world, structure.getType(), structure.getStage(), structure.getPosition())
+        return shapes.boundsOf(world, structure.getType(), structure.getPosition())
                 .map(bounds -> new WorkRing(world, bounds, structure.getPosition().getY() + 1).way(from, spot))
                 .orElseGet(List::of);
     }
@@ -199,16 +199,8 @@ public class CampSettlers implements SettlerSite {
         return store.cached(site.getOwnerId()).map(Camp::getHolding).orElseGet(Holding::new);
     }
 
-    private int hallStage(@NotNull SiteKey site) {
-        return finishedStage(holding(site), CampConstruction.GREAT_HALL);
-    }
-
-    /** The highest stage a finished structure of {@code type} stands at, counting from 0, or -1 for none. */
-    static int finishedStage(@NotNull Holding holding, @NotNull String type) {
-        return holding.ofType(type).stream()
-                .filter(structure -> structure.getCondition().isStanding())
-                .mapToInt(PlacedStructure::getStage)
-                .max()
-                .orElse(-1);
+    /** Whether a finished structure of {@code type} is standing. */
+    private static boolean stands(@NotNull Holding holding, @NotNull String type) {
+        return holding.ofType(type).stream().anyMatch(structure -> structure.getCondition().isStanding());
     }
 }

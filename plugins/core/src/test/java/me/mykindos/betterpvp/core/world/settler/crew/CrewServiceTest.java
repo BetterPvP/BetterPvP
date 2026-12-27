@@ -48,8 +48,8 @@ class CrewServiceTest {
 
     /** A hall whose build ran out of time at {@code now}, waiting to be claimed. */
     private PlacedStructure finishedHall() {
-        final PlacedStructure hall = fixture.hall(0);
-        hall.setJob(Job.start(JobKind.BUILD, Duration.ofMillis(1_000), ResourceCost.NONE, 0, 0));
+        final PlacedStructure hall = fixture.hall();
+        hall.setJob(Job.start(JobKind.BUILD, Duration.ofMillis(1_000), ResourceCost.NONE, 0));
         return hall;
     }
 
@@ -61,7 +61,7 @@ class CrewServiceTest {
 
     @Test
     void ac1_aWorkerJoinsAJobWaitingForItsFirstCrewRunningOrPaused() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         fixture.applyRule(hall);
         assertTrue(hall.getJob().isHeld());
         assertEquals("done", reason(fixture.enlist(hall, fixture.worker())), "waiting for its first crew");
@@ -78,7 +78,7 @@ class CrewServiceTest {
     @Test
     void ac1_noJobOrAJobWhoseTimeIsUpIsRefused() {
         final Settler worker = fixture.worker();
-        assertEquals("core.settler.crew.no_job", reason(fixture.enlist(fixture.hall(0), worker)));
+        assertEquals("core.settler.crew.no_job", reason(fixture.enlist(fixture.hall(), worker)));
         assertEquals("core.settler.crew.no_job", reason(fixture.enlist(finishedHall(), worker)));
         assertEquals("core.settler.crew.no_job",
                 reason(crews.enlist(fixture.worksite, UUID.randomUUID(), worker.getId())));
@@ -87,7 +87,7 @@ class CrewServiceTest {
 
     @Test
     void ac2_onlyWorkerOnTheRosterCanJoin() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         assertEquals("core.settler.crew.not_worker", reason(fixture.enlist(hall, fixture.settler(SettlerKind.RESIDENT))));
         assertEquals("core.settler.not_found",
                 reason(crews.enlist(fixture.worksite, hall.getId(), UUID.randomUUID())));
@@ -96,12 +96,12 @@ class CrewServiceTest {
 
     @Test
     void ac3_aWorkerAlreadyOnThisCrewOrBusyElsewhereIsRefused() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler worker = fixture.worker();
         fixture.enlist(hall, worker);
         assertEquals("core.settler.crew.already_on", reason(fixture.enlist(hall, worker)));
 
-        final PlacedStructure other = fixture.advancing();
+        final PlacedStructure other = fixture.moving();
         fixture.applyRule(hall);
         assertTrue(hall.getJob().isHeld(), "its own job is paused");
         assertEquals("core.settler.crew.busy", reason(fixture.enlist(other, worker)));
@@ -112,7 +112,7 @@ class CrewServiceTest {
     @Test
     void ac4_aFullCrewIsRefused() {
         fixture.site.numbers = new CrewNumbers(2, 4.0, 0.5, Map.of());
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         fixture.enlist(hall, fixture.worker());
         fixture.enlist(hall, fixture.worker());
 
@@ -122,7 +122,7 @@ class CrewServiceTest {
 
     @Test
     void ac4_aSiteWithNoLimitsHasNone() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         for (int i = 0; i < 10; i++) {
             assertEquals("done", reason(fixture.enlist(hall, fixture.worker(SettlerRarity.LEGENDARY))));
         }
@@ -131,7 +131,7 @@ class CrewServiceTest {
 
     @Test
     void ac6_aWorkerThatJoinsIsWorkingOnTheStaffWrittenDownAndTheRulesApplied() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler worker = fixture.worker();
         final int before = fixture.site.changes;
 
@@ -147,7 +147,7 @@ class CrewServiceTest {
 
     @Test
     void ac7_joiningForAPlayerNeedsTheAssignPermission() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Player player = mock(Player.class);
         final Settler worker = fixture.worker();
         fixture.site.allowed = false;
@@ -162,7 +162,7 @@ class CrewServiceTest {
 
     @Test
     void ac7_joiningWhereNothingIsLoadedIsRefused() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler worker = fixture.worker();
         final World elsewhere = mock(World.class);
         when(fixture.sites.worksite(elsewhere)).thenReturn(Optional.empty());
@@ -172,7 +172,7 @@ class CrewServiceTest {
 
     @Test
     void ac7_joiningWhereTheRosterIsNotLoadedIsRefusedAsNotLoaded() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler worker = fixture.worker();
         fixture.site.loaded = false;
         assertEquals("core.settler.not_loaded", reason(fixture.enlist(hall, worker)));
@@ -180,7 +180,7 @@ class CrewServiceTest {
 
     @Test
     void ac17_aWorkerOnARunningJobStaysUntilItEnds() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler first = fixture.worker();
         final Settler second = fixture.worker();
         fixture.enlist(hall, first);
@@ -195,7 +195,7 @@ class CrewServiceTest {
 
     @Test
     void ac17_aWorkerOnAPausedOrWaitingJobCanBeTakenOffOrDismissed() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler first = fixture.worker();
         final Settler second = fixture.worker();
         fixture.enlist(hall, first);
@@ -214,7 +214,7 @@ class CrewServiceTest {
     @Test
     void ac18_takingAWorkerOffAPausedJobTakesItOffTheCrew() {
         fixture.site.numbers = new CrewNumbers(2, 4.0, 0.5, Map.of());
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler first = fixture.worker();
         final Settler second = fixture.worker();
         fixture.enlist(hall, first);
@@ -231,7 +231,7 @@ class CrewServiceTest {
         assertEquals(List.of(first), fixture.rule.crew(CAMP, job));
         assertEquals("done", reason(fixture.enlist(hall, fixture.worker())), "its place is free again");
 
-        final PlacedStructure other = fixture.advancing();
+        final PlacedStructure other = fixture.moving();
         assertEquals("done", reason(fixture.enlist(other, second)));
         assertEquals(List.of(second.getId()), other.getJob().getStaff());
         assertEquals(other.getId().toString(), second.getAssignment());
@@ -239,7 +239,7 @@ class CrewServiceTest {
 
     @Test
     void ac18_takingAWorkerOffLeavesTheJobPausedWhenTheCrewFallsShort() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler first = fixture.worker();
         final Settler second = fixture.worker();
         fixture.enlist(hall, first);
@@ -259,8 +259,8 @@ class CrewServiceTest {
 
     @Test
     void ac18_movingAWorkerToAnotherStructureTakesItOffTheFirstCrew() {
-        final PlacedStructure from = fixture.advancing();
-        final PlacedStructure to = fixture.advancing();
+        final PlacedStructure from = fixture.moving();
+        final PlacedStructure to = fixture.moving();
         final Settler worker = fixture.worker();
         fixture.enlist(from, worker);
         fixture.applyRule(from);
@@ -293,7 +293,7 @@ class CrewServiceTest {
 
     @Test
     void ac18_aStatusChangeFromTakingAWorkerOffLetsAFinishedCrewGo() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler first = fixture.worker();
         final Settler second = fixture.worker();
         fixture.enlist(hall, first);
@@ -303,7 +303,7 @@ class CrewServiceTest {
         final Settler member = fixture.worker();
         onCrew(finished, member);
         doAnswer(invocation -> UtilServer.callEvent(new StructureStatusChangeEvent(CAMP, hall,
-                StructureStatus.ADVANCING, StructureStatus.PAUSED)))
+                StructureStatus.UNDER_CONSTRUCTION, StructureStatus.PAUSED)))
                 .when(fixture.tracker).refresh(fixture.worksite);
 
         fixture.settlers.unassign(CAMP, second.getId());
@@ -315,7 +315,7 @@ class CrewServiceTest {
 
     @Test
     void ac19_aMemberThatLeavesTheRosterIsDroppedFromTheStaff() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler first = fixture.worker();
         final Settler second = fixture.worker();
         fixture.enlist(hall, first);
@@ -350,7 +350,7 @@ class CrewServiceTest {
 
     @Test
     void ac20_aRunningJobKeepsItsCrew() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler member = fixture.worker();
         fixture.enlist(hall, member);
 
@@ -362,7 +362,7 @@ class CrewServiceTest {
 
     @Test
     void ac21_aCancelledJobLetsItsCrewGo() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler member = fixture.worker();
         fixture.enlist(hall, member);
         hall.setJob(null);
@@ -375,7 +375,7 @@ class CrewServiceTest {
 
     @Test
     void ac21_aRemovedStructureLetsItsCrewGo() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler member = fixture.worker();
         fixture.enlist(hall, member);
         fixture.holding.getStructures().remove(hall);
@@ -400,7 +400,7 @@ class CrewServiceTest {
 
     @Test
     void ac22_theSweepUnassignsWorkersWhoseAssignmentPointsAtNoCrew() {
-        final PlacedStructure hall = fixture.advancing();
+        final PlacedStructure hall = fixture.moving();
         final Settler offStaff = fixture.worker();
         fixture.settlers.assign(CAMP, offStaff.getId(), hall.getId().toString());
         final Settler nowhere = fixture.worker();

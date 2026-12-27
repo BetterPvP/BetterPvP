@@ -4,7 +4,7 @@ import me.mykindos.betterpvp.clans.world.camp.CampConfig;
 import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.core.world.construction.ResourceCost;
 import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
-import me.mykindos.betterpvp.core.world.construction.StructureStage;
+import me.mykindos.betterpvp.core.world.construction.StructureBuild;
 import me.mykindos.betterpvp.core.world.construction.StructureType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
@@ -31,17 +31,14 @@ class CampStructuresTest {
     private final StructureCatalogue catalogue = new StructureCatalogue();
 
     @Test
-    void everyStructureIsRegisteredUnderItsGreatHallStage() {
+    void everyStructureIsRegistered() {
         when(config.structure(anyString())).thenReturn(Optional.empty());
         new CampStructures(config, catalogue);
 
-        assertEquals(Map.of(
-                1, Set.of("great_hall", "barracks", "dock", "workshop", "storehouse", "carpenter", "training_grounds",
-                        "fishery", "granary", "mill"),
-                2, Set.of("tannery", "trade_post", "forge", "treasury", "armory", "banner_stand", "waystone"),
-                3, Set.of("war_table", "auction_house", "watchtower", "shrine")),
-                catalogue.all().stream().collect(Collectors.groupingBy(StructureType::getTier,
-                        Collectors.mapping(StructureType::getId, Collectors.toSet()))));
+        assertEquals(Set.of("great_hall", "barracks", "dock", "workshop", "storehouse", "carpenter", "training_grounds",
+                        "fishery", "granary", "mill", "tannery", "trade_post", "forge", "treasury", "armory",
+                        "banner_stand", "waystone", "war_table", "auction_house", "watchtower", "shrine"),
+                catalogue.all().stream().map(StructureType::getId).collect(Collectors.toSet()));
     }
 
     @Test
@@ -55,9 +52,6 @@ class CampStructuresTest {
         assertFalse(forge.getFlags().isStartsBroken());
         assertEquals("clans.camp.structure.forge.name", key(forge.getDisplayName()));
         assertEquals("clans.camp.structure.stand_in.description", key(forge.getDescription()));
-        assertEquals("clans.camp.structure.stand_in.stage", key(forge.stageName(0)));
-        assertEquals("clans.camp.structure.workshop.stage.1",
-                key(((CampStructure) find(CampStructures.WORKSHOP)).stageName(0)));
     }
 
     @Test
@@ -85,8 +79,8 @@ class CampStructuresTest {
     @Test
     void numbersComeFromTheConfig() {
         final CampConfig.StructureNumbers numbers = new CampConfig.StructureNumbers(
-                List.of(new StructureStage("camps/storehouse_1", ResourceCost.of(Map.of("wood", 120)),
-                        Duration.ofMinutes(15))),
+                new StructureBuild("camps/storehouse_1", ResourceCost.of(Map.of("wood", 120)),
+                        Duration.ofMinutes(15)),
                 ResourceCost.NONE, Duration.ZERO, ResourceCost.of(Map.of("wood", 40)), Duration.ofMinutes(3),
                 0.25, Material.CHEST);
         when(config.structure(anyString())).thenReturn(Optional.empty());
@@ -94,7 +88,7 @@ class CampStructuresTest {
         new CampStructures(config, catalogue);
 
         final StructureType storehouse = find(CampStructures.STOREHOUSE);
-        assertEquals(120, storehouse.stage(0).getCost().get("wood"));
+        assertEquals(120, storehouse.getBuild().getCost().get("wood"));
         assertEquals(Duration.ofMinutes(3), storehouse.getRepairTime());
         assertEquals(0.25, storehouse.getFlags().getDemolishRefund(), 1e-9);
         assertTrue(storehouse.getFlags().isDemolishable(), "config never changes what the code says it allows");

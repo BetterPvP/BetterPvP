@@ -16,7 +16,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Where the chests carrying a point of one name sit in a structure's build as it stands. Worked out once for each stage and position of a structure.
+ * Where the chests carrying a point of one name sit in a structure's build as it stands.
+ * Worked out once for each position of a structure.
  */
 @Singleton
 public class ChestPoints {
@@ -32,7 +33,7 @@ public class ChestPoints {
     /** The chests marked {@code marker} in {@code structure}'s build, in the order the build lists its points. */
     public @NotNull List<CampChest> find(@NotNull World world, @NotNull PlacedStructure structure,
                                          @NotNull String marker) {
-        final String key = world.getName() + ":" + structure.getId() + ":" + structure.getStage() + ":"
+        final String key = world.getName() + ":" + structure.getId() + ":"
                 + structure.getPosition() + ":" + marker;
         final List<Point> points = found.computeIfAbsent(key, unused -> points(world, structure, marker));
         final List<CampChest> chests = new ArrayList<>(points.size());

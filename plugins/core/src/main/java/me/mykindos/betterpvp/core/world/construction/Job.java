@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.world.construction;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
@@ -25,8 +24,8 @@ import java.util.UUID;
  */
 @Data
 @NoArgsConstructor
-// Saved on every job by versions with structure upgrades
-@JsonIgnoreProperties("upgrade")
+// Saved on every job by versions with structure upgrades and stages
+@JsonIgnoreProperties({"upgrade", "targetStage", "targetVersion"})
 public class Job {
 
     private JobKind kind;
@@ -42,20 +41,16 @@ public class Job {
     private ResourceCost spent = ResourceCost.NONE;
     /** Whoever is working on it. */
     private List<UUID> staff = new ArrayList<>();
-    /** The stage the structure will be at once this job is claimed. */
-    @JsonAlias("targetVersion")
-    private int targetStage;
     /** Where a move is taking the structure. Null for anything but a move. */
     private @Nullable StructurePosition target;
 
     public static @NotNull Job start(@NotNull JobKind kind, @NotNull Duration duration, @NotNull ResourceCost spent,
-                                     int targetStage, long now) {
+                                     long now) {
         final Job job = new Job();
         job.kind = kind;
         job.durationMillis = Math.max(0, duration.toMillis());
         job.checkpointAt = now;
         job.spent = spent;
-        job.targetStage = targetStage;
         return job;
     }
 

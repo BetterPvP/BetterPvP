@@ -1,13 +1,13 @@
 # Settler numbers. Every value is a starting point for balance testing.
 
 population:
-  # How many settlers a camp can have, by Great Hall stage. A camp without a finished Great Hall can have none.
-  by-hall-stage: [6, 12, 20]
-  # How many of them can be Workers, by Great Hall stage, and how many more for each stage of a finished Workshop.
-  workers-by-hall-stage: [2, 3, 4]
-  workers-per-workshop-stage: 1
+  # How many settlers a camp can have. A camp without a finished Great Hall can have none.
+  settlers: 6
+  # How many of them can be Workers, and how many more with a finished Workshop.
+  workers: 2
+  workshop-workers: 1
 
-# A job runs at its listed time with the minimum number of common Workers, set per structure stage in camps.yml. All
+# A job runs at its listed time with the minimum number of common Workers, set per structure in camps.yml. All
 # strength on the crew beyond that adds extra-speed for each point, up to max-speed times the listed speed, so two
 # extra common Workers make a job twice as fast.
 crews:

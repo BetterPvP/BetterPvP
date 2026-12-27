@@ -18,6 +18,8 @@ import java.util.Set;
  * <p>
  * The Great Hall, Barracks and Dock are never demolished, and the Dock never moves because each skin decides where it
  * sits. The Dock starts broken, so repairing it is a new clan's first job.
+ * <p>
+ * Everything from the Carpenter on only stands in the camp for now. None of them does anything yet.
  */
 @Singleton
 public class CampStructures {
@@ -26,6 +28,22 @@ public class CampStructures {
     public static final String DOCK = "dock";
     public static final String WORKSHOP = "workshop";
     public static final String STOREHOUSE = "storehouse";
+    public static final String CARPENTER = "carpenter";
+    public static final String TRAINING_GROUNDS = "training_grounds";
+    public static final String FISHERY = "fishery";
+    public static final String GRANARY = "granary";
+    public static final String MILL = "mill";
+    public static final String TANNERY = "tannery";
+    public static final String TRADE_POST = "trade_post";
+    public static final String FORGE = "forge";
+    public static final String TREASURY = "treasury";
+    public static final String ARMORY = "armory";
+    public static final String BANNER_STAND = "banner_stand";
+    public static final String WAYSTONE = "waystone";
+    public static final String WAR_TABLE = "war_table";
+    public static final String AUCTION_HOUSE = "auction_house";
+    public static final String WATCHTOWER = "watchtower";
+    public static final String SHRINE = "shrine";
 
     private final List<CampStructure> structures;
 
@@ -36,12 +54,28 @@ public class CampStructures {
         final Set<String> afterHall = Set.of(CampConstruction.GREAT_HALL);
 
         this.structures = List.of(
-                new CampStructure(CampConstruction.GREAT_HALL, 1, Set.of(), null, permanent, config),
-                new CampStructure(BARRACKS, 1, afterHall, null, permanent, config),
+                new CampStructure(CampConstruction.GREAT_HALL, 1, Set.of(), null, permanent, false, config),
+                new CampStructure(BARRACKS, 1, afterHall, null, permanent, false, config),
                 new CampStructure(DOCK, 1, afterHall, null,
-                        StructureFlags.builder().demolishable(false).movable(false).startsBroken(true).build(), config),
-                new CampStructure(WORKSHOP, 1, afterHall, null, ordinary, config),
-                new CampStructure(STOREHOUSE, 1, afterHall, null, ordinary, config));
+                        StructureFlags.builder().demolishable(false).movable(false).startsBroken(true).build(), false, config),
+                new CampStructure(WORKSHOP, 1, afterHall, null, ordinary, false, config),
+                new CampStructure(STOREHOUSE, 1, afterHall, null, ordinary, false, config),
+                new CampStructure(CARPENTER, 1, afterHall, null, ordinary, true, config),
+                new CampStructure(TRAINING_GROUNDS, 1, afterHall, null, ordinary, true, config),
+                new CampStructure(FISHERY, 1, afterHall, null, ordinary, true, config),
+                new CampStructure(GRANARY, 1, afterHall, null, ordinary, true, config),
+                new CampStructure(MILL, 1, afterHall, null, ordinary, true, config),
+                new CampStructure(TANNERY, 2, afterHall, null, ordinary, true, config),
+                new CampStructure(TRADE_POST, 2, afterHall, null, ordinary, true, config),
+                new CampStructure(FORGE, 2, afterHall, null, ordinary, true, config),
+                new CampStructure(TREASURY, 2, afterHall, null, ordinary, true, config),
+                new CampStructure(ARMORY, 2, afterHall, null, ordinary, true, config),
+                new CampStructure(BANNER_STAND, 2, afterHall, null, ordinary, true, config),
+                new CampStructure(WAYSTONE, 2, afterHall, null, ordinary, true, config),
+                new CampStructure(WAR_TABLE, 3, afterHall, null, ordinary, true, config),
+                new CampStructure(AUCTION_HOUSE, 3, afterHall, null, ordinary, true, config),
+                new CampStructure(WATCHTOWER, 3, afterHall, null, ordinary, true, config),
+                new CampStructure(SHRINE, 3, afterHall, null, ordinary, true, config));
         structures.forEach(catalogue::register);
     }
 

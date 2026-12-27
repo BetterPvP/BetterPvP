@@ -20,7 +20,9 @@ public class CampDatapoints {
     public static final DatapointType START = DatapointType.builder().id("camp_start").name("Structure spot").group("Camps").icon("campfire")
             .shape(Shape.PERSPECTIVE).region(StartingCamp.MARKER)
             .property(DatapointProperty.choice("structure", "Structure", "What a new camp starts with here",
-                    "great_hall", "barracks", "dock", "workshop", "storehouse").require().withStructure("camps/*_1")).build();
+                    "great_hall", "barracks", "dock", "workshop", "storehouse", "carpenter", "training_grounds", "fishery",
+                    "granary", "mill", "tannery", "trade_post", "forge", "treasury", "armory", "banner_stand", "waystone",
+                    "war_table", "auction_house", "watchtower", "shrine").require().withStructure("camps/*_1")).build();
 
     /** Marked in the structures' builds and read by nothing. A type keeps its name and shape in the build mod. */
     public static final DatapointType UPGRADE = DatapointType.builder().id("upgrade_spot").name("Upgrade spot").group("Camps").icon("netherite_upgrade_smithing_template")

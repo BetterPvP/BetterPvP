@@ -3,7 +3,7 @@
 resources:
   # How much one resource chest holds. A camp's capacity is this times the resource chests its structures have,
   # counted across Wood, Stone and Iron together.
-  chest-capacity: 250
+  chest-capacity: 2500
   # What a resource is dropped as when a camp holds more than its chests can take, such as after demolishing a
   # structure that had resource chests.
   overflow-item:
@@ -112,6 +112,168 @@ structures:
         cost: {wood: 500, stone: 280, iron: 90}
         build-seconds: 4500
         workers: 3
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  # These have a stand-in build and do nothing yet. Their full cost adds what the Carpenter makes, noted beside each, once
+  # it makes something.
+  carpenter:
+    icon: STONECUTTER
+    stages:
+      - schematic: camps/carpenter_1
+        cost: {wood: 1000, stone: 500, iron: 100}
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  training_grounds:
+    icon: TARGET
+    stages:
+      - schematic: camps/training_grounds_1
+        cost: {wood: 1500, stone: 400, iron: 300}  # 18 boards, 6 gears
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  fishery:
+    icon: FISHING_ROD
+    stages:
+      - schematic: camps/fishery_1
+        cost: {wood: 1800, stone: 400, iron: 150}  # 12 boards, 14 roof tiles, 6 gears
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  granary:
+    icon: HAY_BLOCK
+    stages:
+      - schematic: camps/granary_1
+        cost: {wood: 1200, stone: 2400, iron: 200}  # 40 roof tiles
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  mill:
+    icon: WHEAT
+    stages:
+      - schematic: camps/mill_1
+        cost: {wood: 2000, stone: 1600, iron: 300}  # 10 boards, 8 roof tiles, 24 gears
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  tannery:
+    icon: LEATHER
+    stages:
+      - schematic: camps/tannery_1
+        cost: {wood: 1800, stone: 600, iron: 350}  # 12 beams, 2 doors
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  trade_post:
+    icon: EMERALD
+    stages:
+      - schematic: camps/trade_post_1
+        cost: {wood: 2200, stone: 500, iron: 300}  # 20 boards, 8 roof tiles, 6 beams
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  forge:
+    icon: ANVIL
+    stages:
+      - schematic: camps/forge_1
+        cost: {wood: 800, stone: 2800, iron: 700}  # 16 roof tiles, 12 gears, 3 doors
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  treasury:
+    icon: GOLD_BLOCK
+    stages:
+      - schematic: camps/treasury_1
+        cost: {wood: 600, stone: 3000, iron: 700}  # 24 gears, 4 doors
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  armory:
+    icon: IRON_CHESTPLATE
+    stages:
+      - schematic: camps/armory_1
+        cost: {wood: 1200, stone: 1800, iron: 1200}  # 12 beams, 5 doors
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  banner_stand:
+    icon: WHITE_BANNER
+    stages:
+      - schematic: camps/banner_stand_1
+        cost: {wood: 1200, stone: 400, iron: 400}  # 6 beams, 10 pulleys
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  waystone:
+    icon: LODESTONE
+    stages:
+      - schematic: camps/waystone_1
+        cost: {wood: 400, stone: 3000, iron: 300}  # 10 pulleys, 120 slate
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  war_table:
+    icon: CARTOGRAPHY_TABLE
+    stages:
+      - schematic: camps/war_table_1
+        cost: {wood: 2400, stone: 800, iron: 800}  # 40 boards, 10 beams, 12 windows
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  auction_house:
+    icon: GOLD_INGOT
+    stages:
+      - schematic: camps/auction_house_1
+        cost: {wood: 2800, stone: 2400, iron: 600}  # 10 pulleys, 12 windows, 5 reinforced frames
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  watchtower:
+    icon: SPYGLASS
+    stages:
+      - schematic: camps/watchtower_1
+        cost: {wood: 3000, stone: 1000, iron: 800}  # 10 pulleys, 10 reinforced frames
+        build-seconds: 60
+        workers: 1
+    move: {cost: {}, seconds: 0}
+    repair: {cost: {wood: 40}, seconds: 180}
+    demolish-refund: 0.0
+  shrine:
+    icon: AMETHYST_CLUSTER
+    stages:
+      - schematic: camps/shrine_1
+        cost: {wood: 800, stone: 3000, iron: 600}  # 14 roof tiles, 14 windows, 9 reinforced frames
+        build-seconds: 60
+        workers: 1
     move: {cost: {}, seconds: 0}
     repair: {cost: {wood: 40}, seconds: 180}
     demolish-refund: 0.0

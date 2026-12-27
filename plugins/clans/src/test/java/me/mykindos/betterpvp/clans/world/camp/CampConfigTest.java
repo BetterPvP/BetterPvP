@@ -49,7 +49,7 @@ class CampConfigTest {
 
     @Test
     void resourcesAreDepositedByItemAndOverflowAsTheirOwnItem() {
-        assertEquals(250, config.getChestCapacity());
+        assertEquals(2500, config.getChestCapacity());
         assertEquals(new CampConfig.Deposit(ResourceKind.WOOD, 1), config.depositValue("MINECRAFT:OAK_LOG").orElseThrow());
         assertEquals(ResourceKind.IRON, config.depositValue("minecraft:raw_iron").orElseThrow().getKind());
         assertTrue(config.depositValue("minecraft:diamond").isEmpty());
@@ -94,6 +94,23 @@ class CampConfigTest {
             assertEquals(List.of(1, 2, 3), config.structure(structure).orElseThrow().getStages().stream()
                     .map(StructureStage::getWorkers).toList(), structure);
         }
+    }
+
+    @Test
+    void theStandInsCostWhatTheirFirstLevelWill() {
+        assertEquals(Map.of("wood", 1000, "stone", 500, "iron", 100), standIn("carpenter").getCost().getAmounts());
+        assertEquals(Map.of("wood", 800, "stone", 2800, "iron", 700), standIn("forge").getCost().getAmounts());
+        assertEquals(Map.of("wood", 3000, "stone", 1000, "iron", 800), standIn("watchtower").getCost().getAmounts());
+        for (String structure : List.of("carpenter", "training_grounds", "fishery", "granary", "mill", "tannery",
+                "trade_post", "forge", "treasury", "armory", "banner_stand", "waystone", "war_table", "auction_house",
+                "watchtower", "shrine")) {
+            assertEquals("camps/" + structure + "_1", standIn(structure).getSchematic());
+            assertEquals(3, standIn(structure).getCost().getAmounts().size(), structure);
+        }
+    }
+
+    private StructureStage standIn(String structure) {
+        return config.structure(structure).orElseThrow().getStages().getFirst();
     }
 
     @Test

@@ -21,7 +21,7 @@ final class Wandering implements MobMove {
     private static final double MIN_RADIUS = 2;
     private static final double MAX_RADIUS = 12;
 
-    private final SettlerNPC settler;
+    private final SettlerBody body;
     private final LongSupplier clock;
     private final Glance glance;
     /** Null while it doesn't walk. */
@@ -42,12 +42,12 @@ final class Wandering implements MobMove {
         }
         if (trip == null) {
             glance.forget();
-            trip = findPlace(mob.getHome()).map(place -> new Trip(settler, place, SPEED)).orElse(null);
+            trip = findPlace(mob.getHome()).map(place -> new Trip(body, place, SPEED)).orElse(null);
         }
         if (trip == null || trip.walk() != Trip.Progress.WALKING) {
             trip = null;
-            restUntil = clock.getAsLong() + settler.randomRest();
-            settler.stand();
+            restUntil = clock.getAsLong() + SettlerBody.randomRest();
+            body.stand();
         }
     }
 
@@ -70,6 +70,6 @@ final class Wandering implements MobMove {
     @Override
     public void stop(Mob mob) {
         trip = null;
-        settler.stand();
+        body.stand();
     }
 }

@@ -80,6 +80,10 @@ final class GolemMob {
         }
     }
 
+    void end() {
+        change(null);
+    }
+
     private void choose() {
         if (now != null && !(isRight(now) && now.move.goesOn(mob))) {
             change(null);

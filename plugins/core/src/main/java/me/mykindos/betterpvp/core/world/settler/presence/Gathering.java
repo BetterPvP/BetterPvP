@@ -19,7 +19,7 @@ final class Gathering implements MobMove {
 
     private static final double SPEED = 0.6;
 
-    private final SettlerNPC settler;
+    private final SettlerBody body;
     private final LongSupplier clock;
     private final Glance glance;
     @Nullable private Location destination;
@@ -54,13 +54,13 @@ final class Gathering implements MobMove {
             return;
         }
         if (trip == null) {
-            trip = new Trip(settler, destination, SPEED);
+            trip = new Trip(body, destination, SPEED);
         }
         if (trip.walk() != Trip.Progress.WALKING) {
             trip = null;
             resting = true;
-            restUntil = clock.getAsLong() + settler.randomRest();
-            settler.stand();
+            restUntil = clock.getAsLong() + SettlerBody.randomRest();
+            body.stand();
         }
     }
 
@@ -71,6 +71,6 @@ final class Gathering implements MobMove {
             destination = null;
             resting = false;
         }
-        settler.stand();
+        body.stand();
     }
 }

@@ -1,22 +1,18 @@
 package me.mykindos.betterpvp.core.world.settler.presence;
 
-import dev.brauw.golem.api.Act;
 import dev.brauw.golem.api.ShownModel;
 import dev.brauw.golem.api.mob.Mob;
 import dev.brauw.golem.api.mob.State;
 import lombok.Getter;
-import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
 import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
 
@@ -37,22 +33,16 @@ public class SettlerNPC extends ModeledNPC {
      * that.
      */
     private static final double ENTITY_ACTIVATION_RANGE = 32;
-    /** Seconds that clips fade in and out. */
-    private static final double BLEND = 0.2;
 
     @Getter private final UUID settlerId;
     private final SettlerFactory settlers;
     private final Function<Location, List<Location>> wayToWork;
     private final LongSupplier clock;
 
+    private SettlerBody body;
     private Attending attending;
     private Gathering gathering;
     private Working working;
-
-    @Nullable private ShownModel model;
-    @Nullable private SettlerLook look;
-    /** The one that plays now, or null without a model. */
-    @Nullable private String clip;
 
     SettlerNPC(@NotNull SettlerFactory factory, @NotNull UUID settlerId,
                @NotNull Function<Location, List<Location>> wayToWork, @NotNull LongSupplier clock) {
@@ -65,15 +55,14 @@ public class SettlerNPC extends ModeledNPC {
 
     @Override
     protected void onInit() {
-        model = null;
-        look = null;
-        clip = null;
+        final org.bukkit.entity.Mob entity = (org.bukkit.entity.Mob) getEntity();
+        body = new SettlerBody(entity);
         attending = new Attending(clock);
-        gathering = new Gathering(this, clock, new Glance(getBody()));
-        working = new Working(this, wayToWork, clock);
-        final Wandering wandering = new Wandering(this, clock, new Glance(getBody()));
+        gathering = new Gathering(body, clock, new Glance(entity));
+        working = new Working(body, wayToWork, clock);
+        final Wandering wandering = new Wandering(body, clock, new Glance(entity));
 
-        final Mob mob = settlers.mob(getBody());
+        final Mob mob = settlers.mob(entity);
         mob.addPart(() -> watching -> {
             watch(watching);
             watching.every(Duration.ofSeconds(1), () -> watch(watching));
@@ -86,18 +75,15 @@ public class SettlerNPC extends ModeledNPC {
     }
 
     private void watch(Mob mob) {
-        final Location at = getBody().getLocation();
+        final Location at = mob.getEntity().getLocation();
         if (!at.getWorld().getNearbyPlayers(at, ENTITY_ACTIVATION_RANGE).isEmpty()) {
             mob.become(WATCHED);
         } else if (mob.is(WATCHED)) {
             mob.leave(WATCHED);
-            // The server may have stopped ticking the body already, and its moves with it
-            stand();
+            // The server may have stopped ticking the body already, and then its moves don't end until somebody is back
+            body.stand();
+            working.replan();
         }
-    }
-
-    @NotNull org.bukkit.entity.Mob getBody() {
-        return (org.bukkit.entity.Mob) getEntity();
     }
 
     /** Stops, faces {@code player} for a moment, then goes on. Does nothing before the settler has spawned. */
@@ -119,49 +105,8 @@ public class SettlerNPC extends ModeledNPC {
         working.replan();
     }
 
-    /** Stands with the look's idle clip in its model, whose own clips for standing and walking would play along. */
+    /** Puts its body in the look's clips. */
     void dress(@NotNull ShownModel model, @NotNull SettlerLook look) {
-        this.model = model;
-        this.look = look;
-        model.setAct(Act.IDLE, null);
-        model.setAct(Act.WALK, null);
-        play(look.getIdleAnimation());
-    }
-
-    void stand() {
-        stopWalking();
-        if (look != null) {
-            play(look.getIdleAnimation());
-        }
-    }
-
-    void stopWalking() {
-        getBody().getPathfinder().stopPathfinding();
-    }
-
-    void playWalk() {
-        if (look != null) {
-            play(look.getWalkAnimation());
-        }
-    }
-
-    void playWork() {
-        if (look != null) {
-            play(look.getWorkAnimation());
-        }
-    }
-
-    /** Clips that repeat would play on top of each other, so the one before has to stop. */
-    private void play(@NotNull String next) {
-        if (clip != null && !clip.equals(next)) {
-            model.getAnimations().stop(Clips.name(clip));
-        }
-        clip = next;
-        model.getAnimations().play(Clips.loop(next, BLEND));
-    }
-
-    /** In milliseconds, how long a settler stands around after a trip. */
-    long randomRest() {
-        return ThreadLocalRandom.current().nextLong(5_000, 15_001);
+        body.dress(model, look);
     }
 }

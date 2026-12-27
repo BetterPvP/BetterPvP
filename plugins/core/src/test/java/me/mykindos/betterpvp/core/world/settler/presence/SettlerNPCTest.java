@@ -5,11 +5,13 @@ import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import org.bukkit.Location;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -278,5 +280,35 @@ class SettlerNPCTest {
         fixture.advance(15_001);
         fixture.tick(mob, 1);
         verify(fixture.pathfinder).moveTo(farm, 0.8);
+    }
+
+    @Test
+    void atItsPostItWorksAgainWhenAPlayerIsBackBeforeItsMovesWentOn() {
+        post(fixture.position());
+        final Player watcher = fixture.watcher();
+        final SettlerNPC mob = spawn();
+        fixture.tick(mob, 1);
+        verify(fixture.animations).play(SettlerWorld.clip("work"));
+        clearInvocations(fixture.animations);
+
+        fixture.leave(watcher);
+        fixture.second(mob);
+        fixture.watcher();
+        fixture.second(mob);
+        fixture.tick(mob, 1);
+
+        verify(fixture.animations).play(SettlerWorld.clip("work"));
+    }
+
+    @Test
+    void itsMovesEndWithoutTroubleOnceItsBodyIsGone() {
+        fixture.watcher();
+        final SettlerNPC mob = spawn();
+        fixture.tick(mob, 1);
+        final Entity body = mob.getEntity();
+
+        mob.dematerialize();
+
+        assertDoesNotThrow(() -> fixture.end(body));
     }
 }

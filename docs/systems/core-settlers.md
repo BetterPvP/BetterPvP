@@ -50,6 +50,8 @@ assignment).
 
 - `SettlerPresence`: world content that gives every settler of a loaded site a body and keeps the bodies current.
 - `SettlerNPC`: one settler's body, a mob of Golem (see `core-models.md`). It gives the body its moves.
+- `SettlerBody`: one spawned mob and the clip its model plays, which the moves steer. Golem ends the moves of a mob only
+  after that is gone, so each spawn has its own.
 - `SettlerFactory`: the scene factory that spawns settler bodies as the mob `core:settler`. They are never spawned by command.
 - `SettlerRelations`: makes settlers everyone's friends, so abilities against enemies pass them.
 - `Attending`, `Gathering`, `Working`, `Wandering`: the moves, in the order in which they come first.
@@ -154,7 +156,7 @@ The module binds `SettlerPresence.content()` to its site's worlds. On install, a
   tries again.
 - All moves need the state `WATCHED`, which the body has while a player is within 32 blocks. The server stops ticking
   animals further out, so it stands still before that. It looks for players once a second.
-- The look's clips play through `SettlerNPC`, and the model's own ones for standing and walking are off.
+- The look's clips play through `SettlerBody`, and the model's own ones for standing and walking are off.
 - Bodies are for show. Jobs run on the roster and the clock, and never read where a body is.
 - An assignment change replans a spawned body. A right-click attends the player, then calls
   `SettlerSite.interact`.

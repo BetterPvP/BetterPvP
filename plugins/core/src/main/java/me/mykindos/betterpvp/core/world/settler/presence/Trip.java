@@ -20,8 +20,8 @@ final class Trip {
     private static final double STUCK_DISTANCE = 0.05;
     private static final int MAX_SEARCHES = 20;
 
-    private final SettlerNPC settler;
-    private final Mob body;
+    private final SettlerBody body;
+    private final Mob mob;
     private final Location destination;
     private final double speed;
     private int searches;
@@ -30,9 +30,9 @@ final class Trip {
     @Nullable private Location stuckAt;
 
     /** Sets off at once. */
-    Trip(@NotNull SettlerNPC settler, @NotNull Location destination, double speed) {
-        this.settler = settler;
-        this.body = settler.getBody();
+    Trip(@NotNull SettlerBody body, @NotNull Location destination, double speed) {
+        this.body = body;
+        this.mob = body.getMob();
         this.destination = destination.clone();
         this.speed = speed;
         search();
@@ -44,11 +44,11 @@ final class Trip {
         }
         if (pause > 0) {
             pause--;
-        } else if (body.getPathfinder().getCurrentPath() == null) {
+        } else if (mob.getPathfinder().getCurrentPath() == null) {
             return search();
         }
 
-        final Location at = body.getLocation();
+        final Location at = mob.getLocation();
         if (stuckAt == null || at.distanceSquared(stuckAt) > STUCK_DISTANCE * STUCK_DISTANCE) {
             stuckAt = at;
             stuck = 0;
@@ -59,7 +59,7 @@ final class Trip {
     }
 
     private boolean hasArrived() {
-        final Location at = body.getLocation();
+        final Location at = mob.getLocation();
         final double dx = at.getX() - destination.getX();
         final double dz = at.getZ() - destination.getZ();
         return dx * dx + dz * dz <= ARRIVAL_RADIUS * ARRIVAL_RADIUS
@@ -72,9 +72,9 @@ final class Trip {
         }
         pause = SEARCH_PAUSE;
         stuck = 0;
-        stuckAt = body.getLocation();
-        settler.playWalk();
-        body.getPathfinder().moveTo(destination, speed);
+        stuckAt = mob.getLocation();
+        body.playWalk();
+        mob.getPathfinder().moveTo(destination, speed);
         return Progress.WALKING;
     }
 }

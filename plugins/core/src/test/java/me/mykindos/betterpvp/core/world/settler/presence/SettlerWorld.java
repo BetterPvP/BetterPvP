@@ -134,6 +134,11 @@ final class SettlerWorld implements AutoCloseable {
         golem.get(npc.getEntity()).second();
     }
 
+    /** Ends the mob that {@code body} was, as Golem does in the tick after an entity left its world. */
+    void end(Entity body) {
+        golem.remove(body).end();
+    }
+
     private Mob newBody() {
         final Mob created = mock(Mob.class);
         final Pathfinder createdPathfinder = mock(Pathfinder.class);

@@ -24,7 +24,7 @@ final class Working implements MobMove {
 
     private static final double SPEED = 0.8;
 
-    private final SettlerNPC settler;
+    private final SettlerBody body;
     private final Function<Location, List<Location>> wayToWork;
     private final LongSupplier clock;
     private Phase phase = Phase.UNDECIDED;
@@ -48,7 +48,7 @@ final class Working implements MobMove {
             points = wayToWork.apply(mob.getEntity().getLocation());
             next = 0;
             phase = points.isEmpty() ? Phase.NO_POST : Phase.TRAVELLING;
-            restUntil = clock.getAsLong() + settler.randomRest();
+            restUntil = clock.getAsLong() + SettlerBody.randomRest();
         }
         return phase != Phase.NO_POST;
     }
@@ -69,29 +69,29 @@ final class Working implements MobMove {
 
     private void travel() {
         if (trip == null) {
-            trip = new Trip(settler, points.get(next), SPEED);
+            trip = new Trip(body, points.get(next), SPEED);
         }
         switch (trip.walk()) {
             case ARRIVED -> {
                 trip = null;
                 if (++next == points.size()) {
                     phase = Phase.WORKING;
-                    settler.stopWalking();
-                    settler.playWork();
+                    body.stopWalking();
+                    body.playWork();
                 }
             }
             case LOST -> {
                 trip = null;
                 phase = Phase.RESTING;
-                restUntil = clock.getAsLong() + settler.randomRest();
-                settler.stand();
+                restUntil = clock.getAsLong() + SettlerBody.randomRest();
+                body.stand();
             }
             case WALKING -> { }
         }
     }
 
-    private static void face(@NotNull org.bukkit.entity.Mob body, @NotNull Location post) {
-        body.lookAt(body.getEyeLocation().add(post.getDirection()));
+    private static void face(@NotNull org.bukkit.entity.Mob mob, @NotNull Location post) {
+        mob.lookAt(mob.getEyeLocation().add(post.getDirection()));
     }
 
     @Override
@@ -100,6 +100,6 @@ final class Working implements MobMove {
         if (phase != Phase.RESTING) {
             phase = Phase.UNDECIDED;
         }
-        settler.stand();
+        body.stand();
     }
 }

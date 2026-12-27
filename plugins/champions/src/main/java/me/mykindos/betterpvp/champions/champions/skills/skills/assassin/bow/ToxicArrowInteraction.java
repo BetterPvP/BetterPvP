@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -42,7 +43,7 @@ public class ToxicArrowInteraction extends PreparedArrowSkillInteraction<ToxicAr
     protected void hit(@NotNull Player caster, @NotNull LivingEntity target, int level) {
         effects.addEffect(target, EffectTypes.POISON, skill.getPoisonStrength(), (long) (skill.getDuration(level) * 1000L));
         UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(target.getName(), NamedTextColor.YELLOW), levelled(level));
+                Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), levelled(level));
         if (target instanceof Player damagee) {
             UtilMessage.message(damagee, skill.getClassType().getDisplayName(), "champions.skill.hit-by",
                     Component.text(caster.getName(), NamedTextColor.YELLOW), levelled(level));

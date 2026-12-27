@@ -191,7 +191,7 @@ public class WindDashAbility extends CooldownInteraction implements DisplayedInt
             // SFX & VFX
             new SoundEffect(Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 1, 2).play(target.getLocation());
             new SoundEffect(Sound.ENTITY_PUFFER_FISH_STING, 0.8F, 1.5F).play(target.getLocation());
-            UtilMessage.message(player, "core.prefix.wind-blade", "champions.item.wind-dash.hit-target", Component.text(target.getName(), NamedTextColor.YELLOW), Translations.component("champions.item.wind-dash.name").color(NamedTextColor.GREEN));
+            UtilMessage.message(player, "core.prefix.wind-blade", "champions.item.wind-dash.hit-target", Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), Translations.component("champions.item.wind-dash.name").color(NamedTextColor.GREEN));
             UtilMessage.message(target, "core.prefix.wind-blade", "champions.item.wind-dash.hit-by", Component.text(player.getName(), NamedTextColor.YELLOW), Translations.component("champions.item.wind-dash.name").color(NamedTextColor.GREEN));
         }
     }

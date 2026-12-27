@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.world.logger.formatters;
 
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.world.logger.WorldLog;
 import net.kyori.adventure.text.Component;
@@ -39,7 +40,7 @@ public class EntityDropItemWorldLogFormatter implements WorldLogFormatter {
 
         String item = UtilItem.getDisplayNameAsString(itemStack);
 
-        return Component.text(source, NamedTextColor.DARK_AQUA)
+        return Translations.keyOrText(source).color(NamedTextColor.DARK_AQUA)
                 .append(Component.text(" dropped ", NamedTextColor.GRAY))
                 .append(Component.text(itemStack.getAmount() + "x " +item, NamedTextColor.DARK_AQUA).hoverEvent(itemStack));
     }

@@ -5,8 +5,8 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -85,7 +85,7 @@ public class FrozenListener implements Listener {
         if (event.getEntity() instanceof LivingEntity damagee) {
             if (effectManager.hasEffect(damagee, EffectTypes.FROZEN)) {
                 UtilMessage.message(event.getDamager(), "core.prefix.frozen", "core.effect.frozen.target_immune",
-                        Component.text(damagee.getName(), NamedTextColor.YELLOW));
+                        Translations.keyOrText(damagee.getName()).color(NamedTextColor.YELLOW));
                 event.setCancelled(true);
             }
         }
@@ -103,7 +103,7 @@ public class FrozenListener implements Listener {
         if (event.getDamagee() instanceof LivingEntity damagee) {
             if (effectManager.hasEffect(damagee, EffectTypes.FROZEN)) {
                 UtilMessage.message(event.getDamager(), "core.prefix.frozen", "core.effect.frozen.target_immune",
-                        Component.text(damagee.getName(), NamedTextColor.YELLOW));
+                        Translations.keyOrText(damagee.getName()).color(NamedTextColor.YELLOW));
                 event.setResult(Event.Result.DENY);
             }
         }

@@ -116,8 +116,8 @@ public class HeatmapCommand extends Command {
                         Component.text(entry.combatEvents(), NamedTextColor.RED)
                 ).clickEvent(ClickEvent.suggestCommand(String.format("/minecraft:tp %d ~ %d", blockX, blockZ)))
                  .hoverEvent(HoverEvent.showText(
-                         Translations.component("core.heatmap.teleport_to").color(NamedTextColor.GRAY)
-                                 .append(Component.text(blockX + ", " + blockZ, NamedTextColor.AQUA))
+                         Translations.component("core.heatmap.teleport_to",
+                                 Component.text(blockX + ", " + blockZ, NamedTextColor.AQUA)).color(NamedTextColor.GRAY)
                  ));
 
                 UtilMessage.message(player, "core.prefix.heatmap", line);

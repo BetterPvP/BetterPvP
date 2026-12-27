@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -139,7 +140,7 @@ public class TetherShotInteraction extends PreparedArrowSkillInteraction<TetherS
                 b.setMetadata(TETHER_BAT, new FixedMetadataValue(champions, true));
             });
             UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.ranger.tether-shot.tethered",
-                    Component.text(enemy.getName(), NamedTextColor.YELLOW));
+                    Translations.keyOrText(enemy.getName()).color(NamedTextColor.YELLOW));
             UtilMessage.message(enemy, skill.getClassType().getDisplayName(), "champions.skill.ranger.tether-shot.tethered-by",
                     Component.text(caster.getName(), NamedTextColor.YELLOW));
             bat.setLeashHolder(enemy);
@@ -165,7 +166,7 @@ public class TetherShotInteraction extends PreparedArrowSkillInteraction<TetherS
         final Component name = skill.getDisplayName().color(NamedTextColor.GREEN)
                 .append(Component.text(" " + level, NamedTextColor.GREEN));
         UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(enemy.getName(), NamedTextColor.YELLOW), name);
+                Translations.keyOrText(enemy.getName()).color(NamedTextColor.YELLOW), name);
         UtilMessage.message(enemy, skill.getClassType().getDisplayName(), "champions.skill.hit-by",
                 Component.text(caster.getName(), NamedTextColor.YELLOW), name);
     }

@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.framework.events.CustomCancellableEvent;
+import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -14,7 +15,7 @@ import java.util.function.Function;
 @Data
 public class CustomDeathMessageEvent extends CustomCancellableEvent {
 
-    private Function<LivingEntity, Component> nameFormat = entity -> Component.text(entity.getName());
+    private Function<LivingEntity, Component> nameFormat = entity -> Translations.keyOrText(entity.getName());
 
     // The person to receive the death message
     private final Player receiver;

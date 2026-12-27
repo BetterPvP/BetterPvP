@@ -23,6 +23,7 @@ import me.mykindos.betterpvp.core.interaction.input.EarlyDamageInputs;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.ActorKey;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -193,7 +194,7 @@ public class BioticQuiverInteraction extends SkillInteraction<BioticQuiver> impl
             target.getWorld().spawnParticle(Particle.HEART, target.getLocation().add(0, 1.5, 0), 5, 0.5, 0.5, 0.5, 0);
             target.getWorld().playSound(target.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 2, 1.5F);
             UtilMessage.message(damager, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                    Component.text(target.getName(), NamedTextColor.YELLOW), name);
+                    Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), name);
             if (!damager.equals(target)) {
                 UtilMessage.message(target, skill.getClassType().getDisplayName(), "champions.skill.hit-by-alt",
                         Component.text(damager.getName(), NamedTextColor.YELLOW), name);
@@ -203,7 +204,7 @@ public class BioticQuiverInteraction extends SkillInteraction<BioticQuiver> impl
         effects.addEffect(target, damager, EffectTypes.ANTI_HEAL, 1,
                 (long) (skill.stat(damager, SkillStat.DURATION, skill.getNaturalRegenerationDisabledDuration(level)) * 1000));
         UtilMessage.message(damager, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(target.getName(), NamedTextColor.YELLOW), name);
+                Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), name);
         UtilMessage.message(target, skill.getClassType().getDisplayName(), "champions.skill.hit-by",
                 Component.text(damager.getName(), NamedTextColor.YELLOW), name);
     }

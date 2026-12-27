@@ -16,10 +16,10 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -125,7 +125,7 @@ public class ThreateningShoutInteraction extends SkillInteraction<ThreateningSho
             effects.addEffect(target, EffectTypes.VULNERABILITY, skill.getVulnerabilityStrength(),
                     (long) (skill.stat(player, SkillStat.DURATION, skill.getDuration(level)) * 1000L));
             UtilMessage.message(player, skill.getName(), "champions.skill.hit-target",
-                    Component.text(target.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
+                    Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
         }
     }
 }

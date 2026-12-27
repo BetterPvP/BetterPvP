@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -359,7 +360,7 @@ public final class BlockTossObject {
 
         if (!damaged.isEmpty()) {
             Component nameList = Component.join(net.kyori.adventure.text.JoinConfiguration.separator(Component.text(", ")),
-                    damaged.stream().map(player -> Component.text(player.getName(), NamedTextColor.YELLOW)).toList());
+                    damaged.stream().map(player -> Translations.keyOrText(player.getName()).color(NamedTextColor.YELLOW)).toList());
             UtilMessage.message(caster, skill.getName(), "champions.skill.hit-target", nameList, skill.getDisplayName().color(NamedTextColor.GREEN));
             caster.playSound(caster.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, SoundCategory.PLAYERS, 1.0F, 1.0F);
         }

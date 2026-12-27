@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.ActorKey;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scheduler.BPVPTask;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
@@ -182,7 +183,7 @@ public class TakedownInteraction extends SkillInteraction<Takedown> {
         final Component name = skill.getDisplayName().color(NamedTextColor.GREEN)
                 .append(Component.text(" " + level, NamedTextColor.GREEN));
         UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(target.getName(), NamedTextColor.GREEN), name);
+                Translations.keyOrText(target.getName()).color(NamedTextColor.GREEN), name);
         damageEventProcessor.processDamageEvent(new DamageEvent(target, player, null, new SkillDamageCause(skill),
                 skill.stat(player, SkillStat.DAMAGE, skill.getDamage(level)), "Takedown"));
 

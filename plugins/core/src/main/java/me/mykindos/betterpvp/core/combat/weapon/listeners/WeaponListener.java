@@ -53,7 +53,7 @@ public class WeaponListener implements Listener {
         final ItemStack hoverStack = item.getView().get();
         // Per recipient: the hover ItemStack is rendered into each viewer's locale before the hover is built.
         UtilMessage.broadcastLocalized(locale -> Component.text("Announcement> ", NamedTextColor.BLUE)
-                .append(Component.text(sourceDisplay, NamedTextColor.RED)
+                .append(event.getSource().getDisplay().color(NamedTextColor.RED)
                         .append(Component.text(" dropped a legendary ", NamedTextColor.GRAY))
                         .append(name.hoverEvent(Translations.renderItemStack(hoverStack, locale)))));
         log.info("A legendary weapon was dropped by {}! ({})", sourceDisplay, clazzName)

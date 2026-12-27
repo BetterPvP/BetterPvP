@@ -171,7 +171,7 @@ public class DeathListener implements Listener {
             final String round = breakdown.getValue() == Double.POSITIVE_INFINITY
                     ? "∞"
                     : String.format("%.1f", breakdown.getValue());
-            hoverComponent = hoverComponent.append(Component.text(breakdown.getKey() + ": ", NamedTextColor.YELLOW)
+            hoverComponent = hoverComponent.append(Translations.keyOrText(breakdown.getKey()).append(Component.text(": ")).color(NamedTextColor.YELLOW)
                     .append(Component.text(round, NamedTextColor.GREEN))).appendNewline();
         }
 

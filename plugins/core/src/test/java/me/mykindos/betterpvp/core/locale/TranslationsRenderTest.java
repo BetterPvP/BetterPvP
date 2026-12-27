@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.core.locale;
 
+import me.mykindos.betterpvp.core.combat.death.events.CustomDeathEvent;
+import me.mykindos.betterpvp.core.combat.death.events.CustomDeathMessageEvent;
 import me.mykindos.betterpvp.core.utilities.ComponentWrapper;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -7,6 +9,8 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.translation.GlobalTranslator;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -21,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Verifies that {@link Translations#render(Component, String)} resolves server-side translation keys
@@ -44,6 +50,21 @@ class TranslationsRenderTest {
         final String text = PLAIN.serialize(rendered);
         assertEquals("Stone", text);
         assertFalse(text.contains("core.item."), "rendered name still contains the raw key: " + text);
+    }
+
+    @Test
+    @DisplayName("A mob whose plain name is a key is named in the reader's language, and any other name stays as it is")
+    void namesATranslatedMob() {
+        final LivingEntity boss = mock(LivingEntity.class);
+        when(boss.getName()).thenReturn("core.settler.rarity.legendary");
+        final LivingEntity steve = mock(LivingEntity.class);
+        when(steve.getName()).thenReturn("Steve");
+        final CustomDeathEvent kill = new CustomDeathEvent(steve);
+        kill.setKiller(boss);
+        final CustomDeathMessageEvent death = new CustomDeathMessageEvent(mock(Player.class), kill);
+
+        assertEquals("Legendär", PLAIN.serialize(Translations.render(death.getKillerName(), Locale.GERMAN)));
+        assertEquals("Steve", PLAIN.serialize(Translations.render(death.getKilledName(), Locale.GERMAN)));
     }
 
     @Test

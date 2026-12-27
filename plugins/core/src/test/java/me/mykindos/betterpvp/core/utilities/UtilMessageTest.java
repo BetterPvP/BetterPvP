@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.utilities;
 
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.locale.TranslationService;
+import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -9,6 +10,7 @@ import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,6 +36,7 @@ class UtilMessageTest {
 
     @BeforeAll
     static void registerBundle() {
+        GlobalTranslator.translator().addSource(TranslationService.translator());
         TranslationService.translator().registerBundle(UtilMessageTest.class.getClassLoader(), "translations.core");
     }
 
@@ -80,6 +83,14 @@ class UtilMessageTest {
         final TranslatableComponent body = (TranslatableComponent) sent.children().getLast();
         assertEquals("core.util.table_of_contents.hover", body.key());
         assertEquals("4", plain(body.arguments().getFirst().asComponent()));
+    }
+
+    @Test
+    void plainValuesFillThePlaceholdersOfAKey() {
+        UtilMessage.message(player, "core.prefix.command", "core.command.iteminfo.data_entry", "Level", 30);
+
+        final Component sent = player.nextComponentMessage().children().getLast();
+        assertEquals("Level: 30", plain(Translations.render(sent, Locale.ENGLISH)));
     }
 
     @Test

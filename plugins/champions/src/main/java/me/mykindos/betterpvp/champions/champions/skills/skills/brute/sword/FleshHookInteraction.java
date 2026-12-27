@@ -26,6 +26,7 @@ import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.context.ChainKey;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
@@ -273,7 +274,7 @@ public class FleshHookInteraction extends ProjectileSkillInteraction<FleshHook, 
         UtilMessage.message(hit, skill.getClassType().getDisplayName(), "champions.skill.brute.flesh-hook.pulled-by",
                 Component.text(player.getName(), NamedTextColor.YELLOW), name);
         UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(hit.getName(), NamedTextColor.YELLOW), name);
+                Translations.keyOrText(hit.getName()).color(NamedTextColor.YELLOW), name);
         new SoundEffect(Sound.ENTITY_ARROW_HIT_PLAYER, 2f, 2f).play(player);
     }
 

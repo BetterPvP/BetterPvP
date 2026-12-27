@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
@@ -139,7 +140,7 @@ public class FissureInteraction extends SkillInteraction<Fissure> {
             damageEventProcessor.processDamageEvent(new DamageEvent(livingEntity, caster, null,
                     new SkillDamageCause(skill), damage, "Fissure"));
             UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                    Component.text(livingEntity.getName(), NamedTextColor.YELLOW),
+                    Translations.keyOrText(livingEntity.getName()).color(NamedTextColor.YELLOW),
                     skill.getDisplayName().color(NamedTextColor.GREEN));
             UtilMessage.message(livingEntity, skill.getClassType().getDisplayName(), "champions.skill.hit-by",
                     Component.text(caster.getName(), NamedTextColor.YELLOW),

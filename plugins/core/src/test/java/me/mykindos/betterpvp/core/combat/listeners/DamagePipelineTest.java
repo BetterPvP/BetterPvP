@@ -290,6 +290,7 @@ class DamagePipelineTest {
         assertFalse(delays.canDealDamage(null, victim, fall));
 
         delays.addDelay(attacker, victim, melee, 0);
+        assertTrue(delays.canDealDamage(attacker, victim, melee), "two hits can come in the same millisecond");
         delays.cleanupExpiredDelays();
         assertEquals(0, delays.getRemainingDelay(attacker, victim, melee));
         assertFalse(delays.canDealDamage(null, victim, fall));

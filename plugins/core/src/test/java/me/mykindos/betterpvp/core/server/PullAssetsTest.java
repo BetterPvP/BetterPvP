@@ -111,6 +111,20 @@ class PullAssetsTest {
     }
 
     @Test
+    @DisplayName("a model group in another group's folder stays, whichever the release names first")
+    void groupInsideAnotherGroup() throws Exception {
+        final String outer = "\"zoo\": {\"type\": \"model\", \"version\": \"z1\"}";
+        final String inner = "\"zoo/dogs\": {\"type\": \"model\", \"version\": \"d1\"}";
+        final List<String> expected = List.of("dogs/dogs-d1", "zoo-z1");
+
+        for (String release : List.of(outer + "," + inner, inner + "," + outer)) {
+            // The second start replaces what the first one left
+            assertEquals(0, pull("one", "{\"assets\": {" + release + "}}", cache).waitFor());
+            assertEquals(expected, files("one/plugins/ModelEngine/blueprints/zoo"));
+        }
+    }
+
+    @Test
     @DisplayName("servers that start together download each asset once between them")
     void serversStartingTogether() throws Exception {
         Files.createFile(folder.resolve("slow"));

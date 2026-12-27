@@ -17,7 +17,8 @@ if [[ -z $cache || ! -w $cache ]]; then
   exec "$tool" pull "$server" --release "$release"
 fi
 
-assets=$(jq -r '.assets | to_entries[] | [.key, .value.type, .value.version] | @tsv' "$release")
+# In order of name, so an asset in another one's folder comes after it. Replacing the outer folder removes the inner one.
+assets=$(jq -r '.assets | to_entries | sort_by(.key)[] | [.key, .value.type, .value.version] | @tsv' "$release")
 one=$(mktemp)
 trap 'rm -f "$one"' EXIT
 

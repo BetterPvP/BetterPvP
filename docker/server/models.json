@@ -1,15 +1,24 @@
 {
   "shared": ["builders_box", "cannon", "katana", "props/generic", "props/pirate", "supply_crates"],
-  "spawn": ["npcs/librarian", "scenes/blacksmiths", "scenes/guards", "scenes/market", "scenes/skins"],
-  "resource": ["altar", "dungeon_dweller", "portals", "scenes/market", "scenes/skins"],
+  "spawn": [
+    "dreadbeard", "kur", "mounts", "nocsy_cats", "nogs_menagerie", "nogs_menagerie/dogs", "npcs/librarian",
+    "scenes/blacksmiths", "scenes/guards", "scenes/market", "scenes/skins", "undeadcity", "v1enchantedforest",
+    "wendigo", "witherton", "xiddri"
+  ],
+  "resource": [
+    "altar", "dreadbeard", "dungeon_dweller", "kur", "mounts", "nocsy_cats", "nogs_menagerie", "nogs_menagerie/dogs",
+    "portals", "scenes/market", "scenes/skins", "undeadcity", "v1enchantedforest", "wendigo", "witherton", "xiddri"
+  ],
   "camp": ["scenes/blacksmiths", "scenes/market", "scenes/skins"],
   "dungeon": [
-    "altar", "bandit", "defender", "devastator", "dungeon_dweller", "fallenhero_shared", "fheroesv1", "fheroesv4",
-    "forgottenterrors", "fsoldier", "goblinsv2", "herobrine", "kur", "loot_chest", "rpgpack1", "v1em_ef_shared",
-    "v1enchantedforest", "wendigo", "witherton"
+    "altar", "bandit", "defender", "devastator", "dreadbeard", "dungeon_dweller", "fallenhero_shared", "fheroesv1",
+    "fheroesv4", "forgottenterrors", "fsoldier", "goblinsv2", "herobrine", "kur", "loot_chest", "mounts",
+    "nocsy_cats", "nogs_menagerie", "nogs_menagerie/dogs", "rpgpack1", "undeadcity", "v1em_ef_shared",
+    "v1enchantedforest", "wendigo", "witherton", "xiddri"
   ],
   "event": [
-    "deepcreature", "dreadbeard", "loot_chest", "nogs_menagerie", "portals", "rpgpack1", "soulknight", "turkinator",
-    "undeadcity", "xiddri"
+    "deepcreature", "dreadbeard", "kur", "loot_chest", "mounts", "nocsy_cats", "nogs_menagerie",
+    "nogs_menagerie/dogs", "portals", "rpgpack1", "soulknight", "turkinator", "undeadcity", "v1enchantedforest",
+    "wendigo", "witherton", "xiddri"
   ]
 }

@@ -24,6 +24,9 @@ public class CannonProjectile {
     private final @NotNull CannonAmmo ammo;
     private final @Nullable UUID shooter;
 
+    /** What fired it. Its body can be gone before the shot lands. */
+    private final @NotNull CannonProp cannon;
+
     /** Damage scale inherited from the firing cannon's properties, captured at launch. */
     private final double damageMultiplier;
 
@@ -34,6 +37,9 @@ public class CannonProjectile {
     /** Whether the firing cannon permits its shots to break terrain. */
     private final boolean breaksBlocks;
 
+    /** Whether it hit something. It stays known until its entity is gone, because its explosion comes a tick later. */
+    @Setter private boolean landed;
+
     /** Previous tick's position, used for swept collision so fast shots cannot tunnel. */
     @Setter private @NotNull Location lastLocation;
 
@@ -42,6 +48,7 @@ public class CannonProjectile {
         this.entity = entity;
         this.ammo = ammo;
         this.shooter = shooter;
+        this.cannon = cannon;
         this.lastLocation = entity.getLocation();
         this.damageMultiplier = cannon.getProperties().getDamageMultiplier();
         this.entityCollision = cannon.getProperties().resolveEntityCollision(ammo.explodesOnEntityHit());

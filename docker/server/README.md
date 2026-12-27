@@ -20,9 +20,7 @@ The image holds paid plugins, so its package stays private.
 | `/opt/bpvp/plugins/` | The BetterPvP jars, and every other plugin `plugins.json` pins |
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
 | `/opt/bpvp/models.json`, `worlds.json`, `role-assets.sh` | The models and the worlds each role loads, and the script that picks them out of a release |
-| `/opt/bpvp/mob-files/`, `mob-files.sh` | Our MythicMobs files, and the script that gives them to a server that runs MythicMobs |
 | `/opt/bpvp/used-models.sh` | The script that adds the models placed in a server's worlds and structures |
-| `/opt/bpvp/split-models.sh` | The script that gives Golem and ModelEngine their models |
 | `/opt/bpvp/pull-assets.sh` | The script that downloads those assets, or copies them from the folder the machine's servers share |
 | `/opt/bpvp/default-worlds.json`, `default-world.sh` | The world each role starts on, and the script that sets it up |
 | `/opt/bpvp/assets`, `assets-release.json` | The `assets` tool and the build asset versions this image pins, when the build could read the build-assets bucket |
@@ -32,17 +30,15 @@ The image holds paid plugins, so its package stays private.
 The entrypoint prepares `/data` and starts Paper:
 
 1. Installs the plugin jars, minus the ones `roles.json` drops for the role.
-2. Puts our mob files in `plugins/MythicMobs` when the role runs MythicMobs, see [Changing a mob](#changing-a-mob).
-3. Copies every file mounted under `/config` over `/data`. `${CFG_NAME}` in a text file becomes the value of `CFG_NAME`. A `server.properties` that runtime commands such as `whitelist off` changed is replaced on every start.
-4. Adds `white-list=false` to `server.properties` when it has no `white-list` line.
-5. Writes the database, server name and realm into `plugins/Core/config.yml`.
-6. Turns on ModelEngine's `Use-New-Rotation`, which the players' resource pack was generated with, when the role runs ModelEngine.
-7. Turns the nether and the end off. `BPVP_CONFIG_SET` can turn them back on.
-8. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. Then the models that are placed in those worlds and structures. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
-9. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
-10. Moves the models to `models/`, which Golem reads, and links those of MythicMobs' mobs for ModelEngine, see [Which plugin loads a model](#which-plugin-loads-a-model).
-11. Makes the world `default-worlds.json` names for the role the one Paper starts on.
-12. Starts Paper with `--world-container worlds`.
+2. Copies every file mounted under `/config` over `/data`. `${CFG_NAME}` in a text file becomes the value of `CFG_NAME`. A `server.properties` that runtime commands such as `whitelist off` changed is replaced on every start.
+3. Adds `white-list=false` to `server.properties` when it has no `white-list` line.
+4. Writes the database, server name and realm into `plugins/Core/config.yml`.
+5. Turns the nether and the end off, and lets mobs have more than 1024 health. `BPVP_CONFIG_SET` can change both.
+6. Turns on Golem's mobs for the roles `all`, `dungeon` and `event`, and links Golem's `models` folder to where the assets tool puts them, `plugins/ModelEngine/blueprints`.
+7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. Then the models that are placed in those worlds and structures. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
+8. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
+9. Makes the world `default-worlds.json` names for the role the one Paper starts on.
+10. Starts Paper with `--world-container worlds`.
 
 Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health every 5 seconds while Paper runs.
 
@@ -84,9 +80,9 @@ docker build -t ghcr.io/betterpvp/server:local build/image
 docker/server/check.sh ghcr.io/betterpvp/server:local
 ```
 
-`stage.sh` takes the paid and url-less jars from `PLUGIN_DIR`, a local folder it only reads, or else needs AWS credentials that can read the plugin store (`plugins/<sha256>/<file>` in the playtest bucket, see BetterPvP/playtest `docs/plugins.md`). A jar with a url is downloaded from there, and the store is only read when that fails. Golem's url is in our private Maven repository, so it needs a login for that in `REPO_BRAUW_READ_USER` and `REPO_BRAUW_READ_PASSWORD`. Its `api` is the version of `golem-api` made from the same commit, which has to be the one in `settings.gradle.kts`. Every jar is checked against its sha256.
+`stage.sh` takes the paid and url-less jars from `PLUGIN_DIR`, a local folder it only reads, or else needs AWS credentials that can read the plugin store (`plugins/<sha256>/<file>` in the playtest bucket, see BetterPvP/playtest `docs/plugins.md`). A jar with a url is downloaded from there, and the store is only read when that fails. Golem's url is in our private Maven repository, so it needs a login for that in `REPO_BRAUW_READ_USER` and `REPO_BRAUW_READ_PASSWORD`. Its `api` is the version of `golem-api` that has the API of that jar, which has to be the one in `settings.gradle.kts`. Every jar is checked against its sha256.
 
-`check.sh` starts the image as `all` against the docker-compose Postgres in a database of its own and waits for `Done`. It then checks a `camp` server has no MythicMobs, ModelEngine or Dungeons jar.
+`check.sh` starts the image as `all` against the docker-compose Postgres in a database of its own and waits for `Done`. It then checks a `camp` server has no Dungeons jar.
 
 ## Shared downloads
 
@@ -105,7 +101,7 @@ The folder has to be writable by user 1000. The network's servers get theirs fro
 
 `roles.json` lists, per role, globs of jars to leave out. Case is ignored.
 
-A jar that hard-depends on a dropped one goes too, or Paper refuses to load it. Store needs MCPets, which needs MythicMobs, so camp servers leave out all three. They leave out ModelEngine too, which only draws MythicMobs' mobs.
+A jar that hard-depends on a dropped one goes too, or Paper refuses to load it.
 
 The `build` role is the server builders work on. It runs `buildserver.jar` and the building plugins, and none of our other jars. Every other role leaves out `buildserver.jar` and LuckPerms. A new plugin in the image has to be added to the `build` list unless builders need it, and `RoleJarsTest` fails until that is decided. LuckPerms takes its database from `LUCKPERMS_STORAGE_METHOD`, `LUCKPERMS_DATA_ADDRESS`, `LUCKPERMS_DATA_DATABASE`, `LUCKPERMS_DATA_USERNAME` and `LUCKPERMS_DATA_PASSWORD`.
 
@@ -113,9 +109,7 @@ A `camp` server sets its own player limit when it starts: `core.agones.campSlots
 
 ## Changing a mob
 
-MythicMobs' files are in `plugins/MythicMobs` of BetterPvP-Private, because some are paid. `stage.sh` copies them into the image without the `data` folder, which holds what a server saved about its players. A server that runs MythicMobs replaces its own files with them at every start and keeps its `data` and `spawners`, so any other change made on a server is lost unless it is committed. An image built without the private repository has no mob files.
-
-A mob with a model also needs that model on the roles that spawn it, see the next section.
+Mobs are code, in the plugin that spawns them. A mob with a model also needs that model on the roles that spawn it, see the next section.
 
 ## Changing which models a role loads
 
@@ -136,10 +130,6 @@ To add a model:
 4. Add the model to the resource pack, since players see it from there.
 
 An image build that pins assets fails when `models.json` names a model that is not published, and prints the published models no role loads. A server names the unpublished ones in its log when it starts. A server logs `Unknown model: <id>` when it needs a model its role does not load.
-
-### Which plugin loads a model
-
-Golem draws everything but the mobs of MythicMobs and the pets of MCPets, which are MythicMobs mobs. Golem loads every model of its server, because builders can place any of them. ModelEngine loads those whose file name is a word in a file of `plugins/MythicMobs`, outside comments and the `data` folder, or starts with such a word that ends in `_`. `split-models.sh` picks them at each start, so a new mob needs no entry. A server without MythicMobs gives ModelEngine none.
 
 ## Changing which worlds a role has
 

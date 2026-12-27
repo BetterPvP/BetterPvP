@@ -18,24 +18,29 @@ A scene object implements `HasModels` and calls `wear` from `onInit` or a decora
 body spawns. `Clips` turns the names in configs and on markers into something to play, where `model:clip` is a clip of
 another model. `ModelTint` reads and applies colours.
 
-## Which plugin draws what
+## Mobs
 
-| Mob or object | Drawn by |
+`core/mob/Mobs` spawns and finds the mobs that plugins make with Golem, by name. A plugin hands its `MobType`s to
+`mobs.register` from a feature. A name that nothing registered logs one line and spawns nothing. Golem's mobs module,
+`modules.anima` in its config, is only on for the server roles that run dungeons and events. A mob that was saved with
+its world is removed when it loads after a restart.
+
+| Call | What it does |
 |---|---|
-| Scenes, NPCs, props, cannons, supply crates, settlers, `SceneMob`s and weapon effects | Golem |
-| Mobs that come from MythicMobs, with their health bars | ModelEngine |
+| `mobs.spawn(name, location, level)` | Spawns one. With a loot table behind it, it also drops what that gives |
+| `mobs.find(entity)` | The mob that an entity is, if any |
+| `mobs.is(entity, name)`, `mobs.all()` | Asks for one kind, or for all in loaded chunks |
 
-Servers with MythicMobs run both plugins, and the others only Golem. Golem reads every model of its server, and ModelEngine
-only those that MythicMobs' files name (see `docker/server/README.md`). An entity only ever wears the models of one of them.
-`ModelEngineUsesTest` keeps ModelEngine out of the rest of Core.
+Hits by and on these mobs go through Core's `DamageEvent`. `MobCombat` applies what a hit of a mob has of its own.
+`Hits` holds what can be said about one: it leaves no immunity, it doesn't knock back, or it spares players who block.
+A hit doesn't reach a player whom the mob can't see, unless it is an arrow or a state of `Hits` says that it does.
+`MobArrows` shoots an arrow that points where it flies and is aimed for the distance.
+Knockback resistance is the game's attribute.
 
-## Hits
+## Hits on models
 
 A Golem model has no entities of its own on the server. Its hitbox is the body's own size, and a hit on one of its bones
 arrives as a normal hit on the body. Combat code needs nothing for it.
-
-ModelEngine makes an extra entity for each hitbox. `ModelEngineDamageAdapter` cancels damage to those, and has searches
-for nearby entities and thrown items find the MythicMobs mob they belong to.
 
 ## Traps
 

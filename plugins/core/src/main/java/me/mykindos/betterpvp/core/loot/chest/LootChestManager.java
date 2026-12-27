@@ -1,38 +1,46 @@
 package me.mykindos.betterpvp.core.loot.chest;
 
+import dev.brauw.golem.api.ShownModel;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import io.lumine.mythic.core.mobs.ActiveMob;
-import lombok.Getter;
-import org.bukkit.entity.Entity;
+import me.mykindos.betterpvp.core.models.Models;
+import org.bukkit.Location;
 
 import java.util.HashMap;
 import java.util.Map;
 
+/** The loot chests that stand somewhere and wait to be opened. */
 @Singleton
-@Getter
 public class LootChestManager {
 
-    private final Map<ActiveMob, LootChest> lootChests = new HashMap<>();
+    private final Models models;
+    private final Map<ShownModel, Runnable> closed = new HashMap<>();
 
     @Inject
-    LootChestManager() {
+    LootChestManager(Models models) {
+        this.models = models;
     }
 
-    void addLootChest(LootChest lootChest, ActiveMob mob) {
-        lootChests.put(mob, lootChest);
+    ShownModel place(String model, Location at) {
+        final ShownModel chest = models.place(model, at);
+        chest.setClickable(true);
+        return chest;
     }
 
-    public LootChest getLootChest(Entity entity) {
-        return lootChests.entrySet().stream()
-                .filter(entry -> entry.getKey().getEntity().getBukkitEntity().equals(entity))
-                .map(Map.Entry::getValue)
-                .findFirst()
-                .orElse(null);
+    void whenOpened(ShownModel chest, Runnable action) {
+        closed.put(chest, action);
     }
 
-    public LootChest getLootChest(ActiveMob mob) {
-        return lootChests.get(mob);
+    /** Opens it if it is a loot chest that nobody opened yet. */
+    void open(ShownModel chest) {
+        final Runnable action = closed.remove(chest);
+        if (action != null) {
+            action.run();
+        }
     }
 
+    /** Lets go of chests that went with their world. */
+    void forgetRemoved() {
+        closed.keySet().removeIf(ShownModel::isRemoved);
+    }
 }

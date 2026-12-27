@@ -1,11 +1,6 @@
 package me.mykindos.betterpvp.core.combat;
 
-import me.mykindos.betterpvp.core.combat.adapters.ModelEngineDamageFeature;
-import me.mykindos.betterpvp.core.combat.adapters.MythicMobsDamageFeature;
 import me.mykindos.betterpvp.core.combat.listeners.CombatSoundsFeature;
-import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.DamageNumbersFeature;
-import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MobHealthBarsFeature;
-import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MythicMobsCombatFeature;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapters;
 import org.bukkit.event.Listener;
@@ -24,9 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CombatFeatureTest {
 
-    private static final Set<Class<?>> FEATURES = Set.of(CombatFeature.class, CombatSoundsFeature.class,
-            DamageNumbersFeature.class, ModelEngineDamageFeature.class, MobHealthBarsFeature.class,
-            MythicMobsCombatFeature.class, MythicMobsDamageFeature.class);
+    private static final Set<Class<?>> FEATURES = Set.of(CombatFeature.class, CombatSoundsFeature.class);
 
     /** Nothing scans the combat packages for listeners, so a listener no combat feature takes never runs. */
     @Test

@@ -228,11 +228,11 @@ public class LootTableDeserializer implements JsonDeserializer<LootTable> {
                         yield new BigLootChest(lootChests);
                     }
                     case "CUSTOM": {
-                        final String mythicMobName = awardStrategyObj.get("mythicMobName").getAsString();
+                        final String model = awardStrategyObj.get("mythicMobName").getAsString();
                         final long dropDelay = awardStrategyObj.get("dropDelay").getAsLong();
                         final long dropInterval = awardStrategyObj.get("dropInterval").getAsLong();
                         final SoundEffect dropSound = parseSoundEffect(awardStrategyObj.get("soundEffect").getAsJsonObject());
-                        yield new LootChest(lootChests, mythicMobName, dropSound, dropDelay, dropInterval);
+                        yield new LootChest(lootChests, model, dropSound, dropDelay, dropInterval);
                     }
                     default: {
                         throw new JsonParseException("Unknown loot chest type: " + chestType);

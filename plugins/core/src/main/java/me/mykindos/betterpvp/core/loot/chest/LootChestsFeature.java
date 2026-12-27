@@ -7,10 +7,10 @@ import me.mykindos.betterpvp.core.framework.role.RunsOn;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 
 /**
- * Keeps the loot chests that mobs drop from being damaged. Built where MythicMobs is installed, on the roles that
+ * Lets players open the loot chests that dungeons and mobs leave. Built where Golem is installed, on the roles that
  * have mob loot.
  */
-@PluginAdapter("MythicMobs")
+@PluginAdapter("Golem")
 @RunsOn({ServerRole.RESOURCE, ServerRole.DUNGEON, ServerRole.EVENT})
 public final class LootChestsFeature extends BaseFeature {
 

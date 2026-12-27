@@ -11,14 +11,6 @@ dependencies:
       load: BEFORE
       required: true
       join-classpath: true
-    MythicMobs:
-      load: BEFORE
-      required: false
-      join-classpath: true
-    ModelEngine:
-      load: BEFORE
-      required: false
-      join-classpath: true
     Golem:
       load: BEFORE
       required: false

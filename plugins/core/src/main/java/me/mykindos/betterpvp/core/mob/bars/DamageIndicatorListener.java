@@ -1,9 +1,7 @@
-package me.mykindos.betterpvp.core.combat.listeners.mythicmobs;
+package me.mykindos.betterpvp.core.mob.bars;
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
-import io.lumine.mythic.bukkit.MythicBukkit;
-import io.lumine.mythic.core.mobs.ActiveMob;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
@@ -12,6 +10,7 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageIndicatorEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
+import me.mykindos.betterpvp.core.mob.Mobs;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -34,19 +33,20 @@ import org.joml.Vector3f;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 @Singleton
-public class DamageIndicatorAdapter implements Listener {
+public class DamageIndicatorListener implements Listener {
 
     private final Core core;
+    private final Mobs mobs;
     private final TypedConfig<CombatConfig> combatConfig;
     private final Multimap<UUID, DamageIndicator> indicators = ArrayListMultimap.create();
 
     @Inject
-    DamageIndicatorAdapter(Core core, TypedConfig<CombatConfig> combatConfig) {
+    DamageIndicatorListener(Core core, Mobs mobs, TypedConfig<CombatConfig> combatConfig) {
         this.core = core;
+        this.mobs = mobs;
         this.combatConfig = combatConfig;
     }
 
@@ -60,9 +60,8 @@ public class DamageIndicatorAdapter implements Listener {
             return;
         }
 
-        final Optional<ActiveMob> mobOpt = MythicBukkit.inst().getMobManager().getActiveMob(event.getDamagee().getUniqueId());
-        if (mobOpt.isEmpty()) {
-            return; // Only add damage indicators for mythic mobs
+        if (mobs.find(event.getDamagee()).isEmpty()) {
+            return;
         }
 
         DamageIndicatorEvent damageIndicatorEvent = UtilServer.callEvent(new DamageIndicatorEvent(player, event.getDamagee(), event.getDamage()));

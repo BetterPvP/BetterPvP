@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.buildserver;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -46,14 +45,12 @@ class RoleJarsTest {
     }
 
     @Test
-    @DisplayName("ModelEngine only runs beside MythicMobs, and Golem runs everywhere")
-    void modelPlugins() throws IOException {
+    @DisplayName("every role runs Golem")
+    void golemRunsEverywhere() throws IOException {
         for (String role : roles().keySet()) {
             final Set<String> jars = jarsOf(role);
-            assertEquals(jars.contains("mythicmobs"), jars.contains("modelengine"), role + " runs " + jars);
             assertTrue(jars.contains("golem"), role + " runs " + jars);
         }
-        assertFalse(jarsOf("camp").contains("modelengine"));
     }
 
     @Test

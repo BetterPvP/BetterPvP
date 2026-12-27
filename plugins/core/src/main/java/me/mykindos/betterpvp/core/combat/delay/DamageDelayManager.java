@@ -64,6 +64,9 @@ public class DamageDelayManager {
      * @param duration the delay duration in milliseconds
      */
     public void addDelay(@Nullable Entity damager, Entity damagee, DamageCause cause, long duration) {
+        if (duration <= 0) {
+            return; // Two hits can be in the same millisecond
+        }
         DelayKey key = new DelayKey(
             damagee.getUniqueId(),
             damager != null ? damager.getUniqueId() : null,

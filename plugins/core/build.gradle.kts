@@ -53,8 +53,6 @@ dependencies {
     api(libs.caffeine)
 
     compileOnly(libs.lombok)
-    compileOnly(libs.mythic)
-    compileOnly(libs.modelengine)
     compileOnly(libs.golem)
     compileOnly(libs.packetevents)
     compileOnly(libs.packetevents)
@@ -79,9 +77,7 @@ dependencies {
     testImplementation(libs.dagger)
     testCompileOnly(libs.lombok)
     testAnnotationProcessor(libs.lombok)
-    // MythicMobs mobs wear ModelEngine models. Everything else wears Golem's.
-    testImplementation(libs.modelengine)
-    testImplementation(libs.mythic)
+
     testImplementation(libs.golem)
     testImplementation(libs.packetevents)
     testImplementation("org.mockito:mockito-core:5.23.0")

@@ -20,17 +20,8 @@ assets_version=${ASSETS_VERSION:-v1.2.0}
 rm -rf "$out"
 mkdir -p "$out/bpvp/plugins"
 cp "$here/Dockerfile" "$here/entrypoint.sh" "$out/"
-cp "$here/roles.json" "$here/models.json" "$here/worlds.json" "$here/role-assets.sh" "$here/pull-assets.sh" "$here/used-models.sh" "$here/split-models.sh" \
-  "$here/default-worlds.json" "$here/default-world.sh" "$here/mob-files.sh" "$out/bpvp/"
-
-# MythicMobs' files are private. Its data folder is what a server saved about its players.
-mobs=${MOB_FILES_DIR:-private/plugins/MythicMobs}
-if [[ -d $mobs ]]; then
-  cp -r "$mobs" "$out/bpvp/mob-files"
-  rm -rf "$out/bpvp/mob-files/data"
-else
-  echo "no mob files in $mobs, so servers of this image have only MythicMobs' own examples" >&2
-fi
+cp "$here/roles.json" "$here/models.json" "$here/worlds.json" "$here/role-assets.sh" "$here/pull-assets.sh" "$here/used-models.sh" \
+  "$here/default-worlds.json" "$here/default-world.sh" "$out/bpvp/"
 
 found=0
 for jar in "$jars"/*.jar; do

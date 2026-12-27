@@ -99,9 +99,14 @@ public class CannonCycle implements SceneBehavior {
         }
     }
 
+    /** Whether it is loaded and nobody lit it yet. */
+    public boolean canFuse() {
+        return state == CannonState.LOADED || state == CannonState.TARGETING;
+    }
+
     /** Starts the fuse on behalf of {@code operatorId}. No-op unless the cannon is chambered and idle-handed. */
     public boolean beginFuse(@NotNull UUID operatorId) {
-        if (state != CannonState.LOADED && state != CannonState.TARGETING) {
+        if (!canFuse()) {
             return false;
         }
         this.operator = operatorId;

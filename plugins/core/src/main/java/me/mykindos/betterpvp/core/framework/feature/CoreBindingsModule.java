@@ -4,6 +4,7 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.Provides;
 import dev.brauw.golem.api.Forma;
+import dev.brauw.golem.api.mob.Anima;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.chat.filter.impl.DatabaseFilterService;
@@ -45,6 +46,7 @@ import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 import org.bukkit.Bukkit;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * How Dagger builds the core services that have no injected constructor: each interface from its implementation,
@@ -52,6 +54,12 @@ import java.util.Objects;
  */
 @Module
 interface CoreBindingsModule {
+
+    /** Golem's mobs, which not every server has on. */
+    @Provides
+    static Optional<Anima> anima() {
+        return Optional.ofNullable(Bukkit.getServicesManager().load(Anima.class));
+    }
 
     @Binds
     BlockBreakProgressService blockBreakProgressService(BlockBreakProgressServiceImpl service);

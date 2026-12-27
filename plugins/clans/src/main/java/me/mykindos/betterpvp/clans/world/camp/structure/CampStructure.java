@@ -26,15 +26,18 @@ public final class CampStructure implements StructureType {
     private final Set<String> required;
     private final @Nullable String zoneTag;
     private final StructureFlags flags;
+    private final boolean standIn;
     private final CampConfig config;
 
+    /** @param standIn whether it only stands in the camp for now, which is all its description says */
     CampStructure(@NotNull String id, int tier, @NotNull Set<String> required, @Nullable String zoneTag,
-                  @NotNull StructureFlags flags, @NotNull CampConfig config) {
+                  @NotNull StructureFlags flags, boolean standIn, @NotNull CampConfig config) {
         this.id = id;
         this.tier = tier;
         this.required = Set.copyOf(required);
         this.zoneTag = zoneTag;
         this.flags = flags;
+        this.standIn = standIn;
         this.config = config;
     }
 
@@ -49,12 +52,13 @@ public final class CampStructure implements StructureType {
     }
 
     public @NotNull Component getDescription() {
-        return Translations.component("clans.camp.structure." + id + ".description");
+        return Translations.component("clans.camp.structure." + (standIn ? "stand_in" : id) + ".description");
     }
 
     /** What it is called at {@code stage}, 0 being the first. Players see these, never a stage number. */
     public @NotNull Component stageName(int stage) {
-        return Translations.component("clans.camp.structure." + id + ".stage." + (stage + 1));
+        return Translations.component(standIn ? "clans.camp.structure.stand_in.stage"
+                : "clans.camp.structure." + id + ".stage." + (stage + 1));
     }
 
     public @NotNull Material getIcon() {

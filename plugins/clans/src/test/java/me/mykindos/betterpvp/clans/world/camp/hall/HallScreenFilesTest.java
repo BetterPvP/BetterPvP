@@ -67,8 +67,13 @@ class HallScreenFilesTest {
         fits(problems, texts, language, "clans.camp.hall.back", Resources.Font.UI, 72);
         fits(problems, texts, language, "clans.camp.hall.build.name", Resources.Font.UI, 82);
         fits(problems, texts, language, "clans.camp.hall.build.minutes", Resources.Font.UI, 69);
-        fits(problems, texts, language, "clans.camp.structure.workshop.name", Resources.Font.UI, 94);
-        fits(problems, texts, language, "clans.camp.structure.storehouse.name", Resources.Font.UI, 94);
+        for (String structure : List.of("workshop", "storehouse", "carpenter", "training_grounds", "fishery", "granary",
+                "mill", "tannery", "trade_post", "forge", "treasury", "armory", "banner_stand", "waystone", "war_table",
+                "auction_house", "watchtower", "shrine")) {
+            fits(problems, texts, language, "clans.camp.structure." + structure + ".name", Resources.Font.UI, 94);
+        }
+        fits(problems, texts, language, "clans.camp.structure.stand_in.stage", Resources.Font.UI, 94);
+        fits(problems, texts, language, "clans.camp.structure.stand_in.description", Resources.Font.UI, 200);
         for (String resource : List.of("wood", "stone", "iron")) {
             fits(problems, texts, language, "clans.camp.resource." + resource, Resources.Font.UI, 70);
         }

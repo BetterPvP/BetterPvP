@@ -23,13 +23,15 @@ clan id, so the site framework works in numbers throughout.
   capacity) and `ResourceOverflow`.
 - `structure/`: `CampStructures` registers every camp structure (code: id, tier, requirements, flags) as a
   `CampStructure` whose numbers (versions with build, cost and time, move, repair, demolish refund, icon) come from
-  `camps.yml` `structures.<id>`. `StartingCamp` seeds an empty holding from the skin's `camp_start` perspective
+  `camps.yml` `structures.<id>`. Everything from the Carpenter on is a stand-in: it is placed, built, moved and demolished
+  like the others, does nothing, and has one stage. All stand-ins share their stage name and description. `StartingCamp` seeds an empty holding from the skin's `camp_start` perspective
   markers tagged `structure:<id>` (the Dock starts broken).
 - `menu/`: `ConstructionMenu` (availability via `ConstructionChecks.unavailable`, hands out blueprints) and
   `CampPermissionsMenu` (leader edits, leader row always allowed). Players reach both only through the Steward.
 - `hall/`: the **Steward**, one NPC on the Great Hall's `steward` point. Right-click opens the Great Hall menu
   (`HallScreens`, with `HallPages` for what each page shows): a start page that leads to the camp's resources, the
-  structures it can build and its settlers, as dialog screens in `gui/hall_*.json`. Right-click while sneaking opens
+  structures it can build and its settlers, as dialog screens in `gui/hall_*.json`. The Build page lists every structure
+  that can be demolished, two to a page because its art has two cards. Right-click while sneaking opens
   `GreatHallMenu`, the inventory hub that also has Hiring, Crews and Permissions, nested with `BackButton`.
   **No player commands for camp management.** New features get a page under the Steward. A settler's portrait is drawn
   from the texture its skin blueprint wears, which `settlers.yml` `portraits` names where the two differ.

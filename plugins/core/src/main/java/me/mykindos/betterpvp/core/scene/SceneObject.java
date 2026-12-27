@@ -33,8 +33,8 @@ import java.util.function.Function;
  *       anchor chunk's entities load and unload. Survives chunk cycling indefinitely.</li>
  *   <li><b>Eager / externally-bound</b> (legacy, and correct for force-loaded or packet-only objects): call
  *       {@link #init(Entity)} with an already-spawned entity. The object activates once and is never chunk-cycled
- *       ({@link #isChunkManaged()} is {@code false}). Used by force-loaded hub/shop NPCs, combat {@code SceneMob}s, and
- *       packet {@code HumanNPC}s.</li>
+ *       ({@link #isChunkManaged()} is {@code false}). Used by force-loaded hub/shop NPCs and packet
+ *       {@code HumanNPC}s.</li>
  * </ul>
  *
  * <h3>Lifecycle hooks</h3>

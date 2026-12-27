@@ -4,6 +4,7 @@ import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewService;
 import me.mykindos.betterpvp.core.world.settler.presence.SettlerPresence;
+import me.mykindos.betterpvp.core.world.settler.presence.SettlerRelations;
 
 /**
  * Settlers: crews and presence in the world.
@@ -11,7 +12,7 @@ import me.mykindos.betterpvp.core.world.settler.presence.SettlerPresence;
 public final class SettlersFeature extends BaseFeature {
 
     @Inject
-    SettlersFeature(CrewService crewService, SettlerPresence settlerPresence) {
-        listen(crewService, settlerPresence);
+    SettlersFeature(CrewService crewService, SettlerPresence settlerPresence, SettlerRelations settlerRelations) {
+        listen(crewService, settlerPresence, settlerRelations);
     }
 }

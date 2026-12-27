@@ -49,8 +49,12 @@ assignment).
 `presence/`, settlers in the world:
 
 - `SettlerPresence`: world content that gives every settler of a loaded site a body and keeps the bodies current.
-- `SettlerNPC`: one settler's body, a `SceneMob` (see `core-mob-ai.md`).
-- `SettlerFactory`: the scene factory that owns settler bodies. They are never spawned by command.
+- `SettlerNPC`: one settler's body, a mob of Golem (see `core-models.md`). It gives the body its moves.
+- `SettlerFactory`: the scene factory that spawns settler bodies as the mob `core:settler`. They are never spawned by command.
+- `SettlerRelations`: makes settlers everyone's friends, so abilities against enemies pass them.
+- `Attending`, `Gathering`, `Working`, `Wandering`: the moves, in the order in which they come first.
+- `Trip`: a walk to one point, which searches for a way again when the body has none or is stuck. `Glance` faces a player
+  close by.
 
 ## How it works
 
@@ -142,13 +146,19 @@ The module binds `SettlerPresence.content()` to its site's worlds. On install, a
   installed, a nameplate of name and kind on the head bone, and an end rod particle for a Legendary.
 - A missing model, skin or clip is logged once. Without its model a body shows none, and without a clip it stands
   still for that state. A look can name a clip of another model as `model:clip`, which moves the bones both rigs have.
-- Its AI is Post (speed 0.8 along `SettlerSite.wayToWork` while Working with an assignment), Wander (speed 0.6, radius
-  12, rests of 5 to 15 seconds, floor check) and Look at nearby player (5 blocks). At its post it faces its work.
-- It moves only while a player is within 32 blocks, because the server stops ticking animals further out.
+- Its moves are one list, and the first that fits is what it does: attending a player for 4 seconds, gathering at a spot,
+  working (speed 0.8 along `SettlerSite.wayToWork` while Working with an assignment) and wandering (speed 0.6, 2 to 12
+  blocks around home, rests of 5 to 15 seconds, only to places where it can stand). At its post it faces its work. While
+  it rests it faces the nearest player within 5 blocks.
+- A walk that is stuck for 5 seconds searches for a way again. After 20 searches the settler is lost, and rests before it
+  tries again.
+- All moves need the state `WATCHED`, which the body has while a player is within 32 blocks. The server stops ticking
+  animals further out, so it stands still before that. It looks for players once a second.
+- The look's clips play through `SettlerNPC`, and the model's own ones for standing and walking are off.
 - Bodies are for show. Jobs run on the roster and the clock, and never read where a body is.
 - An assignment change replans a spawned body. A right-click attends the player, then calls
   `SettlerSite.interact`.
-- `gather` orders every spawned body of a site in a world to a spot.
+- `gather` sends every spawned body of a site in a world to a random point 1 to 3 blocks from a spot, where it rests once.
 
 ## Extending it
 
@@ -174,6 +184,6 @@ Give a site a settler from content with `SettlerGrants.grant`.
 - Departures older than a week are dropped only when someone else leaves.
 - A crew is let go when the time is up, not when the structure is claimed. A job Ready to claim has no crew.
 - Moving a Worker between crews is two steps: take it off, then join. Joining refuses a busy Worker.
-- A settler's body is the factory's invulnerable backing entity and its model never flashes hurt, so settlers cannot
-  be harmed.
+- A settler's body is invulnerable and its model never flashes hurt, so settlers cannot be harmed.
+- Settlers need Golem's mobs module. On a server role without it their bodies don't spawn.
 - Presence never moves a body whose chunk is not loaded. It asks for the post again when the body spawns.

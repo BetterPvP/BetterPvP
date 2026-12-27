@@ -136,7 +136,7 @@ dependencyResolutionManagement {
             library("fawelibs", "com.fastasyncworldedit", "FastAsyncWorldEdit-Libs-Core").version("2.16.1")
 
             // The API of Golem, our model plugin. docker/server/plugins.json pins the jar of the same commit, and says so in api.
-            library("golem", "dev.brauw.golem", "golem-api").version("0.1.0-d1bc1b0")
+            library("golem", "dev.brauw.golem", "golem-api").version("0.1.0-660f3b7")
 
             // Library - Protocol
             library("libsdisguises", "me.libraryaddict.disguises", "libsdisguises").version("26.9.26")

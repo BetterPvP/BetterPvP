@@ -15,6 +15,10 @@ cache=${4:-}
 # In order of name, so an asset in another one's folder comes after it. Replacing the outer folder removes the inner one.
 assets=$(jq -r '.assets | to_entries | sort_by(.key)[] | [.key, .value.type, .value.version] | @tsv' "$release")
 
+# What a start that was cut off left behind, or an image that linked Golem's folder to it
+rm -rf "$server/plugins/ModelEngine"
+if [[ -L $server/plugins/Golem/models ]]; then rm "$server/plugins/Golem/models"; fi
+
 # Models are replaced whole, so a file that left an asset doesn't stay
 while IFS=$'\t' read -r name type _; do
   if [[ $type == model ]]; then rm -rf "$server/plugins/Golem/models/$name"; fi

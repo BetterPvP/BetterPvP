@@ -111,6 +111,18 @@ class PullAssetsTest {
     }
 
     @Test
+    @DisplayName("a server whose model folder was a link to the assets tool's folder starts with only the current models")
+    void linkedModelFolder() throws Exception {
+        final Path old = Files.createDirectories(folder.resolve("one/plugins/ModelEngine/blueprints/cannon"));
+        Files.createFile(old.resolve("cannon-c0"));
+        Files.createSymbolicLink(Files.createDirectories(folder.resolve("one/plugins/Golem")).resolve("models"), old.getParent());
+
+        assertEquals(0, pull("one", FIRST, cache).waitFor());
+
+        assertEquals(FIRST_FILES, files("one"));
+    }
+
+    @Test
     @DisplayName("a server without a shared folder that starts again keeps no model file of the old version")
     void restartWithoutACache() throws Exception {
         pull("one", FIRST, Path.of("")).waitFor();

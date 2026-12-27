@@ -46,7 +46,7 @@ because players carry that data between servers. To make a feature camp-only, ad
 `package-info.java`. Roles never get their own config keys.
 
 The image also leaves out whole plugins a role has no use for (`docker/server/roles.json`). A camp server has no
-MythicMobs, MCPets, Store or Dungeons.
+Store, Dungeons or Events.
 
 ## The build server
 

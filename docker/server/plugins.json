@@ -29,10 +29,10 @@
     },
     {
       "name": "Golem",
-      "api": "0.2.0",
-      "file": "golem-0.1.0-28eb5e8.jar",
-      "url": "https://repo.brauw.dev/golem/dev/brauw/golem/golem/0.1.0-28eb5e8/golem-0.1.0-28eb5e8.jar",
-      "sha256": "3e9ddc23a69a8c7845ca0ad34ae28f158b2ad742e0457b1c1df03dbcbc5df32a",
+      "api": "0.1.0-d1bc1b0",
+      "file": "golem-0.1.0-d1bc1b0.jar",
+      "url": "https://repo.brauw.dev/golem/dev/brauw/golem/golem/0.1.0-d1bc1b0/golem-0.1.0-d1bc1b0.jar",
+      "sha256": "110875520ac41167476e1aa10e1a9a6ec913ab0dd0857bd21ad81435744e5d1a",
       "replaces": "golem*.jar"
     },
     {
@@ -47,24 +47,6 @@
       "url": "https://cdn.modrinth.com/data/Vebnzrzj/versions/kDV5uNjT/LuckPerms-Bukkit-5.5.95.jar",
       "sha256": "f559bad1effa0eaa00f44191d13512dcce962f271186043ed7ee1c10f39f36cf",
       "replaces": "LuckPerms*.jar"
-    },
-    {
-      "name": "MCPets",
-      "file": "MCPets-4.2.1-26.3.jar",
-      "sha256": "385e1017937e5d7edaf978ca45371acd2678bca6a6378793c18f415a2704fc2b",
-      "replaces": "MCPets*.jar"
-    },
-    {
-      "name": "ModelEngine",
-      "file": "ModelEngine-R4.2.0.jar",
-      "sha256": "6233fc332d1536fb5c15182021943420c91b80b048a37552740cc3f754acd59d",
-      "replaces": "ModelEngine*.jar"
-    },
-    {
-      "name": "MythicMobs",
-      "file": "MythicMobsPremium-5.14.0-SNAPSHOT.jar",
-      "sha256": "c2d7bae975e88ca8744a8c83c61a75f6339da8b2ff5f3f931185eaab34851ea6",
-      "replaces": "MythicMobs*.jar"
     },
     {
       "name": "PacketEvents",

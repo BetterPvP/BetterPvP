@@ -181,7 +181,7 @@ Everything works through the pool, the migrations included. Published content an
 
 - The images are named `bpvp.local/<name>:local`, so they never go to the team's registry. The server image holds paid plugins.
 - `PLUGIN_DIR` is only read. Each `plugins.json` jar without a url is found there by its sha256. Jars with a url are downloaded.
-- Without one of those jars no server starts, because Core requires PacketEvents. Dungeon servers also need FastAsyncWorldEdit and MythicMobs.
+- Without one of those jars no server starts, because Core requires PacketEvents. Dungeon servers also need FastAsyncWorldEdit.
 - Put the private repository at `private/` for the Dungeons, Events and Store jars. Without them the dungeon and event roles have nothing of their own to run.
 
 ## Fleets

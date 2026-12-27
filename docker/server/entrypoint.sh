@@ -30,7 +30,6 @@ for jar in "$image"/plugins/*.jar; do
 done
 cp "$image/paper.jar" paper.jar
 echo "eula=true" > eula.txt
-"$image/mob-files.sh" "$image/mob-files" .
 
 # Mounted files, such as a ConfigMap or Secret, are copied over the folder as they are.
 config_dir=${BPVP_CONFIG_DIR:-/config}
@@ -77,22 +76,24 @@ fi
 # No place in the game is in the nether or the end. Paper ignores allow-nether in server.properties.
 set_yaml config/paper-global.yml .misc.enable-nether false
 set_yaml bukkit.yml .settings.allow-end false
+# The game's own limit is 1024, and bosses have more health than that.
+set_yaml spigot.yml .settings.attribute.maxHealth.max 1000000
 
 # Any other setting, one per line: <file> <yq path> <value>, e.g. "plugins/Core/config.yml .core.network.bus nats".
 while read -r file path value; do
   [[ -n $file ]] && set_yaml "$file" "$path" "$value"
 done <<<"${BPVP_CONFIG_SET:-}"
 
-# The players' resource pack was generated with this setting. ModelEngine's models look wrong on a server without it.
-modelengine=(plugins/ModelEngine*.jar)
-if [[ ${#modelengine[@]} -gt 0 ]]; then
-  set_yaml plugins/ModelEngine/config.yml '.["Model-Generator"]["Use-New-Rotation"]' true
-fi
-
 # Without this, Golem sends every change of a model through PacketEvents, which has no use for them and makes that
 # several times slower.
 set_yaml plugins/Golem/config.yml .forma.skip-handlers '[pe-encoder-packetevents]'
-"$image/split-models.sh" --undo .
+# Its mobs, on the roles that run dungeons and events.
+case $role in
+  all|dungeon|event) set_yaml plugins/Golem/config.yml .modules.anima true ;;
+esac
+# Golem reads the models from where the assets tool puts them.
+mkdir -p plugins/ModelEngine/blueprints plugins/Golem
+ln -sfn ../ModelEngine/blueprints plugins/Golem/models
 
 # Build assets: structures into plugins/Core/schematics, the worlds worlds.json lists for the role into worlds/<name>, and
 # the models models.json lists for it into plugins/ModelEngine/blueprints, with those that are placed in its worlds and
@@ -138,7 +139,6 @@ if [[ -d worlds/templates && ! -e templates ]]; then
   mv worlds/templates templates
 fi
 
-"$image/split-models.sh" .
 "$image/default-world.sh" "$role" "$image/default-worlds.json"
 
 echo "Starting $role on build ${BPVP_REVISION:-dev} with $(wc -l < .bpvp-jars) plugin jars"

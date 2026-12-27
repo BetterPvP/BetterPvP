@@ -14,7 +14,7 @@ import java.util.UUID;
 /**
  * {@code core:portrait}: the upper body of a player skin, drawn in 3D by the pack's text shader. Properties:
  * <ul>
- *   <li>{@code texture}: a template naming the 64x64 skin texture, such as {@code modelengine:entity/models/farmer}</li>
+ *   <li>{@code texture}: a template naming the 64x64 skin texture, such as {@code betterpvp:entity/portrait/farmer}</li>
  *   <li>{@code size}: width and height in pixels, an even number from 8 to 64</li>
  *   <li>{@code tooltip}: a template for the text shown while the mouse is on its top left corner, where the client
  *   finds the face the portrait grows from. An element below it covers the rest</li>

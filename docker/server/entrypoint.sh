@@ -91,12 +91,9 @@ set_yaml plugins/Golem/config.yml .forma.skip-handlers '[pe-encoder-packetevents
 case $role in
   all|dungeon|event) set_yaml plugins/Golem/config.yml .modules.anima true ;;
 esac
-# Golem reads the models from where the assets tool puts them.
-mkdir -p plugins/ModelEngine/blueprints plugins/Golem
-ln -sfn ../ModelEngine/blueprints plugins/Golem/models
 
 # Build assets: structures into plugins/Core/schematics, the worlds worlds.json lists for the role into worlds/<name>, and
-# the models models.json lists for it into plugins/ModelEngine/blueprints, with those that are placed in its worlds and
+# the models models.json lists for it into plugins/Golem/models, with those that are placed in its worlds and
 # structures. The image pins a release for every role but build. ASSETS_RELEASE=latest pulls the newest instead.
 # ASSETS_CACHE is a folder the machine's servers share, so each version is downloaded once.
 if [[ -n ${ASSETS_BUCKET:-} ]]; then

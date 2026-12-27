@@ -12,13 +12,30 @@ release=${2:?$usage}
 server=${3:?$usage}
 cache=${4:-}
 
-if [[ -z $cache || ! -w $cache ]]; then
-  if [[ -n $cache ]]; then echo "Cannot write to $cache, downloading every asset" >&2; fi
-  exec "$tool" pull "$server" --release "$release"
-fi
-
 # In order of name, so an asset in another one's folder comes after it. Replacing the outer folder removes the inner one.
 assets=$(jq -r '.assets | to_entries | sort_by(.key)[] | [.key, .value.type, .value.version] | @tsv' "$release")
+
+# Models are replaced whole, so a file that left an asset doesn't stay
+while IFS=$'\t' read -r name type _; do
+  if [[ $type == model ]]; then rm -rf "$server/plugins/Golem/models/$name"; fi
+done <<< "$assets"
+
+# Golem reads its models from its own folder, and the assets tool only knows this one
+take_models() {
+  local pulled=$server/plugins/ModelEngine
+  [[ -d $pulled/blueprints ]] || return 0
+  mkdir -p "$server/plugins/Golem/models"
+  cp -r --reflink=auto "$pulled/blueprints/." "$server/plugins/Golem/models/"
+  rm -rf "$pulled"
+}
+
+if [[ -z $cache || ! -w $cache ]]; then
+  if [[ -n $cache ]]; then echo "Cannot write to $cache, downloading every asset" >&2; fi
+  "$tool" pull "$server" --release "$release"
+  take_models
+  exit
+fi
+
 one=$(mktemp)
 trap 'rm -f "$one"' EXIT
 
@@ -45,14 +62,12 @@ from_cache() (
 while IFS=$'\t' read -r name type version; do
   [[ -n $name ]] || continue
   jq --arg name "$name" '.assets |= {($name): .[$name]}' "$release" > "$one"
-  # Worlds and models are replaced whole, as the assets tool does. Structures share a folder.
-  case $type in
-    world) rm -rf "$server/worlds/$name" ;;
-    model) rm -rf "$server/plugins/ModelEngine/blueprints/$name" ;;
-  esac
+  # Worlds are replaced whole too. Structures share a folder.
+  if [[ $type == world ]]; then rm -rf "$server/worlds/$name"; fi
   if ! from_cache "$name" "$version"; then
     echo "Cannot use $cache for $name, downloading it for this server alone" >&2
     "$tool" pull "$server" --release "$one" < /dev/null
   fi
 done <<< "$assets"
+take_models
 echo "Every asset is in place"

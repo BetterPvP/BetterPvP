@@ -29,7 +29,7 @@ twelve files.
 
    It is written for Dagger, so moving it back does not register anything by itself. Add `DiscoveryModule` to
    `ClansComponent`'s modules. It binds the two features, `DiscoveryFeature` (the expedition service, whose ticks
-   drive the sea) and `SteeringFeature` (the deck controls, only where ModelEngine is), and provides the typed configs:
+   drive the sea) and `SteeringFeature` (the deck controls, only where Golem is), and provides the typed configs:
    `DiscoveryConfig`, `HazardConfig` and `SightingConfig`. Their keys are the `clans.discovery.*` ones they always
    had. Then add both features to the Clans roles table in `ClansFeatureRolesTest`, and run
    `./gradlew test -PupdateFeatureDocs`.

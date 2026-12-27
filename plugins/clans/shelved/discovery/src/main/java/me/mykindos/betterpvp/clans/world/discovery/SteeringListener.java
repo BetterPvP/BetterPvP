@@ -16,7 +16,7 @@ import org.bukkit.inventory.EquipmentSlot;
  * the same trick the cannon uses to be aimed by holding the mouse.
  */
 @Singleton
-@PluginAdapter("ModelEngine")
+@PluginAdapter("Golem")
 public class SteeringListener implements Listener {
 
     private final SteeringService steering;

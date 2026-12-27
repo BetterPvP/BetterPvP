@@ -52,7 +52,7 @@ class PullAssetsTest {
             """;
     private static final List<String> FIRST_FILES = List.of(
             "plugins/Core/schematics/camps/dock-d1",
-            "plugins/ModelEngine/blueprints/cannon/cannon-c1",
+            "plugins/Golem/models/cannon/cannon-c1",
             "worlds/bossworld/bossworld-b1",
             "worlds/templates/islands/ocean/ocean-o1");
     private static final List<String> FIRST_DOWNLOADS =
@@ -107,7 +107,17 @@ class PullAssetsTest {
         assertEquals(0, pull("one", FIRST.replace("b1", "b2").replace("c1", "c2"), cache).waitFor());
 
         assertEquals(List.of("bossworld-b2"), files("one/worlds/bossworld"));
-        assertEquals(List.of("cannon-c2"), files("one/plugins/ModelEngine/blueprints/cannon"));
+        assertEquals(List.of("cannon-c2"), files("one/plugins/Golem/models/cannon"));
+    }
+
+    @Test
+    @DisplayName("a server without a shared folder that starts again keeps no model file of the old version")
+    void restartWithoutACache() throws Exception {
+        pull("one", FIRST, Path.of("")).waitFor();
+
+        assertEquals(0, pull("one", FIRST.replace("c1", "c2"), Path.of("")).waitFor());
+
+        assertEquals(List.of("cannon-c2"), files("one/plugins/Golem/models/cannon"));
     }
 
     @Test
@@ -120,7 +130,7 @@ class PullAssetsTest {
         for (String release : List.of(outer + "," + inner, inner + "," + outer)) {
             // The second start replaces what the first one left
             assertEquals(0, pull("one", "{\"assets\": {" + release + "}}", cache).waitFor());
-            assertEquals(expected, files("one/plugins/ModelEngine/blueprints/zoo"));
+            assertEquals(expected, files("one/plugins/Golem/models/zoo"));
         }
     }
 

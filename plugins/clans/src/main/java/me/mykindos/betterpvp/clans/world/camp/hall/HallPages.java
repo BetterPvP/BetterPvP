@@ -47,8 +47,7 @@ class HallPages {
     private static final int PLACES = 2 * ROW;
     private static final TextColor NAME = TextColor.color(0xFAB854);
     private static final TextColor MUTED = TextColor.color(0xB8A28C);
-    private static final String SHADOWS = "betterpvp:entity/portrait/";
-    private static final String SKINS = "modelengine:entity/models/";
+    private static final String PORTRAITS = "betterpvp:entity/portrait/";
 
     private final CampStore store;
     private final CampResources resources;
@@ -189,7 +188,7 @@ class HallPages {
         return Map.of(
                 "kind", "settler",
                 "name", Component.text(settler.getName().split(" ")[0], color),
-                "skin", skin == null ? SHADOWS + "empty" : SKINS + settlerConfig.portrait(skin),
+                "skin", skin == null ? PORTRAITS + "empty" : PORTRAITS + settlerConfig.portrait(skin),
                 "tip", lines(lines, locale));
     }
 
@@ -198,7 +197,7 @@ class HallPages {
         return Map.of(
                 "kind", "empty",
                 "name", render(name, locale),
-                "skin", SHADOWS + "empty",
+                "skin", PORTRAITS + "empty",
                 "tip", lines(List.of(name, muted("clans.camp.hall.settlers.empty.tip")), locale));
     }
 

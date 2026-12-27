@@ -37,11 +37,11 @@ pvp:
     enabled: false
   hitboxExpansion: 0.0
   hitboxCooldown: 0.0
-  mythic-damage-indicators:
+  damage-indicators:
     duration: 1.5
     enabled: true
     scale: 1.1
-  mythic-health-bars:
+  health-bars:
     enabled: true
   showKillerHealth: true
 gamer:

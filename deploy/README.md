@@ -237,6 +237,10 @@ Each runs one Deployment in `bpvp`, from `network/templates/services/<name>.yaml
 
 Every server tells Placement its heap after GC and its milliseconds per tick every 5 seconds. A server past the soft limits in the `[full]` part of Placement's config gets no new players or camps, and past the hard limits it takes no players at all. When every server of a role is full, Placement allocates a spare and Agones starts another.
 
+The heap after GC only drops when Java collects, which an idle server would do too rarely. `-XX:G1PeriodicGCInterval` in `network/templates/servers.yaml` makes a server collect after 30 seconds without a collection, so garbage from its start stops counting within a few minutes.
+
+The first world a server opens in the format of an older Minecraft version loads the game's data converter, which holds about 100 MB until the server stops. Publish maps in the format of the version the servers run, `level.dat` included.
+
 Every service and server uses the NATS prefix `bpvp`. Change it in all of them at once.
 
 

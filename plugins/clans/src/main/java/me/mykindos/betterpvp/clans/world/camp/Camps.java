@@ -127,6 +127,7 @@ public class Camps implements Listener, SiteOwnership {
         final CompletableFuture<List<CampGrant>> grants = permissions.storedGrants(clanId);
         return store.load(clanId).thenCombine(grants, (camp, stored) -> {
             permissions.applyAll(clanId, stored);
+            camp.returnLockboxItems();
             return null;
         });
     }

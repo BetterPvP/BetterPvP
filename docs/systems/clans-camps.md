@@ -53,6 +53,8 @@ clan id, so the site framework works in numbers throughout.
 - A camp has no structure upgrades. What a saved camp holds that nothing reads, such as the upgrades it was given, stays in
   `unread` on `Camp` and `PlacedStructure` and is written back as it was. The `upgrade_spot` and `item_chest` datapoints
   are marked in the published builds and read by nothing.
+- `Camps.prepare` moves items saved in a lockbox into their Storehouse's storage (`Camp.returnLockboxItems`). They go into
+  its chests when it is shown, and what does not fit drops at its centre.
 - `CampContent`: `CampGrounds`, the dock, core's `BuildZones` (cuboids named `build_zone`), `StartingCamp`,
   `StarterCrew`, core's `StructureViews`, core's `SettlerPresence`, the Steward and `DockArrivals`, in that order.
 

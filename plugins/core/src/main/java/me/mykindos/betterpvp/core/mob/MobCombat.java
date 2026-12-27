@@ -45,9 +45,14 @@ public class MobCombat implements CustomDamageAdapter, Listener {
 
     @Override
     public boolean processPreCustomDamage(DamageEvent event) {
-        if (event.getDamager() != null) {
-            mobs.find(event.getDamager()).ifPresent(mob -> shape(event, mob));
+        final Mob mob = event.getDamager() == null ? null : mobs.find(event.getDamager()).orElse(null);
+        if (mob == null) {
+            return true;
         }
+        if (mob.is(Hits.SPARE_BLOCKING) && event.getDamagee() instanceof Player player && player.isBlocking()) {
+            return false;
+        }
+        shape(event, mob);
         return true;
     }
 

@@ -16,6 +16,8 @@ public final class Hits {
     public static final State LEAVE_NO_IMMUNITY = State.named("hits leave no immunity");
     /** Its hits don't knock back by themselves. A push that a hit has of its own stays. */
     public static final State WITHOUT_KNOCKBACK = State.named("hits without knockback");
+    /** Whoever holds up a shield isn't hurt at all. */
+    public static final State SPARE_BLOCKING = State.named("hits spare blocking");
 
     private Hits() {
     }

@@ -70,6 +70,17 @@ class MobCombatTest {
     }
 
     @Test
+    @DisplayName("a hit that spares who blocks only hurts others")
+    void blocking() {
+        hit(boss, player);
+        when(mob.is(Hits.SPARE_BLOCKING)).thenReturn(true);
+        assertTrue(combat.processPreCustomDamage(event));
+
+        when(player.isBlocking()).thenReturn(true);
+        assertFalse(combat.processPreCustomDamage(event));
+    }
+
+    @Test
     @DisplayName("a mob in none of them hits like any other")
     void plain() {
         hit(boss, player);

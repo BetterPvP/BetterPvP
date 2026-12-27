@@ -127,6 +127,11 @@ public class Mobs {
         return types.containsKey(name(name));
     }
 
+    /** Whether it was spawned here, by this start of the server or an earlier one. */
+    boolean isSpawnedHere(@NotNull Entity entity) {
+        return entity.getPersistentDataContainer().has(RUN, PersistentDataType.STRING);
+    }
+
     /** Whether it was spawned here before the server started this time, and was saved with its world. */
     boolean isLeftOver(@NotNull Entity entity) {
         final String spawnedIn = entity.getPersistentDataContainer().get(RUN, PersistentDataType.STRING);

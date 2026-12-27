@@ -122,8 +122,10 @@ class MobsTest {
     void leftOver() {
         mobs.register(dungeons, List.of(king));
         assertFalse(mobs.isLeftOver(entity));
+        assertFalse(mobs.isSpawnedHere(entity));
 
         mobs.spawn("king", at, 1);
+        assertTrue(mobs.isSpawnedHere(entity));
 
         assertFalse(mobs.isLeftOver(entity));
         assertTrue(new Mobs(core, () -> Optional.of(anima)).isLeftOver(entity));

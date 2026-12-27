@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
 import org.bukkit.ExplosionResult;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -35,6 +36,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -104,6 +106,20 @@ class CannonListenerTest {
 
         assertEquals(1, explosions.size());
         assertSame(cannon, explosions.getFirst().getCannon());
+    }
+
+    @Test
+    @DisplayName("still explodes when its cannon can't break blocks, and leaves them all")
+    void sparesBlocks() {
+        when(cannon.getProperties()).thenReturn(CannonProperties.builder().breaksBlocks(false).build());
+        flying.put(new UUID(0, 1), new CannonProjectile(ball, ammo, null, cannon));
+        final List<Block> blocks = new ArrayList<>(List.of(ball.getLocation().getBlock()));
+        final EntityExplodeEvent event = new EntityExplodeEvent(ball, ball.getLocation(), blocks, 1, ExplosionResult.DESTROY);
+
+        listener.onExplodeBlocks(event);
+
+        assertFalse(event.isCancelled());
+        assertTrue(event.blockList().isEmpty());
     }
 
     @Test

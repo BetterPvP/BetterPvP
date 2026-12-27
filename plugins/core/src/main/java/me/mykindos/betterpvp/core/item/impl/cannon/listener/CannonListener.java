@@ -399,8 +399,11 @@ public class CannonListener implements Listener {
                 event.getEntity().getLocation(), player);
         explodeEvent.callEvent();
 
-        if (explodeEvent.isCancelled() || !projectile.isBreaksBlocks()) {
+        if (explodeEvent.isCancelled()) {
             event.setCancelled(true);
+        } else if (!projectile.isBreaksBlocks()) {
+            // Players don't see or hear an explosion that is cancelled
+            event.blockList().clear();
         }
     }
 

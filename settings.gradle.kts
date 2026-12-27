@@ -135,16 +135,8 @@ dependencyResolutionManagement {
             library("fawebukkit", "com.fastasyncworldedit", "FastAsyncWorldEdit-Bukkit").version("2.16.1")
             library("fawelibs", "com.fastasyncworldedit", "FastAsyncWorldEdit-Libs-Core").version("2.16.1")
 
-            // Library - Mythic
-            library("mythic", "io.lumine", "Mythic-Dist").version("5.14.0-SNAPSHOT")
-
-            library("modelengine", "com.ticxo.modelengine", "ModelEngine").version("R4.2.0")
-
             // The API of Golem, our model plugin. docker/server/plugins.json pins the jar of the same commit, and says so in api.
             library("golem", "dev.brauw.golem", "golem-api").version("0.1.0-d1bc1b0")
-
-            // Library - McPets
-            library("mcpets", "fr.nocsy", "mcpets").version("4.1.10")
 
             // Library - Protocol
             library("libsdisguises", "me.libraryaddict.disguises", "libsdisguises").version("26.9.26")

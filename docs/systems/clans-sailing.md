@@ -5,7 +5,8 @@ voyage between them.
 
 - `ShipDestination` is one site offered as a travel destination. `ShipDestinations` is the list a helm offers:
   permanent sites under their own names, on-demand sites under generated ones (`PlaceNames`).
-- `VoyageService` owns the voyage lifecycle and nothing else.
+- `VoyageService` owns the voyage lifecycle and nothing else. A landing can finish on a network thread, so it goes back
+  to the main thread before it gives effects and ends the crew.
 - `Sailors` resolves a crew to online players and performs the teleports, including the guard that tells them apart
   from player-triggered teleports.
 - `VoyageCues` shows titles, sounds, effects and messages during a voyage. It takes players and text, never a `Voyage`.

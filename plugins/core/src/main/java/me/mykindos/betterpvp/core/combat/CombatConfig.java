@@ -32,10 +32,10 @@ public class CombatConfig {
                 config.getOrSaveDouble("pvp.hitboxCooldown", 0.1),
                 config.getOrSaveBoolean("combatlog.enabled", true),
                 config.getOrSaveObject("combatlog.valuable-items", List.of("TNT"), List.class).stream().map(String::valueOf).toList(),
-                config.getOrSaveBoolean("pvp.mythic-damage-indicators.enabled", true),
-                config.getOrSaveDouble("pvp.mythic-damage-indicators.scale", 1.1),
-                config.getOrSaveDouble("pvp.mythic-damage-indicators.duration", 1.5),
-                config.getOrSaveBoolean("pvp.mythic-health-bars.enabled", true));
+                config.getOrSaveBoolean("pvp.damage-indicators.enabled", true),
+                config.getOrSaveDouble("pvp.damage-indicators.scale", 1.1),
+                config.getOrSaveDouble("pvp.damage-indicators.duration", 1.5),
+                config.getOrSaveBoolean("pvp.health-bars.enabled", true));
     }
 
 }

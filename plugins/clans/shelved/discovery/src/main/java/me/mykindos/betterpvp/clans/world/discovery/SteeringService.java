@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.clans.world.discovery;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
-import com.ticxo.modelengine.api.model.ActiveModel;
+import dev.brauw.golem.api.ShownModel;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
@@ -37,9 +37,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * The two controls flanking each sailing ship's helm: putting them there, resolving clicks on them, and turning what
  * the crew is holding into the one number {@link ShipDynamics#advance} wants.
  * <p>
- * The controls cannot be spawned when the expedition opens. Helm props are chunk-managed, and materialization is
- * deferred by a tick because binding a ModelEngine model inside the caller's own tick races ModelEngine — so straight
- * after the limbo world's content loads there is a helm marker but no model to bolt anything to. Attachment is
+ * The controls cannot be spawned when the expedition opens. Helm props are chunk-managed, so straight after
+ * the limbo world's content loads there is a helm marker but no model to bolt anything to. Attachment is
  * therefore attempted on each expedition tick until the helm resolves, and given up on loudly if it never does.
  */
 @Singleton
@@ -125,15 +124,11 @@ public class SteeringService {
             }
         }
 
-        for (SteerSide side : SteerSide.values()) {
-            controls.control(side).ensureModel();
-        }
-
         final String world = BerthKey.worldOf(controls.getHelmKey());
         final String berth = BerthKey.berthOf(controls.getHelmKey());
         final ShipHelms wheels = helms.get();
         final InteractiveProp helm = wheels.helm(world, berth).orElse(null);
-        final ActiveModel helmModel = wheels.helmModel(world, berth).orElse(null);
+        final ShownModel helmModel = wheels.helmModel(world, berth).orElse(null);
         final Location helmAt = helm != null && helm.isInitialized() ? helm.getEntity().getLocation() : null;
 
         controls.getCues().emit(expedition, controls, helmAt, helmModel, crew, now);

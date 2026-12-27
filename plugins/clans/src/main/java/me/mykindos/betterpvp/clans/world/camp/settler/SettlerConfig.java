@@ -170,7 +170,7 @@ public class SettlerConfig implements Reloadable {
                 size instanceof Number number ? number.doubleValue() : 1.0);
     }
 
-    /** The name of the texture that skin blueprint {@code skin} wears, its own name unless settlers.yml has another. */
+    /** The name of the portrait of skin {@code skin}, its own name unless settlers.yml has another. */
     public @NotNull String portrait(@NotNull String skin) {
         return portraits.getOrDefault(skin, skin);
     }

@@ -9,9 +9,11 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.lang.management.ManagementFactory;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
 import java.net.http.WebSocketHandshakeException;
@@ -25,6 +27,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -94,6 +98,47 @@ class KubeApiTest {
 
         final IOException failure = assertThrows(IOException.class, api::pods);
         assertEquals("GET /api/v1/namespaces/bpvp/pods answered 403", failure.getMessage());
+    }
+
+    /** The forward asks for the pods page every half a minute for as long as the service runs. */
+    @Test
+    void hundredsOfPageLoadsLeaveNothingInMemory() throws Exception {
+        final String pod = """
+                {"metadata":{"name":"spawn-%d","annotations":{"notes":"%s"}},"spec":{"containers":[{"name":"minecraft-server"}]},"status":{"phase":"Running"}}""";
+        final String items = IntStream.range(0, 40).mapToObj(i -> pod.formatted(i, "x".repeat(10_000)))
+                .collect(Collectors.joining(","));
+        final KubeApi api = api(Map.of("/api/v1/namespaces/bpvp/pods", json(200, "{\"items\":[" + items + "]}")),
+                () -> null);
+        final HttpServer page = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        new FilesPage(api::pods, new PodFiles(api)).register(page);
+        page.start();
+        try {
+            load(page, 20);
+            final long before = usedAfterCleanUp();
+            load(page, 400);
+            final long grown = usedAfterCleanUp() - before;
+
+            // One list is 400 KB, so keeping even a twentieth of each would add 8 MB
+            assertTrue(grown < 4_000_000, "the heap grew by " + grown + " bytes");
+        } finally {
+            page.stop(0);
+        }
+    }
+
+    private static void load(HttpServer page, int times) throws Exception {
+        final HttpRequest request = HttpRequest.newBuilder(
+                URI.create("http://127.0.0.1:" + page.getAddress().getPort() + "/")).build();
+        final HttpClient browser = HttpClient.newHttpClient();
+        for (int i = 0; i < times; i++) {
+            final HttpResponse<String> answer = browser.send(request, HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, answer.statusCode());
+            assertTrue(answer.body().contains("spawn-39"));
+        }
+    }
+
+    private static long usedAfterCleanUp() {
+        System.gc();
+        return ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed();
     }
 
     @Test

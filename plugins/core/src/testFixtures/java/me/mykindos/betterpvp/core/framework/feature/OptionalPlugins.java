@@ -27,8 +27,6 @@ public final class OptionalPlugins {
     public static final Map<String, List<String>> PACKAGES = Map.of(
             "Champions", List.of("me.mykindos.betterpvp.champions."),
             "Golem", List.of("dev.brauw.golem."),
-            "ModelEngine", List.of("com.ticxo.modelengine."),
-            "MythicMobs", List.of("io.lumine.mythic."),
             "Progression", List.of("me.mykindos.betterpvp.progression."),
             "Shops", List.of("me.mykindos.betterpvp.shops."),
             "WorldEdit", List.of("com.sk89q.worldedit.", "com.fastasyncworldedit."));

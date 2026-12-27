@@ -9,7 +9,7 @@ import java.util.UUID;
 
 /**
  * Per-mob aggro accumulator. Damagers build up threat; threat decays over time so a mob
- * eventually disengages once a target stops attacking. Replaces the MythicMobs threat table.
+ * eventually disengages once a target stops attacking.
  * <p>
  * Stored by entity UUID so a dead/offline entity simply resolves to nothing when looked up.
  */

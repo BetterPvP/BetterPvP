@@ -9,7 +9,7 @@ public final class BigLootChest extends LootChest {
         this(manager, "bpvp_loot_chest");
     }
 
-    public BigLootChest(Provider<LootChestManager> manager, String mythicMobName) {
-        super(manager, mythicMobName, new SoundEffect("betterpvp", "prop.loot_chest.captain_chest_item"), 30, 10);
+    public BigLootChest(Provider<LootChestManager> manager, String model) {
+        super(manager, model, ChestShow.CAPTAIN, new SoundEffect("betterpvp", "prop.loot_chest.captain_chest_item"), 30, 10);
     }
 }

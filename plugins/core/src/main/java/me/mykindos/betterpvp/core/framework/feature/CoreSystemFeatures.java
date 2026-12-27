@@ -8,12 +8,10 @@ import me.mykindos.betterpvp.core.access.ItemAccessFeature;
 import me.mykindos.betterpvp.core.block.worldedit.WorldEditSmartBlocksFeature;
 import me.mykindos.betterpvp.core.chat.ChatFeature;
 import me.mykindos.betterpvp.core.combat.CombatFeature;
-import me.mykindos.betterpvp.core.combat.adapters.ModelEngineDamageFeature;
-import me.mykindos.betterpvp.core.combat.adapters.MythicMobsDamageFeature;
 import me.mykindos.betterpvp.core.combat.listeners.CombatSoundsFeature;
-import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.DamageNumbersFeature;
-import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MobHealthBarsFeature;
-import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MythicMobsCombatFeature;
+import me.mykindos.betterpvp.core.mob.bars.DamageNumbersFeature;
+import me.mykindos.betterpvp.core.mob.MobsFeature;
+import me.mykindos.betterpvp.core.mob.bars.MobHealthBarsFeature;
 import me.mykindos.betterpvp.core.command.commands.admin.AdminCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.admin.zone.ZoneCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.general.GeneralCommandsFeature;
@@ -198,18 +196,8 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
-    @ClassKey(ModelEngineDamageFeature.class)
-    Feature modelEngineDamage(ModelEngineDamageFeature feature);
-
-    @Binds
-    @IntoMap
-    @ClassKey(MythicMobsCombatFeature.class)
-    Feature mythicMobsCombat(MythicMobsCombatFeature feature);
-
-    @Binds
-    @IntoMap
-    @ClassKey(MythicMobsDamageFeature.class)
-    Feature mythicMobsDamage(MythicMobsDamageFeature feature);
+    @ClassKey(MobsFeature.class)
+    Feature mobs(MobsFeature feature);
 
     @Binds
     @IntoMap

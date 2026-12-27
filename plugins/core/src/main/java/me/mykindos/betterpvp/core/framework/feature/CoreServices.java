@@ -75,6 +75,7 @@ import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.metal.Runesteel.OreBlock;
+import me.mykindos.betterpvp.core.mob.Mobs;
 import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
@@ -271,6 +272,8 @@ public interface CoreServices {
     LootTableRegistry lootTableRegistry();
 
     MessageBus messageBus();
+
+    Mobs mobs();
 
     ModelScriptDispatcher modelScriptDispatcher();
 

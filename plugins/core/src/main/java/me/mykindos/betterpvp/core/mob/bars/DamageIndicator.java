@@ -1,4 +1,4 @@
-package me.mykindos.betterpvp.core.combat.listeners.mythicmobs;
+package me.mykindos.betterpvp.core.mob.bars;
 
 import org.bukkit.entity.TextDisplay;
 

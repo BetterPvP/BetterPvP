@@ -97,7 +97,7 @@ public class RemapperOut implements PacketListener {
         try {
             packet = new WrapperPlayServerEntityEquipment(event);
         } catch (Exception e) {
-            return; // Buffer already consumed by another pipeline handler (e.g. ModelEngine, Nexo)
+            return; // Buffer already consumed by another pipeline handler (e.g. Nexo)
         }
 
         final Player receiver = event.getPlayer();

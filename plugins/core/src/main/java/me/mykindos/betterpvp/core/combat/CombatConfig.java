@@ -6,7 +6,7 @@ import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import java.util.List;
 
 /**
- * How melee combat, combat logging and MythicMobs indicators behave, from {@code config.yml}.
+ * How melee combat, combat logging and mob indicators behave, from {@code config.yml}.
  */
 @Value
 public class CombatConfig {

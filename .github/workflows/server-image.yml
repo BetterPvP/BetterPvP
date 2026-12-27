@@ -68,8 +68,11 @@ jobs:
         with:
           job: unit-rest
 
-      # Only the jars the image holds
+      # Only the jars the image holds. A golem-api that isn't released yet comes from our private repository
       - name: Build the suite
+        env:
+          REPO_BRAUW_READ_USER: ${{ secrets.REPO_BRAUW_READ_USER }}
+          REPO_BRAUW_READ_PASSWORD: ${{ secrets.REPO_BRAUW_READ_PASSWORD }}
         run: ./gradlew clansJars --console=plain
 
       - name: Install restic

@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -43,7 +44,7 @@ public class LevitatingShotInteraction extends PreparedArrowSkillInteraction<Lev
         final Component name = skill.getDisplayName().color(NamedTextColor.GREEN)
                 .append(Component.text(" " + level, NamedTextColor.GREEN));
         UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(target.getName(), NamedTextColor.YELLOW), name);
+                Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), name);
         UtilMessage.message(target, skill.getClassType().getDisplayName(), "champions.skill.hit-by-alt",
                 Component.text(caster.getName(), NamedTextColor.YELLOW), name);
     }

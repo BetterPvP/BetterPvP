@@ -21,6 +21,7 @@ import me.mykindos.betterpvp.core.interaction.input.EarlyDamageInputs;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.ActorKey;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -147,7 +148,7 @@ public class BarbedArrowsInteraction extends SkillInteraction<BarbedArrows> {
             }
             if (now - entry.getValue().hitTime() > reset) {
                 UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.ranger.barbed-arrows.fallen-out",
-                        skill.getDisplayName().color(NamedTextColor.GREEN), Component.text(entry.getKey().getName()));
+                        skill.getDisplayName().color(NamedTextColor.GREEN), Translations.keyOrText(entry.getKey().getName()));
                 return true;
             }
             return false;

@@ -49,6 +49,14 @@ public final class Translations {
     }
 
     /**
+     * The translation of a string that is a known key, and the string itself otherwise. Use it to show the name of an
+     * entity, because the plain name of a mob whose name is translated is its key.
+     */
+    public static Component keyOrText(String text) {
+        return hasTranslation(text) ? component(text) : Component.text(text);
+    }
+
+    /**
      * Resolves a (possibly translatable) component server-side into a fully rendered component for the
      * given language tag. See {@link #render(Component, Locale)}.
      *

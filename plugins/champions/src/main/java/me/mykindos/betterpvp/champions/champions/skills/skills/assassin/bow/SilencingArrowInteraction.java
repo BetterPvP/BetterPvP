@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -41,11 +42,11 @@ public class SilencingArrowInteraction extends PreparedArrowSkillInteraction<Sil
         if (effects.hasEffect(target, EffectTypes.IMMUNE)) {
             UtilMessage.message(caster, skill.getClassType().getDisplayName(),
                     "champions.skill.assassin.silencing-arrow.immune",
-                    Component.text(target.getName(), NamedTextColor.GREEN));
+                    Translations.keyOrText(target.getName()).color(NamedTextColor.GREEN));
             return;
         }
         UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(target.getName(), NamedTextColor.YELLOW), levelled(level));
+                Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), levelled(level));
         if (target instanceof Player damagee) {
             UtilMessage.message(damagee, skill.getClassType().getDisplayName(), "champions.skill.hit-by",
                     Component.text(caster.getName(), NamedTextColor.YELLOW), levelled(level));

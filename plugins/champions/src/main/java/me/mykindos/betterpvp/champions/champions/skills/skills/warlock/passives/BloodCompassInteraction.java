@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.ActorKey;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
@@ -191,7 +192,7 @@ public class BloodCompassInteraction extends SkillInteraction<BloodCompass> {
         UtilMessage.message(target, skill.getClassType().getDisplayName(), "champions.skill.hit-by",
                 Component.text(player.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
         UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(target.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
+                Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
 
         new BukkitRunnable() {
             @Override

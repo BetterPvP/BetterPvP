@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -38,7 +39,7 @@ public class MarkedForDeathInteraction extends PreparedArrowSkillInteraction<Mar
     @Override
     protected void hit(@NotNull Player caster, @NotNull LivingEntity target, int level) {
         UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(target.getName(), NamedTextColor.YELLOW), levelled(level));
+                Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), levelled(level));
         effects.addEffect(target, EffectTypes.VULNERABILITY, skill.getVulnerabilityStrength(level),
                 (long) (skill.getDuration(level) * 1000L));
         if (target instanceof Player damagee) {

@@ -23,6 +23,7 @@ import me.mykindos.betterpvp.core.interaction.input.EarlyDamageInputs;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.ActorKey;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -199,7 +200,7 @@ public class WolfsPounceInteraction extends SkillInteraction<WolfsPounce> {
         final Component name = skill.getDisplayName().color(NamedTextColor.GREEN)
                 .append(Component.text(" " + level, NamedTextColor.GREEN));
         UtilMessage.message(damager, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(damagee.getName(), NamedTextColor.YELLOW), name);
+                Translations.keyOrText(damagee.getName()).color(NamedTextColor.YELLOW), name);
         UtilMessage.message(damagee, skill.getClassType().getDisplayName(), "champions.skill.hit-by",
                 Component.text(damager.getName(), NamedTextColor.YELLOW), name);
         damager.getWorld().playSound(damager.getLocation(), Sound.ENTITY_WOLF_AMBIENT, 0.5f, 0.5f);

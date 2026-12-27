@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -59,7 +60,7 @@ public class SmokeArrowInteraction extends PreparedArrowSkillInteraction<SmokeAr
         UtilMessage.message(target, skill.getClassType().getDisplayName(), "champions.skill.hit-by",
                 Component.text(caster.getName(), NamedTextColor.YELLOW), levelled(level));
         UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.hit-target",
-                Component.text(target.getName(), NamedTextColor.YELLOW), levelled(level));
+                Translations.keyOrText(target.getName()).color(NamedTextColor.YELLOW), levelled(level));
     }
 
     @Override

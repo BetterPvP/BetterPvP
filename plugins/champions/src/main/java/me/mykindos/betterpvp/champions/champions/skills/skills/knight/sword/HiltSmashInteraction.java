@@ -23,6 +23,7 @@ import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.ActorKey;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -128,7 +129,7 @@ public class HiltSmashInteraction extends SkillInteraction<HiltSmash> implements
         } else {
             UtilMessage.message(ent, skill.getClassType().getDisplayName(), "champions.skill.hit-by", Component.text(player.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN).append(Component.text(" " + level, NamedTextColor.GREEN)));
             effects.addEffect(ent, player, EffectTypes.SLOWNESS, skill.getSlowStrength(), (long) (skill.getDuration(level) * 1000));
-            UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.hit-target", Component.text(ent.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN).append(Component.text(" " + level, NamedTextColor.GREEN)));
+            UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.hit-target", Translations.keyOrText(ent.getName()).color(NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN).append(Component.text(" " + level, NamedTextColor.GREEN)));
             damageEventProcessor.processDamageEvent(new DamageEvent(ent, player, null, new SkillDamageCause(skill),
                     skill.getDamage(level), skill.getName()));
             player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR, 1.0F, 1.2F);

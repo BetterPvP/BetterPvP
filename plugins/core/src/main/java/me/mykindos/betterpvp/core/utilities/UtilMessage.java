@@ -30,6 +30,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.function.Function;
 
@@ -113,9 +114,15 @@ public class UtilMessage {
      * @param sender  The CommandSender
      * @param prefix  The message
      * @param message Message to send to the CommandSender
-     * @param args    The args to interpolate in the string
+     * @param args    The values of the key's placeholders, or of the format specifiers in text that is not a key
      */
     public static void message(Audience sender, String prefix, String message, Object... args) {
+        if (Translations.hasTranslation(message)) {
+            message(sender, prefix, message, Arrays.stream(args)
+                    .map(arg -> arg instanceof ComponentLike component ? component : Component.text(String.valueOf(arg)))
+                    .toArray(ComponentLike[]::new));
+            return;
+        }
         message(sender, prefix, String.format(message, args));
     }
 

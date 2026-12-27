@@ -1,14 +1,22 @@
 package me.mykindos.betterpvp.core.world.logger.commands.subcommands;
 
 import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.logger.WorldLog;
 import me.mykindos.betterpvp.core.world.logger.WorldLogAction;
 import me.mykindos.betterpvp.core.world.logger.WorldLogHandler;
@@ -17,23 +25,15 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import org.bukkit.scheduler.BukkitRunnable;
 
 import static me.mykindos.betterpvp.core.database.jooq.Tables.WORLD_LOGS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.WORLD_LOGS_METADATA;
 
 @CustomLog
-@SubCommand(WorldLoggerCommand.class)
-public class RestoreSubCommand extends Command {
+@Singleton
+@BrigadierSubCommand(WorldLoggerCommand.class)
+public class RestoreSubCommand extends BrigadierCommand {
 
     private final Core core;
     private final WorldLogHandler worldLogHandler;
@@ -41,24 +41,17 @@ public class RestoreSubCommand extends Command {
     private static final Pattern timePattern = Pattern.compile("(\\d+)([smhd])");
 
     @Inject
-    public RestoreSubCommand(Core core, WorldLogHandler worldLogHandler, Database database) {
+    public RestoreSubCommand(ClientManager clientManager, Core core, WorldLogHandler worldLogHandler, Database database) {
+        super(clientManager, "restore", "core.command.restore.description");
         this.core = core;
         this.worldLogHandler = worldLogHandler;
         this.database = database;
+        playerOnly(input -> execute(input.player()));
+        playerOnly(input -> execute(input.player(), input.get(WorldLoggerCommand.FILTERS).split(" ")),
+                WorldLoggerCommand.FILTERS);
     }
 
-    @Override
-    public String getName() {
-        return "restore";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.restore.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
+    private void execute(Player player, String... args) {
         if (args.length < 2) {
             UtilMessage.message(player, "core.prefix.command", "core.command.worldlogger.restore.usage");
             UtilMessage.message(player, "core.prefix.command", "core.command.worldlogger.restore.example");
@@ -192,7 +185,7 @@ public class RestoreSubCommand extends Command {
         List<WorldLog> latestLogs = new ArrayList<>(latestLogsMap.values());
         int blocksPerTick = 20;
 
-        new org.bukkit.scheduler.BukkitRunnable() {
+        new BukkitRunnable() {
             private int index = 0;
 
             @Override

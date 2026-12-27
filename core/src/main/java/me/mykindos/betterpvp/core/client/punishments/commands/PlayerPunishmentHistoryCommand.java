@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.core.client.punishments.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import java.util.Comparator;
+import java.util.List;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
@@ -9,43 +11,39 @@ import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.punishments.Punishment;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentHandler;
 import me.mykindos.betterpvp.core.client.punishments.menu.PunishmentItem;
-import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.menu.impl.ViewCollectionMenu;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.Player;
 
-import java.util.Comparator;
-import java.util.List;
-
 @Singleton
 @CustomLog
-public class PlayerPunishmentHistoryCommand extends Command {
+public class PlayerPunishmentHistoryCommand extends BrigadierCommand {
+
+    // Only staff can look up someone else
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName)
+            .requires(source -> senderHasRank(source, Rank.TRIAL_MOD));
+
     private final Core core;
     private final PunishmentHandler punishmentHandler;
 
     @Inject
-    public PlayerPunishmentHistoryCommand(Core core, PunishmentHandler punishmentHandler) {
+    public PlayerPunishmentHistoryCommand(ClientManager clientManager, Core core, PunishmentHandler punishmentHandler) {
+        super(clientManager, "punishmenthistory", "core.command.player-punishment-history.description");
         this.core = core;
         this.punishmentHandler = punishmentHandler;
-        aliases.addAll(List.of(
-                "punishhistory",
-                "ph"
-        ));
+        getAliases().add("punishhistory");
+        getAliases().add("ph");
+        playerOnly(input -> execute(input.player(), input.client()));
+        playerOnly(input -> execute(input.player(), input.client(),
+                input.get(target)), target);
     }
 
-    @Override
-    public String getName() {
-        return "punishmenthistory";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.player-punishment-history.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
+    private void execute(Player player, Client client, String... args) {
         try {
             if (args.length >= 1 && client.hasRank(Rank.TRIAL_MOD)) {
                 punishmentHandler.getClientManager().search().offline(args[0]).thenAcceptAsync(clientOptional -> {

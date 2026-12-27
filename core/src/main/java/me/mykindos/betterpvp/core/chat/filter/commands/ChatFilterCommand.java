@@ -2,202 +2,139 @@ package me.mykindos.betterpvp.core.chat.filter.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.Set;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.chat.filter.impl.DatabaseFilterService;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.client.Rank;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
+import org.bukkit.command.CommandSender;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
+/**
+ * {@code /chatfilter} manages the words the general chat filter blocks: {@code add}, {@code remove}, {@code list} and
+ * {@code reload}.
+ */
 @Singleton
-public class ChatFilterCommand extends Command {
+public class ChatFilterCommand extends BrigadierCommand {
 
-    private final IFilterService filterService;
+    static final String PREFIX = "core.prefix.command";
 
     @Inject
-    public ChatFilterCommand(IFilterService filterService) {
-        this.filterService = filterService;
+    public ChatFilterCommand(ClientManager clientManager) {
+        super(clientManager, "chatfilter", "core.command.chat-filter.description");
+        anySender(input -> UtilMessage.message(input.sender(), PREFIX, "core.command.chatfilter.usage"));
     }
 
-    @Override
-    public String getName() {
-        return "chatfilter";
+    /**
+     * Lists filtered words under a header, one per line in alphabetical order.
+     */
+    static Component wordList(String headerKey, Set<String> words) {
+        Component message = Translations.component(headerKey).color(NamedTextColor.GREEN);
+        for (String word : words.stream().sorted().toList()) {
+            message = message.appendNewline().append(Component.text("- ", NamedTextColor.GRAY))
+                    .append(Component.text(word, NamedTextColor.YELLOW));
+        }
+        return message;
     }
-
-    @Override
-    public String getDescription() {
-        return "core.command.chat-filter.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        UtilMessage.message(player, COMMAND_PREFIX, "core.command.chatfilter.usage");
-    }
-
-    @Override
-    public Rank getRequiredRank() {
-        return Rank.ADMIN;
-    }
-
 
     @Singleton
-    @SubCommand(ChatFilterCommand.class)
-    public static class ChatFilterAddCommand extends Command {
+    @BrigadierSubCommand(ChatFilterCommand.class)
+    public static class ChatFilterAddCommand extends BrigadierCommand {
+
+        private final CommandArgument<String> word = CommandArgument.of("word", StringArgumentType::greedyString);
+
         private final IFilterService filterService;
 
         @Inject
-        public ChatFilterAddCommand(IFilterService filterService) {
+        public ChatFilterAddCommand(ClientManager clientManager, IFilterService filterService) {
+            super(clientManager, "add", "core.command.chat-filter-add.description");
             this.filterService = filterService;
+            anySender(this::run, word);
         }
 
-        @Override
-        public String getName() {
-            return "add";
-        }
-
-        @Override
-        public String getDescription() {
-        return "core.command.chat-filter-add.description";
-    }
-
-        @Override
-        public void execute(Player player, Client client, String... args) {
-            if (args.length < 1) {
-                UtilMessage.message(player, COMMAND_PREFIX, "core.command.chatfilter.add.usage");
-                return;
-            }
-
-            String word = String.join(" ", args).toLowerCase();
-
-            filterService.addFilteredWord(word).thenAccept(success -> {
-                if (success) {
-                    UtilMessage.message(player, COMMAND_PREFIX, "core.command.chatfilter.add.success",
-                            Component.text(word, NamedTextColor.YELLOW));
-                } else {
-                    UtilMessage.message(player, COMMAND_PREFIX, "core.command.chatfilter.add.exists",
-                            Component.text(word, NamedTextColor.YELLOW));
-                }
-            });
+        private void run(CommandInput input) {
+            final CommandSender sender = input.sender();
+            final String word = input.get(this.word).toLowerCase();
+            filterService.addFilteredWord(word).thenAccept(success -> UtilMessage.message(sender, PREFIX,
+                    success ? "core.command.chatfilter.add.success" : "core.command.chatfilter.add.exists",
+                    Component.text(word, NamedTextColor.YELLOW)));
         }
     }
 
     @Singleton
-    @SubCommand(ChatFilterCommand.class)
-    public static class ChatFilterRemoveCommand extends Command {
+    @BrigadierSubCommand(ChatFilterCommand.class)
+    public static class ChatFilterRemoveCommand extends BrigadierCommand {
+
+        private final CommandArgument<String> word;
+
         private final IFilterService filterService;
 
         @Inject
-        public ChatFilterRemoveCommand(IFilterService filterService) {
+        public ChatFilterRemoveCommand(ClientManager clientManager, IFilterService filterService) {
+            super(clientManager, "remove", "core.command.chat-filter-remove.description");
             this.filterService = filterService;
+            this.word = CommandArgument.of("word", StringArgumentType::greedyString)
+                    .suggests(source -> filterService.getFilteredWords().stream());
+            anySender(this::run, word);
         }
 
-        @Override
-        public String getName() {
-            return "remove";
-        }
-
-        @Override
-        public String getDescription() {
-        return "core.command.chat-filter-remove.description";
-    }
-
-        @Override
-        public void execute(Player player, Client client, String... args) {
-            if (args.length < 1) {
-                UtilMessage.message(player, COMMAND_PREFIX, "core.command.chatfilter.remove.usage");
-                return;
-            }
-
-            String word = args[0].toLowerCase();
-
-            filterService.removeFilteredWord(word).thenAccept(success -> {
-                if (success) {
-                    UtilMessage.message(player, COMMAND_PREFIX, "core.command.chatfilter.remove.success",
-                            Component.text(word, NamedTextColor.YELLOW));
-                } else {
-                    UtilMessage.message(player, COMMAND_PREFIX, "core.command.chatfilter.remove.notfound",
-                            Component.text(word, NamedTextColor.YELLOW));
-                }
-            });
+        private void run(CommandInput input) {
+            final CommandSender sender = input.sender();
+            final String word = input.get(this.word).toLowerCase();
+            filterService.removeFilteredWord(word).thenAccept(success -> UtilMessage.message(sender, PREFIX,
+                    success ? "core.command.chatfilter.remove.success" : "core.command.chatfilter.remove.notfound",
+                    Component.text(word, NamedTextColor.YELLOW)));
         }
     }
 
     @Singleton
-    @SubCommand(ChatFilterCommand.class)
-    public static class ChatFilterListCommand extends Command {
+    @BrigadierSubCommand(ChatFilterCommand.class)
+    public static class ChatFilterListCommand extends BrigadierCommand {
+
         private final IFilterService filterService;
 
         @Inject
-        public ChatFilterListCommand(IFilterService filterService) {
+        public ChatFilterListCommand(ClientManager clientManager, IFilterService filterService) {
+            super(clientManager, "list", "core.command.chat-filter-list.description");
             this.filterService = filterService;
+            anySender(this::run);
         }
 
-        @Override
-        public String getName() {
-            return "list";
-        }
-
-        @Override
-        public String getDescription() {
-        return "core.command.chat-filter-list.description";
-    }
-
-        @Override
-        public void execute(Player player, Client client, String... args) {
-            Set<String> filteredWords = filterService.getFilteredWords();
-
+        private void run(CommandInput input) {
+            final CommandSender sender = input.sender();
+            final Set<String> filteredWords = filterService.getFilteredWords();
             if (filteredWords.isEmpty()) {
-                UtilMessage.message(player, COMMAND_PREFIX, "core.command.chatfilter.list.empty");
+                UtilMessage.message(sender, PREFIX, "core.command.chatfilter.list.empty");
                 return;
             }
-
-            Component message = Translations.component("core.command.chatfilter.list.header").color(NamedTextColor.GREEN);
-            List<String> sortedWords = new ArrayList<>(filteredWords);
-            sortedWords.sort(String::compareTo);
-
-            for (String word : sortedWords) {
-                message = message.appendNewline().append(Component.text("- ", NamedTextColor.GRAY))
-                        .append(Component.text(word, NamedTextColor.YELLOW));
-            }
-
-            UtilMessage.message(player, COMMAND_PREFIX, message);
+            UtilMessage.message(sender, PREFIX, wordList("core.command.chatfilter.list.header", filteredWords));
         }
     }
 
     @Singleton
-    @SubCommand(ChatFilterCommand.class)
-    public static class ChatFilterReloadCommand extends Command {
+    @BrigadierSubCommand(ChatFilterCommand.class)
+    public static class ChatFilterReloadCommand extends BrigadierCommand {
+
         private final IFilterService filterService;
 
         @Inject
-        public ChatFilterReloadCommand(IFilterService filterService) {
+        public ChatFilterReloadCommand(ClientManager clientManager, IFilterService filterService) {
+            super(clientManager, "reload", "core.command.chat-filter-reload.description");
             this.filterService = filterService;
+            anySender(this::run);
         }
 
-        @Override
-        public String getName() {
-            return "reload";
-        }
-
-        @Override
-        public String getDescription() {
-        return "core.command.chat-filter-reload.description";
-    }
-
-        @Override
-        public void execute(Player player, Client client, String... args) {
+        private void run(CommandInput input) {
             if (filterService instanceof DatabaseFilterService databaseFilterService) {
                 databaseFilterService.loadFilteredWords();
-                UtilMessage.message(player, COMMAND_PREFIX, "core.command.chatfilter.reload.done");
+                UtilMessage.message(input.sender(), PREFIX, "core.command.chatfilter.reload.done");
             }
         }
     }

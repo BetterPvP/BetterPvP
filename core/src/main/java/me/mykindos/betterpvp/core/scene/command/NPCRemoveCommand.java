@@ -2,57 +2,50 @@ package me.mykindos.betterpvp.core.scene.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.npc.NPC;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import org.bukkit.entity.Player;
+import net.kyori.adventure.text.Component;
+import org.bukkit.command.CommandSender;
 
+/**
+ * {@code /npc remove <id>} removes one NPC by its id.
+ */
 @Singleton
-@SubCommand(NPCCommand.class)
-public class NPCRemoveCommand extends Command {
+@BrigadierSubCommand(NPCCommand.class)
+public class NPCRemoveCommand extends BrigadierCommand {
+
+    private final CommandArgument<Integer> id;
 
     private final SceneObjectRegistry registry;
 
     @Inject
-    private NPCRemoveCommand(SceneObjectRegistry registry) {
+    public NPCRemoveCommand(ClientManager clientManager, SceneObjectRegistry registry) {
+        super(clientManager, "remove", "core.command.n-p-c-remove.description");
         this.registry = registry;
+        this.id = CommandArgument.of("id", IntegerArgumentType::integer)
+                .suggestsWith((context, builder) -> {
+                    registry.getObjects(NPC.class).forEach(npc -> builder.suggest(npc.getId()));
+                    return builder.buildFuture();
+                });
+        anySender(this::run, id);
     }
 
-    @Override
-    public String getName() {
-        return "remove";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.n-p-c-remove.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        if (args.length < 1) {
-            UtilMessage.message(player, "core.prefix.command", "core.command.npc.remove.usage");
-            return;
-        }
-
-        int id;
-        try {
-            id = Integer.parseInt(args[0]);
-        } catch (NumberFormatException e) {
-            UtilMessage.message(player, "core.prefix.command", "core.command.npc.remove.id.invalid", net.kyori.adventure.text.Component.text(args[0]));
-            return;
-        }
-
+    private void run(CommandInput input) {
+        final CommandSender sender = input.sender();
+        final int id = input.get(this.id);
         final NPC npc = registry.getObject(id, NPC.class);
         if (npc == null) {
-            UtilMessage.message(player, "core.prefix.command", "core.command.npc.remove.not_found", net.kyori.adventure.text.Component.text(id));
+            UtilMessage.message(sender, "core.prefix.command", "core.command.npc.remove.not_found", Component.text(id));
             return;
         }
-
         npc.remove();
-        UtilMessage.message(player, "core.prefix.command", "core.command.npc.remove.success", net.kyori.adventure.text.Component.text(id));
+        UtilMessage.message(sender, "core.prefix.command", "core.command.npc.remove.success", Component.text(id));
     }
 }

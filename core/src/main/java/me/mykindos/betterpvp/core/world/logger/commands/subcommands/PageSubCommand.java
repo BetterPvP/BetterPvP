@@ -1,50 +1,46 @@
 package me.mykindos.betterpvp.core.world.logger.commands.subcommands;
 
 import com.google.inject.Inject;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
+import com.google.inject.Singleton;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.logger.WorldLogHandler;
 import me.mykindos.betterpvp.core.world.logger.WorldLogSession;
 import me.mykindos.betterpvp.core.world.logger.commands.WorldLoggerCommand;
 import org.bukkit.entity.Player;
 
-@SubCommand(WorldLoggerCommand.class)
-public class PageSubCommand extends Command {
+/**
+ * {@code /worldlogger page <page>} shows one page of the executor's current lookup.
+ */
+@Singleton
+@BrigadierSubCommand(WorldLoggerCommand.class)
+public class PageSubCommand extends BrigadierCommand {
+
+    private final CommandArgument<Integer> page = CommandArgument.of("page", () -> IntegerArgumentType.integer(1));
 
     private final WorldLogHandler worldLogHandler;
 
     @Inject
-    public PageSubCommand(WorldLogHandler worldLogHandler) {
+    public PageSubCommand(ClientManager clientManager, WorldLogHandler worldLogHandler) {
+        super(clientManager, "page", "core.command.page.description");
         this.worldLogHandler = worldLogHandler;
+        playerOnly(this::run, page);
     }
 
-    @Override
-    public String getName() {
-        return "page";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.page.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        WorldLogSession session = worldLogHandler.getSession(player.getUniqueId());
-
-        try {
-            int page = Integer.parseInt(args[0]);
-            if (page > session.getPages()) {
-                UtilMessage.message(player, "core.prefix.command", "core.command.worldlogger.page.invalid");
-                return;
-            }
-
-            session.setCurrentPage(page);
-            worldLogHandler.displayResults(player, session, page);
-        } catch (NumberFormatException ex) {
+    private void run(PlayerInput input) {
+        final Player player = input.player();
+        final int page = input.get(this.page);
+        final WorldLogSession session = worldLogHandler.getSession(player.getUniqueId());
+        if (session == null || page > session.getPages()) {
             UtilMessage.message(player, "core.prefix.command", "core.command.worldlogger.page.invalid");
+            return;
         }
+        session.setCurrentPage(page);
+        worldLogHandler.displayResults(player, session, page);
     }
 }

@@ -2,45 +2,39 @@ package me.mykindos.betterpvp.hub.commands.queue;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.client.Rank;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.hub.feature.queue.HubQueueStatusRegistry;
 import me.mykindos.betterpvp.orchestration.api.OrchestrationGateway;
 import org.bukkit.entity.Player;
 
+/**
+ * {@code /queue leave} takes the executor out of the queue they are in.
+ */
 @Singleton
-@SubCommand(QueueCommand.class)
-public class QueueLeaveCommand extends Command {
+@BrigadierSubCommand(QueueCommand.class)
+public class QueueLeaveCommand extends BrigadierCommand {
 
     private final OrchestrationGateway orchestrationGateway;
     private final HubQueueStatusRegistry queueStatusRegistry;
 
     @Inject
-    public QueueLeaveCommand(OrchestrationGateway orchestrationGateway, HubQueueStatusRegistry queueStatusRegistry) {
+    public QueueLeaveCommand(ClientManager clientManager, OrchestrationGateway orchestrationGateway, HubQueueStatusRegistry queueStatusRegistry) {
+        super(clientManager, "leave", "hub.command.queue-leave.description");
         this.orchestrationGateway = orchestrationGateway;
         this.queueStatusRegistry = queueStatusRegistry;
+        playerOnly(this::run);
     }
 
-    @Override
-    public String getName() {
-        return "leave";
-    }
-
-    @Override
-    public String getDescription() {
-        return "hub.command.queue-leave.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
+    private void run(PlayerInput input) {
+        final Player player = input.player();
         if (queueStatusRegistry.getStatus(player.getUniqueId()).isEmpty()) {
             UtilMessage.message(player, "core.prefix.queue", "hub.queue.not-queued-any");
             return;
         }
-
         try {
             orchestrationGateway.leaveQueue(player.getUniqueId()).join();
             UtilMessage.message(player, "core.prefix.queue", "hub.queue.leave.success");
@@ -48,15 +42,5 @@ public class QueueLeaveCommand extends Command {
             QueueCommandSupport.logCommandFailure("leave queue for " + player.getName(), ex);
             UtilMessage.message(player, "core.prefix.queue", "hub.queue.leave.failed");
         }
-    }
-
-    @Override
-    public Rank getRequiredRank() {
-        return Rank.PLAYER;
-    }
-
-    @Override
-    public String getArgumentType(int argCount) {
-        return ArgumentType.NONE.name();
     }
 }

@@ -2,38 +2,27 @@ package me.mykindos.betterpvp.core.world.schematic.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import org.bukkit.entity.Player;
 
 /**
- * Builder tooling for structures — a build and its Mapper data-points saved and placed as one thing.
+ * Builder tooling for structures, a build and its Mapper data-points saved and placed as one thing.
  *
  * @see me.mykindos.betterpvp.core.world.schematic.StructureFormat
  */
 @Singleton
-public class StructureCommand extends Command {
+public class StructureCommand extends BrigadierCommand {
 
-    static final String PREFIX = "Structure";
+    static final String PREFIX = "core.prefix.structure";
+    static final CommandArgument<String> NAME = CommandArgument.of("name", StringArgumentType::word);
 
     @Inject
-    public StructureCommand() {
-        aliases.add("struct");
-    }
-
-    @Override
-    public String getName() {
-        return "structure";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Save and paste builds together with their data-points";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        UtilMessage.simpleMessage(player, PREFIX, "Usage: /structure <save|paste|layers|undo>");
+    public StructureCommand(ClientManager clientManager) {
+        super(clientManager, "structure", "core.command.structure.description");
+        getAliases().add("struct");
+        anySender(input -> UtilMessage.message(input.sender(), PREFIX, "core.command.structure.usage"));
     }
 }

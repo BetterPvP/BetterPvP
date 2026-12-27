@@ -2,82 +2,86 @@ package me.mykindos.betterpvp.core.item.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import io.papermc.paper.persistence.PersistentDataContainerView;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
+import java.util.Map;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
-
+/**
+ * {@code /mockitem <item>} turns the held item into the named base item by copying that item's data onto it, keeping
+ * the held item's look.
+ */
 @Singleton
-public class MockItemCommand extends Command {
+public class MockItemCommand extends BrigadierCommand {
+
+    private final CommandArgument<String> item;
 
     private final ItemFactory itemFactory;
     private final ItemRegistry registry;
 
     @Inject
-    public MockItemCommand(ItemFactory itemFactory, ItemRegistry registry) {
+    public MockItemCommand(ClientManager clientManager, ItemFactory itemFactory, ItemRegistry registry) {
+        super(clientManager, "mockitem", "core.command.mock-item.description");
         this.itemFactory = itemFactory;
         this.registry = registry;
+        // A namespaced key has a colon, which a single word cannot hold
+        this.item = CommandArgument.of("item", StringArgumentType::greedyString)
+                .suggests(source -> registry.getItems().keySet().stream()
+                        .map(NamespacedKey::toString));
+        playerOnly(input -> mock(input.player(), input.get(item)), item);
     }
 
-    @Override
-    public String getName() {
-        return "mockitem";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.mock-item.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        if (args.length != 1) {
-            UtilMessage.message(player, "core.prefix.mock", "core.command.mockitem.usage");
-            return;
-        }
-
+    private void mock(Player player, String name) {
         final ItemStack mainHand = player.getEquipment().getItemInMainHand();
         if (mainHand.getType().isAir()) {
             UtilMessage.message(player, "core.prefix.mock", "core.command.mockitem.holding_item");
             return;
         }
-
-        BaseItem baseItem = registry.getItem(args[0]);
+        final BaseItem baseItem = resolve(player, name);
         if (baseItem == null) {
-            final @NotNull Map<NamespacedKey, BaseItem> options = registry.getItemsByKey(args[0]);
-            if (options.isEmpty()) {
-                UtilMessage.message(player, "core.prefix.command", "core.command.mockitem.invalid_item", net.kyori.adventure.text.Component.text(args[0]));
-                return;
-            }
-
-            if (options.size() > 1) {
-                UtilMessage.message(player, "core.prefix.command", "core.command.mockitem.too_many_matches", net.kyori.adventure.text.Component.text(args[0]));
-                return;
-            }
-
-            final Map.Entry<NamespacedKey, BaseItem> entry = options.entrySet().iterator().next();
-            baseItem = entry.getValue();
+            return;
         }
-
         final ItemInstance newInstance = itemFactory.create(baseItem);
         final PersistentDataContainerView pdc = newInstance.getItemStack().getPersistentDataContainer();
-
         final ItemMeta meta = mainHand.getItemMeta();
         pdc.copyTo(meta.getPersistentDataContainer(), true);
         mainHand.setItemMeta(meta);
         player.getInventory().setItemInMainHand(mainHand);
         UtilMessage.message(player, "core.prefix.mock", "core.command.mockitem.success",
-                net.kyori.adventure.text.Component.text(registry.getKey(baseItem).toString(), net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+                Component.text(registry.getKey(baseItem).toString(), NamedTextColor.YELLOW));
+    }
+
+    /**
+     * Finds the base item a full key or a bare key names, telling the player when it names none or several.
+     */
+    private @Nullable BaseItem resolve(Player player, String name) {
+        final BaseItem exact = registry.getItem(name);
+        if (exact != null) {
+            return exact;
+        }
+        final Map<NamespacedKey, BaseItem> options = registry.getItemsByKey(name);
+        if (options.isEmpty()) {
+            UtilMessage.message(player, "core.prefix.command", "core.command.mockitem.invalid_item", Component.text(name));
+            return null;
+        }
+        if (options.size() > 1) {
+            UtilMessage.message(player, "core.prefix.command", "core.command.mockitem.too_many_matches", Component.text(name));
+            return null;
+        }
+        return options.values().iterator().next();
     }
 }

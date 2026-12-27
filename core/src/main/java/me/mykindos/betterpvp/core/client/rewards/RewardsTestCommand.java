@@ -2,10 +2,13 @@ package me.mykindos.betterpvp.core.client.rewards;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
-import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
 import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.framework.server.ServerMessage;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -13,37 +16,24 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
-
 @Singleton
 @CustomLog
-public class RewardsTestCommand extends Command {
+public class RewardsTestCommand extends BrigadierCommand {
 
     private final ClientSQLLayer clientSQLLayer;
     private final ItemFactory itemFactory;
     private final CrossServerMessageService crossServerMessageService;
 
     @Inject
-    public RewardsTestCommand(ClientSQLLayer clientSQLLayer, ItemFactory itemFactory,
-                              CrossServerMessageService crossServerMessageService) {
+    public RewardsTestCommand(ClientManager clientManager, ClientSQLLayer clientSQLLayer, ItemFactory itemFactory, CrossServerMessageService crossServerMessageService) {
+        super(clientManager, "rewardstest", "core.command.rewards-test.description");
         this.clientSQLLayer = clientSQLLayer;
         this.itemFactory = itemFactory;
         this.crossServerMessageService = crossServerMessageService;
+        playerOnly(input -> execute(input.player(), input.client()));
     }
 
-    @Override
-    public String getName() {
-        return "rewardstest";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.rewards-test.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
+    private void execute(Player player, Client client, String... args) {
         final BaseItem baseItem = Objects.requireNonNull(itemFactory.getItemRegistry().getItem("dungeons:dungeon_token"));
         ItemStack itemStack = itemFactory.create(baseItem).createItemStack();
         CompletableFuture.runAsync(() -> {

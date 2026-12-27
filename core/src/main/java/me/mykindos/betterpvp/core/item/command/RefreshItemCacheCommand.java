@@ -1,34 +1,27 @@
 package me.mykindos.betterpvp.core.item.command;
 
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.client.Rank;
-import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
 import me.mykindos.betterpvp.core.item.menu.viewer.GuiItemViewer;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import org.bukkit.entity.Player;
 
+/**
+ * {@code /refreshitemcache} drops the item viewer cache so the next viewer rebuilds it.
+ */
 @Singleton
-public class RefreshItemCacheCommand extends Command {
+public class RefreshItemCacheCommand extends BrigadierCommand {
 
-    @Override
-    public String getName() {
-        return "refreshitemcache";
+    @Inject
+    public RefreshItemCacheCommand(ClientManager clientManager) {
+        super(clientManager, "refreshitemcache", "core.command.refresh-item-cache.description");
+        anySender(this::run);
     }
 
-    @Override
-    public String getDescription() {
-        return "core.command.refresh-item-cache.description";
-    }
-
-    @Override
-    public Rank getRequiredRank() {
-        return Rank.ADMIN;
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
+    private void run(CommandInput input) {
         GuiItemViewer.invalidateCache();
-        UtilMessage.message(player, "core.prefix.command", "core.command.refreshitemcache.success");
+        UtilMessage.message(input.sender(), "core.prefix.command", "core.command.refreshitemcache.success");
     }
 }

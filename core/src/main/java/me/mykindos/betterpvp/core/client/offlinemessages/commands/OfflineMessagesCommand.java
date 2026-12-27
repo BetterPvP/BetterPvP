@@ -2,41 +2,37 @@ package me.mykindos.betterpvp.core.client.offlinemessages.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
+import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.Arrays;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
-import org.bukkit.entity.Player;
 
 @Singleton
-public class OfflineMessagesCommand extends Command {
+public class OfflineMessagesCommand extends BrigadierCommand {
 
-    private final OfflineMessagesHandler offlineMessagesHandler;
+    static final CommandArgument<Long> NUMBER = CommandArgument.of("number", () -> LongArgumentType.longArg(0));
+    static final CommandArgument<String> UNIT = CommandArgument.of("unit", StringArgumentType::word)
+            .suggests(source -> Arrays.stream(UtilTime.TimeUnit.values())
+                    .filter(unit -> unit != UtilTime.TimeUnit.BEST)
+                    .map(unit -> unit.name().toLowerCase()));
 
     @Inject
-    public OfflineMessagesCommand(OfflineMessagesHandler offlineMessagesHandler) {
-        this.offlineMessagesHandler = offlineMessagesHandler;
-        aliases.add("om");
+    public OfflineMessagesCommand(ClientManager clientManager, OfflineMessagesHandler offlineMessagesHandler) {
+        super(clientManager, "offlinemessages", "core.command.offline-messages.description");
+        getAliases().add("om");
+        playerOnly(input -> offlineMessagesHandler.showMenuForMessagesForClientAfterTime(input.player(), input.client(), period(input)),
+                NUMBER, UNIT);
     }
 
-    @Override
-    public String getName() {
-        return "offlinemessages";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.offline-messages.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        if (args.length < 2) {
-            UtilMessage.message(player, "core.prefix.offlinemessages", "core.command.offlinemessages.usage");
-            return;
-        }
-        offlineMessagesHandler.showMenuForMessagesForClientAfterTime(player, client, UtilTime.parseTimeString(args));
-
+    /**
+     * The length of time in milliseconds given by {@link #NUMBER} and {@link #UNIT}.
+     */
+    static long period(CommandInput input) {
+        return UtilTime.toMillis(input.get(NUMBER), input.get(UNIT));
     }
 }

@@ -2,38 +2,36 @@ package me.mykindos.betterpvp.core.framework.display.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.framework.display.DisplayEditorManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.entity.Player;
 
+/**
+ * {@code /display deselect} drops the display the executor is editing.
+ */
 @Singleton
-@SubCommand(DisplayCommand.class)
-public class DisplayDeselectSubCommand extends Command {
+@BrigadierSubCommand(DisplayCommand.class)
+public class DisplayDeselectSubCommand extends BrigadierCommand {
+
+    private final DisplayEditorManager displayEditorManager;
 
     @Inject
-    private DisplayEditorManager displayEditorManager;
-
-    @Override
-    public String getName() {
-        return "deselect";
+    public DisplayDeselectSubCommand(ClientManager clientManager, DisplayEditorManager displayEditorManager) {
+        super(clientManager, "deselect", "core.command.display-deselect.description");
+        this.displayEditorManager = displayEditorManager;
+        playerOnly(this::run);
     }
 
-    @Override
-    public String getDescription() {
-        return "core.command.display-deselect.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        final boolean deselected = displayEditorManager.selectDisplay(player, null);
-        if (!deselected) {
+    private void run(PlayerInput input) {
+        final Player player = input.player();
+        if (!displayEditorManager.selectDisplay(player, null)) {
             UtilMessage.message(player, "core.prefix.display", "core.display.not_selecting");
             return;
         }
         UtilMessage.message(player, "core.prefix.display", "core.display.deselected");
     }
-
 }

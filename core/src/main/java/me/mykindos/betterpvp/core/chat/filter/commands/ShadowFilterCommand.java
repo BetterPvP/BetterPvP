@@ -2,196 +2,124 @@ package me.mykindos.betterpvp.core.chat.filter.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.Set;
 import me.mykindos.betterpvp.core.chat.filter.ShadowChatFilterManager;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.client.Rank;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
+import org.bukkit.command.CommandSender;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
+/**
+ * {@code /shadowfilter} manages the shadow filter's words: {@code add}, {@code remove}, {@code list} and
+ * {@code reload}.
+ */
 @Singleton
-public class ShadowFilterCommand extends Command {
-
-    private final ShadowChatFilterManager filterManager;
+public class ShadowFilterCommand extends BrigadierCommand {
 
     @Inject
-    public ShadowFilterCommand(ShadowChatFilterManager filterManager) {
-        this.filterManager = filterManager;
+    public ShadowFilterCommand(ClientManager clientManager) {
+        super(clientManager, "shadowfilter", "core.command.shadow-filter.description");
+        anySender(input -> UtilMessage.message(input.sender(), ChatFilterCommand.PREFIX, "core.command.shadowfilter.usage"));
     }
-
-    @Override
-    public String getName() {
-        return "shadowfilter";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.shadow-filter.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        UtilMessage.message(player, "core.prefix.command", "core.command.shadowfilter.usage");
-    }
-
-    @Override
-    public Rank getRequiredRank() {
-        return Rank.ADMIN;
-    }
-
 
     @Singleton
-    @SubCommand(ShadowFilterCommand.class)
-    public static class ShadowFilterAddCommand extends Command {
+    @BrigadierSubCommand(ShadowFilterCommand.class)
+    public static class ShadowFilterAddCommand extends BrigadierCommand {
+
+        private final CommandArgument<String> word = CommandArgument.of("word", StringArgumentType::greedyString);
+
         private final ShadowChatFilterManager filterManager;
 
         @Inject
-        public ShadowFilterAddCommand(ShadowChatFilterManager filterManager) {
+        public ShadowFilterAddCommand(ClientManager clientManager, ShadowChatFilterManager filterManager) {
+            super(clientManager, "add", "core.command.shadow-filter-add.description");
             this.filterManager = filterManager;
+            playerOnly(this::run, word);
         }
 
-        @Override
-        public String getName() {
-            return "add";
-        }
-
-        @Override
-        public String getDescription() {
-        return "core.command.shadow-filter-add.description";
-    }
-
-        @Override
-        public void execute(Player player, Client client, String... args) {
-            if (args.length < 1) {
-                UtilMessage.message(player, "core.prefix.command", "core.command.shadowfilter.add.usage");
-                return;
-            }
-
-            String word = String.join(" ", args).toLowerCase();
-
-            filterManager.addFilteredWord(word, client).thenAccept(success -> {
-                if (success) {
-                    UtilMessage.message(player, "core.prefix.command", "core.command.shadowfilter.add.success", Component.text(word));
-                } else {
-                    UtilMessage.message(player, "core.prefix.command", "core.command.shadowfilter.add.exists", Component.text(word));
-                }
-            });
+        private void run(PlayerInput input) {
+            final CommandSender sender = input.sender();
+            final String word = input.get(this.word).toLowerCase();
+            filterManager.addFilteredWord(word, input.client()).thenAccept(success ->
+                    UtilMessage.message(sender, ChatFilterCommand.PREFIX,
+                            success ? "core.command.shadowfilter.add.success" : "core.command.shadowfilter.add.exists",
+                            Component.text(word)));
         }
     }
 
     @Singleton
-    @SubCommand(ShadowFilterCommand.class)
-    public static class ShadowFilterRemoveCommand extends Command {
+    @BrigadierSubCommand(ShadowFilterCommand.class)
+    public static class ShadowFilterRemoveCommand extends BrigadierCommand {
+
+        private final CommandArgument<String> word;
+
         private final ShadowChatFilterManager filterManager;
 
         @Inject
-        public ShadowFilterRemoveCommand(ShadowChatFilterManager filterManager) {
+        public ShadowFilterRemoveCommand(ClientManager clientManager, ShadowChatFilterManager filterManager) {
+            super(clientManager, "remove", "core.command.shadow-filter-remove.description");
             this.filterManager = filterManager;
+            this.word = CommandArgument.of("word", StringArgumentType::greedyString)
+                    .suggests(source -> filterManager.getFilteredWords().stream());
+            anySender(this::run, word);
         }
 
-        @Override
-        public String getName() {
-            return "remove";
-        }
-
-        @Override
-        public String getDescription() {
-        return "core.command.shadow-filter-remove.description";
-    }
-
-        @Override
-        public void execute(Player player, Client client, String... args) {
-            if (args.length < 1) {
-                UtilMessage.message(player, "core.prefix.command", "core.command.shadowfilter.remove.usage");
-                return;
-            }
-
-            String word = args[0].toLowerCase();
-
-            filterManager.removeFilteredWord(word).thenAccept(success -> {
-                if (success) {
-                    UtilMessage.message(player, "core.prefix.command", "core.command.shadowfilter.remove.success", Component.text(word));
-                } else {
-                    UtilMessage.message(player, "core.prefix.command", "core.command.shadowfilter.remove.not_found", Component.text(word));
-                }
-            });
+        private void run(CommandInput input) {
+            final CommandSender sender = input.sender();
+            final String word = input.get(this.word).toLowerCase();
+            filterManager.removeFilteredWord(word).thenAccept(success -> UtilMessage.message(sender, ChatFilterCommand.PREFIX,
+                    success ? "core.command.shadowfilter.remove.success" : "core.command.shadowfilter.remove.not_found",
+                    Component.text(word)));
         }
     }
 
     @Singleton
-    @SubCommand(ShadowFilterCommand.class)
-    public static class ShadowFilterListCommand extends Command {
+    @BrigadierSubCommand(ShadowFilterCommand.class)
+    public static class ShadowFilterListCommand extends BrigadierCommand {
+
         private final ShadowChatFilterManager filterManager;
 
         @Inject
-        public ShadowFilterListCommand(ShadowChatFilterManager filterManager) {
+        public ShadowFilterListCommand(ClientManager clientManager, ShadowChatFilterManager filterManager) {
+            super(clientManager, "list", "core.command.shadow-filter-list.description");
             this.filterManager = filterManager;
+            anySender(this::run);
         }
 
-        @Override
-        public String getName() {
-            return "list";
-        }
-
-        @Override
-        public String getDescription() {
-        return "core.command.shadow-filter-list.description";
-    }
-
-        @Override
-        public void execute(Player player, Client client, String... args) {
-            Set<String> filteredWords = filterManager.getFilteredWords();
-
+        private void run(CommandInput input) {
+            final CommandSender sender = input.sender();
+            final Set<String> filteredWords = filterManager.getFilteredWords();
             if (filteredWords.isEmpty()) {
-                UtilMessage.message(player, "core.prefix.command", "core.command.shadowfilter.list.empty");
+                UtilMessage.message(sender, ChatFilterCommand.PREFIX, "core.command.shadowfilter.list.empty");
                 return;
             }
-
-            Component message = Translations.component("core.command.shadowfilter.list.header").color(NamedTextColor.GREEN);
-            List<String> sortedWords = new ArrayList<>(filteredWords);
-            sortedWords.sort(String::compareTo);
-
-            for (String word : sortedWords) {
-                message = message.appendNewline().append(Component.text("- ", NamedTextColor.GRAY))
-                        .append(Component.text(word, NamedTextColor.YELLOW));
-            }
-
-            UtilMessage.message(player, "core.prefix.command", message);
+            UtilMessage.message(sender, ChatFilterCommand.PREFIX,
+                    ChatFilterCommand.wordList("core.command.shadowfilter.list.header", filteredWords));
         }
     }
 
     @Singleton
-    @SubCommand(ShadowFilterCommand.class)
-    public static class ShadowFilterReloadCommand extends Command {
+    @BrigadierSubCommand(ShadowFilterCommand.class)
+    public static class ShadowFilterReloadCommand extends BrigadierCommand {
+
         private final ShadowChatFilterManager filterManager;
 
         @Inject
-        public ShadowFilterReloadCommand(ShadowChatFilterManager filterManager) {
+        public ShadowFilterReloadCommand(ClientManager clientManager, ShadowChatFilterManager filterManager) {
+            super(clientManager, "reload", "core.command.shadow-filter-reload.description");
             this.filterManager = filterManager;
+            anySender(this::run);
         }
 
-        @Override
-        public String getName() {
-            return "reload";
-        }
-
-        @Override
-        public String getDescription() {
-        return "core.command.shadow-filter-reload.description";
-    }
-
-        @Override
-        public void execute(Player player, Client client, String... args) {
+        private void run(CommandInput input) {
             filterManager.loadFilteredWords();
-            UtilMessage.message(player, "core.prefix.command", "core.command.shadowfilter.reload.done");
+            UtilMessage.message(input.sender(), ChatFilterCommand.PREFIX, "core.command.shadowfilter.reload.done");
         }
     }
 }

@@ -2,9 +2,13 @@ package me.mykindos.betterpvp.core.client.stats.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.StatConcurrentHashMap;
 import me.mykindos.betterpvp.core.client.stats.StatFilterType;
@@ -17,8 +21,8 @@ import me.mykindos.betterpvp.core.client.stats.impl.dungeons.DungeonNativeStat;
 import me.mykindos.betterpvp.core.client.stats.impl.dungeons.DungeonWrapperStat;
 import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapNativeStat;
 import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapWrapperStat;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.IConsoleCommand;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
@@ -27,10 +31,6 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
 
 /**
  * Dev profiling command that seeds a player's in-memory stat map with a large, realistic dataset.
@@ -49,7 +49,19 @@ import java.util.List;
  * for spark profiling without spending the profiling budget on achievement / stat update events during seeding.
  */
 @Singleton
-public class ProfileStatsCommand extends Command implements IConsoleCommand {
+public class ProfileStatsCommand extends BrigadierCommand {
+
+    // A player name, "all", or a multiplier for the executor alone
+    private final CommandArgument<String> target = CommandArgument.of("target", StringArgumentType::word)
+            .suggestsWith((context, builder) -> {
+                builder.suggest("all");
+                Bukkit.getOnlinePlayers().stream()
+                        .map(Player::getName)
+                        .filter(name -> name.toLowerCase().startsWith(builder.getRemainingLowerCase()))
+                        .forEach(builder::suggest);
+                return builder.buildFuture();
+            });
+    private final CommandArgument<Integer> multiplier = CommandArgument.of("multiplier", () -> IntegerArgumentType.integer(1, 50));
 
     private static final int SEASON_COUNT = 5;
     private static final int REALMS_PER_SEASON = 3;
@@ -73,43 +85,15 @@ public class ProfileStatsCommand extends Command implements IConsoleCommand {
             GameTeamMapNativeStat.Action.WIN
     };
 
-    private final ClientManager clientManager;
-
     @Inject
     public ProfileStatsCommand(ClientManager clientManager) {
-        this.clientManager = clientManager;
-        aliases.add("seedprofilestats");
-        aliases.add("profilestatsload");
-    }
-
-    @Override
-    public String getName() {
-        return "profilestats";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.profile-stats.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        executeInternal(player, args);
-    }
-
-    @Override
-    public void execute(CommandSender sender, String[] args) {
-        executeInternal(sender, args);
-    }
-
-    @Override
-    public Rank getRequiredRank() {
-        return Rank.DEVELOPER;
-    }
-
-    @Override
-    public String getArgumentType(int argCount) {
-        return argCount == 1 ? ArgumentType.PLAYER.name() : ArgumentType.NONE.name();
+        super(clientManager, "profilestats", "core.command.profile-stats.description");
+        getAliases().add("seedprofilestats");
+        getAliases().add("profilestatsload");
+        anySender(input -> executeInternal(input.sender(), new String[0]));
+        anySender(input -> executeInternal(input.sender(), new String[]{input.get(target)}), target);
+        anySender(input -> executeInternal(input.sender(), new String[]{input.get(target),
+                String.valueOf(input.get(multiplier))}), target, multiplier);
     }
 
     private void executeInternal(CommandSender sender, String[] args) {
@@ -415,7 +399,4 @@ public class ProfileStatsCommand extends Command implements IConsoleCommand {
     private record ParsedArgs(List<Player> targets, int multiplier) {
     }
 }
-
-
-
 

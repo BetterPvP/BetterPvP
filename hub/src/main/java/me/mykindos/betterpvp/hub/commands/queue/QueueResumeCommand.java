@@ -2,59 +2,45 @@ package me.mykindos.betterpvp.hub.commands.queue;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.client.Rank;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.orchestration.api.OrchestrationGateway;
 import me.mykindos.betterpvp.orchestration.model.QueueState;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
+import org.bukkit.command.CommandSender;
 
+/**
+ * {@code /queue resume <server>} lets a paused server admit players from its queue again.
+ */
 @Singleton
-@SubCommand(QueueCommand.class)
-public class QueueResumeCommand extends Command {
+@BrigadierSubCommand(QueueCommand.class)
+public class QueueResumeCommand extends BrigadierCommand {
+
+    private final CommandArgument<String> server = CommandArgument.of("server", StringArgumentType::word);
 
     private final OrchestrationGateway orchestrationGateway;
 
     @Inject
-    public QueueResumeCommand(OrchestrationGateway orchestrationGateway) {
+    public QueueResumeCommand(ClientManager clientManager, OrchestrationGateway orchestrationGateway) {
+        super(clientManager, "resume", "hub.command.queue-resume.description");
         this.orchestrationGateway = orchestrationGateway;
+        anySender(input -> setState(input.sender(), input.get(server)), server);
     }
 
-    @Override
-    public String getName() {
-        return "resume";
-    }
-
-    @Override
-    public String getDescription() {
-        return "hub.command.queue-resume.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        if (args.length < 1) {
-            UtilMessage.message(player, "core.prefix.queue", "hub.queue.resume.usage");
-            return;
-        }
-
-        final String serverName = args[0];
+    private void setState(CommandSender sender, String serverName) {
         try {
             orchestrationGateway.setQueueState(QueueCommandSupport.buildTarget(serverName), QueueState.OPEN).join();
-            UtilMessage.message(player, "core.prefix.queue", "hub.queue.state-set",
+            UtilMessage.message(sender, "core.prefix.queue", "hub.queue.state-set",
                     Component.text(serverName, NamedTextColor.YELLOW),
                     Component.text(QueueState.OPEN.name(), NamedTextColor.YELLOW));
         } catch (Exception ex) {
             QueueCommandSupport.logCommandFailure("update queue state for " + serverName + " to OPEN", ex);
-            UtilMessage.message(player, "core.prefix.queue", "hub.queue.state-set.failed");
+            UtilMessage.message(sender, "core.prefix.queue", "hub.queue.state-set.failed");
         }
-    }
-
-    @Override
-    public Rank getRequiredRank() {
-        return Rank.ADMIN;
     }
 }

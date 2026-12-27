@@ -1,59 +1,45 @@
 package me.mykindos.betterpvp.core.command.commands.qol;
 
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.framework.annotations.WithReflection;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
+import io.papermc.paper.command.brigadier.argument.resolvers.FinePositionResolver;
+import io.papermc.paper.math.FinePosition;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
+/**
+ * Teleports the executor to coordinates, where {@code ~} is relative to where they stand.
+ */
 @Singleton
-public class TeleportPositionCommand extends Command {
+public class TeleportPositionCommand extends BrigadierCommand {
 
-    private static final String TELEPORT_PREFIX = "core.prefix.teleport";
+    private final CommandArgument<FinePositionResolver> position = CommandArgument.of("position", ArgumentTypes::finePosition);
 
-    @WithReflection
-    public TeleportPositionCommand() {
-        aliases.add("tppos");
+    @Inject
+    public TeleportPositionCommand(ClientManager clientManager) {
+        super(clientManager, "teleportposition", "core.command.teleport-position.description");
+        getAliases().add("tppos");
+        playerOnly(this::run, position);
     }
 
-    @Override
-    public String getName() {
-        return "teleportposition";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.teleport-position.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        if (args.length == 3) {
-            Location location = UtilLocation.getTeleportLocation(player.getLocation(), args);
-            player.teleport(location);
-            UtilMessage.message(player, TELEPORT_PREFIX, "core.command.teleportposition.success",
-                    Component.text(location.getX(), NamedTextColor.GREEN),
-                    Component.text(location.getY(), NamedTextColor.GREEN),
-                    Component.text(location.getZ(), NamedTextColor.GREEN));
-        } else {
-            UtilMessage.message(player, TELEPORT_PREFIX, "core.command.teleportposition.usage");
-        }
-    }
-
-    @Override
-    public String getArgumentType(int arg) {
-        ArgumentType argType = switch (arg) {
-            case 1 -> ArgumentType.POSITION_X;
-            case 2 -> ArgumentType.POSITION_Y;
-            case 3 -> ArgumentType.POSITION_Z;
-            default -> ArgumentType.NONE;
-        };
-
-        return argType.name();
+    private void run(PlayerInput input) throws CommandSyntaxException {
+        final Player player = input.player();
+        final FinePosition position = input.get(this.position)
+                .resolve(input.context().getSource());
+        final Location location = player.getLocation().set(position.x(), position.y(), position.z());
+        player.teleport(location);
+        UtilMessage.message(player, "core.prefix.teleport", "core.command.teleportposition.success",
+                Component.text(location.getX(), NamedTextColor.GREEN),
+                Component.text(location.getY(), NamedTextColor.GREEN),
+                Component.text(location.getZ(), NamedTextColor.GREEN));
     }
 }

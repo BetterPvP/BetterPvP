@@ -1,66 +1,45 @@
 package me.mykindos.betterpvp.core.command.commands.admin.zone;
 
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.SubCommand;
+import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
+import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import me.mykindos.betterpvp.core.world.zone.Zone;
-import org.bukkit.entity.Player;
+import me.mykindos.betterpvp.core.world.zone.ZoneManager;
+import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.command.CommandSender;
 
 /**
- * {@code /zone discovery remove <player> <zoneKey>} — removes a single discovery so re-entering the zone re-triggers
- * the notification.
+ * {@code /zone discovery remove <player> <zoneKey>} removes one discovery, so re-entering the zone notifies again.
  */
 @Singleton
-@SubCommand(ZoneDiscoverySubCommand.class)
+@BrigadierSubCommand(ZoneDiscoverySubCommand.class)
 public class ZoneDiscoveryRemoveSubCommand extends AbstractZoneDiscoverySubCommand {
 
-    @Override
-    public String getName() {
-        return "remove";
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
+    private final CommandArgument<Key> zone = zoneArgument();
+
+    @Inject
+    public ZoneDiscoveryRemoveSubCommand(ClientManager clientManager, ZoneDiscoveryService discoveryService, ZoneManager zoneManager, Core core) {
+        super(clientManager, "remove", "core.command.zone.discovery.remove.description", discoveryService, zoneManager, core);
+        anySender(this::run, target, zone);
     }
 
-    @Override
-    public String getDescription() {
-        return "Remove a single zone discovery from a player";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        final String[] stripped = stripName(args);
-        if (stripped.length < 2) {
-            UtilMessage.message(player, "Zones", "<yellow>Usage:</yellow> /zone discovery remove <player> <zoneKey>");
-            return;
-        }
-
-        final String targetName = stripped[0];
-        final Zone zone = resolveZone(stripped[1]);
-        if (zone == null) {
-            UtilMessage.message(player, "Zones", "<red>Unknown zone <yellow>%s</yellow>.", stripped[1]);
-            return;
-        }
-
-        clientManager.search(player).offline(targetName).thenAccept(result -> {
-            if (result.isEmpty()) {
-                UtilServer.runTask(core, () -> UtilMessage.message(player, "Zones", "<red>Player <yellow>%s</yellow> was not found.", targetName));
-                return;
-            }
-            final Client target = result.get();
-            discoveryService.remove(target, zone).thenRun(() -> UtilServer.runTask(core, () ->
-                    UtilMessage.message(player, "Zones", "<green>Removed</green> discovery <white>%s</white> from <yellow>%s</yellow>.",
-                            zone.getKey().asString(), target.getName())));
-        });
-    }
-
-    @Override
-    public String getArgumentType(int argCount) {
-        if (argCount == 1) {
-            return ArgumentType.PLAYER.name();
-        }
-        if (argCount == 2) {
-            return zoneArgType();
-        }
-        return ArgumentType.NONE.name();
+    private void run(CommandInput input) {
+        final CommandSender sender = input.sender();
+        zone(sender, input.get(this.zone)).ifPresent(zone ->
+                withPlayer(sender, input.get(this.target), target ->
+                        discoveryService.remove(target, zone).thenRun(() -> UtilServer.runTask(core, () ->
+                                UtilMessage.message(sender, "core.prefix.zones", "core.command.zone.discovery.removed",
+                                        Component.text(zone.getKey().asString(), NamedTextColor.WHITE),
+                                        Component.text(target.getName(), NamedTextColor.YELLOW))))));
     }
 }

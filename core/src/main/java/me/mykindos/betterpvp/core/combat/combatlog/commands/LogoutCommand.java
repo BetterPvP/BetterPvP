@@ -1,29 +1,34 @@
 package me.mykindos.betterpvp.core.combat.combatlog.commands;
 
-import me.mykindos.betterpvp.core.client.Client;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.combatlog.events.PlayerCombatLogEvent;
-import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 
-public class LogoutCommand extends Command {
-    @Override
-    public String getName() {
-        return "logout";
+/**
+ * Tells the executor whether logging out now would leave a combat log behind.
+ */
+@Singleton
+public class LogoutCommand extends BrigadierCommand {
+
+    @Inject
+    public LogoutCommand(ClientManager clientManager) {
+        super(clientManager, "logout", "core.command.logout.description");
+        playerOnly(this::run);
     }
 
-    @Override
-    public String getDescription() {
-        return "core.command.logout.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        PlayerCombatLogEvent event = UtilServer.callEvent(new PlayerCombatLogEvent(client, player));
-        String result = event.isSafe() ? "safe" : "unsafe";
+    private void run(PlayerInput input) {
+        final Player player = input.player();
+        final PlayerCombatLogEvent event = UtilServer.callEvent(new PlayerCombatLogEvent(input.client(), player));
         UtilMessage.message(player, "core.prefix.logout", "core.command.logout.status",
-                me.mykindos.betterpvp.core.locale.Translations.component("core.command.logout." + result)
-                        .color(event.isSafe() ? net.kyori.adventure.text.format.NamedTextColor.GREEN : net.kyori.adventure.text.format.NamedTextColor.RED));
+                Translations.component(event.isSafe() ? "core.command.logout.safe" : "core.command.logout.unsafe")
+                        .color(event.isSafe() ? NamedTextColor.GREEN : NamedTextColor.RED));
     }
 }

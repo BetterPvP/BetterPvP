@@ -2,59 +2,41 @@ package me.mykindos.betterpvp.core.client.offlinemessages.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.utilities.UtilTime;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 
-import java.util.Arrays;
-
 @Singleton
-public class AdminOfflineMessagesCommand extends Command {
+public class AdminOfflineMessagesCommand extends BrigadierCommand {
+
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
 
     private final OfflineMessagesHandler offlineMessagesHandler;
-    private final ClientManager clientManager;
 
     @Inject
-    public AdminOfflineMessagesCommand(OfflineMessagesHandler offlineMessagesHandler, ClientManager clientManager) {
+    public AdminOfflineMessagesCommand(ClientManager clientManager, OfflineMessagesHandler offlineMessagesHandler) {
+        super(clientManager, "adminofflinemessages", "core.command.admin-offline-messages.description");
         this.offlineMessagesHandler = offlineMessagesHandler;
-        this.clientManager = clientManager;
+        playerOnly(input -> showMessages(input.player(), input.get(target), OfflineMessagesCommand.period(input)),
+                target, OfflineMessagesCommand.NUMBER, OfflineMessagesCommand.UNIT);
     }
 
-    @Override
-    public String getName() {
-        return "adminofflinemessages";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.admin-offline-messages.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        if (args.length < 3) {
-            UtilMessage.message(player, "core.prefix.offlinemessages", "core.command.offlinemessages.admin.usage");
-            return;
-        }
-
-        clientManager.search().offline(args[0]).thenAcceptAsync((targetOptional) -> {
+    private void showMessages(Player player, String targetName, long period) {
+        clientManager.search().offline(targetName).thenAcceptAsync((targetOptional) -> {
             if (targetOptional.isEmpty()) {
                 UtilMessage.message(player, "core.prefix.core", "core.command.balance.player_not_found",
-                        net.kyori.adventure.text.Component.text(args[0], net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+                        Component.text(targetName, NamedTextColor.YELLOW));
                 return;
             }
-            Client target = targetOptional.get();
-            offlineMessagesHandler.showMenuForMessagesForClientAfterTime(player, target, UtilTime.parseTimeString(Arrays.copyOfRange(args, 1, 3)));
+            offlineMessagesHandler.showMenuForMessagesForClientAfterTime(player, targetOptional.get(), period);
         });
 
     }
 
-    @Override
-    public String getArgumentType(int argCount) {
-        return argCount == 1 ? ArgumentType.PLAYER.name() : ArgumentType.NONE.name();
-    }
 }

@@ -2,8 +2,9 @@ package me.mykindos.betterpvp.progression.booster.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.progression.booster.BoosterManager;
@@ -11,36 +12,29 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 
+/**
+ * Shows how long the executor's profession experience booster has left.
+ */
 @Singleton
-public class BoosterCommand extends Command {
+public class BoosterCommand extends BrigadierCommand {
 
     private final BoosterManager boosterManager;
 
     @Inject
-    public BoosterCommand(BoosterManager boosterManager) {
+    public BoosterCommand(ClientManager clientManager, BoosterManager boosterManager) {
+        super(clientManager, "booster", "progression.command.booster.description");
         this.boosterManager = boosterManager;
-        setEnabled(true);
+        playerOnly(this::run);
     }
 
-    @Override
-    public String getName() {
-        return "booster";
-    }
-
-    @Override
-    public String getDescription() {
-        return "progression.command.booster.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String[] args) {
-        long remaining = boosterManager.getRemainingTime(player.getUniqueId());
+    private void run(PlayerInput input) {
+        final Player player = input.player();
+        final long remaining = boosterManager.getRemainingTime(player.getUniqueId());
         if (remaining <= 0) {
             UtilMessage.message(player, "core.prefix.booster", "progression.booster.none-active");
-            return;
+        } else {
+            UtilMessage.message(player, "core.prefix.booster", "progression.booster.remaining",
+                    Component.text(UtilTime.getTime(remaining, 1), NamedTextColor.GREEN));
         }
-
-        UtilMessage.message(player, "core.prefix.booster", "progression.booster.remaining",
-                Component.text(UtilTime.getTime(remaining, 1), NamedTextColor.GREEN));
     }
 }

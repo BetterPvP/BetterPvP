@@ -638,53 +638,6 @@ public class UtilLocation {
     }
 
     /**
-     * Calculates a new teleportation location based on the initial location and the provided coordinates.
-     * The coordinates can be absolute or relative, using the `~` symbol for relative values.
-     *
-     * @param initialLocation the reference location from which calculations are based
-     * @param coordinates     a string array of size 3 (x, y, z), where each value can be an absolute number
-     *                        or a relative offset prefixed with `~`
-     * @return the calculated Location object based on the provided coordinates. If invalid coordinates
-     * are provided, the world spawn location is used as a fallback.
-     */
-    public static Location getTeleportLocation(Location initialLocation, String[] coordinates) {
-        double x = 0, y = 0, z = 0;
-        Location location = initialLocation.getWorld().getSpawnLocation();
-        if (coordinates.length >= 3) {
-            if (coordinates[0].startsWith("~")) {
-                coordinates[0] = coordinates[0].substring(1);
-                x = initialLocation.getX();
-            }
-            try {
-                x += Double.parseDouble(coordinates[0]);
-            } catch (NumberFormatException e) {
-                x += 0;
-            }
-            if (coordinates[1].startsWith("~")) {
-                coordinates[1] = coordinates[1].substring(1);
-                y = initialLocation.getY();
-            }
-            try {
-                y += Double.parseDouble(coordinates[1]);
-            } catch (NumberFormatException e) {
-                y += 0;
-            }
-
-            if (coordinates[2].startsWith("~")) {
-                coordinates[2] = coordinates[2].substring(1);
-                z = initialLocation.getZ();
-            }
-            try {
-                z += Double.parseDouble(coordinates[2]);
-            } catch (NumberFormatException e) {
-                z += 0;
-            }
-            location.set(x, y, z);
-        }
-        return location;
-    }
-
-    /**
      * Finds all entities within a certain radius of the specified location.
      *
      * @param location the central location from which to search for nearby entities

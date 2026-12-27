@@ -2,65 +2,50 @@ package me.mykindos.betterpvp.core.loot.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.loot.LootTable;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.menu.LootTableMenu;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
-import java.util.List;
-
+/**
+ * {@code /loot <table>} opens a loaded loot table's contents.
+ */
 @Singleton
 @CustomLog
-public class LootCommand extends Command {
+public class LootCommand extends BrigadierCommand {
+
+    private final CommandArgument<String> table;
 
     private final LootTableRegistry lootTableRegistry;
 
     @Inject
-    private LootCommand(LootTableRegistry lootTableRegistry) {
+    public LootCommand(ClientManager clientManager, LootTableRegistry lootTableRegistry) {
+        super(clientManager, "loot", "core.command.loot.description");
         this.lootTableRegistry = lootTableRegistry;
-        this.aliases.add("droptable");
-        this.aliases.add("loottable");
+        getAliases().add("droptable");
+        getAliases().add("loottable");
+        // Loot table ids are namespaced keys, so a single word cannot hold them
+        this.table = CommandArgument.of("table", StringArgumentType::greedyString)
+                .suggests(source -> lootTableRegistry.getLoaded().keySet().stream());
+        playerOnly(this::run, table);
     }
 
-    @Override
-    public String getName() {
-        return "loot";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.loot.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        if(args.length == 0) {
-            UtilMessage.message(player, "core.prefix.command", "core.command.loot.usage");
-            return;
-        }
-
-        LootTable table = lootTableRegistry.getLoaded().get(args[0]);
+    private void run(PlayerInput input) {
+        final Player player = input.player();
+        final String id = input.get(this.table);
+        final LootTable table = lootTableRegistry.getLoaded().get(id);
         if (table == null) {
             UtilMessage.message(player, "core.prefix.command", "core.command.loot.not_found");
             return;
         }
-
-        log.info("{} opened the loot table for {}", player.getName(), args[0]).submit();
+        log.info("{} opened the loot table for {}", player.getName(), id).submit();
         new LootTableMenu(table, null).show(player);
-    }
-
-    @Override
-    public List<String> processTabComplete(CommandSender sender, String[] args) {
-        if (args.length == 1) {
-            return new ArrayList<>(lootTableRegistry.getLoaded().keySet().stream().filter(s -> s.toLowerCase().startsWith(args[0].toLowerCase())).toList());
-        } else {
-            return super.processTabComplete(sender, args);
-        }
     }
 }

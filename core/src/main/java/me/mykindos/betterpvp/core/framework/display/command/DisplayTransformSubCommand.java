@@ -2,32 +2,21 @@ package me.mykindos.betterpvp.core.framework.display.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
-import me.mykindos.betterpvp.core.framework.display.DisplayEditorManager;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import org.bukkit.entity.Player;
 
+/**
+ * {@code /display transform} groups {@code rotate}, {@code scale} and {@code translate}.
+ */
 @Singleton
-@SubCommand(DisplayCommand.class)
-public class DisplayTransformSubCommand extends Command {
+@BrigadierSubCommand(DisplayCommand.class)
+public class DisplayTransformSubCommand extends BrigadierCommand {
 
     @Inject
-    private DisplayEditorManager displayEditorManager;
-
-    @Override
-    public String getName() {
-        return "transform";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.display-transform.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        UtilMessage.message(player, "core.prefix.display", "core.display.transform.usage");
+    public DisplayTransformSubCommand(ClientManager clientManager) {
+        super(clientManager, "transform", "core.command.display-transform.description");
+        anySender(input -> UtilMessage.message(input.sender(), "core.prefix.display", "core.display.transform.usage"));
     }
 }

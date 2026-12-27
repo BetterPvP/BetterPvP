@@ -2,88 +2,60 @@ package me.mykindos.betterpvp.core.command.commands.admin;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.IConsoleCommand;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
+import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+/**
+ * Freezes a player in place, or unfreezes them if they are already frozen, and tells staff.
+ */
 @Singleton
-public class FreezeCommand extends Command implements IConsoleCommand {
+public class FreezeCommand extends BrigadierCommand {
 
-    private final ClientManager clientManager;
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
+
     private final EffectManager effectManager;
 
     @Inject
     public FreezeCommand(ClientManager clientManager, EffectManager effectManager) {
-        this.clientManager = clientManager;
+        super(clientManager, "freeze", "core.command.freeze.description");
         this.effectManager = effectManager;
-        this.aliases.add("unfreeze");
+        getAliases().add("unfreeze");
+        anySender(this::run, target);
     }
 
-    @Override
-    public String getName() {
-        return "freeze";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.freeze.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        execute(player, args);
-    }
-
-    @Override
-    public void execute(CommandSender sender, String[] args) {
-
-        if (args.length < 1) {
-            UtilMessage.message(sender, "core.prefix.freeze", "core.command.freeze.usage");
-            return;
-        }
-
-        Player target = Bukkit.getPlayer(args[0]);
+    private void run(CommandInput input) {
+        final CommandSender sender = input.sender();
+        final String targetName = input.get(this.target);
+        final Player target = Bukkit.getPlayer(targetName);
         if (target == null) {
-            UtilMessage.message(sender, "core.prefix.freeze", "core.command.freeze.target_not_found", args[0]);
+            UtilMessage.message(sender, "core.prefix.freeze", "core.command.freeze.target_not_found", targetName);
             return;
         }
-
-        if (effectManager.hasEffect(target, EffectTypes.FROZEN)) {
+        final boolean unfreeze = effectManager.hasEffect(target, EffectTypes.FROZEN);
+        if (unfreeze) {
             UtilMessage.message(target, "core.prefix.freeze", "core.command.freeze.unfrozen_target");
-
             effectManager.removeEffect(target, EffectTypes.FROZEN);
-            clientManager.sendMessageToRank("core.prefix.freeze",
-                    me.mykindos.betterpvp.core.locale.Translations.component("core.command.freeze.unfrozen_staff",
-                            net.kyori.adventure.text.Component.text(sender.getName(), net.kyori.adventure.text.format.NamedTextColor.YELLOW),
-                            net.kyori.adventure.text.Component.text(target.getName(), net.kyori.adventure.text.format.NamedTextColor.YELLOW)),
-                    Rank.TRIAL_MOD);
         } else {
             UtilMessage.message(target, "core.prefix.freeze", "core.command.freeze.frozen_target");
-
             effectManager.addEffect(target, null, EffectTypes.FROZEN, "Freeze", 1, 1000, true, true);
-            clientManager.sendMessageToRank("core.prefix.freeze",
-                    me.mykindos.betterpvp.core.locale.Translations.component("core.command.freeze.frozen_staff",
-                            net.kyori.adventure.text.Component.text(sender.getName(), net.kyori.adventure.text.format.NamedTextColor.YELLOW),
-                            net.kyori.adventure.text.Component.text(target.getName(), net.kyori.adventure.text.format.NamedTextColor.YELLOW)),
-                    Rank.TRIAL_MOD);
         }
-
+        clientManager.sendMessageToRank("core.prefix.freeze",
+                Translations.component(unfreeze ? "core.command.freeze.unfrozen_staff" : "core.command.freeze.frozen_staff",
+                        Component.text(sender.getName(), NamedTextColor.YELLOW),
+                        Component.text(target.getName(), NamedTextColor.YELLOW)),
+                Rank.TRIAL_MOD);
     }
-
-    @Override
-    public String getArgumentType(int argCount) {
-        if(argCount == 1){
-            return ArgumentType.PLAYER.name();
-        }
-        return ArgumentType.NONE.name();
-    }
-
 }

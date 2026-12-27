@@ -2,93 +2,60 @@ package me.mykindos.betterpvp.core.framework.display.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.Arrays;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.framework.display.DisplayEditorManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.BlockDisplay;
-import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-
+/**
+ * {@code /display summon block <material>} spawns a block display where the executor stands and selects it.
+ */
 @Singleton
-@SubCommand(DisplayCommand.class)
-public class DisplaySummonSubCommand extends Command {
+@BrigadierSubCommand(DisplayCommand.class)
+public class DisplaySummonSubCommand extends BrigadierCommand {
+
+    private final CommandArgument<String> block = CommandArgument.of("block", StringArgumentType::word)
+            .suggests(source -> Arrays.stream(Material.values())
+                    .filter(Material::isBlock)
+                    .map(material -> material.getKey().getKey()));
+
+    private final DisplayEditorManager displayEditorManager;
 
     @Inject
-    private DisplayEditorManager displayEditorManager;
-
-    @Override
-    public String getName() {
-        return "summon";
+    public DisplaySummonSubCommand(ClientManager clientManager, DisplayEditorManager displayEditorManager) {
+        super(clientManager, "summon", "core.command.display-summon.description");
+        this.displayEditorManager = displayEditorManager;
+        anySender(input -> UtilMessage.message(input.sender(), "core.prefix.display", "core.display.summon.usage"));
+        anySender(input -> UtilMessage.message(input.sender(), "core.prefix.display", "core.display.summon.block_usage"),
+                literal("block"));
+        playerOnly(this::summonBlock, literal("block"), block);
     }
 
-    @Override
-    public String getDescription() {
-        return "core.command.display-summon.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        if (args.length == 0) {
-            UtilMessage.message(player, "core.prefix.display", "core.display.summon.usage");
+    private void summonBlock(PlayerInput input) {
+        final Player player = input.player();
+        final String blockName = input.get(block);
+        final Material material = Material.matchMaterial(blockName);
+        if (material == null) {
+            UtilMessage.message(player, "core.prefix.display", "core.display.summon.invalid_block", Component.text(blockName));
             return;
         }
-
-        Display display;
         final Location location = player.getLocation();
         location.setYaw(0);
         location.setPitch(0);
-        switch (args[0].toLowerCase()) {
-            case "block" -> {
-                if (args.length < 2) {
-                    UtilMessage.message(player, "core.prefix.display", "core.display.summon.block_usage");
-                    return;
-                }
-                Material material = Material.matchMaterial(args[1]);
-                if (material == null) {
-                    UtilMessage.message(player, "core.prefix.display", "core.display.summon.invalid_block",
-                            Component.text(args[1]));
-                    return;
-                }
-                display = player.getWorld().spawn(location, BlockDisplay.class);
-                ((BlockDisplay) display).setBlock(Bukkit.createBlockData(material));
-            }
-            default -> {
-                UtilMessage.message(player, "core.prefix.display", "core.display.summon.invalid_type",
-                        Component.text(args[0]));
-                return;
-            }
-        }
-
-        // tag
+        final BlockDisplay display = player.getWorld().spawn(location, BlockDisplay.class);
+        display.setBlock(Bukkit.createBlockData(material));
         displayEditorManager.selectDisplay(player, display);
         UtilMessage.message(player, "core.prefix.display", "core.display.summon.success");
-    }
-
-    @Override
-    public List<String> processTabComplete(CommandSender sender, String[] args) {
-        if (args.length == 1) {
-            return List.of("block");
-        } else if (args.length >= 2) {
-            switch (args[1].toLowerCase()) {
-                case "block":
-                    return List.of(Arrays.stream(Material.values()).map(Material::translationKey).toArray(String[]::new));
-                case "item":
-                case "billboard":
-                default:
-                    return Collections.emptyList();
-            }
-        }
-        return Collections.emptyList();
     }
 }

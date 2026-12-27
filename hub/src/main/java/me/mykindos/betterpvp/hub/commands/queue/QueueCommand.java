@@ -2,59 +2,37 @@ package me.mykindos.betterpvp.hub.commands.queue;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.client.Rank;
-import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.hub.feature.queue.HubQueueStatusRegistry;
 import me.mykindos.betterpvp.orchestration.model.QueueStatusUpdate;
 import org.bukkit.entity.Player;
 
+/**
+ * Shows the executor's place in the queue they are in. Its subcommands leave the queue and manage server queues.
+ */
 @Singleton
-public class QueueCommand extends Command {
+public class QueueCommand extends BrigadierCommand {
 
     private final HubQueueStatusRegistry queueStatusRegistry;
 
     @Inject
-    public QueueCommand(HubQueueStatusRegistry queueStatusRegistry) {
+    public QueueCommand(ClientManager clientManager, HubQueueStatusRegistry queueStatusRegistry) {
+        super(clientManager, "queue", "hub.command.queue.description");
         this.queueStatusRegistry = queueStatusRegistry;
+        playerOnly(this::run);
     }
 
-    @Override
-    public String getName() {
-        return "queue";
-    }
-
-    @Override
-    public String getDescription() {
-        return "hub.command.queue.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        if (args.length > 0) {
-            UtilMessage.message(player, "core.prefix.queue", "hub.queue.usage-header");
-            UtilMessage.message(player, QueueCommandSupport.buildUsageMessage(client));
-            return;
-        }
-
+    private void run(PlayerInput input) {
+        final Player player = input.player();
         final QueueStatusUpdate status = queueStatusRegistry.getStatus(player.getUniqueId()).orElse(null);
         if (status == null) {
             UtilMessage.message(player, "core.prefix.queue", "hub.queue.not-queued-any");
             return;
         }
-
         UtilMessage.message(player, "core.prefix.queue", "hub.queue.status-header");
         UtilMessage.message(player, QueueCommandSupport.buildQueueMessage(status));
-    }
-
-    @Override
-    public Rank getRequiredRank() {
-        return Rank.PLAYER;
-    }
-
-    @Override
-    public String getArgumentType(int argCount) {
-        return argCount == 1 ? ArgumentType.SUBCOMMAND.name() : ArgumentType.NONE.name();
     }
 }

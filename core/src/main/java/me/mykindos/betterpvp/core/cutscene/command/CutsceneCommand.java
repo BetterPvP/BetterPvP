@@ -2,9 +2,15 @@ package me.mykindos.betterpvp.core.cutscene.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.client.Rank;
-import me.mykindos.betterpvp.core.command.Command;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.cutscene.Cutscene;
 import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
 import me.mykindos.betterpvp.core.cutscene.CutsceneRegistry;
@@ -12,14 +18,12 @@ import me.mykindos.betterpvp.core.cutscene.CutsceneValidator;
 import me.mykindos.betterpvp.core.cutscene.camera.Beat;
 import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
 import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import org.bukkit.command.CommandSender;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Authoring and debugging tools for cutscenes.
@@ -30,7 +34,13 @@ import java.util.Optional;
  * in front of you.
  */
 @Singleton
-public class CutsceneCommand extends Command {
+public class CutsceneCommand extends BrigadierCommand {
+
+    private final CommandArgument<String> id = idArgument(StringArgumentType::greedyString);
+    private final CommandArgument<String> quotedId = idArgument(StringArgumentType::string);
+    private final CommandArgument<String> beat;
+
+    private static final String PREFIX = "core.prefix.cutscene";
 
     private final CutsceneManager manager;
     private final CutsceneRegistry registry;
@@ -39,86 +49,98 @@ public class CutsceneCommand extends Command {
     private final CutsceneValidator validator;
 
     @Inject
-    private CutsceneCommand(CutsceneManager manager, CutsceneRegistry registry, CameraMarkers markers,
-                            CutsceneViewStore views, CutsceneValidator validator) {
+    public CutsceneCommand(ClientManager clientManager, CutsceneManager manager, CutsceneRegistry registry,
+                           CameraMarkers markers, CutsceneViewStore views, CutsceneValidator validator) {
+        super(clientManager, "cutscene", "core.command.cutscene.description");
         this.manager = manager;
         this.registry = registry;
         this.markers = markers;
         this.views = views;
         this.validator = validator;
+        this.beat = CommandArgument.of("beat", StringArgumentType::greedyString)
+                .suggestsWith((context, builder) -> {
+                    if (context.getSource().getExecutor() instanceof Player player) {
+                        registry.build(player, context.getArgument("id", String.class))
+                                .filter(Cutscene::hasCamera)
+                                .ifPresent(cutscene -> cutscene.getCamera().getBeats().stream()
+                                        .map(Beat::getId)
+                                        .filter(beat -> beat.toLowerCase().startsWith(builder.getRemainingLowerCase()))
+                                        .forEach(builder::suggest));
+                    }
+                    return builder.buildFuture();
+                });
+        anySender(input -> UtilMessage.message(input.sender(), PREFIX, "core.command.cutscene.usage"));
+        playerOnly(this::play, literal("play"), id);
+        playerOnly(this::from, literal("from"), quotedId, beat);
+        playerOnly(input -> listMarkers(input.player()), literal("markers"));
+        playerOnly(input -> list(input.player()), literal("list"));
+        playerOnly(this::stop, literal("stop"));
+        // Re-reads camera markers, for a builder who has just moved one and saved
+        playerOnly(this::reload, literal("reload"));
+        // Clears a cutscene from this player's history, so a seen-before skip policy treats it as new again
+        playerOnly(this::forget, literal("forget"), id);
+        playerOnly(input -> validate(input.player(), List.copyOf(registry.all())), literal("validate"));
+        playerOnly(input -> validate(input.player(), registry.get(input.get(id))
+                .map(List::of).orElseGet(List::of)), literal("validate"), id);
     }
 
-    @Override
-    public String getName() {
-        return "cutscene";
+    private void play(PlayerInput input) {
+        final String id = input.get(this.id);
+        final Player player = input.player();
+        if (!manager.start(player, id)) {
+            UtilMessage.message(player, PREFIX, "core.command.cutscene.play.failed", green(id));
+        }
     }
 
-    @Override
-    public String getDescription() {
-        return "Play, inspect and debug cutscenes";
-    }
-
-    @Override
-    public Rank getRequiredRank() {
-        return Rank.ADMIN;
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        if (args.length == 0) {
-            usage(player);
+    private void stop(PlayerInput input) {
+        final Player player = input.player();
+        if (!manager.isWatching(player)) {
+            UtilMessage.message(player, PREFIX, "core.command.cutscene.stop.not-watching");
             return;
         }
-
-        switch (args[0].toLowerCase()) {
-            case "play" -> play(player, args);
-            case "from" -> from(player, args);
-            case "markers" -> listMarkers(player);
-            case "list" -> list(player);
-            case "stop" -> stop(player);
-            case "reload" -> reload(player);
-            case "forget" -> forget(player, args);
-            case "validate" -> validate(player, args);
-            default -> usage(player);
-        }
+        manager.stop(player);
     }
 
-    private void usage(@NotNull Player player) {
-        UtilMessage.simpleMessage(player, "Cutscene",
-                "Usage: /cutscene <play|from|markers|list|stop|reload|forget|validate> [id] [beat]");
+    private void reload(PlayerInput input) {
+        final Player player = input.player();
+        markers.invalidate(player.getWorld());
+        UtilMessage.message(player, PREFIX, "core.command.cutscene.reload.done", green(player.getWorld().getName()));
     }
 
-    private void play(@NotNull Player player, String... args) {
-        if (args.length < 2) {
-            UtilMessage.simpleMessage(player, "Cutscene", "Usage: /cutscene play <id>");
-            return;
-        }
-        if (!manager.start(player, args[1])) {
-            UtilMessage.simpleMessage(player, "Cutscene", "Could not start <green>%s</green>.", args[1]);
-        }
+    private void forget(PlayerInput input) {
+        final String id = input.get(this.id);
+        final Player player = input.player();
+        views.forget(player.getUniqueId(), id);
+        UtilMessage.message(player, PREFIX, "core.command.cutscene.forget.done", green(id));
+    }
+
+    private CommandArgument<String> idArgument(Supplier<StringArgumentType> type) {
+        return CommandArgument.of("id", type)
+                .suggests(source -> registry.all().stream()
+                        .map(CutsceneRegistry.CutsceneScript::getId));
+    }
+
+    private static Component green(String text) {
+        return Component.text(text, NamedTextColor.GREEN);
     }
 
     /** Plays a cutscene from a named beat, so a shot deep in the timeline can be re-watched on its own. */
-    private void from(@NotNull Player player, String... args) {
-        if (args.length < 3) {
-            UtilMessage.simpleMessage(player, "Cutscene", "Usage: /cutscene from <id> <beat>");
-            return;
-        }
-
-        final Optional<Cutscene> built = registry.build(player, args[1]);
+    private void from(PlayerInput input) {
+        final Player player = input.player();
+        final String id = input.get(quotedId);
+        final String beat = input.get(this.beat);
+        final Optional<Cutscene> built = registry.build(player, id);
         if (built.isEmpty()) {
-            UtilMessage.simpleMessage(player, "Cutscene", "No cutscene called <green>%s</green>.", args[1]);
+            UtilMessage.message(player, PREFIX, "core.command.cutscene.not-found", green(id));
             return;
         }
-
         final Cutscene cutscene = built.get();
-        if (!cutscene.hasCamera() || cutscene.getCamera().indexOf(args[2]) < 0) {
-            UtilMessage.simpleMessage(player, "Cutscene", "<green>%s</green> has no beat called <green>%s</green>.",
-                    args[1], args[2]);
+        if (!cutscene.hasCamera() || cutscene.getCamera().indexOf(beat) < 0) {
+            UtilMessage.message(player, PREFIX, "core.command.cutscene.no-beat", green(id), green(beat));
             return;
         }
         if (manager.start(player, cutscene)) {
-            manager.jumpTo(player, args[2]);
+            manager.jumpTo(player, beat);
         }
     }
 
@@ -126,100 +148,53 @@ public class CutsceneCommand extends Command {
     private void listMarkers(@NotNull Player player) {
         final List<String> ids = new ArrayList<>(markers.ids(player.getWorld()));
         if (ids.isEmpty()) {
-            UtilMessage.simpleMessage(player, "Cutscene", "This world declares no <green>camera</green> markers.");
+            UtilMessage.message(player, PREFIX, "core.command.cutscene.markers.none");
             return;
         }
         ids.sort(String::compareTo);
-        UtilMessage.simpleMessage(player, "Cutscene", "<green>%s</green> camera marker(s) in this world:", ids.size());
+        UtilMessage.message(player, PREFIX, "core.command.cutscene.markers.header", green(String.valueOf(ids.size())));
         for (String id : ids) {
-            UtilMessage.simpleMessage(player, "Cutscene", " <gray>-</gray> <green>%s</green>", id);
+            UtilMessage.message(player, PREFIX, Component.text(" - ", NamedTextColor.GRAY).append(green(id)));
         }
     }
 
     private void list(@NotNull Player player) {
         if (registry.all().isEmpty()) {
-            UtilMessage.simpleMessage(player, "Cutscene", "Nothing has registered a cutscene.");
+            UtilMessage.message(player, PREFIX, "core.command.cutscene.list.none");
             return;
         }
         for (CutsceneRegistry.CutsceneScript script : registry.all()) {
-            final boolean seen = views.hasSeen(player.getUniqueId(), script.getId());
-            UtilMessage.simpleMessage(player, "Cutscene", "<green>%s</green> <gray>-</gray> %s %s",
-                    script.getId(), script.getDisplayName(), seen ? "<gray>(seen)</gray>" : "");
+            Component line = green(script.getId())
+                    .append(Component.text(" - ", NamedTextColor.GRAY))
+                    .append(Component.text(script.getDisplayName()));
+            if (views.hasSeen(player.getUniqueId(), script.getId())) {
+                line = line.appendSpace().append(Translations.component("core.command.cutscene.list.seen").color(NamedTextColor.GRAY));
+            }
+            UtilMessage.message(player, PREFIX, line);
         }
-    }
-
-    private void stop(@NotNull Player player) {
-        if (!manager.isWatching(player)) {
-            UtilMessage.simpleMessage(player, "Cutscene", "You are not watching anything.");
-            return;
-        }
-        manager.stop(player);
-    }
-
-    /** Re-reads camera markers, for a builder who has just moved one and saved. */
-    private void reload(@NotNull Player player) {
-        markers.invalidate(player.getWorld());
-        UtilMessage.simpleMessage(player, "Cutscene", "Re-read camera markers for <green>%s</green>.",
-                player.getWorld().getName());
-    }
-
-    /** Clears a cutscene from this player's history, so a seen-before skip policy treats it as new again. */
-    private void forget(@NotNull Player player, String... args) {
-        if (args.length < 2) {
-            UtilMessage.simpleMessage(player, "Cutscene", "Usage: /cutscene forget <id>");
-            return;
-        }
-        views.forget(player.getUniqueId(), args[1]);
-        UtilMessage.simpleMessage(player, "Cutscene", "<green>%s</green> will play as a first viewing again.", args[1]);
     }
 
     /**
-     * Checks one cutscene, or all of them, against this world - waits nothing announces, duplicate beat ids, and
-     * camera markers this world does not declare.
+     * Checks cutscenes against this world - waits nothing announces, duplicate beat ids, and camera markers this world
+     * does not declare.
      */
-    private void validate(@NotNull Player player, String... args) {
-        final List<CutsceneRegistry.CutsceneScript> scripts = args.length >= 2
-                ? registry.get(args[1]).map(List::of).orElseGet(List::of)
-                : List.copyOf(registry.all());
+    private void validate(@NotNull Player player, List<CutsceneRegistry.CutsceneScript> scripts) {
         if (scripts.isEmpty()) {
-            UtilMessage.simpleMessage(player, "Cutscene", "Nothing to validate.");
+            UtilMessage.message(player, PREFIX, "core.command.cutscene.validate.nothing");
             return;
         }
-
         int problems = 0;
         for (CutsceneRegistry.CutsceneScript script : scripts) {
             final List<String> issues = validator.validate(script.getFactory().apply(player), player.getWorld());
             problems += issues.size();
             for (String issue : issues) {
-                UtilMessage.simpleMessage(player, "Cutscene", "<red>%s</red> <gray>-</gray> %s", script.getId(), issue);
+                UtilMessage.message(player, PREFIX, Component.text(script.getId(), NamedTextColor.RED)
+                        .append(Component.text(" - ", NamedTextColor.GRAY))
+                        .append(Component.text(issue)));
             }
         }
         if (problems == 0) {
-            UtilMessage.simpleMessage(player, "Cutscene", "<green>%s</green> cutscene(s) check out in this world.",
-                    scripts.size());
+            UtilMessage.message(player, PREFIX, "core.command.cutscene.validate.ok", green(String.valueOf(scripts.size())));
         }
-    }
-
-    @Override
-    public List<String> processTabComplete(CommandSender sender, String[] args) {
-        if (args.length <= 1) {
-            return filter(List.of("play", "from", "markers", "list", "stop", "reload", "forget", "validate"), args);
-        }
-        if (args.length == 2) {
-            return filter(registry.all().stream().map(CutsceneRegistry.CutsceneScript::getId).toList(), args);
-        }
-        if (args.length == 3 && sender instanceof Player player) {
-            return filter(registry.build(player, args[1])
-                    .filter(Cutscene::hasCamera)
-                    .map(cutscene -> cutscene.getCamera().getBeats().stream()
-                            .map(Beat::getId).toList())
-                    .orElseGet(List::of), args);
-        }
-        return List.of();
-    }
-
-    private static List<String> filter(@NotNull List<String> candidates, String[] args) {
-        final String prefix = args[args.length - 1].toLowerCase();
-        return candidates.stream().filter(candidate -> candidate.toLowerCase().startsWith(prefix)).toList();
     }
 }

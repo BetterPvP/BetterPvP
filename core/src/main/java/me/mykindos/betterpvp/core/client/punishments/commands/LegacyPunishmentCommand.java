@@ -1,30 +1,16 @@
 package me.mykindos.betterpvp.core.client.punishments.commands;
 
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
-import org.bukkit.entity.Player;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
 
 @Singleton
-public class LegacyPunishmentCommand extends Command {
+public class LegacyPunishmentCommand extends BrigadierCommand {
 
-
-    public LegacyPunishmentCommand() {
-        aliases.add("lp");
-    }
-
-    @Override
-    public String getName() {
-        return "legacypunish";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.legacy-punishment.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        //base command
+    @Inject
+    public LegacyPunishmentCommand(ClientManager clientManager) {
+        super(clientManager, "legacypunish", "core.command.legacy-punishment.description");
+        getAliases().add("lp");
     }
 }

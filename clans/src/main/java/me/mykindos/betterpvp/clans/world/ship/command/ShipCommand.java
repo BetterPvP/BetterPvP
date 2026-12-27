@@ -1,41 +1,21 @@
 package me.mykindos.betterpvp.clans.world.ship.command;
 
+import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
 
 /**
  * Root {@code /ship} command for builder tooling on moored vessels. Holds {@code list}, {@code disable} and
- * {@code enable} — the way to see the dock underneath a hull without editing the map.
+ * {@code enable}, the way to see the dock underneath a hull without editing the map.
  */
 @Singleton
-public class ShipCommand extends Command {
+public class ShipCommand extends BrigadierCommand {
 
-    static final String PREFIX = "Ships";
-
-    @Override
-    public String getName() {
-        return "ship";
+    @Inject
+    public ShipCommand(ClientManager clientManager) {
+        super(clientManager, "ship", "clans.command.ship.description");
+        anySender(input -> UtilMessage.message(input.sender(), "clans.prefix.ships", "clans.command.ship.usage"));
     }
-
-    @Override
-    public String getDescription() {
-        return "Inspect and temporarily un-moor the ships in this world";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
-        UtilMessage.simpleMessage(player, PREFIX, Component.text("Usage: ", NamedTextColor.YELLOW)
-                .append(Component.text("/ship <list|disable|enable>")));
-    }
-
-    @Override
-    public String getArgumentType(int argCount) {
-        return argCount == 1 ? ArgumentType.SUBCOMMAND.name() : ArgumentType.NONE.name();
-    }
-
 }

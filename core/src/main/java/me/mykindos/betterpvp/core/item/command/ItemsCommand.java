@@ -2,39 +2,35 @@ package me.mykindos.betterpvp.core.item.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.menu.viewer.GuiItemViewer;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import org.bukkit.entity.Player;
 
+/**
+ * {@code /items} opens the item and recipe viewer.
+ */
 @Singleton
-public class ItemsCommand extends Command {
+public class ItemsCommand extends BrigadierCommand {
 
     private final ItemFactory itemFactory;
     private final RecipeRegistries recipeRegistries;
 
     @Inject
-    public ItemsCommand(ItemFactory itemFactory, RecipeRegistries recipeRegistries) {
+    public ItemsCommand(ClientManager clientManager, ItemFactory itemFactory, RecipeRegistries recipeRegistries) {
+        super(clientManager, "items", "core.command.items.description");
         this.itemFactory = itemFactory;
         this.recipeRegistries = recipeRegistries;
-        this.aliases.add("recipes");
-        this.aliases.add("recipe");
+        getAliases().add("recipes");
+        getAliases().add("recipe");
+        playerOnly(this::run);
     }
 
-    @Override
-    public String getName() {
-        return "items";
-    }
-
-    @Override
-    public String getDescription() {
-        return "core.command.items.description";
-    }
-
-    @Override
-    public void execute(Player player, Client client, String... args) {
+    private void run(PlayerInput input) {
+        final Player player = input.player();
         new GuiItemViewer(itemFactory, recipeRegistries).show(player);
     }
 }

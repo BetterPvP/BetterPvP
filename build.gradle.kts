@@ -77,14 +77,9 @@ subprojects {
           url =  uri("http://repo.mykindos.me:8081/repository/maven-public/")
             isAllowInsecureProtocol = true
         }
-        // Golem's API. One published to the local Maven folder comes first. A build of it that isn't released needs a login.
+        // Golem's API. One published to the local Maven folder comes first.
         exclusiveContent {
-            forRepositories(mavenLocal(), maven("https://repo.brauw.dev/releases"), maven("https://repo.brauw.dev/golem") {
-                credentials {
-                    username = providers.environmentVariable("REPO_BRAUW_READ_USER").orNull
-                    password = providers.environmentVariable("REPO_BRAUW_READ_PASSWORD").orNull
-                }
-            })
+            forRepositories(mavenLocal(), maven("https://repo.brauw.dev/releases"))
             filter { includeGroup("dev.brauw.golem") }
         }
         gradlePluginPortal()

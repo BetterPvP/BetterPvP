@@ -366,15 +366,6 @@ command:
     remove:
       enabled: true
       requiredRank: ADMIN
-  testmob:
-    enabled: true
-    requiredRank: ADMIN
-    spawn:
-      enabled: true
-      requiredRank: ADMIN
-    clear:
-      enabled: true
-      requiredRank: ADMIN
   offlinemessages:
     enabled: true
     requiredRank: PLAYER

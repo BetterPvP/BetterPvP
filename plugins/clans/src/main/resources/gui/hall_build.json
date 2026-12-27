@@ -76,13 +76,13 @@
           "repeat": "structure.more_costs",
           "as": "cost",
           "max": 1,
-          "layout": {"row": {"x": 55, "y": 108, "cell": [46, 16]}},
+          "layout": {"row": {"x": 60, "y": 108, "cell": [46, 16]}},
           "children": [
             {"icon": "{cost.icon}", "width": 16, "height": 16, "tooltip": "{structure.tip}"},
             {
               "when": "{cost.short}",
-              "then": [{"text": "{cost.amount}", "x": 20, "y": 5, "style": "armoury_error"}],
-              "else": [{"text": "{cost.amount}", "x": 20, "y": 5, "style": "armoury_text"}]
+              "then": [{"text": "{cost.amount}", "x": 17, "y": 5, "style": "armoury_error"}],
+              "else": [{"text": "{cost.amount}", "x": 17, "y": 5, "style": "armoury_text"}]
             }
           ]
         },

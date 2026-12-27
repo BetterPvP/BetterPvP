@@ -66,7 +66,8 @@ class HallScreenFilesTest {
         }
         fits(problems, texts, language, "clans.camp.hall.back", Resources.Font.UI, 72);
         fits(problems, texts, language, "clans.camp.hall.build.name", Resources.Font.UI, 82);
-        fits(problems, texts, language, "clans.camp.hall.build.minutes", Resources.Font.UI, 69);
+        // What is left before the third cost
+        fits(problems, texts, language, "clans.camp.hall.build.minutes", Resources.Font.UI, 31);
         for (String structure : List.of("workshop", "storehouse", "carpenter", "training_grounds", "fishery", "granary",
                 "mill", "tannery", "trade_post", "forge", "treasury", "armory", "banner_stand", "waystone", "war_table",
                 "auction_house", "watchtower", "shrine")) {

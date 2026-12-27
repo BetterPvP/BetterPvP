@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.clans.commands.arguments.exceptions.ClanArgumentExc
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandPart;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -43,8 +43,8 @@ public abstract class ClanBrigadierCommand extends BrigadierCommand {
      * Registers a form that only a player in a {@link Clan} can execute.
      * @see #playerOnly
      */
-    protected final void clanOnly(Runner<ClanInput> runner, CommandArgument<?>... arguments) {
-        form(context -> new ClanInput(context, clientManager, clanManager), runner, arguments);
+    protected final void clanOnly(Runner<ClanInput> runner, CommandPart... parts) {
+        form(context -> new ClanInput(context, clientManager, clanManager), runner, parts);
     }
 
     /**

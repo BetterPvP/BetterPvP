@@ -2,17 +2,13 @@ package me.mykindos.betterpvp.core.world.site.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.site.Party;
@@ -33,55 +29,32 @@ import org.jetbrains.annotations.Nullable;
 @BrigadierSubCommand(SiteCommand.class)
 public class SiteCreateSubCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> site;
+    private final CommandArgument<Long> owner = CommandArgument.of("owner", LongArgumentType::longArg);
+
     private final SiteRegistry registry;
     private final SiteInstances instances;
 
     @Inject
     public SiteCreateSubCommand(ClientManager clientManager, @NotNull SiteRegistry registry, @NotNull SiteInstances instances) {
-        super(clientManager);
+        super(clientManager, "create", "core.command.site.create.description");
         this.registry = registry;
         this.instances = instances;
+        this.site = CommandArgument.of("site", StringArgumentType::word)
+                .suggests(source -> registry.all().stream()
+                        .map(Site::getId));
+        playerOnly(input -> create(input, null), site);
+        playerOnly(input -> create(input, input.get(owner)), site, owner);
     }
 
-    @Override
-    public String getName() {
-        return "create";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Open an instance of a site";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.site.create.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("site", StringArgumentType.word())
-                        .suggests((context, builder) -> {
-                            registry.all().stream()
-                                    .map(Site::getId)
-                                    .filter(id -> id.startsWith(builder.getRemainingLowerCase()))
-                                    .forEach(builder::suggest);
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> create(context, null))
-                        .then(BrigadierNodes.argument("owner", LongArgumentType.longArg())
-                                .executes(context -> create(context, context.getArgument("owner", Long.class)))));
-    }
-
-    private int create(CommandContext<CommandSourceStack> context, @Nullable Long owner) throws CommandSyntaxException {
-        final Player player = getPlayerFromExecutor(context);
-        final String siteId = context.getArgument("site", String.class);
+    private void create(PlayerInput input, @Nullable Long owner) {
+        final Player player = input.player();
+        final String siteId = input.get(this.site);
         final Site site = registry.get(siteId).orElse(null);
         if (site == null) {
             UtilMessage.message(player, "core.prefix.sites", Translations.component("core.command.site.no-site",
                     Component.text(siteId, NamedTextColor.YELLOW)).color(NamedTextColor.RED));
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         final SiteKey key = owner != null ? site.keyFor(owner) : site.key();
         instances.locate(key, Party.solo(player.getUniqueId())).whenComplete((instance, ex) -> {
@@ -96,6 +69,5 @@ public class SiteCreateSubCommand extends BrigadierCommand {
                     Component.text(instance.getShortId(), NamedTextColor.YELLOW),
                     Component.text(instance.getWorldName(), NamedTextColor.GRAY)).color(NamedTextColor.GREEN));
         });
-        return Command.SINGLE_SUCCESS;
     }
 }

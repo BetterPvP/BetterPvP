@@ -2,21 +2,15 @@ package me.mykindos.betterpvp.game.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.model.player.Participant;
 import me.mykindos.betterpvp.game.framework.model.player.PlayerController;
 import me.mykindos.betterpvp.game.framework.state.GameState;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
@@ -32,34 +26,11 @@ public class SpectateCommand extends BrigadierCommand {
 
     @Inject
     public SpectateCommand(ClientManager clientManager, PlayerController playerController, ServerController serverController) {
-        super(clientManager);
+        super(clientManager, "spectate", "game.command.spectate.description");
         this.playerController = playerController;
         this.serverController = serverController;
         getAliases().add("spec");
-    }
-
-    @Override
-    public String getName() {
-        return "spectate";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Spectate the next game";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("game.command.spectate.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    spectate(getPlayerFromExecutor(context), getClientFromExecutor(context));
-                    return Command.SINGLE_SUCCESS;
-                });
+        playerOnly(input -> spectate(input.player(), input.client()));
     }
 
     private void spectate(Player player, Client client) {

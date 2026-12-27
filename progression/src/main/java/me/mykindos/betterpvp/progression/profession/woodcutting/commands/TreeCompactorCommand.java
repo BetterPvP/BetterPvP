@@ -2,16 +2,13 @@ package me.mykindos.betterpvp.progression.profession.woodcutting.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import java.util.Objects;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -39,6 +36,9 @@ import org.jetbrains.annotations.Nullable;
 @Singleton
 public class TreeCompactorCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> logType = CommandArgument.of("logType", StringArgumentType::word)
+            .suggests(source -> LOG_TYPES.stream());
+
     private static final String TREE_COMPACTOR = "Tree Compactor";
     private static final List<String> LOG_TYPES = List.of(
             "Oak", "Birch", "Dark_Oak", "Jungle", "Mangrove",
@@ -54,47 +54,14 @@ public class TreeCompactorCommand extends BrigadierCommand {
     @Inject
     public TreeCompactorCommand(ClientManager clientManager, ProfessionProfileManager professionProfileManager, TreeCompactor treeCompactor,
                                 ItemRegistry itemRegistry, ItemFactory itemFactory, CooldownManager cooldownManager) {
-        super(clientManager);
+        super(clientManager, "treecompactor", "progression.command.tree-compactor.description");
         this.professionProfileManager = professionProfileManager;
         this.treeCompactor = treeCompactor;
         this.itemRegistry = itemRegistry;
         this.itemFactory = itemFactory;
         this.cooldownManager = cooldownManager;
-    }
-
-    @Override
-    public @NotNull String getName() {
-        return "treecompactor";
-    }
-
-    @Override
-    public @NotNull String getDescription() {
-        return "Compact your logs";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("progression.command.tree-compactor.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    compact(getPlayerFromExecutor(context), null);
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("logType", StringArgumentType.word())
-                        .suggests((context, builder) -> {
-                            LOG_TYPES.stream()
-                                    .filter(type -> type.toLowerCase().startsWith(builder.getRemainingLowerCase()))
-                                    .forEach(builder::suggest);
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> {
-                            compact(getPlayerFromExecutor(context), context.getArgument("logType", String.class));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        playerOnly(input -> compact(input.player(), null));
+        playerOnly(input -> compact(input.player(), input.get(logType)), logType);
     }
 
     /**

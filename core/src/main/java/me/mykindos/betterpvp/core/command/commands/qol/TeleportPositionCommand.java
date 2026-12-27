@@ -2,16 +2,14 @@ package me.mykindos.betterpvp.core.command.commands.qol;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.FinePositionResolver;
 import io.papermc.paper.math.FinePosition;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -24,42 +22,24 @@ import org.bukkit.entity.Player;
 @Singleton
 public class TeleportPositionCommand extends BrigadierCommand {
 
+    private final CommandArgument<FinePositionResolver> position = CommandArgument.of("position", ArgumentTypes::finePosition);
+
     @Inject
     public TeleportPositionCommand(ClientManager clientManager) {
-        super(clientManager);
+        super(clientManager, "teleportposition", "core.command.teleport-position.description");
         getAliases().add("tppos");
+        playerOnly(this::run, position);
     }
 
-    @Override
-    public String getName() {
-        return "teleportposition";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Teleport to a specific position";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.teleport-position.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("position", ArgumentTypes.finePosition())
-                        .executes(context -> {
-                            final Player player = getPlayerFromExecutor(context);
-                            final FinePosition position = context.getArgument("position", FinePositionResolver.class)
-                                    .resolve(context.getSource());
-                            final Location location = player.getLocation().set(position.x(), position.y(), position.z());
-                            player.teleport(location);
-                            UtilMessage.message(player, "core.prefix.teleport", "core.command.teleportposition.success",
-                                    Component.text(location.getX(), NamedTextColor.GREEN),
-                                    Component.text(location.getY(), NamedTextColor.GREEN),
-                                    Component.text(location.getZ(), NamedTextColor.GREEN));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+    private void run(PlayerInput input) throws CommandSyntaxException {
+        final Player player = input.player();
+        final FinePosition position = input.get(this.position)
+                .resolve(input.context().getSource());
+        final Location location = player.getLocation().set(position.x(), position.y(), position.z());
+        player.teleport(location);
+        UtilMessage.message(player, "core.prefix.teleport", "core.command.teleportposition.success",
+                Component.text(location.getX(), NamedTextColor.GREEN),
+                Component.text(location.getY(), NamedTextColor.GREEN),
+                Component.text(location.getZ(), NamedTextColor.GREEN));
     }
 }

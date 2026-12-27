@@ -23,12 +23,14 @@ import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static me.mykindos.betterpvp.core.command.brigadier.CommandFixtures.config;
 import static me.mykindos.betterpvp.core.command.brigadier.CommandFixtures.dispatcher;
 import static me.mykindos.betterpvp.core.command.brigadier.CommandFixtures.plain;
 import static me.mykindos.betterpvp.core.command.brigadier.CommandFixtures.rootWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -165,11 +167,95 @@ class CommandFormsTest {
         assertThrows(IllegalArgumentException.class, () -> new FormsCommand(fixtures.clientManager, name, sameName));
     }
 
+    @Test
+    @DisplayName("two arguments with one name in a form, and one word with two requirements, are refused")
+    void ambiguousPartsAreRefused() {
+        final CommandArgument<String> name = CommandArgument.of("name", StringArgumentType::word);
+
+        assertThrows(IllegalArgumentException.class, () -> new CommandForms().add(List.of(name, name), context -> 1));
+        assertThrows(IllegalArgumentException.class, () -> new FormsCommand(fixtures.clientManager,
+                CommandLiteral.of("reload"), CommandLiteral.of("reload").requires(source -> false)));
+    }
+
+    /**
+     * {@code /warp list}, {@code /warp go <place> <spot>} and, for operators, {@code /warp set <place>}.
+     */
+    private static final class WarpCommand extends BrigadierCommand {
+        private final CommandArgument<String> place = CommandArgument.of("place", StringArgumentType::word)
+                .suggests(source -> Stream.of("spawn", "shops"));
+        private final CommandArgument<String> spot = CommandArgument.of("spot", StringArgumentType::word)
+                .suggestsWith((context, builder) -> builder
+                        .suggest(context.getArgument("place", String.class) + "-door").buildFuture());
+        private final CommandArgument<Integer> newPlace = CommandArgument.of("place", IntegerArgumentType::integer);
+        private final List<String> runs = new ArrayList<>();
+
+        private WarpCommand(ClientManager clientManager) {
+            super(clientManager, "warp", "core.command.set-protection.description");
+            anySender(input -> runs.add("list"), literal("list"));
+            anySender(input -> runs.add("list all"), literal("list"), literal("all"));
+            anySender(input -> runs.add("go " + input.get(place) + " " + input.get(spot)), literal("go"), place, spot);
+            anySender(input -> runs.add("set " + (input.get(newPlace) + 1)),
+                    literal("set").requires(source -> source.getSender().isOp()), newPlace);
+        }
+    }
+
+    private WarpCommand warp() {
+        final WarpCommand command = new WarpCommand(fixtures.clientManager);
+        command.setConfig(config("warp.requiredRank=PLAYER"));
+        return command;
+    }
+
+    private static List<String> suggestions(CommandDispatcher<CommandSourceStack> dispatcher, String input, CommandSourceStack source) {
+        return dispatcher.getCompletionSuggestions(dispatcher.parse(input, source))
+                .join().getList().stream().map(Suggestion::getText).toList();
+    }
+
+    @Test
+    @DisplayName("literals branch the tree, and branches can reuse an argument name for another type")
+    void literalsBranchTheTree() throws CommandSyntaxException {
+        final WarpCommand command = warp();
+        final CommandDispatcher<CommandSourceStack> dispatcher = dispatcher(command);
+        final CommandSourceStack op = fixtures.source(fixtures.player("Op", Rank.PLAYER, true));
+
+        dispatcher.execute("warp list", op);
+        dispatcher.execute("warp list all", op);
+        dispatcher.execute("warp go spawn door", op);
+        dispatcher.execute("warp set 4", op);
+
+        assertEquals(List.of("list", "list all", "go spawn door", "set 5"), command.runs);
+    }
+
+    @Test
+    @DisplayName("a literal's requirement hides its branch and its usage")
+    void literalRequirement() throws CommandSyntaxException {
+        final WarpCommand command = warp();
+        final CommandDispatcher<CommandSourceStack> dispatcher = dispatcher(command);
+        final Player alice = fixtures.player("Alice", Rank.PLAYER, false);
+        final CommandSourceStack source = fixtures.source(alice);
+
+        assertThrows(CommandSyntaxException.class, () -> dispatcher.execute("warp set 4", source));
+        assertFalse(dispatcher.getRoot().getChild("warp").getChild("set").canUse(source));
+        dispatcher.execute("warp go", source);
+
+        assertTrue(sent(alice).endsWith("Usage: /warp list\n/warp list all\n/warp go <place> <spot>"));
+        assertTrue(command.runs.isEmpty());
+    }
+
+    @Test
+    @DisplayName("suggestsWith can read an earlier argument")
+    void suggestsWithReadsEarlierArgument() {
+        final CommandDispatcher<CommandSourceStack> dispatcher = dispatcher(warp());
+        final CommandSourceStack source = fixtures.source(fixtures.player("Alice", Rank.PLAYER, false));
+
+        assertEquals(List.of("shops"), suggestions(dispatcher, "warp go sh", source));
+        assertEquals(List.of("spawn-door"), suggestions(dispatcher, "warp go spawn ", source));
+    }
+
     private static final class FormsCommand extends BrigadierCommand {
-        private FormsCommand(ClientManager clientManager, CommandArgument<?>... oneFormEach) {
+        private FormsCommand(ClientManager clientManager, CommandPart... oneFormEach) {
             super(clientManager, "forms", "core.command.set-protection.description");
-            for (CommandArgument<?> argument : oneFormEach) {
-                anySender(input -> { }, argument);
+            for (CommandPart part : oneFormEach) {
+                anySender(input -> { }, part);
             }
         }
     }

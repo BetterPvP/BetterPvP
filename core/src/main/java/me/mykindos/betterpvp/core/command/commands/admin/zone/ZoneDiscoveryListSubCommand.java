@@ -2,18 +2,15 @@ package me.mykindos.betterpvp.core.command.commands.admin.zone;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
@@ -30,39 +27,21 @@ import org.bukkit.command.CommandSender;
 @BrigadierSubCommand(ZoneDiscoverySubCommand.class)
 public class ZoneDiscoveryListSubCommand extends AbstractZoneDiscoverySubCommand {
 
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
+
     private static final DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     @Inject
     public ZoneDiscoveryListSubCommand(ClientManager clientManager, ZoneDiscoveryService discoveryService, ZoneManager zoneManager, Core core) {
-        super(clientManager, discoveryService, zoneManager, core);
+        super(clientManager, "list", "core.command.zone.discovery.list.description", discoveryService, zoneManager, core);
+        anySender(this::run, target);
     }
 
-    @Override
-    public String getName() {
-        return "list";
-    }
-
-    @Override
-    public String getDescription() {
-        return "List the zones a player has discovered";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.zone.discovery.list.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("player", BPvPArgumentTypes.playerName())
-                        .executes(context -> {
-                            final CommandSender sender = context.getSource().getSender();
-                            withPlayer(sender, context.getArgument("player", String.class), target ->
-                                    discoveryService.list(target).thenAccept(records ->
-                                            UtilServer.runTask(core, () -> printDiscoveries(sender, target, records))));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+    private void run(CommandInput input) {
+        final CommandSender sender = input.sender();
+        withPlayer(sender, input.get(this.target), target ->
+                discoveryService.list(target).thenAccept(records ->
+                        UtilServer.runTask(core, () -> printDiscoveries(sender, target, records))));
     }
 
     private static void printDiscoveries(CommandSender sender, Client target, List<ZoneDiscoveryRecord> records) {

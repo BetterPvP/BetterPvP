@@ -2,22 +2,19 @@ package me.mykindos.betterpvp.clans.clans.map.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.clans.clans.map.ClanMapService;
 import me.mykindos.betterpvp.clans.clans.map.MapHandler;
 import me.mykindos.betterpvp.clans.clans.map.terrain.MapTerrainService;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilInventory;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -38,66 +35,44 @@ public class MapCommand extends BrigadierCommand {
     @Inject
     public MapCommand(ClientManager clientManager, ItemFactory itemFactory, ClanMapService clanMapService, MapHandler mapHandler,
                       MapTerrainService terrainService) {
-        super(clientManager);
+        super(clientManager, "map", "clans.command.map.description");
         this.itemFactory = itemFactory;
         this.clanMapService = clanMapService;
         this.mapHandler = mapHandler;
         this.terrainService = terrainService;
+        playerOnly(this::giveMap);
+        anySender(this::save, literal("save").requires(source -> senderHasRank(source, Rank.ADMIN)));
+        playerOnly(this::reset, literal("reset").requires(source -> senderHasRank(source, Rank.ADMIN)));
+        playerOnly(this::redraw, literal("redraw").requires(source -> senderHasRank(source, Rank.ADMIN)));
     }
 
-    @Override
-    public String getName() {
-        return "map";
+    private void giveMap(PlayerInput input) {
+        final Player player = input.player();
+        new SoundEffect(Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0f, 1f).play(player);
+        if (UtilInventory.contains(player, Material.FILLED_MAP, 1)) {
+            UtilMessage.message(player, "clans.prefix", Translations.component("clans.command.map.already-have").color(NamedTextColor.RED));
+            return;
+        }
+        final ItemStack itemStack = clanMapService.createMapItem();
+        player.getInventory().addItem(itemFactory.convertItemStack(itemStack).orElse(itemStack));
     }
 
-    @Override
-    public String getDescription() {
-        return "Get a map of the world";
+    private void save(CommandInput input) {
+        mapHandler.saveMapData();
+        UtilMessage.message(input.sender(), "clans.prefix", "clans.command.map.save.success");
     }
 
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("clans.command.map.description");
+    private void reset(PlayerInput input) {
+        final Player player = input.player();
+        mapHandler.resetMapData(player.getWorld());
+        UtilMessage.message(player, "clans.prefix", "clans.command.map.reset.success");
+        // Rebuild the whole displayable area from the world's terrain, asynchronously
+        terrainService.regenerate(player.getWorld(), player);
     }
 
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    new SoundEffect(Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0f, 1f).play(player);
-                    if (UtilInventory.contains(player, Material.FILLED_MAP, 1)) {
-                        UtilMessage.message(player, "clans.prefix", Translations.component("clans.command.map.already-have").color(NamedTextColor.RED));
-                        return Command.SINGLE_SUCCESS;
-                    }
-                    final ItemStack itemStack = clanMapService.createMapItem();
-                    player.getInventory().addItem(itemFactory.convertItemStack(itemStack).orElse(itemStack));
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.literal("save")
-                        .requires(source -> senderHasRank(source, Rank.ADMIN))
-                        .executes(context -> {
-                            mapHandler.saveMapData();
-                            UtilMessage.message(context.getSource().getSender(), "clans.prefix", "clans.command.map.save.success");
-                            return Command.SINGLE_SUCCESS;
-                        }))
-                .then(BrigadierNodes.literal("reset")
-                        .requires(source -> senderHasRank(source, Rank.ADMIN))
-                        .executes(context -> {
-                            final Player player = getPlayerFromExecutor(context);
-                            mapHandler.resetMapData(player.getWorld());
-                            UtilMessage.message(player, "clans.prefix", "clans.command.map.reset.success");
-                            // Rebuild the whole displayable area from the world's terrain, asynchronously
-                            terrainService.regenerate(player.getWorld(), player);
-                            return Command.SINGLE_SUCCESS;
-                        }))
-                .then(BrigadierNodes.literal("redraw")
-                        .requires(source -> senderHasRank(source, Rank.ADMIN))
-                        .executes(context -> {
-                            final Player player = getPlayerFromExecutor(context);
-                            clanMapService.getOrCreateMapSettings(player).setForceRedraw(true);
-                            UtilMessage.message(player, "clans.prefix", "clans.command.map.redraw.started");
-                            return Command.SINGLE_SUCCESS;
-                        }));
+    private void redraw(PlayerInput input) {
+        final Player player = input.player();
+        clanMapService.getOrCreateMapSettings(player).setForceRedraw(true);
+        UtilMessage.message(player, "clans.prefix", "clans.command.map.redraw.started");
     }
 }

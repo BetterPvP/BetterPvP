@@ -2,8 +2,6 @@ package me.mykindos.betterpvp.clans.clans.commands.subcommands.brigadier.general
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -11,80 +9,45 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.BrigadierClansCommand;
 import me.mykindos.betterpvp.clans.commands.arguments.BPvPClansArgumentTypes;
 import me.mykindos.betterpvp.clans.commands.commands.ClanBrigadierCommand;
+import me.mykindos.betterpvp.clans.commands.commands.ClanInput;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.menu.CachedLogMenu;
 import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
-import net.kyori.adventure.text.Component;
-import me.mykindos.betterpvp.core.locale.Translations;
 
 @Singleton
 @BrigadierSubCommand(BrigadierClansCommand.class)
 public class BrigadierLogsCommand extends ClanBrigadierCommand {
+
+    private final CommandArgument<Clan> clan = CommandArgument.of("Clan", BPvPClansArgumentTypes::clan)
+            .requires(this::senderIsAdministrating);
+
     private final LogRepository logRepository;
 
     @Inject
     protected BrigadierLogsCommand(ClientManager clientManager, ClanManager clanManager, LogRepository logRepository) {
-        super(clientManager, clanManager);
+        super(clientManager, clanManager, "logs", "clans.command.logs.description");
         this.logRepository = logRepository;
+        clanOnly(this::showOwn);
+        playerOnly(this::showClan, clan);
     }
 
-    /**
-     * Used in retrieving path for config options
-     *
-     * @return the name of this command
-     */
-    @Override
-    public String getName() {
-        return "logs";
+    private void showOwn(ClanInput input) {
+        final Player executor = input.player();
+        final Clan executorClan = input.clan();
+
+        openLogs(executor, executorClan);
     }
 
-    /**
-     * Gets the description of this command, used in registration
-     *
-     * @return the description
-     */
-    @Override
-    public String getDescription() {
-        return "Get logs associated with your clan";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("clans.command.logs.description");
-    }
-
-    /**
-     * Define the command, using normal rank based permissions
-     * Requires sender to have required rank and executor to be a player
-     *
-     * @return the builder to be used in Build
-     */
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player executor = getPlayerFromExecutor(context);
-                    final Clan executorClan = getClanByExecutor(context);
-
-                    openLogs(executor, executorClan);
-
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("Clan",
-                        BPvPClansArgumentTypes.clan(),
-                        this::senderIsAdministrating)
-                        .executes(context -> {
-                            final Clan target = context.getArgument("Clan", Clan.class);
-                            final Player executor = getPlayerFromExecutor(context);
-                            openLogs(executor, target);
-                            return Command.SINGLE_SUCCESS;
-                        })
-                );
+    private void showClan(PlayerInput input) {
+        final Clan target = input.get(clan);
+        final Player executor = input.player();
+        openLogs(executor, target);
     }
 
     @Override

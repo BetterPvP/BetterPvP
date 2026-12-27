@@ -2,9 +2,6 @@ package me.mykindos.betterpvp.core.world.logger.commands.subcommands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -15,17 +12,13 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.logger.WorldLog;
 import me.mykindos.betterpvp.core.world.logger.WorldLogAction;
 import me.mykindos.betterpvp.core.world.logger.WorldLogHandler;
 import me.mykindos.betterpvp.core.world.logger.commands.WorldLoggerCommand;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -47,39 +40,13 @@ public class RollbackSubCommand extends BrigadierCommand {
 
     @Inject
     public RollbackSubCommand(ClientManager clientManager, Core core, WorldLogHandler worldLogHandler, Database database) {
-        super(clientManager);
+        super(clientManager, "rollback", "core.command.rollback.description");
         this.core = core;
         this.worldLogHandler = worldLogHandler;
         this.database = database;
-    }
-
-    @Override
-    public String getName() {
-        return "rollback";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Roll back block changes within a radius and time period";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.rollback.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    execute(getPlayerFromExecutor(context));
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(WorldLoggerCommand.filtersArgument()
-                        .executes(context -> {
-                            execute(getPlayerFromExecutor(context), context.getArgument("filters", String.class).split(" "));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        playerOnly(input -> execute(input.player()));
+        playerOnly(input -> execute(input.player(), input.get(WorldLoggerCommand.FILTERS).split(" ")),
+                WorldLoggerCommand.FILTERS);
     }
 
     private void execute(Player player, String... args) {

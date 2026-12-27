@@ -2,15 +2,10 @@ package me.mykindos.betterpvp.progression.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.UUID;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.progression.Progression;
@@ -21,7 +16,6 @@ import me.mykindos.betterpvp.progression.profession.mining.MiningHandler;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionNodeManager;
 import me.mykindos.betterpvp.progression.profession.woodcutting.WoodcuttingHandler;
 import me.mykindos.betterpvp.progression.profile.ProfessionProfileManager;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -47,7 +41,7 @@ public class ProgressionCommand extends BrigadierCommand {
                               BrigadierProgressionCommandLoader brigadierCommandLoader, ProfessionNodeManager professionNodeManager,
                               FishingHandler fishingHandler, MiningHandler miningHandler, WoodcuttingHandler woodcuttingHandler,
                               ProfessionProfileManager professionProfileManager) {
-        super(clientManager);
+        super(clientManager, "progression", "progression.command.progression.description");
         this.progression = progression;
         this.commandLoader = commandLoader;
         this.brigadierCommandLoader = brigadierCommandLoader;
@@ -56,31 +50,7 @@ public class ProgressionCommand extends BrigadierCommand {
         this.miningHandler = miningHandler;
         this.woodcuttingHandler = woodcuttingHandler;
         this.professionProfileManager = professionProfileManager;
-    }
-
-    @Override
-    public String getName() {
-        return "progression";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Progression base command";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("progression.command.progression.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.literal("reload")
-                        .executes(context -> {
-                            reload(context.getSource().getSender());
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        anySender(input -> reload(input.sender()), literal("reload"));
     }
 
     private void reload(CommandSender sender) {

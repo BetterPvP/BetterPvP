@@ -2,11 +2,7 @@ package me.mykindos.betterpvp.core.client.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,8 +15,10 @@ import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -41,17 +39,15 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class ClientCommand extends BrigadierCommand {
 
     static final String PREFIX = "core.prefix.command";
+    static final CommandArgument<String> TARGET = CommandArgument.of("player", BPvPArgumentTypes::playerName);
 
     /** Never demoted by anyone but themselves. */
     private static final String PROTECTED_UUID = "e1f5d06b-685b-46a0-b22c-176d6aefffff";
 
     @Inject
     public ClientCommand(ClientManager clientManager) {
-        super(clientManager);
-    }
-
-    static RequiredArgumentBuilder<CommandSourceStack, String> targetArgument() {
-        return BrigadierNodes.argument("player", BPvPArgumentTypes.playerName());
+        super(clientManager, "client", "core.command.client.description");
+        anySender(input -> UtilMessage.message(input.sender(), PREFIX, "core.command.client.subcommand.required"));
     }
 
     /**
@@ -96,30 +92,6 @@ public class ClientCommand extends BrigadierCommand {
         });
     }
 
-    @Override
-    public String getName() {
-        return "client";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Base client command";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.client.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    UtilMessage.message(context.getSource().getSender(), PREFIX, "core.command.client.subcommand.required");
-                    return Command.SINGLE_SUCCESS;
-                });
-    }
-
     /**
      * {@code /client admin} toggles the executor's administration mode and tells staff.
      */
@@ -129,45 +101,26 @@ public class ClientCommand extends BrigadierCommand {
 
         @Inject
         public AdminSubCommand(ClientManager clientManager) {
-            super(clientManager);
+            super(clientManager, "admin", "core.command.admin.description");
+            playerOnly(this::run);
         }
 
-        @Override
-        public String getName() {
-            return "admin";
-        }
-
-        @Override
-        public String getDescription() {
-            return "Enable administration mode";
-        }
-
-        @Override
-        public Component getDescriptionComponent() {
-            return Translations.component("core.command.admin.description");
-        }
-
-        @Override
-        public LiteralArgumentBuilder<CommandSourceStack> define() {
-            return BrigadierNodes.literal(getName())
-                    .executes(context -> {
-                        final Player player = getPlayerFromExecutor(context);
-                        final Client client = getClientFromExecutor(context);
-                        client.setAdministrating(!client.isAdministrating());
-                        new ClientAdministrateEvent(client, player, client.isAdministrating()).callEvent();
-                        clientManager.save(client);
-                        final Component status = client.isAdministrating()
-                                ? Translations.component("core.command.client.status.enabled").color(NamedTextColor.GREEN)
-                                : Translations.component("core.command.client.status.disabled").color(NamedTextColor.RED);
-                        UtilMessage.message(player, PREFIX, "core.command.client.admin.status", status);
-                        clientManager.sendMessageToRank("core.prefix.core", Component.text(player.getName(), NamedTextColor.YELLOW)
-                                .appendSpace()
-                                .append(status)
-                                .appendSpace()
-                                .append(Translations.component("core.command.client.admin.mode_suffix").color(NamedTextColor.GRAY)), Rank.TRIAL_MOD);
-                        player.updateCommands();
-                        return Command.SINGLE_SUCCESS;
-                    });
+        private void run(PlayerInput input) {
+            final Player player = input.player();
+            final Client client = input.client();
+            client.setAdministrating(!client.isAdministrating());
+            new ClientAdministrateEvent(client, player, client.isAdministrating()).callEvent();
+            clientManager.save(client);
+            final Component status = client.isAdministrating()
+                    ? Translations.component("core.command.client.status.enabled").color(NamedTextColor.GREEN)
+                    : Translations.component("core.command.client.status.disabled").color(NamedTextColor.RED);
+            UtilMessage.message(player, PREFIX, "core.command.client.admin.status", status);
+            clientManager.sendMessageToRank("core.prefix.core", Component.text(player.getName(), NamedTextColor.YELLOW)
+                    .appendSpace()
+                    .append(status)
+                    .appendSpace()
+                    .append(Translations.component("core.command.client.admin.mode_suffix").color(NamedTextColor.GRAY)), Rank.TRIAL_MOD);
+            player.updateCommands();
         }
     }
 
@@ -180,32 +133,8 @@ public class ClientCommand extends BrigadierCommand {
 
         @Inject
         public SearchSubCommand(ClientManager clientManager) {
-            super(clientManager);
-        }
-
-        @Override
-        public String getName() {
-            return "search";
-        }
-
-        @Override
-        public String getDescription() {
-            return "Search for a client by name";
-        }
-
-        @Override
-        public Component getDescriptionComponent() {
-            return Translations.component("core.command.client-search.description");
-        }
-
-        @Override
-        public LiteralArgumentBuilder<CommandSourceStack> define() {
-            return BrigadierNodes.literal(getName())
-                    .then(targetArgument()
-                            .executes(context -> {
-                                search(context.getSource().getSender(), context.getArgument("player", String.class));
-                                return Command.SINGLE_SUCCESS;
-                            }));
+            super(clientManager, "search", "core.command.client-search.description");
+            anySender(input -> search(input.sender(), input.get(TARGET)), TARGET);
         }
 
         private void search(CommandSender sender, String name) {
@@ -238,33 +167,9 @@ public class ClientCommand extends BrigadierCommand {
 
         @Inject
         public PromoteSubCommand(ClientManager clientManager) {
-            super(clientManager);
-        }
-
-        @Override
-        public String getName() {
-            return "promote";
-        }
-
-        @Override
-        public String getDescription() {
-            return "Promote a client to a higher rank";
-        }
-
-        @Override
-        public Component getDescriptionComponent() {
-            return Translations.component("core.command.promote.description");
-        }
-
-        @Override
-        public LiteralArgumentBuilder<CommandSourceStack> define() {
-            return BrigadierNodes.literal(getName())
-                    .then(targetArgument()
-                            .executes(context -> {
-                                changeRank(clientManager, getPlayerFromExecutor(context), getClientFromExecutor(context),
-                                        context.getArgument("player", String.class), 1, "promote");
-                                return Command.SINGLE_SUCCESS;
-                            }));
+            super(clientManager, "promote", "core.command.promote.description");
+            playerOnly(input -> changeRank(clientManager, input.player(), input.client(),
+                    input.get(TARGET), 1, "promote"), TARGET);
         }
     }
 
@@ -277,33 +182,9 @@ public class ClientCommand extends BrigadierCommand {
 
         @Inject
         public DemoteSubCommand(ClientManager clientManager) {
-            super(clientManager);
-        }
-
-        @Override
-        public String getName() {
-            return "demote";
-        }
-
-        @Override
-        public String getDescription() {
-            return "Demote a client to a lower rank";
-        }
-
-        @Override
-        public Component getDescriptionComponent() {
-            return Translations.component("core.command.demote.description");
-        }
-
-        @Override
-        public LiteralArgumentBuilder<CommandSourceStack> define() {
-            return BrigadierNodes.literal(getName())
-                    .then(targetArgument()
-                            .executes(context -> {
-                                changeRank(clientManager, getPlayerFromExecutor(context), getClientFromExecutor(context),
-                                        context.getArgument("player", String.class), -1, "demote");
-                                return Command.SINGLE_SUCCESS;
-                            }));
+            super(clientManager, "demote", "core.command.demote.description");
+            playerOnly(input -> changeRank(clientManager, input.player(), input.client(),
+                    input.get(TARGET), -1, "demote"), TARGET);
         }
     }
 
@@ -316,34 +197,15 @@ public class ClientCommand extends BrigadierCommand {
 
         @Inject
         public CountSubCommand(ClientManager clientManager) {
-            super(clientManager);
+            super(clientManager, "count", "core.command.count.description");
+            anySender(this::run);
         }
 
-        @Override
-        public String getName() {
-            return "count";
-        }
-
-        @Override
-        public String getDescription() {
-            return "See total client count";
-        }
-
-        @Override
-        public Component getDescriptionComponent() {
-            return Translations.component("core.command.count.description");
-        }
-
-        @Override
-        public LiteralArgumentBuilder<CommandSourceStack> define() {
-            return BrigadierNodes.literal(getName())
-                    .executes(context -> {
-                        final CommandSender sender = context.getSource().getSender();
-                        UtilServer.runTaskAsync(JavaPlugin.getPlugin(Core.class), () ->
-                                UtilMessage.message(sender, PREFIX, "core.command.client.count",
-                                        Component.text(clientManager.getSqlLayer().getTotalClients(), NamedTextColor.YELLOW)));
-                        return Command.SINGLE_SUCCESS;
-                    });
+        private void run(CommandInput input) {
+            final CommandSender sender = input.sender();
+            UtilServer.runTaskAsync(JavaPlugin.getPlugin(Core.class), () ->
+                    UtilMessage.message(sender, PREFIX, "core.command.client.count",
+                            Component.text(clientManager.getSqlLayer().getTotalClients(), NamedTextColor.YELLOW)));
         }
     }
 
@@ -354,40 +216,14 @@ public class ClientCommand extends BrigadierCommand {
     @BrigadierSubCommand(ClientCommand.class)
     public static class SetMediaChannelSubCommand extends BrigadierCommand {
 
+        private final CommandArgument<String> url = CommandArgument.of("url", StringArgumentType::greedyString);
+
         @Inject
         public SetMediaChannelSubCommand(ClientManager clientManager) {
-            super(clientManager);
-        }
-
-        @Override
-        public String getName() {
-            return "setmediachannel";
-        }
-
-        @Override
-        public String getDescription() {
-            return "Set the media channel for a client (URL)";
-        }
-
-        @Override
-        public Component getDescriptionComponent() {
-            return Translations.component("core.command.set-media-channel.description");
-        }
-
-        @Override
-        public LiteralArgumentBuilder<CommandSourceStack> define() {
-            return BrigadierNodes.literal(getName())
-                    .then(targetArgument()
-                            .executes(context -> {
-                                setChannel(context.getSource().getSender(), context.getArgument("player", String.class), "");
-                                return Command.SINGLE_SUCCESS;
-                            })
-                            .then(BrigadierNodes.argument("url", StringArgumentType.greedyString())
-                                    .executes(context -> {
-                                        setChannel(context.getSource().getSender(), context.getArgument("player", String.class),
-                                                context.getArgument("url", String.class));
-                                        return Command.SINGLE_SUCCESS;
-                                    })));
+            super(clientManager, "setmediachannel", "core.command.set-media-channel.description");
+            anySender(input -> setChannel(input.sender(), input.get(TARGET), ""), TARGET);
+            anySender(input -> setChannel(input.sender(), input.get(TARGET),
+                    input.get(url)), TARGET, url);
         }
 
         private void setChannel(CommandSender sender, String name, String url) {

@@ -2,15 +2,12 @@ package me.mykindos.betterpvp.core.command.commands.admin;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.Objects;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -27,38 +24,13 @@ import org.bukkit.inventory.meta.ItemMeta;
 @Singleton
 public class ItemInfoCommand extends BrigadierCommand {
 
+    private final CommandArgument<Boolean> components = CommandArgument.of("components", BPvPArgumentTypes::booleanType);
+
     @Inject
     public ItemInfoCommand(ClientManager clientManager) {
-        super(clientManager);
-    }
-
-    @Override
-    public String getName() {
-        return "iteminfo";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Displays hidden information for this item";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.item-info.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    showInfo(getPlayerFromExecutor(context), false);
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("components", BPvPArgumentTypes.booleanType())
-                        .executes(context -> {
-                            showInfo(getPlayerFromExecutor(context), context.getArgument("components", Boolean.class));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        super(clientManager, "iteminfo", "core.command.item-info.description");
+        playerOnly(input -> showInfo(input.player(), false));
+        playerOnly(input -> showInfo(input.player(), input.get(components)), components);
     }
 
     private static void showInfo(Player player, boolean showComponents) {

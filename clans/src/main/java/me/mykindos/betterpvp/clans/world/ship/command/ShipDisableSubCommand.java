@@ -2,18 +2,14 @@ package me.mykindos.betterpvp.clans.world.ship.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.LongArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -29,57 +25,35 @@ import org.jetbrains.annotations.NotNull;
 @BrigadierSubCommand(ShipCommand.class)
 public class ShipDisableSubCommand extends BrigadierCommand {
 
+    private final CommandArgument<Long> minutes = CommandArgument.of("minutes", () -> LongArgumentType.longArg(1));
+    private final CommandArgument<String> berth;
+
     private final ShipService ships;
 
     @Inject
     public ShipDisableSubCommand(ClientManager clientManager, @NotNull ShipService ships) {
-        super(clientManager);
+        super(clientManager, "disable", "clans.command.ship.disable.description");
         this.ships = ships;
-    }
-
-    @Override
-    public String getName() {
-        return "disable";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Un-moor a ship and restore the blocks it was pasted over";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("clans.command.ship.disable.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.literal(BerthArgument.ALL)
-                        .executes(context -> disable(context, BerthArgument.ALL, 0))
-                        .then(BrigadierNodes.argument("minutes", LongArgumentType.longArg(1))
-                                .executes(context -> disable(context, BerthArgument.ALL, context.getArgument("minutes", Long.class)))))
-                .then(BerthArgument.berth(ships)
-                        .executes(context -> disable(context, context.getArgument("berth", String.class), 0))
-                        .then(BrigadierNodes.argument("minutes", LongArgumentType.longArg(1))
-                                .executes(context -> disable(context, context.getArgument("berth", String.class),
-                                        context.getArgument("minutes", Long.class)))));
+        this.berth = BerthArgument.berth(ships);
+        playerOnly(input -> disable(input, BerthArgument.ALL, 0), literal(BerthArgument.ALL));
+        playerOnly(input -> disable(input, BerthArgument.ALL, input.get(minutes)), literal(BerthArgument.ALL), minutes);
+        playerOnly(input -> disable(input, input.get(berth), 0), berth);
+        playerOnly(input -> disable(input, input.get(berth), input.get(minutes)), berth, minutes);
     }
 
     /**
      * @param minutes how long the ship stays off, or 0 to leave it off until re-enabled
      */
-    private int disable(CommandContext<CommandSourceStack> context, String berth, long minutes) throws CommandSyntaxException {
-        final Player player = getPlayerFromExecutor(context);
+    private void disable(PlayerInput input, String berth, long minutes) {
+        final Player player = input.player();
         final List<String> berthIds = BerthArgument.resolve(player, ships, berth);
         if (berthIds.isEmpty()) {
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         ships.disable(player.getWorld(), berthIds, minutes * 60_000L);
         final Component count = Component.text(berthIds.size(), NamedTextColor.YELLOW);
         UtilMessage.message(player, "clans.prefix.ships", minutes > 0
                 ? Translations.component("clans.command.ship.disable.success-timed", count, Component.text(minutes)).color(NamedTextColor.GREEN)
                 : Translations.component("clans.command.ship.disable.success", count).color(NamedTextColor.GREEN));
-        return Command.SINGLE_SUCCESS;
     }
 }

@@ -2,19 +2,14 @@ package me.mykindos.betterpvp.shops.auctionhouse.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import me.mykindos.betterpvp.shops.auctionhouse.AuctionManager;
 import me.mykindos.betterpvp.shops.auctionhouse.menu.AuctionHouseMenu;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 
 /**
@@ -27,44 +22,25 @@ public class AuctionHouseCommand extends BrigadierCommand {
 
     @Inject
     public AuctionHouseCommand(ClientManager clientManager, AuctionManager auctionManager) {
-        super(clientManager);
+        super(clientManager, "auctionhouse", "shops.command.auction-house.description");
         this.auctionManager = auctionManager;
         getAliases().add("ah");
+        playerOnly(this::run);
     }
 
-    @Override
-    public String getName() {
-        return "auctionhouse";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Open the auction house menu";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("shops.command.auction-house.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    final Client client = getClientFromExecutor(context);
-                    if (!client.isAdministrating()) {
-                        if (client.getGamer().isInCombat()) {
-                            UtilMessage.message(player, "shops.prefix", "shops.command.auctionhouse.no-combat");
-                            return Command.SINGLE_SUCCESS;
-                        }
-                        if (!player.getWorld().getName().equalsIgnoreCase(BPvPWorld.MAIN_WORLD_NAME)) {
-                            UtilMessage.message(player, "shops.prefix", "shops.command.auctionhouse.invalid-world");
-                            return Command.SINGLE_SUCCESS;
-                        }
-                    }
-                    new AuctionHouseMenu(auctionManager).show(player);
-                    return Command.SINGLE_SUCCESS;
-                });
+    private void run(PlayerInput input) {
+        final Player player = input.player();
+        final Client client = input.client();
+        if (!client.isAdministrating()) {
+            if (client.getGamer().isInCombat()) {
+                UtilMessage.message(player, "shops.prefix", "shops.command.auctionhouse.no-combat");
+                return;
+            }
+            if (!player.getWorld().getName().equalsIgnoreCase(BPvPWorld.MAIN_WORLD_NAME)) {
+                UtilMessage.message(player, "shops.prefix", "shops.command.auctionhouse.invalid-world");
+                return;
+            }
+        }
+        new AuctionHouseMenu(auctionManager).show(player);
     }
 }

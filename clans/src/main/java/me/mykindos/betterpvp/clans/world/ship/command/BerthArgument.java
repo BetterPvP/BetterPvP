@@ -1,14 +1,12 @@
 package me.mykindos.betterpvp.clans.world.ship.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import java.util.Locale;
 import lombok.experimental.UtilityClass;
 import me.mykindos.betterpvp.clans.world.ship.Berth;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -28,9 +26,9 @@ class BerthArgument {
     /**
      * A berth id argument that suggests the moorings in the executor's world.
      */
-    static RequiredArgumentBuilder<CommandSourceStack, String> berth(@NotNull ShipService ships) {
-        return BrigadierNodes.argument("berth", StringArgumentType.word())
-                .suggests((context, builder) -> {
+    static CommandArgument<String> berth(@NotNull ShipService ships) {
+        return CommandArgument.of("berth", StringArgumentType::word)
+                .suggestsWith((context, builder) -> {
                     if (context.getSource().getExecutor() instanceof Player player) {
                         ships.berths(player.getWorld()).stream()
                                 .map(Berth::getId)

@@ -101,28 +101,36 @@ public abstract class BrigadierCommand {
     /**
      * Registers a form that only a player can execute. Call it once for every form, such as {@code /x} and
      * {@code /x <player>}. Leaving out an argument shows the usage.
+     * @param parts what a player types after the name, from {@link #literal} and {@link CommandArgument}
      */
-    protected final void playerOnly(Runner<PlayerInput> runner, CommandArgument<?>... arguments) {
-        form(context -> new PlayerInput(context, clientManager), runner, arguments);
+    protected final void playerOnly(Runner<PlayerInput> runner, CommandPart... parts) {
+        form(context -> new PlayerInput(context, clientManager), runner, parts);
     }
 
     /**
      * Registers a form that anyone can execute, including the console.
      * @see #playerOnly
      */
-    protected final void anySender(Runner<CommandInput> runner, CommandArgument<?>... arguments) {
-        form(CommandInput::new, runner, arguments);
+    protected final void anySender(Runner<CommandInput> runner, CommandPart... parts) {
+        form(CommandInput::new, runner, parts);
     }
 
     /**
      * Registers a form with its own kind of input, for modules that look up more than the player.
      */
     protected final <I extends CommandInput> void form(InputFactory<I> factory, Runner<? super I> runner,
-                                                       CommandArgument<?>... arguments) {
-        forms.add(List.of(arguments), context -> {
+                                                       CommandPart... parts) {
+        forms.add(List.of(parts), context -> {
             runner.run(factory.create(context));
             return Command.SINGLE_SUCCESS;
         });
+    }
+
+    /**
+     * A fixed word in a form, such as {@code reload} in {@code /core reload}.
+     */
+    protected static CommandLiteral literal(String word) {
+        return CommandLiteral.of(word);
     }
 
     /**

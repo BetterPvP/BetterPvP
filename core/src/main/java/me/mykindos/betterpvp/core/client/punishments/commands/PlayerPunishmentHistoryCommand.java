@@ -2,9 +2,6 @@ package me.mykindos.betterpvp.core.client.punishments.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Comparator;
 import java.util.List;
 import lombok.CustomLog;
@@ -16,60 +13,34 @@ import me.mykindos.betterpvp.core.client.punishments.PunishmentHandler;
 import me.mykindos.betterpvp.core.client.punishments.menu.PunishmentItem;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
 import me.mykindos.betterpvp.core.inventory.item.Item;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.impl.ViewCollectionMenu;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 
 @Singleton
 @CustomLog
 public class PlayerPunishmentHistoryCommand extends BrigadierCommand {
+
+    // Only staff can look up someone else
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName)
+            .requires(source -> senderHasRank(source, Rank.TRIAL_MOD));
+
     private final Core core;
     private final PunishmentHandler punishmentHandler;
 
     @Inject
     public PlayerPunishmentHistoryCommand(ClientManager clientManager, Core core, PunishmentHandler punishmentHandler) {
-        super(clientManager);
+        super(clientManager, "punishmenthistory", "core.command.player-punishment-history.description");
         this.core = core;
         this.punishmentHandler = punishmentHandler;
         getAliases().add("punishhistory");
         getAliases().add("ph");
-    }
-
-    @Override
-    public String getName() {
-        return "punishmenthistory";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Shows your own punishment history";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.player-punishment-history.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    execute(getPlayerFromExecutor(context), getClientFromExecutor(context));
-                    return Command.SINGLE_SUCCESS;
-                })
-                // Only staff can look up someone else
-                .then(BrigadierNodes.argument("player", BPvPArgumentTypes.playerName())
-                        .requires(source -> senderHasRank(source, Rank.TRIAL_MOD))
-                        .executes(context -> {
-                            execute(getPlayerFromExecutor(context), getClientFromExecutor(context),
-                                    context.getArgument("player", String.class));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        playerOnly(input -> execute(input.player(), input.client()));
+        playerOnly(input -> execute(input.player(), input.client(),
+                input.get(target)), target);
     }
 
     private void execute(Player player, Client client, String... args) {

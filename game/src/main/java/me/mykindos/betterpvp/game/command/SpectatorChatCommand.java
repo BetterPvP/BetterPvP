@@ -2,17 +2,14 @@ package me.mykindos.betterpvp.game.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.chat.channels.ChatChannel;
 import me.mykindos.betterpvp.core.chat.events.ChatSentEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -29,52 +26,35 @@ import org.bukkit.plugin.java.JavaPlugin;
 @Singleton
 public class SpectatorChatCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> message = CommandArgument.of("message", StringArgumentType::greedyString);
+
     private final PlayerController playerController;
 
     @Inject
     public SpectatorChatCommand(ClientManager clientManager, PlayerController playerController) {
-        super(clientManager);
+        super(clientManager, "spectatorchat", "game.command.spectator-chat.description");
         this.playerController = playerController;
         getAliases().add("specchat");
+        playerOnly(this::toggle);
+        playerOnly(this::send, message);
     }
 
-    @Override
-    public String getName() {
-        return "spectatorchat";
+    private void toggle(PlayerInput input) {
+        final Player player = input.player();
+        if (isSpectating(player)) {
+            final Gamer gamer = input.client().getGamer();
+            gamer.setChatChannel(gamer.getChatChannel().equals(playerController.getSpectatorChatChannel())
+                    ? ChatChannel.SERVER : ChatChannel.SPECTATOR);
+        }
     }
 
-    @Override
-    public String getDescription() {
-        return "Toggle spectator only chat";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("game.command.spectator-chat.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    if (isSpectating(player)) {
-                        final Gamer gamer = getClientFromExecutor(context).getGamer();
-                        gamer.setChatChannel(gamer.getChatChannel().equals(playerController.getSpectatorChatChannel())
-                                ? ChatChannel.SERVER : ChatChannel.SPECTATOR);
-                    }
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("message", StringArgumentType.greedyString())
-                        .executes(context -> {
-                            final Player player = getPlayerFromExecutor(context);
-                            if (isSpectating(player)) {
-                                UtilServer.callEventAsync(JavaPlugin.getPlugin(GamePlugin.class), new ChatSentEvent(player,
-                                        playerController.getSpectatorChatChannel(), Component.text(UtilFormat.spoofNameForLunar(player.getName()) + ": "),
-                                        Component.text(context.getArgument("message", String.class))));
-                            }
-                            return Command.SINGLE_SUCCESS;
-                        }));
+    private void send(PlayerInput input) {
+        final Player player = input.player();
+        if (isSpectating(player)) {
+            UtilServer.callEventAsync(JavaPlugin.getPlugin(GamePlugin.class), new ChatSentEvent(player,
+                    playerController.getSpectatorChatChannel(), Component.text(UtilFormat.spoofNameForLunar(player.getName()) + ": "),
+                    Component.text(input.get(message))));
+        }
     }
 
     private boolean isSpectating(Player player) {

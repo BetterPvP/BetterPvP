@@ -2,17 +2,13 @@ package me.mykindos.betterpvp.core.item.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.attunement.GuiAttunement;
@@ -20,7 +16,6 @@ import me.mykindos.betterpvp.core.item.component.impl.purity.PurityComponent;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -36,6 +31,8 @@ import org.bukkit.inventory.ItemStack;
 @Singleton
 public class AttunementCommand extends BrigadierCommand {
 
+    private final CommandArgument<Boolean> attuned = CommandArgument.of("attuned", BoolArgumentType::bool);
+
     private static final String PREFIX = "core.prefix.attunement";
     private static final String ALL = "--all";
 
@@ -44,72 +41,47 @@ public class AttunementCommand extends BrigadierCommand {
 
     @Inject
     public AttunementCommand(ClientManager clientManager, ItemFactory itemFactory, RuneSlotDistributionRegistry runeSlotRegistry) {
-        super(clientManager);
+        super(clientManager, "attune", "core.command.attunement.description");
         this.itemFactory = itemFactory;
         this.runeSlotRegistry = runeSlotRegistry;
+        playerOnly(this::openMenu);
+        playerOnly(input -> apply(input, false, attuned -> !attuned), literal("toggle"));
+        playerOnly(input -> apply(input, true, attuned -> !attuned), literal("toggle"), literal(ALL));
+        playerOnly(input -> apply(input, false, attuned -> input.get(this.attuned)), literal("set"), attuned);
+        playerOnly(input -> apply(input, true, attuned -> input.get(this.attuned)), literal("set"), attuned, literal(ALL));
     }
 
-    @Override
-    public String getName() {
-        return "attune";
+    private void openMenu(PlayerInput input) {
+        final Player player = input.player();
+        new GuiAttunement(player, itemFactory, runeSlotRegistry).show(player);
     }
 
-    @Override
-    public String getDescription() {
-        return "Admin command to attune/unattune items";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.attunement.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    new GuiAttunement(player, itemFactory, runeSlotRegistry).show(player);
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.literal("toggle")
-                        .executes(context -> apply(context, false, attuned -> !attuned))
-                        .then(BrigadierNodes.literal(ALL)
-                                .executes(context -> apply(context, true, attuned -> !attuned))))
-                .then(BrigadierNodes.literal("set")
-                        .then(BrigadierNodes.argument("attuned", BoolArgumentType.bool())
-                                .executes(context -> apply(context, false, attuned -> context.getArgument("attuned", Boolean.class)))
-                                .then(BrigadierNodes.literal(ALL)
-                                        .executes(context -> apply(context, true, attuned -> context.getArgument("attuned", Boolean.class))))));
-    }
-
-    private int apply(CommandContext<CommandSourceStack> context, boolean all, UnaryOperator<Boolean> change) throws CommandSyntaxException {
-        final Player player = getPlayerFromExecutor(context);
+    private void apply(PlayerInput input, boolean all, UnaryOperator<Boolean> change) {
+        final Player player = input.player();
         if (all) {
             applyToInventory(player, change);
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         final ItemStack held = player.getInventory().getItemInMainHand();
         if (held.getType().isAir()) {
             UtilMessage.message(player, PREFIX, "core.command.attune.holding_item");
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         final Optional<ItemInstance> instance = itemFactory.fromItemStack(held);
         if (instance.isEmpty()) {
             UtilMessage.message(player, PREFIX, "core.command.attune.read_error");
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         final Optional<PurityComponent> purity = instance.get().getComponent(PurityComponent.class);
         if (purity.isEmpty()) {
             UtilMessage.message(player, PREFIX, "core.command.attune.no_purity");
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         final boolean attuned = change.apply(purity.get().isAttuned());
         player.getInventory().setItemInMainHand(instance.get().withComponent(purity.get().withAttuned(attuned)).createItemStack());
         UtilMessage.message(player, PREFIX, "core.command.attune.success",
                 Translations.component(attuned ? "core.command.attune.state.attuned" : "core.command.attune.state.unattuned")
                         .color(NamedTextColor.YELLOW));
-        return Command.SINGLE_SUCCESS;
     }
 
     private void applyToInventory(Player player, UnaryOperator<Boolean> change) {

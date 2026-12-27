@@ -2,15 +2,12 @@ package me.mykindos.betterpvp.core.quest.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import java.util.Map;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.quest.QuestInstance;
 import me.mykindos.betterpvp.core.quest.QuestManager;
@@ -28,6 +25,8 @@ import org.bukkit.entity.Player;
 @Singleton
 public class QuestCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> id;
+
     private static final String PREFIX = "core.prefix.quest";
 
     private final QuestManager questManager;
@@ -35,55 +34,15 @@ public class QuestCommand extends BrigadierCommand {
 
     @Inject
     public QuestCommand(ClientManager clientManager, QuestManager questManager, QuestRegistry questRegistry) {
-        super(clientManager);
+        super(clientManager, "quest", "core.command.quest.description");
         this.questManager = questManager;
         this.questRegistry = questRegistry;
-    }
-
-    @Override
-    public String getName() {
-        return "quest";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Start and track quests";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.quest.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    UtilMessage.message(context.getSource().getSender(), PREFIX, "core.command.quest.usage");
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.literal("start")
-                        .then(BrigadierNodes.argument("id", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> {
-                                    questRegistry.getLoaded().keySet().stream()
-                                            .filter(id -> id.toLowerCase().startsWith(builder.getRemainingLowerCase()))
-                                            .forEach(builder::suggest);
-                                    return builder.buildFuture();
-                                })
-                                .executes(context -> {
-                                    questManager.startQuest(getPlayerFromExecutor(context), context.getArgument("id", String.class));
-                                    return Command.SINGLE_SUCCESS;
-                                })))
-                .then(BrigadierNodes.literal("list")
-                        .executes(context -> {
-                            list(getPlayerFromExecutor(context));
-                            return Command.SINGLE_SUCCESS;
-                        }))
-                .then(BrigadierNodes.literal("debug")
-                        .executes(context -> {
-                            debug(getPlayerFromExecutor(context));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        this.id = CommandArgument.of("id", StringArgumentType::greedyString)
+                .suggests(source -> questRegistry.getLoaded().keySet().stream());
+        anySender(input -> UtilMessage.message(input.sender(), PREFIX, "core.command.quest.usage"));
+        playerOnly(input -> questManager.startQuest(input.player(), input.get(id)), literal("start"), id);
+        playerOnly(input -> list(input.player()), literal("list"));
+        playerOnly(input -> debug(input.player()), literal("debug"));
     }
 
     private void list(Player player) {

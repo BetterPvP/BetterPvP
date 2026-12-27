@@ -36,25 +36,10 @@ public class PunishmentAddCommand extends PunishmentSubCommand {
 
     @Inject
     public PunishmentAddCommand(ClientManager clientManager, RuleManager ruleManager, PunishmentRepository punishmentRepository) {
-        super(clientManager);
+        super(clientManager, "add", "core.command.punishment-add.description");
         this.ruleManager = ruleManager;
         this.punishmentRepository = punishmentRepository;
         getAliases().add("a");
-    }
-
-    @Override
-    public String getName() {
-        return "add";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Add a punishment to a player";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.punishment-add.description");
     }
 
     @Override

@@ -2,14 +2,12 @@ package me.mykindos.betterpvp.core.world.site.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Optional;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
@@ -28,50 +26,33 @@ import org.jetbrains.annotations.NotNull;
 @BrigadierSubCommand(SiteCommand.class)
 public class SiteTpSubCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> id;
+
     private final SiteInstances instances;
 
     @Inject
     public SiteTpSubCommand(ClientManager clientManager, @NotNull SiteInstances instances) {
-        super(clientManager);
+        super(clientManager, "tp", "core.command.site.tp.description");
         this.instances = instances;
+        this.id = SiteIds.argument(instances);
+        playerOnly(this::run, id);
     }
 
-    @Override
-    public String getName() {
-        return "tp";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Teleport to a site instance";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.site.tp.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(SiteIds.argument(instances)
-                        .executes(context -> {
-                            final Player player = getPlayerFromExecutor(context);
-                            final Optional<SiteInstance> found = SiteIds.resolve(player, instances, context.getArgument("id", String.class));
-                            if (found.isEmpty()) {
-                                return Command.SINGLE_SUCCESS;
-                            }
-                            final SiteInstance instance = found.get();
-                            final World world = Bukkit.getWorld(instance.getWorldName());
-                            if (world == null) {
-                                UtilMessage.message(player, "core.prefix.sites",
-                                        Translations.component("core.command.site.world-not-loaded").color(NamedTextColor.RED));
-                                return Command.SINGLE_SUCCESS;
-                            }
-                            player.teleportAsync(world.getSpawnLocation());
-                            UtilMessage.message(player, "core.prefix.sites", Translations.component("core.command.site.teleported",
-                                    Component.text(instance.getShortId(), NamedTextColor.YELLOW)).color(NamedTextColor.GREEN));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+    private void run(PlayerInput input) {
+        final Player player = input.player();
+        final Optional<SiteInstance> found = SiteIds.resolve(player, instances, input.get(id));
+        if (found.isEmpty()) {
+            return;
+        }
+        final SiteInstance instance = found.get();
+        final World world = Bukkit.getWorld(instance.getWorldName());
+        if (world == null) {
+            UtilMessage.message(player, "core.prefix.sites",
+                    Translations.component("core.command.site.world-not-loaded").color(NamedTextColor.RED));
+            return;
+        }
+        player.teleportAsync(world.getSpawnLocation());
+        UtilMessage.message(player, "core.prefix.sites", Translations.component("core.command.site.teleported",
+                Component.text(instance.getShortId(), NamedTextColor.YELLOW)).color(NamedTextColor.GREEN));
     }
 }

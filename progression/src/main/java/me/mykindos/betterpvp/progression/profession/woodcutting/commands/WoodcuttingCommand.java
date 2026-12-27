@@ -2,18 +2,13 @@ package me.mykindos.betterpvp.progression.profession.woodcutting.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.progression.profession.woodcutting.WoodcuttingHandler;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionNodeManager;
 import me.mykindos.betterpvp.progression.profession.skill.menu.WoodcuttingMenu;
 import me.mykindos.betterpvp.progression.profile.ProfessionProfileManager;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 
 /**
@@ -29,37 +24,18 @@ public class WoodcuttingCommand extends BrigadierCommand {
     @Inject
     public WoodcuttingCommand(ClientManager clientManager, WoodcuttingHandler woodcuttingHandler, ProfessionProfileManager profileManager,
                           ProfessionNodeManager professionNodeManager) {
-        super(clientManager);
+        super(clientManager, "woodcutting", "progression.command.woodcutting.description");
         this.woodcuttingHandler = woodcuttingHandler;
         this.profileManager = profileManager;
         this.professionNodeManager = professionNodeManager;
+        playerOnly(this::run);
     }
 
-    @Override
-    public String getName() {
-        return "woodcutting";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Woodcutting! command";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("progression.command.woodcutting.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    profileManager.getObject(player.getUniqueId().toString()).ifPresent(profile ->
-                            new WoodcuttingMenu(woodcuttingHandler, profile, professionNodeManager).show(player).addCloseHandler(() ->
-                                    profileManager.getRepository().updateBuildForGamer(player.getUniqueId(),
-                                            profile.getProfessionDataMap().get("Woodcutting").getBuild())));
-                    return Command.SINGLE_SUCCESS;
-                });
+    private void run(PlayerInput input) {
+        final Player player = input.player();
+        profileManager.getObject(player.getUniqueId().toString()).ifPresent(profile ->
+                new WoodcuttingMenu(woodcuttingHandler, profile, professionNodeManager).show(player).addCloseHandler(() ->
+                        profileManager.getRepository().updateBuildForGamer(player.getUniqueId(),
+                                profile.getProfessionDataMap().get("Woodcutting").getBuild())));
     }
 }

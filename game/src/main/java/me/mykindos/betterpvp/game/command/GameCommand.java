@@ -2,17 +2,14 @@ package me.mykindos.betterpvp.game.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -28,6 +25,7 @@ import me.mykindos.betterpvp.game.framework.state.GameState;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code /game} runs the current game: {@code start}, {@code end}, {@code set <game>} while waiting, and
@@ -35,6 +33,19 @@ import org.bukkit.entity.Player;
  */
 @Singleton
 public class GameCommand extends BrigadierCommand {
+
+    private final CommandArgument<String> game;
+    private final CommandArgument<String> attribute;
+    private final CommandArgument<String> value = CommandArgument.of("value", StringArgumentType::greedyString)
+            .suggestsWith((context, builder) -> {
+                final GameAttribute<?> found = findAttribute(context.getArgument("attribute", String.class));
+                if (found != null) {
+                    possibleValues(found).stream()
+                            .filter(possible -> possible.toLowerCase().startsWith(builder.getRemainingLowerCase()))
+                            .forEach(builder::suggest);
+                }
+                return builder.buildFuture();
+            });
 
     private final ServerController serverController;
     private final GameRegistry gameRegistry;
@@ -45,114 +56,65 @@ public class GameCommand extends BrigadierCommand {
     @Inject
     public GameCommand(ClientManager clientManager, ServerController serverController, GameRegistry gameRegistry,
                        GameAttributeManager attributeManager, TransitionHandler transitionHandler, MapManager mapManager) {
-        super(clientManager);
+        super(clientManager, "game", "game.command.game.description");
         this.serverController = serverController;
         this.gameRegistry = gameRegistry;
         this.attributeManager = attributeManager;
         this.transitionHandler = transitionHandler;
         this.mapManager = mapManager;
+        this.game = CommandArgument.of("game", StringArgumentType::greedyString)
+                .suggests(source -> gameRegistry.getRegisteredGames().stream()
+                        .map(registered -> registered.getConfiguration().getName()));
+        this.attribute = CommandArgument.of("attribute", StringArgumentType::word)
+                .suggests(source -> attributeManager.getAttributes().stream().map(GameAttribute::getKey));
         getAliases().add("g");
+        playerOnly(input -> usage(input.player()));
+        playerOnly(this::start, literal("start"));
+        playerOnly(this::end, literal("end"));
+        playerOnly(input -> setGame(input.player(), input.get(game)), literal("set"), game);
+        playerOnly(input -> attributeUsage(input.player()), literal("attribute"));
+        playerOnly(input -> withAttribute(input, found -> getAttributeValue(input.player(), found)),
+                literal("attribute"), attribute, literal("get"));
+        playerOnly(input -> withAttribute(input, found -> resetAttributeValue(input.player(), found)),
+                literal("attribute"), attribute, literal("reset"));
+        playerOnly(input -> withAttribute(input, found -> setAttributeValue(input.player(), found, input.get(value))),
+                literal("attribute"), attribute, literal("set"), value);
     }
 
-    @Override
-    public String getName() {
-        return "game";
+    private static void usage(Player player) {
+        attributeUsage(player);
+        UtilMessage.message(player, "core.prefix.game", "game.command.usage.set", Component.text("/game set <game>", NamedTextColor.YELLOW));
+        UtilMessage.message(player, "core.prefix.game", "game.command.usage.start", Component.text("/game start", NamedTextColor.YELLOW));
+        UtilMessage.message(player, "core.prefix.game", "game.command.usage.end", Component.text("/game end", NamedTextColor.YELLOW));
     }
 
-    @Override
-    public String getDescription() {
-        return "Game management commands";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("game.command.game.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    attributeUsage(player);
-                    UtilMessage.message(player, "core.prefix.game", "game.command.usage.set", Component.text("/game set <game>", NamedTextColor.YELLOW));
-                    UtilMessage.message(player, "core.prefix.game", "game.command.usage.start", Component.text("/game start", NamedTextColor.YELLOW));
-                    UtilMessage.message(player, "core.prefix.game", "game.command.usage.end", Component.text("/game end", NamedTextColor.YELLOW));
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.literal("start").executes(this::start))
-                .then(BrigadierNodes.literal("end").executes(this::end))
-                .then(BrigadierNodes.literal("set")
-                        .then(BrigadierNodes.argument("game", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> {
-                                    gameRegistry.getRegisteredGames().stream()
-                                            .map(game -> game.getConfiguration().getName())
-                                            .filter(name -> name.toLowerCase().startsWith(builder.getRemainingLowerCase()))
-                                            .forEach(builder::suggest);
-                                    return builder.buildFuture();
-                                })
-                                .executes(context -> setGame(getPlayerFromExecutor(context), context.getArgument("game", String.class)))))
-                .then(BrigadierNodes.literal("attribute")
-                        .executes(context -> {
-                            attributeUsage(getPlayerFromExecutor(context));
-                            return Command.SINGLE_SUCCESS;
-                        })
-                        .then(BrigadierNodes.argument("attribute", StringArgumentType.word())
-                                .suggests((context, builder) -> {
-                                    attributeManager.getAttributes().stream()
-                                            .map(GameAttribute::getKey)
-                                            .filter(key -> key.toLowerCase().startsWith(builder.getRemainingLowerCase()))
-                                            .forEach(builder::suggest);
-                                    return builder.buildFuture();
-                                })
-                                .then(BrigadierNodes.literal("get").executes(context ->
-                                        withAttribute(context, attribute -> getAttributeValue(getPlayerFromExecutor(context), attribute))))
-                                .then(BrigadierNodes.literal("reset").executes(context ->
-                                        withAttribute(context, attribute -> resetAttributeValue(getPlayerFromExecutor(context), attribute))))
-                                .then(BrigadierNodes.literal("set")
-                                        .then(BrigadierNodes.argument("value", StringArgumentType.greedyString())
-                                                .suggests((context, builder) -> {
-                                                    final GameAttribute<?> attribute = attributeManager.getAttribute(context.getArgument("attribute", String.class));
-                                                    if (attribute != null) {
-                                                        possibleValues(attribute).stream()
-                                                                .filter(value -> value.toLowerCase().startsWith(builder.getRemainingLowerCase()))
-                                                                .forEach(builder::suggest);
-                                                    }
-                                                    return builder.buildFuture();
-                                                })
-                                                .executes(context -> withAttribute(context, attribute ->
-                                                        setAttributeValue(getPlayerFromExecutor(context), attribute, context.getArgument("value", String.class))))))));
-    }
-
-    private int start(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        final Player player = getPlayerFromExecutor(context);
+    private void start(PlayerInput input) {
+        final Player player = input.player();
         if (serverController.getCurrentState() == GameState.IN_GAME || serverController.getCurrentState() == GameState.ENDING) {
             UtilMessage.message(player, "core.prefix.game", "game.command.start.error-in-game", errorLabel());
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         if (!transitionHandler.checkStateRequirements(true)) {
             UtilMessage.message(player, "core.prefix.game", "game.command.start.error-not-enough-players", errorLabel());
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         serverController.transitionTo(GameState.IN_GAME);
-        return Command.SINGLE_SUCCESS;
     }
 
-    private int end(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        final Player player = getPlayerFromExecutor(context);
+    private void end(PlayerInput input) {
+        final Player player = input.player();
         if (serverController.getCurrentState() != GameState.IN_GAME) {
             UtilMessage.message(player, "core.prefix.game", "game.command.end.error-not-in-game", errorLabel());
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         serverController.getCurrentGame().forceEnd();
         serverController.transitionTo(GameState.ENDING);
-        return Command.SINGLE_SUCCESS;
     }
 
-    private int setGame(Player player, String gameName) {
+    private void setGame(Player player, String gameName) {
         if (serverController.getCurrentState() != GameState.WAITING) {
             UtilMessage.message(player, "core.prefix.game", "game.command.set.error-only-waiting", errorLabel());
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         final Optional<AbstractGame<?, ?>> foundOpt = gameRegistry.getRegisteredGames().stream()
                 .filter(game -> game.getConfiguration().getName().equalsIgnoreCase(gameName))
@@ -160,44 +122,42 @@ public class GameCommand extends BrigadierCommand {
         if (foundOpt.isEmpty()) {
             UtilMessage.message(player, "core.prefix.game", "game.command.set.error-unknown-game",
                     errorLabel(), Component.text(gameName, NamedTextColor.GREEN));
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         final AbstractGame<?, ?> game = foundOpt.get();
         final Optional<MappedWorld> mapOpt = mapManager.selectRandomMap(game);
         if (mapOpt.isEmpty()) {
             UtilMessage.message(player, "core.prefix.game", "game.command.set.error-no-maps",
                     errorLabel(), Component.text(gameName, NamedTextColor.GREEN));
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         if (serverController.getCurrentGame() == game) {
             UtilMessage.message(player, "core.prefix.game", "game.command.set.error-already-set",
                     errorLabel(), Component.text(gameName, NamedTextColor.GREEN));
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         serverController.setGame(game);
         mapManager.setCurrentMap(mapOpt.get());
         UtilMessage.message(player, "core.prefix.game", "game.command.set.success", Component.text(gameName, NamedTextColor.GREEN));
         SoundEffect.HIGH_PITCH_PLING.play(player);
-        return Command.SINGLE_SUCCESS;
     }
 
-    private interface AttributeAction {
-        void run(GameAttribute<?> attribute) throws CommandSyntaxException;
+    private @Nullable GameAttribute<?> findAttribute(String name) {
+        return attributeManager.getAttribute(name);
     }
 
     /**
      * Runs {@code action} on the named attribute, or tells the executor there is no such attribute.
      */
-    private int withAttribute(CommandContext<CommandSourceStack> context, AttributeAction action) throws CommandSyntaxException {
-        final String attributeName = context.getArgument("attribute", String.class);
-        final GameAttribute<?> attribute = attributeManager.getAttribute(attributeName);
-        if (attribute == null) {
-            UtilMessage.message(getPlayerFromExecutor(context), "core.prefix.game", "game.command.attribute.unknown-attribute",
+    private void withAttribute(PlayerInput input, Consumer<GameAttribute<?>> action) {
+        final String attributeName = input.get(attribute);
+        final GameAttribute<?> found = findAttribute(attributeName);
+        if (found == null) {
+            UtilMessage.message(input.player(), "core.prefix.game", "game.command.attribute.unknown-attribute",
                     Component.text(attributeName, NamedTextColor.YELLOW));
-            return Command.SINGLE_SUCCESS;
+            return;
         }
-        action.run(attribute);
-        return Command.SINGLE_SUCCESS;
+        action.accept(found);
     }
 
     private static void attributeUsage(Player player) {

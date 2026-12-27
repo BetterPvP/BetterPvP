@@ -2,16 +2,14 @@ package me.mykindos.betterpvp.core.tracking.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.tracking.ActivitySnapshot;
 import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
@@ -34,32 +32,9 @@ public class HeatmapCommand extends BrigadierCommand {
 
     @Inject
     public HeatmapCommand(ClientManager clientManager) {
-        super(clientManager);
-    }
-
-    @Override
-    public String getName() {
-        return "heatmap";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Inspect the player activity heatmap";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.heatmap.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    UtilMessage.message(context.getSource().getSender(), "core.prefix.heatmap",
-                            Translations.component("core.heatmap.usage").color(NamedTextColor.GREEN));
-                    return Command.SINGLE_SUCCESS;
-                });
+        super(clientManager, "heatmap", "core.command.heatmap.description");
+        anySender(input -> UtilMessage.message(input.sender(), "core.prefix.heatmap",
+                Translations.component("core.heatmap.usage").color(NamedTextColor.GREEN)));
     }
 
     private static Component zoneColor(ZoneClassification zone) {
@@ -78,50 +53,31 @@ public class HeatmapCommand extends BrigadierCommand {
     @BrigadierSubCommand(HeatmapCommand.class)
     public static class TopSubCommand extends BrigadierCommand {
 
+        private final CommandArgument<Integer> limit = CommandArgument.of("limit", () -> IntegerArgumentType.integer(1, 50));
+
         private static final int DEFAULT_LIMIT = 10;
 
         private final PlayerActivityService activityService;
 
         @Inject
         public TopSubCommand(ClientManager clientManager, PlayerActivityService activityService) {
-            super(clientManager);
+            super(clientManager, "top", "core.command.top.description");
             this.activityService = activityService;
+            anySender(input -> top(input, DEFAULT_LIMIT));
+            anySender(input -> top(input, input.get(limit)), limit);
         }
 
-        @Override
-        public String getName() {
-            return "top";
-        }
-
-        @Override
-        public String getDescription() {
-            return "List the hottest grid cells";
-        }
-
-        @Override
-        public Component getDescriptionComponent() {
-            return Translations.component("core.command.top.description");
-        }
-
-        @Override
-        public LiteralArgumentBuilder<CommandSourceStack> define() {
-            return BrigadierNodes.literal(getName())
-                    .executes(context -> top(context, DEFAULT_LIMIT))
-                    .then(BrigadierNodes.argument("limit", IntegerArgumentType.integer(1, 50))
-                            .executes(context -> top(context, context.getArgument("limit", Integer.class))));
-        }
-
-        private int top(CommandContext<CommandSourceStack> context, int limit) {
-            final CommandSender sender = context.getSource().getSender();
+        private void top(CommandInput input, int limit) {
+            final CommandSender sender = input.sender();
             final ActivitySnapshot snapshot = activityService.getSnapshot();
             if (snapshot == null) {
                 UtilMessage.message(sender, "core.prefix.heatmap", "core.heatmap.no_snapshot");
-                return Command.SINGLE_SUCCESS;
+                return;
             }
             final List<ActivitySnapshot.Entry> top = snapshot.entries().stream().limit(limit).toList();
             if (top.isEmpty()) {
                 UtilMessage.message(sender, "core.prefix.heatmap", "core.heatmap.no_activity");
-                return Command.SINGLE_SUCCESS;
+                return;
             }
             UtilMessage.message(sender, "core.prefix.heatmap", "core.heatmap.top.header",
                     Component.text(top.size(), NamedTextColor.YELLOW),
@@ -144,7 +100,6 @@ public class HeatmapCommand extends BrigadierCommand {
                                 .append(Component.text(blockX + ", " + blockZ, NamedTextColor.AQUA))));
                 UtilMessage.message(sender, "core.prefix.heatmap", line);
             }
-            return Command.SINGLE_SUCCESS;
         }
     }
 
@@ -159,51 +114,32 @@ public class HeatmapCommand extends BrigadierCommand {
 
         @Inject
         public HereSubCommand(ClientManager clientManager, PlayerActivityService activityService) {
-            super(clientManager);
+            super(clientManager, "here", "core.command.here.description");
             this.activityService = activityService;
+            playerOnly(this::run);
         }
 
-        @Override
-        public String getName() {
-            return "here";
-        }
-
-        @Override
-        public String getDescription() {
-            return "Show heat data for the cell you are standing in";
-        }
-
-        @Override
-        public Component getDescriptionComponent() {
-            return Translations.component("core.command.here.description");
-        }
-
-        @Override
-        public LiteralArgumentBuilder<CommandSourceStack> define() {
-            return BrigadierNodes.literal(getName())
-                    .executes(context -> {
-                        final Player player = getPlayerFromExecutor(context);
-                        final GridKey key = GridKey.of(player.getLocation());
-                        final HeatCell cell = activityService.getCells().get(key);
-                        UtilMessage.message(player, "core.prefix.heatmap", "core.heatmap.here.cell",
-                                Component.text(key.world(), NamedTextColor.YELLOW),
-                                Component.text(key.chunkX() * 16 + 8, NamedTextColor.AQUA),
-                                Component.text(key.chunkZ() * 16 + 8, NamedTextColor.AQUA),
-                                Component.text(key.chunkX(), NamedTextColor.GRAY),
-                                Component.text(key.chunkZ(), NamedTextColor.GRAY));
-                        if (cell == null) {
-                            UtilMessage.message(player, "core.prefix.heatmap", "core.heatmap.here.empty",
-                                    Translations.component("core.heatmap.zone.empty").color(NamedTextColor.GRAY));
-                            return Command.SINGLE_SUCCESS;
-                        }
-                        UtilMessage.message(player, "core.prefix.heatmap", "core.heatmap.here.stats",
-                                zoneColor(activityService.classify(cell.getHeatValue())),
-                                Component.text(String.format("%.2f", cell.getHeatValue()), NamedTextColor.YELLOW),
-                                Component.text(String.format("%.2f", cell.getPeakHeat()), NamedTextColor.YELLOW),
-                                Component.text(cell.getTotalVisits(), NamedTextColor.GREEN),
-                                Component.text(cell.getCombatEvents(), NamedTextColor.RED));
-                        return Command.SINGLE_SUCCESS;
-                    });
+        private void run(PlayerInput input) {
+            final Player player = input.player();
+            final GridKey key = GridKey.of(player.getLocation());
+            final HeatCell cell = activityService.getCells().get(key);
+            UtilMessage.message(player, "core.prefix.heatmap", "core.heatmap.here.cell",
+                    Component.text(key.world(), NamedTextColor.YELLOW),
+                    Component.text(key.chunkX() * 16 + 8, NamedTextColor.AQUA),
+                    Component.text(key.chunkZ() * 16 + 8, NamedTextColor.AQUA),
+                    Component.text(key.chunkX(), NamedTextColor.GRAY),
+                    Component.text(key.chunkZ(), NamedTextColor.GRAY));
+            if (cell == null) {
+                UtilMessage.message(player, "core.prefix.heatmap", "core.heatmap.here.empty",
+                        Translations.component("core.heatmap.zone.empty").color(NamedTextColor.GRAY));
+                return;
+            }
+            UtilMessage.message(player, "core.prefix.heatmap", "core.heatmap.here.stats",
+                    zoneColor(activityService.classify(cell.getHeatValue())),
+                    Component.text(String.format("%.2f", cell.getHeatValue()), NamedTextColor.YELLOW),
+                    Component.text(String.format("%.2f", cell.getPeakHeat()), NamedTextColor.YELLOW),
+                    Component.text(cell.getTotalVisits(), NamedTextColor.GREEN),
+                    Component.text(cell.getCombatEvents(), NamedTextColor.RED));
         }
     }
 }

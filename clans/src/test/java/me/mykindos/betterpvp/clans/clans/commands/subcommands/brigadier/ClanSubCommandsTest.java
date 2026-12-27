@@ -7,9 +7,11 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.commands.subcommands.brigadier.admin.BrigadierSetDominanceCommand;
+import me.mykindos.betterpvp.clans.clans.commands.subcommands.brigadier.general.BrigadierUnclaimCommand;
 import me.mykindos.betterpvp.clans.clans.commands.subcommands.brigadier.general.bank.BrigadierBankDepositSubCommand;
 import me.mykindos.betterpvp.clans.clans.commands.subcommands.brigadier.general.bank.BrigadierBankSubCommand;
 import me.mykindos.betterpvp.clans.clans.commands.subcommands.brigadier.general.bank.BrigadierBankWithdrawSubCommand;
+import me.mykindos.betterpvp.clans.clans.events.ChunkUnclaimEvent;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.commands.arguments.EnglishClanCommandMessages;
 import me.mykindos.betterpvp.core.client.Client;
@@ -25,6 +27,7 @@ import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.utilities.search.SearchEngineBase;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.PluginManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -175,6 +178,23 @@ class ClanSubCommandsTest {
         run(withdraw, "withdraw 9000");
         verify(clan).saveProperty(ClanProperty.BALANCE, 0);
         verify(gamer).saveProperty(GamerProperty.BALANCE, 9050);
+    }
+
+    @Test
+    @DisplayName("administrating staff without a clan can unclaim the territory they stand on")
+    void clanlessStaffUnclaim() throws Exception {
+        final PluginManager pluginManager = mock(PluginManager.class);
+        bukkit.when(Bukkit::getPluginManager).thenReturn(pluginManager);
+        bukkit.when(Bukkit::isPrimaryThread).thenReturn(true);
+        when(clanManager.getClanByPlayer(player)).thenReturn(Optional.empty());
+        when(clanManager.getClanByPlayer(id)).thenReturn(Optional.empty());
+        when(clanManager.getClanByLocation(any())).thenReturn(Optional.of(clan));
+        when(client.hasRank(Rank.ADMIN)).thenReturn(true);
+        when(client.isAdministrating()).thenReturn(true);
+
+        run(command(BrigadierUnclaimCommand.class), "unclaim");
+
+        verify(pluginManager).callEvent(any(ChunkUnclaimEvent.class));
     }
 
     @ParameterizedTest(name = "{0} gives the executor''s clan {1} and the target {2}")

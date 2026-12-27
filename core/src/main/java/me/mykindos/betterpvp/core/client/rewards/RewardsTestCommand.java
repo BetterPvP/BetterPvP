@@ -2,9 +2,6 @@ package me.mykindos.betterpvp.core.client.rewards;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import lombok.CustomLog;
@@ -12,13 +9,10 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.framework.server.ServerMessage;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.locale.Translations;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -32,34 +26,11 @@ public class RewardsTestCommand extends BrigadierCommand {
 
     @Inject
     public RewardsTestCommand(ClientManager clientManager, ClientSQLLayer clientSQLLayer, ItemFactory itemFactory, CrossServerMessageService crossServerMessageService) {
-        super(clientManager);
+        super(clientManager, "rewardstest", "core.command.rewards-test.description");
         this.clientSQLLayer = clientSQLLayer;
         this.itemFactory = itemFactory;
         this.crossServerMessageService = crossServerMessageService;
-    }
-
-    @Override
-    public String getName() {
-        return "rewardstest";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Open the rewards menu";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.rewards-test.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    execute(getPlayerFromExecutor(context), getClientFromExecutor(context));
-                    return Command.SINGLE_SUCCESS;
-                });
+        playerOnly(input -> execute(input.player(), input.client()));
     }
 
     private void execute(Player player, Client client, String... args) {

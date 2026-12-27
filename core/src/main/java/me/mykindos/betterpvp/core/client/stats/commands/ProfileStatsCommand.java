@@ -2,11 +2,8 @@ package me.mykindos.betterpvp.core.client.stats.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -25,14 +22,12 @@ import me.mykindos.betterpvp.core.client.stats.impl.dungeons.DungeonWrapperStat;
 import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapNativeStat;
 import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapWrapperStat;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -55,6 +50,18 @@ import org.bukkit.entity.Player;
  */
 @Singleton
 public class ProfileStatsCommand extends BrigadierCommand {
+
+    // A player name, "all", or a multiplier for the executor alone
+    private final CommandArgument<String> target = CommandArgument.of("target", StringArgumentType::word)
+            .suggestsWith((context, builder) -> {
+                builder.suggest("all");
+                Bukkit.getOnlinePlayers().stream()
+                        .map(Player::getName)
+                        .filter(name -> name.toLowerCase().startsWith(builder.getRemainingLowerCase()))
+                        .forEach(builder::suggest);
+                return builder.buildFuture();
+            });
+    private final CommandArgument<Integer> multiplier = CommandArgument.of("multiplier", () -> IntegerArgumentType.integer(1, 50));
 
     private static final int SEASON_COUNT = 5;
     private static final int REALMS_PER_SEASON = 3;
@@ -80,53 +87,13 @@ public class ProfileStatsCommand extends BrigadierCommand {
 
     @Inject
     public ProfileStatsCommand(ClientManager clientManager) {
-        super(clientManager);
+        super(clientManager, "profilestats", "core.command.profile-stats.description");
         getAliases().add("seedprofilestats");
         getAliases().add("profilestatsload");
-    }
-
-    @Override
-    public String getName() {
-        return "profilestats";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Seed realistic filtered-stat-heavy profiling data into one or more online players";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.profile-stats.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        // The target is a player name, "all", or a multiplier for the executor alone
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    executeInternal(context.getSource().getSender(), new String[0]);
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("target", StringArgumentType.word())
-                        .suggests((context, builder) -> {
-                            builder.suggest("all");
-                            Bukkit.getOnlinePlayers().stream()
-                                    .map(Player::getName)
-                                    .filter(name -> name.toLowerCase().startsWith(builder.getRemainingLowerCase()))
-                                    .forEach(builder::suggest);
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> {
-                            executeInternal(context.getSource().getSender(), new String[]{context.getArgument("target", String.class)});
-                            return Command.SINGLE_SUCCESS;
-                        })
-                        .then(BrigadierNodes.argument("multiplier", IntegerArgumentType.integer(1, 50))
-                                .executes(context -> {
-                                    executeInternal(context.getSource().getSender(), new String[]{context.getArgument("target", String.class),
-                                            String.valueOf(context.getArgument("multiplier", Integer.class))});
-                                    return Command.SINGLE_SUCCESS;
-                                })));
+        anySender(input -> executeInternal(input.sender(), new String[0]));
+        anySender(input -> executeInternal(input.sender(), new String[]{input.get(target)}), target);
+        anySender(input -> executeInternal(input.sender(), new String[]{input.get(target),
+                String.valueOf(input.get(multiplier))}), target, multiplier);
     }
 
     private void executeInternal(CommandSender sender, String[] args) {

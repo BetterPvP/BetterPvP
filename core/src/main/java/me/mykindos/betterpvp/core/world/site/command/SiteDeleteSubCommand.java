@@ -2,15 +2,12 @@ package me.mykindos.betterpvp.core.world.site.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Optional;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
@@ -28,53 +25,33 @@ import org.jetbrains.annotations.NotNull;
 @BrigadierSubCommand(SiteCommand.class)
 public class SiteDeleteSubCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> id;
+
     private final SiteInstances instances;
 
     @Inject
     public SiteDeleteSubCommand(ClientManager clientManager, @NotNull SiteInstances instances) {
-        super(clientManager);
+        super(clientManager, "delete", "core.command.site.delete.description");
         this.instances = instances;
+        this.id = SiteIds.argument(instances);
+        anySender(input -> delete(input, false), id);
+        anySender(input -> delete(input, true), id, literal("force"));
     }
 
-    @Override
-    public String getName() {
-        return "delete";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Destroy a site instance and its world";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.site.delete.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(SiteIds.argument(instances)
-                        .executes(context -> delete(context, false))
-                        .then(BrigadierNodes.literal("force")
-                                .executes(context -> delete(context, true))));
-    }
-
-    private int delete(CommandContext<CommandSourceStack> context, boolean force) {
-        final CommandSender sender = context.getSource().getSender();
-        final Optional<SiteInstance> found = SiteIds.resolve(sender, instances, context.getArgument("id", String.class));
+    private void delete(CommandInput input, boolean force) {
+        final CommandSender sender = input.sender();
+        final Optional<SiteInstance> found = SiteIds.resolve(sender, instances, input.get(id));
         if (found.isEmpty()) {
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         final SiteInstance instance = found.get();
         if (!force && !instance.isEmpty()) {
             UtilMessage.message(sender, "core.prefix.sites", Translations.component("core.command.site.occupied",
                     Component.text(instance.getOccupants().size(), NamedTextColor.YELLOW)).color(NamedTextColor.RED));
-            return Command.SINGLE_SUCCESS;
+            return;
         }
         instances.release(instance.getId(), force).thenRun(() ->
                 UtilMessage.message(sender, "core.prefix.sites", Translations.component("core.command.site.released",
                         Component.text(instance.getShortId(), NamedTextColor.YELLOW)).color(NamedTextColor.GREEN)));
-        return Command.SINGLE_SUCCESS;
     }
 }

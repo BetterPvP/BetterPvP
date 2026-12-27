@@ -1,17 +1,14 @@
 package me.mykindos.betterpvp.core.client.punishments.commands;
 
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -21,8 +18,18 @@ import org.bukkit.entity.Player;
  */
 public abstract class PunishmentSubCommand extends BrigadierCommand {
 
-    protected PunishmentSubCommand(ClientManager clientManager) {
-        super(clientManager);
+    private final CommandArgument<String> arguments = CommandArgument.of("arguments", StringArgumentType::greedyString)
+            .suggestsWith((context, builder) -> {
+                final String typed = builder.getRemaining();
+                final SuggestionsBuilder next = builder.createOffset(builder.getStart() + typed.lastIndexOf(' ') + 1);
+                suggestions(context.getSource().getSender(), typed.split(" ", -1)).forEach(next::suggest);
+                return next.buildFuture();
+            });
+
+    protected PunishmentSubCommand(ClientManager clientManager, String name, String descriptionKey) {
+        super(clientManager, name, descriptionKey);
+        anySender(input -> run(input));
+        anySender(input -> run(input, input.get(arguments).trim().split("\\s+")), arguments);
     }
 
     /**
@@ -40,26 +47,11 @@ public abstract class PunishmentSubCommand extends BrigadierCommand {
      */
     protected abstract List<String> suggestions(CommandSender sender, String[] args);
 
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> run(context, new String[0]))
-                .then(BrigadierNodes.argument("arguments", StringArgumentType.greedyString())
-                        .suggests((context, builder) -> {
-                            final String typed = builder.getRemaining();
-                            final SuggestionsBuilder next = builder.createOffset(builder.getStart() + typed.lastIndexOf(' ') + 1);
-                            suggestions(context.getSource().getSender(), typed.split(" ", -1)).forEach(next::suggest);
-                            return next.buildFuture();
-                        })
-                        .executes(context -> run(context, context.getArgument("arguments", String.class).trim().split("\\s+"))));
-    }
-
-    private int run(CommandContext<CommandSourceStack> context, String[] args) throws CommandSyntaxException {
-        if (context.getSource().getExecutor() instanceof Player player) {
-            execute(player, getClientFromExecutor(context), args);
+    private void run(CommandInput input, String... args) throws CommandSyntaxException {
+        if (input.context().getSource().getExecutor() instanceof Player player) {
+            execute(player, getClientFromExecutor(input.context()), args);
         } else {
-            execute(context.getSource().getSender(), args);
+            execute(input.sender(), args);
         }
-        return Command.SINGLE_SUCCESS;
     }
 }

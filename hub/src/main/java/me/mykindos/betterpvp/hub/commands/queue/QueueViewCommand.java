@@ -2,19 +2,14 @@ package me.mykindos.betterpvp.hub.commands.queue;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.orchestration.api.OrchestrationGateway;
 import me.mykindos.betterpvp.orchestration.model.QueueSnapshot;
-import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 
 /**
@@ -24,37 +19,15 @@ import org.bukkit.command.CommandSender;
 @BrigadierSubCommand(QueueCommand.class)
 public class QueueViewCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> server = CommandArgument.of("server", StringArgumentType::word);
+
     private final OrchestrationGateway orchestrationGateway;
 
     @Inject
     public QueueViewCommand(ClientManager clientManager, OrchestrationGateway orchestrationGateway) {
-        super(clientManager);
+        super(clientManager, "view", "hub.command.queue-view.description");
         this.orchestrationGateway = orchestrationGateway;
-    }
-
-    @Override
-    public String getName() {
-        return "view";
-    }
-
-    @Override
-    public String getDescription() {
-        return "View queue details for a server";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("hub.command.queue-view.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("server", StringArgumentType.word())
-                        .executes(context -> {
-                            view(context.getSource().getSender(), context.getArgument("server", String.class));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        anySender(input -> view(input.sender(), input.get(server)), server);
     }
 
     private void view(CommandSender sender, String serverName) {

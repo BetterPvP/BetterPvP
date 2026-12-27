@@ -31,25 +31,10 @@ public class PunishmentRemoveCommand extends PunishmentSubCommand {
 
     @Inject
     public PunishmentRemoveCommand(ClientManager clientManager, PunishmentRepository punishmentRepository) {
-        super(clientManager);
+        super(clientManager, "remove", "core.command.punishment-remove.description");
         this.punishmentRepository = punishmentRepository;
 
         getAliases().add("r");
-    }
-
-    @Override
-    public String getName() {
-        return "remove";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Base command for removing a punishment from a client";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.punishment-remove.description");
     }
 
     @Override
@@ -156,5 +141,4 @@ public class PunishmentRemoveCommand extends PunishmentSubCommand {
 
         return "NONE";
     }
-
 }

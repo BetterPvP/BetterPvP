@@ -2,20 +2,16 @@ package me.mykindos.betterpvp.core.item.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.persistence.PersistentDataContainerView;
 import java.util.Map;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -32,47 +28,21 @@ import org.jetbrains.annotations.Nullable;
 @Singleton
 public class MockItemCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> item;
+
     private final ItemFactory itemFactory;
     private final ItemRegistry registry;
 
     @Inject
     public MockItemCommand(ClientManager clientManager, ItemFactory itemFactory, ItemRegistry registry) {
-        super(clientManager);
+        super(clientManager, "mockitem", "core.command.mock-item.description");
         this.itemFactory = itemFactory;
         this.registry = registry;
-    }
-
-    @Override
-    public String getName() {
-        return "mockitem";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Mock an item by setting your currently held item to a base item's ID";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.mock-item.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
         // A namespaced key has a colon, which a single word cannot hold
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("item", StringArgumentType.greedyString())
-                        .suggests((context, builder) -> {
-                            registry.getItems().keySet().stream()
-                                    .map(NamespacedKey::toString)
-                                    .filter(key -> key.startsWith(builder.getRemainingLowerCase()))
-                                    .forEach(builder::suggest);
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> {
-                            mock(getPlayerFromExecutor(context), context.getArgument("item", String.class));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        this.item = CommandArgument.of("item", StringArgumentType::greedyString)
+                .suggests(source -> registry.getItems().keySet().stream()
+                        .map(NamespacedKey::toString));
+        playerOnly(input -> mock(input.player(), input.get(item)), item);
     }
 
     private void mock(Player player, String name) {

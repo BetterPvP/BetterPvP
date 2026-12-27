@@ -2,14 +2,12 @@ package me.mykindos.betterpvp.clans.world;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import net.kyori.adventure.text.Component;
@@ -28,72 +26,55 @@ import org.bukkit.entity.Player;
 @Singleton
 public class TreeRespawnCommand extends BrigadierCommand {
 
+    private final CommandArgument<Integer> chunkX = CommandArgument.of("chunkX", IntegerArgumentType::integer);
+    private final CommandArgument<Integer> chunkZ = CommandArgument.of("chunkZ", IntegerArgumentType::integer);
+
     private final TreeRespawnManager treeRespawnManager;
 
     @Inject
     public TreeRespawnCommand(ClientManager clientManager, TreeRespawnManager treeRespawnManager) {
-        super(clientManager);
+        super(clientManager, "treerespawn", "clans.command.tree-respawn.description");
         this.treeRespawnManager = treeRespawnManager;
+        playerOnly(this::respawnCurrentChunk);
+        anySender(this::status, literal("status"));
+        anySender(this::respawnChunk, chunkX, chunkZ);
     }
 
-    @Override
-    public String getName() {
-        return "treerespawn";
+    private void respawnCurrentChunk(PlayerInput input) {
+        final Player player = input.player();
+        if (mainWorld(player) == null) {
+            return;
+        }
+        if (!player.getWorld().getName().equalsIgnoreCase(BPvPWorld.MAIN_WORLD_NAME)) {
+            UtilMessage.message(player, "clans.prefix", "clans.command.tree-respawn.not-main-world");
+            return;
+        }
+        queueAndReport(player, player.getChunk());
     }
 
-    @Override
-    public String getDescription() {
-        return "Queues a chunk for tree-respawn evaluation";
+    private void status(CommandInput input) {
+        final CommandSender sender = input.sender();
+        if (mainWorld(sender) != null) {
+            UtilMessage.message(sender, "clans.prefix", "clans.command.tree-respawn.status",
+                    Component.text(treeRespawnManager.getQueueSize(), NamedTextColor.YELLOW),
+                    Component.text(treeRespawnManager.isEnabled(), NamedTextColor.YELLOW));
+        }
     }
 
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("clans.command.tree-respawn.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    if (mainWorld(player) == null) {
-                        return Command.SINGLE_SUCCESS;
-                    }
-                    if (!player.getWorld().getName().equalsIgnoreCase(BPvPWorld.MAIN_WORLD_NAME)) {
-                        UtilMessage.message(player, "clans.prefix", "clans.command.tree-respawn.not-main-world");
-                        return Command.SINGLE_SUCCESS;
-                    }
-                    queueAndReport(player, player.getChunk());
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.literal("status")
-                        .executes(context -> {
-                            final CommandSender sender = context.getSource().getSender();
-                            if (mainWorld(sender) != null) {
-                                UtilMessage.message(sender, "clans.prefix", "clans.command.tree-respawn.status",
-                                        Component.text(treeRespawnManager.getQueueSize(), NamedTextColor.YELLOW),
-                                        Component.text(treeRespawnManager.isEnabled(), NamedTextColor.YELLOW));
-                            }
-                            return Command.SINGLE_SUCCESS;
-                        }))
-                .then(BrigadierNodes.argument("chunkX", IntegerArgumentType.integer())
-                        .then(BrigadierNodes.argument("chunkZ", IntegerArgumentType.integer())
-                                .executes(context -> {
-                                    final CommandSender sender = context.getSource().getSender();
-                                    final World world = mainWorld(sender);
-                                    if (world == null) {
-                                        return Command.SINGLE_SUCCESS;
-                                    }
-                                    final int chunkX = context.getArgument("chunkX", Integer.class);
-                                    final int chunkZ = context.getArgument("chunkZ", Integer.class);
-                                    if (!world.isChunkLoaded(chunkX, chunkZ)) {
-                                        UtilMessage.message(sender, "clans.prefix", "clans.command.tree-respawn.chunk-not-loaded",
-                                                Component.text(chunkX, NamedTextColor.YELLOW), Component.text(chunkZ, NamedTextColor.YELLOW));
-                                        return Command.SINGLE_SUCCESS;
-                                    }
-                                    queueAndReport(sender, world.getChunkAt(chunkX, chunkZ));
-                                    return Command.SINGLE_SUCCESS;
-                                })));
+    private void respawnChunk(CommandInput input) {
+        final CommandSender sender = input.sender();
+        final World world = mainWorld(sender);
+        if (world == null) {
+            return;
+        }
+        final int chunkX = input.get(this.chunkX);
+        final int chunkZ = input.get(this.chunkZ);
+        if (!world.isChunkLoaded(chunkX, chunkZ)) {
+            UtilMessage.message(sender, "clans.prefix", "clans.command.tree-respawn.chunk-not-loaded",
+                    Component.text(chunkX, NamedTextColor.YELLOW), Component.text(chunkZ, NamedTextColor.YELLOW));
+            return;
+        }
+        queueAndReport(sender, world.getChunkAt(chunkX, chunkZ));
     }
 
     /**

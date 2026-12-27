@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.client.punishments.menu.PunishmentItem;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
 import me.mykindos.betterpvp.core.inventory.item.Item;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.impl.ViewCollectionMenu;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -31,24 +30,9 @@ public class PunishmentHistoryCommand extends PunishmentSubCommand {
 
     @Inject
     public PunishmentHistoryCommand(ClientManager clientManager, PunishmentHandler punishmentHandler) {
-        super(clientManager);
+        super(clientManager, "history", "core.command.punishment-history.description");
         this.punishmentHandler = punishmentHandler;
         getAliases().add("h");
-    }
-
-    @Override
-    public String getName() {
-        return "history";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Punish History Command";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.punishment-history.description");
     }
 
     @Override

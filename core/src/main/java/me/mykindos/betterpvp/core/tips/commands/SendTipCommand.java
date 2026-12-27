@@ -2,16 +2,12 @@ package me.mykindos.betterpvp.core.tips.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Optional;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.tips.Tip;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -33,46 +29,19 @@ import static me.mykindos.betterpvp.core.utilities.Resources.Font.SMALL_CAPS;
 @Singleton
 public class SendTipCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
+    private final CommandArgument<String> tip;
+
     private final TipManager tipManager;
 
     @Inject
     public SendTipCommand(ClientManager clientManager, TipManager tipManager) {
-        super(clientManager);
+        super(clientManager, "sendtip", "core.command.send-tip.description");
         this.tipManager = tipManager;
-    }
-
-    @Override
-    public String getName() {
-        return "sendtip";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Send a specific tip to a player";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.send-tip.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("player", BPvPArgumentTypes.playerName())
-                        .then(BrigadierNodes.argument("tip", StringArgumentType.word())
-                                .suggests((context, builder) -> {
-                                    tipManager.getObjects().keySet().stream()
-                                            .filter(name -> name.startsWith(builder.getRemainingLowerCase()))
-                                            .sorted()
-                                            .forEach(builder::suggest);
-                                    return builder.buildFuture();
-                                })
-                                .executes(context -> {
-                                    send(context.getSource().getSender(), context.getArgument("player", String.class),
-                                            context.getArgument("tip", String.class));
-                                    return Command.SINGLE_SUCCESS;
-                                })));
+        this.tip = CommandArgument.of("tip", StringArgumentType::word)
+                .suggests(source -> tipManager.getObjects().keySet().stream());
+        anySender(input -> send(input.sender(), input.get(target),
+                input.get(tip)), target, tip);
     }
 
     private void send(CommandSender sender, String targetName, String tipName) {

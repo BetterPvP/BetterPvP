@@ -2,14 +2,11 @@ package me.mykindos.betterpvp.clans.world.terrain;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.brauw.mapper.export.model.RegionCollection;
 import dev.brauw.mapper.region.CuboidRegion;
 import dev.brauw.mapper.region.PointRegion;
 import dev.brauw.mapper.region.PolygonRegion;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
@@ -20,7 +17,7 @@ import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.map.MapZoneStyleRegistry;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.MapperHelper;
@@ -51,6 +48,8 @@ import org.bukkit.entity.Player;
 @Singleton
 public class TerrainCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> flags = CommandArgument.of("flags", StringArgumentType::greedyString);
+
     /** Mapper data-point that seeds the ocean flood-fill (a point in open water). */
     private static final String OCEAN_SEED = "ocean_seed";
     /** Mapper data-point that seeds the mountain flood-fill (a point on the summit). */
@@ -65,49 +64,14 @@ public class TerrainCommand extends BrigadierCommand {
     @Inject
     public TerrainCommand(ClientManager clientManager, Clans clans, WorldContentService worldContentService,
                           MapZoneStyleRegistry styleRegistry) {
-        super(clientManager);
+        super(clientManager, "terrain", "clans.command.terrain.description");
         this.clans = clans;
         this.worldContentService = worldContentService;
         this.styleRegistry = styleRegistry;
-    }
-
-    @Override
-    public String getName() {
-        return "terrain";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Manage world terrain zoning (scan/info)";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("clans.command.terrain.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    UtilMessage.message(context.getSource().getSender(), "clans.prefix", "clans.command.terrain.usage");
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.literal("scan")
-                        .executes(context -> {
-                            scan(getPlayerFromExecutor(context), "");
-                            return Command.SINGLE_SUCCESS;
-                        })
-                        .then(BrigadierNodes.argument("flags", StringArgumentType.greedyString())
-                                .executes(context -> {
-                                    scan(getPlayerFromExecutor(context), context.getArgument("flags", String.class));
-                                    return Command.SINGLE_SUCCESS;
-                                })))
-                .then(BrigadierNodes.literal("info")
-                        .executes(context -> {
-                            info(getPlayerFromExecutor(context));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        anySender(input -> UtilMessage.message(input.sender(), "clans.prefix", "clans.command.terrain.usage"));
+        playerOnly(input -> scan(input.player(), ""), literal("scan"));
+        playerOnly(input -> scan(input.player(), input.get(flags)), literal("scan"), flags);
+        playerOnly(input -> info(input.player()), literal("info"));
     }
 
     private void scan(Player player, String flagText) {

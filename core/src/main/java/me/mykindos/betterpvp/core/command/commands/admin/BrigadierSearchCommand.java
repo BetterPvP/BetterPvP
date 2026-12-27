@@ -2,15 +2,13 @@ package me.mykindos.betterpvp.core.command.commands.admin;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDItem;
 import me.mykindos.betterpvp.core.logging.LogContext;
@@ -31,84 +29,56 @@ import org.bukkit.Bukkit;
 @CustomLog
 public class BrigadierSearchCommand extends BrigadierCommand {
 
+    private final CommandArgument<UUIDItem> itemId = CommandArgument.of("Item Id", BPvPArgumentTypes::uuidItem);
+    private final CommandArgument<String> playerName = CommandArgument.of("Player Name", BPvPArgumentTypes::playerName);
+
     private final LogRepository logRepository;
     private final UUIDController uuidController;
 
     @Inject
     public BrigadierSearchCommand(ClientManager clientManager, LogRepository logRepository, UUIDController uuidController) {
-        super(clientManager);
+        super(clientManager, "search", "core.command.search.description");
         this.logRepository = logRepository;
         this.uuidController = uuidController;
+        playerOnly(input -> searchOnline(input.player()), literal("online"));
+        playerOnly(this::searchItem, itemId);
+        playerOnly(this::searchPlayer, playerName);
     }
 
-    @Override
-    public String getName() {
-        return "search";
+    private void searchItem(PlayerInput input) {
+        final UUIDItem item = input.get(itemId);
+        final Player executor = input.player();
+        new CachedLogMenu(
+                item.getIdentifier(),
+                LogContext.ITEM,
+                item.getUuid().toString(),
+                "ITEM_",
+                CachedLogMenu.ITEM,
+                JavaPlugin.getPlugin(Core.class),
+                logRepository,
+                null)
+                    .show(executor);
     }
 
-    @Override
-    public String getDescription() {
-        return "Search logs for a tracked item or a player, or list tracked items online players hold";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.search.description");
-    }
-
-    /**
-     * Define the command, using normal rank based permissions
-     *
-     * @return the builder for the command
-     */
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                    .then(BrigadierNodes.literal("online")
-                            .executes(context -> {
-                                searchOnline(getPlayerFromExecutor(context));
-                                return Command.SINGLE_SUCCESS;
-                            })
-                    ).then(BrigadierNodes.argument("Item Id", BPvPArgumentTypes.uuidItem())
-                            .executes(context -> {
-                                final UUIDItem item = context.getArgument("Item Id", UUIDItem.class);
-                                final Player executor = getPlayerFromExecutor(context);
-                                new CachedLogMenu(
-                                        item.getIdentifier(),
-                                        LogContext.ITEM,
-                                        item.getUuid().toString(),
-                                        "ITEM_",
-                                        CachedLogMenu.ITEM,
-                                        JavaPlugin.getPlugin(Core.class),
-                                        logRepository,
-                                        null)
-                                            .show(executor);
-                                return Command.SINGLE_SUCCESS;
-                            }
-                        )
-                    ).then(BrigadierNodes.argument("Player Name", BPvPArgumentTypes.playerName())
-                        .executes(context -> {
-                            final String targetName = context.getArgument("Player Name", String.class);
-                            final Player executor = getPlayerFromExecutor(context);
-                            getOfflineClientByName(targetName, executor).thenAccept(clientOptional -> {
-                                if (clientOptional.isEmpty()) return;
-                                final Client targetClient = clientOptional.get();
-                                CachedLogMenu cachedLogMenu = new CachedLogMenu(
-                                        targetClient.getName(),
-                                        LogContext.CLIENT,
-                                        targetClient.getUniqueId().toString(),
-                                        "ITEM_",
-                                        CachedLogMenu.ITEM,
-                                        JavaPlugin.getPlugin(Core.class),
-                                        logRepository,
-                                        null);
-                                UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
-                                    cachedLogMenu.show(executor);
-                                });
-                            });
-                            return Command.SINGLE_SUCCESS;
-                        })
-                );
+    private void searchPlayer(PlayerInput input) {
+        final String targetName = input.get(playerName);
+        final Player executor = input.player();
+        getOfflineClientByName(targetName, executor).thenAccept(clientOptional -> {
+            if (clientOptional.isEmpty()) return;
+            final Client targetClient = clientOptional.get();
+            CachedLogMenu cachedLogMenu = new CachedLogMenu(
+                    targetClient.getName(),
+                    LogContext.CLIENT,
+                    targetClient.getUniqueId().toString(),
+                    "ITEM_",
+                    CachedLogMenu.ITEM,
+                    JavaPlugin.getPlugin(Core.class),
+                    logRepository,
+                    null);
+            UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
+                cachedLogMenu.show(executor);
+            });
+        });
     }
 
     /**

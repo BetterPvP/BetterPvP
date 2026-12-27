@@ -2,10 +2,7 @@ package me.mykindos.betterpvp.champions.stats.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import lombok.CustomLog;
@@ -18,9 +15,9 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
 import me.mykindos.betterpvp.core.combat.stats.model.CombatData;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
@@ -35,6 +32,16 @@ import org.jetbrains.annotations.Nullable;
 @CustomLog
 public class CombatCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> role = CommandArgument.of("role", StringArgumentType::word)
+            .suggestsWith((context, builder) -> {
+                Arrays.stream(ChampionsFilter.values())
+                        .map(filter -> filter.name().toLowerCase())
+                        .filter(name -> name.contains(builder.getRemainingLowerCase()))
+                        .forEach(builder::suggest);
+                return builder.buildFuture();
+            });
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
+
     private final Champions champions;
     private final GlobalCombatStatsRepository globalRepository;
     private final ChampionsStatsRepository championsRepository;
@@ -43,60 +50,34 @@ public class CombatCommand extends BrigadierCommand {
     @Inject
     public CombatCommand(ClientManager clientManager, Champions champions, GlobalCombatStatsRepository globalRepository,
                          ChampionsStatsRepository championsRepository, RoleManager roleManager) {
-        super(clientManager);
+        super(clientManager, "combat", "champions.command.combat.description");
         this.champions = champions;
         this.globalRepository = globalRepository;
         this.championsRepository = championsRepository;
         this.roleManager = roleManager;
+        playerOnly(this::showTotal);
+        playerOnly(this::showRole, role);
+        playerOnly(this::showTarget, role, target);
     }
 
-    @Override
-    public String getName() {
-        return "combat";
+    private void showTotal(PlayerInput input) {
+        final Player player = input.player();
+        final Client client = input.client();
+        UtilServer.runTaskAsync(champions, () -> run(player, client, null));
     }
 
-    @Override
-    public String getDescription() {
-        return "View combat stats for a player";
+    private void showRole(PlayerInput input) {
+        final Player player = input.player();
+        final Client client = input.client();
+        final String role = input.get(this.role);
+        UtilServer.runTaskAsync(champions, () -> run(player, client, role));
     }
 
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("champions.command.combat.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    final Client client = getClientFromExecutor(context);
-                    UtilServer.runTaskAsync(champions, () -> run(player, client, null));
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("role", StringArgumentType.word())
-                        .suggests((context, builder) -> {
-                            Arrays.stream(ChampionsFilter.values())
-                                    .map(filter -> filter.name().toLowerCase())
-                                    .filter(name -> name.contains(builder.getRemainingLowerCase()))
-                                    .forEach(builder::suggest);
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> {
-                            final Player player = getPlayerFromExecutor(context);
-                            final Client client = getClientFromExecutor(context);
-                            final String role = context.getArgument("role", String.class);
-                            UtilServer.runTaskAsync(champions, () -> run(player, client, role));
-                            return Command.SINGLE_SUCCESS;
-                        })
-                        .then(BrigadierNodes.argument("player", BPvPArgumentTypes.playerName())
-                                .executes(context -> {
-                                    final Player player = getPlayerFromExecutor(context);
-                                    final String role = context.getArgument("role", String.class);
-                                    clientManager.search(player).offline(context.getArgument("player", String.class))
-                                            .thenAcceptAsync(result -> result.ifPresent(target -> run(player, target, role)));
-                                    return Command.SINGLE_SUCCESS;
-                                })));
+    private void showTarget(PlayerInput input) {
+        final Player player = input.player();
+        final String role = input.get(this.role);
+        clientManager.search(player).offline(input.get(this.target))
+                .thenAcceptAsync(result -> result.ifPresent(target -> run(player, target, role)));
     }
 
     /**

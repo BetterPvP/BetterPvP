@@ -2,17 +2,12 @@ package me.mykindos.betterpvp.core.command.commands.qol;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.generator.VoidWorldGenerator;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
@@ -26,53 +21,23 @@ import org.bukkit.entity.Player;
 @Singleton
 public class TeleportWorldCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> world = CommandArgument.of("world", StringArgumentType::string)
+            .suggests(source -> Bukkit.getWorlds().stream().map(World::getName));
+    private final CommandArgument<String> type = CommandArgument.of("type", StringArgumentType::word)
+            .suggestsWith((context, builder) -> {
+                builder.suggest("void");
+                builder.suggest("flat");
+                return builder.buildFuture();
+            });
+
     @Inject
     public TeleportWorldCommand(ClientManager clientManager) {
-        super(clientManager);
+        super(clientManager, "teleportworld", "core.command.teleport-world.description");
         getAliases().add("tpworld");
         getAliases().add("tpw");
-    }
-
-    @Override
-    public String getName() {
-        return "teleportworld";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Teleport to a specific world.";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.teleport-world.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("world", StringArgumentType.string())
-                        .suggests((context, builder) -> {
-                            Bukkit.getWorlds().stream().map(World::getName)
-                                    .filter(name -> name.toLowerCase().startsWith(builder.getRemainingLowerCase()))
-                                    .forEach(builder::suggest);
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> {
-                            teleport(getPlayerFromExecutor(context), context.getArgument("world", String.class), "");
-                            return Command.SINGLE_SUCCESS;
-                        })
-                        .then(BrigadierNodes.argument("type", StringArgumentType.word())
-                                .suggests((context, builder) -> {
-                                    builder.suggest("void");
-                                    builder.suggest("flat");
-                                    return builder.buildFuture();
-                                })
-                                .executes(context -> {
-                                    teleport(getPlayerFromExecutor(context), context.getArgument("world", String.class),
-                                            context.getArgument("type", String.class));
-                                    return Command.SINGLE_SUCCESS;
-                                })));
+        playerOnly(input -> teleport(input.player(), input.get(world), ""), world);
+        playerOnly(input -> teleport(input.player(), input.get(world),
+                input.get(type)), world, type);
     }
 
     private static void teleport(Player player, String worldName, String type) {

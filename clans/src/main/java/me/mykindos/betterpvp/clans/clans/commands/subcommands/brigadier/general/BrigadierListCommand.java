@@ -2,11 +2,8 @@ package me.mykindos.betterpvp.clans.clans.commands.subcommands.brigadier.general
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -17,8 +14,9 @@ import me.mykindos.betterpvp.clans.clans.ClanRelation;
 import me.mykindos.betterpvp.clans.clans.commands.BrigadierClansCommand;
 import me.mykindos.betterpvp.clans.commands.commands.ClanBrigadierCommand;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -31,59 +29,26 @@ import org.jetbrains.annotations.Nullable;
 @BrigadierSubCommand(BrigadierClansCommand.class)
 public class BrigadierListCommand extends ClanBrigadierCommand {
 
+    private final CommandArgument<Integer> pageNumber = CommandArgument.of("Page Number", () -> IntegerArgumentType.integer(1));
+
     @Inject
     protected BrigadierListCommand(ClientManager clientManager, ClanManager clanManager) {
-        super(clientManager, clanManager);
+        super(clientManager, clanManager, "list", "clans.command.list.description");
+        playerOnly(this::showFirstPage);
+        playerOnly(this::showPage, pageNumber);
     }
 
-    /**
-     * Used in retrieving path for config options
-     *
-     * @return the name of this command
-     */
-    @Override
-    public String getName() {
-        return "list";
+    private void showFirstPage(PlayerInput input) throws CommandSyntaxException {
+        Player executor = input.player();
+        Clan executorClan = clanManager.getClanByPlayer(executor).orElse(null);
+        doList(executor, executorClan, 1);
     }
 
-    /**
-     * Gets the description of this command, used in registration
-     *
-     * @return the description
-     */
-    @Override
-    public String getDescription() {
-        return "List all clans";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("clans.command.list.description");
-    }
-
-    /**
-     * Define the command, using normal rank based permissions
-     * Requires sender to have required rank and executor to be a player
-     *
-     * @return the builder to be used in Build
-     */
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    Player executor = getPlayerFromExecutor(context);
-                    Clan executorClan = clanManager.getClanByPlayer(executor).orElse(null);
-                    doList(executor, executorClan, 1);
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("Page Number", IntegerArgumentType.integer(1))
-                        .executes(context -> {
-                            Player executor = getPlayerFromExecutor(context);
-                            Clan executorClan = clanManager.getClanByPlayer(executor).orElse(null);
-                            int page = context.getArgument("Page Number", Integer.class);
-                            doList(executor, executorClan, page);
-                            return Command.SINGLE_SUCCESS;
-                        }));
+    private void showPage(PlayerInput input) throws CommandSyntaxException {
+        Player executor = input.player();
+        Clan executorClan = clanManager.getClanByPlayer(executor).orElse(null);
+        int page = input.get(pageNumber);
+        doList(executor, executorClan, page);
     }
 
     private void doList(Player player, @Nullable Clan playerClan, int pageNumber) throws CommandSyntaxException {
@@ -121,6 +86,4 @@ public class BrigadierListCommand extends ClanBrigadierCommand {
 
         return component;
     }
-
-
 }

@@ -2,10 +2,7 @@ package me.mykindos.betterpvp.core.command.commands.admin.zone;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -13,8 +10,8 @@ import java.util.Map;
 import java.util.TreeMap;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.zone.Zone;
@@ -33,6 +30,8 @@ import org.jetbrains.annotations.Nullable;
 @BrigadierSubCommand(ZoneCommand.class)
 public class ZoneListSubCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> namespace;
+
     /** Above this many zones in a namespace, the group is folded to a count line unless explicitly expanded. */
     private static final int FOLD_THRESHOLD = 10;
 
@@ -40,45 +39,14 @@ public class ZoneListSubCommand extends BrigadierCommand {
 
     @Inject
     public ZoneListSubCommand(ClientManager clientManager, ZoneManager zoneManager) {
-        super(clientManager);
+        super(clientManager, "list", "core.command.zone.list.description");
         this.zoneManager = zoneManager;
-    }
-
-    @Override
-    public String getName() {
-        return "list";
-    }
-
-    @Override
-    public String getDescription() {
-        return "List all registered zones, grouped by namespace";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.zone.list.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    list(context.getSource().getSender(), null);
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("namespace", StringArgumentType.word())
-                        .suggests((context, builder) -> {
-                            zoneManager.getAllZones().stream()
-                                    .map(zone -> zone.getKey().namespace())
-                                    .distinct()
-                                    .filter(namespace -> namespace.toLowerCase().startsWith(builder.getRemainingLowerCase()))
-                                    .forEach(builder::suggest);
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> {
-                            list(context.getSource().getSender(), context.getArgument("namespace", String.class).toLowerCase());
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        this.namespace = CommandArgument.of("namespace", StringArgumentType::word)
+                .suggests(source -> zoneManager.getAllZones().stream()
+                        .map(zone -> zone.getKey().namespace())
+                        .distinct());
+        anySender(input -> list(input.sender(), null));
+        anySender(input -> list(input.sender(), input.get(namespace).toLowerCase()), namespace);
     }
 
     private void list(CommandSender sender, @Nullable String filter) {

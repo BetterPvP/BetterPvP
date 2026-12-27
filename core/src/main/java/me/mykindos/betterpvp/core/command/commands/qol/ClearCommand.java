@@ -2,9 +2,6 @@ package me.mykindos.betterpvp.core.command.commands.qol;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -12,7 +9,8 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
@@ -33,48 +31,31 @@ import org.bukkit.entity.Player;
 @CustomLog
 public class ClearCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
+
     private final ItemFactory itemFactory;
     private final ItemRegistry registry;
 
     @Inject
     public ClearCommand(ClientManager clientManager, ItemFactory itemFactory, ItemRegistry registry) {
-        super(clientManager);
+        super(clientManager, "clear", "core.command.clear.description");
         this.itemFactory = itemFactory;
         this.registry = registry;
+        playerOnly(this::clearSelf);
+        playerOnly(this::clearTarget, target);
     }
 
-    @Override
-    public String getName() {
-        return "clear";
+    private void clearSelf(PlayerInput input) {
+        final Player player = input.player();
+        doClear(player, player);
     }
 
-    @Override
-    public String getDescription() {
-        return "Clear your inventory";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.clear.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    doClear(player, player);
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("player", BPvPArgumentTypes.playerName())
-                        .executes(context -> {
-                            final Player runner = getPlayerFromExecutor(context);
-                            final Player target = Bukkit.getPlayer(context.getArgument("player", String.class));
-                            if (target != null) {
-                                doClear(runner, target);
-                            }
-                            return Command.SINGLE_SUCCESS;
-                        }));
+    private void clearTarget(PlayerInput input) {
+        final Player runner = input.player();
+        final Player target = Bukkit.getPlayer(input.get(this.target));
+        if (target != null) {
+            doClear(runner, target);
+        }
     }
 
     private Map<ItemInstance, UUID> getUUIDItems(Player target) {

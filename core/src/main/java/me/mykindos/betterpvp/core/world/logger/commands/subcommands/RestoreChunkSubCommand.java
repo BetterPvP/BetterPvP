@@ -2,9 +2,6 @@ package me.mykindos.betterpvp.core.world.logger.commands.subcommands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,12 +11,9 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.logger.WorldLog;
 import me.mykindos.betterpvp.core.world.logger.WorldLogAction;
 import me.mykindos.betterpvp.core.world.logger.WorldLogHandler;
@@ -45,34 +39,11 @@ public class RestoreChunkSubCommand extends BrigadierCommand {
 
     @Inject
     public RestoreChunkSubCommand(ClientManager clientManager, Core core, WorldLogHandler worldLogHandler, Database database) {
-        super(clientManager);
+        super(clientManager, "restorechunk", "core.command.restore-chunk.description");
         this.core = core;
         this.worldLogHandler = worldLogHandler;
         this.database = database;
-    }
-
-    @Override
-    public String getName() {
-        return "restorechunk";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Restore all block changes in the current chunk to their last known state";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.restore-chunk.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    execute(getPlayerFromExecutor(context));
-                    return Command.SINGLE_SUCCESS;
-                });
+        playerOnly(input -> execute(input.player()));
     }
 
     private void execute(Player player, String... args) {

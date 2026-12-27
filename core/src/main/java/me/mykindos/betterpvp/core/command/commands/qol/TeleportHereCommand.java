@@ -2,15 +2,11 @@ package me.mykindos.betterpvp.core.command.commands.qol;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
-import me.mykindos.betterpvp.core.locale.Translations;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -20,38 +16,20 @@ import org.bukkit.entity.Player;
 @Singleton
 public class TeleportHereCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
+
     @Inject
     public TeleportHereCommand(ClientManager clientManager) {
-        super(clientManager);
+        super(clientManager, "teleporthere", "core.command.teleport-here.description");
         getAliases().add("tphere");
+        playerOnly(this::run, target);
     }
 
-    @Override
-    public String getName() {
-        return "teleporthere";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Teleport a target player to yourself";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.teleport-here.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("player", BPvPArgumentTypes.playerName())
-                        .executes(context -> {
-                            final Player player = getPlayerFromExecutor(context);
-                            final Player target = Bukkit.getPlayer(context.getArgument("player", String.class));
-                            if (target != null) {
-                                target.teleport(player.getLocation());
-                            }
-                            return Command.SINGLE_SUCCESS;
-                        }));
+    private void run(PlayerInput input) {
+        final Player player = input.player();
+        final Player target = Bukkit.getPlayer(input.get(this.target));
+        if (target != null) {
+            target.teleport(player.getLocation());
+        }
     }
 }

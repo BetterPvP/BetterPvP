@@ -2,22 +2,16 @@ package me.mykindos.betterpvp.core.framework.display.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandLiteral;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.framework.display.DisplayEditorManager;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Transformation;
@@ -31,61 +25,39 @@ import org.joml.Vector3f;
 @BrigadierSubCommand(DisplayTransformSubCommand.class)
 public class DisplayRotateSubCommand extends BrigadierCommand {
 
+    private final CommandArgument<Float> degrees = CommandArgument.of("degrees", FloatArgumentType::floatArg);
+    private final CommandArgument<Float> x = CommandArgument.of("x", FloatArgumentType::floatArg);
+    private final CommandArgument<Float> y = CommandArgument.of("y", FloatArgumentType::floatArg);
+    private final CommandArgument<Float> z = CommandArgument.of("z", FloatArgumentType::floatArg);
+
     private final DisplayEditorManager displayEditorManager;
 
     @Inject
     public DisplayRotateSubCommand(ClientManager clientManager, DisplayEditorManager displayEditorManager) {
-        super(clientManager);
+        super(clientManager, "rotate", "core.command.display-rotate.description");
         this.displayEditorManager = displayEditorManager;
+        rotation(literal("left"), false);
+        rotation(literal("right"), true);
     }
 
-    @Override
-    public String getName() {
-        return "rotate";
+    private void rotation(CommandLiteral side, boolean right) {
+        playerOnly(input -> rotate(input, right, true, false), side, literal("set"), degrees, x, y, z);
+        playerOnly(input -> rotate(input, right, true, true), side, literal("set"), degrees, x, y, z, literal("pivot"));
+        playerOnly(input -> rotate(input, right, false, false), side, literal("add"), degrees, x, y, z);
+        playerOnly(input -> rotate(input, right, false, true), side, literal("add"), degrees, x, y, z, literal("pivot"));
     }
 
-    @Override
-    public String getDescription() {
-        return "Rotate a display entity";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.display-rotate.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.literal("left")
-                        .then(BrigadierNodes.literal("set").then(angle(false, true)))
-                        .then(BrigadierNodes.literal("add").then(angle(false, false))))
-                .then(BrigadierNodes.literal("right")
-                        .then(BrigadierNodes.literal("set").then(angle(true, true)))
-                        .then(BrigadierNodes.literal("add").then(angle(true, false))));
-    }
-
-    private RequiredArgumentBuilder<CommandSourceStack, Float> angle(boolean right, boolean set) {
-        return BrigadierNodes.argument("degrees", FloatArgumentType.floatArg())
-                .then(BrigadierNodes.argument("x", FloatArgumentType.floatArg())
-                        .then(BrigadierNodes.argument("y", FloatArgumentType.floatArg())
-                                .then(BrigadierNodes.argument("z", FloatArgumentType.floatArg())
-                                        .executes(context -> rotate(context, right, set, false))
-                                        .then(BrigadierNodes.literal("pivot")
-                                                .executes(context -> rotate(context, right, set, true))))));
-    }
-
-    private int rotate(CommandContext<CommandSourceStack> context, boolean right, boolean set, boolean pivot) throws CommandSyntaxException {
-        final Player player = getPlayerFromExecutor(context);
+    private void rotate(PlayerInput input, boolean right, boolean set, boolean pivot) {
+        final Player player = input.player();
         final Display selectedDisplay = displayEditorManager.getSelectedDisplay(player);
         if (selectedDisplay == null) {
             UtilMessage.message(player, "core.prefix.display", "core.display.not_selecting");
-            return Command.SINGLE_SUCCESS;
+            return;
         }
-        final float degrees = context.getArgument("degrees", Float.class);
-        float x = context.getArgument("x", Float.class);
-        float y = context.getArgument("y", Float.class);
-        float z = context.getArgument("z", Float.class);
+        final float degrees = input.get(this.degrees);
+        float x = input.get(this.x);
+        float y = input.get(this.y);
+        float z = input.get(this.z);
         final Transformation transformation = selectedDisplay.getTransformation();
         final Quaternionf rotation = right ? transformation.getRightRotation() : transformation.getLeftRotation();
         if (pivot) {
@@ -101,6 +73,5 @@ public class DisplayRotateSubCommand extends BrigadierCommand {
         }
         selectedDisplay.setTransformation(transformation);
         UtilMessage.message(player, "core.prefix.display", "core.display.rotate.success");
-        return Command.SINGLE_SUCCESS;
     }
 }

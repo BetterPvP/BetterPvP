@@ -2,15 +2,12 @@ package me.mykindos.betterpvp.core.command.commands.admin;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilSound;
@@ -28,42 +25,17 @@ import org.bukkit.entity.Player;
 @Singleton
 public class BroadcastCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> message = CommandArgument.of("message", StringArgumentType::greedyString);
+
     private final IFilterService filterService;
 
     @Inject
     public BroadcastCommand(ClientManager clientManager, IFilterService filterService) {
-        super(clientManager);
+        super(clientManager, "broadcast", "core.command.broadcast.description");
         this.filterService = filterService;
         getAliases().add("bc");
-    }
-
-    @Override
-    public String getName() {
-        return "broadcast";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Send an emphasized message to the server";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.broadcast.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    UtilMessage.message(context.getSource().getSender(), "core.prefix.core", "core.command.broadcast.message_required");
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("message", StringArgumentType.greedyString())
-                        .executes(context -> {
-                            broadcast(context.getSource().getSender(), context.getArgument("message", String.class));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        anySender(input -> UtilMessage.message(input.sender(), "core.prefix.core", "core.command.broadcast.message_required"));
+        anySender(input -> broadcast(input.sender(), input.get(message)), message);
     }
 
     private void broadcast(CommandSender sender, String text) {

@@ -2,16 +2,12 @@ package me.mykindos.betterpvp.hub.commands.queue;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.orchestration.api.OrchestrationGateway;
 import net.kyori.adventure.text.Component;
@@ -25,37 +21,15 @@ import org.bukkit.command.CommandSender;
 @BrigadierSubCommand(QueueCommand.class)
 public class QueueAdmitCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
+
     private final OrchestrationGateway orchestrationGateway;
 
     @Inject
     public QueueAdmitCommand(ClientManager clientManager, OrchestrationGateway orchestrationGateway) {
-        super(clientManager);
+        super(clientManager, "admit", "hub.command.queue-admit.description");
         this.orchestrationGateway = orchestrationGateway;
-    }
-
-    @Override
-    public String getName() {
-        return "admit";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Force the next admission for a queued player";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("hub.command.queue-admit.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("player", BPvPArgumentTypes.playerName())
-                        .executes(context -> {
-                            admit(context.getSource().getSender(), context.getArgument("player", String.class));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        anySender(input -> admit(input.sender(), input.get(target)), target);
     }
 
     private void admit(CommandSender sender, String targetName) {

@@ -2,15 +2,11 @@ package me.mykindos.betterpvp.hub.commands.queue;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.orchestration.api.OrchestrationGateway;
 import me.mykindos.betterpvp.orchestration.model.QueueState;
@@ -25,37 +21,15 @@ import org.bukkit.command.CommandSender;
 @BrigadierSubCommand(QueueCommand.class)
 public class QueuePauseCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> server = CommandArgument.of("server", StringArgumentType::word);
+
     private final OrchestrationGateway orchestrationGateway;
 
     @Inject
     public QueuePauseCommand(ClientManager clientManager, OrchestrationGateway orchestrationGateway) {
-        super(clientManager);
+        super(clientManager, "pause", "hub.command.queue-pause.description");
         this.orchestrationGateway = orchestrationGateway;
-    }
-
-    @Override
-    public String getName() {
-        return "pause";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Pause new queue admissions for a server";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("hub.command.queue-pause.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("server", StringArgumentType.word())
-                        .executes(context -> {
-                            setState(context.getSource().getSender(), context.getArgument("server", String.class));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        anySender(input -> setState(input.sender(), input.get(server)), server);
     }
 
     private void setState(CommandSender sender, String serverName) {

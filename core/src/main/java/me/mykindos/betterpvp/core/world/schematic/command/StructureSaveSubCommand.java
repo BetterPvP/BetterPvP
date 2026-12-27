@@ -2,14 +2,10 @@ package me.mykindos.betterpvp.core.world.schematic.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.io.File;
 import java.util.Optional;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -36,34 +32,10 @@ public class StructureSaveSubCommand extends BrigadierCommand {
 
     @Inject
     public StructureSaveSubCommand(ClientManager clientManager, StructureCapture capture, SchematicService schematics) {
-        super(clientManager);
+        super(clientManager, "save", "core.command.structure.save.description");
         this.capture = capture;
         this.schematics = schematics;
-    }
-
-    @Override
-    public String getName() {
-        return "save";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Capture your selection and its data-points into one structure";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.structure.save.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(StructureCommand.nameArgument()
-                        .executes(context -> {
-                            save(getPlayerFromExecutor(context), context.getArgument("name", String.class));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        playerOnly(input -> save(input.player(), input.get(StructureCommand.NAME)), StructureCommand.NAME);
     }
 
     private void save(Player player, String name) {

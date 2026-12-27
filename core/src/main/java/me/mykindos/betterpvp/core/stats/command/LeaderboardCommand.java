@@ -2,15 +2,12 @@ package me.mykindos.betterpvp.core.stats.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Optional;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.stats.menu.LeaderboardCategoryMenu;
 import me.mykindos.betterpvp.core.stats.menu.LeaderboardMenu;
@@ -26,56 +23,31 @@ import org.bukkit.entity.Player;
 @Singleton
 public class LeaderboardCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> leaderboard;
+
     private final LeaderboardManager leaderboards;
 
     @Inject
     public LeaderboardCommand(ClientManager clientManager, LeaderboardManager leaderboards) {
-        super(clientManager);
+        super(clientManager, "leaderboard", "core.command.leaderboard.description");
         this.leaderboards = leaderboards;
         getAliases().add("lb");
         getAliases().add("top");
+        this.leaderboard = CommandArgument.of("leaderboard", StringArgumentType::greedyString)
+                .suggests(source -> leaderboards.getViewable().keySet().stream());
+        playerOnly(input -> new LeaderboardCategoryMenu(leaderboards).show(input.player()));
+        playerOnly(this::openLeaderboard, leaderboard);
     }
 
-    @Override
-    public String getName() {
-        return "leaderboard";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Leaderboard base command";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.leaderboard.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    new LeaderboardCategoryMenu(leaderboards).show(getPlayerFromExecutor(context));
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("leaderboard", StringArgumentType.greedyString())
-                        .suggests((context, builder) -> {
-                            leaderboards.getViewable().keySet().stream()
-                                    .filter(name -> name.toLowerCase().startsWith(builder.getRemainingLowerCase()))
-                                    .forEach(builder::suggest);
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> {
-                            final Player player = getPlayerFromExecutor(context);
-                            final String name = context.getArgument("leaderboard", String.class);
-                            final Optional<Leaderboard<?, ?>> leaderboard = leaderboards.getViewableByName(name);
-                            if (leaderboard.isEmpty() || !leaderboard.get().isViewable()) {
-                                UtilMessage.message(player, "core.prefix.stats", "core.command.leaderboard.not_found",
-                                        Component.text(name, NamedTextColor.YELLOW));
-                                return Command.SINGLE_SUCCESS;
-                            }
-                            new LeaderboardMenu<>(player, leaderboard.get(), null).show(player);
-                            return Command.SINGLE_SUCCESS;
-                        }));
+    private void openLeaderboard(PlayerInput input) {
+        final Player player = input.player();
+        final String name = input.get(this.leaderboard);
+        final Optional<Leaderboard<?, ?>> leaderboard = leaderboards.getViewableByName(name);
+        if (leaderboard.isEmpty() || !leaderboard.get().isViewable()) {
+            UtilMessage.message(player, "core.prefix.stats", "core.command.leaderboard.not_found",
+                    Component.text(name, NamedTextColor.YELLOW));
+            return;
+        }
+        new LeaderboardMenu<>(player, leaderboard.get(), null).show(player);
     }
 }

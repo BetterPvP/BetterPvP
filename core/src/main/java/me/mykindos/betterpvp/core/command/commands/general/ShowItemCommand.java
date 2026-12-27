@@ -2,10 +2,7 @@ package me.mykindos.betterpvp.core.command.commands.general;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.List;
 import java.util.Objects;
@@ -16,7 +13,7 @@ import me.mykindos.betterpvp.core.chat.events.ChatSentEvent;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
@@ -36,55 +33,31 @@ import org.bukkit.inventory.ItemStack;
 @Singleton
 public class ShowItemCommand extends BrigadierCommand {
 
+    private final CommandArgument<Integer> page;
+
     private final ItemFactory itemFactory;
     private final CooldownManager cooldownManager;
     private final Core core;
 
     @Inject
     public ShowItemCommand(ClientManager clientManager, ItemFactory itemFactory, CooldownManager cooldownManager, Core core) {
-        super(clientManager);
+        super(clientManager, "showitem", "core.command.show-item.description");
         this.itemFactory = itemFactory;
         this.cooldownManager = cooldownManager;
         this.core = core;
-    }
-
-    @Override
-    public String getName() {
-        return "showitem";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Sends the current held item to chat";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.show-item.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    showItem(getPlayerFromExecutor(context), getClientFromExecutor(context), null);
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("page", IntegerArgumentType.integer(1))
-                        .suggests((context, builder) -> {
-                            if (context.getSource().getExecutor() instanceof Player player) {
-                                itemFactory.fromItemStack(player.getInventory().getItemInMainHand()).ifPresent(instance -> {
-                                    for (int page = 1; page <= LorePages.visiblePages(instance).size(); page++) {
-                                        builder.suggest(page);
-                                    }
-                                });
+        this.page = CommandArgument.of("page", () -> IntegerArgumentType.integer(1))
+                .suggestsWith((context, builder) -> {
+                    if (context.getSource().getExecutor() instanceof Player player) {
+                        itemFactory.fromItemStack(player.getInventory().getItemInMainHand()).ifPresent(instance -> {
+                            for (int page = 1; page <= LorePages.visiblePages(instance).size(); page++) {
+                                builder.suggest(page);
                             }
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> {
-                            showItem(getPlayerFromExecutor(context), getClientFromExecutor(context), context.getArgument("page", Integer.class));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+                        });
+                    }
+                    return builder.buildFuture();
+                });
+        playerOnly(input -> showItem(input.player(), input.client(), null));
+        playerOnly(input -> showItem(input.player(), input.client(), input.get(page)), page);
     }
 
     /**

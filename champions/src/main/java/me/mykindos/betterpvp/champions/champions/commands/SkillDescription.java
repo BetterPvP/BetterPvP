@@ -2,18 +2,14 @@ package me.mykindos.betterpvp.champions.champions.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Optional;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -26,50 +22,26 @@ import org.bukkit.command.CommandSender;
 @Singleton
 public class SkillDescription extends BrigadierCommand {
 
+    private final CommandArgument<String> skill;
+    private final CommandArgument<Integer> level = CommandArgument.of("level", () -> IntegerArgumentType.integer(0));
+
     private final ChampionsSkillManager skillManager;
 
     @Inject
     public SkillDescription(ClientManager clientManager, ChampionsSkillManager skillManager) {
-        super(clientManager);
+        super(clientManager, "skilldescription", "champions.command.skill-description.description");
         this.skillManager = skillManager;
-    }
-
-    @Override
-    public String getName() {
-        return "skilldescription";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Prints the description of the skill to your chat";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("champions.command.skill-description.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("skill", StringArgumentType.word())
-                        .suggests((context, builder) -> {
-                            skillManager.getObjects().keySet().stream()
-                                    .map(name -> name.replace(" ", "_"))
-                                    .filter(name -> name.toLowerCase().contains(builder.getRemainingLowerCase()))
-                                    .forEach(builder::suggest);
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> {
-                            describe(context.getSource().getSender(), context.getArgument("skill", String.class), 1);
-                            return Command.SINGLE_SUCCESS;
-                        })
-                        .then(BrigadierNodes.argument("level", IntegerArgumentType.integer(0))
-                                .executes(context -> {
-                                    describe(context.getSource().getSender(), context.getArgument("skill", String.class),
-                                            context.getArgument("level", Integer.class));
-                                    return Command.SINGLE_SUCCESS;
-                                })));
+        this.skill = CommandArgument.of("skill", StringArgumentType::word)
+                .suggestsWith((context, builder) -> {
+                    skillManager.getObjects().keySet().stream()
+                            .map(name -> name.replace(" ", "_"))
+                            .filter(name -> name.toLowerCase().contains(builder.getRemainingLowerCase()))
+                            .forEach(builder::suggest);
+                    return builder.buildFuture();
+                });
+        anySender(input -> describe(input.sender(), input.get(skill), 1), skill);
+        anySender(input -> describe(input.sender(), input.get(skill),
+                input.get(level)), skill, level);
     }
 
     private void describe(CommandSender sender, String skillName, int level) {

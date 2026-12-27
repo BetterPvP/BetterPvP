@@ -2,11 +2,7 @@ package me.mykindos.betterpvp.core.client.gamer.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import lombok.CustomLog;
@@ -15,10 +11,11 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -35,20 +32,24 @@ import org.bukkit.entity.Player;
 public class BalanceCommand extends BrigadierCommand {
 
     private static final String ECONOMY_PREFIX = "core.prefix.economy";
+    private static final CommandArgument<String> TARGET = CommandArgument.of("player", BPvPArgumentTypes::playerName);
 
     @Inject
     public BalanceCommand(ClientManager clientManager) {
-        super(clientManager);
+        super(clientManager, "balance", "core.command.balance.description");
         getAliases().add("bal");
         getAliases().add("money");
+        playerOnly(this::run);
+    }
+
+    private void run(PlayerInput input) {
+        final Gamer gamer = input.client().getGamer();
+        final int balance = (Integer) gamer.getProperty(GamerProperty.BALANCE).orElse(0);
+        UtilMessage.message(input.player(), ECONOMY_PREFIX, "core.command.balance.view", money(balance));
     }
 
     private static Component money(int amount) {
         return Component.text("$" + String.format("%,d", amount), NamedTextColor.GREEN);
-    }
-
-    private static RequiredArgumentBuilder<CommandSourceStack, String> playerArgument() {
-        return BrigadierNodes.argument("player", BPvPArgumentTypes.playerName());
     }
 
     /**
@@ -65,32 +66,6 @@ public class BalanceCommand extends BrigadierCommand {
         });
     }
 
-    @Override
-    public String getName() {
-        return "balance";
-    }
-
-    @Override
-    public String getDescription() {
-        return "View your balance";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.balance.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Gamer gamer = getClientFromExecutor(context).getGamer();
-                    final int balance = (Integer) gamer.getProperty(GamerProperty.BALANCE).orElse(0);
-                    UtilMessage.message(getPlayerFromExecutor(context), ECONOMY_PREFIX, "core.command.balance.view", money(balance));
-                    return Command.SINGLE_SUCCESS;
-                });
-    }
-
     /**
      * {@code /balance give <player> <amount>} adds to a player's balance and tells them who paid them.
      */
@@ -98,47 +73,28 @@ public class BalanceCommand extends BrigadierCommand {
     @BrigadierSubCommand(BalanceCommand.class)
     public static class GiveBalanceSubCommand extends BrigadierCommand {
 
+        private final CommandArgument<Integer> amount = CommandArgument.of("amount", IntegerArgumentType::integer);
+
         @Inject
         public GiveBalanceSubCommand(ClientManager clientManager) {
-            super(clientManager);
+            super(clientManager, "give", "core.command.give-balance.description");
+            anySender(this::run, TARGET, amount);
         }
 
-        @Override
-        public String getName() {
-            return "give";
-        }
-
-        @Override
-        public String getDescription() {
-            return "Give money to another player";
-        }
-
-        @Override
-        public Component getDescriptionComponent() {
-            return Translations.component("core.command.give-balance.description");
-        }
-
-        @Override
-        public LiteralArgumentBuilder<CommandSourceStack> define() {
-            return BrigadierNodes.literal(getName())
-                    .then(playerArgument()
-                            .then(BrigadierNodes.argument("amount", IntegerArgumentType.integer())
-                                    .executes(context -> {
-                                        final CommandSender sender = context.getSource().getSender();
-                                        final int amount = context.getArgument("amount", Integer.class);
-                                        withTarget(clientManager, sender, context.getArgument("player", String.class), (target, gamer) -> {
-                                            gamer.saveProperty(GamerProperty.BALANCE, gamer.getBalance() + amount);
-                                            UtilMessage.message(sender, ECONOMY_PREFIX, "core.command.balance.give.success",
-                                                    Component.text(target.getName(), NamedTextColor.YELLOW), money(amount));
-                                            final Player targetPlayer = Bukkit.getPlayer(UUID.fromString(gamer.getUuid()));
-                                            if (targetPlayer != null) {
-                                                UtilMessage.message(targetPlayer, ECONOMY_PREFIX, "core.command.balance.pay.received",
-                                                        money(amount), Component.text(sender.getName(), NamedTextColor.YELLOW));
-                                            }
-                                            log.info("{} gave {} ${}", sender.getName(), target.getName(), amount).submit();
-                                        });
-                                        return Command.SINGLE_SUCCESS;
-                                    })));
+        private void run(CommandInput input) {
+            final CommandSender sender = input.sender();
+            final int amount = input.get(this.amount);
+            withTarget(clientManager, sender, input.get(TARGET), (target, gamer) -> {
+                gamer.saveProperty(GamerProperty.BALANCE, gamer.getBalance() + amount);
+                UtilMessage.message(sender, ECONOMY_PREFIX, "core.command.balance.give.success",
+                        Component.text(target.getName(), NamedTextColor.YELLOW), money(amount));
+                final Player targetPlayer = Bukkit.getPlayer(UUID.fromString(gamer.getUuid()));
+                if (targetPlayer != null) {
+                    UtilMessage.message(targetPlayer, ECONOMY_PREFIX, "core.command.balance.pay.received",
+                            money(amount), Component.text(sender.getName(), NamedTextColor.YELLOW));
+                }
+                log.info("{} gave {} ${}", sender.getName(), target.getName(), amount).submit();
+            });
         }
     }
 
@@ -149,42 +105,23 @@ public class BalanceCommand extends BrigadierCommand {
     @BrigadierSubCommand(BalanceCommand.class)
     public static class SetBalanceSubCommand extends BrigadierCommand {
 
+        private final CommandArgument<Integer> amount = CommandArgument.of("amount", IntegerArgumentType::integer);
+
         @Inject
         public SetBalanceSubCommand(ClientManager clientManager) {
-            super(clientManager);
+            super(clientManager, "set", "core.command.set-balance.description");
+            anySender(this::run, TARGET, amount);
         }
 
-        @Override
-        public String getName() {
-            return "set";
-        }
-
-        @Override
-        public String getDescription() {
-            return "Set a player's balance";
-        }
-
-        @Override
-        public Component getDescriptionComponent() {
-            return Translations.component("core.command.set-balance.description");
-        }
-
-        @Override
-        public LiteralArgumentBuilder<CommandSourceStack> define() {
-            return BrigadierNodes.literal(getName())
-                    .then(playerArgument()
-                            .then(BrigadierNodes.argument("amount", IntegerArgumentType.integer())
-                                    .executes(context -> {
-                                        final CommandSender sender = context.getSource().getSender();
-                                        final int amount = context.getArgument("amount", Integer.class);
-                                        withTarget(clientManager, sender, context.getArgument("player", String.class), (target, gamer) -> {
-                                            gamer.saveProperty(GamerProperty.BALANCE, amount);
-                                            UtilMessage.message(sender, ECONOMY_PREFIX, "core.command.balance.set.success",
-                                                    Component.text(target.getName(), NamedTextColor.YELLOW), money(amount));
-                                            log.info("{} set {}'s balance to ${}", sender.getName(), target.getName(), amount).submit();
-                                        });
-                                        return Command.SINGLE_SUCCESS;
-                                    })));
+        private void run(CommandInput input) {
+            final CommandSender sender = input.sender();
+            final int amount = input.get(this.amount);
+            withTarget(clientManager, sender, input.get(TARGET), (target, gamer) -> {
+                gamer.saveProperty(GamerProperty.BALANCE, amount);
+                UtilMessage.message(sender, ECONOMY_PREFIX, "core.command.balance.set.success",
+                        Component.text(target.getName(), NamedTextColor.YELLOW), money(amount));
+                log.info("{} set {}'s balance to ${}", sender.getName(), target.getName(), amount).submit();
+            });
         }
     }
 
@@ -197,35 +134,15 @@ public class BalanceCommand extends BrigadierCommand {
 
         @Inject
         public GetBalanceSubCommand(ClientManager clientManager) {
-            super(clientManager);
+            super(clientManager, "get", "core.command.get-balance.description");
+            anySender(this::run, TARGET);
         }
 
-        @Override
-        public String getName() {
-            return "get";
-        }
-
-        @Override
-        public String getDescription() {
-            return "Get a player's balance";
-        }
-
-        @Override
-        public Component getDescriptionComponent() {
-            return Translations.component("core.command.get-balance.description");
-        }
-
-        @Override
-        public LiteralArgumentBuilder<CommandSourceStack> define() {
-            return BrigadierNodes.literal(getName())
-                    .then(playerArgument()
-                            .executes(context -> {
-                                final CommandSender sender = context.getSource().getSender();
-                                withTarget(clientManager, sender, context.getArgument("player", String.class), (target, gamer) ->
-                                        UtilMessage.message(sender, ECONOMY_PREFIX, "core.command.balance.get.success",
-                                                Component.text(target.getName(), NamedTextColor.YELLOW), money(gamer.getBalance())));
-                                return Command.SINGLE_SUCCESS;
-                            }));
+        private void run(CommandInput input) {
+            final CommandSender sender = input.sender();
+            withTarget(clientManager, sender, input.get(TARGET), (target, gamer) ->
+                    UtilMessage.message(sender, ECONOMY_PREFIX, "core.command.balance.get.success",
+                            Component.text(target.getName(), NamedTextColor.YELLOW), money(gamer.getBalance())));
         }
     }
 }

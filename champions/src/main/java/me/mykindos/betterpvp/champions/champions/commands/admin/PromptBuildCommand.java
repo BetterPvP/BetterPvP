@@ -2,10 +2,7 @@ package me.mykindos.betterpvp.champions.champions.commands.admin;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Arrays;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.RoleBuild;
@@ -15,11 +12,9 @@ import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.combat.RoleBowService;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.components.champions.Role;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 
 /**
@@ -27,6 +22,10 @@ import org.bukkit.entity.Player;
  */
 @Singleton
 public class PromptBuildCommand extends BrigadierCommand {
+
+    private final CommandArgument<String> role = CommandArgument.of("role", StringArgumentType::word)
+            .suggests(source -> Arrays.stream(Role.values())
+                    .map(role -> role.getName().toLowerCase()));
 
     private final BuildManager buildManager;
     private final ChampionsSkillManager championsSkillManager;
@@ -36,47 +35,13 @@ public class PromptBuildCommand extends BrigadierCommand {
     @Inject
     public PromptBuildCommand(ClientManager clientManager, BuildManager buildManager, ChampionsSkillManager championsSkillManager,
                               RoleManager roleManager, RoleBowService roleBowService) {
-        super(clientManager);
+        super(clientManager, "promptbuild", "champions.command.prompt-build.description");
         this.buildManager = buildManager;
         this.championsSkillManager = championsSkillManager;
         this.roleManager = roleManager;
         this.roleBowService = roleBowService;
-    }
-
-    @Override
-    public String getName() {
-        return "promptbuild";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Open a prompt build (for testing)";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("champions.command.prompt-build.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    prompt(getPlayerFromExecutor(context), "");
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("role", StringArgumentType.word())
-                        .suggests((context, builder) -> {
-                            Arrays.stream(Role.values())
-                                    .map(role -> role.getName().toLowerCase())
-                                    .filter(name -> name.startsWith(builder.getRemainingLowerCase()))
-                                    .forEach(builder::suggest);
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> {
-                            prompt(getPlayerFromExecutor(context), context.getArgument("role", String.class));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        playerOnly(input -> prompt(input.player(), ""));
+        playerOnly(input -> prompt(input.player(), input.get(role)), role);
     }
 
     /**

@@ -1,8 +1,5 @@
 package me.mykindos.betterpvp.core.command.commands.admin.zone;
 
-import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -10,7 +7,7 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.zone.Zone;
@@ -31,9 +28,9 @@ abstract class AbstractZoneDiscoverySubCommand extends BrigadierCommand {
     protected final ZoneManager zoneManager;
     protected final Core core;
 
-    protected AbstractZoneDiscoverySubCommand(ClientManager clientManager, ZoneDiscoveryService discoveryService,
-                                              ZoneManager zoneManager, Core core) {
-        super(clientManager);
+    protected AbstractZoneDiscoverySubCommand(ClientManager clientManager, String name, String descriptionKey,
+                                              ZoneDiscoveryService discoveryService, ZoneManager zoneManager, Core core) {
+        super(clientManager, name, descriptionKey);
         this.discoveryService = discoveryService;
         this.zoneManager = zoneManager;
         this.core = core;
@@ -42,17 +39,11 @@ abstract class AbstractZoneDiscoverySubCommand extends BrigadierCommand {
     /**
      * An argument for a zone key, suggesting every discoverable zone.
      */
-    protected RequiredArgumentBuilder<CommandSourceStack, Key> zoneArgument(String name) {
-        final ArgumentType<Key> type = ArgumentTypes.key();
-        return BrigadierNodes.argument(name, type)
-                .suggests((context, builder) -> {
-                    zoneManager.getAllZones().stream()
-                            .filter(Zone::isDiscoverable)
-                            .map(zone -> zone.getKey().asString())
-                            .filter(key -> key.toLowerCase().startsWith(builder.getRemainingLowerCase()))
-                            .forEach(builder::suggest);
-                    return builder.buildFuture();
-                });
+    protected CommandArgument<Key> zoneArgument() {
+        return CommandArgument.of("zone", ArgumentTypes::key)
+                .suggests(source -> zoneManager.getAllZones().stream()
+                        .filter(Zone::isDiscoverable)
+                        .map(zone -> zone.getKey().asString()));
     }
 
     /**

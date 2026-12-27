@@ -20,7 +20,7 @@ public class CommandInput {
      */
     @SuppressWarnings("unchecked")
     public <T> T get(CommandArgument<T> argument) {
-        // Safe because CommandForms only accepts one CommandArgument per name, and that one's type parsed the value
+        // Safe because a form only accepts one CommandArgument per name, and that one's type parsed the value
         return (T) context.getArgument(argument.getName(), Object.class);
     }
 

@@ -2,9 +2,7 @@ package me.mykindos.betterpvp.champions.champions.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import lombok.CustomLog;
@@ -15,7 +13,9 @@ import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -32,6 +32,9 @@ import java.util.Optional;
 @CustomLog
 public class BrigadierSkillsCommand extends BrigadierCommand {
 
+    private final CommandArgument<PlayerSelectorArgumentResolver> target = CommandArgument.of("player", ArgumentTypes::player)
+            .requires(source -> this.senderHasRank(source, this.seeOtherPlayerSkillsRank));
+
     private final RoleManager roleManager;
     private final BuildManager buildManager;
 
@@ -39,20 +42,43 @@ public class BrigadierSkillsCommand extends BrigadierCommand {
 
     @Inject
     public BrigadierSkillsCommand(ClientManager clientManager, RoleManager roleManager, BuildManager buildManager) {
-        super(clientManager);
+        super(clientManager, "skills", "champions.command.skills.description");
         this.roleManager = roleManager;
         this.buildManager = buildManager;
         getAliases().addAll(List.of("skill", "class"));
+        playerOnly(this::showOwn);
+        anySender(this::showTarget, target);
     }
 
-    @Override
-    public String getName() {
-        return "skills";
+    private void showOwn(PlayerInput input) {
+        final Player player = input.player();
+        final Optional<GamerBuilds> gamerBuildsOptional = buildManager.getObject(player.getUniqueId().toString());
+        if (gamerBuildsOptional.isPresent()) {
+            final GamerBuilds builds = gamerBuildsOptional.get();
+
+            final Role role = roleManager.getRole(player).orElse(null);
+            final RoleBuild build = role == null ? null : builds.getActiveBuilds().get(role.getName());
+            if (build != null) {
+                UtilMessage.message(player, "core.prefix.skills", Translations.component("champions.command.skills.your-build").appendNewline().append(build.getBuildComponent()));
+            }
+        }
     }
 
-    @Override
-    public String getDescription() {
-        return "View your current skills";
+    private void showTarget(CommandInput input) throws CommandSyntaxException {
+        final Player target = input.get(this.target).resolve(input.context().getSource()).getFirst();
+        final CommandSender sender = input.sender();
+        final Optional<GamerBuilds> gamerBuildsOptional = buildManager.getObject(target.getUniqueId().toString());
+        if (gamerBuildsOptional.isEmpty()) {
+            UtilMessage.message(sender, "core.prefix.skills", "champions.command.skills.no-builds", Component.text(target.getName(), NamedTextColor.YELLOW));
+            return;
+        }
+        final GamerBuilds builds = gamerBuildsOptional.get();
+        final Role role = roleManager.getRole(target).orElse(null);
+        final RoleBuild build = role == null ? null : builds.getActiveBuilds().get(role.getName());
+        if (build != null) {
+            UtilMessage.message(sender, "core.prefix.skills", Translations.component("champions.command.skills.target-build", Component.text(target.getName(), NamedTextColor.YELLOW)).appendNewline().append(build.getBuildComponent()));
+            return;
+        }
     }
 
     @Override
@@ -61,48 +87,5 @@ public class BrigadierSkillsCommand extends BrigadierCommand {
         String path = getPath() + ".seeOtherPlayerSkillsRank";
         this.seeOtherPlayerSkillsRank = Rank.valueOf(config.getOrSaveString(path, "ADMIN").toUpperCase());
 
-    }
-
-    /**
-     * Define the command, using normal rank based permissions
-     *
-     * @return the builder for the command
-     */
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    final Optional<GamerBuilds> gamerBuildsOptional = buildManager.getObject(player.getUniqueId().toString());
-                    if (gamerBuildsOptional.isPresent()) {
-                        final GamerBuilds builds = gamerBuildsOptional.get();
-
-                        final Role role = roleManager.getRole(player).orElse(null);
-                        final RoleBuild build = role == null ? null : builds.getActiveBuilds().get(role.getName());
-                        if (build != null) {
-                            UtilMessage.message(player, "core.prefix.skills", Translations.component("champions.command.skills.your-build").appendNewline().append(build.getBuildComponent()));
-                        }
-                    }
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("player", ArgumentTypes.player(), source -> this.senderHasRank(source, this.seeOtherPlayerSkillsRank))
-                        .executes(context -> {
-                            final Player target = context.getArgument("player", PlayerSelectorArgumentResolver.class).resolve(context.getSource()).getFirst();
-                            final CommandSender sender = context.getSource().getSender();
-                            final Optional<GamerBuilds> gamerBuildsOptional = buildManager.getObject(target.getUniqueId().toString());
-                            if (gamerBuildsOptional.isEmpty()) {
-                                UtilMessage.message(sender, "core.prefix.skills", "champions.command.skills.no-builds", Component.text(target.getName(), NamedTextColor.YELLOW));
-                                return Command.SINGLE_SUCCESS;
-                            }
-                            final GamerBuilds builds = gamerBuildsOptional.get();
-                            final Role role = roleManager.getRole(target).orElse(null);
-                            final RoleBuild build = role == null ? null : builds.getActiveBuilds().get(role.getName());
-                            if (build != null) {
-                                UtilMessage.message(sender, "core.prefix.skills", Translations.component("champions.command.skills.target-build", Component.text(target.getName(), NamedTextColor.YELLOW)).appendNewline().append(build.getBuildComponent()));
-                                return Command.SINGLE_SUCCESS;
-                            }
-                            return Command.SINGLE_SUCCESS;
-                        })
-                );
     }
 }

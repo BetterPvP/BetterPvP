@@ -2,15 +2,12 @@ package me.mykindos.betterpvp.core.command.commands.qol;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
-import me.mykindos.betterpvp.core.locale.Translations;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -20,47 +17,30 @@ import org.bukkit.entity.Player;
 @Singleton
 public class TeleportCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
+    private final CommandArgument<String> destination = CommandArgument.of("destination", BPvPArgumentTypes::playerName);
+
     @Inject
     public TeleportCommand(ClientManager clientManager) {
-        super(clientManager);
+        super(clientManager, "teleport", "core.command.teleport.description");
         getAliases().add("tp");
+        playerOnly(this::teleportSelf, target);
+        anySender(this::teleportTarget, target, destination);
     }
 
-    @Override
-    public String getName() {
-        return "teleport";
+    private void teleportSelf(PlayerInput input) {
+        final Player player = input.player();
+        final Player target = Bukkit.getPlayer(input.get(this.target));
+        if (target != null) {
+            player.teleport(target.getLocation());
+        }
     }
 
-    @Override
-    public String getDescription() {
-        return "Teleport to a target player";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.teleport.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("player", BPvPArgumentTypes.playerName())
-                        .executes(context -> {
-                            final Player player = getPlayerFromExecutor(context);
-                            final Player target = Bukkit.getPlayer(context.getArgument("player", String.class));
-                            if (target != null) {
-                                player.teleport(target.getLocation());
-                            }
-                            return Command.SINGLE_SUCCESS;
-                        })
-                        .then(BrigadierNodes.argument("destination", BPvPArgumentTypes.playerName())
-                                .executes(context -> {
-                                    final Player from = Bukkit.getPlayer(context.getArgument("player", String.class));
-                                    final Player to = Bukkit.getPlayer(context.getArgument("destination", String.class));
-                                    if (from != null && to != null) {
-                                        from.teleport(to.getLocation());
-                                    }
-                                    return Command.SINGLE_SUCCESS;
-                                })));
+    private void teleportTarget(CommandInput input) {
+        final Player from = Bukkit.getPlayer(input.get(target));
+        final Player to = Bukkit.getPlayer(input.get(destination));
+        if (from != null && to != null) {
+            from.teleport(to.getLocation());
+        }
     }
 }

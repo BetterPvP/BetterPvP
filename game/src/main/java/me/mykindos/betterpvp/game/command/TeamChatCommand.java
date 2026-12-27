@@ -2,17 +2,14 @@ package me.mykindos.betterpvp.game.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.chat.channels.ChatChannel;
 import me.mykindos.betterpvp.core.chat.events.ChatSentEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -32,53 +29,36 @@ import org.jetbrains.annotations.Nullable;
 @Singleton
 public class TeamChatCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> message = CommandArgument.of("message", StringArgumentType::greedyString);
+
     private final ServerController serverController;
 
     @Inject
     public TeamChatCommand(ClientManager clientManager, ServerController serverController) {
-        super(clientManager);
+        super(clientManager, "teamchat", "game.command.team-chat.description");
         this.serverController = serverController;
         getAliases().add("tc");
+        playerOnly(this::toggle);
+        playerOnly(this::send, message);
     }
 
-    @Override
-    public String getName() {
-        return "teamchat";
+    private void toggle(PlayerInput input) {
+        final Player player = input.player();
+        final Team team = team(player);
+        if (team != null) {
+            final Gamer gamer = input.client().getGamer();
+            gamer.setChatChannel(gamer.getChatChannel().equals(team.getTeamChatChannel()) ? ChatChannel.SERVER : ChatChannel.TEAM);
+        }
     }
 
-    @Override
-    public String getDescription() {
-        return "Toggle team only chat";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("game.command.team-chat.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    final Team team = team(player);
-                    if (team != null) {
-                        final Gamer gamer = getClientFromExecutor(context).getGamer();
-                        gamer.setChatChannel(gamer.getChatChannel().equals(team.getTeamChatChannel()) ? ChatChannel.SERVER : ChatChannel.TEAM);
-                    }
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("message", StringArgumentType.greedyString())
-                        .executes(context -> {
-                            final Player player = getPlayerFromExecutor(context);
-                            final Team team = team(player);
-                            if (team != null) {
-                                UtilServer.callEventAsync(JavaPlugin.getPlugin(GamePlugin.class), new ChatSentEvent(player, team.getTeamChatChannel(),
-                                        Component.text(UtilFormat.spoofNameForLunar(player.getName()) + ": "),
-                                        Component.text(context.getArgument("message", String.class))));
-                            }
-                            return Command.SINGLE_SUCCESS;
-                        }));
+    private void send(PlayerInput input) {
+        final Player player = input.player();
+        final Team team = team(player);
+        if (team != null) {
+            UtilServer.callEventAsync(JavaPlugin.getPlugin(GamePlugin.class), new ChatSentEvent(player, team.getTeamChatChannel(),
+                    Component.text(UtilFormat.spoofNameForLunar(player.getName()) + ": "),
+                    Component.text(input.get(message))));
+        }
     }
 
     /**

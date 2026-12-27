@@ -2,21 +2,16 @@ package me.mykindos.betterpvp.clans.commands.commands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.clans.commands.BrigadierClansCommandLoader;
 import me.mykindos.betterpvp.clans.commands.ClansCommandLoader;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -36,45 +31,25 @@ public class ClansCommand extends BrigadierCommand {
     public ClansCommand(ClientManager clientManager, Clans clans, ClansCommandLoader commandLoader,
                         BrigadierClansCommandLoader brigadierClansCommandLoader, TipManager tipManager,
                         ClanVaultRestrictions clanVaultRestrictions) {
-        super(clientManager);
+        super(clientManager, "clans", "clans.command.clans.description");
         this.clans = clans;
         this.commandLoader = commandLoader;
         this.brigadierClansCommandLoader = brigadierClansCommandLoader;
         this.tipManager = tipManager;
         this.clanVaultRestrictions = clanVaultRestrictions;
+        anySender(this::reload, literal("reload"));
     }
 
-    @Override
-    public String getName() {
-        return "clans";
-    }
+    private void reload(CommandInput input) {
+        clans.reload();
+        clans.getReloadables().forEach(Reloadable::reload);
 
-    @Override
-    public String getDescription() {
-        return "Base clans command";
-    }
+        brigadierClansCommandLoader.reload();
+        Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
+        commandLoader.reload(clans.getClass().getPackageName());
+        tipManager.reloadTips(clans);
+        clanVaultRestrictions.reload();
 
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("clans.command.clans.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.literal("reload")
-                        .executes(context -> {
-                            clans.reload();
-                            clans.getReloadables().forEach(Reloadable::reload);
-
-                            brigadierClansCommandLoader.reload();
-                            Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
-                            commandLoader.reload(clans.getClass().getPackageName());
-                            tipManager.reloadTips(clans);
-                            clanVaultRestrictions.reload();
-
-                            UtilMessage.message(context.getSource().getSender(), "clans.prefix", "clans.command.clans.reload.success");
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        UtilMessage.message(input.sender(), "clans.prefix", "clans.command.clans.reload.success");
     }
 }

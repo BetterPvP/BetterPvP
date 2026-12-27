@@ -1,12 +1,10 @@
 package me.mykindos.betterpvp.core.world.site.command;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
@@ -27,15 +25,10 @@ final class SiteIds {
     /**
      * An instance id argument that suggests the live instances' short ids.
      */
-    static RequiredArgumentBuilder<CommandSourceStack, String> argument(@NotNull SiteInstances instances) {
-        return BrigadierNodes.argument("id", StringArgumentType.word())
-                .suggests((context, builder) -> {
-                    instances.all().stream()
-                            .map(SiteInstance::getShortId)
-                            .filter(id -> id.startsWith(builder.getRemainingLowerCase()))
-                            .forEach(builder::suggest);
-                    return builder.buildFuture();
-                });
+    static CommandArgument<String> argument(@NotNull SiteInstances instances) {
+        return CommandArgument.of("id", StringArgumentType::word)
+                .suggests(source -> instances.all().stream()
+                        .map(SiteInstance::getShortId));
     }
 
     /**

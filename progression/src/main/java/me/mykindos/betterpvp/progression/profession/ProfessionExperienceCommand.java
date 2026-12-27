@@ -1,13 +1,10 @@
 package me.mykindos.betterpvp.progression.profession;
 
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.progression.profile.ProfessionData;
@@ -22,6 +19,9 @@ import org.bukkit.command.CommandSender;
  */
 public abstract class ProfessionExperienceCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
+    private final CommandArgument<Double> experience = CommandArgument.of("experience", () -> DoubleArgumentType.doubleArg(0));
+
     private final ProfessionHandler handler;
     private final ProfessionProfileManager professionProfileManager;
     private final String prefix;
@@ -31,26 +31,14 @@ public abstract class ProfessionExperienceCommand extends BrigadierCommand {
      * @param prefix the message prefix key, such as {@code core.prefix.fishing}
      * @param setKey the success message key, given the player, the new experience and the old experience
      */
-    protected ProfessionExperienceCommand(ClientManager clientManager, ProfessionHandler handler,
+    protected ProfessionExperienceCommand(ClientManager clientManager, String name, String descriptionKey, ProfessionHandler handler,
                                           ProfessionProfileManager professionProfileManager, String prefix, String setKey) {
-        super(clientManager);
+        super(clientManager, name, descriptionKey);
         this.handler = handler;
         this.professionProfileManager = professionProfileManager;
         this.prefix = prefix;
         this.setKey = setKey;
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.literal("set")
-                        .then(BrigadierNodes.argument("player", BPvPArgumentTypes.playerName())
-                                .then(BrigadierNodes.argument("experience", DoubleArgumentType.doubleArg(0))
-                                        .executes(context -> {
-                                            setExperience(context.getSource().getSender(), context.getArgument("player", String.class),
-                                                    context.getArgument("experience", Double.class));
-                                            return Command.SINGLE_SUCCESS;
-                                        }))));
+        anySender(input -> setExperience(input.sender(), input.get(target), input.get(experience)), literal("set"), target, experience);
     }
 
     private void setExperience(CommandSender sender, String targetName, double experience) {

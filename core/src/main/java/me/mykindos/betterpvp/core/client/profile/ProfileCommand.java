@@ -2,17 +2,12 @@ package me.mykindos.betterpvp.core.client.profile;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.profile.menu.ProfileMenu;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.RealmManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
-import net.kyori.adventure.text.Component;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import org.bukkit.entity.Player;
 
 /**
@@ -26,33 +21,14 @@ public class ProfileCommand extends BrigadierCommand {
 
     @Inject
     public ProfileCommand(ClientManager clientManager, AchievementManager achievementManager, RealmManager realmManager) {
-        super(clientManager);
+        super(clientManager, "profile", "core.command.profile.description");
         this.achievementManager = achievementManager;
         this.realmManager = realmManager;
+        playerOnly(this::run);
     }
 
-    @Override
-    public String getName() {
-        return "profile";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Opens a player profile";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.profile.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    new ProfileMenu(getClientFromExecutor(context), achievementManager, realmManager).show(player);
-                    return Command.SINGLE_SUCCESS;
-                });
+    private void run(PlayerInput input) {
+        final Player player = input.player();
+        new ProfileMenu(input.client(), achievementManager, realmManager).show(player);
     }
 }

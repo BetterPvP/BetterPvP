@@ -2,10 +2,7 @@ package me.mykindos.betterpvp.clans.clans.commands.chatcommands;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Optional;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -15,8 +12,8 @@ import me.mykindos.betterpvp.core.chat.events.ChatSentEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -29,50 +26,33 @@ import org.bukkit.entity.Player;
 @Singleton
 public class ClanChatCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> message = CommandArgument.of("message", StringArgumentType::greedyString);
+
     private final Clans clans;
     private final ClanManager clanManager;
 
     @Inject
     public ClanChatCommand(ClientManager clientManager, Clans clans, ClanManager clanManager) {
-        super(clientManager);
+        super(clientManager, "clanchat", "clans.command.clan-chat.description");
         this.clans = clans;
         this.clanManager = clanManager;
         getAliases().add("cc");
+        playerOnly(this::toggle);
+        playerOnly(this::send, message);
     }
 
-    @Override
-    public String getName() {
-        return "clanchat";
+    private void toggle(PlayerInput input) {
+        final Player player = input.player();
+        final Gamer gamer = input.client().getGamer();
+        clan(player).ifPresent(clan -> gamer.setChatChannel(gamer.getChatChannel().equals(clan.getClanChatChannel())
+                ? ChatChannel.SERVER : ChatChannel.CLAN));
     }
 
-    @Override
-    public String getDescription() {
-        return "Toggle clan only chat";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("clans.command.clan-chat.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    final Gamer gamer = getClientFromExecutor(context).getGamer();
-                    clan(player).ifPresent(clan -> gamer.setChatChannel(gamer.getChatChannel().equals(clan.getClanChatChannel())
-                            ? ChatChannel.SERVER : ChatChannel.CLAN));
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("message", StringArgumentType.greedyString())
-                        .executes(context -> {
-                            final Player player = getPlayerFromExecutor(context);
-                            final String message = context.getArgument("message", String.class);
-                            clan(player).ifPresent(clan -> UtilServer.callEventAsync(clans, new ChatSentEvent(player, clan.getClanChatChannel(),
-                                    Component.text(UtilFormat.spoofNameForLunar(player.getName()) + ": "), Component.text(message))));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+    private void send(PlayerInput input) {
+        final Player player = input.player();
+        final String message = input.get(this.message);
+        clan(player).ifPresent(clan -> UtilServer.callEventAsync(clans, new ChatSentEvent(player, clan.getClanChatChannel(),
+                Component.text(UtilFormat.spoofNameForLunar(player.getName()) + ": "), Component.text(message))));
     }
 
     private Optional<Clan> clan(Player player) {

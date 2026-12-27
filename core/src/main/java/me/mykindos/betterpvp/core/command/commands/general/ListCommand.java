@@ -2,16 +2,12 @@ package me.mykindos.betterpvp.core.command.commands.general;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
 import java.util.List;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.site.Presence;
 import me.mykindos.betterpvp.core.world.site.Site;
@@ -36,47 +32,28 @@ public class ListCommand extends BrigadierCommand {
 
     @Inject
     public ListCommand(ClientManager clientManager, SiteRegistry registry, Presence presence) {
-        super(clientManager);
+        super(clientManager, "list", "core.command.list.description");
         this.registry = registry;
         this.presence = presence;
+        anySender(this::run);
     }
 
-    @Override
-    public String getName() {
-        return "list";
-    }
-
-    @Override
-    public String getDescription() {
-        return "get a list of all players online";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.list.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final CommandSender sender = context.getSource().getSender();
-                    UtilMessage.message(sender, "core.prefix.list", "core.command.list.online_count",
-                            Component.text(clientManager.getOnline().size()));
-                    for (Site site : registry.all()) {
-                        final List<Player> present = presence.onSite(site);
-                        if (!present.isEmpty()) {
-                            UtilMessage.message(sender, "core.prefix.list", "core.command.list.group",
-                                    site.getDisplayName(), names(present));
-                        }
-                    }
-                    final List<Player> elsewhere = presence.offSite();
-                    if (!elsewhere.isEmpty()) {
-                        UtilMessage.message(sender, "core.prefix.list", "core.command.list.group",
-                                Component.translatable("core.command.list.elsewhere"), names(elsewhere));
-                    }
-                    return Command.SINGLE_SUCCESS;
-                });
+    private void run(CommandInput input) {
+        final CommandSender sender = input.sender();
+        UtilMessage.message(sender, "core.prefix.list", "core.command.list.online_count",
+                Component.text(clientManager.getOnline().size()));
+        for (Site site : registry.all()) {
+            final List<Player> present = presence.onSite(site);
+            if (!present.isEmpty()) {
+                UtilMessage.message(sender, "core.prefix.list", "core.command.list.group",
+                        site.getDisplayName(), names(present));
+            }
+        }
+        final List<Player> elsewhere = presence.offSite();
+        if (!elsewhere.isEmpty()) {
+            UtilMessage.message(sender, "core.prefix.list", "core.command.list.group",
+                    Component.translatable("core.command.list.elsewhere"), names(elsewhere));
+        }
     }
 
     private Component names(List<Player> players) {

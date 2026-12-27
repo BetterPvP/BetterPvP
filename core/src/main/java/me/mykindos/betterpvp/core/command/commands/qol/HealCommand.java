@@ -2,14 +2,12 @@ package me.mykindos.betterpvp.core.command.commands.qol;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
+import me.mykindos.betterpvp.core.command.brigadier.PlayerInput;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import net.kyori.adventure.text.Component;
@@ -22,44 +20,27 @@ import org.bukkit.entity.Player;
 @Singleton
 public class HealCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> target = CommandArgument.of("player", BPvPArgumentTypes::playerName);
+
     @Inject
     public HealCommand(ClientManager clientManager) {
-        super(clientManager);
+        super(clientManager, "heal", "core.command.heal.description");
+        playerOnly(this::healSelf);
+        anySender(this::healTarget, target);
     }
 
-    @Override
-    public String getName() {
-        return "heal";
+    private void healSelf(PlayerInput input) {
+        final Player player = input.player();
+        player.setHealth(UtilPlayer.getMaxHealth(player));
+        UtilMessage.message(player, "core.prefix.heal", "core.command.heal.self.success");
     }
 
-    @Override
-    public String getDescription() {
-        return "Heal yourself or another player to full health";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.heal.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    final Player player = getPlayerFromExecutor(context);
-                    player.setHealth(UtilPlayer.getMaxHealth(player));
-                    UtilMessage.message(player, "core.prefix.heal", "core.command.heal.self.success");
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("player", BPvPArgumentTypes.playerName())
-                        .executes(context -> {
-                            final Player target = Bukkit.getPlayer(context.getArgument("player", String.class));
-                            if (target != null) {
-                                target.setHealth(UtilPlayer.getMaxHealth(target));
-                                UtilMessage.message(context.getSource().getSender(), "core.prefix.heal", "core.command.heal.other.success",
-                                        Component.text(target.getName()));
-                            }
-                            return Command.SINGLE_SUCCESS;
-                        }));
+    private void healTarget(CommandInput input) {
+        final Player target = Bukkit.getPlayer(input.get(this.target));
+        if (target != null) {
+            target.setHealth(UtilPlayer.getMaxHealth(target));
+            UtilMessage.message(input.sender(), "core.prefix.heal", "core.command.heal.other.success",
+                    Component.text(target.getName()));
+        }
     }
 }

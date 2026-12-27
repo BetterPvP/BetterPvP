@@ -2,17 +2,16 @@ package me.mykindos.betterpvp.core.command.commands.admin;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
 import me.mykindos.betterpvp.core.command.brigadier.arguments.BPvPArgumentTypes;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -31,64 +30,39 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import me.mykindos.betterpvp.core.locale.Translations;
 
 @Singleton
 @CustomLog
 public class BrigadierCustomGiveCommand extends BrigadierCommand {
+
+    private final CommandArgument<PlayerSelectorArgumentResolver> players = CommandArgument.of("players", ArgumentTypes::players);
+    private final CommandArgument<BaseItem> item = CommandArgument.of("item", BPvPArgumentTypes::customItemType);
+    private final CommandArgument<Integer> amount = CommandArgument.of("amount", () -> IntegerArgumentType.integer(1, 64));
+
     private final ItemFactory itemFactory;
     private final ItemRegistry itemRegistry;
     @Inject
     public BrigadierCustomGiveCommand(ClientManager clientManager, ItemFactory itemFactory, ItemRegistry itemRegistry) {
-        super(clientManager);
+        super(clientManager, "give", "core.command.custom-give.description");
         this.itemFactory = itemFactory;
         this.itemRegistry = itemRegistry;
+        anySender(this::giveOne, players, item);
+        anySender(this::giveAmount, players, item, amount);
     }
 
-    @Override
-    public String getName() {
-        return "give";
+    private void giveOne(CommandInput input) throws CommandSyntaxException {
+        final Player player = getPlayerFromSender(input.context());
+        final List<Player> targets = input.get(players).resolve(input.context().getSource());
+        final BaseItem item = input.get(this.item);
+        doGive(player, targets, item, 1);
     }
 
-    @Override
-    public String getDescription() {
-        return "Give a custom item";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.custom-give.description");
-    }
-
-    /**
-     * Define the command, using normal rank based permissions
-     *
-     * @return the builder for the command
-     */
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .then(BrigadierNodes.argument("players", ArgumentTypes.players())
-                        .then(BrigadierNodes.argument("item", BPvPArgumentTypes.customItemType())
-                                .executes(context -> {
-                                    final Player player = getPlayerFromSender(context);
-                                    final List<Player> targets = context.getArgument("players", PlayerSelectorArgumentResolver.class).resolve(context.getSource());
-                                    final BaseItem item = context.getArgument("item", BaseItem.class);
-                                    doGive(player, targets, item, 1);
-                                    return Command.SINGLE_SUCCESS;
-                                })
-                                .then(BrigadierNodes.argument("amount", IntegerArgumentType.integer(1, 64))
-                                        .executes(context -> {
-                                            final Player player = getPlayerFromSender(context);
-                                            final List<Player> targets = context.getArgument("players", PlayerSelectorArgumentResolver.class).resolve(context.getSource());
-                                            final BaseItem item = context.getArgument("item", BaseItem.class);
-                                            final Integer amount = context.getArgument("amount", Integer.class);
-                                            doGive(player, targets, item, amount);
-                                            return Command.SINGLE_SUCCESS;
-                                        })
-                                )
-                        )
-                );
+    private void giveAmount(CommandInput input) throws CommandSyntaxException {
+        final Player player = getPlayerFromSender(input.context());
+        final List<Player> targets = input.get(players).resolve(input.context().getSource());
+        final BaseItem item = input.get(this.item);
+        final Integer amount = input.get(this.amount);
+        doGive(player, targets, item, amount);
     }
 
     private void doGive(final @NotNull Player giver, final @NotNull List<Player> targets, final @NotNull BaseItem baseItem, final int amount) {
@@ -136,6 +110,4 @@ public class BrigadierCustomGiveCommand extends BrigadierCommand {
         }
         clientManager.sendMessageToRank("Core", message, Rank.HELPER);
     }
-
-
 }

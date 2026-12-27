@@ -2,10 +2,8 @@ package me.mykindos.betterpvp.clans.clans.commands.subcommands.brigadier.general
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -17,8 +15,9 @@ import me.mykindos.betterpvp.clans.clans.commands.BrigadierClansCommand;
 import me.mykindos.betterpvp.clans.commands.commands.ClanBrigadierCommand;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierSubCommand;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
+import me.mykindos.betterpvp.core.command.brigadier.CommandInput;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -30,80 +29,40 @@ import org.bukkit.entity.Player;
 @Singleton
 @BrigadierSubCommand(BrigadierClansCommand.class)
 public class BrigadierHelpSubCommand extends ClanBrigadierCommand {
-    private static final int NUMPERPAGE = 5;
 
+    private final CommandArgument<Integer> page = CommandArgument.of("page", () -> IntegerArgumentType.integer(1));
+    private final CommandArgument<String> filter = CommandArgument.of("filter", StringArgumentType::word);
+
+    private static final int NUMPERPAGE = 5;
 
     @Inject
     protected BrigadierHelpSubCommand(ClientManager clientManager, ClanManager clanManager) {
-        super(clientManager, clanManager);
+        super(clientManager, clanManager, "help", "clans.command.clan-help.description");
         this.getAliases().addAll(List.of("?", "h"));
+        anySender(input -> doHelp(input.context(), "", 1));
+        anySender(this::showPage, page);
+        anySender(this::showFiltered, filter);
+        anySender(this::showFilteredPage, filter, page);
     }
 
-    /**
-     * Used in retrieving path for config options
-     *
-     * @return the name of this command
-     */
-    @Override
-    public String getName() {
-        return "help";
+    private void showPage(CommandInput input) throws CommandSyntaxException {
+        int page = input.get(this.page);
+        doHelp(input.context(), "", page);
     }
 
-    /**
-     * Gets the description of this command, used in registration
-     *
-     * @return the description
-     */
-    @Override
-    public String getDescription() {
-        return "List all available commands.";
+    private void showFiltered(CommandInput input) throws CommandSyntaxException {
+        String filter = input.get(this.filter);
+        doHelp(input.context(), filter, 1);
     }
 
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("clans.command.clan-help.description");
-    }
-
-    /**
-     * Define the command, using normal rank based permissions
-     * Requires sender to have required rank and executor to be a player
-     *
-     * @return the builder to be used in Build
-     */
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    doHelp(context, "", 1);
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("page", IntegerArgumentType.integer(1))
-                        .executes(context -> {
-                            int page = context.getArgument("page", Integer.class);
-                            doHelp(context, "", page);
-                            return Command.SINGLE_SUCCESS;
-                        })
-                )
-                .then(BrigadierNodes.argument("filter", StringArgumentType.word())
-                        .executes(context -> {
-                            String filter = context.getArgument("filter", String.class);
-                            doHelp(context, filter, 1);
-                            return Command.SINGLE_SUCCESS;
-                        })
-                        .then(BrigadierNodes.argument("page", IntegerArgumentType.integer(1))
-                                .executes(context -> {
-                                    String filter = context.getArgument("filter", String.class);
-                                    int page = context.getArgument("page", Integer.class);
-                                    doHelp(context, filter, page);
-                                    return Command.SINGLE_SUCCESS;
-                                })
-                        )
-                );
+    private void showFilteredPage(CommandInput input) throws CommandSyntaxException {
+        String filter = input.get(this.filter);
+        int page = input.get(this.page);
+        doHelp(input.context(), filter, page);
     }
 
     private void doHelp(CommandContext<CommandSourceStack> context, String filter, int page) throws CommandSyntaxException {
         final Player player = getPlayerFromExecutor(context);
-
 
         final BrigadierCommand parent = getParent();
         List<BrigadierCommand> childCommands = Objects.requireNonNull(parent).getChildren().stream()
@@ -111,7 +70,6 @@ public class BrigadierHelpSubCommand extends ClanBrigadierCommand {
                 .filter(child -> senderHasRank(context.getSource(), child.getRequiredRank()))
                 .sorted(Comparator.comparing(BrigadierCommand::getName))
                 .toList();
-
 
         final int totalPages = pageCount(childCommands.size(), NUMPERPAGE);
         Component component = Translations.component("clans.command.clan.help.header").color(NamedTextColor.YELLOW)

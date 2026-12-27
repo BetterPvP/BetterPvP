@@ -2,16 +2,11 @@ package me.mykindos.betterpvp.core.command.commands.qol;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.brigadier.BrigadierCommand;
-import me.mykindos.betterpvp.core.command.brigadier.BrigadierNodes;
-import me.mykindos.betterpvp.core.locale.Translations;
-import net.kyori.adventure.text.Component;
+import me.mykindos.betterpvp.core.command.brigadier.CommandArgument;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -21,44 +16,14 @@ import org.bukkit.entity.Player;
 @Singleton
 public class CenterSelfCommand extends BrigadierCommand {
 
+    private final CommandArgument<String> direction = CommandArgument.of("direction", StringArgumentType::word)
+            .suggests(source -> List.of("NORTH", "SOUTH", "EAST", "WEST").stream());
+
     @Inject
     public CenterSelfCommand(ClientManager clientManager) {
-        super(clientManager);
-    }
-
-    @Override
-    public String getName() {
-        return "centerself";
-    }
-
-    @Override
-    public String getDescription() {
-        return "Center yourself on the specified block";
-    }
-
-    @Override
-    public Component getDescriptionComponent() {
-        return Translations.component("core.command.center-self.description");
-    }
-
-    @Override
-    public LiteralArgumentBuilder<CommandSourceStack> define() {
-        return BrigadierNodes.literal(getName())
-                .executes(context -> {
-                    center(getPlayerFromExecutor(context), "");
-                    return Command.SINGLE_SUCCESS;
-                })
-                .then(BrigadierNodes.argument("direction", StringArgumentType.word())
-                        .suggests((context, builder) -> {
-                            List.of("NORTH", "SOUTH", "EAST", "WEST").stream()
-                                    .filter(direction -> direction.toLowerCase().startsWith(builder.getRemainingLowerCase()))
-                                    .forEach(builder::suggest);
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> {
-                            center(getPlayerFromExecutor(context), context.getArgument("direction", String.class));
-                            return Command.SINGLE_SUCCESS;
-                        }));
+        super(clientManager, "centerself", "core.command.center-self.description");
+        playerOnly(input -> center(input.player(), ""));
+        playerOnly(input -> center(input.player(), input.get(direction)), direction);
     }
 
     private static void center(Player player, String direction) {

@@ -1,9 +1,7 @@
 package me.mykindos.betterpvp.clans.world.sailing;
 
 import lombok.Getter;
-import me.mykindos.betterpvp.core.menu.navigation.Destination;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import me.mykindos.betterpvp.core.world.site.Party;
 import me.mykindos.betterpvp.core.world.site.Placement;
 import me.mykindos.betterpvp.core.world.site.Site;
@@ -32,7 +30,7 @@ import java.util.concurrent.CompletableFuture;
  * open for the length of the journey.
  */
 @Getter
-public class ShipDestination implements Destination, Landfall {
+public class ShipDestination implements Landfall {
 
     private final SiteKey siteKey;
     private final Site site;
@@ -58,12 +56,6 @@ public class ShipDestination implements Destination, Landfall {
         return displayName;
     }
 
-    /** Built when the menu asks rather than when the course is offered, since most offers are never rendered. */
-    @Override
-    public @NotNull ItemView icon() {
-        return ItemView.builder().material(site.getIcon()).displayName(displayName).build();
-    }
-
     @Override
     public @NotNull TransitTiming timingFrom(@Nullable String originId) {
         return site.timingFrom(originId);
@@ -78,14 +70,18 @@ public class ShipDestination implements Destination, Landfall {
     }
 
     /**
-     * Starts the voyage. Only a captain reaches here, since the helm refuses anybody else before the menu opens, and
+     * Starts the voyage. Only a captain reaches here, since the helm refuses anybody else before the map opens, and
      * it is their whole crew that leaves rather than they alone.
      */
-    @Override
     public void select(@NotNull Player traveller) {
         final Optional<Crew> crew = crewService.captainedBy(traveller.getUniqueId());
         if (crew.isEmpty()) {
             UtilMessage.message(traveller, "clans.prefix.ship", "clans.ship.not-captain");
+            return;
+        }
+        // A map left open, or opened late, is still there once the ship has left
+        if (crew.get().isSailing()) {
+            UtilMessage.message(traveller, "clans.prefix.ship", "clans.ship.already-sailing");
             return;
         }
 

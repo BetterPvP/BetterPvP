@@ -2,11 +2,11 @@ package me.mykindos.betterpvp.core.world.site;
 
 import lombok.Value;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Somewhere a player can be, such as a landmark, a hub, an expedition or a clan's camp.
@@ -19,7 +19,6 @@ public class Site {
 
     @NotNull String id;
     @NotNull Component displayName;
-    @NotNull Material icon;
     @NotNull WorldSource worldSource;
     @NotNull SitePolicy policy;
 
@@ -28,6 +27,9 @@ public class Site {
 
     /** How long the crossing takes from particular sites, by the id of the site departed from. */
     @NotNull Map<String, TransitTiming> routes;
+
+    /** The tiers of resource islands it belongs to, or empty for a site that is not one of them. */
+    @NotNull Set<Integer> tiers;
 
     /** The marker naming this site's landing spots. */
     @NotNull String arrivalMarker;

@@ -131,6 +131,21 @@ class GuiScreensTest {
     }
 
     @Test
+    @DisplayName("a centred button of auto width keeps its middle where x says")
+    void centredAutoWidth() {
+        screens.load("golden", Map.of("gui/centred.json", """
+                {
+                  "canvas": { "width": 100, "height": 20 },
+                  "elements": [{ "button": "primary", "x": 50, "align": "center", "width": "auto", "height": 14, "label": "Hi" }]
+                }
+                """));
+
+        final Node.Button button = (Node.Button) screens.definition("golden:centred").getElements().getFirst();
+
+        assertEquals(50 - button.getWidth() / 2, button.getX());
+    }
+
+    @Test
     @DisplayName("a portrait is a player head whose color carries its size and how far down its row it starts")
     void portraitMarker() {
         screens.load("golden", Map.of("gui/portrait.json", """

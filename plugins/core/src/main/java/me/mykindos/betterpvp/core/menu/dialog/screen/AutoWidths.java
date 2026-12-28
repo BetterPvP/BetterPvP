@@ -12,7 +12,8 @@ import java.util.Map;
 
 /**
  * Turns {@code "width": "auto"} on buttons into a number before a screen file is parsed, for one language: the label's
- * width in the menu font, plus {@code padding} on each side (6 by default) and the 1 px outline on each side. A row
+ * width in the menu font, plus {@code padding} on each side (6 by default) and the 1 px outline on each side. With
+ * {@code "align": "center"} the button's {@code x} is its middle, so it stays centred whatever the language. A row
  * whose cell width is {@code "auto"} places its children one after another, {@code gap} apart. The pack generator
  * resolves the same files the same way ({@code build_gui.py}), so both draw the same art.
  */
@@ -33,7 +34,11 @@ final class AutoWidths {
         } else if (element instanceof JsonObject object) {
             object.entrySet().forEach(entry -> resolve(entry.getValue()));
             if (object.has("button") && isAuto(object.get("width"))) {
-                object.addProperty("width", buttonWidth(object));
+                final int width = buttonWidth(object);
+                object.addProperty("width", width);
+                if (object.has("align")) {
+                    object.addProperty("x", object.get("x").getAsInt() - width / 2);
+                }
             }
             if (object.has("row") && object.get("row").getAsJsonObject().has("cell")
                     && isAuto(object.getAsJsonObject("row").getAsJsonArray("cell").get(0))) {

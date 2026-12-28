@@ -161,6 +161,7 @@
             "width": { "anyOf": [ { "type": "integer", "minimum": 1, "maximum": 254 }, { "const": "auto" } ],
                        "description": "auto: the widest translation of the label, plus padding and the outline on each side." },
             "height": { "type": "integer", "minimum": 7, "maximum": 256 },
+            "align": { "const": "center", "description": "For an auto width button: x is its middle instead of its left edge." },
             "padding": { "type": "integer", "minimum": 0, "description": "Space each side of the label of an auto width button. Default 6." },
             "label": { "$ref": "#/definitions/text" },
             "label_style": { "$ref": "#/definitions/textStyle" },

@@ -2,11 +2,11 @@ package me.mykindos.betterpvp.core.world.site;
 
 import me.mykindos.betterpvp.core.Core;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Material;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,8 +21,8 @@ class SiteWorldsTest {
     private final SiteWorlds worlds = new SiteWorlds(mock(Core.class), mock(SlimeWorlds.class));
 
     private static Site site(String id, WorldSource source) {
-        return new Site(id, Component.text(id), Material.GRASS_BLOCK, source, SitePolicy.builder().build(),
-                TransitTiming.DEFAULT, Map.of(), ArrivalPoints.DEFAULT_MARKER, ArrivalDistribution.random());
+        return new Site(id, Component.text(id), source, SitePolicy.builder().build(),
+                TransitTiming.DEFAULT, Map.of(), Set.of(), ArrivalPoints.DEFAULT_MARKER, ArrivalDistribution.random());
     }
 
     @Test

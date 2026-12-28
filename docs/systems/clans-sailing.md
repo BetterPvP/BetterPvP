@@ -16,7 +16,8 @@ Places are core sites (`core/world/site/`). This package holds the navigators' m
 - `MapNameElement` writes a place's name in the map's own lettering, inside the edges its element gives. A language
   that needs a letter the lettering lacks gets the names in the menu font on a dark label.
 - `ShipDestination` is the site a crew sails to, with its crossing time.
-- `VoyageService` owns the voyage lifecycle and nothing else.
+- `VoyageService` owns the voyage lifecycle and nothing else. A landing can finish on a network thread, so it goes back
+  to the main thread before it gives effects and ends the crew.
 - `Sailors` resolves a crew to online players and performs the teleports, including the guard that tells them apart
   from player-triggered teleports.
 - `VoyageCues` shows titles, sounds, effects and messages during a voyage. It takes players and text, never a `Voyage`.

@@ -12,8 +12,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.Executor;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -21,6 +24,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @DisplayName("Releasing the staging world once a crew has made landfall")
@@ -29,12 +33,16 @@ class VoyageLandfallTest {
     private static final String OCEAN = "sites/ocean/1";
 
     private final Ocean ocean = mock(Ocean.class);
+    private final CrewService crews = mock(CrewService.class);
     private final Sailors sailors = mock(Sailors.class);
+    private final VoyageCues cues = mock(VoyageCues.class);
     private final Landfall destination = mock(Landfall.class);
     private final Player sailor = mock(Player.class);
     private final World water = mock(World.class);
     private final World home = mock(World.class);
 
+    /** Runs what the service hands to the main thread. A test swaps it for one that waits. */
+    private Executor mainThread = Runnable::run;
     private VoyageService service;
     private Voyage voyage;
 
@@ -49,10 +57,35 @@ class VoyageLandfallTest {
         when(sailors.turnBack(sailor)).thenReturn(mock(Location.class));
         when(sailors.move(any(), any())).thenReturn(CompletableFuture.completedFuture(true));
 
-        service = new VoyageService(ocean, mock(CrewService.class), sailors, mock(VoyageCues.class),
-                mock(SiteInstances.class));
+        service = new VoyageService(ocean, crews, sailors, cues,
+                mock(SiteInstances.class), task -> mainThread.execute(task));
         voyage = new Voyage(new Crew(UUID.randomUUID(), "berth", "world", 4, "veloran"), destination, TransitTiming.DEFAULT,
                 OCEAN);
+    }
+
+    @Test
+    @DisplayName("an arrival that finishes on a network thread is completed on the main thread")
+    void anArrivalFinishingOffTheMainThreadIsCompletedOnIt() {
+        final Player refused = mock(Player.class);
+        when(sailors.stillIn(any(), anyString())).thenReturn(List.of(sailor, refused));
+        when(sailors.turnBack(refused)).thenReturn(mock(Location.class));
+        final CompletableFuture<List<Player>> ashore = new CompletableFuture<>();
+        when(destination.setAshore(any())).thenReturn(ashore);
+        final Queue<Runnable> nextTick = new ConcurrentLinkedQueue<>();
+        mainThread = nextTick::add;
+
+        service.makeLandfall(voyage);
+        CompletableFuture.runAsync(() -> ashore.complete(List.of(refused))).join();
+        verifyNoInteractions(cues);
+        verify(crews, never()).disband(any());
+
+        while (!nextTick.isEmpty()) {
+            nextTick.remove().run();
+        }
+        verify(cues).landfall(eq(sailor), any());
+        verify(cues).noHarbour(refused);
+        verify(sailors).move(eq(refused), any());
+        verify(crews).disband(voyage.getCrew());
     }
 
     @Test

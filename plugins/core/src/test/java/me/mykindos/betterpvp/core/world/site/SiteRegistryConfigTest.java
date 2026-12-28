@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.world.site;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
-import org.bukkit.Material;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,7 +33,6 @@ class SiteRegistryConfigTest {
             odd:
               world:
                 own: "odd"
-              icon: NOT_A_BLOCK
               lifecycle: forever
               rejoin: sometimes
               role: lobby
@@ -66,11 +64,10 @@ class SiteRegistryConfigTest {
     }
 
     @Test
-    @DisplayName("an unknown icon, lifecycle, role, rejoin or selection falls back to its default")
+    @DisplayName("an unknown lifecycle, role, rejoin or selection falls back to its default")
     void unknownValuesFallBack() {
         final Site odd = load(CATALOGUE).get("odd").orElseThrow();
 
-        assertEquals(Material.GRASS_BLOCK, odd.getIcon());
         assertEquals(SitePolicy.Lifecycle.PERMANENT, odd.getPolicy().getLifecycle());
         assertEquals(ServerRole.ALL, odd.getPolicy().getRole());
         assertEquals(SitePolicy.Rejoin.ANCHOR, odd.getPolicy().getRejoin());

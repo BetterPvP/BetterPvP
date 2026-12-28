@@ -25,7 +25,7 @@ class BerthTest {
 
     private Berth berth(BoundingBox hull) {
         final Location anchor = new Location(world, 100, 64, 100);
-        return new Berth("north_berth", WORLD, "galleon", anchor, anchor, hull, 6, null);
+        return new Berth("north_berth", WORLD, "galleon", anchor, anchor, hull, 6);
     }
 
     private static BoundingBox hull() {

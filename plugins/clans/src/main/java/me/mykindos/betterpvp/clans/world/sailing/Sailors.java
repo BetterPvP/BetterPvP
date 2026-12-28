@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans.world.sailing;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.world.site.Residency;
 import me.mykindos.betterpvp.core.world.site.crew.Crew;
 import org.bukkit.Bukkit;
@@ -29,15 +28,13 @@ import java.util.concurrent.ConcurrentHashMap;
 @CustomLog
 public class Sailors {
 
-    private final IndicatorService indicators;
     private final Residency residency;
 
     /** Players currently being teleported by this class, checked by {@link #isOurs}. */
     private final Set<UUID> relocating = ConcurrentHashMap.newKeySet();
 
     @Inject
-    Sailors(@NotNull IndicatorService indicators, @NotNull Residency residency) {
-        this.indicators = indicators;
+    Sailors(@NotNull Residency residency) {
         this.residency = residency;
     }
 
@@ -94,13 +91,11 @@ public class Sailors {
     /**
      * Removes anything that would block a cross-world teleport.
      * <p>
-     * Paper refuses to teleport a player carrying passengers to another world, and a crew captain carries one without
-     * any visible sign of it: the crew indicator is mounted on them. Public rather than only used by {@link #move}
-     * because a {@link Landfall} may teleport players itself, and an attached indicator would make that call return
+     * Paper refuses to teleport a player carrying passengers to another world. Public rather than only used by
+     * {@link #move} because a {@link Landfall} may teleport players itself, and a passenger would make that call return
      * false with no error.
      */
     public void readyToDisembark(@NotNull Player player) {
-        indicators.detach(player);
         player.eject();
     }
 

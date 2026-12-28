@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.clans.world.camp.hall;
 
+import me.mykindos.betterpvp.clans.world.sailing.WorldMap;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiRegistry;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
@@ -101,7 +102,9 @@ class HallScreenFilesTest {
     }
 
     private static GuiScreens screens() throws IOException {
-        final GuiScreens screens = new GuiScreens(new GuiRegistry(), new DialogSessions(null, null, null));
+        final GuiRegistry registry = new GuiRegistry();
+        WorldMap.register(registry);
+        final GuiScreens screens = new GuiScreens(registry, new DialogSessions(null, null, null));
         screens.load("core", GuiScreens.class);
         final Map<String, String> files = new HashMap<>();
         for (String folder : List.of("gui", "translations")) {

@@ -43,13 +43,13 @@ class VoyageDepartureTest {
     private final SiteInstances instances = mock(SiteInstances.class);
     private final World water = mock(World.class);
     private final CompletableFuture<Boolean> boarding = new CompletableFuture<>();
-    private final Crew crew = new Crew(UUID.randomUUID(), "berth", "spawn", 4);
+    private final Crew crew = new Crew(UUID.randomUUID(), "berth", "spawn", 4, "veloran");
 
     private VoyageService service;
 
     @BeforeEach
     void setUp() {
-        final Berth berth = new Berth("berth", OCEAN, "galleon", mock(Location.class), mock(Location.class), null, 4, null);
+        final Berth berth = new Berth("berth", OCEAN, "galleon", mock(Location.class), mock(Location.class), null, 4);
         when(water.getName()).thenReturn(OCEAN);
         when(ocean.claim()).thenReturn(CompletableFuture.completedFuture(water));
         when(ocean.moor(water, crew)).thenReturn(Optional.of(berth));

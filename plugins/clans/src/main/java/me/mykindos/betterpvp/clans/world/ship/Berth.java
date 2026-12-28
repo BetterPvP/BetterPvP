@@ -44,12 +44,6 @@ public class Berth {
 
     int capacity;
 
-    /**
-     * Where the quartermaster stands, from the structure's {@code interact:crew} resident. Null when the vessel has
-     * none, which simply means no requests indicator hangs there.
-     */
-    @Nullable Location quartermaster;
-
     /** Whether {@code location} is aboard. A hull-less berth contains nobody. */
     public boolean contains(@NotNull Location location) {
         return hull != null

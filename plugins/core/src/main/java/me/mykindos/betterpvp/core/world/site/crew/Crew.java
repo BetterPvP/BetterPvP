@@ -5,7 +5,6 @@ import lombok.Setter;
 import me.mykindos.betterpvp.core.world.site.Party;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -17,8 +16,8 @@ import java.util.UUID;
  * in the same copy of it. Travelling separately to the same place does neither.
  * <p>
  * The roster itself is a {@link Party}, which is what {@code locate} is given when the crew sails, so no conversion
- * happens at departure. What a crew adds around it is the assembly: where it is forming, how many it holds, who has
- * asked to come aboard, and whether it has left yet.
+ * happens at departure. What a crew adds around it is the assembly: where it is forming, where it means to go,
+ * how many it holds, and whether it has left yet.
  */
 @Getter
 public class Crew {
@@ -32,16 +31,20 @@ public class Crew {
     private final String worldName;
     private final int capacity;
 
-    private final Set<UUID> requests = new LinkedHashSet<>();
+    /** The place its captain chose, by the id of whoever offers places. */
+    @Setter
+    private String destination;
 
     @Setter
     private CrewState state = CrewState.MUSTERING;
 
-    public Crew(@NotNull UUID captain, @NotNull String berthId, @NotNull String worldName, int capacity) {
+    public Crew(@NotNull UUID captain, @NotNull String berthId, @NotNull String worldName, int capacity,
+                @NotNull String destination) {
         this.party = Party.solo(captain);
         this.berthId = berthId;
         this.worldName = worldName;
         this.capacity = Math.max(1, capacity);
+        this.destination = destination;
     }
 
     public @NotNull UUID getCaptain() {
@@ -68,14 +71,6 @@ public class Crew {
     /** The captain first, then everyone else in the order they came aboard. */
     public @NotNull Set<UUID> roster() {
         return party.getMembers();
-    }
-
-    public @NotNull Set<UUID> pendingRequests() {
-        return Collections.unmodifiableSet(requests);
-    }
-
-    public boolean hasRequestFrom(@NotNull UUID player) {
-        return requests.contains(player);
     }
 
     /** Membership changes go through {@link CrewService}, which is where the rules for them live. */

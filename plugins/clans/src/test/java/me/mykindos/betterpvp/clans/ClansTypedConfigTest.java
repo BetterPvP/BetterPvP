@@ -75,7 +75,6 @@ class ClansTypedConfigTest {
         final VoyageConfig config = VoyageConfig.read(new ExtendedYamlConfiguration());
 
         assertEquals("templates/islands/ocean", config.getOceanTemplate());
-        assertEquals(3, config.getExpeditions());
     }
 
     @Test

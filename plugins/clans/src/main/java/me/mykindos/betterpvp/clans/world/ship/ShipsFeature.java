@@ -15,9 +15,8 @@ import me.mykindos.betterpvp.core.framework.role.ServerRole;
 public final class ShipsFeature extends BaseFeature {
 
     @Inject
-    ShipsFeature(ShipInteractions interactions, CrewListener crewListener, ShipCommand shipCommand) {
+    ShipsFeature(CrewListener crewListener, ShipCommand shipCommand) {
         listen(crewListener);
-        tick(interactions);
         command(shipCommand);
     }
 

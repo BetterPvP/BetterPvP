@@ -97,7 +97,7 @@ final class ScreenRenderer {
                 for (int line = 0; line < lines.size(); line++) {
                     final CanvasElement element = context.text(text.getX(), text.getY() + line * TextWrap.lineHeight(styled),
                             lines.get(line), text.getAlign(), text.getWidth());
-                    interact(element, context, text.getTooltip(), text.getOnClick(), null, null);
+                    interact(element, context, text.getTooltip(), text.getOnClick(), null, 0, null);
                 }
             }
             case Node.Box box -> context.art(ScreenAssets.box(box.getStyle(), box.getWidth(), box.getHeight()), box.getX(), box.getY());
@@ -108,7 +108,7 @@ final class ScreenRenderer {
                 if (icon.getFrames() <= 1) {
                     // Art wider than one glyph takes several, side by side.
                     context.art(asset, icon.getX(), icon.getY())
-                            .forEach(part -> interact(part, context, icon.getTooltip(), icon.getOnClick(), null, null));
+                            .forEach(part -> interact(part, context, icon.getTooltip(), icon.getOnClick(), null, 0, null));
                     return;
                 }
                 // No shadow: its darkened colour loses the signature and would draw the whole strip.
@@ -116,7 +116,7 @@ final class ScreenRenderer {
                         : context.glyph(asset).color(ANIMATION_SIGNATURE).shadowColor(ShadowColor.none());
                 final CanvasElement element = context.getCanvas().place(context.getOriginX() + icon.getX(),
                         context.getOriginY() + icon.getY(), glyph, icon.getWidth() + 1, icon.getHeight());
-                interact(element, context, icon.getTooltip(), icon.getOnClick(), null, null);
+                interact(element, context, icon.getTooltip(), icon.getOnClick(), null, 0, null);
             }
             case Node.Group group -> {
                 for (int index = 0; index < group.getChildren().size(); index++) {
@@ -186,21 +186,23 @@ final class ScreenRenderer {
         final Component pressed = button.isPressed() ? context.glyph(ScreenAssets.pressed(style, width, height)) : null;
 
         final CanvasElement art = context.art(ScreenAssets.box(style, width, height), button.getX(), button.getY()).getFirst();
-        interact(art, context, button.getTooltip(), button.getOnClick(), hover, pressed);
+        interact(art, context, button.getTooltip(), button.getOnClick(), hover, width, pressed);
         if (button.getLabel() != null) {
             final String labelStyle = selected && button.getSelectedLabelStyle() != null ? button.getSelectedLabelStyle() : button.getLabelStyle();
             final Component label = context.styled(button.getLabel(), labelStyle);
             // Centred on the 7 px cap height, which leaves room for a shadow below.
             final CanvasElement text = context.text(button.getX(), button.getY() + (height - 7) / 2, label, Node.Align.CENTER, width);
-            interact(text, context, button.getTooltip(), button.getOnClick(), hover, null);
+            interact(text, context, button.getTooltip(), button.getOnClick(), hover, width, null);
         }
     }
 
     private static void interact(CanvasElement element, RenderContext context, TextSpec tooltip, ActionSpec action,
-                                 Component hover, Component pressed) {
+                                 Component hover, int hoverWidth, Component pressed) {
         if (hover != null) {
-            element.hover(hover);
-        } else if (tooltip != null) {
+            // Hover art has a border of 1 px, and a glyph advances one pixel past its image.
+            element.hover(hover, hoverWidth + 3);
+        }
+        if (tooltip != null) {
             element.tooltip(context.text(tooltip));
         }
         final DialogClick click = context.click(action);

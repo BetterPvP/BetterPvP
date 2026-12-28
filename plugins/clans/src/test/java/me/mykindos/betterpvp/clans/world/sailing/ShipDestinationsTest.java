@@ -1,8 +1,10 @@
 package me.mykindos.betterpvp.clans.world.sailing;
 
+import me.mykindos.betterpvp.clans.world.camp.Camp;
+import me.mykindos.betterpvp.clans.world.camp.CampStore;
+import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.config.TypedConfig;
-import me.mykindos.betterpvp.core.menu.navigation.Destination;
+import me.mykindos.betterpvp.core.world.construction.Holding;
 import me.mykindos.betterpvp.core.world.site.Placement;
 import me.mykindos.betterpvp.core.world.site.Site;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
@@ -10,7 +12,6 @@ import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.core.world.site.SiteOwners;
 import me.mykindos.betterpvp.core.world.site.SiteRegistry;
-import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import org.bukkit.World;
@@ -26,9 +27,11 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import java.io.StringReader;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -39,7 +42,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-@DisplayName("What a helm offers")
+@DisplayName("Where each place on the map leads")
 class ShipDestinationsTest {
 
     private static final String CATALOGUE = """
@@ -59,11 +62,13 @@ class ShipDestinationsTest {
                 clone: "templates/mining"
               lifecycle: ON_DEMAND
               max: 1
+              tiers: [1, 2]
             woodcutting:
               display-name: "Woodcutting Isle"
               world:
                 clone: "templates/woodcutting"
               lifecycle: ON_DEMAND
+              tiers: [2]
             camp:
               display-name: "Camp"
               world:
@@ -75,7 +80,10 @@ class ShipDestinationsTest {
     private SiteInstances instances;
 
     @Mock
-    private CrewService crewService;
+    private CampStore camps;
+
+    @Mock
+    private Holding holding;
 
     @Mock
     private VoyageService voyageService;
@@ -91,20 +99,23 @@ class ShipDestinationsTest {
     private ShipDestinations destinations;
 
     @BeforeEach
-    @SuppressWarnings("unchecked")
     void setUp() {
         registry = new SiteRegistry(mock(Core.class));
         registry.load(YamlConfiguration.loadConfiguration(new StringReader(CATALOGUE)));
         owners = new SiteOwners();
-        final TypedConfig<VoyageConfig> config = mock(TypedConfig.class);
-        when(config.get()).thenReturn(new VoyageConfig("templates/islands/ocean", 3));
-        destinations = new ShipDestinations(registry, instances, crewService, voyageService, placement, owners, config);
+        destinations = new ShipDestinations(registry, instances, camps, voyageService, placement, owners);
 
         when(placement.isLocal(any(Site.class))).thenReturn(true);
         when(instances.byWorld(anyString())).thenReturn(Optional.empty());
         when(instances.forKey(any(SiteKey.class))).thenReturn(List.of());
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
         standingIn("Somewhere");
+
+        final Camp camp = mock(Camp.class);
+        when(camp.getHolding()).thenReturn(holding);
+        when(holding.hasBuilt(CampStructures.WATCHTOWER)).thenReturn(true);
+        when(camps.cached(7L)).thenReturn(Optional.of(camp));
+        owners.register("camp", who -> OptionalLong.of(7L));
     }
 
     private void standingIn(String worldName) {
@@ -113,86 +124,97 @@ class ShipDestinationsTest {
         when(player.getWorld()).thenReturn(world);
     }
 
-    private List<String> namesOffered() {
-        return destinations.destinationsFor(player).stream()
-                .map(destination -> ((TextComponent) destination.displayName()).content())
-                .toList();
+    private Optional<SiteKey> courseTo(MapPlace place) {
+        return destinations.courseTo(player, place).map(ShipDestination::getSiteKey);
     }
 
     @Test
-    @DisplayName("a port is offered under its own name and an expedition under a made-up one")
-    void portsAndExpeditions() {
-        final List<String> offered = namesOffered();
-
-        assertTrue(offered.contains("Aldenmark"));
-        assertTrue(offered.contains("Spawn"));
-        assertFalse(offered.contains("Mining Isle"), "an uncharted island is not offered under its catalogue name");
-        assertEquals(4, offered.size(), "two ports and both expeditions");
+    @DisplayName("Spawn and Veloran lead to their own sites")
+    void singleSites() {
+        assertEquals(Optional.of(SiteKey.of("spawn")), courseTo(MapPlace.SPAWN));
+        assertEquals(Optional.of(SiteKey.of("aldenmark")), courseTo(MapPlace.VELORAN));
     }
 
     @Test
-    @DisplayName("an owned site nobody has claimed for this player is not offered")
-    void anUnownedSiteIsNotOffered() {
-        assertFalse(namesOffered().contains("Camp"), "a player with no clan has no camp to sail to");
-    }
+    @DisplayName("a camp is sailed to under its owner's key, and by nobody without one")
+    void campsBelongToTheirClan() {
+        assertEquals(Optional.of(SiteKey.of("camp", 7L)), courseTo(MapPlace.CAMP));
 
-    @Test
-    @DisplayName("a place the player owns is offered, and only to them")
-    void anOwnedSiteIsOfferedToItsOwner() {
-        owners.register("camp", who -> OptionalLong.of(7L));
+        owners.register("camp", who -> OptionalLong.empty());
 
-        assertTrue(namesOffered().contains("Camp"));
-    }
-
-    @Test
-    @DisplayName("an owned site is sailed to under the owner's own key, not the site's")
-    void anOwnedSiteCarriesItsOwner() {
-        owners.register("camp", who -> OptionalLong.of(7L));
-
-        final ShipDestination camp = (ShipDestination) destinations.destinationsFor(player).stream()
-                .filter(destination -> ((TextComponent) destination.displayName()).content().equals("Camp"))
-                .findFirst()
-                .orElseThrow();
-
-        assertEquals(SiteKey.of("camp", 7L), camp.getSiteKey());
+        assertEquals(Optional.empty(), courseTo(MapPlace.CAMP));
     }
 
     @Test
     @DisplayName("where you already are is not a course you can set")
-    void whereYouAreIsNotOffered() {
-        final SiteInstance here = new SiteInstance(UUID.randomUUID(), SiteKey.of("spawn"), "Spawn", SiteInstance.State.READY);
+    void whereYouAre() {
         standingIn("Spawn");
-        when(instances.byWorld("Spawn")).thenReturn(Optional.of(here));
+        when(instances.byWorld("Spawn")).thenReturn(Optional.of(open("spawn")));
 
-        final List<String> offered = namesOffered();
-        assertTrue(offered.contains("Aldenmark"));
-        assertFalse(offered.contains("Spawn"));
+        assertEquals(Optional.of(MapPlace.SPAWN), destinations.standingOn(player));
+        assertEquals(Optional.empty(), courseTo(MapPlace.SPAWN));
+        assertTrue(courseTo(MapPlace.VELORAN).isPresent());
     }
 
     @Test
-    @DisplayName("a site that may not open another instance is left out rather than refused on click")
-    void fullSitesAreNotOffered() {
-        final SiteInstance mining = new SiteInstance(UUID.randomUUID(), SiteKey.of("mining"), "sites/mining/aaaa", SiteInstance.State.READY);
-        when(instances.forKey(SiteKey.of("mining"))).thenReturn(List.of(mining));
+    @DisplayName("a place no server can host right now is not a course")
+    void unreachablePlaces() {
+        when(placement.isLocal(any(Site.class))).thenReturn(false);
 
-        assertEquals(3, namesOffered().size(), "two ports and the one expedition with room left");
+        assertEquals(Optional.empty(), courseTo(MapPlace.VELORAN));
+        assertEquals(Optional.empty(), courseTo(MapPlace.NEAR));
     }
 
     @Test
-    @DisplayName("the offers a player is shown do not reshuffle while they are reading them")
-    void offersAreHeldPerPlayer() {
-        final List<String> first = namesOffered();
-        assertEquals(first, namesOffered());
-    }
+    @DisplayName("AC3: an island no server can host is passed over for one that can be reached")
+    void unreachableIslandsAreNotPicked() {
+        when(placement.isLocal(registry.get("mining").orElseThrow())).thenReturn(false);
 
-    @Test
-    @DisplayName("every destination carries the site it leads to")
-    void destinationsCarryTheirSite() {
-        for (Destination destination : destinations.destinationsFor(player)) {
-            final ShipDestination course = (ShipDestination) destination;
-            assertEquals(course.getSite().key(), course.getSiteKey());
-            assertTrue(course.isReady());
+        for (int pick = 0; pick < 50; pick++) {
+            assertEquals(Optional.of(SiteKey.of("woodcutting")), courseTo(MapPlace.FAR));
         }
+    }
+
+    @Test
+    @DisplayName("the Far and Outer Isles are under clouds until the clan's camp has a Watchtower")
+    void cloudsNeedAWatchtower() {
+        when(holding.hasBuilt(CampStructures.WATCHTOWER)).thenReturn(false);
+        assertEquals(Optional.empty(), courseTo(MapPlace.FAR));
+        assertTrue(destinations.isClouded(player, MapPlace.OUTER));
+        assertFalse(destinations.isClouded(player, MapPlace.NEAR));
+        assertTrue(courseTo(MapPlace.NEAR).isPresent());
+
+        when(holding.hasBuilt(CampStructures.WATCHTOWER)).thenReturn(true);
+        assertTrue(courseTo(MapPlace.FAR).isPresent());
+        assertFalse(destinations.isClouded(player, MapPlace.OUTER));
+    }
+
+    @Test
+    @DisplayName("AC3: a tier leads to any island of that tier, and the game picks which")
+    void tiersLeadToTheirIslands() {
+        final Set<SiteKey> far = new HashSet<>();
+        for (int pick = 0; pick < 200; pick++) {
+            far.add(courseTo(MapPlace.FAR).orElseThrow());
+            assertEquals(Optional.of(SiteKey.of("mining")), courseTo(MapPlace.NEAR));
+        }
+
+        assertEquals(Set.of(SiteKey.of("mining"), SiteKey.of("woodcutting")), far);
+        assertEquals(Optional.empty(), courseTo(MapPlace.OUTER), "no island is of the third tier");
+    }
+
+    @Test
+    @DisplayName("AC3: an island that may not open another instance is never picked")
+    void fullIslandsAreNotPicked() {
+        when(instances.forKey(SiteKey.of("mining"))).thenReturn(List.of(open("mining")));
+
+        assertEquals(Optional.empty(), courseTo(MapPlace.NEAR));
+        for (int pick = 0; pick < 50; pick++) {
+            assertEquals(Optional.of(SiteKey.of("woodcutting")), courseTo(MapPlace.FAR));
+        }
+    }
+
+    private static SiteInstance open(String siteId) {
+        return new SiteInstance(UUID.randomUUID(), SiteKey.of(siteId), siteId, SiteInstance.State.READY);
     }
 
     @Test
@@ -200,7 +222,7 @@ class ShipDestinationsTest {
     void displayNameIsCarried() {
         final Site mining = registry.get("mining").orElseThrow();
         final ShipDestination course = new ShipDestination(mining, mining.key(), Component.text("Gullwind Cay"),
-                crewService, voyageService, placement);
+                voyageService, placement);
 
         assertEquals("Gullwind Cay", ((TextComponent) course.displayName()).content());
         assertEquals(mining.getTiming(), course.timingFrom(null));

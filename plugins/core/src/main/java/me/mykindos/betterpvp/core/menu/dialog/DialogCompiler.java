@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.menu.dialog;
 
 import me.mykindos.betterpvp.core.utilities.Resources;
+import me.mykindos.betterpvp.core.utilities.UtilFont;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.api.BinaryTagHolder;
 import net.kyori.adventure.text.Component;
@@ -11,8 +12,10 @@ import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -188,7 +191,9 @@ final class DialogCompiler {
         if (pressed) {
             return result;
         }
-        if (element.getHover() != null) {
+        if (element.getHover() != null && element.getTooltip() != null) {
+            result = result.hoverEvent(HoverEvent.showText(hoverArt(element)));
+        } else if (element.getHover() != null) {
             result = result.hoverEvent(hoverArt(element.getHover()));
         } else if (element.getTooltip() != null) {
             result = result.hoverEvent(HoverEvent.showText(element.getTooltip()));
@@ -201,11 +206,29 @@ final class DialogCompiler {
      * art carries {@link #HOVER_SIGNATURE} so the pack's text shader moves it from the mouse onto its element.
      */
     private static HoverEvent<HoverEvent.ShowItem> hoverArt(Component art) {
-        final Component name = art.color(HOVER_SIGNATURE).shadowColor(ShadowColor.none())
-                .decoration(TextDecoration.ITALIC, false);
+        final Component name = signed(art, HOVER_SIGNATURE).decoration(TextDecoration.ITALIC, false);
         return HoverEvent.showItem(HoverEvent.ShowItem.showItem(Key.key("paper"), 1, Map.of(
                 Key.key("custom_name"), BinaryTagHolder.binaryTagHolder(GsonComponentSerializer.gson().serialize(name)),
                 Key.key("tooltip_style"), BinaryTagHolder.binaryTagHolder("\"betterpvp:hover\""))));
+    }
+
+    /**
+     * A tooltip that carries hover art too. The art steps back its own width, so it adds none to the tooltip. The high
+     * five bits of its colour tell the shader how large the tooltip is, so the art doesn't draw over its text: its width
+     * in steps of 8 px in red, and its lines in green.
+     */
+    private static Component hoverArt(CanvasElement element) {
+        final String[] lines = PlainTextComponentSerializer.plainText().serialize(element.getTooltip()).split("\n");
+        final int width = Arrays.stream(lines).mapToInt(line -> UtilFont.componentWidth(Component.text(line))).max().orElse(0);
+        final TextColor size = TextColor.color(Math.min(Math.ceilDiv(width, 8), 31) << 3 | HOVER_SIGNATURE.red() & 7,
+                Math.min(lines.length, 31) << 3 | HOVER_SIGNATURE.green() & 7, HOVER_SIGNATURE.blue() & 7);
+        final TextComponent.Builder text = Component.text().append(signed(element.getHover(), size));
+        appendSpace(text, -element.getHoverWidth());
+        return text.append(element.getTooltip()).build();
+    }
+
+    private static Component signed(Component art, TextColor signature) {
+        return art.color(signature).shadowColor(ShadowColor.none());
     }
 
     /** Moves every font in the tree {@code offset} pixels down. Negative space stays as it is. */

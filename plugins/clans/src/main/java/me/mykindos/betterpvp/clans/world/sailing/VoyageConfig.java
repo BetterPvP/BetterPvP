@@ -10,12 +10,10 @@ import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 public class VoyageConfig {
 
     String oceanTemplate;
-    int expeditions;
 
     public static VoyageConfig read(ExtendedYamlConfiguration config) {
         return new VoyageConfig(
-                config.getOrSaveString("clans.voyage.ocean-template", "templates/islands/ocean"),
-                config.getOrSaveInt("clans.voyage.expeditions", 3));
+                config.getOrSaveString("clans.voyage.ocean-template", "templates/islands/ocean"));
     }
 
 }

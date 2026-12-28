@@ -28,9 +28,18 @@ public final class UtilFont {
     private static final int UNIFONT_FLAG = 0x80;
     private static final byte[] ADVANCES = loadAdvances("default_advances.bin");
     private static final Map<Key, byte[]> PACK_FONT_ADVANCES = Map.of(
-            Resources.Font.UI_LARGE, loadAdvances("vanilla_large_advances.bin"));
+            Resources.Font.UI_LARGE, loadAdvances("vanilla_large_advances.bin"),
+            mapFont("painted"), loadAdvances("map_painted_advances.bin"),
+            mapFont("painted_large"), loadAdvances("map_painted_large_advances.bin"),
+            mapFont("chart"), loadAdvances("map_chart_advances.bin"),
+            mapFont("chart_large"), loadAdvances("map_chart_large_advances.bin"),
+            mapFont("chart_capital"), loadAdvances("map_chart_capital_advances.bin"));
 
     private UtilFont() {
+    }
+
+    private static Key mapFont(String name) {
+        return Key.key("betterpvp", "map/" + name);
     }
 
     /** Pixel advance of a single default-font glyph (glyph width + 1px spacing). */

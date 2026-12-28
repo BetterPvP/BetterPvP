@@ -40,7 +40,7 @@ class OceanSpareTest {
 
         @SuppressWarnings("unchecked")
         final TypedConfig<VoyageConfig> config = mock(TypedConfig.class);
-        when(config.get()).thenReturn(new VoyageConfig("templates/islands/ocean", 3));
+        when(config.get()).thenReturn(new VoyageConfig("templates/islands/ocean"));
 
         ocean = new Ocean(worlds, mock(SiteInstances.class), mock(ShipService.class), mock(WorldContentService.class),
                 mock(Clans.class), mock(ClientManager.class), mock(VoyageCues.class), config);

@@ -100,12 +100,6 @@ Prometheus scrapes as `bpvp_site_open_seconds` once `ServerMetrics` is serving.
 `SiteInstanceDormantEvent` fires once an instance's world has closed, which is the last moment anything inside it
 can have changed and therefore where a record gets written down.
 
-`menu/navigation/` is the generic "pick somewhere to go" menu: a `Destination` is a name, an icon and what choosing
-it does, `DestinationProvider` supplies the ones a player is offered, and `NavigationMenu` renders them. It holds no
-opinion about where the player ends up or how long arriving takes, so a destination that teleports and one that
-starts a journey ending minutes later are the same thing to it. Whatever refuses the choice, such as a combat check,
-belongs to whoever opens the menu.
-
 Ships, crews and oceans are game fiction and live in `clans/world/sailing/`.
 
 ## Across servers

@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.champions.ChampionsServices;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
 import me.mykindos.betterpvp.clans.clans.loot.ClanEnergyLoot;
+import me.mykindos.betterpvp.clans.world.sailing.WorldMap;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
@@ -78,6 +79,7 @@ public class Clans extends BPvPPlugin {
             final CoreServices services = core.getServices();
             component = DaggerClansComponent.factory().create(this, services, shops(), champions(), progression());
 
+            WorldMap.register(services.guiRegistry());
             services.guiScreens().load("clans", Clans.class);
 
             Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Clans"));

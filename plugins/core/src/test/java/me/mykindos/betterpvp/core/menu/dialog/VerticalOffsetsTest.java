@@ -17,6 +17,7 @@ class VerticalOffsetsTest {
     void inRange() {
         assertEquals(Resources.Font.UI, VerticalOffsets.font(Resources.Font.UI, 0));
         assertEquals(Key.key("betterpvp", "vanilla/down_3"), VerticalOffsets.font(Resources.Font.UI, 3));
+        assertEquals(Key.key("betterpvp", "map/chart/down_2"), VerticalOffsets.font(Key.key("betterpvp", "map/chart"), 2));
         assertEquals(Key.key("betterpvp", "ui/down_8"), VerticalOffsets.font(Key.key("betterpvp", "ui"), 8));
     }
 

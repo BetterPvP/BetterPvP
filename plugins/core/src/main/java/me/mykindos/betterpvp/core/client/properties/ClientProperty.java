@@ -16,6 +16,10 @@ public enum ClientProperty {
     TIME_PLAYED,
     MAP_POINTS_OF_INTEREST,
     MAP_PLAYER_NAMES,
+    /**
+     * Which look of the world map the ship's helm opens, {@code painted} or {@code chart}
+     */
+    NAVIGATION_MAP,
     COOLDOWN_SOUNDS_ENABLED,
     TERRITORY_POPUPS_ENABLED,
     DUNGEON_INCLUDE_ALLIES,

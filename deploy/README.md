@@ -71,6 +71,26 @@ Run it again only to change a setting below. A setting given once stays until a 
 
 `up.sh` turns the logins into Kubernetes secrets. Nothing secret is in this folder.
 
+## On your own PC
+
+`deploy/local.sh` runs a light version of the network in a k3d cluster, without Argo CD or monitoring. [Tilt](https://tilt.dev) applies `deploy/network` there with `deploy/local/values.yaml` over its values. It needs `tilt` next to the tools above except `jq` and Python, and Docker with 12 GB or more. On Windows, run it in Git Bash.
+
+```bash
+GHCR_USER=<github user> GHCR_TOKEN=<token with read:packages> deploy/local.sh up   # later runs need no login
+deploy/local.sh down
+```
+
+Players join at `localhost:25565`, which is the only port open to other machines. Tilt's page at `http://localhost:10360` has a row for each role, with its server's log and buttons to start and stop one. The log of `running` lists the servers as they start, fill and stop.
+
+- Servers start when Placement needs one and stop after 5 minutes without players or open camps (`deploy/local/idle.yaml`). The first ask for a role gets no server, so join or travel again once it has started.
+- It runs the images rolled out last. `deploy/local.sh use <commit>` runs those of another commit, and `use ci` goes back.
+- `up` reads the `ASSETS_` logins of the table above. Without them, servers start without worlds, structures and models.
+- The database stays through `down` and through a forced update or a disabled resource on Tilt's page. `k3d cluster delete bpvp-local` removes everything.
+- `NODE_MEMORY` is the most memory the cluster may use. The first `up` sets it, to what Docker has less 1 GB, and at most 14 GB.
+- A role has one server at a time. Once that is full, nobody else gets in until it stops.
+
+For everything else, such as reading a server's warnings or typing in its console, run `deploy/local.sh` without a command.
+
 ## Rollouts
 
 Argo CD follows `camps/main` and syncs these Applications:

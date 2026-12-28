@@ -29,18 +29,30 @@ fishing = "resource"
 [fleets.camp]
 fleet = "camp"
 counter = "camp-slots"
+{{- if .Values.onDemand }}
+scale_from_zero = true
+{{- end }}
 
 [fleets.spawn]
 fleet = "spawn"
 counter = "players"
+{{- if .Values.onDemand }}
+scale_from_zero = true
+{{- end }}
 
 [fleets.resource]
 fleet = "resource"
 counter = "players"
+{{- if .Values.onDemand }}
+scale_from_zero = true
+{{- end }}
 
 [fleets.dungeon]
 fleet = "dungeon"
 counter = "players"
+{{- if .Values.onDemand }}
+scale_from_zero = true
+{{- end }}
 
 # Started when an event server is wanted and none is running, and back at zero otherwise
 [fleets.event]

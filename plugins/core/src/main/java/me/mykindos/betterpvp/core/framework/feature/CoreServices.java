@@ -73,6 +73,7 @@ import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
+import me.mykindos.betterpvp.core.menu.dialog.screen.GuiRegistry;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.metal.Runesteel.OreBlock;
 import me.mykindos.betterpvp.core.mob.Mobs;
@@ -230,6 +231,8 @@ public interface CoreServices {
     GlobalCombatLeaderboard globalCombatLeaderboard();
 
     GlobalCombatStatsRepository globalCombatStatsRepository();
+
+    GuiRegistry guiRegistry();
 
     GuiScreens guiScreens();
 

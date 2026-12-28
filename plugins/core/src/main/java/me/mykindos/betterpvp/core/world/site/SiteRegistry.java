@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -18,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Every site the server knows about, read from {@code sites.yml}. Parsing takes a {@link ConfigurationSection}, so the
@@ -71,16 +71,22 @@ public class SiteRegistry implements Reloadable {
             sites.put(id.toLowerCase(Locale.ROOT), new Site(
                     id.toLowerCase(Locale.ROOT),
                     Component.text(section.getString("display-name", id)),
-                    icon(section.getString("icon", "GRASS_BLOCK")),
                     worldSource,
                     policy(section),
                     timing,
                     routes(section, timing),
+                    Set.copyOf(section.getIntegerList("tiers")),
                     arrivalSection(section).getString("marker", ArrivalPoints.DEFAULT_MARKER),
-                    ArrivalDistribution.byName(arrivalSection(section).getString("distribution", "random"))));
+                    arrival(arrivalSection(section))));
         }
 
         log.info("Loaded {} site(s)", sites.size()).submit();
+    }
+
+    private static @NotNull ArrivalDistribution arrival(@NotNull ConfigurationSection section) {
+        final String point = section.getString("point");
+        return point == null ? ArrivalDistribution.byName(section.getString("distribution", "random"))
+                : ArrivalDistribution.fixed(point);
     }
 
     private @Nullable WorldSource worldSource(@NotNull String id, @Nullable ConfigurationSection world) {
@@ -190,11 +196,6 @@ public class SiteRegistry implements Reloadable {
 
         log.warn("Unknown site selection rule '{}' - falling back to fill-first", name).submit();
         return Selection.fillFirst();
-    }
-
-    private @NotNull Material icon(@NotNull String name) {
-        final Material material = Material.matchMaterial(name);
-        return material == null ? Material.GRASS_BLOCK : material;
     }
 
     private <E extends Enum<E>> @NotNull E enumValue(@NotNull Class<E> type, @Nullable String name, @NotNull E fallback) {

@@ -65,10 +65,31 @@ Run it again only to change a setting below. A setting given once stays until a 
 | `CLUSTER` | `bpvp` | The k3d cluster name |
 | `TARGET` | `k3d` | `k3s` for the production cluster, see [NODES.md](NODES.md) |
 | `OBSERVABILITY` | `1` | `0` to leave out Prometheus, Grafana, Loki, Alloy and Headlamp, which take about 2 GB |
+| `ALERTS_WEBHOOK` | | The address of a Discord webhook, which turns on [alerts](#alerts). Given but empty turns them off |
 | `POSTGRES` | `cluster` | `managed` to use a managed Postgres instead of the one in the cluster, see below |
 | `ROLLOUT` | `instant` | `approved` for production: a roll-out waits for someone to press Sync in Argo CD, see below |
 
 `up.sh` turns the logins into Kubernetes secrets. Nothing secret is in this folder.
+
+## On your own PC
+
+`deploy/local.sh` runs a light version of the network in a k3d cluster, without Argo CD or monitoring. [Tilt](https://tilt.dev) applies `deploy/network` there with `deploy/local/values.yaml` over its values. It needs `tilt` next to the tools above except `jq` and Python, and Docker with 12 GB or more. On Windows, run it in Git Bash.
+
+```bash
+GHCR_USER=<github user> GHCR_TOKEN=<token with read:packages> deploy/local.sh up   # later runs need no login
+deploy/local.sh down
+```
+
+Players join at `localhost:25565`, which is the only port open to other machines. Tilt's page at `http://localhost:10360` has a row for each role, with its server's log and buttons to start and stop one. The log of `running` lists the servers as they start, fill and stop.
+
+- Servers start when Placement needs one and stop after 5 minutes without players or open camps (`deploy/local/idle.yaml`). The first ask for a role gets no server, so join or travel again once it has started.
+- It runs the images rolled out last. `deploy/local.sh use <commit>` runs those of another commit, and `use ci` goes back.
+- `up` reads the `ASSETS_` logins of the table above. Without them, servers start without worlds, structures and models.
+- The database stays through `down` and through a forced update or a disabled resource on Tilt's page. `k3d cluster delete bpvp-local` removes everything.
+- `NODE_MEMORY` is the most memory the cluster may use. The first `up` sets it, to what Docker has less 1 GB, and at most 14 GB.
+- A role has one server at a time. Once that is full, nobody else gets in until it stops.
+
+For everything else, such as reading a server's warnings or typing in its console, run `deploy/local.sh` without a command.
 
 ## Rollouts
 
@@ -252,7 +273,7 @@ Each server's name (`core.info.server`) is its GameServer's name, which Placemen
 
 ## Observability
 
-Everything here runs in the `monitoring` namespace unless `OBSERVABILITY=0`. Metrics are kept for 7 days and logs for 7 days, both only until their pod restarts.
+Everything here runs in the `monitoring` namespace unless `OBSERVABILITY=0`. Metrics and logs are kept for 7 days, each on a 20 GB volume that outlives its pod. Past 16 GB, Prometheus drops its oldest metrics sooner.
 
 Every Paper server serves its metrics on port 9464 (`core.metrics.enabled` and `core.metrics.port`), and every service on `METRICS_PORT` (9464). Prometheus finds them through the PodMonitors in `network/templates/monitoring/podmonitors.yaml`. Alloy sends every pod's log to Loki.
 
@@ -269,7 +290,30 @@ Server metrics carry `server` (the label, such as `camp-1`) and `role`. Service 
 
 Grafana has the dashboard `BetterPvP network` from `network/files/dashboards`. A new dashboard JSON in that folder rolls out like any other change. Headlamp shows the whole cluster.
 
-`OBSERVABILITY=0 deploy/up.sh` removes it all from a running cluster.
+`OBSERVABILITY=0 deploy/up.sh` removes it all from a running cluster except the two volumes. `kubectl -n monitoring delete pvc --all` deletes those with their history.
+
+### Alerts
+
+Alerts go to a Discord channel through a webhook, and are off until a box has one. In Discord, open the channel's settings, then Integrations, Webhooks, New Webhook and Copy Webhook URL. Then run this once for the box:
+
+```bash
+ALERTS_WEBHOOK=<webhook url> deploy/up.sh
+```
+
+`up.sh` keeps the address in the secret `monitoring/alerts-webhook`. Whoever has it can post in the channel, so save it with the team's secrets and never put it in git. `ALERTS_WEBHOOK= deploy/up.sh` turns alerts off again and deletes the secret. Leave them off on a box where servers are stopped by hand.
+
+| Alert | Sent when |
+|---|---|
+| Server not answering | A server runs but its metrics have not answered for 5 minutes |
+| No server up | A role or the proxies should have a server and have had none for 5 minutes |
+| Server crashed | A server exited or hung without saying that it stops |
+| Service down | One of our services has been down for 5 minutes |
+| Server slow | A server needs more than 50 ms per tick for 5 minutes, which is under 20 ticks per second |
+| Server low on memory | More than 85% of a server's heap is still in use after garbage collection, for 10 minutes |
+
+A server that drains and stops, a role scaled to zero and a roll-out send nothing. Deleting a server's pod by hand, or draining its node, counts as a crash. A message is repeated every 4 hours while the problem lasts, and another says when it is over. The rules are in `values/alerts.yaml`.
+
+They run inside the cluster, so nothing is sent when the whole cluster or its network is down.
 
 ## Web UIs
 

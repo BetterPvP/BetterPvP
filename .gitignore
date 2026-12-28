@@ -38,3 +38,4 @@ logs/
 .claude/settings.local.json
 .claude/worktrees/
 .claude/.compile-stamp
+/deploy/local/my-values.yaml

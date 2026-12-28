@@ -12,15 +12,17 @@
 #             same as the role Placement runs the site on, in deploy/network/files/placement-service.toml.
 # voyage:     how long the crossing takes, 10 to 20 seconds when left out. Once past min-seconds, a roll every second
 #             lands with the odds in chance, and max-seconds always lands. from.<site> sets it for crossings from that site.
-# arrival:    which of the site's landing markers a party is put down at.
+# tiers:      the tiers of resource islands it belongs to. The map at a ship's helm offers a tier, and the game picks one of
+#             its islands that has room.
+# arrival:    which of the site's landing markers a party is put down at: distribution is random, round-robin or first, and
+#             point is the name tag of the one marker everybody uses, or the first marker when none has that name.
 #
 # A crew always lands together, at one spot chosen once for the whole crew.
 
 # The world name here is the only place it is configured. islands.yml bound content to 'Aldenmark' while voyages.yml
 # sailed to 'world'; whichever your server actually uses, it goes here now.
 aldenmark:
-  display-name: "Aldenmark"
-  icon: GRASS_BLOCK
+  display-name: "Veloran"
   world:
     adopt: "Aldenmark"
   lifecycle: PERMANENT
@@ -31,13 +33,13 @@ aldenmark:
   rejoin: RESUME
   rejoin-at: EXACT
   arrival:
-    distribution: random
+    # Every crew lands at the entrance, in the south.
+    point: entrance
 
 # One world today, so PERMANENT. Pooling it is this row plus a template folder: lifecycle POOLED, world clone, and
 # min/max/capacity. No code changes either way.
 spawn:
   display-name: "Spawn"
-  icon: OAK_BOAT
   world:
     adopt: "spawn"
   lifecycle: PERMANENT
@@ -61,7 +63,6 @@ spawn:
 
 mining:
   display-name: "Mining Isle"
-  icon: IRON_PICKAXE
   world:
     clone: "templates/islands/mining"
   lifecycle: ON_DEMAND
@@ -72,10 +73,10 @@ mining:
   anchorable: false
   rejoin: ANCHOR
   dormancy-grace-seconds: 120
+  tiers: [1, 2, 3]
 
 woodcutting:
   display-name: "Woodcutting Isle"
-  icon: OAK_LOG
   world:
     clone: "templates/islands/woodcutting"
   lifecycle: ON_DEMAND
@@ -86,10 +87,10 @@ woodcutting:
   anchorable: false
   rejoin: ANCHOR
   dormancy-grace-seconds: 120
+  tiers: [1, 2, 3]
 
 fishing:
   display-name: "Fishing Isle"
-  icon: FISHING_ROD
   world:
     clone: "templates/islands/fishing"
   lifecycle: ON_DEMAND
@@ -100,12 +101,12 @@ fishing:
   anchorable: false
   rejoin: ANCHOR
   dormancy-grace-seconds: 120
+  tiers: [1, 2, 3]
 
 # One per clan, made the first time somebody sails home and kept from then on. 'from' is what a new one is copied
 # from; without it a clan would be given raw generated terrain with no dock to land at.
 camp:
   display-name: "Camp"
-  icon: CAMPFIRE
   world:
     # Built in memory from templates/camp.polar when Polar is installed, otherwise copied from the folder.
     slime: "camps/"

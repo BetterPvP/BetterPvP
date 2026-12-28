@@ -2,13 +2,11 @@ package me.mykindos.betterpvp.clans.world.ship;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.clans.world.sailing.ShipDestinations;
+import me.mykindos.betterpvp.clans.world.sailing.WorldMap;
 import me.mykindos.betterpvp.clans.world.ship.crew.menu.CrewMenu;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.menu.navigation.Destination;
-import me.mykindos.betterpvp.core.menu.navigation.NavigationMenu;
 import me.mykindos.betterpvp.core.models.Models;
 import me.mykindos.betterpvp.core.scene.indicator.Indicator;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
@@ -24,9 +22,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -56,19 +52,19 @@ public class ShipInteractions {
     private final Map<UUID, Indicator> captainIcons = new HashMap<>();
     private final Map<String, Indicator> requestArrows = new HashMap<>();
 
-    private final ShipDestinations destinations;
+    private final WorldMap worldMap;
     private final ClientManager clientManager;
     private final Models models;
 
     @Inject
     ShipInteractions(@NotNull CrewService crewService, @NotNull ShipService shipService,
                      @NotNull IndicatorService indicators, @NotNull SceneInteractionRegistry sceneInteractions,
-                     @NotNull ShipDestinations destinations, @NotNull ClientManager clientManager,
+                     @NotNull WorldMap worldMap, @NotNull ClientManager clientManager,
                      @NotNull Models models) {
         this.crewService = crewService;
         this.shipService = shipService;
         this.indicators = indicators;
-        this.destinations = destinations;
+        this.worldMap = worldMap;
         this.clientManager = clientManager;
         this.models = models;
 
@@ -102,16 +98,7 @@ public class ShipInteractions {
             return;
         }
 
-        // The fixed ports and the uncharted islands come back as one list: a crossing to either is the same crossing,
-        // and the only thing that marks an island out is that it is made when the crew gets there.
-        final List<Destination> courses = new ArrayList<>(destinations.destinationsFor(player));
-
-        if (courses.isEmpty()) {
-            UtilMessage.message(player, "clans.prefix.ship", "clans.ship.nowhere-to-sail");
-            return;
-        }
-
-        new NavigationMenu(courses).show(player);
+        worldMap.open(player);
         new SoundEffect(Sound.BLOCK_WOODEN_TRAPDOOR_OPEN, 1.2f, 0.7f).play(player);
     }
 

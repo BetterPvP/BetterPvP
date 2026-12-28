@@ -59,7 +59,8 @@ move with the canvas. Taller canvases scroll on small screens, where hover art s
 `backdrop` stays within 174 px tall, since backdrop art only lines up while the body starts 63 px down.
 
 A button's `"width": "auto"` is its label's width in the menu font plus `padding` on each side (6 by default) and the
-outline. It needs a fixed label (a key without arguments, or literal text). A row with `"cell": ["auto", h]` places
+outline. It needs a fixed label (a key without arguments, or literal text). With `"align": "center"` its `x` is the
+middle of the button instead of its left edge. A row with `"cell": ["auto", h]` places
 its children one after another, `gap` apart. The plugin and the pack generator resolve these per language, so each
 player sees buttons sized to their own language, and the pack holds the art of every language.
 
@@ -80,6 +81,8 @@ player sees buttons sized to their own language, and the pack holds the art of e
 
 Fields (`text_field`, `toggle`, `slider`, `choice`) sit below the canvas and write their value into the state key they
 name. `label_style` gives a field's label a text style. `buttons` adds vanilla buttons in a grid, and `exit` is the footer button.
+A single button sits in the footer, left of the exit. A screen without either gets the client's own OK button, which does
+nothing here, so give every screen an `exit`.
 
 ## Bindings
 

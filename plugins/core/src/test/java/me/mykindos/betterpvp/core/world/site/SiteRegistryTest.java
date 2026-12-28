@@ -74,6 +74,21 @@ class SiteRegistryTest {
         assertEquals(ArrivalPoints.DEFAULT_MARKER, site("spawn").getArrivalMarker());
         assertEquals(0, site("spawn").getArrival().select(List.of("north", "south", "east")),
                 "spawn has a front door, so everyone arrives at the same quay");
+        for (int party = 0; party < 50; party++) {
+            assertEquals(1, site("aldenmark").getArrival().select(List.of("north", "entrance", "east")),
+                    "every party lands at Veloran's entrance");
+        }
+    }
+
+    @Test
+    @DisplayName("every tier on the map has an island, and only the resource islands have a tier")
+    void tiers() {
+        for (int tier = 1; tier <= 3; tier++) {
+            final int wanted = tier;
+            assertTrue(loadShippedCatalogue().all().stream().anyMatch(site -> site.getTiers().contains(wanted)), "tier " + tier);
+        }
+        assertEquals(Set.of("mining", "woodcutting", "fishing"), loadShippedCatalogue().all().stream()
+                .filter(site -> !site.getTiers().isEmpty()).map(Site::getId).collect(Collectors.toSet()));
     }
 
     @Test

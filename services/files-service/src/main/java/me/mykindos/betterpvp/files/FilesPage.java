@@ -16,13 +16,14 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The web page: pods, then a folder of one of their containers, with links to download a file, the end of a log or a
  * folder as a tar, and a box to upload into the folder.
  * <p>
- * It answers only requests for {@code localhost} or {@code 127.0.0.1}, so a web page that points its own name at
- * this address can't read it.
+ * It answers only requests for {@code localhost}, {@code 127.0.0.1} or a name it was given, so a web page that points its
+ * own name at this address can't read it.
  */
 public final class FilesPage {
 
@@ -37,10 +38,13 @@ public final class FilesPage {
 
     private final Pods pods;
     private final PodFiles files;
+    private final Set<String> hosts;
 
-    public FilesPage(@NotNull Pods pods, @NotNull PodFiles files) {
+    /** @param hosts the names it can be opened through besides localhost, without a port */
+    public FilesPage(@NotNull Pods pods, @NotNull PodFiles files, @NotNull Set<String> hosts) {
         this.pods = pods;
         this.files = files;
+        this.hosts = hosts;
     }
 
     public void register(@NotNull HttpServer server) {
@@ -56,7 +60,7 @@ public final class FilesPage {
     void handle(HttpExchange exchange) throws IOException {
         try (exchange) {
             final String host = exchange.getRequestHeaders().getFirst("Host");
-            if (host == null || !host.matches("(localhost|127\\.0\\.0\\.1)(:\\d+)?")) {
+            if (host == null || !isOpenThrough(host.replaceFirst(":\\d+$", ""))) {
                 send(exchange, 403, "text/plain", "Open this page through localhost.");
                 return;
             }
@@ -92,6 +96,10 @@ public final class FilesPage {
                 }
             }
         }
+    }
+
+    private boolean isOpenThrough(String host) {
+        return host.equals("localhost") || host.equals("127.0.0.1") || hosts.contains(host);
     }
 
     private String pods() throws IOException {

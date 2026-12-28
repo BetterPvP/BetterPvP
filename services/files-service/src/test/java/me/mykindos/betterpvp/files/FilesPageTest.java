@@ -13,6 +13,7 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,7 +36,7 @@ class FilesPageTest {
             } else {
                 stdout.write("regular file|11|1700000000|/data/camp.polar\n".getBytes(StandardCharsets.UTF_8));
             }
-        })).register(server);
+        }), Set.of("pc.example.ts.net")).register(server);
         server.start();
     }
 
@@ -93,6 +94,12 @@ class FilesPageTest {
         // A page on another site that points its name at 127.0.0.1 still sends its own name.
         final String response = get("/", "evil.example:4477");
         assertTrue(response.startsWith("HTTP/1.1 403"), response);
+    }
+
+    @Test
+    void opensThroughANameItWasGiven() throws IOException {
+        assertTrue(get("/", "pc.example.ts.net:4477").startsWith("HTTP/1.1 200"));
+        assertTrue(get("/", "pcxexample.ts.net:4477").startsWith("HTTP/1.1 403"));
     }
 
     @Test

@@ -22,6 +22,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -110,7 +111,7 @@ class KubeApiTest {
         final KubeApi api = api(Map.of("/api/v1/namespaces/bpvp/pods", json(200, "{\"items\":[" + items + "]}")),
                 () -> null);
         final HttpServer page = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        new FilesPage(api::pods, new PodFiles(api)).register(page);
+        new FilesPage(api::pods, new PodFiles(api), Set.of()).register(page);
         page.start();
         try {
             load(page, 20);

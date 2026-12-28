@@ -38,6 +38,8 @@ proxyReplicas: 2
 # Where players join, as host or host:port with 25565 the default port. An outdated proxy transfers its players here
 # instead of disconnecting them. Empty disconnects them with a message to reconnect. PUBLIC_ADDRESS in up.sh changes it.
 publicAddress: betterpvp.net
+# Names the files page can be opened through besides localhost, split by commas. It has no login of its own.
+filesHosts: ""
 # Milliseconds between two logins from one address. Empty keeps Velocity's own limit, and "0" turns it off.
 loginRatelimit: ""
 

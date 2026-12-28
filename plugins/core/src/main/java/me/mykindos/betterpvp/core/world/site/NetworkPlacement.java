@@ -18,8 +18,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Placement across a network. Finds a party an instance wherever it lives, and moves players between servers to reach
@@ -77,7 +80,7 @@ public class NetworkPlacement implements Placement {
 
         if (key.isOwned()) {
             // An owned site opens on one server at a time, so whichever server holds it is the only answer.
-            return hosts.hostFor(key.getSiteId(), key.getOwnerId(), true, currentServer())
+            return hosts.awaitHostFor(key.getSiteId(), key.getOwnerId(), true, currentServer())
                     .thenCompose(host -> onDecidedHost(site, key, party, host));
         }
 
@@ -108,6 +111,13 @@ public class NetworkPlacement implements Placement {
         if (handle.getServer().equals(currentServer())) {
             return local.sendAll(everyone, handle, landing)
                     .thenApply(sent -> Boolean.TRUE.equals(sent) ? List.of() : everyone);
+        }
+
+        // Finding the server can take as long as starting it. Whoever left meanwhile isn't fetched from where they went.
+        final Map<Boolean, List<Player>> online = everyone.stream().collect(Collectors.partitioningBy(Player::isOnline));
+        if (!online.get(false).isEmpty()) {
+            return sendEach(online.get(true), handle, landing)
+                    .thenApply(left -> Stream.concat(left.stream(), online.get(false).stream()).toList());
         }
 
         final RemoteInstance destination = new RemoteInstance(handle.getInstanceId(), handle.getKey().getSiteId(),
@@ -170,7 +180,7 @@ public class NetworkPlacement implements Placement {
     /** Makes a new instance on whichever server is chosen for it, this one included. */
     private @NotNull CompletableFuture<SiteHandle> provisionSomewhere(@NotNull Site site, @NotNull SiteKey key,
                                                                       @NotNull Party party) {
-        return hosts.hostFor(key.getSiteId(), key.getOwnerId(), false, currentServer())
+        return hosts.awaitHostFor(key.getSiteId(), key.getOwnerId(), false, currentServer())
                 .thenCompose(host -> onDecidedHost(site, key, party, host));
     }
 

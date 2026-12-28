@@ -31,7 +31,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 @CustomLog
 @Singleton
@@ -46,6 +48,8 @@ public class VoidWorldListener implements Listener {
     private final Placement placement;
     /** How long each player in the void has gone without anything moving them on. */
     private final Map<UUID, Integer> secondsStranded = new HashMap<>();
+    /** Players on their way to spawn, which takes a while when a server has to start for it. */
+    private final Set<UUID> sending = ConcurrentHashMap.newKeySet();
 
     @Inject
     VoidWorldListener(ClientManager clientManager, ClanManager clanManager,
@@ -119,6 +123,9 @@ public class VoidWorldListener implements Listener {
                 .toList();
         secondsStranded.keySet().retainAll(stranded.stream().map(Player::getUniqueId).toList());
         for (Player player : stranded) {
+            if (sending.contains(player.getUniqueId())) {
+                continue;
+            }
             if (secondsStranded.merge(player.getUniqueId(), 1, Integer::sum) >= SECONDS_BEFORE_SPAWN) {
                 secondsStranded.remove(player.getUniqueId());
                 sendToSpawn(player);
@@ -127,9 +134,11 @@ public class VoidWorldListener implements Listener {
     }
 
     private void sendToSpawn(Player player) {
+        sending.add(player.getUniqueId());
         placement.locate(SiteKey.of(Spawn.SITE_ID), Party.solo(player.getUniqueId()))
                 .thenCompose(handle -> placement.send(player, handle))
                 .whenComplete((sent, error) -> {
+                    sending.remove(player.getUniqueId());
                     if (!Boolean.TRUE.equals(sent)) {
                         log.warn("Could not send {} from the void to spawn", player.getName(), error).submit();
                     }

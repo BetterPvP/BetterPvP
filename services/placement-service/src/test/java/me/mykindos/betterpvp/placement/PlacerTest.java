@@ -94,6 +94,7 @@ class PlacerTest {
         List<Slots> servers = new ArrayList<>();
         final List<String> allocations = new CopyOnWriteArrayList<>();
         String nextAllocation = "camp-new";
+        boolean startsOnDemand;
         /** How long reading the servers takes, as a call to Kubernetes does. */
         long readMillis;
         IOException failure;
@@ -120,6 +121,11 @@ class PlacerTest {
             }
             allocations.add(nextAllocation);
             return Optional.of(nextAllocation);
+        }
+
+        @Override
+        public boolean startsOnDemand(String role) {
+            return startsOnDemand;
         }
 
         @Override
@@ -296,6 +302,27 @@ class PlacerTest {
 
         assertFalse(placer.release("camp", 42, "camp-a"));
         assertEquals("camp-b", leases.stored.get("camp.42").getServer());
+    }
+
+    @Test
+    @DisplayName("an answer says a server is starting only when one was started from nothing")
+    void saysWhenAServerIsStarting() {
+        pool.nextAllocation = null;
+        assertFalse(placer.place("camp", 42, true).isStarting());
+
+        pool.startsOnDemand = true;
+        final PlacementDecision starting = placer.place("camp", 42, true);
+        assertTrue(starting.isStarting());
+        assertEquals(PlacementMessages.UNAVAILABLE, starting.getOutcome());
+
+        pool.nextAllocation = "camp-new";
+        assertTrue(placer.place("camp", 43, true).isStarting(), "the answer stands for a second");
+        now.addAndGet(1000);
+        assertEquals("camp-new", placer.place("camp", 43, true).getServer());
+
+        pool.nextAllocation = null;
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 0));
+        assertFalse(placer.place("camp", 42, true).isStarting(), "the one server is full, and no other is started");
     }
 
     @Test

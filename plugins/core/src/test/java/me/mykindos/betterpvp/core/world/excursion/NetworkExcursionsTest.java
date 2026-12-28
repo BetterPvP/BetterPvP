@@ -104,7 +104,7 @@ class NetworkExcursionsTest {
         when(transfer.transferAll(any(), anyString())).thenCallRealMethod();
 
         hosts = mock(SiteHosts.class);
-        when(hosts.hostFor(anyString(), anyLong(), anyBoolean(), anyString()))
+        when(hosts.awaitHostFor(anyString(), anyLong(), anyBoolean(), anyString()))
                 .thenReturn(CompletableFuture.completedFuture(Optional.of(DUNGEON)));
 
         final NetworkLayer network = mock(NetworkLayer.class);
@@ -131,7 +131,7 @@ class NetworkExcursionsTest {
         final AtomicInteger paid = new AtomicInteger();
 
         assertTrue(origin.depart(party, "dungeon", Map.of("dungeon", "crypt"), paid::incrementAndGet).join());
-        verify(hosts).hostFor("dungeon", 0L, false, ORIGIN);
+        verify(hosts).awaitHostFor("dungeon", 0L, false, ORIGIN);
         assertEquals(1, paid.get());
         assertEquals(List.of("Leader -> " + DUNGEON, "Second -> " + DUNGEON, "Third -> " + DUNGEON), transfers);
 
@@ -155,7 +155,7 @@ class NetworkExcursionsTest {
     @Test
     @DisplayName("Without a server to go to nobody pays and nobody moves")
     void noServerNoTrip() {
-        when(hosts.hostFor(anyString(), anyLong(), anyBoolean(), anyString()))
+        when(hosts.awaitHostFor(anyString(), anyLong(), anyBoolean(), anyString()))
                 .thenReturn(CompletableFuture.completedFuture(Optional.empty()));
         final AtomicInteger paid = new AtomicInteger();
 
@@ -210,7 +210,7 @@ class NetworkExcursionsTest {
     @Test
     @DisplayName("When the site runs on this server the party never leaves")
     void staysWhenHostedHere() {
-        when(hosts.hostFor(anyString(), anyLong(), anyBoolean(), anyString()))
+        when(hosts.awaitHostFor(anyString(), anyLong(), anyBoolean(), anyString()))
                 .thenReturn(CompletableFuture.completedFuture(Optional.of(ORIGIN)));
         final Player traveller = player("Leader");
         final Location left = traveller.getLocation();

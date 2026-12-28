@@ -84,6 +84,8 @@ class NatsMaintenanceStoreTest {
 
         eventually(second::isEnabled);
         eventually(() -> second.contains(MaintenanceList.ALLOW, "tester"));
+        // The state changes just before its listeners hear of it
+        eventually(() -> closed.get() > 0);
         assertEquals(1, closed.get());
         assertTrue(second.admits("mod_one"), "names are compared without case");
         assertTrue(second.admits("TESTER"));

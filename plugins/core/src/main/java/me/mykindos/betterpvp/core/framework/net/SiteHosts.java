@@ -22,6 +22,12 @@ public interface SiteHosts {
     @NotNull CompletableFuture<Optional<String>> hostFor(@NotNull String siteId, long ownerId, boolean owned,
                                                          @NotNull String asker);
 
+    /** Like {@link #hostFor}, for travellers who can wait where they are while a server starts for them. */
+    default @NotNull CompletableFuture<Optional<String>> awaitHostFor(@NotNull String siteId, long ownerId, boolean owned,
+                                                                      @NotNull String asker) {
+        return hostFor(siteId, ownerId, owned, asker);
+    }
+
     /**
      * Gives up an owned site this server held, once it has been saved, so it can open somewhere else straight away.
      * Called by a server that is draining, which is then given nothing new. Hosts that never give up an owned site

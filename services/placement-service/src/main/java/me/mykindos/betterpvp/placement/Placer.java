@@ -35,6 +35,9 @@ import java.util.logging.Level;
 @Log
 public class Placer {
 
+    /** How long "it is starting" stands for everyone else asking, before Kubernetes is asked again. */
+    private static final long STARTING_ANSWER_MILLIS = 1000;
+
     private final LeaseStore leases;
     private final ServerPool pool;
     private final ServerLoads loads;
@@ -52,6 +55,9 @@ public class Placer {
 
     /** Servers that released a lease because they are draining, with when they did. */
     private final Map<String, Long> draining = new ConcurrentHashMap<>();
+
+    /** When each role last answered that a server is starting. Everyone waiting for it asks again and again. */
+    private final Map<String, Long> starting = new ConcurrentHashMap<>();
 
     private volatile long reachableSince;
 
@@ -181,6 +187,9 @@ public class Placer {
     }
 
     private PlacementDecision chooseOne(String role, String excluded) throws IOException {
+        if (clock.getAsLong() - starting.getOrDefault(role, 0L) < STARTING_ANSWER_MILLIS) {
+            return PlacementDecision.starting(role);
+        }
         final List<ServerPool.Slots> servers = pool.servers(role);
         final Optional<ServerPool.Slots> roomiest = servers.stream()
                 .filter(slots -> !slots.getServer().equals(excluded))
@@ -196,6 +205,11 @@ public class Placer {
 
         final Optional<String> allocated = pool.allocate(role);
         if (allocated.isEmpty()) {
+            // A fleet that starts servers on demand keeps to one, so while one runs without room no other comes.
+            if (servers.isEmpty() && pool.startsOnDemand(role)) {
+                starting.put(role, clock.getAsLong());
+                return PlacementDecision.starting(role);
+            }
             return PlacementDecision.unavailable("no " + role + " server could be allocated");
         }
         promise(allocated.get());

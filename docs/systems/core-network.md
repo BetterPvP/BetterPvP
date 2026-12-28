@@ -264,9 +264,13 @@ as `capacity - count`. Camps count `camp-slots`, hubs count `players`. `[placeme
 matches each site's `role` in `sites.yml`, which is where its ready instances are kept.
 
 A fleet with `scale_from_zero`, such as `event`, sits at zero. Placement starts a server when one is asked for and none is
-Ready, and the ask after it has booted gets it. With `unwanted_after_seconds`, Placement stops what it started when
-nobody has asked for that long. A fleet with `replace_on_rollout = false` keeps the server it has through a rollout, and
-the next one started runs the new version. Placement's bundled config sets both for `build`.
+Ready, and the ask after it has booted gets it. The answers until then are `unavailable` with `starting` set. While they
+get that, proxies and `SiteHosts.awaitHostFor` ask again every 2 seconds for up to 2 minutes, so a joining player stays
+on the loading screen and travellers stay where they are. The proxy asks a joining client for a cookie each time, since
+both ends drop a connection that is silent for 30 seconds. A drain asks once, with `hostFor`, since it can't wait. Such
+a fleet keeps to one server, so a full one is plain `unavailable`. With `unwanted_after_seconds`, Placement stops what
+it started when nobody has asked for that long. A fleet with `replace_on_rollout = false` keeps the server it has
+through a rollout, and the next one started runs the new version. Placement's bundled config sets both for `build`.
 
 Placement needs a service account allowed to `list` `gameservers.agones.dev` and `create`
 `gameserverallocations.allocation.agones.dev` in its namespace. A site is sent to the GameServer's name, so a server's

@@ -7,6 +7,7 @@ import java.util.OptionalLong;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -49,6 +50,17 @@ class JoinRouterTest {
         assertEquals("spawn", joined.getSite());
         assertEquals("spawn-1", joined.getPlacement().getServer());
         verify(arrivals).expect(player, "spawn", 0, "spawn-1");
+    }
+
+    @Test
+    void aCampThatIsStartingIsWaitedFor() throws Exception {
+        when(memberships.clanOf(player)).thenReturn(OptionalLong.of(7));
+        when(placer.place("camp", 7, true)).thenReturn(PlacementDecision.starting("camp"));
+
+        final JoinDecision joined = router.join(player);
+
+        assertEquals("camp", joined.getSite());
+        assertTrue(joined.getPlacement().isStarting());
     }
 
     @Test

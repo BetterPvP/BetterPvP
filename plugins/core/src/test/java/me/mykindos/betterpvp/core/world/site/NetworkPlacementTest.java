@@ -240,6 +240,7 @@ class NetworkPlacementTest {
         final Player traveller = mock(Player.class);
         when(traveller.getUniqueId()).thenReturn(UUID.randomUUID());
         when(traveller.getName()).thenReturn("Tester");
+        when(traveller.isOnline()).thenReturn(true);
         final RemoteInstance remote = advertised("hub", THERE, 0);
 
         final boolean sent = placement.sendAll(List.of(traveller),
@@ -257,9 +258,11 @@ class NetworkPlacementTest {
         final Player going = mock(Player.class);
         when(going.getUniqueId()).thenReturn(UUID.randomUUID());
         when(going.getName()).thenReturn("Going");
+        when(going.isOnline()).thenReturn(true);
         final Player refused = mock(Player.class);
         when(refused.getUniqueId()).thenReturn(UUID.randomUUID());
         when(refused.getName()).thenReturn("Refused");
+        when(refused.isOnline()).thenReturn(true);
         transfers.refused.add("Refused");
         final RemoteInstance remote = advertised("hub", THERE, 0);
         final SiteHandle handle = new SiteHandle(remote.getId(), SiteKey.of("hub"), THERE, remote.getWorld());
@@ -270,11 +273,25 @@ class NetworkPlacementTest {
     }
 
     @Test
+    @DisplayName("a player who left while their server was found is not fetched from where they went")
+    void whoeverLeftIsNotSent() {
+        final Player left = mock(Player.class);
+        when(left.getUniqueId()).thenReturn(UUID.randomUUID());
+        final RemoteInstance remote = advertised("hub", THERE, 0);
+        final SiteHandle handle = new SiteHandle(remote.getId(), SiteKey.of("hub"), THERE, remote.getWorld());
+
+        assertEquals(List.of(left), placement.sendEach(List.of(left), handle).join());
+        assertTrue(transfers.sent.isEmpty());
+        assertTrue(directory.claimArrival(left.getUniqueId()).join().isEmpty());
+    }
+
+    @Test
     @DisplayName("a player sent to a full server is told so and stays where they are")
     void aFullServerTurnsTravellersAway() {
         final Player traveller = mock(Player.class);
         when(traveller.getUniqueId()).thenReturn(UUID.randomUUID());
         when(traveller.getName()).thenReturn("Member");
+        when(traveller.isOnline()).thenReturn(true);
         final RemoteInstance camp = advertised("camp", THERE, 12);
         directory.publish(List.of(camp), new ServerRoom(THERE, 72, 72));
 
@@ -367,6 +384,7 @@ class NetworkPlacementTest {
         final Player traveller = mock(Player.class);
         when(traveller.getUniqueId()).thenReturn(UUID.randomUUID());
         when(traveller.getName()).thenReturn("Tester");
+        when(traveller.isOnline()).thenReturn(true);
         final RemoteInstance remote = advertised("hub", THERE, 0);
 
         final CompletableFuture<Boolean> sent = waiting.sendAll(List.of(traveller),

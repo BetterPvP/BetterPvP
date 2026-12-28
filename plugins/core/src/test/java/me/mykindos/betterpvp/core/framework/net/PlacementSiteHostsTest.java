@@ -4,12 +4,15 @@ import me.mykindos.betterpvp.network.protocol.PlacementMessages;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("Asking the Placement service where a site lives")
@@ -47,6 +50,26 @@ class PlacementSiteHostsTest {
                 PlacementMessages.REASON, "no camp server could be allocated")));
 
         assertTrue(hosts.hostFor("camp", 42, true, "Clans-1").join().isEmpty());
+    }
+
+    @Test
+    @DisplayName("while a server is starting Placement is asked again, until it is up or takes too long")
+    void waitsForAServerThatIsStarting() {
+        final List<BusMessage> starting = List.of(BusMessage.of(PlacementMessages.PLACE, Map.of(
+                PlacementMessages.OUTCOME, PlacementMessages.UNAVAILABLE, PlacementMessages.STARTING, "true")));
+        bus.replies = starting;
+        final PlacementSiteHosts patient = new PlacementSiteHosts(bus, Duration.ofMillis(10), Duration.ofSeconds(30));
+        final CompletableFuture<Optional<String>> host = patient.awaitHostFor("camp", 42, true, "Clans-1");
+        assertFalse(host.isDone());
+        assertTrue(patient.hostFor("camp", 42, true, "Clans-1").join().isEmpty(), "a drain can't wait for it");
+        bus.replies = List.of();
+        bus.replies = List.of(BusMessage.of(PlacementMessages.PLACE, Map.of(PlacementMessages.SERVER, "camp-7",
+                PlacementMessages.OUTCOME, PlacementMessages.ALLOCATED)));
+        assertEquals(Optional.of("camp-7"), host.join());
+
+        bus.replies = starting;
+        final PlacementSiteHosts hasty = new PlacementSiteHosts(bus, Duration.ofMillis(10), Duration.ofMillis(100));
+        assertTrue(hasty.awaitHostFor("camp", 42, true, "Clans-1").join().isEmpty());
     }
 
     @Test

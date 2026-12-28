@@ -1,5 +1,5 @@
 {{- if .Values.monitoring }}
-# Prometheus scrapes the metrics port of every Paper server and network service in bpvp.
+# Prometheus scrapes the metrics port of every Paper server with Core and every network service in bpvp.
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
@@ -17,6 +17,11 @@ spec:
     - port: metrics
       path: /metrics
       interval: 15s
+      relabelings:
+        # The build server has no Core, so it serves no metrics. Its pod is named after its fleet and has no role label.
+        - sourceLabels: [__meta_kubernetes_pod_name]
+          regex: build-.*
+          action: drop
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor

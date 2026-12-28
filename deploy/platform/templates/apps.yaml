@@ -33,7 +33,9 @@
 {{- end }}
 {{- if $v.monitoring }}
 ---
-{{ include "platform.app" (dict "root" . "name" "monitoring" "namespace" "monitoring" "files" (list "kube-prometheus-stack.yaml" "nodes/kube-prometheus-stack.yaml")) }}
+{{- $monitoring := list "kube-prometheus-stack.yaml" "nodes/kube-prometheus-stack.yaml" }}
+{{- if $v.alerts }}{{ $monitoring = append $monitoring "alerts.yaml" }}{{ end }}
+{{ include "platform.app" (dict "root" . "name" "monitoring" "namespace" "monitoring" "files" $monitoring) }}
 ---
 {{ include "platform.app" (dict "root" . "name" "loki" "namespace" "monitoring" "files" (list "loki.yaml" "nodes/loki.yaml")) }}
 ---

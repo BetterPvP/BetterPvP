@@ -46,10 +46,6 @@ pluginManagement {
         maven("https://mvn.lib.co.nz/public")
         maven("https://repo.codemc.io/repository/maven-releases/")
         maven("https://jitpack.io")
-        maven {
-            url = uri("http://repo.mykindos.me:8081/repository/maven-public/")
-            isAllowInsecureProtocol = true
-        }
     }
 }
 

@@ -43,6 +43,10 @@ public enum MapPlace {
         return tier > 1;
     }
 
+    public static @NotNull MapPlace byId(@NotNull String id) {
+        return valueOf(id.toUpperCase(Locale.ROOT));
+    }
+
     static @NotNull Optional<MapPlace> ofSite(@NotNull String siteId) {
         for (MapPlace place : values()) {
             if (siteId.equals(place.siteId)) {

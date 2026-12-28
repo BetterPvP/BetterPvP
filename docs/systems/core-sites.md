@@ -48,14 +48,12 @@ goes over the bus, described under "Reach across servers" in `docs/systems/core-
 ## Crews
 
 `world/site/crew/` is how a group forms before it travels. A `Crew` holds a `Party` rather than duplicating one. The
-party is the roster, and the crew is the assembly around it: where it is gathering, what it holds, who has asked to
-come aboard, and whether it has left. Membership replaces the party rather than editing one, since a party is
-immutable, so what `Placement.locate` is handed at departure needs no conversion and cannot change under it.
+party is the roster, and the crew is the assembly around it: where it is gathering, how many it holds, where it
+is bound, and whether it has left. Membership replaces the party rather than editing one, since a party is immutable, so what `Placement.locate` is handed at departure needs no conversion and cannot change under it.
 `CrewService.depart` freezes the roster, which is what makes party-first allocation race-free.
 
 `CrewService` knows nothing of Bukkit, and nothing of what the group is gathering on or who counts as a friend. It is
-handed decisions ("this player may join outright") and answers what the roster becomes, so every membership rule is
-testable without a server. The assembly point is an opaque id plus a world name, which a caller fills in with whatever
+handed decisions and answers what the roster becomes, so every membership rule is testable without a server. The assembly point is an opaque id plus a world name, which a caller fills in with whatever
 it gathers on. Turning physical presence into membership belongs to the feature. `clans/world/ship/crew/` is the
 ship's version of that.
 

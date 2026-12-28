@@ -59,7 +59,7 @@ class VoyageLandfallTest {
 
         service = new VoyageService(ocean, crews, sailors, cues,
                 mock(SiteInstances.class), task -> mainThread.execute(task));
-        voyage = new Voyage(new Crew(UUID.randomUUID(), "berth", "world", 4), destination, TransitTiming.DEFAULT,
+        voyage = new Voyage(new Crew(UUID.randomUUID(), "berth", "world", 4, "veloran"), destination, TransitTiming.DEFAULT,
                 OCEAN);
     }
 

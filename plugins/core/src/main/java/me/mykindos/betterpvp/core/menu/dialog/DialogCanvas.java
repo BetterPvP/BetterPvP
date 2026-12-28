@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.utilities.UtilFont;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +29,8 @@ public class DialogCanvas {
     private final int width;
     private final int height;
     private final List<CanvasElement> elements = new ArrayList<>();
+    private @Nullable List<CanvasElement> modal;
+    private @Nullable DialogClick outsideClick;
 
     /** Width of the canvas in GUI pixels. */
     public int getWidth() {
@@ -73,6 +76,20 @@ public class DialogCanvas {
     public CanvasElement art(int x, int y, char glyph, int width, int height) {
         // The client advances a bitmap glyph one pixel past its image.
         return place(x, y, Component.text(glyph).font(Key.key("betterpvp", "ui")), width + 1, height);
+    }
+
+    /**
+     * Makes the elements from index {@code first} on a card over the rest. While it shows, the other elements have no
+     * hover art, tooltip or click, and a click anywhere but on the card runs {@code outside}.
+     */
+    public void modal(int first, DialogClick outside) {
+        modal = List.copyOf(elements.subList(first, elements.size()));
+        outsideClick = outside;
+    }
+
+    /** Whether an element takes the mouse, which a card over it keeps it from. */
+    boolean reacts(CanvasElement element) {
+        return modal == null || modal.contains(element);
     }
 
     private static Component withDefaultFont(Component content) {

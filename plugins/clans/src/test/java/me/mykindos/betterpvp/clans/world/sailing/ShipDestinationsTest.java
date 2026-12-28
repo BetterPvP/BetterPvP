@@ -1,6 +1,10 @@
 package me.mykindos.betterpvp.clans.world.sailing;
 
+import me.mykindos.betterpvp.clans.world.camp.Camp;
+import me.mykindos.betterpvp.clans.world.camp.CampStore;
+import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.world.construction.Holding;
 import me.mykindos.betterpvp.core.world.site.Placement;
 import me.mykindos.betterpvp.core.world.site.Site;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
@@ -8,8 +12,6 @@ import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.core.world.site.SiteOwners;
 import me.mykindos.betterpvp.core.world.site.SiteRegistry;
-import me.mykindos.betterpvp.core.world.site.crew.Crew;
-import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import org.bukkit.World;
@@ -36,8 +38,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -80,7 +80,10 @@ class ShipDestinationsTest {
     private SiteInstances instances;
 
     @Mock
-    private CrewService crewService;
+    private CampStore camps;
+
+    @Mock
+    private Holding holding;
 
     @Mock
     private VoyageService voyageService;
@@ -100,13 +103,19 @@ class ShipDestinationsTest {
         registry = new SiteRegistry(mock(Core.class));
         registry.load(YamlConfiguration.loadConfiguration(new StringReader(CATALOGUE)));
         owners = new SiteOwners();
-        destinations = new ShipDestinations(registry, instances, crewService, voyageService, placement, owners);
+        destinations = new ShipDestinations(registry, instances, camps, voyageService, placement, owners);
 
         when(placement.isLocal(any(Site.class))).thenReturn(true);
         when(instances.byWorld(anyString())).thenReturn(Optional.empty());
         when(instances.forKey(any(SiteKey.class))).thenReturn(List.of());
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
         standingIn("Somewhere");
+
+        final Camp camp = mock(Camp.class);
+        when(camp.getHolding()).thenReturn(holding);
+        when(holding.hasBuilt(CampStructures.WATCHTOWER)).thenReturn(true);
+        when(camps.cached(7L)).thenReturn(Optional.of(camp));
+        owners.register("camp", who -> OptionalLong.of(7L));
     }
 
     private void standingIn(String worldName) {
@@ -129,11 +138,11 @@ class ShipDestinationsTest {
     @Test
     @DisplayName("a camp is sailed to under its owner's key, and by nobody without one")
     void campsBelongToTheirClan() {
-        assertEquals(Optional.empty(), courseTo(MapPlace.CAMP));
-
-        owners.register("camp", who -> OptionalLong.of(7L));
-
         assertEquals(Optional.of(SiteKey.of("camp", 7L)), courseTo(MapPlace.CAMP));
+
+        owners.register("camp", who -> OptionalLong.empty());
+
+        assertEquals(Optional.empty(), courseTo(MapPlace.CAMP));
     }
 
     @Test
@@ -167,19 +176,17 @@ class ShipDestinationsTest {
     }
 
     @Test
-    @DisplayName("a crew already at sea does not start a second voyage")
-    void atSeaNothingStarts() {
-        final Crew crew = mock(Crew.class);
-        when(crewService.captainedBy(any())).thenReturn(Optional.of(crew));
-        final ShipDestination course = destinations.courseTo(player, MapPlace.VELORAN).orElseThrow();
+    @DisplayName("the Far and Outer Isles are under clouds until the clan's camp has a Watchtower")
+    void cloudsNeedAWatchtower() {
+        when(holding.hasBuilt(CampStructures.WATCHTOWER)).thenReturn(false);
+        assertEquals(Optional.empty(), courseTo(MapPlace.FAR));
+        assertTrue(destinations.isClouded(player, MapPlace.OUTER));
+        assertFalse(destinations.isClouded(player, MapPlace.NEAR));
+        assertTrue(courseTo(MapPlace.NEAR).isPresent());
 
-        when(crew.isSailing()).thenReturn(true);
-        course.select(player);
-        verify(voyageService, never()).begin(any(), any());
-
-        when(crew.isSailing()).thenReturn(false);
-        course.select(player);
-        verify(voyageService).begin(crew, course);
+        when(holding.hasBuilt(CampStructures.WATCHTOWER)).thenReturn(true);
+        assertTrue(courseTo(MapPlace.FAR).isPresent());
+        assertFalse(destinations.isClouded(player, MapPlace.OUTER));
     }
 
     @Test
@@ -215,7 +222,7 @@ class ShipDestinationsTest {
     void displayNameIsCarried() {
         final Site mining = registry.get("mining").orElseThrow();
         final ShipDestination course = new ShipDestination(mining, mining.key(), Component.text("Gullwind Cay"),
-                crewService, voyageService, placement);
+                voyageService, placement);
 
         assertEquals("Gullwind Cay", ((TextComponent) course.displayName()).content());
         assertEquals(mining.getTiming(), course.timingFrom(null));

@@ -151,6 +151,7 @@ public final class ScreenParser {
                         .sprite(json.get("icon").getAsString())
                         .frames(integer(json, "frames"))
                         .fps(integer(json, "fps"))
+                        .hover(string(json, "hover", null))
                         .tooltip(json.has("tooltip") ? text(json.get("tooltip")) : null)
                         .onClick(action(json.get("on_click")))
                         .build();
@@ -199,6 +200,7 @@ public final class ScreenParser {
                         .component(json.get("use").getAsString())
                         .x(integer(json, "x")).y(integer(json, "y"))
                         .with(with)
+                        .outside(action(json.get("on_click_outside")))
                         .build();
             }
             if (json.has("custom")) {

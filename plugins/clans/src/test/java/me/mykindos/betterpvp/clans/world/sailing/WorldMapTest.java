@@ -6,7 +6,7 @@ import me.mykindos.betterpvp.clans.ClansHarness;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
+import me.mykindos.betterpvp.clans.world.ship.crew.Boarding;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
@@ -14,10 +14,7 @@ import me.mykindos.betterpvp.core.menu.dialog.screen.ActionHandler;
 import me.mykindos.betterpvp.core.menu.dialog.screen.ActionResult;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.menu.dialog.screen.ScreenState;
-import me.mykindos.betterpvp.core.world.construction.Holding;
 import me.mykindos.betterpvp.core.world.site.TransitTiming;
-import me.mykindos.betterpvp.core.world.site.crew.Crew;
-import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
@@ -26,13 +23,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
@@ -45,38 +40,35 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Which map opens, what each place's card says, and what a click does. */
+/** Which map opens, what each place says, and what a click does. */
 class WorldMapTest {
+
+    private static final String BERTH = "north";
 
     private final GuiScreens gui = mock(GuiScreens.class);
     private final ShipDestinations destinations = mock(ShipDestinations.class);
     private final CampStore camps = mock(CampStore.class);
     private final ClientManager clients = mock(ClientManager.class, RETURNS_DEEP_STUBS);
     private final ShipDestination course = mock(ShipDestination.class);
-    private final CrewService crews = mock(CrewService.class);
-    private final Crew crew = mock(Crew.class);
-    private final Holding holding = mock(Holding.class);
+    private final Boarding boarding = mock(Boarding.class);
     private PluginHarness<Clans, ClansComponent> harness;
     private PlayerMock player;
     private WorldMap map;
 
     private String screen;
     private ScreenState state;
+    private int opened;
     private Map<String, ActionHandler> bindings;
 
     @BeforeEach
     void setUp() {
         harness = ClansHarness.boot();
         player = harness.join("Captain");
-        final Camp camp = mock(Camp.class);
-        when(camp.getHolding()).thenReturn(holding);
-        when(camps.load(7)).thenReturn(CompletableFuture.completedFuture(camp));
-        when(camps.cached(7)).thenReturn(Optional.of(camp));
+        when(camps.load(7)).thenReturn(CompletableFuture.completedFuture(new Camp()));
         when(destinations.campOf(player)).thenReturn(Optional.of(Camps.keyFor(7)));
         when(destinations.standingOn(player)).thenReturn(Optional.of(MapPlace.SPAWN));
         when(destinations.courseTo(eq(player), any())).thenReturn(Optional.of(course));
         when(destinations.courseTo(player, MapPlace.SPAWN)).thenReturn(Optional.empty());
-        when(crews.captainedBy(player.getUniqueId())).thenReturn(Optional.of(crew));
         when(destinations.siteOf(player)).thenReturn(Optional.of("spawn"));
         when(course.timingFrom("spawn")).thenReturn(TransitTiming.DEFAULT);
         when(clients.search().online(any(Player.class))).thenReturn(harness.client(player));
@@ -84,9 +76,11 @@ class WorldMapTest {
             screen = call.getArgument(1);
             state = new ScreenState(call.getArgument(2));
             bindings = call.getArgument(3);
+            opened++;
             return null;
         }).when(gui).open(any(Player.class), anyString(), anyMap(), anyMap());
-        map = new WorldMap(harness.getPlugin(), gui, destinations, camps, clients, crews);
+        when(gui.state(player)).thenAnswer(call -> state);
+        map = new WorldMap(harness.getPlugin(), gui, destinations, camps, clients, boarding);
     }
 
     @AfterEach
@@ -95,7 +89,7 @@ class WorldMapTest {
     }
 
     private void open() {
-        map.open(player);
+        map.open(player, BERTH);
         harness.tick();
     }
 
@@ -107,12 +101,8 @@ class WorldMapTest {
         return result;
     }
 
-    private void select(MapPlace place) {
-        click("select", Map.of("place", place.id()));
-    }
-
-    private String text(String key) {
-        return PlainTextComponentSerializer.plainText().serialize(state.<Component>get(key, Component.empty()));
+    private String tip(MapPlace place) {
+        return PlainTextComponentSerializer.plainText().serialize(state.<Map<String, Component>>get("tips", Map.of()).get(place.id()));
     }
 
     /** AC1 */
@@ -121,10 +111,8 @@ class WorldMapTest {
         open();
         assertEquals("clans:map_painted", screen);
 
-        select(MapPlace.VELORAN);
         click("switch", Map.of());
         assertEquals("clans:map_chart", screen);
-        assertEquals("veloran", state.get("place"), "the open card stays open");
         assertEquals(Optional.of("chart"), harness.client(player).getProperty(ClientProperty.NAVIGATION_MAP));
 
         open();
@@ -133,78 +121,37 @@ class WorldMapTest {
         assertEquals("clans:map_painted", screen);
     }
 
-    /** AC2 */
+    /** AC1: the map doesn't wait for the camp's record, and draws the clouds again only when the record changes them. */
     @Test
-    void theCloudedTiersNeedAWatchtower() {
-        open();
+    void theMapOpensAtOnceAndFollowsTheRecord() {
+        final CompletableFuture<Camp> reading = new CompletableFuture<>();
+        when(camps.load(7)).thenReturn(reading);
+        map.open(player, BERTH);
+        assertEquals("clans:map_painted", screen);
         assertEquals(false, state.get("watchtower"));
-        for (MapPlace place : List.of(MapPlace.FAR, MapPlace.OUTER)) {
-            select(place);
-            assertEquals(false, state.get("open"));
-            click("sail", Map.of());
-        }
-        verify(course, never()).select(player);
 
-        when(holding.hasBuilt(CampStructures.WATCHTOWER)).thenReturn(true);
-        open();
+        when(destinations.hasWatchtower(player)).thenReturn(true);
+        reading.complete(new Camp());
+        harness.tick();
         assertEquals(true, state.get("watchtower"));
-        select(MapPlace.FAR);
-        assertEquals(true, state.get("open"));
-        assertEquals(ActionResult.Kind.CLOSE, click("sail", Map.of()).getKind());
-        verify(course).select(player);
-    }
 
-    /** AC2 */
-    @Test
-    void aWatchtowerLostWhileTheMapIsOpenStopsTheVoyage() {
-        when(holding.hasBuilt(CampStructures.WATCHTOWER)).thenReturn(true);
+        assertEquals(2, opened);
         open();
-        select(MapPlace.OUTER);
-
-        when(holding.hasBuilt(CampStructures.WATCHTOWER)).thenReturn(false);
-        click("sail", Map.of());
-
-        verify(course, never()).select(player);
-        assertEquals(false, state.get("watchtower"));
-        assertEquals(false, state.get("open"));
+        assertEquals(3, opened, "nothing changed, so it isn't drawn a second time");
     }
 
     @Test
-    void aCardSaysHowLongTheCrossingTakesOrWhyThereIsNone() {
-        open();
-        select(MapPlace.VELORAN);
-        assertEquals("Veloran", text("name"));
-        assertEquals("10 to 20 seconds at sea", text("note"));
+    void aMapThatWasClosedStaysClosed() {
+        final CompletableFuture<Camp> reading = new CompletableFuture<>();
+        when(camps.load(7)).thenReturn(reading);
+        map.open(player, BERTH);
+        when(gui.state(player)).thenReturn(null);
 
-        select(MapPlace.SPAWN);
-        assertEquals("You are here", text("note"));
-        assertEquals(false, state.get("open"));
+        when(destinations.hasWatchtower(player)).thenReturn(true);
+        reading.complete(new Camp());
+        harness.tick();
 
-        when(destinations.courseTo(player, MapPlace.VELORAN)).thenReturn(Optional.empty());
-        select(MapPlace.VELORAN);
-        assertEquals("No ship can sail there right now", text("note"));
-    }
-
-    @Test
-    void choosingAPlaceAgainClosesItsCard() {
-        open();
-        select(MapPlace.NEAR);
-        assertEquals("near", state.get("place"));
-
-        select(MapPlace.NEAR);
-        assertEquals("", state.get("place"));
-    }
-
-    @Test
-    void aPlayerWithoutACampStillGetsTheMap() {
-        when(destinations.campOf(player)).thenReturn(Optional.empty());
-        when(destinations.courseTo(player, MapPlace.CAMP)).thenReturn(Optional.empty());
-        open();
-        assertEquals(false, state.get("has_camp"));
-        assertEquals(false, state.get("watchtower"));
-
-        select(MapPlace.CAMP);
-        assertEquals("Your clan has no camp yet", text("note"));
+        assertEquals(1, opened);
     }
 
     @Test
@@ -214,32 +161,39 @@ class WorldMapTest {
         open();
 
         assertEquals("clans:map_painted", screen);
+        assertEquals(1, opened);
+    }
+
+    /** AC2 */
+    @Test
+    void aPlaceThatCannotBeReachedAnyMoreBoardsNobody() {
+        open();
+        when(destinations.courseTo(player, MapPlace.OUTER)).thenReturn(Optional.empty());
+
+        assertEquals(ActionResult.Kind.UPDATE, click("sail", Map.of("place", "outer")).getKind());
+        verify(boarding, never()).takeShip(any(), any(), any());
+
+        assertEquals(ActionResult.Kind.CLOSE, click("sail", Map.of("place", "near")).getKind());
+        verify(boarding).takeShip(player, BERTH, MapPlace.NEAR);
     }
 
     @Test
-    void nothingOpensForAPlayerWhoLeftBeforeTheRecordWasRead() {
-        final CompletableFuture<Camp> reading = new CompletableFuture<>();
-        when(camps.load(7)).thenReturn(reading);
-        map.open(player);
-        player.disconnect();
+    void aPlaceSaysHowLongTheCrossingTakesOrWhyThereIsNone() {
+        when(destinations.courseTo(player, MapPlace.NEAR)).thenReturn(Optional.empty());
+        open();
 
-        reading.complete(new Camp());
-        harness.tick();
-
-        assertNull(screen);
+        assertEquals("Veloran\nOn your own ship\n10 to 20 seconds at sea", tip(MapPlace.VELORAN));
+        assertEquals("Spawn\nYou are here", tip(MapPlace.SPAWN));
+        assertEquals("Near Isles\nNo ship can sail there right now", tip(MapPlace.NEAR));
     }
 
     @Test
-    void nothingOpensForAShipThatLeftBeforeTheRecordWasRead() {
-        final CompletableFuture<Camp> reading = new CompletableFuture<>();
-        when(camps.load(7)).thenReturn(reading);
-        map.open(player);
-        when(crew.isSailing()).thenReturn(true);
-
-        reading.complete(new Camp());
-        harness.tick();
-
-        assertNull(screen);
+    void aPlayerWithoutACampStillGetsTheMap() {
+        when(destinations.campOf(player)).thenReturn(Optional.empty());
+        when(destinations.courseTo(player, MapPlace.CAMP)).thenReturn(Optional.empty());
+        open();
+        assertEquals(false, state.get("has_camp"));
+        assertEquals("Camps\nYour clan has no camp yet", tip(MapPlace.CAMP));
     }
 
     /** An island has a crossing time of its own, though the map doesn't show it as a place. */
@@ -249,9 +203,8 @@ class WorldMapTest {
         when(destinations.siteOf(player)).thenReturn(Optional.of("mining"));
         when(course.timingFrom("mining")).thenReturn(new TransitTiming(5, 5, 1));
         open();
-        select(MapPlace.VELORAN);
 
-        assertTrue(text("note").contains("5"), text("note"));
+        assertTrue(tip(MapPlace.VELORAN).endsWith("\n5 seconds at sea"), tip(MapPlace.VELORAN));
         assertEquals("", state.get("here"));
     }
 }

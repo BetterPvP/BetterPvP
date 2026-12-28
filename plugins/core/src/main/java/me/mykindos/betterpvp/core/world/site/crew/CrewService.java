@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +13,7 @@ import java.util.UUID;
 /**
  * Who is crewed with whom, and the rules for changing that.
  * <p>
- * Deliberately knows nothing about Bukkit, hulls or clans: it is handed decisions ("this player may join outright")
+ * Deliberately knows nothing about Bukkit, hulls or clans: it is handed decisions ("this player joins that crew")
  * and answers what the roster becomes. Whether somebody is standing on the ship, and whether they are an ally, is the
  * caller's business — which keeps every membership rule here testable without a server.
  * <p>
@@ -31,22 +30,12 @@ public class CrewService {
     CrewService() {
     }
 
-    /**
-     * Makes {@code captain} the captain of a new crew, or returns the one they already have.
-     * <p>
-     * Re-boarding is not an error: clicking the navigator again just puts you back on your own ship rather than
-     * silently starting a second crew and stranding the first.
-     */
-    public @NotNull Crew muster(@NotNull UUID captain, @NotNull String berthId, @NotNull String worldName, int capacity) {
-        final Crew existing = byCaptain.get(captain);
-        if (existing != null) {
-            return existing;
-        }
-
-        // Boarding as a captain means leaving whoever you were sailing with; you cannot be in two crews.
+    /** Makes {@code captain} the captain of a new crew. Whichever crew they were in, they leave it. */
+    public @NotNull Crew muster(@NotNull UUID captain, @NotNull String berthId, @NotNull String worldName, int capacity,
+                                @NotNull String destination) {
         leave(captain);
 
-        final Crew crew = new Crew(captain, berthId, worldName, capacity);
+        final Crew crew = new Crew(captain, berthId, worldName, capacity, destination);
         byCaptain.put(captain, crew);
         byPlayer.put(captain, crew);
         return crew;
@@ -64,66 +53,26 @@ public class CrewService {
         return byCaptain.containsKey(player);
     }
 
-    /** Crews still forming on one hull — the people a newcomer walking aboard could ask to join. */
-    public @NotNull List<Crew> mustering(@NotNull String worldName, @NotNull String berthId) {
-        final List<Crew> crews = new ArrayList<>();
-        for (Crew crew : byCaptain.values()) {
-            if (crew.getState() == CrewState.MUSTERING
-                    && crew.getWorldName().equals(worldName)
-                    && crew.getBerthId().equals(berthId)) {
-                crews.add(crew);
-            }
-        }
-        return crews;
+    /** Crews still forming on the ships of one world, in the order they were started. */
+    public @NotNull List<Crew> mustering(@NotNull String worldName) {
+        return byCaptain.values().stream()
+                .filter(crew -> !crew.isSailing() && crew.getWorldName().equals(worldName))
+                .toList();
     }
 
     /**
-     * Asks to come aboard. Refusals are distinguished so the caller can say which one it was.
-     */
-    public @NotNull JoinOutcome request(@NotNull UUID requester, @NotNull Crew crew) {
-        final JoinOutcome refusal = refuse(requester, crew);
-        if (refusal != null) {
-            return refusal;
-        }
-        if (crew.hasRequestFrom(requester)) {
-            return JoinOutcome.ALREADY_REQUESTED;
-        }
-
-        crew.getRequests().add(requester);
-        return JoinOutcome.REQUESTED;
-    }
-
-    /**
-     * Puts somebody straight aboard, skipping the queue — for a clanmate or ally, who does not have to ask.
-     */
-    public @NotNull JoinOutcome join(@NotNull UUID player, @NotNull Crew crew) {
-        final JoinOutcome refusal = refuse(player, crew);
-        if (refusal != null) {
-            return refusal;
-        }
-
-        admit(player, crew);
-        return JoinOutcome.JOINED;
-    }
-
-    /**
-     * Accepts a standing request.
+     * Puts somebody aboard, taking them out of whichever crew they were in.
      *
-     * @return {@code false} if there was no such request, or the hull filled up while it was queued
+     * @return {@code false} if the crew has sailed, is full, or has them already
      */
-    public boolean accept(@NotNull Crew crew, @NotNull UUID requester) {
-        if (crew.isSailing() || !crew.getRequests().contains(requester) || crew.isFull()) {
+    public boolean join(@NotNull UUID player, @NotNull Crew crew) {
+        if (crew.isSailing() || crew.isFull() || crew.has(player)) {
             return false;
         }
-
-        crew.getRequests().remove(requester);
-        admit(requester, crew);
+        leave(player);
+        crew.aboard(player);
+        byPlayer.put(player, crew);
         return true;
-    }
-
-    /** Turns a request down, or withdraws it. */
-    public boolean decline(@NotNull Crew crew, @NotNull UUID requester) {
-        return crew.getRequests().remove(requester);
     }
 
     /**
@@ -166,62 +115,11 @@ public class CrewService {
             byPlayer.remove(member, crew);
         }
         crew.emptied();
-        crew.getRequests().clear();
         byCaptain.remove(crew.getCaptain(), crew);
     }
 
-    /**
-     * Freezes the roster and sends the crew to sea. Outstanding requests are dropped: the ship has left, and leaving
-     * them queued would show the captain a list of people standing on a dock they can no longer reach.
-     */
+    /** Freezes the roster and sends the crew to sea. */
     public void depart(@NotNull Crew crew) {
-        crew.getRequests().clear();
         crew.setState(CrewState.SAILING);
-    }
-
-    /**
-     * Removes every trace of a player — their crew membership and any request they left standing elsewhere. Used when
-     * they disconnect, so a captain is never shown a queue of people who are not there.
-     */
-    public void forget(@NotNull UUID player) {
-        withdrawRequests(player);
-        leave(player);
-    }
-
-    /** Drops {@code player}'s pending requests from every crew. */
-    public void withdrawRequests(@NotNull UUID player) {
-        for (Crew crew : byCaptain.values()) {
-            crew.getRequests().remove(player);
-        }
-    }
-
-    /**
-     * @return the reason {@code player} cannot come aboard, or {@code null} if they can
-     */
-    private JoinOutcome refuse(@NotNull UUID player, @NotNull Crew crew) {
-        if (crew.isSailing()) {
-            return JoinOutcome.SAILING;
-        }
-        if (crew.has(player)) {
-            return JoinOutcome.ALREADY_MEMBER;
-        }
-        // A captain is already committed to their own crew; stepping off the hull is how they stop being one.
-        if (isCaptain(player)) {
-            return JoinOutcome.IS_CAPTAIN;
-        }
-        if (crew.isFull()) {
-            return JoinOutcome.CREW_FULL;
-        }
-        return null;
-    }
-
-    private void admit(@NotNull UUID player, @NotNull Crew crew) {
-        leave(player);
-        // Whoever they were still waiting on cannot accept them now, and a queue entry for somebody already sailing
-        // with a rival captain is only there to be clicked by mistake.
-        withdrawRequests(player);
-
-        crew.aboard(player);
-        byPlayer.put(player, crew);
     }
 }

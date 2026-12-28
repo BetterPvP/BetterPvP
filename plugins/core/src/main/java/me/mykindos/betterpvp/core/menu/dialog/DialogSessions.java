@@ -130,17 +130,25 @@ public class DialogSessions implements Listener {
         session.clicks.clear();
 
         final DialogScreen screen = session.screen;
-        final List<CanvasElement> elements = screen.getCanvas().getElements();
+        final DialogCanvas canvas = screen.getCanvas();
+        final List<CanvasElement> elements = canvas.getElements();
+        final DialogClick nothing = (who, inputs) -> { };
         final Map<Integer, Key> regionKeys = new HashMap<>();
         for (int index = 0; index < elements.size(); index++) {
             final CanvasElement element = elements.get(index);
-            if (element.getClick() != null) {
+            if (!canvas.reacts(element)) {
+                continue;
+            }
+            if (element.getClick() == null && canvas.getModal() != null) {
+                // Without a click of its own, the text on a card would pass on the one that closes it
+                regionKeys.put(index, register(session, nothing));
+            } else if (element.getClick() != null) {
                 final DialogClick click = element.getPressed() == null ? element.getClick() : pressing(session, element);
                 regionKeys.put(index, register(session, click));
             }
         }
 
-        final Key background = register(session, (who, inputs) -> { });
+        final Key background = register(session, canvas.getOutsideClick() == null ? nothing : canvas.getOutsideClick());
 
         final List<CompiledDialog.Button> buttons = new ArrayList<>();
         for (DialogButton button : screen.getButtons()) {
@@ -169,9 +177,9 @@ public class DialogSessions implements Listener {
         // One extra pixel so a line ending in a glyph's trailing gap does not wrap.
         sender.show(player, new CompiledDialog(
                 screen.getName(),
-                DialogCompiler.backdrop(screen.getBackdrop(), screen.getCanvas().getWidth()),
-                DialogCompiler.body(screen.getCanvas(), regionKeys::get, background, session.pressed),
-                screen.getCanvas().getWidth() + DialogCompiler.TEXT_INSET * 2 + 1,
+                DialogCompiler.backdrop(screen.getBackdrop(), canvas.getWidth()),
+                DialogCompiler.body(canvas, regionKeys::get, background, session.pressed),
+                canvas.getWidth() + DialogCompiler.TEXT_INSET * 2 + 1,
                 fields,
                 buttons,
                 screen.getColumns(),

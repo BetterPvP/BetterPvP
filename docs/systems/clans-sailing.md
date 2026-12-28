@@ -41,7 +41,7 @@ place the crew was mustered for, and the wheel glows for that captain alone (`Sh
   allies in their world. `CrewListener` takes a player who walks off the hull or quits out of their crew.
 - `CaptainHeads` draws captains from their own skins, as text with a player head in it, so the resource pack holds none.
 - `navigation/Navigators` shows the crews a player can join as a row of heads above the navigator whose ship they are
-  on, to players on the dock or within 16 blocks. Each viewer has a text display of their own (`ViewerTagBehavior`).
+  on, to players within 50 blocks. Each viewer has a text display of their own (`ViewerTagBehavior`).
   It marks a spot only. The pack's `core/text.vsh` lays the row out on the screen: above the navigator while they are in
   view, larger from far away, and otherwise at the edge of the screen on their side. The colour of each head carries its
   place in the row, the length of the row and the colour of its ring.

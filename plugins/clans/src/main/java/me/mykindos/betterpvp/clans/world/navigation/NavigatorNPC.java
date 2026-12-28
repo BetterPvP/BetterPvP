@@ -26,7 +26,7 @@ import java.util.function.Function;
 
 /**
  * The dockhand who opens the world map. Above their name stand the heads of friends gathering a crew, one row per
- * viewer, which also leads there from anywhere on the dock.
+ * viewer, which also points the way there from close by.
  */
 public class NavigatorNPC extends ModeledNPC implements Actor {
 

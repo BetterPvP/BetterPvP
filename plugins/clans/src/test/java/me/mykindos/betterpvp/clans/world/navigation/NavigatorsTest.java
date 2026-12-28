@@ -2,13 +2,11 @@ package me.mykindos.betterpvp.clans.world.navigation;
 
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
-import me.mykindos.betterpvp.clans.world.model.Dock;
 import me.mykindos.betterpvp.clans.world.sailing.MapPlace;
 import me.mykindos.betterpvp.clans.world.sailing.WorldMap;
 import me.mykindos.betterpvp.clans.world.ship.crew.Boarding;
 import me.mykindos.betterpvp.clans.world.ship.crew.WaitingCrew;
 import me.mykindos.betterpvp.core.world.site.crew.Crew;
-import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ObjectComponent;
 import net.kyori.adventure.text.object.PlayerHeadObjectContents;
@@ -27,8 +25,6 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -36,7 +32,6 @@ import static org.mockito.Mockito.when;
 class NavigatorsTest {
 
     private final Boarding boarding = mock(Boarding.class);
-    private final ZoneManager zones = mock(ZoneManager.class);
     private ServerMock server;
     private PlayerMock viewer;
     private Location stand;
@@ -49,7 +44,7 @@ class NavigatorsTest {
         stand = new Location(world, 0, 64, 0);
         viewer = server.addPlayer("Viewer");
         viewer.teleport(stand.clone().add(5, 0, 0));
-        navigators = new Navigators(mock(Clans.class), mock(ClansSceneObjectFactory.class), mock(WorldMap.class), boarding, zones);
+        navigators = new Navigators(mock(Clans.class), mock(ClansSceneObjectFactory.class), mock(WorldMap.class), boarding);
     }
 
     @AfterEach
@@ -100,12 +95,12 @@ class NavigatorsTest {
     }
 
     @Test
-    void onlyPlayersOnTheDockOrCloseToTheNavigatorSeeThem() {
+    void onlyPlayersWithinFiftyBlocksSeeThem() {
         when(boarding.crewsFor(viewer)).thenReturn(List.of(crew("north", true, false)));
         viewer.teleport(stand.clone().add(60, 0, 0));
         assertNull(heads());
 
-        when(zones.hasTagAt(any(), eq(Dock.ZONE_TAG))).thenReturn(true);
+        viewer.teleport(stand.clone().add(45, 0, 0));
         assertNotNull(heads());
     }
 

@@ -4,13 +4,11 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
-import me.mykindos.betterpvp.clans.world.model.Dock;
 import me.mykindos.betterpvp.clans.world.sailing.WorldMap;
 import me.mykindos.betterpvp.clans.world.ship.crew.Boarding;
 import me.mykindos.betterpvp.clans.world.ship.crew.CaptainHeads;
 import me.mykindos.betterpvp.clans.world.ship.crew.WaitingCrew;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
-import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -23,23 +21,21 @@ import java.util.List;
 @Singleton
 public class Navigators {
 
-    /** How close to a navigator the heads show where the map marks no dock. */
-    private static final double NEAR = 16;
+    /** How many blocks from a navigator the heads show, above them and at the edge of the screen alike. */
+    private static final double NEAR = 50;
 
     private final Clans clans;
     private final ClansSceneObjectFactory objectFactory;
     private final WorldMap worldMap;
     private final Boarding boarding;
-    private final ZoneManager zones;
 
     @Inject
     Navigators(@NotNull Clans clans, @NotNull ClansSceneObjectFactory objectFactory, @NotNull WorldMap worldMap,
-               @NotNull Boarding boarding, @NotNull ZoneManager zones) {
+               @NotNull Boarding boarding) {
         this.clans = clans;
         this.objectFactory = objectFactory;
         this.worldMap = worldMap;
         this.boarding = boarding;
-        this.zones = zones;
     }
 
     /** A navigator who boards players on the ship at one berth. */
@@ -49,15 +45,14 @@ public class Navigators {
         return new SceneSpawn(npc, stand, objectFactory::backingEntity);
     }
 
-    /** The captains gathering a crew at the berth that a player on the dock can join, or null when there are none. */
+    /** The captains gathering a crew at the berth that a player can join, or null when there are none or they aren't near. */
     @Nullable Component heads(@NotNull Player viewer, @NotNull Location stand, @NotNull String berthId) {
+        if (viewer.getLocation().distanceSquared(stand) > NEAR * NEAR) {
+            return null;
+        }
         final List<WaitingCrew> crews = boarding.crewsFor(viewer).stream()
                 .filter(crew -> crew.isJoinable() && crew.getCrew().getBerthId().equalsIgnoreCase(berthId))
                 .toList();
-        if (crews.isEmpty() || !(zones.hasTagAt(viewer.getLocation(), Dock.ZONE_TAG)
-                || viewer.getLocation().distanceSquared(stand) <= NEAR * NEAR)) {
-            return null;
-        }
-        return CaptainHeads.waypoint(crews, viewer);
+        return crews.isEmpty() ? null : CaptainHeads.waypoint(crews, viewer);
     }
 }

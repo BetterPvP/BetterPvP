@@ -27,9 +27,6 @@ import java.util.List;
 
 public class Dock implements WorldContent {
 
-    /** The tag of the zone every dock is under. */
-    public static final String ZONE_TAG = "dock";
-
     private final ClientManager clientManager;
     // A provider, so the ship services are only built once a navigator is spawned
     private final Provider<Navigators> navigators;
@@ -62,7 +59,7 @@ public class Dock implements WorldContent {
             final Zone.ZoneBuilder dock = Zone.builder()
                     .key(ClanZones.regionKey("dock"))
                     .displayName(Component.text("Dock"))
-                    .tag(ZONE_TAG)
+                    .tag("dock")
                     .bounds(CompositeBounds.of(docks))
                     .priority(ClanZones.SERVER_REGION_PRIORITY + 5)
                     .rules(rules);

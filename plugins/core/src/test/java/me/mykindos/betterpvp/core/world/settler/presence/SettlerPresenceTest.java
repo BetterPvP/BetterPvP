@@ -1,15 +1,10 @@
 package me.mykindos.betterpvp.core.world.settler.presence;
 
 import com.destroystokyo.paper.entity.Pathfinder;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import dev.brauw.golem.api.Act;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.behavior.TagBehavior;
-import me.mykindos.betterpvp.core.scene.mob.MobFixture;
-import me.mykindos.betterpvp.core.scene.mob.SceneMob;
-import me.mykindos.betterpvp.core.scene.mob.animation.MobAnimation;
-import me.mykindos.betterpvp.core.scene.mob.listener.MobCombatListener;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.settler.Roster;
@@ -27,27 +22,20 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
-import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 
-import java.lang.reflect.Constructor;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -56,8 +44,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -68,7 +54,7 @@ class SettlerPresenceTest {
     private static final String MODEL = SettlerFixture.MODEL;
 
     private final SettlerFixture settlers = new SettlerFixture();
-    private final MobFixture fixture = settlers.fixture;
+    private final SettlerWorld fixture = settlers.fixture;
     private final MockedStatic<TagBehavior> tags = settlers.tags;
     private final MockedStatic<BoneTagAnchor> boneTags = settlers.boneTags;
     private final List<List<?>> particles = settlers.particles;
@@ -76,7 +62,6 @@ class SettlerPresenceTest {
     private final Roster roster = settlers.roster;
     private final SiteKey key = settlers.key;
     private final List<SceneSpawn> spawns = settlers.spawns;
-    private final Map<String, Location> workplaces = settlers.workplaces;
     private final SettlerPresence presence = settlers.presence;
 
     @AfterEach
@@ -120,10 +105,8 @@ class SettlerPresenceTest {
         return body.getPathfinder();
     }
 
-    private static void tickNpc(SettlerNPC npc, int times) {
-        for (int i = 0; i < times; i++) {
-            npc.tick();
-        }
+    private void tickNpc(SettlerNPC npc, int times) {
+        fixture.tick(npc, times);
     }
 
     private static double horizontal(Location a, Location b) {
@@ -195,10 +178,9 @@ class SettlerPresenceTest {
     }
 
     @Test
-    void ac2_aBodyIsASceneMobRespawnedAndRedressedOnEachChunkLoad() {
+    void ac2_aBodyIsRespawnedAndRedressedOnEachChunkLoad() {
         final Settler settler = working("farm", fixture.at(10, 64, 0));
         install();
-        assertInstanceOf(SceneMob.class, npc(settler));
         fixture.watcher();
 
         final Mob first = materialize(settler);
@@ -206,7 +188,7 @@ class SettlerPresenceTest {
         verify(pathfinder(first)).moveTo(fixture.at(10, 64, 0), 0.8);
 
         npc(settler).dematerialize();
-        verify(pathfinder(first), atLeastOnce()).stopPathfinding();
+        verify(first).remove();
 
         final Mob second = materialize(settler);
         tickNpc(npc(settler), 2);
@@ -215,44 +197,42 @@ class SettlerPresenceTest {
     }
 
     @Test
-    void ac3_theBodyIsTheFactorysInvulnerableBackingEntity() {
+    void ac3_theBodyIsAnInvulnerableMobOfGolemThatIsNeverSaved() {
         final Settler settler = idle();
         install();
-        final Pig pig = mock(Pig.class);
-        when(fixture.world.spawn(any(Location.class), eq(Pig.class), any(Consumer.class))).thenAnswer(invocation -> {
-            invocation.<Consumer<Pig>>getArgument(2).accept(pig);
-            return pig;
-        });
 
-        final Entity entity = spawnOf(settler).getEntityFactory().apply(fixture.position());
+        final Mob body = materialize(settler);
 
-        assertEquals(pig, entity);
-        verify(pig).setInvulnerable(true);
-        verify(pig).setInvisible(true);
-        verify(pig).setSilent(true);
-        verify(pig).setPersistent(false);
+        verify(fixture.mobs).spawn("settler", fixture.position(), 1);
+        verify(body).setInvulnerable(true);
+        verify(body).setInvisible(true);
+        verify(body).setSilent(true);
+        verify(body).setPersistent(false);
     }
 
     @Test
-    void ac3_itsModelNeverFlashesHurt() throws ReflectiveOperationException {
+    void golemHearsOfTheMobOnlyBeforeTheFirstSettlerSpawns() {
+        final Settler first = idle();
+        final Settler second = idle();
+        install();
+        verify(fixture.mobs, never()).register(any(), any());
+
+        materialize(first);
+        when(fixture.mobs.exists("settler")).thenReturn(true);
+        materialize(second);
+
+        verify(fixture.mobs).register(any(), any());
+    }
+
+    @Test
+    void ac3_itsModelNeverFlashesHurt() {
         modelInstalled();
         final Settler settler = idle();
         install();
-        final Mob body = materialize(settler);
-        final Constructor<MobCombatListener> constructor = MobCombatListener.class.getDeclaredConstructor(SceneObjectRegistry.class);
-        constructor.setAccessible(true);
-        final MobCombatListener combat = constructor.newInstance(settlers.registry);
-        final Player attacker = fixture.player(fixture.position().add(1, 0, 0));
-        final DamageEvent hit = mock(DamageEvent.class);
-        when(hit.getDamagee()).thenReturn(body);
-        when(hit.getDamager()).thenReturn(attacker);
-        when(hit.getDamage()).thenReturn(4.0);
 
-        combat.onDamage(hit);
+        materialize(settler);
 
-        final InOrder order = inOrder(fixture.model, fixture.wearer);
-        order.verify(fixture.model).setHurtColour(null);
-        order.verify(fixture.wearer).flash();
+        verify(fixture.model).setHurtColour(null);
     }
 
     @Test
@@ -309,15 +289,24 @@ class SettlerPresenceTest {
     void ac5_theLooksClipsAreTheSettlersIdleWalkAndWorkClips() {
         modelInstalled();
         settlers.look = new SettlerLook(MODEL, null, "farmer_idle", "farmer_walk", "farmer_hoe", 1.0);
-        final Settler settler = idle();
+        final Location farm = fixture.at(10, 64, 0);
+        final Settler settler = working("farm", farm);
         install();
+        fixture.watcher();
 
-        final SceneMob mob = assertInstanceOf(SceneMob.class, npc(settler));
         materialize(settler);
+        verify(fixture.model).setAct(Act.IDLE, null);
+        verify(fixture.model).setAct(Act.WALK, null);
+        verify(fixture.animations).play(SettlerWorld.clip("farmer_idle"));
 
-        assertEquals("farmer_idle", mob.getAnimationProviders().get(MobAnimation.IDLE).resolve(mob));
-        assertEquals("farmer_walk", mob.getAnimationProviders().get(MobAnimation.WALK).resolve(mob));
-        assertEquals("farmer_hoe", mob.getAnimationProviders().get(MobAnimation.WORK).resolve(mob));
+        tickNpc(npc(settler), 1);
+        verify(fixture.animations).stop("farmer_idle");
+        verify(fixture.animations).play(SettlerWorld.clip("farmer_walk"));
+
+        fixture.moveBodyTo(farm);
+        tickNpc(npc(settler), 1);
+        verify(fixture.animations).stop("farmer_walk");
+        verify(fixture.animations).play(SettlerWorld.clip("farmer_hoe"));
     }
 
     @Test
@@ -385,13 +374,13 @@ class SettlerPresenceTest {
         fixture.moveBodyTo(farm);
         tickNpc(npc(settler), 2);
 
-        verify(fixture.animations, atLeastOnce()).play(MobFixture.clip("work"));
+        verify(fixture.animations, atLeastOnce()).play(SettlerWorld.clip("work"));
     }
 
     @Test
     void ac8_onlyAWorkingSettlerWithAFoundWorkplaceHasAPost() {
         final Location farm = fixture.at(10, 64, 0);
-        workplaces.put("farm", farm);
+        settlers.way("farm", farm);
         final Settler unassigned = settler(SettlerRarity.COMMON, SettlerKind.WORKER, null);
         final Settler lost = settler(SettlerRarity.COMMON, SettlerKind.WORKER, "nowhere");
         install();
@@ -409,7 +398,7 @@ class SettlerPresenceTest {
         final Location farm = fixture.at(10, 64, 0);
         final Location mill = fixture.at(-10, 64, 0);
         final Location forge = fixture.at(0.5, 64, 12);
-        workplaces.put("mill", mill);
+        settlers.way("mill", mill);
         final Settler moved = working("farm", farm);
         final Settler other = working("forge", forge);
         install();
@@ -482,6 +471,7 @@ class SettlerPresenceTest {
         install();
         final Mob body = materialize(settler);
         final Player player = fixture.player(fixture.position().add(2, 0, 0));
+        fixture.second(npc(settler));
         tickNpc(npc(settler), 2);
         clearInvocations(pathfinder(body));
 
@@ -548,7 +538,7 @@ class SettlerPresenceTest {
         final Settler settler = working("farm", fixture.at(10, 64, 0));
         install();
         final Location mill = fixture.at(-10, 64, 0);
-        workplaces.put("mill", mill);
+        settlers.way("mill", mill);
         settler.setAssignment("mill");
         presence.onAssigned(new SettlerAssignedEvent(key, settler, "farm"));
         fixture.watcher();

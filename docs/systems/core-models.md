@@ -22,8 +22,8 @@ another model. `ModelTint` reads and applies colours.
 
 `core/mob/Mobs` spawns and finds the mobs that plugins make with Golem, by name. A plugin hands its `MobType`s to
 `mobs.register` from a feature. A name that nothing registered logs one line and spawns nothing. Golem's mobs module,
-`modules.anima` in its config, is only on for the server roles that run dungeons and events. A mob that was saved with
-its world is removed when it loads after a restart.
+`modules.anima` in its config, is only on for the server roles that run dungeons, events and camps. Settlers are mobs
+of Golem too (see `core-settlers.md`). A mob that was saved with its world is removed when it loads after a restart.
 
 | Call | What it does |
 |---|---|

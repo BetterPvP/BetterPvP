@@ -87,9 +87,9 @@ done <<<"${BPVP_CONFIG_SET:-}"
 # Without this, Golem sends every change of a model through PacketEvents, which has no use for them and makes that
 # several times slower.
 set_yaml plugins/Golem/config.yml .forma.skip-handlers '[pe-encoder-packetevents]'
-# Its mobs, on the roles that run dungeons and events.
+# Its mobs, on the roles that run dungeons, events and camps, where settlers are some.
 case $role in
-  all|dungeon|event) set_yaml plugins/Golem/config.yml .modules.anima true ;;
+  all|dungeon|event|camp) set_yaml plugins/Golem/config.yml .modules.anima true ;;
 esac
 
 # Build assets: structures into plugins/Core/schematics, the worlds worlds.json lists for the role into worlds/<name>, and

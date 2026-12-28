@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.scene.behavior.AmbientParticleBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.behavior.TagBehavior;
-import me.mykindos.betterpvp.core.scene.mob.animation.MobAnimation;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.content.WorldContentScope;
@@ -136,7 +135,7 @@ public class SettlerPresence implements Listener {
         if (loaded != null && loaded.key.equals(site)) {
             loaded.bodies.values().stream()
                     .filter(SettlerNPC::isMaterialized)
-                    .forEach(body -> body.orderTo(spot));
+                    .forEach(body -> body.gather(spot));
         }
     }
 
@@ -189,12 +188,10 @@ public class SettlerPresence implements Listener {
         final SettlerLook look = site.look(loaded.key, settler);
         final Component name = Component.text(settler.getName(), settler.getRarity().getColor());
         final Component kind = settler.getKind().displayName().color(NamedTextColor.YELLOW);
-        npc.setAnimation(MobAnimation.IDLE, look.getIdleAnimation());
-        npc.setAnimation(MobAnimation.WALK, look.getWalkAnimation());
-        npc.setAnimation(MobAnimation.WORK, look.getWorkAnimation());
 
         final ShownModel model = model(npc, look);
         if (model != null) {
+            npc.dress(model, look);
             BoneTagAnchor.addNameplate(npc, model, "head", name, kind);
             npc.addBehavior(scriptEffects.on(npc, model));
         } else {

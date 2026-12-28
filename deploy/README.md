@@ -73,7 +73,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 
 ## On your own PC
 
-`deploy/local.sh` runs a light version of the network in a k3d cluster, without Argo CD or monitoring. [Tilt](https://tilt.dev) applies `deploy/network` there with `deploy/local/values.yaml` over its values. It needs `tilt` next to the tools above except `jq` and Python, and Docker with 12 GB or more. On Windows, run it in Git Bash.
+`deploy/local.sh` runs a light version of the network in a k3d cluster, without Argo CD. [Tilt](https://tilt.dev) applies `deploy/network` there with `deploy/local/values.yaml` over its values. It needs `tilt` next to the tools above except `jq` and Python, and Docker with 12 GB or more. On Windows, run it in Git Bash.
 
 ```bash
 GHCR_USER=<github user> GHCR_TOKEN=<token with read:packages> deploy/local.sh up   # later runs need no login
@@ -88,6 +88,26 @@ Players join at `localhost:25565`, which is the only port open to other machines
 - The database stays through `down` and through a forced update or a disabled resource on Tilt's page. `k3d cluster delete bpvp-local` removes everything.
 - `NODE_MEMORY` is the most memory the cluster may use. The first `up` sets it, to what Docker has less 1 GB, and at most 14 GB.
 - A role has one server at a time. Once that is full, nobody else gets in until it stops.
+- `deploy/local.sh times <role>` shows how long its newest server took to start, for Paper and each plugin, and keeps it in `deploy/local/start-times.tsv`.
+
+Tilt's page also has a row for each of these pages, which listen on `127.0.0.1`:
+
+| Page | Port | Login |
+|---|---|---|
+| Files | 4477 | None |
+| Grafana | 3300 | `KUBECONFIG=$(k3d kubeconfig write bpvp-local) deploy/logins.sh` prints it |
+| Headlamp | 4466 | The same |
+
+Grafana and Headlamp come with the rest of the monitoring, which takes about 2 GB. The button on the row `monitoring` or `deploy/local.sh monitoring on` turns it on, and `off` stops it and keeps its history.
+
+To open them from another device on Tailscale, serve them inside the tailnet. This stays on through a reboot, and `tailscale serve --http=<port> off` ends it:
+
+```bash
+tailscale serve --bg --http=3300 3300
+tailscale serve --bg --http=4466 4466
+```
+
+Do that for the files page (`4477`) and Tilt's page (`10360`) only when the tailnet's access rules let nobody else reach this PC on those ports. They have no login, and they can read and change everything in the cluster. A PC that is shared with another tailnet is open to that one on every port, unless a rule limits `autogroup:shared`.
 
 For everything else, such as reading a server's warnings or typing in its console, run `deploy/local.sh` without a command.
 

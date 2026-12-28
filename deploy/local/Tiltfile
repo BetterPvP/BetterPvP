@@ -1,5 +1,6 @@
 # The network on one PC: Tilt applies deploy/network to the k3d cluster deploy/local.sh makes, and shows every server.
 # There is no Argo CD in that cluster, so nothing else manages these resources. See deploy/README.md.
+load('ext://k8s_attach', 'k8s_attach')
 load('ext://uibutton', 'cmd_button')
 
 analytics_settings(enable=False)
@@ -13,7 +14,15 @@ values = [chart + '/values.yaml', chart + '/image.yaml', 'values.yaml']
 watch_file('my-values.yaml')
 if os.path.exists('my-values.yaml'):
     values.append('my-values.yaml')
-rendered = decode_yaml_stream(helm(chart, name='network', namespace='bpvp', values=values))
+# deploy/local.sh monitoring on makes this file
+watch_file('my-monitoring.yaml')
+monitoring = os.path.exists('my-monitoring.yaml')
+if monitoring:
+    values.append('my-monitoring.yaml')
+# This PC's name on Tailscale, or nothing without it. tailscale serve passes the pages on under it (deploy/README.md)
+tailnet = str(local("tailscale status --json --peers=false 2>&1 || exit 0", quiet=True, echo_off=True))
+tailnet = decode_json(tailnet).get('Self', {}).get('DNSName', '').rstrip('.') if tailnet.startswith('{') else ''
+rendered = decode_yaml_stream(helm(chart, name='network', namespace='bpvp', values=values, set=['filesHosts=' + tailnet]))
 for job in [o for o in rendered if o['kind'] == 'Job']:
     # The job copies the settings of the server fleets, so it runs again when any of them changes
     job['spec']['template']['metadata'] = {'annotations': {'rendered': str(hash(str(rendered)))}}
@@ -53,5 +62,21 @@ k8s_custom_deploy('postgres', apply_cmd=apply, delete_cmd='echo kept', deps=[cha
 k8s_resource('postgres', extra_pod_selectors=[{'cnpg.io/cluster': 'postgres'}], labels=['network'], pod_readiness='ignore')
 for service in ['placement-service', 'clans-service', 'ledger-service', 'sessions-service']:
     k8s_resource(service, labels=['services'])
+
+
+def page(port, container_port):
+    links = [link('http://%s:%d' % (tailnet, port), 'over Tailscale')] if tailnet else []
+    return {'port_forwards': port_forward(port, container_port, name='on this PC', host='127.0.0.1'), 'links': links,
+            'labels': ['pages']}
+
+
+k8s_resource('files-service', new_name='files', **page(4477, 8080))
+if monitoring:
+    k8s_attach('grafana', 'deployment/monitoring-grafana', namespace='monitoring', **page(3300, 3000))
+    k8s_attach('headlamp', 'deployment/headlamp', namespace='monitoring', **page(4466, 4466))
+local_resource('monitoring', 'echo It is %s. Turning it on takes a few minutes and about 2 GB of memory' % ('on' if monitoring else 'off'),
+               labels=['pages'])
+cmd_button('monitoring-switch', resource='monitoring', text='Turn off' if monitoring else 'Turn on',
+           icon_name='power_settings_new', argv=['bash', 'local.sh', 'monitoring', 'off' if monitoring else 'on'], dir='..')
 for part in ['shulker-redis', 'fleet-sync', 'idle']:
     k8s_resource(part, labels=['network'])

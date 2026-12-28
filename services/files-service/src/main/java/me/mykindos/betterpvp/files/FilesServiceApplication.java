@@ -15,14 +15,16 @@ import java.security.KeyStore;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.time.Duration;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Executors;
 
 /**
  * The files service: a web page to browse, download and upload files in the running pods of one namespace.
  * <p>
  * It listens on {@code FILES_BIND} (127.0.0.1) and {@code FILES_PORT} (8080). On 127.0.0.1 nothing else in the
- * cluster can reach it, only a port-forward, which takes cluster credentials. {@code FILES_NAMESPACE} (bpvp) is the
- * namespace, {@code KUBERNETES_URL}, {@code KUBERNETES_TOKEN_FILE} and {@code KUBERNETES_CA_FILE} the API, which
+ * cluster can reach it, only a port-forward, which takes cluster credentials. {@code FILES_HOSTS} is the names
+ * the page can be opened through besides localhost, split by commas. {@code FILES_NAMESPACE} (bpvp) is the namespace, {@code KUBERNETES_URL}, {@code KUBERNETES_TOKEN_FILE} and {@code KUBERNETES_CA_FILE} the API, which
  * default to the pod's own service account.
  */
 public final class FilesServiceApplication {
@@ -43,7 +45,7 @@ public final class FilesServiceApplication {
                 Integer.parseInt(env("FILES_PORT", "8080")));
         final HttpServer server = HttpServer.create(address, 0);
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
-        new FilesPage(api::pods, new PodFiles(api)).register(server);
+        new FilesPage(api::pods, new PodFiles(api), Set.copyOf(List.of(env("FILES_HOSTS", "localhost").split(" *, *")))).register(server);
         server.start();
         Runtime.getRuntime().addShutdownHook(new Thread(() -> server.stop(1)));
         LOG.log(System.Logger.Level.INFO, "Files service is on " + address);

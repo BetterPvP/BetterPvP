@@ -38,4 +38,5 @@ logs/
 .claude/settings.local.json
 .claude/worktrees/
 .claude/.compile-stamp
-/deploy/local/my-values.yaml
+/deploy/local/my-*.yaml
+/deploy/local/start-times.tsv

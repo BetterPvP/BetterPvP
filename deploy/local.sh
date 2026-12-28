@@ -6,12 +6,14 @@
 #   deploy/local.sh start <role>      starts a server of a role, as a player travelling there does
 #   deploy/local.sh stop <role>       stops the servers of a role
 #   deploy/local.sh log <role> [n]    the last n lines of its newest server that are warnings or worse, 20 by default
+#   deploy/local.sh times <role>      how long its newest server took to start: Paper and each plugin, slowest first
 #   deploy/local.sh run <role> <command>   types a command into its console
+#   deploy/local.sh monitoring <on|off>    Grafana and Headlamp, which take about 2 GB
 #   deploy/local.sh use <commit>      runs the images CI built for a commit. ci goes back to the ones rolled out last
 # See deploy/README.md.
 set -euo pipefail
 cd "$(dirname "$0")"
-usage() { sed -n '3,10s/^#   //p' "$(basename "$0")" >&2; exit 1; }
+usage() { sed -n '3,12s/^#   //p' "$(basename "$0")" >&2; exit 1; }
 
 # A cluster of its own, so a box made by up.sh on the same PC is never touched
 cluster=bpvp-local
@@ -30,17 +32,22 @@ put() { k create "$@" --dry-run=client -o yaml | k apply -f - >/dev/null; }
 
 # The charts Argo CD keeps in sync on a box, at the same versions and with the same settings
 platform() {
-  local name=$1 namespace=$2 line repo version chart files=()
+  local name=$1 namespace=$2 line repo version chart settings files=()
   line=$(grep "^  $name: {" platform/values.yaml)
   repo=$(sed 's/.*repo: \([^,}]*\).*/\1/' <<<"$line")
   version=$(sed 's/.*version: \([^,}]*\).*/\1/' <<<"$line")
-  for file in "values/$name.yaml" "values/nodes/$name.yaml"; do [[ -f $file ]] && files+=(-f "$file"); done
+  settings=${name/#monitoring/kube-prometheus-stack}
+  for file in "values/$settings.yaml" "values/nodes/$settings.yaml"; do [[ -f $file ]] && files+=(-f "$file"); done
   if [[ $line == *path:* ]]; then
     chart=$(mktemp -d)
     git -c advice.detachedHead=false clone -q --depth 1 -b "$version" "$repo" "$chart"
     set -- "$chart/$(sed 's/.*path: \([^,}]*\).*/\1/' <<<"$line")"
   else
     set -- "$(sed 's/.*chart: \([^,}]*\).*/\1/' <<<"$line")" --repo "$repo" --version "$version"
+  fi
+  # An install that was cut off, such as by a second press of a button, blocks every later one
+  if [[ $(helm status "$name" --kube-context "$context" -n "$namespace" 2>/dev/null) == *"STATUS: pending-install"* ]]; then
+    helm uninstall "$name" --kube-context "$context" -n "$namespace" >/dev/null
   fi
   helm upgrade --install "$name" "$@" --kube-context "$context" -n "$namespace" --create-namespace "${files[@]}" --wait --timeout 10m >/dev/null
   echo "$name $version"
@@ -54,6 +61,8 @@ up() {
   if k3d cluster list "$cluster" >/dev/null 2>&1; then
     k3d cluster start "$cluster" >/dev/null 2>&1
   else
+    # A new cluster has no monitoring yet, whatever the last one had
+    rm -f local/my-monitoring.yaml
     # What Docker has, less 1 GB, up to 14 GB. Pods are stopped before the node itself runs out
     local memory
     memory=$(( $(docker info --format '{{.MemTotal}}') / 1073741824 - 1 ))
@@ -64,6 +73,8 @@ up() {
       --k3s-arg "--kubelet-arg=eviction-hard=memory.available<1Gi@server:0" \
       --kubeconfig-switch-context=false --wait >/dev/null
   fi
+  # The API answers a little after the cluster has started
+  for _ in $(seq 60); do kubectl --context "$context" get nodes >/dev/null 2>&1 && break; sleep 1; done
   kubectl --context "$context" label nodes --all --overwrite betterpvp.net/core=true betterpvp.net/game=true >/dev/null
   put namespace bpvp
   put namespace shulker-system
@@ -135,11 +146,35 @@ case ${1:-} in
     [[ -n $server ]] || { echo "no $2 server is running"; exit 0; }
     k logs "$server" -c minecraft-server | grep -E 'WARN|ERROR|Exception|Caused by' | tail -n "${3:-20}" | cut -c1-300 || true
     ;;
+  times)
+    role "${2:-}"
+    server=$(running "$2")
+    [[ -n $server ]] || { echo "no $2 server is running"; exit 0; }
+    # Kept with those of earlier starts, to compare with
+    k logs "$server" -c minecraft-server --timestamps | awk -v server="$server" -f local/start-times.awk |
+      sort -t$'\t' -k4,4nr | tee -a local/start-times.tsv | cut -f4-
+    ;;
   run)
     role "${2:-}"
     server=$(running "$2")
     [[ -n $server ]] || { echo "no $2 server is running" >&2; exit 1; }
     { printf '%s\n' "${*:3}"; sleep 2; } | timeout 5 kubectl --context "$context" -n bpvp attach -i "$server" -c minecraft-server 2>/dev/null | tail -n 20 || true
+    ;;
+  monitoring)
+    # The charts have to be there before Tilt applies what uses them, and leave after it let go
+    if [[ ${2:-} == on ]]; then
+      put namespace monitoring
+      kubectl --context "$context" -n monitoring get secret grafana-admin >/dev/null 2>&1 ||
+        kubectl --context "$context" -n monitoring create secret generic grafana-admin --from-literal=admin-user=admin \
+          --from-literal=admin-password="$(head -c 24 /dev/urandom | base64 | tr -d '/+=')" >/dev/null
+      for chart in monitoring loki alloy headlamp; do platform "$chart" monitoring; done
+      echo 'monitoring: true' > local/my-monitoring.yaml
+    elif [[ ${2:-} == off ]]; then
+      rm -f local/my-monitoring.yaml
+      helm uninstall --kube-context "$context" -n monitoring --ignore-not-found headlamp alloy loki monitoring >/dev/null
+    else
+      usage
+    fi
     ;;
   use)
     if [[ ${2:-} == ci ]]; then

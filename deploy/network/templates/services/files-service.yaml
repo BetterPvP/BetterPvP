@@ -68,6 +68,10 @@ spec:
           env:
             - name: FILES_NAMESPACE
               value: bpvp
+            {{- with .Values.filesHosts }}
+            - name: FILES_HOSTS
+              value: {{ . | quote }}
+            {{- end }}
           resources:
             requests:
               memory: 96Mi

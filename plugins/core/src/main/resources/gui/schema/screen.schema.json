@@ -49,7 +49,7 @@
     },
     "elements": { "type": "array", "description": "The canvas, top to bottom.", "items": { "$ref": "#/definitions/node" } },
     "fields": { "type": "array", "description": "Inputs below the canvas. Each writes its value into a state key.", "items": { "$ref": "#/definitions/field" } },
-    "buttons": { "type": "array", "description": "Vanilla buttons in a grid below the canvas.", "items": { "$ref": "#/definitions/nativeButton" } },
+    "buttons": { "type": "array", "description": "Vanilla buttons in a grid below the canvas. A single one sits in the footer, left of the exit button.", "items": { "$ref": "#/definitions/nativeButton" } },
     "columns": { "type": "integer", "minimum": 1, "default": 2, "description": "Columns of the button grid." },
     "exit": { "$ref": "#/definitions/nativeButton", "description": "The footer button. Closes the screen unless on_click says otherwise." },
     "escapable": { "type": "boolean", "default": true, "description": "Whether Escape closes the screen." }

@@ -563,19 +563,8 @@
           }
         ]
       }
-    },
-    {
-      "button": "map_chart_button",
-      "x": 392,
-      "align": "center",
-      "y": 233,
-      "width": "auto",
-      "height": 14,
-      "label": {"key": "clans.map.painted"},
-      "label_style": "map_ink",
-      "hover": "armoury_light",
-      "pressed": true,
-      "on_click": "switch"
     }
-  ]
+  ],
+  "buttons": [{"label": {"key": "clans.map.painted"}, "width": 120, "on_click": "switch"}],
+  "exit": {"label": {"key": "gui.ok"}, "width": 120}
 }

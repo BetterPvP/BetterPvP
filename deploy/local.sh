@@ -99,7 +99,13 @@ up() {
   # Tilt's page answers before it has read the Tiltfile
   for _ in $(seq 120); do tilt get uiresource fleet-sync >/dev/null 2>&1 && break; sleep 1; done
   tilt wait --for=condition=Ready --timeout=600s uiresource/placement-service uiresource/clans-service uiresource/fleet-sync >/dev/null
-  k wait pod -l app.kubernetes.io/component=proxy --for=condition=Ready --timeout=300s >/dev/null
+  # After a stop the old proxy's pod goes away first, and a wait fails when its pod does
+  local try
+  for try in $(seq 30); do
+    k wait pod -l app.kubernetes.io/component=proxy --for=condition=Ready --timeout=300s >/dev/null 2>&1 && break
+    (( try < 30 )) || { echo "the proxy didn't start, see $page" >&2; exit 1; }
+    sleep 2
+  done
   echo "up. Join at localhost:25565, see everything at $page"
 }
 

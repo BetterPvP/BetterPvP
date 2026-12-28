@@ -29,6 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @DisplayName("Setting sail")
@@ -45,6 +46,7 @@ class VoyageDepartureTest {
     private final CompletableFuture<Boolean> boarding = new CompletableFuture<>();
     private final Crew crew = new Crew(UUID.randomUUID(), "berth", "spawn", 4, "veloran");
 
+    private CrewService crews;
     private VoyageService service;
 
     @BeforeEach
@@ -59,7 +61,8 @@ class VoyageDepartureTest {
         when(destination.timingFrom(any())).thenReturn(TransitTiming.DEFAULT);
         when(destination.timingFrom("spawn")).thenReturn(FROM_SPAWN);
 
-        service = new VoyageService(ocean, mock(CrewService.class), sailors, mock(VoyageCues.class), instances);
+        crews = mock(CrewService.class);
+        service = new VoyageService(ocean, crews, sailors, mock(VoyageCues.class), instances);
     }
 
     private Voyage begin() {
@@ -105,6 +108,24 @@ class VoyageDepartureTest {
         boarding.completeExceptionally(new IllegalStateException("refused"));
 
         assertTrue(voyage.arrives(System.currentTimeMillis() + 60_000, 0.0));
+    }
+
+    @Test
+    @DisplayName("a crew counts as sailing while its staging world is still being made")
+    void sailsFromTheClick() {
+        when(ocean.claim()).thenReturn(new CompletableFuture<>());
+        service.begin(crew, destination);
+
+        verify(crews).depart(crew);
+    }
+
+    @Test
+    @DisplayName("a crew without a staging world is released, so its captain can gather a new one")
+    void releasedWithoutAWorld() {
+        when(ocean.claim()).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("no world")));
+
+        assertFalse(service.begin(crew, destination).join());
+        verify(crews).disband(crew);
     }
 
     @Test

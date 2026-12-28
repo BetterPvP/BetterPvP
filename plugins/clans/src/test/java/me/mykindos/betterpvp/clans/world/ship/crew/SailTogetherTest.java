@@ -28,7 +28,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -318,12 +318,8 @@ class SailTogetherTest {
         sail(cap, MapPlace.VELORAN);
         sail(friend, MapPlace.VELORAN);
         final Map<String, Object> head = pin(cap, MapPlace.VELORAN);
-        harness.getServer().getPluginManager().registerEvents(new Listener() {
-            @EventHandler
-            public void onTeleport(PlayerTeleportEvent event) {
-                event.setCancelled(true);
-            }
-        }, harness.getPlugin());
+        harness.getServer().getPluginManager().registerEvent(PlayerTeleportEvent.class, mock(Listener.class),
+                EventPriority.NORMAL, (listener, event) -> ((PlayerTeleportEvent) event).setCancelled(true), harness.getPlugin());
 
         click(cap, head);
 

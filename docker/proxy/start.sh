@@ -54,4 +54,9 @@ if [[ -n ${BPVP_PREVENT_CLIENT_PROXY_CONNECTIONS:-} && -f $dir/velocity.toml ]];
   sed -i -E "s/^prevent-client-proxy-connections = .*/prevent-client-proxy-connections = $BPVP_PREVENT_CLIENT_PROXY_CONNECTIONS/" "$dir/velocity.toml"
 fi
 
+# Players who all join from one address, such as through a forward, count as one client to this limit.
+if [[ -n ${BPVP_LOGIN_RATELIMIT:-} && -f $dir/velocity.toml ]]; then
+  sed -i -E -e '/^\s*login-ratelimit = /d' -e "s/^\[advanced\]$/&\nlogin-ratelimit = $BPVP_LOGIN_RATELIMIT/" "$dir/velocity.toml"
+fi
+
 exec /__cacert_entrypoint.sh /usr/bin/run-bungeecord.sh "$@"

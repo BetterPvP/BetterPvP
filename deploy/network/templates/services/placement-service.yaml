@@ -6,7 +6,7 @@ metadata:
   namespace: bpvp
 data:
   config.toml: |
-{{ .Files.Get "files/placement-service.toml" | indent 4 }}
+{{ tpl (.Files.Get "files/placement-service.toml") . | indent 4 }}
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -77,7 +77,7 @@ spec:
         app: placement-service
         betterpvp.net/metrics: "true"
       annotations:
-        checksum/config: {{ .Files.Get "files/placement-service.toml" | sha256sum }}
+        checksum/config: {{ tpl (.Files.Get "files/placement-service.toml") . | sha256sum }}
     spec:
       serviceAccountName: placement-service
       imagePullSecrets:

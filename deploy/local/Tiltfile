@@ -1,0 +1,57 @@
+# The network on one PC: Tilt applies deploy/network to the k3d cluster deploy/local.sh makes, and shows every server.
+# There is no Argo CD in that cluster, so nothing else manages these resources. See deploy/README.md.
+load('ext://uibutton', 'cmd_button')
+
+analytics_settings(enable=False)
+
+context = 'k3d-bpvp-local'
+if k8s_context() != context:
+    fail('This only runs on %s, not on %s. Start it with deploy/local.sh up.' % (context, k8s_context()))
+
+chart = '../network'
+values = [chart + '/values.yaml', chart + '/image.yaml', 'values.yaml']
+watch_file('my-values.yaml')
+if os.path.exists('my-values.yaml'):
+    values.append('my-values.yaml')
+rendered = decode_yaml_stream(helm(chart, name='network', namespace='bpvp', values=values))
+for job in [o for o in rendered if o['kind'] == 'Job']:
+    # The job copies the settings of the server fleets, so it runs again when any of them changes
+    job['spec']['template']['metadata'] = {'annotations': {'rendered': str(hash(str(rendered)))}}
+databases = ['Cluster', 'Database']
+k8s_yaml(encode_yaml_stream([o for o in rendered if o['kind'] not in databases]))
+k8s_yaml('idle.yaml')
+
+
+def kubectl(*commands):
+    line = ' && '.join(['kubectl --context %s -n bpvp %s' % (context, command) for command in commands])
+    return ['cmd', '/c', line] if os.name == 'nt' else ['sh', '-c', line]
+
+
+for role in ['spawn', 'resource', 'camp', 'dungeon', 'event', 'build']:
+    # fleet-sync copies this template into the role's fleet, and the fleet's servers show up here with their logs
+    k8s_resource(new_name=role, objects=[role + '-template:minecraftserverfleet'], labels=['servers'],
+                 extra_pod_selectors=[{'minecraftserverfleet.shulkermc.io/name': role + '-template'}])
+    cmd_button(role + '-start', resource=role, text='Start', icon_name='play_arrow',
+               argv=kubectl('scale fleet %s --replicas 1' % role))
+    cmd_button(role + '-stop', resource=role, text='Stop', icon_name='stop',
+               argv=kubectl('scale fleet %s --replicas 0' % role,
+                            'delete gameservers -l betterpvp.net/role=%s --wait=false' % role))
+
+# A role's own row keeps naming its last server after that stopped, so this log is where to see what runs now
+columns = 'EVENT:.type,SERVER:.object.metadata.name,STATE:.object.status.state,PLAYERS:.object.status.counters.players.count'
+local_resource('running', labels=['servers'],
+               serve_cmd=kubectl('get gameservers -l betterpvp.net/role --watch --output-watch-events -o custom-columns=' + columns))
+
+k8s_resource(new_name='proxy', objects=['proxy:proxyfleet', 'bpvp:minecraftcluster'], labels=['network'],
+             extra_pod_selectors=[{'app.kubernetes.io/component': 'proxy'}], pod_readiness='ignore',
+             links=['localhost:25565'])
+# Tilt deletes what it applied before a forced update or when a resource is disabled, which would take every table along.
+# So kubectl applies the databases, and nothing deletes them.
+render = 'helm template network %s -n bpvp -s templates/postgres.yaml %s' % (chart, ' '.join(['-f ' + v for v in values]))
+apply = render + ' | kubectl --context %s apply -o yaml -f -' % context
+k8s_custom_deploy('postgres', apply_cmd=apply, delete_cmd='echo kept', deps=[chart + '/templates/postgres.yaml'] + values)
+k8s_resource('postgres', extra_pod_selectors=[{'cnpg.io/cluster': 'postgres'}], labels=['network'], pod_readiness='ignore')
+for service in ['placement-service', 'clans-service', 'ledger-service', 'sessions-service']:
+    k8s_resource(service, labels=['services'])
+for part in ['shulker-redis', 'fleet-sync', 'idle']:
+    k8s_resource(part, labels=['network'])

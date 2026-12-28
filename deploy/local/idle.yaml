@@ -1,0 +1,86 @@
+# Stops servers nobody has used for IDLE_SECONDS. A camp server counts its open camps, which close 5 minutes after their
+# last player. Deleting a server drains it first, as on every cluster. The build server counts nobody, and stops itself.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: idle
+  namespace: bpvp
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: idle
+  namespace: bpvp
+rules:
+  - apiGroups: ["agones.dev"]
+    resources: ["gameservers"]
+    verbs: ["list", "delete", "get"]
+  - apiGroups: ["agones.dev"]
+    resources: ["fleets", "fleets/scale"]
+    verbs: ["get", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: idle
+  namespace: bpvp
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: idle
+subjects:
+  - kind: ServiceAccount
+    name: idle
+    namespace: bpvp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: idle
+  namespace: bpvp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: idle
+  template:
+    metadata:
+      labels:
+        app: idle
+    spec:
+      serviceAccountName: idle
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: idle
+          image: alpine/k8s:1.34.13
+          env:
+            - name: IDLE_SECONDS
+              value: "300"
+          command:
+            - bash
+            - -c
+            - |
+              # Counted anew once Placement gives a Ready server out, since the player is still on the way then
+              declare -A empty
+              while sleep 15; do
+                while IFS=$'\t' read -r server role state used; do
+                  [[ -n $server ]] || continue
+                  if (( used > 0 )); then unset "empty[$server $state]"; continue; fi
+                  : "${empty[$server $state]:=$SECONDS}"
+                  (( SECONDS - empty[$server $state] >= IDLE_SECONDS )) || continue
+                  echo "stopping $server, empty for $IDLE_SECONDS seconds"
+                  # A fleet replaces a Ready server that is deleted, and never removes an Allocated one by itself
+                  if [[ $state == Ready ]]; then
+                    kubectl -n bpvp scale fleet "$role" --replicas 0 >/dev/null
+                  else
+                    kubectl -n bpvp delete gameserver "$server" --wait=false >/dev/null
+                  fi
+                  unset "empty[$server $state]"
+                done < <(kubectl -n bpvp get gameservers -l 'betterpvp.net/role,betterpvp.net/role!=build' -o json | jq -r '.items[]
+                  | select(.metadata.deletionTimestamp == null and (.status.state | IN("Ready", "Allocated")))
+                  | [.metadata.name, .metadata.labels["betterpvp.net/role"], .status.state,
+                     ([.status.counters // {} | .[].count // 0] | add // 0)] | @tsv')
+              done
+          resources:
+            limits:
+              memory: 128Mi

@@ -6,12 +6,13 @@
 #   deploy/local.sh start <role>      starts a server of a role, as a player travelling there does
 #   deploy/local.sh stop <role>       stops the servers of a role
 #   deploy/local.sh log <role> [n]    the last n lines of its newest server that are warnings or worse, 20 by default
+#   deploy/local.sh times <role>      how long its newest server took to start: Paper and each plugin, slowest first
 #   deploy/local.sh run <role> <command>   types a command into its console
 #   deploy/local.sh use <commit>      runs the images CI built for a commit. ci goes back to the ones rolled out last
 # See deploy/README.md.
 set -euo pipefail
 cd "$(dirname "$0")"
-usage() { sed -n '3,10s/^#   //p' "$(basename "$0")" >&2; exit 1; }
+usage() { sed -n '3,11s/^#   //p' "$(basename "$0")" >&2; exit 1; }
 
 # A cluster of its own, so a box made by up.sh on the same PC is never touched
 cluster=bpvp-local
@@ -134,6 +135,14 @@ case ${1:-} in
     server=$(running "$2")
     [[ -n $server ]] || { echo "no $2 server is running"; exit 0; }
     k logs "$server" -c minecraft-server | grep -E 'WARN|ERROR|Exception|Caused by' | tail -n "${3:-20}" | cut -c1-300 || true
+    ;;
+  times)
+    role "${2:-}"
+    server=$(running "$2")
+    [[ -n $server ]] || { echo "no $2 server is running"; exit 0; }
+    # Kept with those of earlier starts, to compare with
+    k logs "$server" -c minecraft-server --timestamps | awk -v server="$server" -f local/start-times.awk |
+      sort -t$'\t' -k4,4nr | tee -a local/start-times.tsv | cut -f4-
     ;;
   run)
     role "${2:-}"

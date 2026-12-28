@@ -39,3 +39,4 @@ logs/
 .claude/worktrees/
 .claude/.compile-stamp
 /deploy/local/my-values.yaml
+/deploy/local/start-times.tsv

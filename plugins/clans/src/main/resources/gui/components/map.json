@@ -1,0 +1,86 @@
+{
+  "components": {
+    "map_crew": {
+      "params": ["crew"],
+      "elements": [
+        {
+          "switch": "{crew.ring}",
+          "cases": {
+            "clan": [
+              {
+                "button": "map_crew_clan",
+                "width": 16,
+                "height": 15,
+                "tooltip": "{crew.tip}",
+                "on_click": {"call": "crew", "args": {"place": "{crew.place}", "captain": "{crew.captain}"}},
+                "hover": "map_crew"
+              }
+            ],
+            "ally": [
+              {
+                "button": "map_crew_ally",
+                "width": 16,
+                "height": 15,
+                "tooltip": "{crew.tip}",
+                "on_click": {"call": "crew", "args": {"place": "{crew.place}", "captain": "{crew.captain}"}},
+                "hover": "map_crew"
+              }
+            ],
+            "full": [
+              {
+                "button": "map_crew_full",
+                "width": 16,
+                "height": 15,
+                "tooltip": "{crew.tip}",
+                "on_click": {"call": "crew", "args": {"place": "{crew.place}", "captain": "{crew.captain}"}}
+              }
+            ]
+          }
+        },
+        {"custom": "map_head", "x": 4, "y": 2}
+      ]
+    },
+    "map_crews": {
+      "params": ["crew"],
+      "elements": [
+        {
+          "switch": "{crew.ring}",
+          "cases": {
+            "clan": [
+              {
+                "button": "map_crew_clan_many",
+                "width": 28,
+                "height": 15,
+                "tooltip": "{crew.tip}",
+                "on_click": {"call": "crew", "args": {"place": "{crew.place}", "captain": "{crew.captain}"}},
+                "hover": "map_crew_many"
+              }
+            ],
+            "ally": [
+              {
+                "button": "map_crew_ally_many",
+                "width": 28,
+                "height": 15,
+                "tooltip": "{crew.tip}",
+                "on_click": {"call": "crew", "args": {"place": "{crew.place}", "captain": "{crew.captain}"}},
+                "hover": "map_crew_many"
+              }
+            ],
+            "full": [
+              {
+                "button": "map_crew_full_many",
+                "width": 28,
+                "height": 15,
+                "tooltip": "{crew.tip}",
+                "on_click": {"call": "crew", "args": {"place": "{crew.place}", "captain": "{crew.captain}"}},
+                "hover": "map_crew_many"
+              }
+            ]
+          }
+        },
+        {"custom": "map_head", "x": 4, "y": 2},
+        {"text": "{crew.count}", "x": 14, "y": 6, "width": 13, "align": "center", "style": "map_ink"}
+      ]
+    }
+  }
+}

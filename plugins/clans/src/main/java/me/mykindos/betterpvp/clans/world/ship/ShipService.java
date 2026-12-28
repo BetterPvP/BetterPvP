@@ -310,7 +310,7 @@ public class ShipService implements RegionContributor {
         // be put later, rather than somewhere a particular ship lives.
         final String structureName = vesselFor(world, id, tags);
         if (structureName.isEmpty()) {
-            return Optional.of(new Berth(id, world.getName(), "", anchor, anchor, null, DEFAULT_CAPACITY, null));
+            return Optional.of(new Berth(id, world.getName(), "", anchor, anchor, null, DEFAULT_CAPACITY));
         }
 
         final Optional<Schematic> loaded = schematics.load(structureName);
@@ -334,8 +334,7 @@ public class ShipService implements RegionContributor {
         // Falls back to the berth marker so a structure with no boarding point still puts people somewhere sensible
         // rather than refusing to be boarded.
         final Location board = perspectiveNamed(regions, BOARD_POINT).orElse(anchor);
-        return Optional.of(new Berth(id, world.getName(), structureName, anchor, board, hull, capacityOf(regions),
-                quartermasterAt(regions)));
+        return Optional.of(new Berth(id, world.getName(), structureName, anchor, board, hull, capacityOf(regions)));
     }
 
     private static @NotNull Optional<Location> perspectiveNamed(@NotNull List<Region> regions, @NotNull String name) {
@@ -346,18 +345,6 @@ public class ShipService implements RegionContributor {
                 .findFirst();
     }
 
-    /**
-     * Finds the resident the structure marked as the crew contact. Located by its {@code interact:} action rather than
-     * by name, so a vessel can call them whatever suits it.
-     */
-    private static Location quartermasterAt(@NotNull List<Region> regions) {
-        return regions.stream()
-                .filter(region -> region instanceof PerspectiveRegion)
-                .filter(region -> CREW_INTERACTION.equalsIgnoreCase(RegionTags.of(region).getString("interact", "")))
-                .map(region -> ((PerspectiveRegion) region).getLocation())
-                .findFirst()
-                .orElse(null);
-    }
 
     /**
      * Which vessel belongs at this berth: the one the map names, or the one assigned at runtime.

@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
-import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
 import me.mykindos.betterpvp.core.world.construction.BuildZones;
 import me.mykindos.betterpvp.core.world.construction.view.StructureViews;
 import me.mykindos.betterpvp.core.world.settler.presence.SettlerPresence;
@@ -20,8 +19,7 @@ import me.mykindos.betterpvp.clans.world.camp.storage.LockboxReturn;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.StartingCamp;
 import me.mykindos.betterpvp.clans.world.model.Dock;
-import me.mykindos.betterpvp.clans.world.ship.ShipInteractions;
-import me.mykindos.betterpvp.clans.world.ship.ShipService;
+import me.mykindos.betterpvp.clans.world.navigation.Navigators;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import org.jetbrains.annotations.NotNull;
 
@@ -38,9 +36,7 @@ import java.util.List;
 public class CampContent {
 
     private final ClientManager clientManager;
-    private final ClansSceneObjectFactory clansSceneFactory;
-    private final Provider<ShipService> shipService;
-    private final Provider<ShipInteractions> shipInteractions;
+    private final Provider<Navigators> navigators;
     private final WorldContent structures;
     private final WorldContent settlers;
     private final LockboxReturn lockboxReturn;
@@ -56,17 +52,15 @@ public class CampContent {
 
     @Inject
     CampContent(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
-                @NotNull ClientManager clientManager, @NotNull ClansSceneObjectFactory clansSceneFactory,
+                @NotNull ClientManager clientManager,
                 @NotNull StructureViews views, @NotNull CampConstruction construction,
                 @NotNull CampStructures campStructures, @NotNull StartingCamp startingCamp,
                 @NotNull CampGrounds grounds, @NotNull SettlerPresence settlerPresence,
                 @NotNull StarterCrew starterCrew, @NotNull Steward steward,
                 @NotNull DockArrivals arrivals, @NotNull LockboxReturn lockboxReturn,
-                @NotNull Provider<ShipService> shipService, @NotNull Provider<ShipInteractions> shipInteractions) {
+                @NotNull Provider<Navigators> navigators) {
         this.clientManager = clientManager;
-        this.clansSceneFactory = clansSceneFactory;
-        this.shipService = shipService;
-        this.shipInteractions = shipInteractions;
+        this.navigators = navigators;
         this.structures = views.content();
         this.settlers = settlerPresence.content();
         this.lockboxReturn = lockboxReturn;
@@ -88,7 +82,7 @@ public class CampContent {
     }
 
     private @NotNull List<WorldContent> content() {
-        return List.of(grounds, new Dock(clientManager, clansSceneFactory, shipService, shipInteractions, false), buildZones, startingCamp, starterCrew,
+        return List.of(grounds, new Dock(clientManager, navigators, false), buildZones, startingCamp, starterCrew,
                 structures, lockboxReturn, settlers, steward, arrivals);
     }
 }

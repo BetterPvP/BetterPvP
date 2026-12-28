@@ -23,6 +23,8 @@ import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import me.mykindos.betterpvp.datapoints.PointRegion;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -30,10 +32,13 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -60,6 +65,9 @@ public class ShipHelms implements WorldContent {
     /** The wheel a player sees and clicks. Mounted on the wall the marker faces, so its facing comes off the marker. */
     private static final String HELM_MODEL = "pirate_helm_floor";
     private static final float HELM_SCALE = 1.5f;
+
+    private static final Component PROMPT = Component.translatable("clans.ship.helm-prompt").color(NamedTextColor.AQUA);
+    private static final Color GLOW = Color.fromRGB(0xFFE493);
 
     private final ClansSceneObjectFactory objectFactory;
     private final ShipInteractions interactions;
@@ -136,16 +144,17 @@ public class ShipHelms implements WorldContent {
             // Measured off the model rather than off the backing entity, which keeps its own dimensions however large
             // the wheel is drawn - so the prompt clears the helm instead of sitting inside it.
             self.addBehavior(new ViewerTagBehavior(core, TagAnchor.above(self, wheel.getModel().getHitbox().getHeight() * HELM_SCALE + 0.2), new Vector(),
-                    viewer -> awaitingDeparture(viewer, berthId),
-                    Component.translatable("clans.ship.helm-prompt").color(NamedTextColor.AQUA)));
+                    viewer -> awaitingDeparture(viewer, berthId) ? PROMPT : null,
+                    display -> display.setShadowed(true)));
+            self.addBehavior(new HelmGlow(wheel, home, berthId));
         });
 
         return new SceneSpawn(prop, home, objectFactory::backingEntity);
     }
 
     /**
-     * Whether this viewer is the one person the prompt is for: the captain of the crew gathered on <em>this</em> hull,
-     * still in port. Anyone else either cannot set a course or is already under way, and the label would be telling
+     * Whether this viewer is the one person the prompt and the glow are for: the captain of the crew gathered on <em>this</em> hull,
+     * still in port. Anyone else either cannot set sail or is already under way, and the label would be telling
      * them to do something the wheel would refuse.
      */
     private boolean awaitingDeparture(@NotNull Player viewer, @NotNull String berthId) {
@@ -158,6 +167,46 @@ public class ShipHelms implements WorldContent {
     /** Berth ids are stamped lower-cased, so the lookup key is too — a caller reading one back off a marker matches. */
     private static @NotNull String key(@NotNull String worldName, @NotNull String berthId) {
         return BerthKey.of(worldName, berthId.toLowerCase(Locale.ROOT));
+    }
+
+    /** Makes the wheel glow for the captains who can sail with it, and nobody else. */
+    @RequiredArgsConstructor
+    private class HelmGlow implements SceneBehavior {
+
+        private static final int REFRESH_TICKS = 10;
+
+        private final ShownModel wheel;
+        private final Location home;
+        private final String berthId;
+        private final Set<UUID> captains = new HashSet<>();
+        private int countdown;
+
+        @Override
+        public void tick() {
+            if (--countdown > 0) {
+                return;
+            }
+            countdown = REFRESH_TICKS;
+            // The wheel remembers its glow for a player who only changes worlds, and forgets it for one who quits
+            captains.removeIf(id -> {
+                final Player captain = Bukkit.getPlayer(id);
+                if (captain != null && captain.getWorld().equals(home.getWorld())) {
+                    return false;
+                }
+                if (captain != null) {
+                    wheel.setGlow(captain, null);
+                }
+                return true;
+            });
+            for (Player viewer : home.getWorld().getPlayers()) {
+                final boolean captain = awaitingDeparture(viewer, berthId);
+                if (captain && captains.add(viewer.getUniqueId())) {
+                    wheel.setGlow(viewer, GLOW);
+                } else if (!captain && captains.remove(viewer.getUniqueId())) {
+                    wheel.setGlow(viewer, null);
+                }
+            }
+        }
     }
 
     /**

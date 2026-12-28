@@ -2,8 +2,6 @@ package me.mykindos.betterpvp.clans.world.ship.crew.menu;
 
 import lombok.NonNull;
 import me.mykindos.betterpvp.clans.world.ship.crew.menu.button.CrewMemberButton;
-import me.mykindos.betterpvp.clans.world.ship.crew.menu.button.CrewRequestButton;
-import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.inventory.window.Window;
@@ -23,42 +21,33 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The quartermaster's book: who is sailing with you, and who is asking to.
- * <p>
- * Two bands, same shape as the broker's list. The crew is pinned above so an answer is never buried under a long queue
- * of hopefuls, and the queue scrolls below it.
+ * The quartermaster's book: who is sailing with you.
  * <p>
  * Only the captain sees buttons that do anything — a member opening this is reading a roster, not editing one.
  */
 public class CrewMenu extends AbstractGui implements Windowed {
 
     private final CrewService crewService;
-    private final ClientManager clientManager;
     private final Crew crew;
     private final Player viewer;
 
     private final HorizontalScrollGui rosterBand = new HorizontalScrollGui(9, 1);
-    private final HorizontalScrollGui requestBand = new HorizontalScrollGui(9, 3);
 
-    public CrewMenu(@NotNull CrewService crewService, @NotNull ClientManager clientManager,
-                    @NotNull Crew crew, @NotNull Player viewer) {
-        super(9, 6);
+    public CrewMenu(@NotNull CrewService crewService, @NotNull Crew crew, @NotNull Player viewer) {
+        super(9, 3);
         this.crewService = crewService;
-        this.clientManager = clientManager;
         this.crew = crew;
         this.viewer = viewer;
 
-        fillRectangle(0, 0, rosterBand, true);
-        fillRectangle(0, 2, requestBand, true);
-
-        fill(9, 18, Menu.BACKGROUND_GUI_ITEM, true);
-        fill(45, 54, Menu.BACKGROUND_GUI_ITEM, true);
+        fill(0, 9, Menu.BACKGROUND_GUI_ITEM, true);
+        fillRectangle(0, 1, rosterBand, true);
+        fill(18, 27, Menu.BACKGROUND_GUI_ITEM, true);
 
         refresh();
     }
 
     /**
-     * Rebuilds both bands from the crew as it stands. Offline players are skipped rather than shown greyed out: they
+     * Rebuilds the roster from the crew as it stands. Offline players are skipped rather than shown greyed out: they
      * cannot be taken aboard, and a head that does nothing when clicked reads as a broken button.
      */
     public void refresh() {
@@ -70,17 +59,6 @@ public class CrewMenu extends AbstractGui implements Windowed {
             }
         }
         rosterBand.setItems(roster);
-
-        final List<Item> requests = new ArrayList<>();
-        if (isCaptain()) {
-            for (UUID requester : crew.pendingRequests()) {
-                final Player online = Bukkit.getPlayer(requester);
-                if (online != null) {
-                    requests.add(new CrewRequestButton(crewService, clientManager, crew, online, this::refresh));
-                }
-            }
-        }
-        requestBand.setItems(requests);
     }
 
     private boolean isCaptain() {

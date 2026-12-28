@@ -19,6 +19,7 @@ public class CanvasElement {
     private @Nullable Component tooltip;
     private @Nullable DialogClick click;
     private @Nullable Component hover;
+    private int hoverWidth;
     private @Nullable Component pressed;
 
     CanvasElement(int x, int y, int width, int height, Component content) {
@@ -42,10 +43,13 @@ public class CanvasElement {
     /**
      * Art drawn in place of this element while the mouse is over it. The art travels in the hover tooltip and the
      * pack's text shader moves it from the mouse onto the element, so it must be a hover glyph generated for this
-     * element's position. It takes the place of a text tooltip.
+     * element's position. A tooltip still shows at the mouse beside it.
+     *
+     * @param width how far the art's glyph advances
      */
-    public CanvasElement hover(Component art) {
+    public CanvasElement hover(Component art, int width) {
         this.hover = art;
+        this.hoverWidth = width;
         return this;
     }
 

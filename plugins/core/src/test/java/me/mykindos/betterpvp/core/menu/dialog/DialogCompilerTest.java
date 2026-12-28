@@ -9,6 +9,7 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.DataComponentValue;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.ShadowColor;
+import net.kyori.adventure.text.format.TextColor;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -103,7 +104,7 @@ class DialogCompilerTest {
     @DisplayName("AC18: hover art travels in an item tooltip with the invisible tooltip style")
     void ac18_hoverArtCompilesToInvisibleTooltip() {
         final DialogCanvas canvas = new DialogCanvas(200);
-        canvas.art(10, 0, '\uE004', 80, 20).hover(Component.text('\uE007').font(Key.key("betterpvp", "ui")));
+        canvas.art(10, 0, '\uE004', 80, 20).hover(Component.text('\uE007').font(Key.key("betterpvp", "ui")), 81);
 
         final List<Component> children = DialogCompiler.body(canvas, index -> null).children();
         final HoverEvent<?> hover = children.get(indexOf(children, "\uE004")).hoverEvent();
@@ -112,6 +113,27 @@ class DialogCompilerTest {
         final Map<Key, DataComponentValue> components = ((HoverEvent.ShowItem) hover.value()).dataComponents();
         assertEquals(BinaryTagHolder.binaryTagHolder("\"betterpvp:hover\""), components.get(Key.key("tooltip_style")));
         assertTrue(((BinaryTagHolder) components.get(Key.key("custom_name"))).string().contains("\uE007"));
+    }
+
+    @Test
+    @DisplayName("hover art and a tooltip travel together, and the art adds no width to the tooltip")
+    void hoverArtLeavesTheTooltipItsWidth() {
+        final Component tooltip = Component.text("Near Isles\nOn your own ship");
+        final DialogCanvas canvas = new DialogCanvas(200);
+        canvas.art(10, 0, '\uE004', 80, 20).hover(Component.text('\uE007').font(Key.key("betterpvp", "ui")), 81).tooltip(tooltip);
+
+        final List<Component> children = DialogCompiler.body(canvas, index -> null).children();
+        final HoverEvent<?> hover = children.get(indexOf(children, "\uE004")).hoverEvent();
+
+        assertEquals(HoverEvent.Action.SHOW_TEXT, hover.action());
+        final List<Component> shown = ((Component) hover.value()).children();
+        final TextColor size = shown.getFirst().color();
+        assertEquals(List.of(5, 3, 5), List.of(size.red() & 7, size.green() & 7, size.blue() & 7), "the shader's signature");
+        assertEquals(Math.ceilDiv(UtilFont.componentWidth(Component.text("On your own ship")), 8), size.red() >> 3);
+        assertEquals(2, size.green() >> 3);
+        assertEquals(0, size.blue() >> 3);
+        assertEquals(Component.translatable("space.-81").font(Resources.Font.SPACE), shown.get(1));
+        assertEquals(tooltip, shown.get(2));
     }
 
     @Test

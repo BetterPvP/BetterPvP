@@ -182,7 +182,8 @@ The plugin and the generator assign glyph codes by the same rule (`ScreenAssets`
   names the asset.
 - After changing a screen's art, rerun the generator and redeploy the pack, or the client shows the wrong glyphs.
 - Buttons are at most 254 px wide. Art is at most 256 px tall. Wider boxes split into glyphs automatically.
-- Hover art replaces an element's tooltip. Clicks re-render the screen, which clears the focus outline. While a
+- An element can have hover art and a tooltip. The art travels in the tooltip, and the shader keeps it off the
+  tooltip's text by the size that `DialogCompiler` writes into the art's colour. Clicks re-render the screen, which clears the focus outline. While a
   button shows its pressed art, its hover art is dropped so the press shows.
 - An image inside a panel is an `icon` placed over a `box`. Tabs that show images put both in the tab's `switch` case.
 - An `icon` can name its sprite with a binding, such as `"icon": "portraits/{role}"` or `"{skill.icon}"`. The pack and

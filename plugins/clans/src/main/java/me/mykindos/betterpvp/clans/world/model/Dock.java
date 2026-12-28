@@ -4,13 +4,9 @@ import jakarta.inject.Provider;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
-import me.mykindos.betterpvp.clans.world.navigation.NavigatorNPC;
-import me.mykindos.betterpvp.clans.world.ship.Berth;
-import me.mykindos.betterpvp.clans.world.ship.ShipInteractions;
+import me.mykindos.betterpvp.clans.world.navigation.Navigators;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.datapoint.RegionTags;
 import me.mykindos.betterpvp.core.world.zone.CompositeBounds;
@@ -24,34 +20,29 @@ import me.mykindos.betterpvp.datapoints.CuboidRegion;
 import me.mykindos.betterpvp.datapoints.PointRegion;
 import net.kyori.adventure.text.Component;
 import org.bukkit.World;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class Dock implements WorldContent {
 
+    /** The tag of the zone every dock is under. */
+    public static final String ZONE_TAG = "dock";
+
     private final ClientManager clientManager;
-    private final SceneObjectFactory objectFactory;
-    // Providers, so the ship services are only built once a navigator is spawned
-    private final Provider<ShipService> shipService;
-    private final Provider<ShipInteractions> shipInteractions;
+    // A provider, so the ship services are only built once a navigator is spawned
+    private final Provider<Navigators> navigators;
     private final boolean safe;
 
-    public Dock(ClientManager clientManager, SceneObjectFactory objectFactory, Provider<ShipService> shipService,
-                Provider<ShipInteractions> shipInteractions) {
-        this(clientManager, objectFactory, shipService, shipInteractions, true);
+    public Dock(ClientManager clientManager, Provider<Navigators> navigators) {
+        this(clientManager, navigators, true);
     }
 
     /** @param safe whether combat is suppressed on the dock, as it is everywhere but a camp */
-    public Dock(ClientManager clientManager, SceneObjectFactory objectFactory, Provider<ShipService> shipService,
-                Provider<ShipInteractions> shipInteractions, boolean safe) {
+    public Dock(ClientManager clientManager, Provider<Navigators> navigators, boolean safe) {
         this.clientManager = clientManager;
-        this.objectFactory = objectFactory;
-        this.shipService = shipService;
-        this.shipInteractions = shipInteractions;
+        this.navigators = navigators;
         this.safe = safe;
     }
 
@@ -71,7 +62,7 @@ public class Dock implements WorldContent {
             final Zone.ZoneBuilder dock = Zone.builder()
                     .key(ClanZones.regionKey("dock"))
                     .displayName(Component.text("Dock"))
-                    .tag("dock")
+                    .tag(ZONE_TAG)
                     .bounds(CompositeBounds.of(docks))
                     .priority(ClanZones.SERVER_REGION_PRIORITY + 5)
                     .rules(rules);
@@ -86,36 +77,9 @@ public class Dock implements WorldContent {
 
     @Override
     public @NotNull List<SceneSpawn> sceneObjects(@NotNull World world, @NotNull RegionIndex regions) {
-        final List<SceneSpawn> sceneObjects = new ArrayList<>();
-
-        final ShipService shipService = this.shipService.get();
-        final ShipInteractions shipInteractions = this.shipInteractions.get();
-
-        for (PointRegion point : regions.find(ShipService.NAVIGATOR_POINT, PointRegion.class)) {
-            // Which mooring this navigator works. Resolved when clicked, not now: the ship is moored by a region
-            // contributor during the same load pass, so it may not exist yet at the moment this list is built.
-            final String berthId = RegionTags.of(point).getString("ship", "").trim();
-            final NavigatorNPC npc = new NavigatorNPC(this.objectFactory,
-                    player -> board(player, world, berthId, shipService, shipInteractions));
-            sceneObjects.add(new SceneSpawn(npc, point.getLocation(), this.objectFactory::backingEntity));
-        }
-
-        return sceneObjects;
-    }
-
-    private static void board(@NotNull Player player, @NotNull World world, @NotNull String berthId,
-                              @NotNull ShipService shipService, @NotNull ShipInteractions shipInteractions) {
-        if (berthId.isEmpty()) {
-            UtilMessage.message(player, "clans.prefix.ship", "clans.ship.navigator-unbound");
-            return;
-        }
-
-        final Optional<Berth> berth = shipService.berth(world, berthId);
-        if (berth.isEmpty()) {
-            UtilMessage.message(player, "clans.prefix.ship", "clans.ship.none-moored");
-            return;
-        }
-
-        shipInteractions.board(player, berth.get());
+        // Only the berth's id is known now. The ship is moored during the same load pass, so it may not exist yet.
+        return regions.find(ShipService.NAVIGATOR_POINT, PointRegion.class).stream()
+                .map(point -> navigators.get().navigator(point.getLocation(), RegionTags.of(point).getString("ship", "").trim()))
+                .toList();
     }
 }

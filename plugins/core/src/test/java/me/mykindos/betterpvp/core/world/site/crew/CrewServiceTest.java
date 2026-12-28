@@ -15,6 +15,7 @@ class CrewServiceTest {
     private static final String BERTH = "north_berth";
     private static final String WORLD = "Season-2/Spawn";
     private static final int CAPACITY = 3;
+    private static final String VELORAN = "veloran";
 
     private CrewService service;
     private UUID alice;
@@ -32,7 +33,7 @@ class CrewServiceTest {
     }
 
     private Crew musterAlice() {
-        return service.muster(alice, BERTH, WORLD, CAPACITY);
+        return service.muster(alice, BERTH, WORLD, CAPACITY, VELORAN);
     }
 
     @Nested
@@ -51,12 +52,17 @@ class CrewServiceTest {
         }
 
         @Test
-        @DisplayName("boarding again returns the same crew rather than stranding the first")
-        void reboardingIsIdempotent() {
+        @DisplayName("a captain who picks a place again starts over, without the crew of the first")
+        void musteringAgainStartsOver() {
             final Crew first = musterAlice();
-            final Crew second = musterAlice();
+            service.join(bob, first);
 
-            assertSame(first, second);
+            final Crew second = service.muster(alice, BERTH, WORLD, CAPACITY, "camp");
+
+            assertEquals("camp", second.getDestination());
+            assertEquals(List.of(alice), List.copyOf(second.roster()));
+            assertTrue(service.crewOf(bob).isEmpty());
+            assertEquals(List.of(second), service.mustering(WORLD));
         }
 
         /**
@@ -69,7 +75,7 @@ class CrewServiceTest {
             final Crew alices = musterAlice();
             service.join(bob, alices);
 
-            service.muster(bob, BERTH, WORLD, CAPACITY);
+            service.muster(bob, BERTH, WORLD, CAPACITY, VELORAN);
 
             assertFalse(alices.has(bob));
             assertEquals(1, alices.size());
@@ -77,25 +83,16 @@ class CrewServiceTest {
         }
 
         @Test
-        @DisplayName("crews forming on the same hull are all listed, and sailing ones are not")
-        void musteringListsCrewsOnTheHull() {
+        @DisplayName("the crews forming in a world are listed, and sailing ones or those elsewhere are not")
+        void musteringListsTheCrewsOfOneWorld() {
             final Crew alices = musterAlice();
-            service.muster(carol, BERTH, WORLD, CAPACITY);
-            service.muster(dave, "south_berth", WORLD, CAPACITY);
-
-            assertEquals(2, service.mustering(WORLD, BERTH).size());
+            final Crew carols = service.muster(carol, BERTH, WORLD, CAPACITY, VELORAN);
+            final Crew daves = service.muster(dave, "south_berth", WORLD, CAPACITY, VELORAN);
+            service.muster(bob, BERTH, "islands/mining/a1b2c3d4", CAPACITY, VELORAN);
+            assertEquals(List.of(alices, carols, daves), service.mustering(WORLD));
 
             service.depart(alices);
-            final List<Crew> stillForming = service.mustering(WORLD, BERTH);
-            assertEquals(1, stillForming.size());
-            assertEquals(carol, stillForming.getFirst().getCaptain());
-        }
-
-        @Test
-        @DisplayName("an identical berth id in another world is a different hull")
-        void berthsAreScopedToTheirWorld() {
-            musterAlice();
-            assertTrue(service.mustering("islands/mining/a1b2c3d4", BERTH).isEmpty());
+            assertEquals(List.of(carols, daves), service.mustering(WORLD));
         }
     }
 
@@ -104,75 +101,52 @@ class CrewServiceTest {
     class Joining {
 
         @Test
-        @DisplayName("an ally joins outright without queuing")
-        void allyJoinsDirectly() {
-            final Crew crew = musterAlice();
+        @DisplayName("somebody who joins is aboard at once, and out of the crew they were in")
+        void joiningMovesThemOver() {
+            final Crew alices = musterAlice();
+            final Crew carols = service.muster(carol, BERTH, WORLD, CAPACITY, VELORAN);
+            service.join(bob, alices);
 
-            assertEquals(JoinOutcome.JOINED, service.join(bob, crew));
-            assertTrue(crew.has(bob));
-            assertTrue(crew.pendingRequests().isEmpty());
+            assertTrue(service.join(bob, carols));
+            assertTrue(carols.has(bob));
+            assertFalse(alices.has(bob));
         }
 
         @Test
-        @DisplayName("a stranger is queued rather than admitted")
-        void strangerIsQueued() {
-            final Crew crew = musterAlice();
+        @DisplayName("a captain who joins another crew gives up their own")
+        void aCaptainGivesUpTheirCrew() {
+            final Crew alices = musterAlice();
+            service.join(bob, alices);
+            final Crew carols = service.muster(carol, BERTH, WORLD, CAPACITY, VELORAN);
 
-            assertEquals(JoinOutcome.REQUESTED, service.request(bob, crew));
-            assertFalse(crew.has(bob));
-            assertTrue(crew.hasRequestFrom(bob));
+            assertTrue(service.join(alice, carols));
+            assertFalse(service.isCaptain(alice));
+            assertTrue(service.crewOf(bob).isEmpty());
+            assertEquals(List.of(carols), service.mustering(WORLD));
         }
 
         @Test
-        @DisplayName("asking twice does not queue twice")
-        void repeatedRequestIsIdempotent() {
-            final Crew crew = musterAlice();
-            service.request(bob, crew);
-
-            assertEquals(JoinOutcome.ALREADY_REQUESTED, service.request(bob, crew));
-            assertEquals(1, crew.pendingRequests().size());
-        }
-
-        /** The rule that makes waiting state mean captaincy: a captain cannot go shopping for another ship. */
-        @Test
-        @DisplayName("a captain cannot request to join somebody else")
-        void captainsCannotRequest() {
-            musterAlice();
-            final Crew carols = service.muster(carol, BERTH, WORLD, CAPACITY);
-
-            assertEquals(JoinOutcome.IS_CAPTAIN, service.request(alice, carols));
-            assertEquals(JoinOutcome.IS_CAPTAIN, service.join(alice, carols));
-        }
-
-        @Test
-        @DisplayName("somebody already aboard is told so rather than added twice")
+        @DisplayName("somebody already aboard is not added twice")
         void existingMemberIsRejected() {
             final Crew crew = musterAlice();
             service.join(bob, crew);
 
-            assertEquals(JoinOutcome.ALREADY_MEMBER, service.join(bob, crew));
+            assertFalse(service.join(bob, crew));
             assertEquals(2, crew.size());
         }
 
         @Test
-        @DisplayName("a full hull refuses both joins and requests")
+        @DisplayName("a full hull takes nobody, the captain counted, and leaves them in the crew they had")
         void capacityIsEnforced() {
             final Crew crew = musterAlice();
             service.join(bob, crew);
             service.join(carol, crew);
+            final Crew daves = service.muster(dave, BERTH, WORLD, 1, VELORAN);
 
             assertTrue(crew.isFull());
-            assertEquals(CAPACITY, crew.size());
-            assertEquals(JoinOutcome.CREW_FULL, service.join(dave, crew));
-            assertEquals(JoinOutcome.CREW_FULL, service.request(dave, crew));
-        }
-
-        @Test
-        @DisplayName("capacity counts the captain")
-        void capacityIncludesTheCaptain() {
-            final Crew crew = service.muster(alice, BERTH, WORLD, 1);
-            assertTrue(crew.isFull());
-            assertEquals(JoinOutcome.CREW_FULL, service.join(bob, crew));
+            assertTrue(daves.isFull());
+            assertFalse(service.join(dave, crew));
+            assertTrue(service.isCaptain(dave));
         }
 
         @Test
@@ -181,80 +155,7 @@ class CrewServiceTest {
             final Crew crew = musterAlice();
             service.depart(crew);
 
-            assertEquals(JoinOutcome.SAILING, service.join(bob, crew));
-            assertEquals(JoinOutcome.SAILING, service.request(bob, crew));
-        }
-
-        /**
-         * Requesting several captains at once is allowed, so a mistimed choice does not leave somebody waiting on an
-         * absent captain — but the moment one accepts, the rest must not still be able to.
-         */
-        @Test
-        @DisplayName("being accepted withdraws the requester's other requests")
-        void acceptingClearsRivalRequests() {
-            final Crew alices = musterAlice();
-            final Crew carols = service.muster(carol, BERTH, WORLD, CAPACITY);
-
-            service.request(bob, alices);
-            service.request(bob, carols);
-            assertTrue(carols.hasRequestFrom(bob));
-
-            assertTrue(service.accept(alices, bob));
-            assertFalse(carols.hasRequestFrom(bob), "a queued request for somebody already sailing is only a mis-click");
-        }
-    }
-
-    @Nested
-    @DisplayName("the captain's queue")
-    class Queue {
-
-        @Test
-        @DisplayName("accepting moves a requester onto the roster")
-        void acceptAdmits() {
-            final Crew crew = musterAlice();
-            service.request(bob, crew);
-
-            assertTrue(service.accept(crew, bob));
-            assertTrue(crew.has(bob));
-            assertFalse(crew.hasRequestFrom(bob));
-        }
-
-        @Test
-        @DisplayName("accepting somebody who never asked does nothing")
-        void acceptWithoutRequestFails() {
-            final Crew crew = musterAlice();
-            assertFalse(service.accept(crew, bob));
-            assertFalse(crew.has(bob));
-        }
-
-        /**
-         * The queue outlives the space: two people can be waiting for one seat, and the second accept has to fail
-         * rather than overfill the hull.
-         */
-        @Test
-        @DisplayName("accepting into a hull that filled up while they queued is refused")
-        void acceptIntoFullCrewFails() {
-            final Crew crew = musterAlice();
-            service.request(bob, crew);
-            service.request(dave, crew);
-
-            service.join(carol, crew);
-            assertTrue(service.accept(crew, bob));
-
-            assertTrue(crew.isFull());
-            assertFalse(service.accept(crew, dave));
-            assertTrue(crew.hasRequestFrom(dave), "the refused request stays so the captain can make room");
-        }
-
-        @Test
-        @DisplayName("declining drops the request without admitting anyone")
-        void declineDropsRequest() {
-            final Crew crew = musterAlice();
-            service.request(bob, crew);
-
-            assertTrue(service.decline(crew, bob));
-            assertFalse(crew.hasRequestFrom(bob));
-            assertFalse(crew.has(bob));
+            assertFalse(service.join(bob, crew));
         }
 
         @Test
@@ -314,23 +215,6 @@ class CrewServiceTest {
         void leavingWithoutCrewIsSafe() {
             assertTrue(service.leave(dave).isEmpty());
         }
-
-        @Test
-        @DisplayName("disconnecting clears both membership and any request left standing elsewhere")
-        void forgetRemovesEveryTrace() {
-            final Crew alices = musterAlice();
-            final Crew carols = service.muster(carol, BERTH, WORLD, CAPACITY);
-            service.request(bob, carols);
-            service.join(bob, alices);
-            service.request(dave, alices);
-
-            service.forget(dave);
-            assertFalse(alices.hasRequestFrom(dave));
-
-            service.forget(bob);
-            assertFalse(alices.has(bob));
-            assertFalse(carols.hasRequestFrom(bob));
-        }
     }
 
     @Nested
@@ -338,16 +222,14 @@ class CrewServiceTest {
     class Departure {
 
         @Test
-        @DisplayName("departing freezes the roster and clears the queue")
+        @DisplayName("departing freezes the roster")
         void departFreezes() {
             final Crew crew = musterAlice();
             service.join(bob, crew);
-            service.request(carol, crew);
 
             service.depart(crew);
 
             assertTrue(crew.isSailing());
-            assertTrue(crew.pendingRequests().isEmpty(), "those people are standing on a dock the ship has left");
             assertEquals(2, crew.size());
         }
 

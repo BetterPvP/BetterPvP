@@ -2,14 +2,15 @@ package me.mykindos.betterpvp.clans.world.sailing;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
+import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.core.world.site.Placement;
 import me.mykindos.betterpvp.core.world.site.Site;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.core.world.site.SiteOwners;
 import me.mykindos.betterpvp.core.world.site.SiteRegistry;
-import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -27,26 +28,26 @@ public class ShipDestinations {
 
     private final SiteRegistry registry;
     private final SiteInstances instances;
-    private final CrewService crewService;
+    private final CampStore camps;
     private final VoyageService voyageService;
     private final Placement placement;
     private final SiteOwners owners;
 
     @Inject
     ShipDestinations(@NotNull SiteRegistry registry, @NotNull SiteInstances instances,
-                     @NotNull CrewService crewService, @NotNull VoyageService voyageService,
+                     @NotNull CampStore camps, @NotNull VoyageService voyageService,
                      @NotNull Placement placement, @NotNull SiteOwners owners) {
         this.registry = registry;
         this.instances = instances;
-        this.crewService = crewService;
+        this.camps = camps;
         this.voyageService = voyageService;
         this.placement = placement;
         this.owners = owners;
     }
 
-    /** The course to a place, or empty when the player is there already or no ship can reach it now. */
+    /** The course to a place, or empty when the player is there already, clouds cover it or no ship can reach it now. */
     public @NotNull Optional<ShipDestination> courseTo(@NotNull Player player, @NotNull MapPlace place) {
-        if (standingOn(player).filter(place::equals).isPresent()) {
+        if (isClouded(player, place) || standingOn(player).filter(place::equals).isPresent()) {
             return Optional.empty();
         }
         if (place.getTier() > 0) {
@@ -73,6 +74,19 @@ public class ShipDestinations {
         return registry.get(Camps.SITE_ID).flatMap(site -> owners.keyFor(site, player));
     }
 
+    /** Whether clouds keep the player from a place, which they do until their clan has a Watchtower. */
+    public boolean isClouded(@NotNull Player player, @NotNull MapPlace place) {
+        return place.isClouded() && !hasWatchtower(player);
+    }
+
+    /** Whether the player's clan has a Watchtower, as far as this server has read. */
+    public boolean hasWatchtower(@NotNull Player player) {
+        return campOf(player)
+                .flatMap(camp -> camps.cached(camp.getOwnerId()))
+                .filter(camp -> camp.getHolding().hasBuilt(CampStructures.WATCHTOWER))
+                .isPresent();
+    }
+
     private @NotNull Optional<ShipDestination> island(@NotNull MapPlace tier) {
         final List<ShipDestination> islands = registry.all().stream()
                 .filter(site -> site.getTiers().contains(tier.getTier()) && hasRoom(site))
@@ -91,6 +105,6 @@ public class ShipDestinations {
 
     private @NotNull ShipDestination destination(@NotNull Site site, @NotNull SiteKey key,
                                                  @NotNull Component displayName) {
-        return new ShipDestination(site, key, displayName, crewService, voyageService, placement);
+        return new ShipDestination(site, key, displayName, voyageService, placement);
     }
 }

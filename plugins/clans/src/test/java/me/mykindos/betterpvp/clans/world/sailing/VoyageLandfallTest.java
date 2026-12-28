@@ -51,7 +51,7 @@ class VoyageLandfallTest {
 
         service = new VoyageService(ocean, mock(CrewService.class), sailors, mock(VoyageCues.class),
                 mock(SiteInstances.class));
-        voyage = new Voyage(new Crew(UUID.randomUUID(), "berth", "world", 4), destination, TransitTiming.DEFAULT,
+        voyage = new Voyage(new Crew(UUID.randomUUID(), "berth", "world", 4, "veloran"), destination, TransitTiming.DEFAULT,
                 OCEAN);
     }
 

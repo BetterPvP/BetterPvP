@@ -16,6 +16,7 @@ import me.mykindos.betterpvp.core.menu.dialog.screen.TextWrap;
 import me.mykindos.betterpvp.core.utilities.Resources;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeAll;
@@ -28,6 +29,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -88,6 +90,22 @@ class MapScreenFilesTest {
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
     }
 
+    private static Map<String, Object> state(String fan, boolean open, boolean lettered) {
+        final Map<String, Object> pins = new HashMap<>();
+        final Map<String, Object> tips = new HashMap<>();
+        for (MapPlace place : MapPlace.values()) {
+            pins.put(place.id(), crew(place.id(), open ? "" : "3"));
+            tips.put(place.id(), Component.text("Tip"));
+        }
+        return Map.of("fan", fan, "fan_name", "Name", "fan_rows", 3, "fan_crews", Collections.nCopies(WorldMap.FAN, crew(fan, "")),
+                "pins", pins, "tips", tips, "here", open ? "camp" : "", "has_camp", open, "watchtower", open, "lettered", lettered);
+    }
+
+    private static Map<String, Object> crew(String place, String count) {
+        return Map.of("place", place, "captain", "id", "ring", "ally", "count", count, "tip", Component.text("Tip"),
+                "head", Component.object(ObjectContents.playerHead("Captain")));
+    }
+
     private static String translated(String key, String language) {
         return PlainTextComponentSerializer.plainText().serialize(Translations.render(
                 Translations.component(key, Component.text(20), Component.text(20)), Locale.of(language)));
@@ -109,13 +127,14 @@ class MapScreenFilesTest {
         assertEquals(LETTERED.contains(language), lettered);
 
         for (String map : MAPS) {
-            for (String place : List.of("", "camp", "spawn", "veloran", "near", "far", "outer")) {
+            for (String fan : List.of("", "camp", "spawn", "veloran", "near", "far", "outer")) {
                 for (boolean open : List.of(true, false)) {
-                    screens.open(player, map, Map.of("place", place, "here", open ? "camp" : "", "has_camp", open,
-                            "watchtower", open, "lettered", lettered, "tier", 2, "name", "Name", "about", "About",
-                            "note", "Note", "open", open), Map.of());
+                    screens.open(player, map, state(fan, open, lettered), Map.of());
                     final String body = shown.getLast().getBody().toString();
-                    assertEquals(lettered, body.contains("betterpvp:map/") || body.contains("value=\"map/"), map + " " + place);
+                    assertEquals(lettered, body.contains("betterpvp:map/") || body.contains("value=\"map/"), map + " " + fan);
+                    // The head of every place's crew, and a full box beside them
+                    final int heads = body.split("ObjectComponentImpl", -1).length - 1;
+                    assertTrue(fan.isEmpty() ? heads == 6 : heads >= WorldMap.FAN, map + " " + fan + " draws " + heads);
                 }
             }
         }
@@ -136,8 +155,10 @@ class MapScreenFilesTest {
             final RenderContext context = mock(RenderContext.class);
             when(context.getCanvas()).thenReturn(canvas);
             when(context.getPlayer()).thenReturn(player);
-            when(context.text(any(TextSpec.class))).thenAnswer(call -> Component.text(
-                    translated(call.getArgument(0, TextSpec.class).getKey(), language)));
+            when(context.text(any(TextSpec.class))).thenAnswer(call -> {
+                final String key = call.getArgument(0, TextSpec.class).getKey();
+                return Component.text(key == null ? "Tip" : translated(key, language));
+            });
             new MapNameElement().render(name, context);
 
             final int left = ((Number) name.getProperties().get("left")).intValue();
@@ -156,8 +177,7 @@ class MapScreenFilesTest {
     @Test
     void capitalsStayInTheLettersTheFontsHave() {
         when(player.locale()).thenReturn(Locale.of("tr", "TR"));
-        screens.open(player, "clans:map_painted", Map.of("place", "", "here", "", "has_camp", false,
-                "watchtower", true, "lettered", true), Map.of());
+        screens.open(player, "clans:map_painted", state("", true, true), Map.of());
 
         assertFalse(shown.getLast().getBody().toString().contains("\u0130"));
     }
@@ -165,23 +185,13 @@ class MapScreenFilesTest {
     /** AC5 */
     @ParameterizedTest
     @ValueSource(strings = {"en", "es", "ar", "fr", "nl", "de", "pl", "ru", "zh", "ja", "ko", "ms"})
-    void cardsAndTitlesHoldTheirText(String language) {
+    void titlesAndLabelsHoldTheirText(String language) {
         final List<String> problems = new ArrayList<>();
         fits(problems, "clans.map.title", language, Resources.Font.UI_LARGE, 200, 1);
         fits(problems, "clans.map.title", language, Resources.Font.UI, 108, 1);
-        fits(problems, "clans.map.sail", language, Resources.Font.UI, 126, 1);
         // Wider and the switch reaches the Near Isles' name on the chart, or the rim on the painted map
         fits(problems, "clans.map.painted", language, Resources.Font.UI, 78, 1);
         fits(problems, "clans.map.chart", language, Resources.Font.UI, 86, 1);
-        for (String about : List.of("camp", "spawn", "veloran", "isles")) {
-            fits(problems, "clans.map." + about + ".about", language, Resources.Font.UI, 128, 4);
-        }
-        for (String note : List.of("crossing.exact", "crossing.range")) {
-            fits(problems, "clans.map." + note, language, Resources.Font.UI, 128, 1);
-        }
-        for (String note : List.of("here", "camp.none", "unreachable")) {
-            fits(problems, "clans.map." + note, language, Resources.Font.UI, 128, 3);
-        }
         for (MapPlace place : MapPlace.values()) {
             fits(problems, "clans.map." + place.id() + ".name", language, Resources.Font.UI, 108, 1);
         }

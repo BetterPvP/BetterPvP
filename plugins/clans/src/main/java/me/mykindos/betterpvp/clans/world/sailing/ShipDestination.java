@@ -1,14 +1,12 @@
 package me.mykindos.betterpvp.clans.world.sailing;
 
 import lombok.Getter;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.site.Party;
 import me.mykindos.betterpvp.core.world.site.Placement;
 import me.mykindos.betterpvp.core.world.site.Site;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.core.world.site.TransitTiming;
 import me.mykindos.betterpvp.core.world.site.crew.Crew;
-import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -16,7 +14,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -25,7 +22,7 @@ import java.util.concurrent.CompletableFuture;
  * One {@link Site} offered at a ship's helm as somewhere to travel to.
  * <p>
  * One class covers every kind of site, because which kind it is belongs to the site's own policy and nothing here has
- * to ask. Clicking it does not teleport the clicker. It starts a {@link Voyage} for their whole {@link Crew}, and the
+ * to ask. Sailing to it does not teleport the captain. It starts a {@link Voyage} for their whole {@link Crew}, and the
  * instance is only located once that voyage ends, which for an instanced site is what avoids holding an empty world
  * open for the length of the journey.
  */
@@ -36,17 +33,14 @@ public class ShipDestination implements Landfall {
     private final Site site;
     private final Component displayName;
 
-    private final CrewService crewService;
     private final VoyageService voyageService;
     private final Placement placement;
 
     public ShipDestination(@NotNull Site site, @NotNull SiteKey siteKey, @NotNull Component displayName,
-                           @NotNull CrewService crewService, @NotNull VoyageService voyageService,
-                           @NotNull Placement placement) {
+                           @NotNull VoyageService voyageService, @NotNull Placement placement) {
         this.site = site;
         this.siteKey = siteKey;
         this.displayName = displayName;
-        this.crewService = crewService;
         this.voyageService = voyageService;
         this.placement = placement;
     }
@@ -69,23 +63,9 @@ public class ShipDestination implements Landfall {
         return placement.isLocal(site);
     }
 
-    /**
-     * Starts the voyage. Only a captain reaches here, since the helm refuses anybody else before the map opens, and
-     * it is their whole crew that leaves rather than they alone.
-     */
-    public void select(@NotNull Player traveller) {
-        final Optional<Crew> crew = crewService.captainedBy(traveller.getUniqueId());
-        if (crew.isEmpty()) {
-            UtilMessage.message(traveller, "clans.prefix.ship", "clans.ship.not-captain");
-            return;
-        }
-        // A map left open, or opened late, is still there once the ship has left
-        if (crew.get().isSailing()) {
-            UtilMessage.message(traveller, "clans.prefix.ship", "clans.ship.already-sailing");
-            return;
-        }
-
-        voyageService.begin(crew.get(), this);
+    /** Starts the voyage for a whole crew. */
+    public void sail(@NotNull Crew crew) {
+        voyageService.begin(crew, this);
     }
 
     /**

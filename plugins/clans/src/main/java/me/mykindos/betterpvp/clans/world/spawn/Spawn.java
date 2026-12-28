@@ -5,14 +5,12 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
-import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSites;
 import me.mykindos.betterpvp.clans.world.model.Dock;
-import me.mykindos.betterpvp.clans.world.ship.ShipInteractions;
-import me.mykindos.betterpvp.clans.world.ship.ShipService;
+import me.mykindos.betterpvp.clans.world.navigation.Navigators;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.world.datapoint.RegionIndex;
 import me.mykindos.betterpvp.core.world.zone.GlobalBounds;
@@ -38,21 +36,17 @@ public class Spawn implements WorldContent {
     public static final String SITE_ID = "spawn";
 
     private final ClientManager clientManager;
-    private final ClansSceneObjectFactory clansSceneFactory;
-    private final Provider<ShipService> shipService;
-    private final Provider<ShipInteractions> shipInteractions;
+    private final Provider<Navigators> navigators;
     private final WorldContentService contentService;
     private final Clans clans;
     private final WorldSites sites;
 
     @Inject
     Spawn(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
-          @NotNull ClientManager clientManager, @NotNull ClansSceneObjectFactory clansSceneFactory,
-          @NotNull Provider<ShipService> shipService, @NotNull Provider<ShipInteractions> shipInteractions) {
+          @NotNull ClientManager clientManager,
+          @NotNull Provider<Navigators> navigators) {
         this.clientManager = clientManager;
-        this.clansSceneFactory = clansSceneFactory;
-        this.shipService = shipService;
-        this.shipInteractions = shipInteractions;
+        this.navigators = navigators;
         this.contentService = contentService;
         this.clans = clans;
         this.sites = sites;
@@ -67,7 +61,7 @@ public class Spawn implements WorldContent {
         contentService.register(clans, new WorldContentBinding(sites.selector(SITE_ID), () -> List.of(this)));
         // By itself, so Spawn is safe before its navigators have their models
         contentService.register(clans, new WorldContentBinding(sites.selector(SITE_ID),
-                () -> List.of(new Dock(clientManager, clansSceneFactory, shipService, shipInteractions))).withRequiresModels(true));
+                () -> List.of(new Dock(clientManager, navigators))).withRequiresModels(true));
     }
 
     @Override

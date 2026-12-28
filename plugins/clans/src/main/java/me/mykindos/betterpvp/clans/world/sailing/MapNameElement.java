@@ -24,7 +24,7 @@ import java.util.Map;
 /**
  * {@code clans:map_name}: a place's name in the map's own lettering, spaced out and in capitals. Properties:
  * <ul>
- *   <li>{@code place}: the place's id, which also names its translation and is what a click selects</li>
+ *   <li>{@code place}: the place's id, which also names its translation and where a click sails</li>
  *   <li>{@code lettering}: {@code painted}, {@code painted_large}, {@code chart} or {@code chart_large}</li>
  *   <li>{@code lines}: the {@code [middle, top]} of each line. A name of several words puts one on each line, and the
  *   last line takes what is left</li>
@@ -79,7 +79,8 @@ class MapNameElement implements ElementType {
                 .serialize(context.text(TextSpec.key("clans.map." + place + ".name")))
                 // Not in the player's own locale, as a Turkish capital i is a letter the fonts lack
                 .toUpperCase(Locale.ROOT);
-        final DialogClick click = context.click(new ActionSpec.Call("select", Map.of("place", place)));
+        final Component tip = context.text(TextSpec.of("{tips." + place + "}"));
+        final DialogClick click = context.click(new ActionSpec.Call("sail", Map.of("place", place)));
 
         final String[] words = name.split(" ", lines.size());
         for (int index = 0; index < words.length; index++) {
@@ -93,7 +94,7 @@ class MapNameElement implements ElementType {
             final CanvasElement placed = context.getCanvas().place(context.getOriginX() + x - GLOW_BEFORE,
                     context.getOriginY() + number(line.get(1)), lettering.write(words[index], gap),
                     width + GLOW_BEFORE + GLOW_AFTER + 1, LINE);
-            placed.onClick(click);
+            placed.tooltip(tip).onClick(click);
         }
     }
 

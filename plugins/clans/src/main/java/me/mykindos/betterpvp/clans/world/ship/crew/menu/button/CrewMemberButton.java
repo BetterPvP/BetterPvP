@@ -24,7 +24,7 @@ import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Somebody already aboard, shown in the top band. Clicking puts them off the ship.
+ * Somebody already aboard, shown on the roster. Clicking puts them off the ship.
  * <p>
  * The captain's own head is shown but is not a button — a captain leaves by walking off, and offering "remove" on
  * yourself would read as a way to disband that silently strands everyone else.

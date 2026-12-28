@@ -65,6 +65,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 | `CLUSTER` | `bpvp` | The k3d cluster name |
 | `TARGET` | `k3d` | `k3s` for the production cluster, see [NODES.md](NODES.md) |
 | `OBSERVABILITY` | `1` | `0` to leave out Prometheus, Grafana, Loki, Alloy and Headlamp, which take about 2 GB |
+| `ALERTS_WEBHOOK` | | The address of a Discord webhook, which turns on [alerts](#alerts). Given but empty turns them off |
 | `POSTGRES` | `cluster` | `managed` to use a managed Postgres instead of the one in the cluster, see below |
 | `ROLLOUT` | `instant` | `approved` for production: a roll-out waits for someone to press Sync in Argo CD, see below |
 
@@ -252,7 +253,7 @@ Each server's name (`core.info.server`) is its GameServer's name, which Placemen
 
 ## Observability
 
-Everything here runs in the `monitoring` namespace unless `OBSERVABILITY=0`. Metrics are kept for 7 days and logs for 7 days, both only until their pod restarts.
+Everything here runs in the `monitoring` namespace unless `OBSERVABILITY=0`. Metrics and logs are kept for 7 days, each on a 20 GB volume that outlives its pod. Past 16 GB, Prometheus drops its oldest metrics sooner.
 
 Every Paper server serves its metrics on port 9464 (`core.metrics.enabled` and `core.metrics.port`), and every service on `METRICS_PORT` (9464). Prometheus finds them through the PodMonitors in `network/templates/monitoring/podmonitors.yaml`. Alloy sends every pod's log to Loki.
 
@@ -269,7 +270,30 @@ Server metrics carry `server` (the label, such as `camp-1`) and `role`. Service 
 
 Grafana has the dashboard `BetterPvP network` from `network/files/dashboards`. A new dashboard JSON in that folder rolls out like any other change. Headlamp shows the whole cluster.
 
-`OBSERVABILITY=0 deploy/up.sh` removes it all from a running cluster.
+`OBSERVABILITY=0 deploy/up.sh` removes it all from a running cluster except the two volumes. `kubectl -n monitoring delete pvc --all` deletes those with their history.
+
+### Alerts
+
+Alerts go to a Discord channel through a webhook, and are off until a box has one. In Discord, open the channel's settings, then Integrations, Webhooks, New Webhook and Copy Webhook URL. Then run this once for the box:
+
+```bash
+ALERTS_WEBHOOK=<webhook url> deploy/up.sh
+```
+
+`up.sh` keeps the address in the secret `monitoring/alerts-webhook`. Whoever has it can post in the channel, so save it with the team's secrets and never put it in git. `ALERTS_WEBHOOK= deploy/up.sh` turns alerts off again and deletes the secret. Leave them off on a box where servers are stopped by hand.
+
+| Alert | Sent when |
+|---|---|
+| Server not answering | A server runs but its metrics have not answered for 5 minutes |
+| No server up | A role or the proxies should have a server and have had none for 5 minutes |
+| Server crashed | A server exited or hung without saying that it stops |
+| Service down | One of our services has been down for 5 minutes |
+| Server slow | A server needs more than 50 ms per tick for 5 minutes, which is under 20 ticks per second |
+| Server low on memory | More than 85% of a server's heap is still in use after garbage collection, for 10 minutes |
+
+A server that drains and stops, a role scaled to zero and a roll-out send nothing. Deleting a server's pod by hand, or draining its node, counts as a crash. A message is repeated every 4 hours while the problem lasts, and another says when it is over. The rules are in `values/alerts.yaml`.
+
+They run inside the cluster, so nothing is sent when the whole cluster or its network is down.
 
 ## Web UIs
 

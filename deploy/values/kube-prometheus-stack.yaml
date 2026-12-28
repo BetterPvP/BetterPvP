@@ -2,6 +2,15 @@
 prometheus:
   prometheusSpec:
     retention: 7d
+    # The oldest metrics go first when they reach this. k3d's volumes do not enforce their size.
+    retentionSize: 16GB
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 20Gi
     # Read every PodMonitor, ServiceMonitor and rule in the cluster, not only the ones from this release.
     podMonitorSelectorNilUsesHelmValues: false
     serviceMonitorSelectorNilUsesHelmValues: false

@@ -1,4 +1,4 @@
-# One Loki process that keeps logs on its own disk for 7 days.
+# One Loki process that keeps logs on its own volume for 7 days.
 deploymentMode: SingleBinary
 loki:
   auth_enabled: false
@@ -22,16 +22,12 @@ loki:
     delete_request_store: filesystem
 singleBinary:
   replicas: 1
-  # The logs live until the pod moves, so nothing ties Loki to one node.
   persistence:
-    enabled: false
-  # Without persistence the chart mounts nothing at Loki's data path, and the root filesystem is read-only.
-  extraVolumes:
-    - name: data
-      emptyDir: {}
-  extraVolumeMounts:
-    - name: data
-      mountPath: /var/loki
+    enabled: true
+    size: 20Gi
+    # The chart would delete the logs together with the StatefulSet.
+    whenScaled: Retain
+    whenDeleted: Retain
   resources:
     requests:
       memory: 256Mi

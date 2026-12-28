@@ -1,0 +1,108 @@
+# Alerts to a Discord channel, on top of kube-prometheus-stack.yaml. Only a box with a webhook uses this file, see
+# ALERTS_WEBHOOK in deploy/README.md.
+alertmanager:
+  alertmanagerSpec:
+    # Mounted at /etc/alertmanager/secrets/alerts-webhook. up.sh makes it.
+    secrets: [alerts-webhook]
+  config:
+    route:
+      group_by: [alertname]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      # The chart brings over a hundred rules of its own. They show in Grafana and are not sent.
+      receiver: "null"
+      routes:
+        - receiver: discord
+          matchers: ['notify = "discord"']
+    receivers:
+      - name: "null"
+      - name: discord
+        discord_configs:
+          - webhook_url_file: /etc/alertmanager/secrets/alerts-webhook/url
+            title: '{{ if eq .Status "resolved" }}Over: {{ end }}{{ .CommonAnnotations.title }}'
+            message: |-
+              {{ if eq .Status "resolved" }}{{ range .Alerts.Resolved }}{{ .Annotations.summary }}
+              {{ end }}{{ else }}{{ range .Alerts.Firing }}{{ .Annotations.summary }}
+              {{ end }}{{ end }}
+
+prometheus:
+  # Agones counts the servers of each fleet, and says whether one stopped on purpose.
+  additionalPodMonitors:
+    - name: agones-controller
+      namespaceSelector:
+        matchNames: [agones-system]
+      selector:
+        matchLabels:
+          agones.dev/role: controller
+      podMetricsEndpoints:
+        - port: http
+          path: /metrics
+
+# Each rule waits long enough to leave out a server that starts, which takes about 90 seconds, or stops, which takes up
+# to 3 minutes. One that stopped on purpose is gone by then, and one that never runs has no target.
+additionalPrometheusRulesMap:
+  betterpvp:
+    groups:
+      - name: betterpvp
+        rules:
+          - alert: ServerDown
+            expr: up{job="monitoring/bpvp-servers"} == 0
+            for: 5m
+            labels: {notify: discord}
+            annotations:
+              title: Server not answering
+              summary: "{{ $labels.pod }} is running but has not answered for 5 minutes."
+          - alert: RoleDown
+            # Agones wants servers in the fleet, so nobody scaled it to zero, and none of them is up.
+            expr: |-
+              sum by (name) (agones_fleets_replicas_count{exported_namespace="bpvp", type="desired"}) > 0
+              unless sum by (name) (agones_fleets_replicas_count{exported_namespace="bpvp", type=~"ready|allocated"}) > 0
+            for: 5m
+            labels: {notify: discord}
+            annotations:
+              title: No server up
+              summary: "There has been no {{ $labels.name }} server for 5 minutes."
+          - alert: ServerCrashed
+            # Agones calls a server Unhealthy when it exits or hangs without having said that it stops. Its count of them
+            # starts with the first one, which increase() does not see, so a count that was not there 10 minutes ago is
+            # new too, if Agones was being read by then. Proxies are left out, since a restart by hand deletes their
+            # pods, which counts too.
+            expr: |-
+              sum by (fleet_name) (
+                increase(agones_gameservers_total{exported_namespace="bpvp", fleet_name!="proxy", type="Unhealthy"}[10m]) > 0
+                or agones_gameservers_total{exported_namespace="bpvp", fleet_name!="proxy", type="Unhealthy"}
+                  unless agones_gameservers_total{exported_namespace="bpvp", fleet_name!="proxy", type="Unhealthy"} offset 10m
+                  and on (pod) up{job="monitoring/agones-controller"} offset 10m == 1
+              )
+            labels: {notify: discord}
+            annotations:
+              title: Server crashed
+              summary: "A {{ $labels.fleet_name }} server crashed or hung in the last 10 minutes. Agones replaces it."
+          - alert: ServiceDown
+            expr: |-
+              kube_deployment_spec_replicas{namespace="bpvp"} > 0
+              unless on (deployment) kube_deployment_status_replicas_available{namespace="bpvp"} > 0
+            for: 5m
+            labels: {notify: discord}
+            annotations:
+              title: Service down
+              summary: "{{ $labels.deployment }} has been down for 5 minutes."
+          - alert: ServerSlow
+            # 50 milliseconds per tick is the most that still gives 20 ticks per second.
+            expr: bpvp_server_mspt > 50
+            for: 5m
+            labels: {notify: discord}
+            annotations:
+              title: Server slow
+              summary: "{{ $labels.server }} ({{ $labels.pod }}) needs {{ $value | printf \"%.0f\" }} ms per tick. Over 50 is lag."
+          - alert: ServerLowOnMemory
+            # Placement sends a server nobody new above 90%. A dungeon server with players has been measured at 81%.
+            expr: |-
+              bpvp_server_heap_post_gc_bytes
+              / on (pod) group_left () sum by (pod) (jvm_memory_max_bytes{job="monitoring/bpvp-servers", area="heap"} > 0) > 0.85
+            for: 10m
+            labels: {notify: discord}
+            annotations:
+              title: Server low on memory
+              summary: "{{ $labels.server }} ({{ $labels.pod }}) uses {{ $value | humanizePercentage }} of its memory."

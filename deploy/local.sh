@@ -73,6 +73,8 @@ up() {
       --k3s-arg "--kubelet-arg=eviction-hard=memory.available<1Gi@server:0" \
       --kubeconfig-switch-context=false --wait >/dev/null
   fi
+  # The API answers a little after the cluster has started
+  for _ in $(seq 60); do kubectl --context "$context" get nodes >/dev/null 2>&1 && break; sleep 1; done
   kubectl --context "$context" label nodes --all --overwrite betterpvp.net/core=true betterpvp.net/game=true >/dev/null
   put namespace bpvp
   put namespace shulker-system

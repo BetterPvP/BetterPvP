@@ -15,6 +15,7 @@ import java.security.KeyStore;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.time.Duration;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Executors;
 
@@ -44,7 +45,7 @@ public final class FilesServiceApplication {
                 Integer.parseInt(env("FILES_PORT", "8080")));
         final HttpServer server = HttpServer.create(address, 0);
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
-        new FilesPage(api::pods, new PodFiles(api), Set.of(env("FILES_HOSTS", "localhost").split(","))).register(server);
+        new FilesPage(api::pods, new PodFiles(api), Set.copyOf(List.of(env("FILES_HOSTS", "localhost").split(" *, *")))).register(server);
         server.start();
         Runtime.getRuntime().addShutdownHook(new Thread(() -> server.stop(1)));
         LOG.log(System.Logger.Level.INFO, "Files service is on " + address);

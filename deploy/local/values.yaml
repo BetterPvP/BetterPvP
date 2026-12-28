@@ -1,0 +1,16 @@
+# The network on one PC, given to deploy/network over its own values. deploy/local.sh use <commit> writes a box's own
+# choice of images to my-values.yaml, which git ignores.
+monitoring: false
+proxyReplicas: 1
+publicAddress: ""
+# Friends join through one forward and share its address, so Velocity's limit of one login every 3 seconds is off
+loginRatelimit: "0"
+services: [placement-service, clans-service, ledger-service, sessions-service]
+
+# No fleet keeps a spare. Placement starts a server when a player needs one, and idle.yaml stops it once it is empty.
+onDemand: true
+fleets:
+  spawn: {replicas: 0, buffer: null}
+  resource: {replicas: 0}
+  camp: {replicas: 0, buffer: null}
+  dungeon: {replicas: 0, buffer: null}

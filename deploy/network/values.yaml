@@ -27,6 +27,10 @@ server:
 # The role fleets that run. Every role in fleets keeps its template, so a role can come back at once.
 roles: [spawn, resource, camp, dungeon, event, build]
 
+# Every role starts from no servers, and Placement starts one when a player needs it. For deploy/local, whose fleets have
+# no buffer.
+onDemand: false
+
 # The most servers any role's autoscaler may run, for a machine that cannot hold the spares. 0 is no cap.
 bufferMax: 0
 # Velocity proxies behind the load balancer.
@@ -34,6 +38,8 @@ proxyReplicas: 2
 # Where players join, as host or host:port with 25565 the default port. An outdated proxy transfers its players here
 # instead of disconnecting them. Empty disconnects them with a message to reconnect. PUBLIC_ADDRESS in up.sh changes it.
 publicAddress: betterpvp.net
+# Milliseconds between two logins from one address. Empty keeps Velocity's own limit, and "0" turns it off.
+loginRatelimit: ""
 
 # replicas is how many servers a new fleet starts with. A running fleet keeps what its autoscaler, Placement or
 # `kubectl scale` gave it. counters are the capacities core reports, config is added to BPVP_CONFIG_SET.

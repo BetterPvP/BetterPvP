@@ -61,4 +61,24 @@ class PlacementDeploymentTest {
         assertFalse(kept.isEmpty(), "no sites were read from sites.yml");
         kept.forEach((id, role) -> assertEquals(placed.get(id), role, "the role of site " + id));
     }
+
+    @Test
+    void theLocalNetworkCanStartEveryFleetFromNothing() throws Exception {
+        final Map<String, Boolean> startsFromNothing = new HashMap<>();
+        String fleet = null;
+        for (String line : Files.readAllLines(CONFIG)) {
+            if (line.startsWith("[")) {
+                fleet = line.startsWith("[fleets.") ? line.strip() : null;
+                if (fleet != null) {
+                    startsFromNothing.put(fleet, false);
+                }
+            } else if (fleet != null && line.strip().equals("scale_from_zero = true")) {
+                startsFromNothing.put(fleet, true);
+            }
+        }
+
+        assertFalse(startsFromNothing.isEmpty(), "no fleets were read from placement-service.toml");
+        startsFromNothing.forEach((name, starts) -> assertTrue(starts,
+                name + " has no scale_from_zero for onDemand, so deploy/local can never start it"));
+    }
 }

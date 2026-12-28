@@ -19,7 +19,7 @@ import java.util.function.BiFunction;
  *   <li>{@code pressed:<style>:<w>x<h>} the style's pressed art</li>
  *   <li>{@code hover:<style>:<w>x<h>:<canvas width>:<x>:<y>:<body height>} hover art pinned at a canvas spot</li>
  *   <li>{@code sprite:<name>:<w>x<h>} and {@code anim:<name>:<w>x<h>:<frames>:<fps>} sprites, or
- *   {@code frames:<name>:<w>x<h>:<frames>:<fps>} for a strip taller than {@link #MAX_GLYPH}, one glyph per frame. A name is a path under
+ *   {@code frames:<name>:<w>x<h>:<frames>:<fps>} for one glyph per frame. A name is a path under
  *   {@code textures/gui/icons/}, or under {@code textures/} when the icons folder has no such file</li>
  * </ul>
  * Art wider than {@link #MAX_GLYPH} splits into equal glyphs keyed {@code <key>#<part>}. Every glyph of a namespace,
@@ -60,12 +60,14 @@ public final class ScreenAssets {
         return 9 * ((Math.max(9, canvasHeight) + 8) / 9) + 8;
     }
 
-    public static String sprite(String name, int width, int height, int frames, int fps) {
+    /** @param mouse whether the sprite has a hover, tooltip or click */
+    public static String sprite(String name, int width, int height, int frames, int fps, boolean mouse) {
         if (frames <= 1) {
             return "sprite:" + name + ":" + width + "x" + height;
         }
-        // A strip taller than one glyph can hold draws each frame as its own glyph instead.
-        return (height * frames > MAX_GLYPH ? "frames:" : "anim:") + name + ":" + width + "x" + height + ":" + frames + ":" + fps;
+        // Each frame is its own glyph where the strip is taller than one glyph can hold, and where the sprite takes the
+        // mouse, which the client would let it do over the height of the whole strip.
+        return (mouse || height * frames > MAX_GLYPH ? "frames:" : "anim:") + name + ":" + width + "x" + height + ":" + frames + ":" + fps;
     }
 
     /** Whether an asset draws each frame as its own glyph, all at one spot. */
@@ -224,7 +226,7 @@ public final class ScreenAssets {
                 case Node.Icon icon -> {
                     // A sprite named by a binding, such as skills/{skill.icon}, takes its art from an asset file.
                     if (!isTemplate(icon.getSprite())) {
-                        assets.add(sprite(icon.getSprite(), icon.getWidth(), icon.getHeight(), icon.getFrames(), icon.getFps()));
+                        assets.add(sprite(icon.getSprite(), icon.getWidth(), icon.getHeight(), icon.getFrames(), icon.getFps(), icon.takesMouse()));
                     }
                     if (icon.getHover() != null) {
                         assets.add(hover(icon.getHover(), icon.getWidth(), icon.getHeight(), screen.getCanvasWidth(),

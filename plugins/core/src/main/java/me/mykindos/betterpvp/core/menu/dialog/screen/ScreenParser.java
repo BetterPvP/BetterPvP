@@ -200,6 +200,7 @@ public final class ScreenParser {
                         .component(json.get("use").getAsString())
                         .x(integer(json, "x")).y(integer(json, "y"))
                         .with(with)
+                        .outside(action(json.get("on_click_outside")))
                         .build();
             }
             if (json.has("custom")) {

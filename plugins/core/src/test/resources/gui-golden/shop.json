@@ -41,6 +41,7 @@
           }
         ],
         "perks": [
+          { "icon": "coin_spin", "x": 84, "y": 24, "width": 16, "height": 16, "frames": 8, "fps": 10 },
           { "icon": "coin_spin", "x": 84, "y": 24, "width": 16, "height": 16, "frames": 8, "fps": 10, "hover": "rim" }
         ]
       }

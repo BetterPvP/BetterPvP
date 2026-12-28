@@ -32,19 +32,6 @@
         }
       ]
     },
-    "veloran_covered": {
-      "elements": [
-        {
-          "button": "map_painted_veloran",
-          "x": 222,
-          "y": 48,
-          "width": 186,
-          "height": 178,
-          "tooltip": "{tips.veloran}",
-          "on_click": {"call": "sail", "args": {"place": "veloran"}}
-        }
-      ]
-    },
     "veloran_name": {
       "elements": [
         {
@@ -394,7 +381,7 @@
           "children": [{"use": "map_crew", "with": {"crew": "{crew}"}}]
         },
         {"text": "{fan_name}", "x": 8, "y": 12, "width": 128, "align": "center", "style": "armoury_name"},
-        {"button": "map_painted_card", "width": 144, "height": 51, "on_click": {"set": {}}}
+        {"button": "map_painted_card", "width": 144, "height": 51}
       ]
     },
     "crews_2": {
@@ -407,7 +394,7 @@
           "children": [{"use": "map_crew", "with": {"crew": "{crew}"}}]
         },
         {"text": "{fan_name}", "x": 8, "y": 12, "width": 128, "align": "center", "style": "armoury_name"},
-        {"button": "map_painted_card", "width": 144, "height": 69, "on_click": {"set": {}}}
+        {"button": "map_painted_card", "width": 144, "height": 69}
       ]
     },
     "crews_3": {
@@ -420,7 +407,7 @@
           "children": [{"use": "map_crew", "with": {"crew": "{crew}"}}]
         },
         {"text": "{fan_name}", "x": 8, "y": 12, "width": 128, "align": "center", "style": "armoury_name"},
-        {"button": "map_painted_card", "width": 144, "height": 87, "on_click": {"set": {}}}
+        {"button": "map_painted_card", "width": 144, "height": 87}
       ]
     }
   },
@@ -434,7 +421,11 @@
         "veloran": [
           {
             "switch": "{fan_rows}",
-            "cases": {"1": [{"use": "crews_1", "x": 260, "y": 63}], "2": [{"use": "crews_2", "x": 260, "y": 54}], "3": [{"use": "crews_3", "x": 260, "y": 54}]}
+            "cases": {
+              "1": [{"use": "crews_1", "x": 260, "y": 63, "on_click_outside": {"set": {"fan": ""}}}],
+              "2": [{"use": "crews_2", "x": 260, "y": 54, "on_click_outside": {"set": {"fan": ""}}}],
+              "3": [{"use": "crews_3", "x": 260, "y": 54, "on_click_outside": {"set": {"fan": ""}}}]
+            }
           },
           {"use": "veloran_pin"},
           {"use": "near_pin"},
@@ -453,14 +444,22 @@
           {"use": "far_name"},
           {"use": "outer_land"},
           {"use": "outer_name"},
-          {"use": "veloran_covered"},
+          {"use": "veloran_land"},
           {"use": "veloran_name"}
         ],
         "near": [
           {
             "when": "{fan_rows == 1}",
-            "then": [{"use": "crews_1", "x": 26, "y": 90}, {"use": "outer_pin"}],
-            "else": [{"switch": "{fan_rows}", "cases": {"2": [{"use": "crews_2", "x": 26, "y": 72}], "3": [{"use": "crews_3", "x": 55, "y": 63}]}}]
+            "then": [{"use": "crews_1", "x": 26, "y": 90, "on_click_outside": {"set": {"fan": ""}}}, {"use": "outer_pin"}],
+            "else": [
+              {
+                "switch": "{fan_rows}",
+                "cases": {
+                  "2": [{"use": "crews_2", "x": 26, "y": 72, "on_click_outside": {"set": {"fan": ""}}}],
+                  "3": [{"use": "crews_3", "x": 55, "y": 63, "on_click_outside": {"set": {"fan": ""}}}]
+                }
+              }
+            ]
           },
           {"use": "veloran_pin"},
           {"use": "near_pin"},
@@ -481,7 +480,11 @@
         "far": [
           {
             "switch": "{fan_rows}",
-            "cases": {"1": [{"use": "crews_1", "x": 227, "y": 90}], "2": [{"use": "crews_2", "x": 227, "y": 81}], "3": [{"use": "crews_3", "x": 227, "y": 63}]}
+            "cases": {
+              "1": [{"use": "crews_1", "x": 227, "y": 90, "on_click_outside": {"set": {"fan": ""}}}],
+              "2": [{"use": "crews_2", "x": 227, "y": 81, "on_click_outside": {"set": {"fan": ""}}}],
+              "3": [{"use": "crews_3", "x": 227, "y": 63, "on_click_outside": {"set": {"fan": ""}}}]
+            }
           },
           {"use": "veloran_pin"},
           {"use": "near_pin"},
@@ -500,14 +503,22 @@
           {"use": "far_name"},
           {"use": "outer_land"},
           {"use": "outer_name"},
-          {"use": "veloran_covered"},
+          {"use": "veloran_land"},
           {"use": "veloran_name"}
         ],
         "outer": [
           {
             "when": "{fan_rows == 1}",
-            "then": [{"use": "crews_1", "x": 26, "y": 72}, {"use": "near_land"}, {"use": "near_pin"}],
-            "else": [{"switch": "{fan_rows}", "cases": {"2": [{"use": "crews_2", "x": 26, "y": 63}], "3": [{"use": "crews_3", "x": 26, "y": 63}]}}]
+            "then": [{"use": "crews_1", "x": 26, "y": 72, "on_click_outside": {"set": {"fan": ""}}}, {"use": "near_land"}, {"use": "near_pin"}],
+            "else": [
+              {
+                "switch": "{fan_rows}",
+                "cases": {
+                  "2": [{"use": "crews_2", "x": 26, "y": 63, "on_click_outside": {"set": {"fan": ""}}}],
+                  "3": [{"use": "crews_3", "x": 26, "y": 63, "on_click_outside": {"set": {"fan": ""}}}]
+                }
+              }
+            ]
           },
           {"use": "veloran_pin"},
           {"use": "far_pin"},
@@ -528,8 +539,21 @@
         "camp": [
           {
             "when": "{fan_rows == 1}",
-            "then": [{"use": "crews_1", "x": 78, "y": 198}, {"use": "camp_land"}, {"use": "near_name"}, {"use": "spawn_pin"}],
-            "else": [{"switch": "{fan_rows}", "cases": {"2": [{"use": "crews_2", "x": 78, "y": 180}], "3": [{"use": "crews_3", "x": 78, "y": 162}]}}]
+            "then": [
+              {"use": "crews_1", "x": 78, "y": 198, "on_click_outside": {"set": {"fan": ""}}},
+              {"use": "camp_land"},
+              {"use": "near_name"},
+              {"use": "spawn_pin"}
+            ],
+            "else": [
+              {
+                "switch": "{fan_rows}",
+                "cases": {
+                  "2": [{"use": "crews_2", "x": 78, "y": 180, "on_click_outside": {"set": {"fan": ""}}}],
+                  "3": [{"use": "crews_3", "x": 78, "y": 162, "on_click_outside": {"set": {"fan": ""}}}]
+                }
+              }
+            ]
           },
           {"use": "veloran_pin"},
           {"use": "near_pin"},
@@ -548,8 +572,16 @@
         "spawn": [
           {
             "when": "{fan_rows == 1}",
-            "then": [{"use": "crews_1", "x": 224, "y": 189}, {"use": "veloran_name"}],
-            "else": [{"switch": "{fan_rows}", "cases": {"2": [{"use": "crews_2", "x": 224, "y": 180}], "3": [{"use": "crews_3", "x": 224, "y": 162}]}}]
+            "then": [{"use": "crews_1", "x": 224, "y": 189, "on_click_outside": {"set": {"fan": ""}}}, {"use": "veloran_name"}],
+            "else": [
+              {
+                "switch": "{fan_rows}",
+                "cases": {
+                  "2": [{"use": "crews_2", "x": 224, "y": 180, "on_click_outside": {"set": {"fan": ""}}}],
+                  "3": [{"use": "crews_3", "x": 224, "y": 162, "on_click_outside": {"set": {"fan": ""}}}]
+                }
+              }
+            ]
           },
           {"use": "veloran_pin"},
           {"use": "near_pin"},
@@ -567,7 +599,7 @@
           {"use": "far_name"},
           {"use": "outer_land"},
           {"use": "outer_name"},
-          {"use": "veloran_covered"}
+          {"use": "veloran_land"}
         ]
       },
       "default": [

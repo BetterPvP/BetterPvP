@@ -104,7 +104,7 @@ final class ScreenRenderer {
             case Node.Button button -> renderButton(button, context);
             case Node.Icon icon -> {
                 final String sprite = Expressions.text(context.evaluate(icon.getSprite()));
-                final String asset = ScreenAssets.sprite(sprite, icon.getWidth(), icon.getHeight(), icon.getFrames(), icon.getFps());
+                final String asset = ScreenAssets.sprite(sprite, icon.getWidth(), icon.getHeight(), icon.getFrames(), icon.getFps(), icon.takesMouse());
                 final Component hover = icon.getHover() == null ? null
                         : hover(icon.getHover(), icon.getX(), icon.getY(), icon.getWidth(), icon.getHeight(), context);
                 if (icon.getFrames() <= 1) {
@@ -147,7 +147,11 @@ final class ScreenRenderer {
                 }
                 final Map<String, Object> params = new HashMap<>();
                 use.getWith().forEach((name, template) -> params.put(name, context.evaluate(template)));
+                final int first = context.getCanvas().getElements().size();
                 renderAll(component.getElements(), context.offset(use.getX(), use.getY()).bind(params));
+                if (use.getOutside() != null) {
+                    context.getCanvas().modal(first, context.click(use.getOutside()));
+                }
             }
             case Node.Custom custom -> {
                 final ElementType type = context.registry().elementType(context.getScreen().getNamespace(), custom.getType());

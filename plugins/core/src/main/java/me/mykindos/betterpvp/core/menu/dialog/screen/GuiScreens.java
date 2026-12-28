@@ -221,7 +221,7 @@ public class GuiScreens implements Listener {
      * back to another sprite when, for example, a skill has no icon in the pack yet.
      */
     public boolean hasSprite(String namespace, String sprite, int width, int height) {
-        return declared.getOrDefault(namespace, Set.of()).contains(ScreenAssets.sprite(sprite, width, height, 0, 0));
+        return declared.getOrDefault(namespace, Set.of()).contains(ScreenAssets.sprite(sprite, width, height, 0, 0, false));
     }
 
     @Nullable
@@ -511,6 +511,7 @@ public class GuiScreens implements Listener {
                     walk(when.getOtherwise());
                 }
                 case Node.Use use -> {
+                    action(use.getOutside());
                     final ScreenDefinition.Component component = component(screen, use.getComponent());
                     if (component != null) {
                         walk(component.getElements());

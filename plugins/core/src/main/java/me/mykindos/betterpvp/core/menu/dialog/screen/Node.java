@@ -88,6 +88,10 @@ public sealed interface Node permits Node.Text, Node.Box, Node.Button, Node.Icon
         @Nullable String hover;
         @Nullable TextSpec tooltip;
         @Nullable ActionSpec onClick;
+
+        boolean takesMouse() {
+            return hover != null || tooltip != null || onClick != null;
+        }
     }
 
     /**
@@ -138,7 +142,10 @@ public sealed interface Node permits Node.Text, Node.Box, Node.Button, Node.Icon
         @Builder.Default List<Node> otherwise = List.of();
     }
 
-    /** Places a component's elements, offset by x and y, with its parameters bound. */
+    /**
+     * Places a component's elements, offset by x and y, with its parameters bound. With {@code outside} they are a card:
+     * nothing else on the canvas takes the mouse, and a click beside the card runs that action.
+     */
     @Value
     @Builder
     final class Use implements Node {
@@ -146,6 +153,7 @@ public sealed interface Node permits Node.Text, Node.Box, Node.Button, Node.Icon
         int x;
         int y;
         @Builder.Default Map<String, String> with = Map.of();
+        @Nullable ActionSpec outside;
     }
 
     /**

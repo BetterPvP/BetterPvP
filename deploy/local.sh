@@ -45,6 +45,10 @@ platform() {
   else
     set -- "$(sed 's/.*chart: \([^,}]*\).*/\1/' <<<"$line")" --repo "$repo" --version "$version"
   fi
+  # An install that was cut off, such as by a second press of a button, blocks every later one
+  if [[ $(helm status "$name" --kube-context "$context" -n "$namespace" 2>/dev/null) == *"STATUS: pending-install"* ]]; then
+    helm uninstall "$name" --kube-context "$context" -n "$namespace" >/dev/null
+  fi
   helm upgrade --install "$name" "$@" --kube-context "$context" -n "$namespace" --create-namespace "${files[@]}" --wait --timeout 10m >/dev/null
   echo "$name $version"
 }

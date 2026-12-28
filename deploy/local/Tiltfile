@@ -74,7 +74,7 @@ k8s_resource('files-service', new_name='files', **page(4477, 8080))
 if monitoring:
     k8s_attach('grafana', 'deployment/monitoring-grafana', namespace='monitoring', **page(3300, 3000))
     k8s_attach('headlamp', 'deployment/headlamp', namespace='monitoring', **page(4466, 4466))
-local_resource('monitoring', 'echo It is %s. Turning it on takes about 2 GB of memory' % ('on' if monitoring else 'off'),
+local_resource('monitoring', 'echo It is %s. Turning it on takes a few minutes and about 2 GB of memory' % ('on' if monitoring else 'off'),
                labels=['pages'])
 cmd_button('monitoring-switch', resource='monitoring', text='Turn off' if monitoring else 'Turn on',
            icon_name='power_settings_new', argv=['bash', 'local.sh', 'monitoring', 'off' if monitoring else 'on'], dir='..')

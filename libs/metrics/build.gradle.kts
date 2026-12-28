@@ -17,3 +17,11 @@ dependencies {
     testImplementation("org.mockito:mockito-core:5.23.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
+
+// The memory test reads the services' image and charts, so a change to either has to rerun it
+tasks.test {
+    inputs.file(rootProject.file("docker/service/Dockerfile"))
+        .withPropertyName("serviceImage").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootProject.file("deploy/network/templates/services"))
+        .withPropertyName("serviceCharts").withPathSensitivity(PathSensitivity.RELATIVE)
+}

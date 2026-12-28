@@ -8,11 +8,12 @@
 #   deploy/local.sh log <role> [n]    the last n lines of its newest server that are warnings or worse, 20 by default
 #   deploy/local.sh times <role>      how long its newest server took to start: Paper and each plugin, slowest first
 #   deploy/local.sh run <role> <command>   types a command into its console
+#   deploy/local.sh monitoring <on|off>    Grafana and Headlamp, which take about 2 GB
 #   deploy/local.sh use <commit>      runs the images CI built for a commit. ci goes back to the ones rolled out last
 # See deploy/README.md.
 set -euo pipefail
 cd "$(dirname "$0")"
-usage() { sed -n '3,11s/^#   //p' "$(basename "$0")" >&2; exit 1; }
+usage() { sed -n '3,12s/^#   //p' "$(basename "$0")" >&2; exit 1; }
 
 # A cluster of its own, so a box made by up.sh on the same PC is never touched
 cluster=bpvp-local
@@ -31,11 +32,12 @@ put() { k create "$@" --dry-run=client -o yaml | k apply -f - >/dev/null; }
 
 # The charts Argo CD keeps in sync on a box, at the same versions and with the same settings
 platform() {
-  local name=$1 namespace=$2 line repo version chart files=()
+  local name=$1 namespace=$2 line repo version chart settings files=()
   line=$(grep "^  $name: {" platform/values.yaml)
   repo=$(sed 's/.*repo: \([^,}]*\).*/\1/' <<<"$line")
   version=$(sed 's/.*version: \([^,}]*\).*/\1/' <<<"$line")
-  for file in "values/$name.yaml" "values/nodes/$name.yaml"; do [[ -f $file ]] && files+=(-f "$file"); done
+  settings=${name/#monitoring/kube-prometheus-stack}
+  for file in "values/$settings.yaml" "values/nodes/$settings.yaml"; do [[ -f $file ]] && files+=(-f "$file"); done
   if [[ $line == *path:* ]]; then
     chart=$(mktemp -d)
     git -c advice.detachedHead=false clone -q --depth 1 -b "$version" "$repo" "$chart"
@@ -55,6 +57,8 @@ up() {
   if k3d cluster list "$cluster" >/dev/null 2>&1; then
     k3d cluster start "$cluster" >/dev/null 2>&1
   else
+    # A new cluster has no monitoring yet, whatever the last one had
+    rm -f local/my-monitoring.yaml
     # What Docker has, less 1 GB, up to 14 GB. Pods are stopped before the node itself runs out
     local memory
     memory=$(( $(docker info --format '{{.MemTotal}}') / 1073741824 - 1 ))
@@ -149,6 +153,22 @@ case ${1:-} in
     server=$(running "$2")
     [[ -n $server ]] || { echo "no $2 server is running" >&2; exit 1; }
     { printf '%s\n' "${*:3}"; sleep 2; } | timeout 5 kubectl --context "$context" -n bpvp attach -i "$server" -c minecraft-server 2>/dev/null | tail -n 20 || true
+    ;;
+  monitoring)
+    # The charts have to be there before Tilt applies what uses them, and leave after it let go
+    if [[ ${2:-} == on ]]; then
+      put namespace monitoring
+      kubectl --context "$context" -n monitoring get secret grafana-admin >/dev/null 2>&1 ||
+        kubectl --context "$context" -n monitoring create secret generic grafana-admin --from-literal=admin-user=admin \
+          --from-literal=admin-password="$(head -c 24 /dev/urandom | base64 | tr -d '/+=')" >/dev/null
+      for chart in monitoring loki alloy headlamp; do platform "$chart" monitoring; done
+      echo 'monitoring: true' > local/my-monitoring.yaml
+    elif [[ ${2:-} == off ]]; then
+      rm -f local/my-monitoring.yaml
+      helm uninstall --kube-context "$context" -n monitoring --ignore-not-found headlamp alloy loki monitoring >/dev/null
+    else
+      usage
+    fi
     ;;
   use)
     if [[ ${2:-} == ci ]]; then

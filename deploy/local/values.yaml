@@ -5,7 +5,7 @@ proxyReplicas: 1
 publicAddress: ""
 # Friends join through one forward and share its address, so Velocity's limit of one login every 3 seconds is off
 loginRatelimit: "0"
-services: [placement-service, clans-service, ledger-service, sessions-service]
+services: [placement-service, clans-service, ledger-service, sessions-service, files-service]
 
 # No fleet keeps a spare. Placement starts a server when a player needs one, and idle.yaml stops it once it is empty.
 onDemand: true

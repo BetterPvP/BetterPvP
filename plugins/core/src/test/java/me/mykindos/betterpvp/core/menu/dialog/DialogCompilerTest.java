@@ -166,6 +166,28 @@ class DialogCompilerTest {
     }
 
     @Test
+    @DisplayName("where two tall clickable elements overlap, space on lower lines carries the click of the one placed first")
+    void spaceBelowOverlappingElementsGoesToTheFirst() {
+        final DialogCanvas canvas = new DialogCanvas(200);
+        canvas.art(100, 9, '\uE004', 60, 27).onClick((player, inputs) -> { });
+        canvas.art(40, 0, '\uE005', 100, 36).onClick((player, inputs) -> { });
+
+        final List<Component> children = DialogCompiler.body(canvas, index -> Key.key("betterpvp", "dialog/1/" + index)).children();
+        int line = 0;
+        final StringBuilder lowest = new StringBuilder();
+        for (Component child : children) {
+            if (isNewline(child)) {
+                line++;
+            } else if (line == 3 && child.clickEvent() != null) {
+                lowest.append(UtilFont.componentWidth(child)).append(child.clickEvent().payload().toString().contains("dialog/1/0") ? " first " : " second ");
+            }
+        }
+
+        // Art is one pixel wider than it was placed
+        assertEquals("60 second 61 first ", lowest.toString());
+    }
+
+    @Test
     @DisplayName("one line is as wide as art that reaches the right edge measures, so the client never wraps that art")
     void artAtTheRightEdgeHasALineAsWide() {
         final DialogCanvas canvas = new DialogCanvas(200, 18);

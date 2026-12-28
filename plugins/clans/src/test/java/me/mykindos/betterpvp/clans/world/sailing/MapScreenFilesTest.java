@@ -5,17 +5,21 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.dialog.CanvasElement;
 import me.mykindos.betterpvp.core.menu.dialog.CompiledDialog;
 import me.mykindos.betterpvp.core.menu.dialog.DialogCanvas;
+import me.mykindos.betterpvp.core.menu.dialog.DialogInputs;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSender;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
+import me.mykindos.betterpvp.core.menu.dialog.screen.ActionResult;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiRegistry;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.menu.dialog.screen.Node;
 import me.mykindos.betterpvp.core.menu.dialog.screen.RenderContext;
+import me.mykindos.betterpvp.core.menu.dialog.screen.ScreenDefinition;
 import me.mykindos.betterpvp.core.menu.dialog.screen.TextSpec;
 import me.mykindos.betterpvp.core.menu.dialog.screen.TextWrap;
 import me.mykindos.betterpvp.core.utilities.Resources;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
@@ -25,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.awt.Rectangle;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -56,7 +61,9 @@ class MapScreenFilesTest {
 
     private final List<CompiledDialog> shown = new ArrayList<>();
     private final Player player = mock(Player.class);
+    private DialogSessions sessions;
     private GuiScreens screens;
+    private int closed;
 
     @BeforeAll
     static void translations() {
@@ -68,7 +75,7 @@ class MapScreenFilesTest {
     void setUp() throws IOException {
         final GuiRegistry registry = new GuiRegistry();
         WorldMap.register(registry);
-        screens = new GuiScreens(registry, new DialogSessions(null, new DialogSender() {
+        sessions = new DialogSessions(null, new DialogSender() {
             @Override
             public void show(Player target, CompiledDialog dialog) {
                 shown.add(dialog);
@@ -76,8 +83,10 @@ class MapScreenFilesTest {
 
             @Override
             public void close(Player target) {
+                closed++;
             }
-        }, (ticks, task) -> { }));
+        }, (ticks, task) -> { });
+        screens = new GuiScreens(registry, sessions);
         final Map<String, String> files = new HashMap<>();
         for (String folder : List.of("gui", "translations")) {
             try (Stream<Path> paths = Files.walk(RESOURCES.resolve(folder))) {
@@ -132,7 +141,7 @@ class MapScreenFilesTest {
                     screens.open(player, map, state(fan, open, lettered), Map.of());
                     final String body = shown.getLast().getBody().toString();
                     assertEquals(lettered, body.contains("betterpvp:map/") || body.contains("value=\"map/"), map + " " + fan);
-                    // The head of every place's crew, and a full box beside them
+                    // The head of every place's crew, or a full box, which can hide other places
                     final int heads = body.split("ObjectComponentImpl", -1).length - 1;
                     assertTrue(fan.isEmpty() ? heads == 6 : heads >= WorldMap.FAN, map + " " + fan + " draws " + heads);
                 }
@@ -146,7 +155,7 @@ class MapScreenFilesTest {
     void letteredNamesFitTheirPlaces(String language) {
         when(player.locale()).thenReturn(Locale.of(language));
         final List<Node.Custom> names = new ArrayList<>();
-        MAPS.forEach(map -> collect(screens.definition(map).getElements(), names));
+        MAPS.forEach(map -> screens.definition(map).getComponents().values().forEach(component -> collect(component.getElements(), names)));
         assertEquals(2 * MapPlace.values().length, names.size());
 
         final List<String> problems = new ArrayList<>();
@@ -173,6 +182,68 @@ class MapScreenFilesTest {
         assertEquals(List.of(), problems);
     }
 
+    /** The client doesn't say where a click was, so the box with a place's crews stands beside the marker that opens it. */
+    @ParameterizedTest
+    @ValueSource(strings = {"clans:map_painted", "clans:map_chart"})
+    void theBoxOfAPlaceOpensBesideItsMarker(String map) {
+        final ScreenDefinition screen = screens.definition(map);
+        final Node.Switch fans = screen.getElements().stream().filter(Node.Switch.class::isInstance).map(Node.Switch.class::cast)
+                .findFirst().orElseThrow();
+        assertEquals(MapPlace.values().length, fans.getCases().size());
+        for (MapPlace place : MapPlace.values()) {
+            final Node.Use marker = uses(screen.getComponents().get(place.id() + "_pin").getElements(), "map_crews").getFirst();
+            final Rectangle clicked = new Rectangle(marker.getX(), marker.getY(), 28, 16);
+            assertFalse(uses(fans.getCases().get(place.id()), place.id() + "_pin").isEmpty(), "the marker stays, to close its box");
+            for (int rows = 1; rows <= 3; rows++) {
+                final Node.Use box = uses(fans.getCases().get(place.id()), "crews_" + rows).getFirst();
+                final Node.Button card = screen.getComponents().get("crews_" + rows).getElements().stream()
+                        .filter(Node.Button.class::isInstance).map(Node.Button.class::cast).findFirst().orElseThrow();
+                final Rectangle shown = new Rectangle(box.getX(), box.getY(), card.getWidth(), card.getHeight());
+                final String what = map + " " + place + " with " + rows + " rows";
+                assertFalse(shown.intersects(clicked), what + " covers its marker");
+                clicked.grow(20, 20);
+                assertTrue(shown.intersects(clicked), what + " is far from its marker");
+                clicked.grow(-20, -20);
+                assertTrue(new Rectangle(screen.getCanvasWidth(), screen.getCanvasHeight()).contains(shown), what + " leaves the map");
+                assertEquals(0, (shown.y + ((Node.Repeat) screen.getComponents().get("crews_" + rows).getElements().getFirst()).getLayout().getY() + 2) % 9,
+                        what + ": a head can't be moved down within its line of text");
+            }
+        }
+    }
+
+    private static List<Node.Use> uses(List<Node> nodes, String component) {
+        return nodes.stream().flatMap(node -> switch (node) {
+            case Node.Use use -> use.getComponent().equals(component) ? Stream.of(use) : Stream.empty();
+            case Node.When when -> Stream.of(when.getThen(), when.getOtherwise()).flatMap(children -> uses(children, component).stream());
+            case Node.Switch choice -> choice.getCases().values().stream().flatMap(children -> uses(children, component).stream());
+            default -> Stream.empty();
+        }).toList();
+    }
+
+    /** The client's own OK does nothing, so both maps bring one that closes, next to the switch to the other map. */
+    @ParameterizedTest
+    @ValueSource(strings = {"clans:map_painted", "clans:map_chart"})
+    void theFooterSwitchesMapsAndCloses(String map) {
+        when(player.locale()).thenReturn(Locale.ENGLISH);
+        final List<String> switched = new ArrayList<>();
+        screens.open(player, map, state("", true, true), Map.of("switch", context -> {
+            switched.add(map);
+            return ActionResult.none();
+        }));
+
+        final CompiledDialog.Button other = shown.getLast().getButtons().getFirst();
+        assertEquals(1, shown.getLast().getButtons().size(), "a single button shares the footer with OK");
+        assertTrue(sessions.handle(player, other.getAction(), DialogInputs.EMPTY));
+        assertEquals(List.of(map), switched);
+        assertEquals(0, closed);
+
+        final CompiledDialog.Button ok = shown.getLast().getExit();
+        assertEquals("gui.ok", ((TranslatableComponent) ok.getLabel()).key(), "the client's own word");
+        assertTrue(sessions.handle(player, ok.getAction(), DialogInputs.EMPTY));
+        assertEquals(1, closed);
+        assertFalse(sessions.isOpen(player.getUniqueId()));
+    }
+
     /** A Turkish client gets the English names, whose i would become a letter the fonts lack. */
     @Test
     void capitalsStayInTheLettersTheFontsHave() {
@@ -189,9 +260,8 @@ class MapScreenFilesTest {
         final List<String> problems = new ArrayList<>();
         fits(problems, "clans.map.title", language, Resources.Font.UI_LARGE, 200, 1);
         fits(problems, "clans.map.title", language, Resources.Font.UI, 108, 1);
-        // Wider and the switch reaches the Near Isles' name on the chart, or the rim on the painted map
-        fits(problems, "clans.map.painted", language, Resources.Font.UI, 78, 1);
-        fits(problems, "clans.map.chart", language, Resources.Font.UI, 86, 1);
+        fits(problems, "clans.map.painted", language, Resources.Font.UI, 112, 1);
+        fits(problems, "clans.map.chart", language, Resources.Font.UI, 112, 1);
         for (MapPlace place : MapPlace.values()) {
             fits(problems, "clans.map." + place.id() + ".name", language, Resources.Font.UI, 108, 1);
         }

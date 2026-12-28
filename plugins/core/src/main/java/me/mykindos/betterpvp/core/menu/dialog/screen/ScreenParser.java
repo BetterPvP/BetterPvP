@@ -151,6 +151,7 @@ public final class ScreenParser {
                         .sprite(json.get("icon").getAsString())
                         .frames(integer(json, "frames"))
                         .fps(integer(json, "fps"))
+                        .hover(string(json, "hover", null))
                         .tooltip(json.has("tooltip") ? text(json.get("tooltip")) : null)
                         .onClick(action(json.get("on_click")))
                         .build();

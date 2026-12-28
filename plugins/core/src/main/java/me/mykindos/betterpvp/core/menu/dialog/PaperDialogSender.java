@@ -12,6 +12,7 @@ import io.papermc.paper.registry.data.dialog.type.DialogType;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -37,10 +38,17 @@ public class PaperDialogSender implements DialogSender {
                 .inputs(compiled.getFields().stream().map(PaperDialogSender::input).toList())
                 .build();
         final ActionButton exit = compiled.getExit() == null ? null : button(compiled.getExit());
-        final DialogType type = compiled.getButtons().isEmpty()
-                ? (exit == null ? DialogType.notice() : DialogType.notice(exit))
-                : DialogType.multiAction(compiled.getButtons().stream().map(PaperDialogSender::button).toList(), exit, compiled.getColumns());
-        player.showDialog(Dialog.create(factory -> factory.empty().base(base).type(type)));
+        player.showDialog(Dialog.create(factory -> factory.empty().base(base).type(type(compiled, exit))));
+    }
+
+    private static DialogType type(CompiledDialog compiled, @Nullable ActionButton exit) {
+        final List<ActionButton> buttons = compiled.getButtons().stream().map(PaperDialogSender::button).toList();
+        if (buttons.isEmpty()) {
+            return exit == null ? DialogType.notice() : DialogType.notice(exit);
+        }
+        // A lone button shares the footer with the exit. The exit comes second, since Escape runs the second one.
+        return buttons.size() == 1 && exit != null ? DialogType.confirmation(buttons.getFirst(), exit)
+                : DialogType.multiAction(buttons, exit, compiled.getColumns());
     }
 
     @Override

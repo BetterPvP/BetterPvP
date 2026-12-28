@@ -87,8 +87,9 @@ public class VoyageService implements Listener {
             return CompletableFuture.completedFuture(false);
         }
 
+        // Before the wait, so nobody joins, leaves or changes the course of a crew that is casting off
+        crewService.depart(crew);
         return ocean.claim().thenApply(water -> {
-            crewService.depart(crew);
             final Voyage voyage = new Voyage(crew, destination,
                     destination.timingFrom(originOf(crew)), water.getName());
             voyages.add(voyage);
@@ -114,6 +115,7 @@ public class VoyageService implements Listener {
             opening.remove(crew.getCaptain());
             log.error("Could not allocate a staging world for crew {}", crew.getCaptain(), throwable).submit();
             sailors.aboard(crew).forEach(cues::castOffFailed);
+            crewService.disband(crew);
             return false;
         });
     }

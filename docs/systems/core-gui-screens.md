@@ -71,7 +71,7 @@ player sees buttons sized to their own language, and the pack holds the art of e
 | `text` | text in a text style | `align` and `width` centre or right-align it. `"wrap": true` breaks it onto further lines within `width` (18 px apart for the large font, 9 otherwise), `max_lines` caps them. Lines end where the player's language allows it, so Japanese and Chinese wrap without spaces |
 | `box` | style art at a size | in `backdrop` it draws in the title, behind the canvas |
 | `button` | style art with a centred label | `selected`, `selected_style`, `label_style`, `selected_label_style`, `hover`, `selected_hover`, `pressed`, `tooltip`, `on_click` |
-| `icon` | a sprite, of any width | `frames` and `fps` loop it on the client, up to 254 px wide |
+| `icon` | a sprite, of any width | `frames` and `fps` loop it on the client, up to 254 px wide. Takes `hover`, `tooltip` and `on_click` |
 | `row`, `column`, `grid` | children in cells | `cell`, `gap`, `columns` |
 | `repeat` | children once per list entry | `max` copies at most, entry bound as `as` (default `item`) and `index` |
 | `switch` | the case a binding names | `default` when none matches |
@@ -81,6 +81,8 @@ player sees buttons sized to their own language, and the pack holds the art of e
 
 Fields (`text_field`, `toggle`, `slider`, `choice`) sit below the canvas and write their value into the state key they
 name. `label_style` gives a field's label a text style. `buttons` adds vanilla buttons in a grid, and `exit` is the footer button.
+A single button sits in the footer, left of the exit. A screen without either gets the client's own OK button, which does
+nothing here, so give every screen an `exit`.
 
 ## Bindings
 

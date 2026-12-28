@@ -3,7 +3,7 @@
 Places are core sites (`core/world/site/`). This package holds the navigators' map and the voyage between them.
 
 - `WorldMap` is the map a navigator opens: `gui/map_painted.json` or `gui/map_chart.json`, whichever the player used last
-  (the `NAVIGATION_MAP` client property, painted by default). The button in the corner switches and saves it.
+  (the `NAVIGATION_MAP` client property, painted by default). The button beside OK switches and saves it.
 - `MapPlace` is what a player can pick: Camps, Spawn, Veloran and three tiers of resource islands. A tier is one place
   on the map, and `ShipDestinations` picks one of its islands at random, among those with room. The `tiers` of a site
   in `sites.yml` say which tiers it belongs to. Tiers 2 and 3 are under clouds until the clan has a Watchtower, which
@@ -11,7 +11,9 @@ Places are core sites (`core/world/site/`). This package holds the navigators' m
 - A click on a place makes the player captain of a new crew on the navigator's ship, or changes the course of the crew
   they already gather there. Crews that are waiting stand on the
   map as their captain's head, and a click on one joins it. Several crews to one place share a numbered marker, which
-  opens a box with a head for each. The map is drawn again on each click, not while nobody touches it: the client
+  opens a box with a head for each. The ring of a crew that can be joined flashes softly. The box
+  opens beside its marker, at a spot the screen file gives each place, because the client doesn't tell the server where
+  the cursor is. The map is drawn again on each click, not while nobody touches it: the client
   doesn't tell the server that a dialog was closed, so drawing it unasked could open it again.
 - `MapNameElement` writes a place's name in the map's own lettering, inside the edges its element gives. A language
   that needs a letter the lettering lacks gets the names in the menu font on a dark label.

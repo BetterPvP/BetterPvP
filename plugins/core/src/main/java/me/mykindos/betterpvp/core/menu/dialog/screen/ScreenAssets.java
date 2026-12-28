@@ -226,6 +226,10 @@ public final class ScreenAssets {
                     if (!isTemplate(icon.getSprite())) {
                         assets.add(sprite(icon.getSprite(), icon.getWidth(), icon.getHeight(), icon.getFrames(), icon.getFps()));
                     }
+                    if (icon.getHover() != null) {
+                        assets.add(hover(icon.getHover(), icon.getWidth(), icon.getHeight(), screen.getCanvasWidth(),
+                                screen.getCanvasHeight(), originX + icon.getX(), originY + icon.getY()));
+                    }
                 }
                 case Node.Group group -> {
                     for (int index = 0; index < group.getChildren().size(); index++) {

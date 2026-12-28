@@ -81,6 +81,8 @@ player sees buttons sized to their own language, and the pack holds the art of e
 
 Fields (`text_field`, `toggle`, `slider`, `choice`) sit below the canvas and write their value into the state key they
 name. `label_style` gives a field's label a text style. `buttons` adds vanilla buttons in a grid, and `exit` is the footer button.
+A single button sits in the footer, left of the exit. A screen without either gets the client's own OK button, which does
+nothing here, so give every screen an `exit`.
 
 ## Bindings
 

@@ -354,19 +354,8 @@
         "spawn": [{"icon": "map/ship", "x": 170, "y": 199, "width": 13, "height": 15}],
         "veloran": [{"icon": "map/ship", "x": 271, "y": 201, "width": 13, "height": 15}]
       }
-    },
-    {
-      "button": "armoury_button",
-      "x": 387,
-      "align": "center",
-      "y": 233,
-      "width": "auto",
-      "height": 14,
-      "label": {"key": "clans.map.chart"},
-      "label_style": "armoury_text",
-      "hover": "armoury_light",
-      "pressed": true,
-      "on_click": "switch"
     }
-  ]
+  ],
+  "buttons": [{"label": {"key": "clans.map.chart"}, "width": 120, "on_click": "switch"}],
+  "exit": {"label": {"key": "gui.ok"}, "width": 120}
 }

@@ -5,8 +5,10 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.dialog.CanvasElement;
 import me.mykindos.betterpvp.core.menu.dialog.CompiledDialog;
 import me.mykindos.betterpvp.core.menu.dialog.DialogCanvas;
+import me.mykindos.betterpvp.core.menu.dialog.DialogInputs;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSender;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
+import me.mykindos.betterpvp.core.menu.dialog.screen.ActionResult;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiRegistry;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.menu.dialog.screen.Node;
@@ -16,6 +18,7 @@ import me.mykindos.betterpvp.core.menu.dialog.screen.TextWrap;
 import me.mykindos.betterpvp.core.utilities.Resources;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
@@ -56,7 +59,9 @@ class MapScreenFilesTest {
 
     private final List<CompiledDialog> shown = new ArrayList<>();
     private final Player player = mock(Player.class);
+    private DialogSessions sessions;
     private GuiScreens screens;
+    private int closed;
 
     @BeforeAll
     static void translations() {
@@ -68,7 +73,7 @@ class MapScreenFilesTest {
     void setUp() throws IOException {
         final GuiRegistry registry = new GuiRegistry();
         WorldMap.register(registry);
-        screens = new GuiScreens(registry, new DialogSessions(null, new DialogSender() {
+        sessions = new DialogSessions(null, new DialogSender() {
             @Override
             public void show(Player target, CompiledDialog dialog) {
                 shown.add(dialog);
@@ -76,8 +81,10 @@ class MapScreenFilesTest {
 
             @Override
             public void close(Player target) {
+                closed++;
             }
-        }, (ticks, task) -> { }));
+        }, (ticks, task) -> { });
+        screens = new GuiScreens(registry, sessions);
         final Map<String, String> files = new HashMap<>();
         for (String folder : List.of("gui", "translations")) {
             try (Stream<Path> paths = Files.walk(RESOURCES.resolve(folder))) {
@@ -173,6 +180,30 @@ class MapScreenFilesTest {
         assertEquals(List.of(), problems);
     }
 
+    /** The client's own OK does nothing, so both maps bring one that closes, next to the switch to the other map. */
+    @ParameterizedTest
+    @ValueSource(strings = {"clans:map_painted", "clans:map_chart"})
+    void theFooterSwitchesMapsAndCloses(String map) {
+        when(player.locale()).thenReturn(Locale.ENGLISH);
+        final List<String> switched = new ArrayList<>();
+        screens.open(player, map, state("", true, true), Map.of("switch", context -> {
+            switched.add(map);
+            return ActionResult.none();
+        }));
+
+        final CompiledDialog.Button other = shown.getLast().getButtons().getFirst();
+        assertEquals(1, shown.getLast().getButtons().size(), "a single button shares the footer with OK");
+        assertTrue(sessions.handle(player, other.getAction(), DialogInputs.EMPTY));
+        assertEquals(List.of(map), switched);
+        assertEquals(0, closed);
+
+        final CompiledDialog.Button ok = shown.getLast().getExit();
+        assertEquals("gui.ok", ((TranslatableComponent) ok.getLabel()).key(), "the client's own word");
+        assertTrue(sessions.handle(player, ok.getAction(), DialogInputs.EMPTY));
+        assertEquals(1, closed);
+        assertFalse(sessions.isOpen(player.getUniqueId()));
+    }
+
     /** A Turkish client gets the English names, whose i would become a letter the fonts lack. */
     @Test
     void capitalsStayInTheLettersTheFontsHave() {
@@ -189,9 +220,8 @@ class MapScreenFilesTest {
         final List<String> problems = new ArrayList<>();
         fits(problems, "clans.map.title", language, Resources.Font.UI_LARGE, 200, 1);
         fits(problems, "clans.map.title", language, Resources.Font.UI, 108, 1);
-        // Wider and the switch reaches the Near Isles' name on the chart, or the rim on the painted map
-        fits(problems, "clans.map.painted", language, Resources.Font.UI, 78, 1);
-        fits(problems, "clans.map.chart", language, Resources.Font.UI, 86, 1);
+        fits(problems, "clans.map.painted", language, Resources.Font.UI, 112, 1);
+        fits(problems, "clans.map.chart", language, Resources.Font.UI, 112, 1);
         for (MapPlace place : MapPlace.values()) {
             fits(problems, "clans.map." + place.id() + ".name", language, Resources.Font.UI, 108, 1);
         }

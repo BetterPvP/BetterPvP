@@ -34,8 +34,8 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
- * The mobs that our plugins make with Golem, by their names. A name is that of the mob's type without the plugin in front,
- * and upper and lower case are the same.
+ * The mobs that our plugins make with Golem, and those of Golem's mob files, by their names. A name is that of the mob's type
+ * without the plugin in front, or that of its file, and upper and lower case are the same.
  * <p>
  * Golem starts after Core, and a server can have its mobs module off. There are no mobs then, and nothing spawns.
  */
@@ -43,7 +43,7 @@ import java.util.stream.Stream;
 @CustomLog
 public class Mobs {
 
-    /** What a mob was spawned with, from the moment it gets its parts. */
+    /** What a mob was spawned with. One of a plugin has it from the moment it gets its parts, and one of a file right after. */
     public static final Value<Integer> LEVEL = Value.number("core:level", 1).saved();
 
     private static final NamespacedKey RUN = new NamespacedKey("core", "run");
@@ -52,6 +52,8 @@ public class Mobs {
     private final Provider<Optional<Anima>> anima;
     private final Map<String, MobType> types = new HashMap<>();
     private final Set<String> missing = new HashSet<>();
+    /** The mobs of a plugin that the log already told have a file as well. */
+    private final Set<String> doubles = new HashSet<>();
     /** Different each time the server starts. */
     private final String run = UUID.randomUUID().toString();
 
@@ -82,16 +84,23 @@ public class Mobs {
 
     /** Spawns a mob of level 1 or more. When there is none with this name, the log says so once and nothing spawns. */
     public Optional<Mob> spawn(@NotNull String name, @NotNull Location at, int level) {
-        final MobType type = types.get(name(name));
-        if (type == null) {
+        final Optional<MobType> type = type(name(name));
+        if (type.isEmpty()) {
             if (missing.add(name(name))) {
                 log.warn("There is no mob named {}, so none spawns", name).submit();
             }
             return Optional.empty();
         }
         final Anima golem = anima.get().orElseThrow();
-        final Optional<Mob> mob = level > 1 ? golem.spawn(type, at, saved(at, level)) : golem.spawn(type, at);
-        mob.ifPresent(spawned -> spawned.getEntity().getPersistentDataContainer().set(RUN, PersistentDataType.STRING, run));
+        // A mob with saved data isn't new to Golem, and one of a file would skip what it does when it spawns
+        final boolean file = !isRegistered(name);
+        final Optional<Mob> mob = level > 1 && !file ? golem.spawn(type.get(), at, saved(at, level)) : golem.spawn(type.get(), at);
+        mob.ifPresent(spawned -> {
+            if (level > 1 && file) {
+                spawned.set(LEVEL, level);
+            }
+            spawned.getEntity().getPersistentDataContainer().set(RUN, PersistentDataType.STRING, run);
+        });
         return mob;
     }
 
@@ -123,7 +132,8 @@ public class Mobs {
         return mob.getType().getKey().getKey();
     }
 
-    public boolean exists(@NotNull String name) {
+    /** Whether a plugin registered one with this name. A file doesn't count. */
+    public boolean isRegistered(@NotNull String name) {
         return types.containsKey(name(name));
     }
 
@@ -136,6 +146,19 @@ public class Mobs {
     boolean isLeftOver(@NotNull Entity entity) {
         final String spawnedIn = entity.getPersistentDataContainer().get(RUN, PersistentDataType.STRING);
         return spawnedIn != null && !spawnedIn.equals(run);
+    }
+
+    /** The one of a plugin, or else that of a file. Golem's reload can change those, so it is asked each time. */
+    private Optional<MobType> type(String name) {
+        final Optional<MobType> file = anima.get().flatMap(golem -> golem.type("golem:" + name));
+        final MobType registered = types.get(name);
+        if (registered == null) {
+            return file;
+        }
+        if (file.isPresent() && doubles.add(name)) {
+            log.warn("There is a mob file {}, but the mob {} of a plugin has that name too and spawns instead", name, registered).submit();
+        }
+        return Optional.of(registered);
     }
 
     private static String name(String name) {

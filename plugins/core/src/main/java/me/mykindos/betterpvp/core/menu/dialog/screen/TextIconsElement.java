@@ -47,7 +47,7 @@ public class TextIconsElement implements ElementType {
         int x = textWidth + number(properties, "gap");
         for (Map<?, ?> icon : icons(node)) {
             final int width = ((Number) icon.get("width")).intValue();
-            final String asset = ScreenAssets.sprite((String) icon.get("sprite"), width, ((Number) icon.get("height")).intValue(), 0, 0);
+            final String asset = ScreenAssets.sprite((String) icon.get("sprite"), width, ((Number) icon.get("height")).intValue(), 0, 0, false);
             final int y = icon.get("y") instanceof Number number ? number.intValue() : 0;
             for (CanvasElement placed : context.art(asset, x, y)) {
                 if (icon.get("tooltip") instanceof String key) {

@@ -130,12 +130,12 @@ public class WorldMap {
         return ActionResult.close();
     }
 
-    /** Joins the crew of the head that was clicked, or opens and closes the box of a place with several. */
+    /** Joins the crew of the head that was clicked, or opens the box of a place with several. */
     private @NotNull ActionResult crew(@NotNull Player player, @NotNull ActionHandler.Context context) {
         final String place = String.valueOf(context.arg("place"));
         final String captain = String.valueOf(context.arg("captain"));
         if (captain.isEmpty()) {
-            return refresh(player, place.equals(fan(context)) ? NOWHERE : place);
+            return refresh(player, place);
         }
         // Asked again, as the crew may have left, filled up or changed its course since the map was drawn
         final Optional<WaitingCrew> waiting = boarding.crewsFor(player).stream()

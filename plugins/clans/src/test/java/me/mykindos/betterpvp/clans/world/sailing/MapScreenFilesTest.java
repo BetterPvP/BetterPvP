@@ -20,6 +20,7 @@ import me.mykindos.betterpvp.core.utilities.Resources;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
@@ -193,7 +194,7 @@ class MapScreenFilesTest {
         for (MapPlace place : MapPlace.values()) {
             final Node.Use marker = uses(screen.getComponents().get(place.id() + "_pin").getElements(), "map_crews").getFirst();
             final Rectangle clicked = new Rectangle(marker.getX(), marker.getY(), 28, 16);
-            assertFalse(uses(fans.getCases().get(place.id()), place.id() + "_pin").isEmpty(), "the marker stays, to close its box");
+            assertFalse(uses(fans.getCases().get(place.id()), place.id() + "_pin").isEmpty(), "the marker stays beside its box");
             for (int rows = 1; rows <= 3; rows++) {
                 final Node.Use box = uses(fans.getCases().get(place.id()), "crews_" + rows).getFirst();
                 final Node.Button card = screen.getComponents().get("crews_" + rows).getElements().stream()
@@ -209,6 +210,32 @@ class MapScreenFilesTest {
                         what + ": a head can't be moved down within its line of text");
             }
         }
+    }
+
+    /** While a box is open, islands and markers around and under it don't react, and a click on them closes it. */
+    @ParameterizedTest
+    @ValueSource(strings = {"clans:map_painted", "clans:map_chart"})
+    void aClickBesideTheBoxClosesIt(String map) {
+        when(player.locale()).thenReturn(Locale.ENGLISH);
+        final List<String> called = new ArrayList<>();
+        for (MapPlace place : MapPlace.values()) {
+            for (int rows = 1; rows <= 3; rows++) {
+                final Map<String, Object> state = new HashMap<>(state(place.id(), true, true));
+                state.put("fan_rows", rows);
+                state.put("fan_crews", List.of(crew(place.id(), "")));
+                screens.open(player, map, state, Map.of(
+                        "sail", context -> { called.add("sail"); return ActionResult.none(); },
+                        "crew", context -> { called.add("crew"); return ActionResult.none(); }));
+                final String what = map + " " + place + " with " + rows + " rows";
+                final Component body = shown.getLast().getBody();
+                assertEquals(2, body.children().stream().filter(text -> text.hoverEvent() != null).count(),
+                        what + ": only the ring and the head in the box react to the mouse");
+
+                assertTrue(sessions.handle(player, ((ClickEvent.Payload.Custom) body.clickEvent().payload()).key(), DialogInputs.EMPTY));
+                assertEquals("", screens.state(player).get("fan"), what);
+            }
+        }
+        assertEquals(List.of(), called);
     }
 
     private static List<Node.Use> uses(List<Node> nodes, String component) {

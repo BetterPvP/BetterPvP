@@ -13,7 +13,7 @@ Places are core sites (`core/world/site/`). This package holds the navigators' m
   map as their captain's head, and a click on one joins it. Several crews to one place share a numbered marker, which
   opens a box with a head for each. The ring of a crew that can be joined flashes softly. The box
   opens beside its marker, at a spot the screen file gives each place, because the client doesn't tell the server where
-  the cursor is. The map is drawn again on each click, not while nobody touches it: the client
+  the cursor is. While it's open only the box takes the mouse, and a click anywhere else closes it. The map is drawn again on each click, not while nobody touches it: the client
   doesn't tell the server that a dialog was closed, so drawing it unasked could open it again.
 - `MapNameElement` writes a place's name in the map's own lettering, inside the edges its element gives. A language
   that needs a letter the lettering lacks gets the names in the menu font on a dark label.

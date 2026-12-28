@@ -65,6 +65,44 @@ class DialogSessionsTest {
         return DialogScreen.builder().name(Component.text("Test")).canvas(canvas).build();
     }
 
+    private static List<Component> interactive(CompiledDialog dialog) {
+        return dialog.getBody().children().stream()
+                .filter(child -> child.clickEvent() != null || child.hoverEvent() != null).toList();
+    }
+
+    @Test
+    @DisplayName("under a card nothing takes the mouse, and only a click beside the card closes it")
+    void cardKeepsTheMouse() {
+        final List<String> clicks = new ArrayList<>();
+        final DialogCanvas canvas = new DialogCanvas(200, 90);
+        final Component art = Component.text("x").font(Resources.Font.UI);
+        canvas.place(0, 0, Component.text("Island").font(Resources.Font.UI), 120, 90)
+                .hover(art, 10).tooltip(art).onClick((who, inputs) -> clicks.add("island"));
+        canvas.place(20, 27, Component.text("Card").font(Resources.Font.UI), 60, 40);
+        canvas.place(25, 36, Component.text("Head").font(Resources.Font.UI), 16, 9)
+                .tooltip(art).onClick((who, inputs) -> clicks.add("head"));
+        canvas.modal(1, (who, inputs) -> clicks.add("outside"));
+        sessions.open(player, DialogScreen.builder().name(Component.text("Test")).canvas(canvas).build());
+
+        final List<Component> texts = interactive(shown.getLast());
+        assertFalse(texts.stream().anyMatch(text -> text instanceof TextComponent content && content.content().equals("Island")));
+        assertEquals(1, texts.stream().filter(text -> text.hoverEvent() != null).count(), "only the head has a tooltip");
+
+        // The card, and the head on it
+        assertTrue(sessions.handle(player, key(texts.getFirst()), DialogInputs.EMPTY));
+        assertEquals(List.of(), clicks);
+        final Component head = interactive(shown.getLast()).stream().filter(text -> text.hoverEvent() != null).findFirst().orElseThrow();
+        assertTrue(sessions.handle(player, key(head), DialogInputs.EMPTY));
+        assertEquals(List.of("head"), clicks);
+        // Whatever has no click of its own passes on the body's
+        assertTrue(sessions.handle(player, key(shown.getLast().getBody()), DialogInputs.EMPTY));
+        assertEquals(List.of("head", "outside"), clicks);
+    }
+
+    private static Key key(Component text) {
+        return ((ClickEvent.Payload.Custom) text.clickEvent().payload()).key();
+    }
+
     private DialogScreen screenWithField(DialogClick click) {
         return DialogScreen.builder()
                 .name(Component.text("Test"))

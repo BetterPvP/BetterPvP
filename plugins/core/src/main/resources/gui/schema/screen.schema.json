@@ -239,7 +239,8 @@
           "properties": {
             "use": { "type": "string", "description": "Component name: this screen's, then the namespace's, then core's. Or namespace:name." },
             "x": { "$ref": "#/definitions/position/x" }, "y": { "$ref": "#/definitions/position/y" },
-            "with": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Parameter values, as templates." }
+            "with": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Parameter values, as templates." },
+            "on_click_outside": { "$ref": "#/definitions/action", "description": "Makes the component a card over the rest: nothing else on the canvas has a hover, tooltip or click, and a click anywhere but on the card runs this." }
           }
         },
         {

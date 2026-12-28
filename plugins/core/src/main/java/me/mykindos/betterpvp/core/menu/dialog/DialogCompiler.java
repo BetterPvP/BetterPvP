@@ -52,8 +52,8 @@ final class DialogCompiler {
 
     /**
      * The body text. Every line is padded to the canvas width, since the client centres each line. Clicks anywhere
-     * that no element handles go to {@code background}, so the server can re-render and clear the focus outline the
-     * client draws around a clicked text block.
+     * that no element handles go to {@code background}, so the server can close a card or re-render, which clears the
+     * focus outline the client draws around a clicked text block.
      */
     static Component body(DialogCanvas canvas, IntFunction<Key> clicks, Key background, CanvasElement pressed) {
         final List<CanvasElement> elements = canvas.getElements();
@@ -82,8 +82,9 @@ final class DialogCompiler {
                 final CanvasElement element = elements.get(index);
                 appendGap(body, cursor, element.getX(), elements, reaching, clicks);
                 final Component content = element == pressed ? element.getPressed() : element.getContent();
-                body.append(interactive(shift(content, element.getY() % LINE_HEIGHT), element, clicks.apply(index),
-                        pressedHover != null && element.getHover() == pressedHover));
+                final Component shifted = shift(content, element.getY() % LINE_HEIGHT);
+                body.append(canvas.reacts(element) ? interactive(shifted, element, clicks.apply(index),
+                        pressedHover != null && element.getHover() == pressedHover) : shifted);
                 cursor = element.getX() + element.getWidth();
             }
             // Art that reaches the right edge measures 1 px past it, and the client sizes the text block by wrapping it

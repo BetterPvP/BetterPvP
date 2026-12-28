@@ -184,6 +184,7 @@
             "width": { "type": "integer", "minimum": 1 }, "height": { "type": "integer", "minimum": 7, "maximum": 256 },
             "frames": { "type": "integer", "minimum": 1, "description": "Frames stacked top to bottom in the sprite." },
             "fps": { "type": "integer", "minimum": 1 },
+            "hover": { "$ref": "#/definitions/hoverStyle" },
             "tooltip": { "$ref": "#/definitions/text" },
             "on_click": { "$ref": "#/definitions/action" }
           }

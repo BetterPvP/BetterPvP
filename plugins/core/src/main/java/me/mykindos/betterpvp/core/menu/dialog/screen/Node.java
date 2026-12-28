@@ -85,6 +85,7 @@ public sealed interface Node permits Node.Text, Node.Box, Node.Button, Node.Icon
         String sprite;
         int frames;
         int fps;
+        @Nullable String hover;
         @Nullable TextSpec tooltip;
         @Nullable ActionSpec onClick;
     }

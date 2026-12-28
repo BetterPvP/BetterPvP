@@ -105,10 +105,12 @@ final class ScreenRenderer {
             case Node.Icon icon -> {
                 final String sprite = Expressions.text(context.evaluate(icon.getSprite()));
                 final String asset = ScreenAssets.sprite(sprite, icon.getWidth(), icon.getHeight(), icon.getFrames(), icon.getFps());
+                final Component hover = icon.getHover() == null ? null
+                        : hover(icon.getHover(), icon.getX(), icon.getY(), icon.getWidth(), icon.getHeight(), context);
                 if (icon.getFrames() <= 1) {
                     // Art wider than one glyph takes several, side by side.
                     context.art(asset, icon.getX(), icon.getY())
-                            .forEach(part -> interact(part, context, icon.getTooltip(), icon.getOnClick(), null, 0, null));
+                            .forEach(part -> interact(part, context, icon.getTooltip(), icon.getOnClick(), hover, icon.getWidth(), null));
                     return;
                 }
                 // No shadow: its darkened colour loses the signature and would draw the whole strip.
@@ -116,7 +118,7 @@ final class ScreenRenderer {
                         : context.glyph(asset).color(ANIMATION_SIGNATURE).shadowColor(ShadowColor.none());
                 final CanvasElement element = context.getCanvas().place(context.getOriginX() + icon.getX(),
                         context.getOriginY() + icon.getY(), glyph, icon.getWidth() + 1, icon.getHeight());
-                interact(element, context, icon.getTooltip(), icon.getOnClick(), null, 0, null);
+                interact(element, context, icon.getTooltip(), icon.getOnClick(), hover, icon.getWidth(), null);
             }
             case Node.Group group -> {
                 for (int index = 0; index < group.getChildren().size(); index++) {
@@ -180,9 +182,8 @@ final class ScreenRenderer {
             throw new IllegalArgumentException("A button is at most " + ScreenAssets.MAX_GLYPH + " px wide");
         }
         final String hoverStyle = selected && button.getSelectedHover() != null ? button.getSelectedHover() : button.getHover();
-        final Component hover = hoverStyle == null ? null : context.glyph(ScreenAssets.hover(hoverStyle, width, height,
-                context.getScreen().getCanvasWidth(), context.getScreen().getCanvasHeight(),
-                context.getOriginX() + button.getX(), context.getOriginY() + button.getY()));
+        final Component hover = hoverStyle == null ? null
+                : hover(hoverStyle, button.getX(), button.getY(), width, height, context);
         final Component pressed = button.isPressed() ? context.glyph(ScreenAssets.pressed(style, width, height)) : null;
 
         final CanvasElement art = context.art(ScreenAssets.box(style, width, height), button.getX(), button.getY()).getFirst();
@@ -194,6 +195,12 @@ final class ScreenRenderer {
             final CanvasElement text = context.text(button.getX(), button.getY() + (height - 7) / 2, label, Node.Align.CENTER, width);
             interact(text, context, button.getTooltip(), button.getOnClick(), hover, width, null);
         }
+    }
+
+    /** The glyph of hover art that lands on an element. */
+    private static Component hover(String style, int x, int y, int width, int height, RenderContext context) {
+        return context.glyph(ScreenAssets.hover(style, width, height, context.getScreen().getCanvasWidth(),
+                context.getScreen().getCanvasHeight(), context.getOriginX() + x, context.getOriginY() + y));
     }
 
     private static void interact(CanvasElement element, RenderContext context, TextSpec tooltip, ActionSpec action,

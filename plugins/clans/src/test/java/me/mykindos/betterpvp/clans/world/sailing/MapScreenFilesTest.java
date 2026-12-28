@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.core.menu.dialog.screen.GuiRegistry;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.menu.dialog.screen.Node;
 import me.mykindos.betterpvp.core.menu.dialog.screen.RenderContext;
+import me.mykindos.betterpvp.core.menu.dialog.screen.ScreenDefinition;
 import me.mykindos.betterpvp.core.menu.dialog.screen.TextSpec;
 import me.mykindos.betterpvp.core.menu.dialog.screen.TextWrap;
 import me.mykindos.betterpvp.core.utilities.Resources;
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.awt.Rectangle;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -139,7 +141,7 @@ class MapScreenFilesTest {
                     screens.open(player, map, state(fan, open, lettered), Map.of());
                     final String body = shown.getLast().getBody().toString();
                     assertEquals(lettered, body.contains("betterpvp:map/") || body.contains("value=\"map/"), map + " " + fan);
-                    // The head of every place's crew, and a full box beside them
+                    // The head of every place's crew, or a full box, which can hide other places
                     final int heads = body.split("ObjectComponentImpl", -1).length - 1;
                     assertTrue(fan.isEmpty() ? heads == 6 : heads >= WorldMap.FAN, map + " " + fan + " draws " + heads);
                 }
@@ -153,7 +155,7 @@ class MapScreenFilesTest {
     void letteredNamesFitTheirPlaces(String language) {
         when(player.locale()).thenReturn(Locale.of(language));
         final List<Node.Custom> names = new ArrayList<>();
-        MAPS.forEach(map -> collect(screens.definition(map).getElements(), names));
+        MAPS.forEach(map -> screens.definition(map).getComponents().values().forEach(component -> collect(component.getElements(), names)));
         assertEquals(2 * MapPlace.values().length, names.size());
 
         final List<String> problems = new ArrayList<>();
@@ -178,6 +180,44 @@ class MapScreenFilesTest {
             }
         }
         assertEquals(List.of(), problems);
+    }
+
+    /** The client doesn't say where a click was, so the box with a place's crews stands beside the marker that opens it. */
+    @ParameterizedTest
+    @ValueSource(strings = {"clans:map_painted", "clans:map_chart"})
+    void theBoxOfAPlaceOpensBesideItsMarker(String map) {
+        final ScreenDefinition screen = screens.definition(map);
+        final Node.Switch fans = screen.getElements().stream().filter(Node.Switch.class::isInstance).map(Node.Switch.class::cast)
+                .findFirst().orElseThrow();
+        assertEquals(MapPlace.values().length, fans.getCases().size());
+        for (MapPlace place : MapPlace.values()) {
+            final Node.Use marker = uses(screen.getComponents().get(place.id() + "_pin").getElements(), "map_crews").getFirst();
+            final Rectangle clicked = new Rectangle(marker.getX(), marker.getY(), 28, 16);
+            assertFalse(uses(fans.getCases().get(place.id()), place.id() + "_pin").isEmpty(), "the marker stays, to close its box");
+            for (int rows = 1; rows <= 3; rows++) {
+                final Node.Use box = uses(fans.getCases().get(place.id()), "crews_" + rows).getFirst();
+                final Node.Button card = screen.getComponents().get("crews_" + rows).getElements().stream()
+                        .filter(Node.Button.class::isInstance).map(Node.Button.class::cast).findFirst().orElseThrow();
+                final Rectangle shown = new Rectangle(box.getX(), box.getY(), card.getWidth(), card.getHeight());
+                final String what = map + " " + place + " with " + rows + " rows";
+                assertFalse(shown.intersects(clicked), what + " covers its marker");
+                clicked.grow(20, 20);
+                assertTrue(shown.intersects(clicked), what + " is far from its marker");
+                clicked.grow(-20, -20);
+                assertTrue(new Rectangle(screen.getCanvasWidth(), screen.getCanvasHeight()).contains(shown), what + " leaves the map");
+                assertEquals(0, (shown.y + ((Node.Repeat) screen.getComponents().get("crews_" + rows).getElements().getFirst()).getLayout().getY() + 2) % 9,
+                        what + ": a head can't be moved down within its line of text");
+            }
+        }
+    }
+
+    private static List<Node.Use> uses(List<Node> nodes, String component) {
+        return nodes.stream().flatMap(node -> switch (node) {
+            case Node.Use use -> use.getComponent().equals(component) ? Stream.of(use) : Stream.empty();
+            case Node.When when -> Stream.of(when.getThen(), when.getOtherwise()).flatMap(children -> uses(children, component).stream());
+            case Node.Switch choice -> choice.getCases().values().stream().flatMap(children -> uses(children, component).stream());
+            default -> Stream.empty();
+        }).toList();
     }
 
     /** The client's own OK does nothing, so both maps bring one that closes, next to the switch to the other map. */

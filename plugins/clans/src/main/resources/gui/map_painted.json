@@ -3,182 +3,87 @@
   "name": {"key": "clans.map.title"},
   "state": {"fan": "", "fan_name": "Far Isles", "fan_rows": 1, "here": "camp", "has_camp": true, "watchtower": true, "lettered": true},
   "actions": ["sail", "crew", "switch"],
-  "elements": [
-    {"icon": "map/painted/sea", "width": 460, "height": 252},
-    {"icon": "map/painted/shore", "y": 252, "width": 460, "height": 16},
-    {"text": {"key": "clans.map.title"}, "x": 130, "y": 26, "width": 200, "align": "center", "style": "armoury_title"},
-    {
-      "when": "{pins.veloran && (fan == '' || fan == 'veloran')}",
-      "then": [
+  "components": {
+    "veloran_pin": {
+      "elements": [
         {
-          "when": "{pins.veloran.count}",
-          "then": [{"use": "map_crews", "x": 404, "y": 79, "with": {"crew": "{pins.veloran}"}}],
-          "else": [{"use": "map_crew", "x": 404, "y": 79, "with": {"crew": "{pins.veloran}"}}]
-        }
-      ]
-    },
-    {
-      "when": "{pins.near && fan != 'veloran'}",
-      "then": [
-        {
-          "when": "{pins.near.count}",
-          "then": [{"use": "map_crews", "x": 26, "y": 142, "with": {"crew": "{pins.near}"}}],
-          "else": [{"use": "map_crew", "x": 26, "y": 142, "with": {"crew": "{pins.near}"}}]
-        }
-      ]
-    },
-    {
-      "when": "{pins.far && fan != 'veloran'}",
-      "then": [
-        {
-          "when": "{pins.far.count}",
-          "then": [{"use": "map_crews", "x": 199, "y": 106, "with": {"crew": "{pins.far}"}}],
-          "else": [{"use": "map_crew", "x": 199, "y": 106, "with": {"crew": "{pins.far}"}}]
-        }
-      ]
-    },
-    {
-      "when": "{pins.outer && fan != 'veloran'}",
-      "then": [
-        {
-          "when": "{pins.outer.count}",
-          "then": [{"use": "map_crews", "x": 170, "y": 70, "with": {"crew": "{pins.outer}"}}],
-          "else": [{"use": "map_crew", "x": 170, "y": 70, "with": {"crew": "{pins.outer}"}}]
-        }
-      ]
-    },
-    {
-      "when": "{pins.camp}",
-      "then": [
-        {
-          "when": "{pins.camp.count}",
-          "then": [{"use": "map_crews", "x": 46, "y": 196, "with": {"crew": "{pins.camp}"}}],
-          "else": [{"use": "map_crew", "x": 46, "y": 196, "with": {"crew": "{pins.camp}"}}]
-        }
-      ]
-    },
-    {
-      "when": "{pins.spawn}",
-      "then": [
-        {
-          "when": "{pins.spawn.count}",
-          "then": [{"use": "map_crews", "x": 186, "y": 169, "with": {"crew": "{pins.spawn}"}}],
-          "else": [{"use": "map_crew", "x": 186, "y": 169, "with": {"crew": "{pins.spawn}"}}]
-        }
-      ]
-    },
-    {
-      "button": "armoury_clear",
-      "x": 171,
-      "y": 161,
-      "width": 47,
-      "height": 61,
-      "hover": "map_painted_spawn",
-      "tooltip": "{tips.spawn}",
-      "on_click": {"call": "sail", "args": {"place": "spawn"}}
-    },
-    {
-      "when": "{lettered}",
-      "then": [{"custom": "map_name", "properties": {"place": "spawn", "lettering": "painted", "lines": [[196, 219]], "left": 162, "right": 226}}],
-      "else": [
-        {
-          "button": "map_painted_label",
-          "x": 194,
-          "align": "center",
-          "y": 223,
-          "width": "auto",
-          "padding": 3,
-          "height": 12,
-          "label": {"key": "clans.map.spawn.name"},
-          "label_style": "armoury_text",
-          "tooltip": "{tips.spawn}",
-          "on_click": {"call": "sail", "args": {"place": "spawn"}}
-        }
-      ]
-    },
-    {
-      "when": "{has_camp}",
-      "then": [
-        {
-          "button": "armoury_clear",
-          "x": 68,
-          "y": 179,
-          "width": 80,
-          "height": 52,
-          "hover": "map_painted_camp",
-          "tooltip": "{tips.camp}",
-          "on_click": {"call": "sail", "args": {"place": "camp"}}
-        }
-      ],
-      "else": [
-        {
-          "button": "armoury_clear",
-          "x": 68,
-          "y": 179,
-          "width": 80,
-          "height": 52,
-          "hover": "map_painted_camps",
-          "tooltip": "{tips.camp}",
-          "on_click": {"call": "sail", "args": {"place": "camp"}}
-        }
-      ]
-    },
-    {
-      "when": "{lettered}",
-      "then": [{"custom": "map_name", "properties": {"place": "camp", "lettering": "painted", "lines": [[105, 222]], "left": 54, "right": 160}}],
-      "else": [
-        {
-          "button": "map_painted_label",
-          "x": 106,
-          "align": "center",
-          "y": 223,
-          "width": "auto",
-          "padding": 3,
-          "height": 12,
-          "label": {"key": "clans.map.camp.name"},
-          "label_style": "armoury_text",
-          "tooltip": "{tips.camp}",
-          "on_click": {"call": "sail", "args": {"place": "camp"}}
-        }
-      ]
-    },
-    {
-      "when": "{fan == 'veloran'}",
-      "then": [
-        {
-          "when": "{watchtower}",
-          "then": [],
-          "else": [
+          "when": "{pins.veloran}",
+          "then": [
             {
-              "icon": "map/painted/clouds",
-              "x": 56,
-              "y": 55,
-              "width": 157,
-              "height": 114,
-              "frames": 12,
-              "fps": 3,
-              "tooltip": {"key": "clans.map.clouds"}
+              "when": "{pins.veloran.count}",
+              "then": [{"use": "map_crews", "x": 404, "y": 79, "with": {"crew": "{pins.veloran}"}}],
+              "else": [{"use": "map_crew", "x": 404, "y": 79, "with": {"crew": "{pins.veloran}"}}]
             }
           ]
-        },
-        {
-          "switch": "{fan_rows}",
-          "cases": {
-            "1": [{"box": "map_painted_card", "x": 26, "y": 63, "width": 144, "height": 51}],
-            "2": [{"box": "map_painted_card", "x": 26, "y": 63, "width": 144, "height": 69}],
-            "3": [{"box": "map_painted_card", "x": 26, "y": 63, "width": 144, "height": 87}]
-          }
-        },
-        {"text": "{fan_name}", "x": 34, "y": 75, "width": 128, "align": "center", "style": "armoury_name"},
-        {
-          "repeat": "fan_crews",
-          "as": "crew",
-          "max": 21,
-          "layout": {"grid": {"x": 36, "y": 88, "cell": [18, 18], "columns": 7}},
-          "children": [{"use": "map_crew", "with": {"crew": "{crew}"}}]
         }
-      ],
-      "else": [
+      ]
+    },
+    "veloran_land": {
+      "elements": [
+        {
+          "button": "map_painted_veloran",
+          "x": 222,
+          "y": 48,
+          "width": 186,
+          "height": 178,
+          "hover": "map_painted_veloran",
+          "tooltip": "{tips.veloran}",
+          "on_click": {"call": "sail", "args": {"place": "veloran"}}
+        }
+      ]
+    },
+    "veloran_covered": {
+      "elements": [
+        {
+          "button": "map_painted_veloran",
+          "x": 222,
+          "y": 48,
+          "width": 186,
+          "height": 178,
+          "tooltip": "{tips.veloran}",
+          "on_click": {"call": "sail", "args": {"place": "veloran"}}
+        }
+      ]
+    },
+    "veloran_name": {
+      "elements": [
+        {
+          "when": "{lettered}",
+          "then": [{"custom": "map_name", "properties": {"place": "veloran", "lettering": "painted_large", "lines": [[318, 162]], "left": 232, "right": 400}}],
+          "else": [
+            {
+              "button": "map_painted_label",
+              "x": 318,
+              "align": "center",
+              "y": 166,
+              "width": "auto",
+              "padding": 3,
+              "height": 12,
+              "label": {"key": "clans.map.veloran.name"},
+              "label_style": "armoury_text",
+              "tooltip": "{tips.veloran}",
+              "on_click": {"call": "sail", "args": {"place": "veloran"}}
+            }
+          ]
+        }
+      ]
+    },
+    "near_pin": {
+      "elements": [
+        {
+          "when": "{pins.near}",
+          "then": [
+            {
+              "when": "{pins.near.count}",
+              "then": [{"use": "map_crews", "x": 26, "y": 142, "with": {"crew": "{pins.near}"}}],
+              "else": [{"use": "map_crew", "x": 26, "y": 142, "with": {"crew": "{pins.near}"}}]
+            }
+          ]
+        }
+      ]
+    },
+    "near_land": {
+      "elements": [
         {
           "button": "armoury_clear",
           "x": 56,
@@ -188,7 +93,11 @@
           "hover": "map_painted_near",
           "tooltip": "{tips.near}",
           "on_click": {"call": "sail", "args": {"place": "near"}}
-        },
+        }
+      ]
+    },
+    "near_name": {
+      "elements": [
         {
           "when": "{lettered}",
           "then": [{"custom": "map_name", "properties": {"place": "near", "lettering": "painted", "lines": [[98, 170]], "left": 38, "right": 160}}],
@@ -207,7 +116,25 @@
               "on_click": {"call": "sail", "args": {"place": "near"}}
             }
           ]
-        },
+        }
+      ]
+    },
+    "far_pin": {
+      "elements": [
+        {
+          "when": "{pins.far}",
+          "then": [
+            {
+              "when": "{pins.far.count}",
+              "then": [{"use": "map_crews", "x": 199, "y": 106, "with": {"crew": "{pins.far}"}}],
+              "else": [{"use": "map_crew", "x": 199, "y": 106, "with": {"crew": "{pins.far}"}}]
+            }
+          ]
+        }
+      ]
+    },
+    "far_land": {
+      "elements": [
         {
           "when": "{watchtower}",
           "then": [
@@ -220,7 +147,16 @@
               "hover": "map_painted_far",
               "tooltip": "{tips.far}",
               "on_click": {"call": "sail", "args": {"place": "far"}}
-            },
+            }
+          ]
+        }
+      ]
+    },
+    "far_name": {
+      "elements": [
+        {
+          "when": "{watchtower}",
+          "then": [
             {
               "when": "{lettered}",
               "then": [{"custom": "map_name", "properties": {"place": "far", "lettering": "painted", "lines": [[172, 150]], "left": 118, "right": 226}}],
@@ -239,17 +175,30 @@
                   "on_click": {"call": "sail", "args": {"place": "far"}}
                 }
               ]
-            },
+            }
+          ]
+        }
+      ]
+    },
+    "outer_pin": {
+      "elements": [
+        {
+          "when": "{pins.outer}",
+          "then": [
             {
-              "button": "armoury_clear",
-              "x": 64,
-              "y": 59,
-              "width": 96,
-              "height": 49,
-              "hover": "map_painted_outer",
-              "tooltip": "{tips.outer}",
-              "on_click": {"call": "sail", "args": {"place": "outer"}}
-            },
+              "when": "{pins.outer.count}",
+              "then": [{"use": "map_crews", "x": 170, "y": 70, "with": {"crew": "{pins.outer}"}}],
+              "else": [{"use": "map_crew", "x": 170, "y": 70, "with": {"crew": "{pins.outer}"}}]
+            }
+          ]
+        }
+      ]
+    },
+    "outer_name": {
+      "elements": [
+        {
+          "when": "{watchtower}",
+          "then": [
             {
               "when": "{lettered}",
               "then": [{"custom": "map_name", "properties": {"place": "outer", "lettering": "painted", "lines": [[112, 102]], "left": 40, "right": 196}}],
@@ -269,6 +218,144 @@
                 }
               ]
             }
+          ]
+        }
+      ]
+    },
+    "camp_pin": {
+      "elements": [
+        {
+          "when": "{pins.camp}",
+          "then": [
+            {
+              "when": "{pins.camp.count}",
+              "then": [{"use": "map_crews", "x": 46, "y": 196, "with": {"crew": "{pins.camp}"}}],
+              "else": [{"use": "map_crew", "x": 46, "y": 196, "with": {"crew": "{pins.camp}"}}]
+            }
+          ]
+        }
+      ]
+    },
+    "camp_land": {
+      "elements": [
+        {
+          "when": "{has_camp}",
+          "then": [
+            {
+              "button": "armoury_clear",
+              "x": 68,
+              "y": 179,
+              "width": 80,
+              "height": 52,
+              "hover": "map_painted_camp",
+              "tooltip": "{tips.camp}",
+              "on_click": {"call": "sail", "args": {"place": "camp"}}
+            }
+          ],
+          "else": [
+            {
+              "button": "armoury_clear",
+              "x": 68,
+              "y": 179,
+              "width": 80,
+              "height": 52,
+              "hover": "map_painted_camps",
+              "tooltip": "{tips.camp}",
+              "on_click": {"call": "sail", "args": {"place": "camp"}}
+            }
+          ]
+        }
+      ]
+    },
+    "camp_name": {
+      "elements": [
+        {
+          "when": "{lettered}",
+          "then": [{"custom": "map_name", "properties": {"place": "camp", "lettering": "painted", "lines": [[105, 222]], "left": 54, "right": 160}}],
+          "else": [
+            {
+              "button": "map_painted_label",
+              "x": 106,
+              "align": "center",
+              "y": 223,
+              "width": "auto",
+              "padding": 3,
+              "height": 12,
+              "label": {"key": "clans.map.camp.name"},
+              "label_style": "armoury_text",
+              "tooltip": "{tips.camp}",
+              "on_click": {"call": "sail", "args": {"place": "camp"}}
+            }
+          ]
+        }
+      ]
+    },
+    "spawn_pin": {
+      "elements": [
+        {
+          "when": "{pins.spawn}",
+          "then": [
+            {
+              "when": "{pins.spawn.count}",
+              "then": [{"use": "map_crews", "x": 186, "y": 169, "with": {"crew": "{pins.spawn}"}}],
+              "else": [{"use": "map_crew", "x": 186, "y": 169, "with": {"crew": "{pins.spawn}"}}]
+            }
+          ]
+        }
+      ]
+    },
+    "spawn_land": {
+      "elements": [
+        {
+          "button": "armoury_clear",
+          "x": 171,
+          "y": 161,
+          "width": 47,
+          "height": 61,
+          "hover": "map_painted_spawn",
+          "tooltip": "{tips.spawn}",
+          "on_click": {"call": "sail", "args": {"place": "spawn"}}
+        }
+      ]
+    },
+    "spawn_name": {
+      "elements": [
+        {
+          "when": "{lettered}",
+          "then": [{"custom": "map_name", "properties": {"place": "spawn", "lettering": "painted", "lines": [[196, 219]], "left": 162, "right": 226}}],
+          "else": [
+            {
+              "button": "map_painted_label",
+              "x": 194,
+              "align": "center",
+              "y": 223,
+              "width": "auto",
+              "padding": 3,
+              "height": 12,
+              "label": {"key": "clans.map.spawn.name"},
+              "label_style": "armoury_text",
+              "tooltip": "{tips.spawn}",
+              "on_click": {"call": "sail", "args": {"place": "spawn"}}
+            }
+          ]
+        }
+      ]
+    },
+    "outer_land": {
+      "elements": [
+        {
+          "when": "{watchtower}",
+          "then": [
+            {
+              "button": "armoury_clear",
+              "x": 64,
+              "y": 59,
+              "width": 96,
+              "height": 49,
+              "hover": "map_painted_outer",
+              "tooltip": "{tips.outer}",
+              "on_click": {"call": "sail", "args": {"place": "outer"}}
+            }
           ],
           "else": [
             {
@@ -285,75 +372,225 @@
         }
       ]
     },
-    {
-      "when": "{fan && fan != 'veloran'}",
-      "then": [
-        {"box": "map_painted_veloran", "x": 222, "y": 48, "width": 186, "height": 178},
+    "ship": {
+      "elements": [
         {
-          "button": "armoury_clear",
-          "x": 222,
-          "y": 189,
-          "width": 186,
-          "height": 37,
-          "tooltip": "{tips.veloran}",
-          "on_click": {"call": "sail", "args": {"place": "veloran"}}
-        },
-        {
-          "switch": "{fan_rows}",
+          "switch": "{here}",
           "cases": {
-            "1": [{"box": "map_painted_card", "x": 262, "y": 63, "width": 144, "height": 51}],
-            "2": [{"box": "map_painted_card", "x": 262, "y": 63, "width": 144, "height": 69}],
-            "3": [{"box": "map_painted_card", "x": 262, "y": 63, "width": 144, "height": 87}]
+            "camp": [{"icon": "map/ship", "x": 134, "y": 195, "width": 13, "height": 15}],
+            "spawn": [{"icon": "map/ship", "x": 170, "y": 199, "width": 13, "height": 15}],
+            "veloran": [{"icon": "map/ship", "x": 271, "y": 201, "width": 13, "height": 15}]
           }
+        }
+      ]
+    },
+    "crews_1": {
+      "elements": [
+        {
+          "repeat": "fan_crews",
+          "as": "crew",
+          "max": 7,
+          "layout": {"grid": {"x": 10, "y": 25, "cell": [18, 18], "columns": 7}},
+          "children": [{"use": "map_crew", "with": {"crew": "{crew}"}}]
         },
-        {"text": "{fan_name}", "x": 270, "y": 75, "width": 128, "align": "center", "style": "armoury_name"},
+        {"text": "{fan_name}", "x": 8, "y": 12, "width": 128, "align": "center", "style": "armoury_name"},
+        {"button": "map_painted_card", "width": 144, "height": 51, "on_click": {"set": {}}}
+      ]
+    },
+    "crews_2": {
+      "elements": [
+        {
+          "repeat": "fan_crews",
+          "as": "crew",
+          "max": 14,
+          "layout": {"grid": {"x": 10, "y": 25, "cell": [18, 18], "columns": 7}},
+          "children": [{"use": "map_crew", "with": {"crew": "{crew}"}}]
+        },
+        {"text": "{fan_name}", "x": 8, "y": 12, "width": 128, "align": "center", "style": "armoury_name"},
+        {"button": "map_painted_card", "width": 144, "height": 69, "on_click": {"set": {}}}
+      ]
+    },
+    "crews_3": {
+      "elements": [
         {
           "repeat": "fan_crews",
           "as": "crew",
           "max": 21,
-          "layout": {"grid": {"x": 272, "y": 88, "cell": [18, 18], "columns": 7}},
+          "layout": {"grid": {"x": 10, "y": 25, "cell": [18, 18], "columns": 7}},
           "children": [{"use": "map_crew", "with": {"crew": "{crew}"}}]
-        }
-      ],
-      "else": [
-        {
-          "button": "map_painted_veloran",
-          "x": 222,
-          "y": 48,
-          "width": 186,
-          "height": 178,
-          "hover": "map_painted_veloran",
-          "tooltip": "{tips.veloran}",
-          "on_click": {"call": "sail", "args": {"place": "veloran"}}
         },
-        {
-          "when": "{lettered}",
-          "then": [{"custom": "map_name", "properties": {"place": "veloran", "lettering": "painted_large", "lines": [[318, 162]], "left": 232, "right": 400}}],
-          "else": [
-            {
-              "button": "map_painted_label",
-              "x": 326,
-              "align": "center",
-              "y": 124,
-              "width": "auto",
-              "padding": 3,
-              "height": 12,
-              "label": {"key": "clans.map.veloran.name"},
-              "label_style": "armoury_text",
-              "tooltip": "{tips.veloran}",
-              "on_click": {"call": "sail", "args": {"place": "veloran"}}
-            }
-          ]
-        }
+        {"text": "{fan_name}", "x": 8, "y": 12, "width": 128, "align": "center", "style": "armoury_name"},
+        {"button": "map_painted_card", "width": 144, "height": 87, "on_click": {"set": {}}}
       ]
-    },
+    }
+  },
+  "elements": [
+    {"icon": "map/painted/sea", "width": 460, "height": 252},
+    {"icon": "map/painted/shore", "y": 252, "width": 460, "height": 16},
+    {"text": {"key": "clans.map.title"}, "x": 130, "y": 26, "width": 200, "align": "center", "style": "armoury_title"},
     {
-      "switch": "{here}",
+      "switch": "{fan}",
       "cases": {
-        "camp": [{"icon": "map/ship", "x": 134, "y": 195, "width": 13, "height": 15}],
-        "spawn": [{"icon": "map/ship", "x": 170, "y": 199, "width": 13, "height": 15}],
-        "veloran": [{"icon": "map/ship", "x": 271, "y": 201, "width": 13, "height": 15}]
-      }
+        "veloran": [
+          {
+            "switch": "{fan_rows}",
+            "cases": {"1": [{"use": "crews_1", "x": 260, "y": 63}], "2": [{"use": "crews_2", "x": 260, "y": 54}], "3": [{"use": "crews_3", "x": 260, "y": 54}]}
+          },
+          {"use": "veloran_pin"},
+          {"use": "near_pin"},
+          {"use": "far_pin"},
+          {"use": "outer_pin"},
+          {"use": "camp_pin"},
+          {"use": "spawn_pin"},
+          {"use": "ship"},
+          {"use": "spawn_land"},
+          {"use": "spawn_name"},
+          {"use": "camp_land"},
+          {"use": "camp_name"},
+          {"use": "near_land"},
+          {"use": "near_name"},
+          {"use": "far_land"},
+          {"use": "far_name"},
+          {"use": "outer_land"},
+          {"use": "outer_name"},
+          {"use": "veloran_covered"},
+          {"use": "veloran_name"}
+        ],
+        "near": [
+          {
+            "when": "{fan_rows == 1}",
+            "then": [{"use": "crews_1", "x": 26, "y": 90}, {"use": "outer_pin"}],
+            "else": [{"switch": "{fan_rows}", "cases": {"2": [{"use": "crews_2", "x": 26, "y": 72}], "3": [{"use": "crews_3", "x": 55, "y": 63}]}}]
+          },
+          {"use": "veloran_pin"},
+          {"use": "near_pin"},
+          {"use": "far_pin"},
+          {"use": "camp_pin"},
+          {"use": "spawn_pin"},
+          {"use": "ship"},
+          {"use": "spawn_land"},
+          {"use": "spawn_name"},
+          {"use": "camp_land"},
+          {"use": "camp_name"},
+          {"use": "near_name"},
+          {"use": "far_name"},
+          {"use": "outer_land"},
+          {"use": "veloran_land"},
+          {"use": "veloran_name"}
+        ],
+        "far": [
+          {
+            "switch": "{fan_rows}",
+            "cases": {"1": [{"use": "crews_1", "x": 227, "y": 90}], "2": [{"use": "crews_2", "x": 227, "y": 81}], "3": [{"use": "crews_3", "x": 227, "y": 63}]}
+          },
+          {"use": "veloran_pin"},
+          {"use": "near_pin"},
+          {"use": "far_pin"},
+          {"use": "outer_pin"},
+          {"use": "camp_pin"},
+          {"use": "spawn_pin"},
+          {"use": "ship"},
+          {"use": "spawn_land"},
+          {"use": "spawn_name"},
+          {"use": "camp_land"},
+          {"use": "camp_name"},
+          {"use": "near_land"},
+          {"use": "near_name"},
+          {"use": "far_land"},
+          {"use": "far_name"},
+          {"use": "outer_land"},
+          {"use": "outer_name"},
+          {"use": "veloran_covered"},
+          {"use": "veloran_name"}
+        ],
+        "outer": [
+          {
+            "when": "{fan_rows == 1}",
+            "then": [{"use": "crews_1", "x": 26, "y": 72}, {"use": "near_land"}, {"use": "near_pin"}],
+            "else": [{"switch": "{fan_rows}", "cases": {"2": [{"use": "crews_2", "x": 26, "y": 63}], "3": [{"use": "crews_3", "x": 26, "y": 63}]}}]
+          },
+          {"use": "veloran_pin"},
+          {"use": "far_pin"},
+          {"use": "outer_pin"},
+          {"use": "camp_pin"},
+          {"use": "spawn_pin"},
+          {"use": "ship"},
+          {"use": "spawn_land"},
+          {"use": "spawn_name"},
+          {"use": "camp_land"},
+          {"use": "camp_name"},
+          {"use": "near_name"},
+          {"use": "far_name"},
+          {"use": "outer_land"},
+          {"use": "veloran_land"},
+          {"use": "veloran_name"}
+        ],
+        "camp": [
+          {
+            "when": "{fan_rows == 1}",
+            "then": [{"use": "crews_1", "x": 78, "y": 198}, {"use": "camp_land"}, {"use": "near_name"}, {"use": "spawn_pin"}],
+            "else": [{"switch": "{fan_rows}", "cases": {"2": [{"use": "crews_2", "x": 78, "y": 180}], "3": [{"use": "crews_3", "x": 78, "y": 162}]}}]
+          },
+          {"use": "veloran_pin"},
+          {"use": "near_pin"},
+          {"use": "far_pin"},
+          {"use": "outer_pin"},
+          {"use": "camp_pin"},
+          {"use": "spawn_land"},
+          {"use": "near_land"},
+          {"use": "far_land"},
+          {"use": "far_name"},
+          {"use": "outer_land"},
+          {"use": "outer_name"},
+          {"use": "veloran_land"},
+          {"use": "veloran_name"}
+        ],
+        "spawn": [
+          {
+            "when": "{fan_rows == 1}",
+            "then": [{"use": "crews_1", "x": 224, "y": 189}, {"use": "veloran_name"}],
+            "else": [{"switch": "{fan_rows}", "cases": {"2": [{"use": "crews_2", "x": 224, "y": 180}], "3": [{"use": "crews_3", "x": 224, "y": 162}]}}]
+          },
+          {"use": "veloran_pin"},
+          {"use": "near_pin"},
+          {"use": "far_pin"},
+          {"use": "outer_pin"},
+          {"use": "camp_pin"},
+          {"use": "spawn_pin"},
+          {"use": "spawn_land"},
+          {"use": "spawn_name"},
+          {"use": "camp_land"},
+          {"use": "camp_name"},
+          {"use": "near_land"},
+          {"use": "near_name"},
+          {"use": "far_land"},
+          {"use": "far_name"},
+          {"use": "outer_land"},
+          {"use": "outer_name"},
+          {"use": "veloran_covered"}
+        ]
+      },
+      "default": [
+        {"use": "veloran_pin"},
+        {"use": "near_pin"},
+        {"use": "far_pin"},
+        {"use": "outer_pin"},
+        {"use": "camp_pin"},
+        {"use": "spawn_pin"},
+        {"use": "ship"},
+        {"use": "spawn_land"},
+        {"use": "spawn_name"},
+        {"use": "camp_land"},
+        {"use": "camp_name"},
+        {"use": "near_land"},
+        {"use": "near_name"},
+        {"use": "far_land"},
+        {"use": "far_name"},
+        {"use": "outer_land"},
+        {"use": "outer_name"},
+        {"use": "veloran_land"},
+        {"use": "veloran_name"}
+      ]
     }
   ],
   "buttons": [{"label": {"key": "clans.map.chart"}, "width": 120, "on_click": "switch"}],

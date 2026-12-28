@@ -46,7 +46,7 @@ class ScreenAssetsTest {
 
         assertEquals("\uE000", ((TextComponent) table.glyph("anim:coin_spin:16x16:8:10", 0)).content());
         assertEquals("\uE001", ((TextComponent) table.glyph("backdrop:panel:300x160:0", 0)).content());
-        assertEquals("\uE00E", ((TextComponent) table.glyph("pressed:steel:100x24", 0)).content());
+        assertEquals("\uE00F", ((TextComponent) table.glyph("pressed:steel:100x24", 0)).content());
     }
 
     @Test

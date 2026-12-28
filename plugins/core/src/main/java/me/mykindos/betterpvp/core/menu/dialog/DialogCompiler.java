@@ -110,7 +110,8 @@ final class DialogCompiler {
     /**
      * Space from {@code from} to {@code to}. The client resolves a click to the last clickable text under the mouse,
      * line by line, so blank space on a line would take the click from the lower part of an element above. Where an
-     * element from an earlier line reaches into the gap, the space carries that element's click.
+     * element from an earlier line reaches into the gap, the space carries that element's click. Of several, the one
+     * that was placed on the canvas first gets it.
      */
     private static void appendGap(TextComponent.Builder body, int from, int to, List<CanvasElement> elements,
                                   List<Integer> reaching, IntFunction<Key> clicks) {
@@ -123,7 +124,7 @@ final class DialogCompiler {
                 final int right = element.getX() + element.getWidth();
                 if (element.getX() <= cursor && right > cursor) {
                     cover = index;
-                    next = Math.min(right, to);
+                    next = Math.min(right, next);
                     break;
                 }
                 if (element.getX() > cursor) {

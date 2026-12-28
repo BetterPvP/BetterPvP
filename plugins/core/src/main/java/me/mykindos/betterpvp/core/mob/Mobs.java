@@ -148,7 +148,7 @@ public class Mobs {
         return spawnedIn != null && !spawnedIn.equals(run);
     }
 
-    /** The one of a plugin, or else that of a file. Golem's reload can change those, so it is asked each time. */
+    /** The one of a plugin, or else that of a file. Golem has those in memory, and only its reload reads the files again. */
     private Optional<MobType> type(String name) {
         final Optional<MobType> file = anima.get().flatMap(golem -> golem.type("golem:" + name));
         final MobType registered = types.get(name);

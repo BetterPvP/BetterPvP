@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 /**
  * Hosts decided by the Placement service, asked over the {@link MessageBus} in the format of
@@ -22,22 +24,42 @@ import java.util.concurrent.CompletableFuture;
 public class PlacementSiteHosts implements SiteHosts {
 
     private final MessageBus bus;
+    private final Duration retry;
+    private final Duration limit;
 
     public PlacementSiteHosts(@NotNull MessageBus bus) {
+        this(bus, Duration.ofSeconds(PlacementMessages.STARTING_RETRY_SECONDS),
+                Duration.ofSeconds(PlacementMessages.STARTING_LIMIT_SECONDS));
+    }
+
+    PlacementSiteHosts(@NotNull MessageBus bus, @NotNull Duration retry, @NotNull Duration limit) {
         this.bus = bus;
+        this.retry = retry;
+        this.limit = limit;
     }
 
     @Override
     public @NotNull CompletableFuture<Optional<String>> hostFor(@NotNull String siteId, long ownerId, boolean owned,
                                                                 @NotNull String asker) {
-        final BusMessage ask = BusMessage.of(PlacementMessages.PLACE, Map.of(
+        // Allocating a new server is a round trip to Kubernetes, so this waits longer than a chat lookup would.
+        return bus.ask(place(siteId, ownerId, owned, asker), Duration.ofSeconds(5))
+                .thenApply(reply -> named("site " + siteId + " of owner " + ownerId, reply));
+    }
+
+    /** While Placement is starting a server for the site, it is asked again until that server is up. */
+    @Override
+    public @NotNull CompletableFuture<Optional<String>> awaitHostFor(@NotNull String siteId, long ownerId, boolean owned,
+                                                                     @NotNull String asker) {
+        return askUntilStarted(place(siteId, ownerId, owned, asker), false, System.nanoTime() + limit.toNanos())
+                .thenApply(reply -> named("site " + siteId + " of owner " + ownerId, reply));
+    }
+
+    private @NotNull BusMessage place(@NotNull String siteId, long ownerId, boolean owned, @NotNull String asker) {
+        return BusMessage.of(PlacementMessages.PLACE, Map.of(
                 PlacementMessages.SITE, siteId,
                 PlacementMessages.OWNER, String.valueOf(ownerId),
                 PlacementMessages.OWNED, String.valueOf(owned),
                 PlacementMessages.ASKER, asker));
-
-        // Allocating a new server is a round trip to Kubernetes, so this waits longer than a chat lookup would.
-        return bus.ask(ask, Duration.ofSeconds(5)).thenApply(reply -> named("site " + siteId + " of owner " + ownerId, reply));
     }
 
     @Override
@@ -90,6 +112,20 @@ public class PlacementSiteHosts implements SiteHosts {
                         answered.get().getOrDefault(PlacementMessages.REASON, "no reason given")).submit();
             }
             return allocated;
+        });
+    }
+
+    /** @param wasStarting whether an earlier answer said so, which one lost answer since doesn't undo */
+    private @NotNull CompletableFuture<Optional<BusMessage>> askUntilStarted(@NotNull BusMessage ask, boolean wasStarting,
+                                                                             long deadline) {
+        return bus.ask(ask, Duration.ofSeconds(5)).thenCompose(answered -> {
+            final boolean starting = answered.map(reply -> reply.get(PlacementMessages.STARTING).isPresent()).orElse(wasStarting);
+            if (!starting || System.nanoTime() - deadline >= 0) {
+                return CompletableFuture.completedFuture(answered);
+            }
+            return CompletableFuture.supplyAsync(() -> askUntilStarted(ask, true, deadline),
+                    CompletableFuture.delayedExecutor(retry.toMillis(), TimeUnit.MILLISECONDS))
+                    .thenCompose(Function.identity());
         });
     }
 

@@ -143,5 +143,8 @@ public class PlacementResponder implements AutoCloseable {
         if (decision.getReason() != null) {
             reply.put(PlacementMessages.REASON, decision.getReason());
         }
+        if (decision.isStarting()) {
+            reply.put(PlacementMessages.STARTING, "true");
+        }
     }
 }

@@ -138,6 +138,11 @@ public class AgonesServerPool implements ServerPool {
         return Optional.of(answer.path("status").path("gameServerName").asText());
     }
 
+    @Override
+    public boolean startsOnDemand(String role) throws IOException {
+        return fleet(role).isScaleFromZero();
+    }
+
     /** Allocates a Ready server by the unique label it set on itself through the SDK, such as {@code camp-1}. */
     @Override
     public boolean allocateServer(String server) throws IOException {

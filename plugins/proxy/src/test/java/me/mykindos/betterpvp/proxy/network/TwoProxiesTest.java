@@ -46,8 +46,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -251,6 +253,48 @@ class TwoProxiesTest {
         assertEquals(Optional.of("camp-3"), firstServers.serverFor(player).join());
         assertEquals(Map.of(PlacementMessages.PLAYER, player.toString(), PlacementMessages.ASKER, "proxy-a"),
                 asked.get(0));
+    }
+
+    @Test
+    @DisplayName("while a server starts for a joining player Placement is asked again, until it is up, too late, or they left")
+    void waitsForAServerThatIsStarting() throws Exception {
+        final Proxy proxy = new Proxy("proxy-a", Duration.ofSeconds(15));
+        final EnvelopeCodec codec = new EnvelopeCodec();
+        final Connection placement = connect();
+        final AtomicInteger asked = new AtomicInteger();
+        final AtomicInteger readyAt = new AtomicInteger(3);
+        placement.createDispatcher(message -> {
+            try {
+                final Map<String, String> answer = asked.incrementAndGet() >= readyAt.get()
+                        ? Map.of(PlacementMessages.SERVER, "spawn-1", PlacementMessages.OUTCOME, PlacementMessages.ALLOCATED)
+                        : Map.of(PlacementMessages.OUTCOME, PlacementMessages.UNAVAILABLE, PlacementMessages.STARTING, "true");
+                placement.publish(message.getReplyTo(), codec.encode(new NetworkEnvelope(PlacementMessages.JOIN,
+                        "placement", codec.decode(message.getData()).getCorrelationId(), true, answer)));
+            } catch (IOException exception) {
+                throw new UncheckedIOException(exception);
+            }
+        }).subscribe(Subjects.bus(prefix, PlacementMessages.JOIN), "placement");
+        placement.flush(Duration.ofSeconds(5));
+
+        final Set<String> known = ConcurrentHashMap.newKeySet();
+        final FirstServers patient = new FirstServers(proxy.bus, LOG, Duration.ofMillis(10), Duration.ofSeconds(30));
+        final CompletableFuture<Optional<String>> unknown = patient.awaitServerFor(UUID.randomUUID(), known::contains, () -> true);
+        eventually(() -> asked.get() > readyAt.get());
+        assertFalse(unknown.isDone(), "the proxy doesn't know the server yet");
+        known.add("spawn-1");
+        assertEquals(Optional.of("spawn-1"), unknown.join());
+
+        asked.set(0);
+        assertEquals(Optional.of("spawn-1"), patient.awaitServerFor(UUID.randomUUID(), known::contains, () -> true).join());
+        assertEquals(3, asked.get());
+
+        readyAt.set(Integer.MAX_VALUE);
+        asked.set(0);
+        assertEquals(Optional.empty(), patient.awaitServerFor(UUID.randomUUID(), known::contains, () -> false).join());
+        assertEquals(1, asked.get(), "nobody is asked for once the player left");
+
+        final FirstServers hasty = new FirstServers(proxy.bus, LOG, Duration.ofMillis(10), Duration.ofMillis(200));
+        assertEquals(Optional.empty(), hasty.awaitServerFor(UUID.randomUUID(), known::contains, () -> true).join());
     }
 
     @Test

@@ -85,7 +85,7 @@ public class NetworkExcursions implements Excursions, Listener {
         }
 
         final String here = currentServer();
-        return network.hosts().hostFor(site, SiteKey.NO_OWNER, false, here)
+        return network.hosts().awaitHostFor(site, SiteKey.NO_OWNER, false, here)
                 .thenComposeAsync(host -> {
                     final List<Player> travellers = party.stream().filter(Player::isOnline).toList();
                     if (host.isEmpty() || travellers.isEmpty()) {

@@ -5,12 +5,15 @@ import com.velocitypowered.api.event.ResultedEvent;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
+import com.velocitypowered.api.event.player.CookieReceiveEvent;
 import com.velocitypowered.api.event.player.KickedFromServerEvent;
 import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent;
 import com.velocitypowered.api.event.player.ServerConnectedEvent;
+import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.slf4j.Logger;
 
@@ -24,6 +27,9 @@ import java.util.concurrent.CompletableFuture;
  * placeholder the cluster has no server for.
  */
 public class NetworkListener {
+
+    /** The client drops a connection that says nothing for 30 seconds, and so does Velocity. Asking for this keeps both. */
+    private static final Key STILL_THERE = Key.key("betterpvp", "still_there");
 
     private final ProxyServer proxy;
     private final NetworkLogins logins;
@@ -90,7 +96,8 @@ public class NetworkListener {
     }
 
     private CompletableFuture<Optional<RegisteredServer>> registered(Player player) {
-        return firstServers.serverFor(player.getUniqueId()).thenApply(name -> {
+        return firstServers.awaitServerFor(player.getUniqueId(), name -> proxy.getServer(name).isPresent(),
+                () -> keepWaiting(player)).thenApply(name -> {
             final Optional<RegisteredServer> server = name.flatMap(proxy::getServer);
             if (name.isPresent() && server.isEmpty()) {
                 logger.warn("Placement chose {} for {}, which this proxy has not registered", name.get(),
@@ -98,6 +105,24 @@ public class NetworkListener {
             }
             return server;
         });
+    }
+
+    private boolean keepWaiting(Player player) {
+        if (!player.isActive()) {
+            return false;
+        }
+        if (player.getProtocolVersion().compareTo(ProtocolVersion.MINECRAFT_1_20_5) >= 0) {
+            player.requestCookie(STILL_THERE);
+        }
+        return true;
+    }
+
+    /** The answer to {@link #keepWaiting}, which no server asked for. */
+    @Subscribe
+    public void onCookie(CookieReceiveEvent event) {
+        if (STILL_THERE.equals(event.getOriginalKey())) {
+            event.setResult(CookieReceiveEvent.ForwardResult.handled());
+        }
     }
 
     @Subscribe

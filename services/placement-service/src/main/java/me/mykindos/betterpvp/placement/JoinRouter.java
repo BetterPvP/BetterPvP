@@ -38,6 +38,9 @@ public class JoinRouter {
         }
         if (clan.isPresent()) {
             final PlacementDecision camp = placer.place(campSite, clan.getAsLong(), true);
+            if (camp.isStarting()) {
+                return new JoinDecision(campSite, camp);
+            }
             if (camp.isPlaced()) {
                 return arrive(player, campSite, clan.getAsLong(), camp);
             }

@@ -20,10 +20,15 @@ another model. `ModelTint` reads and applies colours.
 
 ## Mobs
 
-`core/mob/Mobs` spawns and finds the mobs that plugins make with Golem, by name. A plugin hands its `MobType`s to
-`mobs.register` from a feature. A name that nothing registered logs one line and spawns nothing. Golem's mobs module,
-`modules.anima` in its config, is only on for the server roles that run dungeons, events and camps. Settlers are mobs
-of Golem too (see `core-settlers.md`). A mob that was saved with its world is removed when it loads after a restart.
+`core/mob/Mobs` spawns and finds the mobs of Golem by name. A plugin hands the ones that it makes in code to
+`mobs.register` from a feature, as `MobType`s. All others come from Golem's mob files, where `rat.json` is the mob `rat`.
+Golem reads the files when it starts and when it reloads, and has them in memory in between, so a spawn reads no file.
+When a plugin and a file have the same name, the plugin's mob spawns and the log says so once. A name that neither has
+logs one line and spawns nothing.
+
+Golem's mobs module, `modules.anima` in its config, is only on for the server roles that run dungeons, events and camps.
+Settlers are mobs of Golem too (see `core-settlers.md`). A mob that was saved with its world is removed when it loads
+after a restart.
 
 | Call | What it does |
 |---|---|

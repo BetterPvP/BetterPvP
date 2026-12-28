@@ -218,7 +218,7 @@ class SettlerPresenceTest {
         verify(fixture.mobs, never()).register(any(), any());
 
         materialize(first);
-        when(fixture.mobs.exists("settler")).thenReturn(true);
+        when(fixture.mobs.isRegistered("settler")).thenReturn(true);
         materialize(second);
 
         verify(fixture.mobs).register(any(), any());

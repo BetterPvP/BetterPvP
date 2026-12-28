@@ -4,8 +4,10 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.RequiredArgsConstructor;
+import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.world.ship.Berth;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
+import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.TransitTiming;
 import me.mykindos.betterpvp.core.world.site.crew.Crew;
@@ -29,6 +31,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
@@ -49,6 +52,7 @@ public class VoyageService implements Listener {
     private final Sailors sailors;
     private final VoyageCues cues;
     private final SiteInstances instances;
+    private final Executor mainThread;
 
     /** Captains whose voyage is being started. Allocating a world is async, so two clicks would start two voyages. */
     private final Set<UUID> opening = ConcurrentHashMap.newKeySet();
@@ -57,13 +61,19 @@ public class VoyageService implements Listener {
     private final List<Emptying> emptying = new CopyOnWriteArrayList<>();
 
     @Inject
+    VoyageService(@NotNull Clans clans, @NotNull Ocean ocean, @NotNull CrewService crewService,
+                  @NotNull Sailors sailors, @NotNull VoyageCues cues, @NotNull SiteInstances instances) {
+        this(ocean, crewService, sailors, cues, instances, task -> UtilServer.runTask(clans, task));
+    }
+
     VoyageService(@NotNull Ocean ocean, @NotNull CrewService crewService, @NotNull Sailors sailors,
-                  @NotNull VoyageCues cues, @NotNull SiteInstances instances) {
+                  @NotNull VoyageCues cues, @NotNull SiteInstances instances, @NotNull Executor mainThread) {
         this.ocean = ocean;
         this.crewService = crewService;
         this.sailors = sailors;
         this.cues = cues;
         this.instances = instances;
+        this.mainThread = mainThread;
     }
 
     /**
@@ -173,7 +183,7 @@ public class VoyageService implements Listener {
         final List<Player> crew = stillAtSea(voyage);
         crew.forEach(sailors::readyToDisembark);
 
-        landfall(voyage, crew).whenComplete((landed, error) -> {
+        landfall(voyage, crew).whenCompleteAsync((landed, error) -> {
             if (error != null) {
                 log.error("Arrival for crew {} failed", voyage.getCrew().getCaptain(), error).submit();
             }
@@ -183,7 +193,7 @@ public class VoyageService implements Listener {
             // world now would evacuate them to the fallback world. Half a minute is longer than any move takes.
             emptying.add(new Emptying(voyage.getOcean(), crew, System.currentTimeMillis() + 30_000));
             releaseEmptied(System.currentTimeMillis());
-        });
+        }, mainThread);
     }
 
     @UpdateEvent(delay = 1000)
@@ -233,7 +243,8 @@ public class VoyageService implements Listener {
             return CompletableFuture.failedFuture(exception);
         }
 
-        return ashore.thenCompose(left -> {
+        // Sending a crew to another server finishes on a network thread, and effects are only given on the main one.
+        return ashore.thenComposeAsync(left -> {
             crew.stream()
                     .filter(sailor -> !left.contains(sailor))
                     .forEach(sailor -> cues.landfall(sailor, voyage.getDestination().displayName()));
@@ -250,7 +261,7 @@ public class VoyageService implements Listener {
                 back.add(sailors.move(sailor, sailors.turnBack(sailor)));
             }
             return CompletableFuture.allOf(back.toArray(CompletableFuture[]::new)).thenApply(ignored -> false);
-        });
+        }, mainThread);
     }
 
     private @NotNull List<Player> stillAtSea(@NotNull Voyage voyage) {

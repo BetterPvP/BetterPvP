@@ -62,7 +62,8 @@ class VoyageDepartureTest {
         when(destination.timingFrom("spawn")).thenReturn(FROM_SPAWN);
 
         crews = mock(CrewService.class);
-        service = new VoyageService(ocean, crews, sailors, mock(VoyageCues.class), instances);
+        service = new VoyageService(ocean, crews, sailors, mock(VoyageCues.class), instances,
+                Runnable::run);
     }
 
     private Voyage begin() {

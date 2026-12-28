@@ -65,6 +65,8 @@ set_string .target "$TARGET"
 [[ -n ${POSTGRES:-} ]] && set_string .postgres "$POSTGRES"
 [[ -n ${ROLLOUT:-} ]] && set_string .rollout "$ROLLOUT"
 [[ -n ${OBSERVABILITY:-} ]] && set_value .monitoring "$([[ $OBSERVABILITY == 1 ]] && echo true || echo false)"
+# Given but empty turns alerts off
+[[ -n ${ALERTS_WEBHOOK+given} ]] && set_value .alerts "$([[ -n $ALERTS_WEBHOOK ]] && echo true || echo false)"
 [[ -n ${LOAD_BALANCER:-} ]] && set_string .loadBalancer "$LOAD_BALANCER"
 [[ -n ${METALLB_ADDRESSES:-} ]] && set_string .metallbAddresses "$METALLB_ADDRESSES"
 [[ -n ${STORAGE_REPLICAS:-} ]] && set_value .storageReplicas "$STORAGE_REPLICAS"
@@ -172,6 +174,13 @@ if [[ -n ${ASSETS_PUBLISH_AWS_ACCESS_KEY_ID:-} ]]; then
     --from-literal=secret-access-key="${ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY:?}" \
     --dry-run=client -o yaml | kubectl apply -f - >/dev/null
   echo "assets-publish secret set"
+fi
+if [[ -n ${ALERTS_WEBHOOK:-} ]]; then
+  kubectl -n monitoring create secret generic alerts-webhook --from-literal=url="$ALERTS_WEBHOOK" \
+    --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+  echo "alerts webhook set"
+elif [[ -n ${ALERTS_WEBHOOK+given} ]]; then
+  kubectl -n monitoring delete secret alerts-webhook --ignore-not-found
 fi
 if [[ $postgres == managed ]]; then
   keys=$(kubectl -n "$NS" get secret postgres-managed -o json 2>/dev/null | jq -r '.data // {} | keys | join(" ")') || true

@@ -57,7 +57,7 @@ public class SettlerFactory extends SceneObjectFactory {
     @Override
     public Entity backingEntity(@NotNull Location location) {
         // Golem starts after Core
-        if (!mobs.exists(NAME)) {
+        if (!mobs.isRegistered(NAME)) {
             mobs.register(core, List.of(TYPE));
         }
         final org.bukkit.entity.Mob body = mobs.spawn(NAME, location, 1)

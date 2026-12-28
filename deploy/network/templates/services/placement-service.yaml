@@ -89,8 +89,8 @@ spec:
           image: {{ include "network.image" (list . "placement-service") }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
-            - name: JAVA_OPTS
-              value: -XX:MaxRAMPercentage=75 -Dplacement.config=/config/config.toml
+            - name: PLACEMENT_SERVICE_OPTS
+              value: -Dplacement.config=/config/config.toml
           ports:
             - name: metrics
               containerPort: 9464

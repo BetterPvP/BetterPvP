@@ -72,10 +72,6 @@ subprojects {
         maven("https://repo.polar.top/repository/polar/")
         maven("https://repo.minehub.live/releases")
         maven("https://mvn.lib.co.nz/public/")
-        maven {
-          url =  uri("http://repo.mykindos.me:8081/repository/maven-public/")
-            isAllowInsecureProtocol = true
-        }
         // Golem's API. One published to the local Maven folder comes first.
         exclusiveContent {
             forRepositories(mavenLocal(), maven("https://repo.brauw.dev/releases"))

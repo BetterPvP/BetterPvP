@@ -83,8 +83,8 @@ spec:
           - name: BPVP_DB_PARAMS
             value: {{ include "network.dbParams" $ }}
           {{- end }}
-          {{- if eq $role "dungeon" }}
-          # Where Golem gets the mobs of dungeons.
+          {{- if or (eq $role "dungeon") (eq $role "event") }}
+          # Where Golem gets the mobs of dungeons and events.
           - name: GOLEM_WEBSITE_ADDRESS
             valueFrom:
               secretKeyRef: {name: golem-website, key: address, optional: true}

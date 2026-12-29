@@ -175,6 +175,12 @@ if [[ -n ${ASSETS_PUBLISH_AWS_ACCESS_KEY_ID:-} ]]; then
     --dry-run=client -o yaml | kubectl apply -f - >/dev/null
   echo "assets-publish secret set"
 fi
+if [[ -n ${GOLEM_WEBSITE_KEY:-} ]]; then
+  kubectl -n "$NS" create secret generic golem-website --from-literal=address="${GOLEM_WEBSITE_ADDRESS:?}" \
+    --from-literal=key="$GOLEM_WEBSITE_KEY" \
+    --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+  echo "golem-website secret set"
+fi
 if [[ -n ${ALERTS_WEBHOOK:-} ]]; then
   kubectl -n monitoring create secret generic alerts-webhook --from-literal=url="$ALERTS_WEBHOOK" \
     --dry-run=client -o yaml | kubectl apply -f - >/dev/null

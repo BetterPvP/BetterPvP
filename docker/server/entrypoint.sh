@@ -91,8 +91,12 @@ set_yaml plugins/Golem/config.yml .forma.skip-handlers '[pe-encoder-packetevents
 case $role in
   all|dungeon|event|camp) set_yaml plugins/Golem/config.yml .modules.anima true ;;
 esac
-# What Golem's website gave a server last, for one that starts while the website is down. It needs website.address and
-# website.key, and without those Golem never uses the folder.
+if [[ -n ${GOLEM_WEBSITE_KEY:-} ]]; then
+  set_yaml plugins/Golem/config.yml .website.address "${GOLEM_WEBSITE_ADDRESS:?is needed with GOLEM_WEBSITE_KEY}"
+  set_yaml plugins/Golem/config.yml .website.key "$GOLEM_WEBSITE_KEY"
+fi
+# What that website gave a server last, for one that starts while the website is down. Without a key Golem never uses the
+# folder.
 if [[ -n ${ASSETS_CACHE:-} ]]; then
   set_yaml plugins/Golem/config.yml .website.copies "$ASSETS_CACHE/golem-website"
 fi

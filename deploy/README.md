@@ -56,6 +56,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 | `ASSETS_BUCKET`, `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | | Read-only build assets access. Unset, servers start without worlds, structures and models |
 | `BUILD_STORE_REPOSITORY`, `BUILD_STORE_AWS_ACCESS_KEY_ID`, `BUILD_STORE_AWS_SECRET_ACCESS_KEY`, `BUILD_STORE_RESTIC_PASSWORD` | | Where the build server keeps builds, see [The build server](#the-build-server). Unset, no build can be made or opened |
 | `ASSETS_PUBLISH_AWS_ACCESS_KEY_ID`, `ASSETS_PUBLISH_AWS_SECRET_ACCESS_KEY` | | The key the build server publishes builds with, see [The build server](#the-build-server). Unset, nobody can publish from the game |
+| `GOLEM_WEBSITE_ADDRESS`, `GOLEM_WEBSITE_KEY` | | Where the dungeon servers get mobs from, see [Golem's website](#golems-website). Unset, they only have the mobs of our plugins |
 | `SERVER_MEMORY` | `3Gi` | Memory limit of each Paper server |
 | `SERVER_MEMORY_REQUEST` | `2200Mi` | Memory the scheduler sets aside for each Paper server |
 | `NODE_MEMORY` | host RAM less 6 GB | Memory of the k3d node, for example `24g`. The node evicts pods when less than 1 GB is free. Applies only when `up.sh` creates the cluster |
@@ -455,6 +456,18 @@ Builds are kept in a restic repository of their own, apart from the published as
 | `s3:DeleteObject` | `assets/locks/*` |
 
 It can't delete a published version that way, but whoever has it can overwrite one, so turn on versioning for the bucket. What is published reaches every cluster that reads the same bucket, when its servers start again. Servers whose image pins the build assets need a new image first.
+
+## Golem's website
+
+Mobs are made on Golem's website, which runs apart from the network, see `deploy` in Golem's repository. The dungeon servers get the mobs of our network there when they start, and each change within seconds after that. A server that can't reach it goes on with what it got last.
+
+Someone who can open our network there makes a key on its page, under **Servers and keys**. Then run this once for the box:
+
+```bash
+GOLEM_WEBSITE_ADDRESS=https://<the website> GOLEM_WEBSITE_KEY=golem_<the rest> deploy/up.sh
+```
+
+`up.sh` keeps both in the secret `golem-website`, and servers that start after that use them. Whoever has the key can read all mobs of the network and send others, so save it with the team's secrets and never put it in git. Removing the key on that page cuts off the servers at once.
 
 ## Look around
 

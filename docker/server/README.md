@@ -34,7 +34,7 @@ The entrypoint prepares `/data` and starts Paper:
 3. Adds `white-list=false` to `server.properties` when it has no `white-list` line.
 4. Writes the database, server name and realm into `plugins/Core/config.yml`.
 5. Turns the nether and the end off, and lets mobs have more than 1024 health. `BPVP_CONFIG_SET` can change both.
-6. Turns on Golem's mobs for the roles `all`, `dungeon`, `event` and `camp`.
+6. Turns on Golem's mobs for the roles `all`, `dungeon`, `event` and `camp`. With `GOLEM_WEBSITE_KEY` set, Golem gets mobs and models from its website, and with `ASSETS_CACHE` set too, it keeps copies of them in that folder.
 7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. Then the models that are placed in those worlds and structures. Models go into `plugins/Golem/models`. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
 8. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
 9. Makes the world `default-worlds.json` names for the role the one Paper starts on.
@@ -54,6 +54,7 @@ Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health 
 | `BPVP_DB_PASSWORD` or `BPVP_DB_PASSWORD_FILE` | | |
 | `BPVP_DB_POOL` | `10` | |
 | `BPVP_DB_PARAMS` | | JDBC parameters added to the URL, e.g. `sslmode=require&prepareThreshold=0` |
+| `GOLEM_WEBSITE_ADDRESS`, `GOLEM_WEBSITE_KEY` | | The address of Golem's website and a key for our network on it. Unset, Golem only has the mobs and models of the server itself |
 | `BPVP_CONFIG_SET` | | More settings, one per line: `<file> <yq path> <value>` |
 | `BPVP_CONFIG_DIR` | `/config` | Files copied over the server folder |
 | `BPVP_SERVER_DIR` | `/data` | The server folder |
@@ -94,6 +95,7 @@ A server's folder is empty every time one starts, and its worlds can be hundreds
 - A server that can't use the folder for an asset downloads that asset for itself.
 - Servers never run on the shared files, because Paper changes a world while it runs.
 - Deleting the folder is safe. The next server downloads what it needs.
+- `golem-website` in it is Golem's own. It holds the mobs and models that Golem's website gave last, and a server that starts while that website is down takes them from there.
 
 The folder has to be writable by user 1000. The network's servers get theirs from `deploy/network/files/fleet-sync.sh`.
 

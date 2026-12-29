@@ -83,6 +83,15 @@ spec:
           - name: BPVP_DB_PARAMS
             value: {{ include "network.dbParams" $ }}
           {{- end }}
+          {{- if eq $role "dungeon" }}
+          # Where Golem gets the mobs of dungeons.
+          - name: GOLEM_WEBSITE_ADDRESS
+            valueFrom:
+              secretKeyRef: {name: golem-website, key: address, optional: true}
+          - name: GOLEM_WEBSITE_KEY
+            valueFrom:
+              secretKeyRef: {name: golem-website, key: key, optional: true}
+          {{- end }}
           # An idle server allocates so little that Java collects nothing for minutes, and it reports its start-up garbage
           # to Placement as heap in use. This collects after 30 seconds without a collection.
           # Compact headers take 4 bytes off every object, and a server holds tens of millions of small ones.

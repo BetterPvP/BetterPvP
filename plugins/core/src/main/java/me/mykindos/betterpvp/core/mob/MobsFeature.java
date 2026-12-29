@@ -9,7 +9,7 @@ import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 public final class MobsFeature extends BaseFeature {
 
     @Inject
-    MobsFeature(MobCombat combat, LeftOverMobs leftOverMobs) {
-        listen(combat, leftOverMobs);
+    MobsFeature(MobCombat combat, MobPoison poison, LeftOverMobs leftOverMobs) {
+        listen(combat, poison, leftOverMobs);
     }
 }

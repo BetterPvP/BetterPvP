@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.core.combat.attack.CriticalHitService;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseRegistry;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
+import me.mykindos.betterpvp.core.combat.adapters.CustomDamageAdapter;
 import me.mykindos.betterpvp.core.combat.delay.DamageDelayManager;
 import me.mykindos.betterpvp.core.combat.durability.DurabilityProcessor;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -175,6 +176,26 @@ class DamagePipelineTest {
         assertEquals(13.0, victim.getHealth(), DELTA);
         assertNull(logs.getLastDamage(victim).getDamager(), "fall damage has no damager");
         assertSame(attacker, logs.getLastDamager(victim).getDamager(), "the last player to hit still counts");
+    }
+
+    @Test
+    @DisplayName("A hit whose adapter ignores the delay lands inside it, and the next one is still held off")
+    void anAdapterCanIgnoreTheDelay() {
+        final CustomDamageAdapter adapter = mock(CustomDamageAdapter.class);
+        when(adapter.isValid(any())).thenReturn(true);
+        when(adapter.processPreCustomDamage(any())).thenAnswer(call -> {
+            call.<DamageEvent>getArgument(0).setDamageDelay(0);
+            return true;
+        });
+        hit(attacker, victim, 4.0);
+        processor.registerCustomDamageAdapter(adapter);
+        when(adapter.ignoresDelay(any())).thenReturn(true);
+        hit(attacker, victim, 3.0);
+        assertEquals(13.0, victim.getHealth(), DELTA);
+
+        when(adapter.ignoresDelay(any())).thenReturn(false);
+        hit(attacker, victim, 2.0);
+        assertEquals(13.0, victim.getHealth(), DELTA);
     }
 
     @Test

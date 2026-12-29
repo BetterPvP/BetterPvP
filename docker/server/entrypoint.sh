@@ -91,6 +91,11 @@ set_yaml plugins/Golem/config.yml .forma.skip-handlers '[pe-encoder-packetevents
 case $role in
   all|dungeon|event|camp) set_yaml plugins/Golem/config.yml .modules.anima true ;;
 esac
+# What Golem's website gave a server last, for one that starts while the website is down. It needs website.address and
+# website.key, and without those Golem never uses the folder.
+if [[ -n ${ASSETS_CACHE:-} ]]; then
+  set_yaml plugins/Golem/config.yml .website.copies "$ASSETS_CACHE/golem-website"
+fi
 
 # Build assets: structures into plugins/Core/schematics, the worlds worlds.json lists for the role into worlds/<name>, and
 # the models models.json lists for it into plugins/Golem/models, with those that are placed in its worlds and

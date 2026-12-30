@@ -53,12 +53,16 @@ public class MobPoison implements Listener {
         return effects.getEffect(target, EffectTypes.POISON, "Mob poison");
     }
 
-    /** Whether the poison that somebody has stays as it is. Getting it anew puts off its next damage, so that has to come first. */
+    /**
+     * Whether the poison that somebody has stays as it is, since the new one wouldn't do more in all. Getting it anew puts off
+     * its next damage, so it has to be worth at least that.
+     */
     private static boolean holds(Effect poison, int level, long length) {
-        if (poison.getAmplifier() != level) {
-            return poison.getAmplifier() > level;
-        }
-        final long left = poison.getRemainingDuration();
-        return left >= length || poison.getRawLength() - left < EffectTypes.POISON.getInterval(level) * 1000;
+        final int current = poison.getAmplifier();
+        return damage(level, length) - damage(current, poison.getRemainingDuration()) < EffectTypes.POISON.getDamage(current);
+    }
+
+    private static double damage(int level, long length) {
+        return EffectTypes.POISON.getDamage(level) * length / (EffectTypes.POISON.getInterval(level) * 1000);
     }
 }

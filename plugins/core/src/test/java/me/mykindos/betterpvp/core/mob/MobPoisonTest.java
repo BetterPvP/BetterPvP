@@ -1,55 +1,58 @@
 package me.mykindos.betterpvp.core.mob;
 
+import dagger.Lazy;
 import dev.brauw.golem.api.mob.Mob;
 import dev.brauw.golem.api.mob.MobPotionEvent;
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockbukkit.mockbukkit.MockBukkit;
-import org.mockito.ArgumentCaptor;
+import org.mockbukkit.mockbukkit.ServerMock;
 
-import java.lang.ref.WeakReference;
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 @DisplayName("Poison by Golem's mobs")
 class MobPoisonTest {
 
     private static final String NAME = "Mob poison";
 
-    private final EffectManager effects = mock(EffectManager.class);
-    private final Mob mob = mock(Mob.class);
-    private final org.bukkit.entity.Mob entity = mock(org.bukkit.entity.Mob.class);
-    private final LivingEntity target = mock(LivingEntity.class);
-    private final EffectReceiveEvent given = mock(EffectReceiveEvent.class);
-    private final MobPoison poison = new MobPoison(effects);
+    private ServerMock server;
+    private EffectManager effects;
+    private LivingEntity target;
+    private MobPoison poison;
 
     @BeforeEach
     void setUp() {
-        MockBukkit.mock();
-        when(mob.getEntity()).thenReturn(entity);
-        when(effects.addEffect(any(), any(), any(), any(), anyInt(), anyLong(), anyBoolean(), anyBoolean(), anyBoolean(), any())).thenReturn(given);
+        server = MockBukkit.mock();
+        final EffectContext context = mock(EffectContext.class);
+        // The real one, whose constructor only Dagger can reach
+        effects = mock(EffectManager.class, withSettings().useConstructor((Lazy<EffectContext>) () -> context).defaultAnswer(CALLS_REAL_METHODS));
+        target = server.addPlayer();
+        poison = new MobPoison(effects);
     }
 
     @AfterEach
@@ -57,79 +60,93 @@ class MobPoisonTest {
         MockBukkit.unmock();
     }
 
-    private MobPotionEvent give(PotionEffectType type, int level, int ticks) {
-        final MobPotionEvent event = new MobPotionEvent(mob, target, new PotionEffect(type, ticks, level - 1, false, true));
+    /** By a new mob each time. */
+    private org.bukkit.entity.Mob give(int level, double seconds) {
+        final Mob mob = mock(Mob.class);
+        final org.bukkit.entity.Mob entity = mock(org.bukkit.entity.Mob.class);
+        when(mob.getEntity()).thenReturn(entity);
+        final MobPotionEvent event = new MobPotionEvent(mob, target, new PotionEffect(PotionEffectType.POISON, (int) (seconds * 20), level - 1, false, true));
         poison.onPotion(event);
-        return event;
+        assertTrue(event.isCancelled(), "the game's own does nothing");
+        return entity;
     }
 
-    /** @param ago how long ago they got it, in milliseconds */
-    private Effect has(int level, long left, long ago) {
-        final Effect effect = mock(Effect.class);
-        when(effect.getAmplifier()).thenReturn(level);
-        when(effect.getRemainingDuration()).thenReturn(left);
-        when(effect.getRawLength()).thenReturn(left + ago);
-        when(effects.getEffect(target, EffectTypes.POISON, NAME)).thenReturn(Optional.of(effect));
-        return effect;
+    /** A first poison isn't given by a mob here, since showing it takes the classes of a real server. */
+    private org.bukkit.entity.Mob has(int level, double seconds) {
+        final org.bukkit.entity.Mob entity = mock(org.bukkit.entity.Mob.class);
+        final Effect effect = new Effect(target.getUniqueId().toString(), entity, EffectTypes.POISON, NAME, level, (long) (seconds * 1000), false, true, null);
+        final ConcurrentHashMap<String, List<Effect>> all = new ConcurrentHashMap<>();
+        all.put(EffectTypes.POISON.getName(), new ArrayList<>(List.of(effect)));
+        effects.addObject(target.getUniqueId().toString(), all);
+        return entity;
     }
 
-    private void verifyGiven(int times, int level, long length) {
-        verify(effects, times(times)).addEffect(target, entity, EffectTypes.POISON, NAME, level, length, true, false, true, null);
+    /** Keeps every effect off. */
+    private List<Effect> keepOff() {
+        final List<Effect> kept = new ArrayList<>();
+        server.getPluginManager().registerEvent(EffectReceiveEvent.class, mock(Listener.class), EventPriority.NORMAL, (listener, event) -> {
+            final EffectReceiveEvent receive = (EffectReceiveEvent) event;
+            receive.setCancelled(true);
+            kept.add(receive.getEffect());
+        }, MockBukkit.createMockPlugin());
+        return kept;
+    }
+
+    private void assertHas(int level, double seconds, org.bukkit.entity.Mob by) {
+        final List<Effect> all = effects.getEffects(target, EffectTypes.POISON.getClass());
+        assertEquals(1, all.size());
+        assertIs(all.getFirst(), level, seconds, by);
+    }
+
+    private static void assertIs(Effect effect, int level, double seconds, org.bukkit.entity.Mob by) {
+        assertEquals(NAME, effect.getName());
+        assertEquals(level, effect.getAmplifier());
+        assertEquals(seconds, effect.getRemainingDuration() / 1000.0, 0.5);
+        assertSame(by, effect.getApplier().get());
     }
 
     @Test
     @DisplayName("is Core's own, with the same level and time")
     void ours() {
-        assertTrue(give(PotionEffectType.POISON, 2, 100).isCancelled());
+        final List<Effect> given = keepOff();
+        final org.bukkit.entity.Mob by = give(2, 5);
+        assertEquals(1, given.size());
+        assertSame(EffectTypes.POISON, given.getFirst().getEffectType());
+        assertIs(given.getFirst(), 2, 5, by);
+    }
 
-        verifyGiven(1, 2, 5000);
+    @ParameterizedTest(name = "level {0} for {1} s, then level {2} for {3} s")
+    @DisplayName("makes way for one that does more in all")
+    @CsvSource({"1, 2, 1, 10", "1, 3, 1, 5", "1, 5, 3, 5", "2, 1, 1, 10", "1, 10, 2, 9"})
+    void more(int level, double seconds, int next, double length) {
+        has(level, seconds);
+        assertHas(next, length, give(next, length));
+    }
+
+    @ParameterizedTest(name = "level {0} for {1} s, then level {2} for {3} s")
+    @DisplayName("stays when the next one does no more, or too little to put off its damage")
+    @CsvSource({"1, 5, 1, 5", "1, 4, 1, 5", "2, 5, 2, 1", "2, 5, 1, 6", "1, 10, 2, 1"})
+    void noMore(int level, double seconds, int next, double length) {
+        final org.bukkit.entity.Mob first = has(level, seconds);
+        give(next, length);
+        assertHas(level, seconds, first);
     }
 
     @Test
-    @DisplayName("is given anew once it did damage, by whoever hit last")
-    void renewed() {
-        final Effect effect = has(1, 3000, 1300);
-        give(PotionEffectType.POISON, 1, 100);
-        verifyGiven(1, 1, 5000);
-        final ArgumentCaptor<WeakReference<LivingEntity>> applier = ArgumentCaptor.captor();
-        verify(effect).setApplier(applier.capture());
-        assertSame(entity, applier.getValue().get());
-    }
-
-    @Test
-    @DisplayName("isn't given anew before its next damage, which that would put off")
-    void waits() {
-        has(1, 3000, 1200);
-        give(PotionEffectType.POISON, 1, 100);
-        verifyGiven(0, 1, 5000);
-    }
-
-    @Test
-    @DisplayName("never gets shorter or weaker, and a weaker one doesn't prolong it")
-    void stronger() {
-        final Effect effect = has(2, 3000, 2000);
-        give(PotionEffectType.POISON, 2, 20);
-        give(PotionEffectType.POISON, 1, 200);
-        verify(effects, never()).addEffect(any(), any(), any(), any(), anyInt(), anyLong(), anyBoolean(), anyBoolean(), anyBoolean(), any());
-        verify(effect, never()).setLength(anyLong());
-
-        give(PotionEffectType.POISON, 3, 100);
-        verifyGiven(1, 3, 5000);
-    }
-
-    @Test
-    @DisplayName("stays that of the first mob when something keeps the new one off")
+    @DisplayName("stays that of the first mob when something keeps the next one off")
     void keptOff() {
-        when(given.isCancelled()).thenReturn(true);
-        final Effect effect = has(1, 3000, 1300);
-        give(PotionEffectType.POISON, 1, 100);
-        verify(effect, never()).setApplier(any());
+        final org.bukkit.entity.Mob first = has(1, 3);
+        keepOff();
+        give(2, 5);
+        assertHas(1, 3, first);
     }
 
     @Test
     @DisplayName("any other effect stays the game's")
     void others() {
-        assertFalse(give(PotionEffectType.SLOWNESS, 2, 100).isCancelled());
-        verifyNoInteractions(effects);
+        final MobPotionEvent event = new MobPotionEvent(mock(Mob.class), target, new PotionEffect(PotionEffectType.SLOWNESS, 100, 1, false, true));
+        poison.onPotion(event);
+        assertFalse(event.isCancelled());
+        assertFalse(effects.hasEffect(target, EffectTypes.SLOWNESS));
     }
 }

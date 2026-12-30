@@ -149,6 +149,10 @@ class VoyageLandfallTest {
     @Test
     @DisplayName("the clock counts on while the destination starts, until the crew has left the staging world")
     void theClockCountsUntilTheCrewIsAshore() {
+        final Player mate = mock(Player.class);
+        when(mate.isOnline()).thenReturn(true);
+        when(mate.getWorld()).thenReturn(water);
+        when(sailors.stillIn(any(), anyString())).thenReturn(List.of(sailor, mate));
         final CompletableFuture<List<Player>> ashore = new CompletableFuture<>();
         when(destination.setAshore(any())).thenReturn(ashore);
         voyage.castOff(System.currentTimeMillis() - 45_000);
@@ -156,15 +160,19 @@ class VoyageLandfallTest {
         service.makeLandfall(voyage);
         service.showVoyageClock();
         verify(cues).clock(eq(sailor), any(), longThat(seconds -> seconds >= 45));
+        verify(cues).clock(eq(mate), any(), longThat(seconds -> seconds >= 45));
 
+        // Disbanding leaves only the captain on the roster
+        when(sailors.stillIn(any(), anyString())).thenReturn(List.of(sailor));
         ashore.complete(List.of());
-        service.showVoyageClock();
-        verify(cues, times(2)).clock(eq(sailor), any(), anyLong());
-
         when(sailor.isOnline()).thenReturn(false);
-        when(sailors.stillIn(any(), anyString())).thenReturn(List.of());
+        service.showVoyageClock();
+        verify(cues, times(1)).clock(eq(sailor), any(), anyLong());
+        verify(cues, times(2)).clock(eq(mate), any(), anyLong());
+
+        when(mate.isOnline()).thenReturn(false);
         service.releaseEmptied(System.currentTimeMillis());
         service.showVoyageClock();
-        verify(cues, times(2)).clock(any(), any(), anyLong());
+        verify(cues, times(2)).clock(eq(mate), any(), anyLong());
     }
 }

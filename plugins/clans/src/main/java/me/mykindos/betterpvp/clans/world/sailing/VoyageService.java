@@ -283,13 +283,15 @@ public class VoyageService implements Listener {
     /** Counts on past the crossing time, since a crew can wait at sea for their destination's server to start. */
     @UpdateEvent(delay = 1000)
     public void showVoyageClock() {
-        voyages.forEach(this::showClock);
-        landings.forEach(landing -> showClock(landing.voyage));
+        voyages.forEach(voyage -> showClock(voyage, stillAtSea(voyage)));
+        // The crew is disbanded before the last of them is out, so its roster no longer says who is waiting
+        landings.forEach(landing -> showClock(landing.voyage, landing.crew.stream()
+                .filter(sailor -> isIn(sailor, landing.voyage.getOcean())).toList()));
     }
 
-    private void showClock(@NotNull Voyage voyage) {
+    private void showClock(@NotNull Voyage voyage, @NotNull List<Player> atSea) {
         final long elapsed = voyage.elapsedSeconds(System.currentTimeMillis());
-        for (Player sailor : stillAtSea(voyage)) {
+        for (Player sailor : atSea) {
             cues.clock(sailor, voyage.getDestination().displayName(), elapsed);
         }
     }

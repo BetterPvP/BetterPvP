@@ -16,7 +16,10 @@ public class ExperienceBar extends AbstractDisplayQueue<ExperienceBarData, Displ
      */
     @Override
     public void sendTo(Player player, ExperienceBarData data) {
-        player.setExp(data.getPercentage());
+        // Setting it sends a packet, changed or not
+        if (player.getExp() != data.getPercentage()) {
+            player.setExp(data.getPercentage());
+        }
     }
 
     /**

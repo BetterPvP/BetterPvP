@@ -14,12 +14,16 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.util.List;
 import java.util.UUID;
 
 @Slf4j
 public class ActionBar implements IDisplayQueue<DisplayObject<Component>> {
 
     protected static final Component EMPTY = Component.empty();
+
+    /** The client starts to fade an action bar out 2 seconds after it got it, so an unchanged one is sent again before that. */
+    private static final long RESEND_MILLIS = 1000;
 
     /** Queued components draw this shadow unless they set their own. */
     protected static final ShadowColor SHADOW = ShadowColor.shadowColor(0xFF000000);
@@ -34,6 +38,10 @@ public class ActionBar implements IDisplayQueue<DisplayObject<Component>> {
 
     // Use a lock to synchronize access to the components PriorityQueue
     protected final Object lock = new Object();
+
+    /** The last component sent, the language it was drawn in and the entity id, which is new each time a player joins. */
+    private List<Object> sent;
+    private long sentAt;
 
     @Override
     public void add(int priority, DisplayObject<Component> component) {
@@ -80,12 +88,25 @@ public class ActionBar implements IDisplayQueue<DisplayObject<Component>> {
             component = EMPTY;
         }
 
-        // Send the action bar to the player. Resolve any translatable nodes (e.g. cooldown ability names)
-        // into the recipient's locale server-side, so they never display as raw keys.
         final Player player = Bukkit.getPlayer(UUID.fromString(gamer.getUuid()));
         if (player != null) {
-            player.sendActionBar(Translations.render(component, player.locale()));
+            send(player, component);
         }
+    }
+
+    /**
+     * Sends the component if it isn't what the player already sees. Any translatable nodes (e.g. cooldown ability names)
+     * are resolved into their locale server-side, so they never display as raw keys.
+     */
+    protected final void send(Player player, Component component) {
+        final List<Object> next = List.of(component, player.locale(), player.getEntityId());
+        final long now = System.currentTimeMillis();
+        if (next.equals(sent) && now - sentAt < RESEND_MILLIS) {
+            return;
+        }
+        sent = next;
+        sentAt = now;
+        player.sendActionBar(Translations.render(component, player.locale()));
     }
 
     protected Component nextComponent(Gamer gamer) {

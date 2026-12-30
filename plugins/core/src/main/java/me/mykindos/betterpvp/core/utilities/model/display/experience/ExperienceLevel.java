@@ -18,7 +18,10 @@ public class ExperienceLevel extends AbstractDisplayQueue<ExperienceLevelData, D
      */
     @Override
     public void sendTo(Player player, ExperienceLevelData data) {
-        player.setLevel(data.getLevel());
+        // Setting it sends a packet, changed or not
+        if (player.getLevel() != data.getLevel()) {
+            player.setLevel(data.getLevel());
+        }
     }
 
     /**

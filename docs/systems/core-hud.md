@@ -19,6 +19,8 @@ message the action bar had queued.
   hotbar open, its plate stays below the item's name, and its left side covers the shield of a blocking skill.
 - `HealthTrail` keeps the health that was just lost on the bar for a moment. Bonus health and a mana boost lie over the
   end of their bar, because they are used up first.
+- `ActionBar` is drawn every tick and sent only when it differs from what the player sees, or once a second so the client
+  doesn't fade it out. A message sent past it, straight to the player, covers the frame until then.
 - An effect that implements `HealthBarTint` recolours the health. The pack darkens the tint for the lower rows.
 
 ## Skill slots

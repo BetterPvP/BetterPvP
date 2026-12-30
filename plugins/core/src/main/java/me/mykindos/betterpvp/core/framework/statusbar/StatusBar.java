@@ -12,12 +12,10 @@ import me.mykindos.betterpvp.core.utilities.UtilFont;
 import me.mykindos.betterpvp.core.utilities.model.display.actionbar.ActionBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.Function;
 
 /**
@@ -56,7 +54,9 @@ public class StatusBar extends ActionBar {
         final Player viewer = gamer.getPlayer();
         final Component component = shouldDrawHud(viewer) ? renderHud(viewer, queued) : queued;
 
-        sendActionBar(gamer, component);
+        if (viewer != null) {
+            send(viewer, component);
+        }
     }
 
     /** The next queued action-bar message, or {@link #EMPTY} if nothing is waiting. */
@@ -117,14 +117,5 @@ public class StatusBar extends ActionBar {
             tintingTypes = cached;
         }
         return cached;
-    }
-
-    private void sendActionBar(Gamer gamer, Component component) {
-        // Resolve any translatable nodes (e.g. cooldown ability names) into the recipient's locale
-        // server-side so they never display untranslated/as raw keys.
-        final Player player = Bukkit.getPlayer(UUID.fromString(gamer.getUuid()));
-        if (player != null) {
-            player.sendActionBar(Translations.render(component, player.locale()));
-        }
     }
 }

@@ -68,14 +68,19 @@ class SiteRecoveryTest {
     }
 
     @Test
-    @DisplayName("an instance of a site that no longer exists is discarded")
+    @DisplayName("an instance of a site that no longer exists is forgotten, and its world is only deleted if it was a clone")
     void unknownSites() {
-        final SiteInstanceStore.Record gone = record("gone", "gone_world");
-        when(store.loadAll()).thenReturn(List.of(gone));
+        final SiteInstanceStore.Record map = record("gone", "gone_world");
+        final SiteInstanceStore.Record clone = record("gone", "sites/gone/1");
+        when(store.loadAll()).thenReturn(List.of(map, clone));
+        when(worlds.clonedWorldsOnDisk()).thenReturn(CompletableFuture.completedFuture(List.of("sites/gone/1")));
 
         assertTrue(recovery.recover().join().isEmpty());
-        verify(worlds).destroy("gone_world");
-        verify(store).delete(gone.getId());
+        verify(store).delete(map.getId());
+        verify(store).delete(clone.getId());
+        verify(worlds).discard("sites/gone/1");
+        verify(worlds, never()).destroy(anyString());
+        verify(worlds, never()).discard("gone_world");
     }
 
     @Test

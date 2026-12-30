@@ -3,8 +3,8 @@ package me.mykindos.betterpvp.proxy.resourcepack;
 import com.velocitypowered.api.event.EventTask;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
-import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent;
 import com.velocitypowered.api.event.player.PlayerResourcePackStatusEvent;
+import com.velocitypowered.api.event.player.PlayerSettingsChangedEvent;
 import com.velocitypowered.api.event.player.configuration.PlayerConfigurationEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
@@ -54,9 +54,12 @@ public final class ResourcePackSender {
         this.longestHold = longestHold;
     }
 
-    /** Before Placement is asked for a server, so the packs load while the player waits for one to start. */
-    @Subscribe(priority = Short.MAX_VALUE)
-    public void onChooseInitialServer(PlayerChooseInitialServerEvent event) {
+    /**
+     * The first thing a client says once it is let in, so the packs load while the player waits for a server to start.
+     * It holds their language, which the prompt is translated to.
+     */
+    @Subscribe
+    public void onSettings(PlayerSettingsChangedEvent event) {
         send(event.getPlayer());
     }
 
@@ -65,35 +68,37 @@ public final class ResourcePackSender {
         final Player player = event.player();
         send(player);
         final PackLoad load = loads.get(player);
-        if (load == null || load.loaded.isDone()) {
+        if (load == null) {
+            return null;
+        }
+        final CompletableFuture<Void> letIn = load.hold();
+        if (letIn.isDone()) {
             return null;
         }
         CompletableFuture.delayedExecutor(longestHold.toMillis(), TimeUnit.MILLISECONDS)
                 .execute(() -> endHold(player, load));
-        return EventTask.resumeWhenComplete(load.loaded);
+        return EventTask.resumeWhenComplete(letIn);
     }
 
     private void send(Player player) {
         final PackRelease release = feed.current().orElse(null);
-        if (release == null || loads.containsKey(player)) {
+        if (release == null) {
             return;
         }
-        final PackLoad load = new PackLoad(release.getPacks());
-        loads.put(player, load);
-        if (release.getPacks().isEmpty()) {
-            load.loaded.complete(null);
-        } else {
+        final PackLoad load = new PackLoad();
+        load.add(release.getPacks());
+        if (loads.putIfAbsent(player, load) == null && !release.getPacks().isEmpty()) {
             player.sendResourcePacks(request(release.getPacks(), true));
         }
     }
 
     /** Lets a player who is still downloading in, and turns away one who never answered the prompt. */
     private void endHold(Player player, PackLoad load) {
-        if (load.loaded.isDone() || loads.get(player) != load) {
+        if (load.letIn.isDone() || loads.get(player) != load) {
             return;
         }
         if (load.accepted) {
-            load.loaded.complete(null);
+            load.letIn.complete(null);
         } else {
             player.disconnect(Component.translatable("core.resourcepack.declined"));
         }
@@ -151,6 +156,7 @@ public final class ResourcePackSender {
             if (load == null) {
                 continue;
             }
+            load.add(changed);
             before.keySet().forEach(id -> {
                 player.removeResourcePacks(id);
                 load.finish(id);
@@ -171,20 +177,35 @@ public final class ResourcePackSender {
                 .build();
     }
 
-    /** The packs a player was sent as they joined. */
+    /** The packs a player needs before they enter a world. */
     private static final class PackLoad {
 
         private final Set<UUID> pending = ConcurrentHashMap.newKeySet();
-        private final CompletableFuture<Void> loaded = new CompletableFuture<>();
+        private final CompletableFuture<Void> letIn = new CompletableFuture<>();
         private volatile boolean accepted;
+        private boolean held;
 
-        private PackLoad(List<ReleasedPack> packs) {
-            packs.forEach(pack -> pending.add(pack.getId()));
+        /** A player who is in a world already plays on while a new pack loads. */
+        private synchronized void add(List<ReleasedPack> packs) {
+            if (!letIn.isDone()) {
+                packs.forEach(pack -> pending.add(pack.getId()));
+            }
         }
 
-        private void finish(UUID pack) {
-            if (pending.remove(pack) && pending.isEmpty()) {
-                loaded.complete(null);
+        private synchronized void finish(UUID pack) {
+            pending.remove(pack);
+            letInIfLoaded();
+        }
+
+        private synchronized CompletableFuture<Void> hold() {
+            held = true;
+            letInIfLoaded();
+            return letIn;
+        }
+
+        private void letInIfLoaded() {
+            if (held && pending.isEmpty()) {
+                letIn.complete(null);
             }
         }
     }

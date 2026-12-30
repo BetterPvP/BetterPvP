@@ -5,12 +5,13 @@ import com.sun.net.httpserver.HttpServer;
 import com.velocitypowered.api.event.Continuation;
 import com.velocitypowered.api.event.EventTask;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
-import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent;
 import com.velocitypowered.api.event.player.PlayerResourcePackStatusEvent;
+import com.velocitypowered.api.event.player.PlayerSettingsChangedEvent;
 import com.velocitypowered.api.event.player.configuration.PlayerConfigurationEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.ServerConnection;
+import com.velocitypowered.api.proxy.player.PlayerSettings;
 import me.mykindos.betterpvp.network.protocol.ReleaseMessages;
 import me.mykindos.betterpvp.proxy.ProxyConfig;
 import me.mykindos.betterpvp.proxy.network.ProxyBus;
@@ -213,7 +214,7 @@ class ResourcePackDeliveryTest {
         final ResourcePackSender sender = sender(release("v1", pack(CORE, "a")));
         final Player player = player();
 
-        sender.onChooseInitialServer(new PlayerChooseInitialServerEvent(player, null));
+        sender.onSettings(new PlayerSettingsChangedEvent(player, mock(PlayerSettings.class)));
         verify(player).sendResourcePacks(any(ResourcePackRequest.class));
         sender.onStatus(status(player, CORE, PlayerResourcePackStatusEvent.Status.SUCCESSFUL));
 
@@ -225,7 +226,7 @@ class ResourcePackDeliveryTest {
     void packsStillLoadingWhenTheServerIsReadyHoldThePlayer() throws Exception {
         final ResourcePackSender sender = sender(release("v1", pack(CORE, "a")));
         final Player player = player();
-        sender.onChooseInitialServer(new PlayerChooseInitialServerEvent(player, null));
+        sender.onSettings(new PlayerSettingsChangedEvent(player, mock(PlayerSettings.class)));
 
         final Continuation world = held(sender, player);
         verify(world, never()).resume();
@@ -233,6 +234,24 @@ class ResourcePackDeliveryTest {
 
         verify(world).resume();
         verify(player).sendResourcePacks(any(ResourcePackRequest.class));
+    }
+
+    @Test
+    void aReleaseThatComesWhileAServerStartsHoldsThePlayerToo() throws Exception {
+        final PackRelease first = release("v1", pack(CORE, "a"));
+        final ProxyServer proxy = mock(ProxyServer.class);
+        final ResourcePackSender sender = new ResourcePackSender(proxy, logger, feedHolding(first));
+        final Player player = player();
+        when(proxy.getAllPlayers()).thenReturn(List.of(player));
+        sender.onSettings(new PlayerSettingsChangedEvent(player, mock(PlayerSettings.class)));
+        sender.onStatus(status(player, CORE, PlayerResourcePackStatusEvent.Status.SUCCESSFUL));
+
+        sender.onReleaseChanged(first, release("v2", pack(CORE, "a"), pack(ICONS, "b")));
+
+        final Continuation world = held(sender, player);
+        verify(world, never()).resume();
+        sender.onStatus(status(player, ICONS, PlayerResourcePackStatusEvent.Status.SUCCESSFUL));
+        verify(world).resume();
     }
 
     @Test

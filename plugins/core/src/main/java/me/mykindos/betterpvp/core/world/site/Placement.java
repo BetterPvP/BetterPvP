@@ -22,6 +22,13 @@ public interface Placement {
     /** Finds the instance a party should travel to, which may be on another server. */
     @NotNull CompletableFuture<SiteHandle> locate(@NotNull SiteKey key, @NotNull Party party);
 
+    /**
+     * Has the server a site runs on start, for a party that will be {@link #locate located} there later. Holds nothing
+     * for them. On a single server there is nothing to start.
+     */
+    default void prepare(@NotNull SiteKey key) {
+    }
+
     /** Puts a player in an instance, by teleport or by handing them to another server. */
     default @NotNull CompletableFuture<Boolean> send(@NotNull Player traveller, @NotNull SiteHandle handle) {
         return send(traveller, handle, null);

@@ -217,6 +217,7 @@ is claimed by deleting it against the revision read.
 | Topic | Shape | From, to | Payload |
 |---|---|---|---|
 | `placement.place` | request | server or proxy, Placement | site, owner, owned, asker |
+| `placement.prepare` | request | server, Placement | site |
 | `placement.release` | request | draining server, Placement | site, owner, server |
 | `session.claim`, `session.release`, `session.heartbeat` | request | server, Sessions | |
 | `session.login`, `session.logout`, `session.proxy-heartbeat` | request | proxy, Sessions | |
@@ -247,6 +248,7 @@ The reply carries `outcome` and `server`, or `outcome: unavailable` and a `reaso
 | `hosted` | A live lease already names the server |
 | `placed` | The fullest running server with a free slot |
 | `allocated` | No server had room, so a `GameServerAllocation` brought up a new one |
+| `prepared` | The answer to `placement.prepare` |
 | `released` | The answer to `placement.release` |
 | `unavailable` | Nowhere could take it |
 
@@ -271,6 +273,9 @@ both ends drop a connection that is silent for 30 seconds. A drain asks once, wi
 a fleet keeps to one server, so a full one is plain `unavailable`. With `unwanted_after_seconds`, Placement stops what
 it started when nobody has asked for that long. A fleet with `replace_on_rollout = false` keeps the server it has
 through a rollout, and the next one started runs the new version. Placement's bundled config sets both for `build`.
+
+A server whose players set out on a voyage sends `placement.prepare`, so the destination's server starts during the
+crossing. It starts one when a `scale_from_zero` fleet has none running, and holds no slot or lease for the players.
 
 Placement needs a service account allowed to `list` `gameservers.agones.dev` and `create`
 `gameserverallocations.allocation.agones.dev` in its namespace. A site is sent to the GameServer's name, so a server's

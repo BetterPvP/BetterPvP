@@ -20,6 +20,10 @@ public interface ServerPool {
         return false;
     }
 
+    /** Starts a server of a role that {@link #startsOnDemand}, unless one is starting or Ready already. */
+    default void start(String role) throws IOException {
+    }
+
     /**
      * Allocates one named server, if it is not already.
      *

@@ -137,6 +137,16 @@ class PlacementServiceTest {
     }
 
     @Test
+    @DisplayName("answers a server whose players have set out for a site")
+    void prepares() throws Exception {
+        start("");
+
+        final Map<String, String> answer = ask(PlacementMessages.PREPARE, Map.of(PlacementMessages.SITE, "camp"));
+
+        assertEquals(PlacementMessages.PREPARED, answer.get(PlacementMessages.OUTCOME));
+    }
+
+    @Test
     @DisplayName("allocates a named server staff are going to")
     void allocatesANamedServer() throws Exception {
         start("");

@@ -24,7 +24,7 @@ import java.util.concurrent.CompletableFuture;
  * One class covers every kind of site, because which kind it is belongs to the site's own policy and nothing here has
  * to ask. Sailing to it does not teleport the captain. It starts a {@link Voyage} for their whole {@link Crew}, and the
  * instance is only located once that voyage ends, which for an instanced site is what avoids holding an empty world
- * open for the length of the journey.
+ * open for the length of the journey. Only the server it runs on is started as they leave.
  */
 @Getter
 public class ShipDestination implements Landfall {
@@ -66,6 +66,11 @@ public class ShipDestination implements Landfall {
     /** Starts the voyage for a whole crew. */
     public void sail(@NotNull Crew crew) {
         voyageService.begin(crew, this);
+    }
+
+    @Override
+    public void prepare() {
+        placement.prepare(siteKey);
     }
 
     /**

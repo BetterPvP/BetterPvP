@@ -58,7 +58,7 @@ public class VoyageService implements Listener {
     private final Set<UUID> opening = ConcurrentHashMap.newKeySet();
 
     private final List<Voyage> voyages = new CopyOnWriteArrayList<>();
-    private final List<Emptying> emptying = new CopyOnWriteArrayList<>();
+    private final List<Landing> landings = new CopyOnWriteArrayList<>();
 
     @Inject
     VoyageService(@NotNull Clans clans, @NotNull Ocean ocean, @NotNull CrewService crewService,
@@ -182,6 +182,8 @@ public class VoyageService implements Listener {
 
         final List<Player> crew = stillAtSea(voyage);
         crew.forEach(sailors::readyToDisembark);
+        final Landing landing = new Landing(voyage, crew);
+        landings.add(landing);
 
         landfall(voyage, crew).whenCompleteAsync((landed, error) -> {
             if (error != null) {
@@ -191,7 +193,7 @@ public class VoyageService implements Listener {
             crewService.disband(voyage.getCrew());
             // A crew sent to another server is still standing here until the proxy moves them, and deleting the
             // world now would evacuate them to the fallback world. Half a minute is longer than any move takes.
-            emptying.add(new Emptying(voyage.getOcean(), crew, System.currentTimeMillis() + 30_000));
+            landing.deadline = System.currentTimeMillis() + 30_000;
             releaseEmptied(System.currentTimeMillis());
         }, mainThread);
     }
@@ -203,10 +205,14 @@ public class VoyageService implements Listener {
 
     /** Releases each staging world its crew has left, or that a crew has kept for longer than a move can take. */
     void releaseEmptied(long now) {
-        for (Emptying world : emptying) {
-            if (now >= world.deadline || world.crew.stream().noneMatch(sailor -> isIn(sailor, world.ocean))) {
-                emptying.remove(world);
-                ocean.release(world.ocean);
+        for (Landing landing : landings) {
+            if (landing.deadline == null) {
+                continue;
+            }
+            final String world = landing.voyage.getOcean();
+            if (now >= landing.deadline || landing.crew.stream().noneMatch(sailor -> isIn(sailor, world))) {
+                landings.remove(landing);
+                ocean.release(world);
             }
         }
     }
@@ -215,12 +221,13 @@ public class VoyageService implements Listener {
         return sailor.isOnline() && sailor.getWorld().getName().equals(worldName);
     }
 
-    /** A staging world whose voyage is over, kept until the crew who landed from it are out of it. */
+    /** A voyage whose crossing is over, kept until its crew are out of the staging world. */
     @RequiredArgsConstructor
-    private static final class Emptying {
-        private final String ocean;
+    private static final class Landing {
+        private final Voyage voyage;
         private final List<Player> crew;
-        private final long deadline;
+        /** When the staging world goes even with crew still in it, or null until they have been sent ashore. */
+        private Long deadline;
     }
 
     /**
@@ -273,13 +280,19 @@ public class VoyageService implements Listener {
         return voyages.stream().filter(voyage -> voyage.getCrew().has(player)).findFirst();
     }
 
+    /** Counts on past the crossing time, since a crew can wait at sea for their destination's server to start. */
     @UpdateEvent(delay = 1000)
     public void showVoyageClock() {
-        final long now = System.currentTimeMillis();
-        for (Voyage voyage : voyages) {
-            for (Player sailor : stillAtSea(voyage)) {
-                cues.clock(sailor, voyage.getDestination().displayName(), voyage.elapsedSeconds(now));
-            }
+        voyages.forEach(voyage -> showClock(voyage, stillAtSea(voyage)));
+        // The crew is disbanded before the last of them is out, so its roster no longer says who is waiting
+        landings.forEach(landing -> showClock(landing.voyage, landing.crew.stream()
+                .filter(sailor -> isIn(sailor, landing.voyage.getOcean())).toList()));
+    }
+
+    private void showClock(@NotNull Voyage voyage, @NotNull List<Player> atSea) {
+        final long elapsed = voyage.elapsedSeconds(System.currentTimeMillis());
+        for (Player sailor : atSea) {
+            cues.clock(sailor, voyage.getDestination().displayName(), elapsed);
         }
     }
 

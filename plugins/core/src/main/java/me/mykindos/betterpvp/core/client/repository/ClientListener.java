@@ -109,9 +109,11 @@ public class ClientListener implements Listener {
             event.quitMessage(quitEvent.getQuitMessage());
             client.setOnline(false);
 
-            // A write that failed stays queued for the next batch, so the cached copy goes either way
+            // A write that failed stays queued for the next batch, so the cached copy goes either way. The player still
+            // counts as online during this event, and an online player's client is never unloaded, so it goes afterwards
             final long session = clientManager.session(client.getUniqueId());
-            clientManager.flush(client.getUniqueId()).whenComplete((ignored, failure) -> this.clientManager.unload(client, session));
+            clientManager.flush(client.getUniqueId()).whenComplete((ignored, failure) ->
+                    UtilServer.runTask(core, () -> clientManager.unload(client, session)));
 
         });
     }

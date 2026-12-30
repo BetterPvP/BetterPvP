@@ -17,6 +17,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Locale;
 import java.util.Objects;
 
 @CustomLog
@@ -46,8 +47,7 @@ public class Sidebar {
         // Scoreboard packets are sent by the scoreboard library directly, bypassing Paper's GlobalTranslator,
         // so translatable lines/title would never resolve. Render each line server-side into the viewer's
         // locale here (no-op for plain, non-translatable components).
-        final Player viewer = Objects.requireNonNull(gamer.getPlayer());
-        ComponentSidebarLayout layout = new ComponentSidebarLayout(localized(title, viewer), localized(component, viewer));
+        ComponentSidebarLayout layout = new ComponentSidebarLayout(localized(title), localized(component));
 
         new BukkitRunnable() {
             @Override
@@ -89,10 +89,17 @@ public class Sidebar {
      * Wraps a {@link SidebarComponent} so each line it draws is resolved server-side into the viewer's
      * current locale before being handed to the scoreboard library. Plain (non-translatable) lines are
      * returned unchanged by {@link Translations#render}.
+     * <p>
+     * The viewer is looked up for each draw. The scheduler keeps the last finished task, so a player held here would
+     * stay in memory with their world after leaving.
      */
-    private static SidebarComponent localized(SidebarComponent component, Player viewer) {
-        return drawer -> component.draw((line, format) ->
-                drawer.drawLine(line == null ? null : Translations.render(line.asComponent(), viewer.locale()), format));
+    private SidebarComponent localized(SidebarComponent component) {
+        return drawer -> {
+            final Player viewer = gamer.getPlayer();
+            final Locale locale = viewer == null ? null : viewer.locale();
+            component.draw((line, format) ->
+                    drawer.drawLine(line == null ? null : Translations.render(line.asComponent(), locale), format));
+        };
     }
 
 }

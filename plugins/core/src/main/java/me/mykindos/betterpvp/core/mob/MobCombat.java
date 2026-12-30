@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.mob;
 
 import dev.brauw.golem.api.mob.Anima;
 import dev.brauw.golem.api.mob.Mob;
+import dev.brauw.golem.api.mob.ReadyAction;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
@@ -44,9 +45,16 @@ public class MobCombat implements CustomDamageAdapter, Listener {
         return isMob(event.getDamager()) || mobs.find(event.getDamagee()).isPresent();
     }
 
+    /** The delay of the hit before stays as it was, so that it holds off the next one that isn't quick. */
+    @Override
+    public boolean ignoresDelay(DamageEvent event) {
+        final Mob mob = damager(event);
+        return mob != null && hit(event, mob).filter(ReadyAction.Hurt::isQuick).isPresent();
+    }
+
     @Override
     public boolean processPreCustomDamage(DamageEvent event) {
-        final Mob mob = event.getDamager() == null ? null : mobs.find(event.getDamager()).orElse(null);
+        final Mob mob = damager(event);
         if (mob == null) {
             return true;
         }
@@ -70,7 +78,27 @@ public class MobCombat implements CustomDamageAdapter, Listener {
                 && !mob.is(Hits.REACH_UNSEEN) && !mob.getEntity().hasLineOfSight(player);
     }
 
+    private Mob damager(DamageEvent event) {
+        return event.getDamager() == null ? null : mobs.find(event.getDamager()).orElse(null);
+    }
+
+    /** The hit of the mob's own steps that this is, if any. Fire that it lit is none. */
+    private static Optional<ReadyAction.Hurt> hit(DamageEvent event, Mob mob) {
+        return event.getLivingDamagee() == null || event.getBukkitCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK ? Optional.empty() : mob.getHit(event.getLivingDamagee());
+    }
+
     private static void shape(DamageEvent event, Mob mob) {
+        hit(event, mob).ifPresent(hit -> {
+            if (hit.isPiercing()) {
+                event.excludeArmorReduction();
+            }
+            if (hit.isWithoutKnockback()) {
+                event.setKnockback(false);
+            }
+            if (hit.isQuick()) {
+                event.setDamageDelay(0);
+            }
+        });
         if (mob.is(Hits.IGNORE_ARMOUR)) {
             event.excludeArmorReduction();
         }

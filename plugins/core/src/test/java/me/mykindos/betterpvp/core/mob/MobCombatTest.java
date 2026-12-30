@@ -1,7 +1,10 @@
 package me.mykindos.betterpvp.core.mob;
 
+import dev.brauw.golem.api.mob.Actions;
 import dev.brauw.golem.api.mob.Anima;
 import dev.brauw.golem.api.mob.Mob;
+import dev.brauw.golem.api.mob.Places;
+import dev.brauw.golem.api.mob.ReadyAction;
 import me.mykindos.betterpvp.core.combat.data.SoundProvider;
 import me.mykindos.betterpvp.core.combat.events.CustomKnockbackEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -23,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -30,6 +34,8 @@ import static org.mockito.Mockito.when;
 
 @DisplayName("Hits on and by Golem's mobs")
 class MobCombatTest {
+
+    private static final ReadyAction.Hurt HIT = Actions.hurt(Places.here(), 3, 5);
 
     private final Mobs mobs = mock(Mobs.class);
     private final Anima anima = mock(Anima.class);
@@ -73,6 +79,41 @@ class MobCombatTest {
         verify(event).setDamageDelay(0);
         verify(event).setKnockback(false);
         verify(player).setNoDamageTicks(0);
+    }
+
+    @Test
+    @DisplayName("a hit follows the settings of its own, such as from a file")
+    void settings() {
+        hit(boss, player);
+        when(mob.getHit(player)).thenReturn(Optional.of(HIT.piercing().quick().withoutKnockback()));
+
+        assertTrue(combat.ignoresDelay(event));
+        assertTrue(combat.processPreCustomDamage(event));
+
+        verify(event).excludeArmorReduction();
+        verify(event).setDamageDelay(0);
+        verify(event).setKnockback(false);
+    }
+
+    @Test
+    @DisplayName("a hit without settings, a fire that it lit and a hit by a player change nothing")
+    void noSettings() {
+        hit(boss, player);
+        when(mob.getHit(player)).thenReturn(Optional.of(HIT));
+        assertFalse(combat.ignoresDelay(event));
+        assertTrue(combat.processPreCustomDamage(event));
+
+        when(mob.getHit(player)).thenReturn(Optional.of(HIT.piercing().quick().withoutKnockback()));
+        when(event.getBukkitCause()).thenReturn(DamageCause.FIRE_TICK);
+        assertFalse(combat.ignoresDelay(event));
+        assertTrue(combat.processPreCustomDamage(event));
+
+        hit(player, boss);
+        assertFalse(combat.ignoresDelay(event));
+
+        verify(event, never()).excludeArmorReduction();
+        verify(event, never()).setDamageDelay(anyLong());
+        verify(event, never()).setKnockback(anyBoolean());
     }
 
     @Test

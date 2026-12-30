@@ -102,8 +102,13 @@ public class DamageEventProcessor implements Listener {
             return false; // Entity is invulnerable
         }
 
+        CustomDamageAdapter adapter = this.customDamageAdapters.stream()
+                .filter(registered -> registered.isValid(damageEvent))
+                .findFirst()
+                .orElse(null);
+
         // Pre-event delay check (uses the damager as known before any listener can change it)
-        if (!delayManager.processPreEventDelay(damageEvent)) return false;
+        if ((adapter == null || !adapter.ignoresDelay(damageEvent)) && !delayManager.processPreEventDelay(damageEvent)) return false;
 
         // Check if they can be hurt
         if (damageEvent.isDamageeLiving() && damageEvent.getDamager() instanceof LivingEntity livingDamager) {
@@ -114,11 +119,7 @@ public class DamageEventProcessor implements Listener {
             }
         }
 
-        // Get the appropriate adapter and verify we can proceed
-        CustomDamageAdapter adapter = this.customDamageAdapters.stream()
-                .filter(registered -> registered.isValid(damageEvent))
-                .findFirst()
-                .orElse(null);
+        // Verify that the adapter lets it proceed
         if (adapter != null && !adapter.processPreCustomDamage(damageEvent))  {
             return false; // The adapter has cancelled the event
         }

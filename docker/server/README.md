@@ -10,13 +10,15 @@ The `Server image` workflow builds it on every push to `camps/main`, or on any b
 | The short commit | `ghcr.io/betterpvp/server:10de0408d2c1` |
 | The branch | `ghcr.io/betterpvp/server:camps-main` |
 
-The image holds paid plugins, so its package stays private.
+The image holds paid plugins and Minecraft's own server, which may not be shared, so its package stays private.
 
 ## What is in it
 
 | Path | What it is |
 |---|---|
-| `/opt/bpvp/paper.jar` | The Paper jar `docker/server/plugins.json` pins |
+| `/opt/bpvp/paper/` | The Paper that `docker/server/plugins.json` pins, already patched, with its libraries. `classpath` lists its files |
+| `/opt/bpvp/libraries/` | The libraries plugins ask Paper to download, from the [practice start](#the-practice-start) |
+| `/opt/bpvp/startup.aot` | What Java learned in the practice start |
 | `/opt/bpvp/plugins/` | The BetterPvP jars, and every other plugin `plugins.json` pins |
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
 | `/opt/bpvp/models.json`, `worlds.json`, `role-assets.sh` | The models and the worlds each role loads, and the script that picks them out of a release |
@@ -38,7 +40,7 @@ The entrypoint prepares `/data` and starts Paper:
 7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. Then the models that are placed in those worlds and structures. Models go into `plugins/Golem/models`. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
 8. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
 9. Makes the world `default-worlds.json` names for the role the one Paper starts on.
-10. Starts Paper with `--world-container worlds`.
+10. Copies the plugin libraries and starts Paper with `--world-container worlds` and the startup cache.
 
 Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health every 5 seconds while Paper runs.
 
@@ -62,7 +64,7 @@ Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health 
 | `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | | Read-only credentials for it |
 | `ASSETS_RELEASE` | the image's pinned release | A release manifest path, or `latest` for the newest assets |
 | `ASSETS_CACHE` | | A folder the machine's servers share, so each asset version is downloaded once. Unset, or when the server can't write to it, every start downloads its assets |
-| `JAVA_OPTS` | `-XX:MaxRAMPercentage=75 -XX:+UseG1GC` | |
+| `JAVA_OPTS` | `-XX:MaxRAMPercentage=75 -XX:+UseG1GC -XX:+UseCompactObjectHeaders` | With another collector, or without compact headers, Java ignores the startup cache |
 | `SERVER_ARGS` | | More Paper arguments |
 
 ```bash
@@ -77,13 +79,25 @@ Configs come from the environment and mounted files. The image holds no secrets.
 ```bash
 ./gradlew shadowJar
 PLUGIN_STORE_BUCKET=<bucket> docker/server/stage.sh build/image
-docker build -t ghcr.io/betterpvp/server:local build/image
+docker build -t bpvp-server:unpracticed build/image
+docker/server/practice.sh bpvp-server:unpracticed ghcr.io/betterpvp/server:local
 docker/server/check.sh ghcr.io/betterpvp/server:local
 ```
 
 `stage.sh` takes the paid and url-less jars from `PLUGIN_DIR`, a local folder it only reads, or else needs AWS credentials that can read the plugin store (`plugins/<sha256>/<file>` in the playtest bucket, see BetterPvP/playtest `docs/plugins.md`). A jar with a url is downloaded from there, and the store is only read when that fails. Golem's url is in our private Maven repository, so it needs a login for that in `REPO_BRAUW_READ_USER` and `REPO_BRAUW_READ_PASSWORD`. Its `api` is the version of `golem-api` that has the API of that jar, which has to be the one in `settings.gradle.kts`. Every jar is checked against its sha256.
 
 `check.sh` starts the image as `all` against the docker-compose Postgres in a database of its own and waits for `Done`. It then checks a `camp` server has no Dungeons jar.
+
+## The practice start
+
+`practice.sh` starts a new image once as `all`, with a Postgres of its own, and builds the image that servers run from it. It adds two things:
+
+- The libraries plugins ask Paper for at a start, such as the ones `CoreLoader` names. A plugin that asks for another one still gets it from the internet, and so does LuckPerms on the build server, which downloads its libraries itself.
+- Java's startup cache: the classes of Paper and its libraries, already read and linked, and which methods are worth compiling. It covers no plugin, since plugins have class loaders of their own. New plugin jars from `deploy/dev.sh` therefore work with it.
+
+The script then starts the finished image with no internet and with a Java that stops when it can't use the cache. The image build fails when either start does, or when a plugin fails in it. An image that skipped the script still works and starts more slowly.
+
+The cache only fits the exact Java and Paper files it was made with, so it is never carried over to another image. The collector and the compact headers in `practice.sh` have to match `JAVA_OPTS` in `deploy/network/templates/servers.yaml`. Java starts without the cache when they don't.
 
 ## Shared downloads
 

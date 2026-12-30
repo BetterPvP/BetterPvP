@@ -85,7 +85,7 @@ fetch() {
   fi
 }
 
-fetch "$(jq -c .server "$list")" "$out/bpvp/paper.jar"
+fetch "$(jq -c .server "$list")" "$out/paper.jar"
 while IFS= read -r entry; do
   fetch "$entry" "$out/bpvp/plugins/$(jq -r .file <<<"$entry")"
 done < <(jq -c '(.plugins // [])[]' "$list")

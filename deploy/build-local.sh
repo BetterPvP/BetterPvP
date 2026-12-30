@@ -21,7 +21,8 @@ for service in $services; do tasks+=(":$service:installDist"); done
 ./gradlew "${tasks[@]}" --console=plain -q
 
 docker/server/stage.sh "$work/server" >/dev/null
-docker build -q -t "bpvp.local/server:$tag" --build-arg REVISION="$(git rev-parse HEAD)" "$work/server"
+docker build -q -t bpvp-server:unpracticed --build-arg REVISION="$(git rev-parse HEAD)" "$work/server"
+docker/server/practice.sh bpvp-server:unpracticed "bpvp.local/server:$tag"
 
 mkdir -p "$work/proxy"
 cp docker/proxy/Dockerfile docker/proxy/start.sh build/proxy.jar "$work/proxy/"

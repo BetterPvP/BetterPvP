@@ -120,14 +120,27 @@ jobs:
           # Builds of other branches would fill the shared cache budget and push out the Gradle dependencies
           cache-to: ${{ github.ref == 'refs/heads/camps/main' && 'type=gha,scope=server-tools,mode=max' || '' }}
 
-      - name: Build and push the image
+      - name: Build the image
         uses: docker/build-push-action@v6
         with:
           context: ${{ runner.temp }}/image
-          push: true
-          tags: ${{ env.TAGS }}
+          load: true
+          tags: bpvp-server:unpracticed
           build-args: REVISION=${{ env.SHA }}
           cache-from: type=gha,scope=server-tools
+
+      # The practice image is built from one that only Docker itself has, not the builder set up above
+      - name: Start it for practice
+        env:
+          BUILDX_BUILDER: default
+        run: docker/server/practice.sh bpvp-server:unpracticed bpvp-server:finished
+
+      - name: Push the image
+        run: |
+          while read -r tag; do
+            docker tag bpvp-server:finished "$tag"
+            docker push -q "$tag"
+          done <<<"$TAGS"
 
       - name: Summary
         run: |

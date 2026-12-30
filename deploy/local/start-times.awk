@@ -14,9 +14,7 @@ function step(name) {
   if (now < began) now += 86400
 }
 NR == 1 { step("server files") }
-/^[^ ]+ Starting .* on build / { build = $6 }
-/^[^ ]+ (Downloading mojang|Applying patches)/ { step("Paper: download and patch") }
-/^[^ ]+ Starting org.bukkit/ { step("Paper") }
+/^[^ ]+ Starting .* on build / { build = $6; step("Paper") }
 / Initializing plugins\.\.\./ && !/voicechat/ { step("plugin libraries") }
 / Initialized [0-9]+ plugins/ { step("Paper") }
 match($0, /(Loading server plugin|Enabling) [^ ]+ v/) {

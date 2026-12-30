@@ -16,7 +16,7 @@ ARG UBUNTU_MIRROR=http://azure.archive.ubuntu.com/ubuntu
 RUN sed -i -e "s|http://archive.ubuntu.com/ubuntu|${UBUNTU_MIRROR}|g" -e "s|http://security.ubuntu.com/ubuntu|${UBUNTU_MIRROR}|g" \
       /etc/apt/sources.list.d/ubuntu.sources \
  && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 update \
- && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends bsdextrautils bzip2 ca-certificates curl jq \
+ && apt-get -o Acquire::Retries=5 -o Acquire::http::Timeout=30 install -y --no-install-recommends bsdextrautils bzip2 ca-certificates curl jq unzip \
  && rm -rf /var/lib/apt/lists/* \
  && curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 300 -o /tmp/restic.bz2 "https://github.com/restic/restic/releases/download/v${RESTIC_VERSION}/restic_${RESTIC_VERSION}_linux_amd64.bz2" \
  && echo "${RESTIC_SHA256}  /tmp/restic.bz2" | sha256sum -c - \
@@ -25,8 +25,21 @@ RUN sed -i -e "s|http://archive.ubuntu.com/ubuntu|${UBUNTU_MIRROR}|g" -e "s|http
  && echo "${YQ_SHA256}  /usr/local/bin/yq" | sha256sum -c - \
  && chmod 755 /usr/local/bin/yq
 
-# The jars. Some are paid, so these layers must stay out of the Actions cache, which pull requests can read.
+# Paper as it is once started: its jar holds patches for Minecraft's own server, which is downloaded here instead of at
+# every start. `classpath` lists its files, since a startup cache only works when Java starts Paper itself.
+FROM tools AS paper
+WORKDIR /opt/bpvp/paper
+COPY paper.jar /tmp/paper.jar
+RUN java -Dpaperclip.patchonly=true -jar /tmp/paper.jar \
+ && rm -r cache \
+ && { unzip -p /tmp/paper.jar META-INF/versions.list | sed 's|.*\t|/opt/bpvp/paper/versions/|'; \
+      unzip -p /tmp/paper.jar META-INF/libraries.list | sed 's|.*\t|/opt/bpvp/paper/libraries/|'; } | paste -sd: > classpath \
+ && tr ':' '\n' < classpath | xargs ls > /dev/null
+
+# The jars. Some are paid and Minecraft's may not be shared, so these layers must stay out of the Actions cache, which
+# pull requests can read.
 FROM tools
+COPY --from=paper /opt/bpvp/paper /opt/bpvp/paper
 COPY bpvp/ /opt/bpvp/
 COPY entrypoint.sh /usr/local/bin/bpvp-server
 RUN chmod 755 /usr/local/bin/bpvp-server && mkdir -p /data && chown 1000:1000 /data

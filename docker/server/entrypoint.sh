@@ -28,7 +28,8 @@ for jar in "$image"/plugins/*.jar; do
   cp "$jar" plugins/
   echo "$name" >> .bpvp-jars
 done
-cp "$image/paper.jar" paper.jar
+# The libraries plugins ask Paper for. It downloads the ones that aren't here.
+if [[ -d $image/libraries ]]; then cp -r "$image/libraries" .; fi
 echo "eula=true" > eula.txt
 
 # Mounted files, such as a ConfigMap or Secret, are copied over the folder as they are.
@@ -160,6 +161,12 @@ if [[ -n ${AGONES_SDK_HTTP_PORT:-} ]]; then
   ) &
 fi
 
+# What Java learned in practice.sh. Java ignores a cache that doesn't fit its options and starts without it.
+cache=()
+if [[ -f $image/startup.aot && ${JAVA_OPTS:-} != *-XX:AOT* ]]; then cache=("-XX:AOTCache=$image/startup.aot"); fi
+
 # Without disableMigrationDelay, Paper waits 30 seconds before it converts a map.
 # shellcheck disable=SC2086
-exec java ${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+UseG1GC} -Dpaper.disableMigrationDelay=true -jar paper.jar --nogui --world-container worlds ${SERVER_ARGS:-}
+exec java ${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+UseG1GC -XX:+UseCompactObjectHeaders} "${cache[@]}" \
+  -Dpaper.disableMigrationDelay=true -cp "$(< "$image/paper/classpath")" org.bukkit.craftbukkit.Main \
+  --nogui --world-container worlds ${SERVER_ARGS:-}

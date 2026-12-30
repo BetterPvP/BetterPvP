@@ -60,6 +60,7 @@ class ClientListenerTest {
 
     private ServerMock server;
     private MockedStatic<JavaPlugin> plugins;
+    private Core core;
     private ClientManager clients;
     private ClientSQLLayer sql;
     private SearchEngineBase<Client> search;
@@ -71,7 +72,7 @@ class ClientListenerTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        final Core core = mock(Core.class);
+        core = mock(Core.class);
         plugins = Mockito.mockStatic(JavaPlugin.class, Mockito.CALLS_REAL_METHODS);
         plugins.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(core);
         clients = mock(ClientManager.class);
@@ -226,6 +227,21 @@ class ClientListenerTest {
         verify(clients, never()).saveProperty(client, "CHAT_ENABLED", true);
         listener.onSettingsUpdated(new ClientPropertyUpdateEvent(client, "CHAT_ENABLED", true, false));
         verify(clients).saveProperty(client, "CHAT_ENABLED", true);
+    }
+
+    @Test
+    @DisplayName("A client with nothing left to save is unloaded after the quit event, when the player no longer counts as online")
+    void leavingUnloadsAfterTheQuitEvent() {
+        when(core.isEnabled()).thenReturn(true);
+        when(clients.getStoredExact(player.getUniqueId())).thenReturn(Optional.of(client));
+        when(clients.session(player.getUniqueId())).thenReturn(7L);
+        when(clients.flush(player.getUniqueId())).thenReturn(CompletableFuture.completedFuture(null));
+
+        listener.onLeave(new PlayerQuitEvent(player, Component.empty(), PlayerQuitEvent.QuitReason.DISCONNECTED));
+        verify(clients, never()).unload(client, 7L);
+
+        server.getScheduler().performOneTick();
+        verify(clients).unload(client, 7L);
     }
 
     @Test

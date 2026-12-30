@@ -6,6 +6,7 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
+import me.mykindos.betterpvp.core.world.generator.PlatformWorldGenerator;
 import org.apache.commons.io.FileUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRules;
@@ -61,13 +62,13 @@ public class SiteWorlds {
     }
 
     /**
-     * The world name an instance takes. An adopted site always resolves to the same world, an owned site to one world
+     * The world name an instance takes. An adopted or empty site always resolves to the same world, an owned site to one world
      * per owner, and a cloned site to a fresh name per instance.
      */
     public @NotNull String worldNameFor(@NotNull Site site, @NotNull SiteKey key, @NotNull UUID instanceId) {
         final WorldSource source = site.getWorldSource();
         return switch (source.getKind()) {
-            case ADOPT -> source.getValue();
+            case ADOPT, EMPTY -> source.getValue();
             case OWN, SLIME -> source.getValue() + key.getOwnerId();
             case CLONE -> worldNamePrefix(site.getId()) + instanceId.toString().substring(0, 8);
         };
@@ -100,6 +101,11 @@ public class SiteWorlds {
         final World loaded = Bukkit.getWorld(worldName);
         if (loaded != null) {
             return CompletableFuture.completedFuture(loaded);
+        }
+
+        if (source.getKind() == WorldSource.Kind.EMPTY) {
+            // Given its generator even when it is on disk, or chunks nobody has been to would get normal terrain
+            return load(WorldCreator.name(worldName).generator(new PlatformWorldGenerator()), false);
         }
 
         final String chosen = template != null ? template : source.getTemplate();
@@ -333,11 +339,16 @@ public class SiteWorlds {
      * folder there, so a hand-built world that fails to load is never deleted out from under us.
      */
     private @NotNull CompletableFuture<World> load(@NotNull String worldName, boolean discardOnFailure) {
+        return load(WorldCreator.name(worldName), discardOnFailure);
+    }
+
+    private @NotNull CompletableFuture<World> load(@NotNull WorldCreator creator, boolean discardOnFailure) {
+        final String worldName = creator.name();
         final CompletableFuture<World> future = new CompletableFuture<>();
 
         UtilServer.runTask(core, () -> {
             try {
-                final World world = UtilWorld.createWorld(WorldCreator.name(worldName));
+                final World world = UtilWorld.createWorld(creator);
                 if (world == null) {
                     if (discardOnFailure) {
                         discardQuietly(worldName);

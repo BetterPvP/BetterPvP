@@ -100,6 +100,11 @@ public class SiteRegistry implements Reloadable {
             return WorldSource.adopt(adopt);
         }
 
+        final String empty = world.getString("empty");
+        if (empty != null) {
+            return WorldSource.empty(empty);
+        }
+
         final String template = world.getString("clone");
         if (template != null) {
             return WorldSource.clone(template);
@@ -115,7 +120,7 @@ public class SiteRegistry implements Reloadable {
             return WorldSource.slime(slime, world.getString("from"));
         }
 
-        log.warn("Site '{}' has a 'world' block with no adopt, clone, own or slime - skipping", id).submit();
+        log.warn("Site '{}' has a 'world' block with no adopt, empty, clone, own or slime - skipping", id).submit();
         return null;
     }
 

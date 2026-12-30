@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.world.site;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
+import me.mykindos.betterpvp.core.world.generator.PlatformWorldGenerator;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Server;
@@ -34,6 +35,7 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -141,6 +143,19 @@ class SiteWorldsDiskTest {
         assertEquals(List.of("hub"), created);
         assertEquals(Set.of("level.dat", "region", "session.lock", "uid.dat"), copiedAtCreate.get("hub"));
         assertTrue(Files.exists(container.resolve("hub/level.dat")));
+    }
+
+    @Test
+    @DisplayName("an empty site makes its world, and gives it the same generator once it is on disk")
+    void anEmptySiteMakesItsWorld() throws IOException {
+        assertThrows(CompletionException.class, () -> worlds.open(WorldSource.empty("veloran"), "veloran").join());
+        template("veloran");
+        assertThrows(CompletionException.class, () -> worlds.open(WorldSource.empty("veloran"), "veloran").join());
+
+        final ArgumentCaptor<WorldCreator> creators = ArgumentCaptor.forClass(WorldCreator.class);
+        bukkit.verify(() -> Bukkit.createWorld(creators.capture()), times(2));
+        creators.getAllValues().forEach(creator -> assertInstanceOf(PlatformWorldGenerator.class, creator.generator()));
+        assertTrue(Files.exists(container.resolve("veloran/level.dat")));
     }
 
     @Test

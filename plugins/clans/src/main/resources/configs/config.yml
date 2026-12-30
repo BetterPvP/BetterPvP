@@ -87,7 +87,7 @@ clans:
     landmarks:
       death: true
   terrain:
-    # 'default' applies to every world; add a section named after a world (e.g. terrain.Aldenmark) to override it there.
+    # 'default' applies to every world; add a section named after a world (e.g. terrain.veloran) to override it there.
     default:
       seaLevel: 62
       beachMinWidth: 15

@@ -40,20 +40,20 @@ class SiteRegistryTest {
     @Test
     @DisplayName("ships every site in the catalogue")
     void shipsTheCatalogue() {
-        assertEquals(Set.of("aldenmark", "spawn", "mining", "woodcutting", "fishing", "camp"),
+        assertEquals(Set.of("veloran", "spawn", "mining", "woodcutting", "fishing", "camp"),
                 loadShippedCatalogue().all().stream().map(Site::getId).collect(Collectors.toSet()));
     }
 
     @Test
-    @DisplayName("a permanent landmark adopts its world and is anchorable")
+    @DisplayName("a permanent landmark without a map gets an empty world, and is anchorable")
     void permanentLandmark() {
-        final Site aldenmark = site("aldenmark");
-        assertEquals(SitePolicy.Lifecycle.PERMANENT, aldenmark.getPolicy().getLifecycle());
-        assertEquals(WorldSource.Kind.ADOPT, aldenmark.getWorldSource().getKind());
-        assertEquals("Aldenmark", aldenmark.getWorldSource().getValue());
-        assertTrue(aldenmark.getPolicy().isAnchorable());
-        assertEquals(SitePolicy.Rejoin.RESUME, aldenmark.getPolicy().getRejoin());
-        assertEquals(SitePolicy.RejoinAt.EXACT, aldenmark.getPolicy().getRejoinAt());
+        final Site veloran = site("veloran");
+        assertEquals(SitePolicy.Lifecycle.PERMANENT, veloran.getPolicy().getLifecycle());
+        assertEquals(WorldSource.Kind.EMPTY, veloran.getWorldSource().getKind());
+        assertEquals("veloran", veloran.getWorldSource().getValue());
+        assertTrue(veloran.getPolicy().isAnchorable());
+        assertEquals(SitePolicy.Rejoin.RESUME, veloran.getPolicy().getRejoin());
+        assertEquals(SitePolicy.RejoinAt.EXACT, veloran.getPolicy().getRejoinAt());
     }
 
     @Test
@@ -62,7 +62,7 @@ class SiteRegistryTest {
         final Site spawn = site("spawn");
         assertEquals(WorldSource.Kind.ADOPT, spawn.getWorldSource().getKind());
         assertEquals(1, spawn.getPolicy().getMin());
-        assertEquals("aldenmark", spawn.getPolicy().getFallbackSiteId());
+        assertEquals("veloran", spawn.getPolicy().getFallbackSiteId());
         assertEquals(SitePolicy.RejoinAt.SPAWN_POINT, spawn.getPolicy().getRejoinAt());
         assertEquals(Selection.fillFirst().select(List.of(1, 5, 2)),
                 spawn.getPolicy().getSelection().select(List.of(1, 5, 2)));
@@ -75,7 +75,7 @@ class SiteRegistryTest {
         assertEquals(0, site("spawn").getArrival().select(List.of("north", "south", "east")),
                 "spawn has a front door, so everyone arrives at the same quay");
         for (int party = 0; party < 50; party++) {
-            assertEquals(1, site("aldenmark").getArrival().select(List.of("north", "entrance", "east")),
+            assertEquals(1, site("veloran").getArrival().select(List.of("north", "entrance", "east")),
                     "every party lands at Veloran's entrance");
         }
     }

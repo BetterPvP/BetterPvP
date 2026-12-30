@@ -1,7 +1,7 @@
 # Every place a player can be. See the Site Framework reference:
 # https://outline.betterpvp.net/doc/site-framework-T5MqndTHVB
 #
-# world:      adopt <world name> | clone <template folder> | own <folder> [+ from <template folder>]
+# world:      adopt <world name> | empty <world name> | clone <template folder> | own <folder> [+ from <template folder>]
 # lifecycle:  PERMANENT | POOLED | ON_DEMAND | OWNED
 # admission:  open | party | private  (modules contribute their own, e.g. clan)
 # selection:  fill-first or spread
@@ -19,12 +19,12 @@
 #
 # A crew always lands together, at one spot chosen once for the whole crew.
 
-# The world name here is the only place it is configured. islands.yml bound content to 'Aldenmark' while voyages.yml
-# sailed to 'world'; whichever your server actually uses, it goes here now.
-aldenmark:
+# Its map isn't built yet, so the server makes a world with only a platform. Once a map is published, list it for the
+# resource role in docker/server/worlds.json and change empty to adopt.
+veloran:
   display-name: "Veloran"
   world:
-    adopt: "Aldenmark"
+    empty: "veloran"
   lifecycle: PERMANENT
   role: resource
   min: 1
@@ -48,7 +48,7 @@ spawn:
   capacity: 0
   admission: open
   selection: fill-first
-  fallback: aldenmark
+  fallback: veloran
   anchorable: true
   rejoin: RESUME
   rejoin-at: SPAWN_POINT

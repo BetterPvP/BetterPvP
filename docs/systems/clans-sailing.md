@@ -28,7 +28,7 @@ Places are core sites (`core/world/site/`). This package holds the navigators' m
   dock, so voyages don't run there and `docker/server/worlds.json` gives them no ocean template.
 - `Landfall` is a voyage's destination and places the crew on arrival.
 
-Veloran is the site `aldenmark`. Its picture is two files per map in the resource pack, `styles/map_<map>_veloran.png`
+Veloran is the site `veloran`. Its picture is two files per map in the resource pack, `styles/map_<map>_veloran.png`
 and its outline `hover/map_<map>_veloran.png`, so replacing them at the same size changes the land and nothing else.
 
 A crossing takes the time in the destination's `voyage` block in `sites.yml`, or the time under `voyage.from` for the

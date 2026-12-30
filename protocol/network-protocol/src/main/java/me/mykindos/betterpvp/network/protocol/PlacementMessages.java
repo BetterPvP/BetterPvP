@@ -59,7 +59,7 @@ public final class PlacementMessages {
     /** Set to true on an {@link #UNAVAILABLE} answer when a server is starting for it, so it is worth asking again. */
     public static final String STARTING = "starting";
     /** How long to wait before asking again for a server that is starting, and when to give up on it. */
-    public static final int STARTING_RETRY_SECONDS = 2;
+    public static final int STARTING_RETRY_MILLIS = 500;
     public static final int STARTING_LIMIT_SECONDS = 120;
 
     /** A live lease already names the host. */

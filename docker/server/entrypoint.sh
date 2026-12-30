@@ -108,16 +108,14 @@ fi
 if [[ -n ${ASSETS_BUCKET:-} ]]; then
   : "${ASSETS_AWS_ACCESS_KEY_ID:?}" "${ASSETS_AWS_SECRET_ACCESS_KEY:?}" "${ASSETS_RESTIC_PASSWORD:?}"
   region=${ASSETS_REGION:-us-east-2}
+  # The machine's servers share the tool and restic's cache, which holds the record of every published version
+  shared=/tmp
+  if [[ -n ${ASSETS_CACHE:-} && -w $ASSETS_CACHE ]]; then shared=$ASSETS_CACHE; fi
   tool=$image/assets
-  if [[ ! -x $tool ]]; then
-    tool=$(mktemp)
-    curl -fsS --aws-sigv4 "aws:amz:$region:s3" --user "$ASSETS_AWS_ACCESS_KEY_ID:$ASSETS_AWS_SECRET_ACCESS_KEY" \
-      -o "$tool" "https://$ASSETS_BUCKET.s3.$region.amazonaws.com/tools/assets/${ASSETS_VERSION:-v1.2.0}/assets"
-    chmod +x "$tool"
-  fi
+  if [[ ! -x $tool ]]; then tool=$(ASSETS_REGION=$region "$image/assets-tool.sh" "$shared"); fi
   with_assets_login() {
     AWS_ACCESS_KEY_ID=$ASSETS_AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$ASSETS_AWS_SECRET_ACCESS_KEY BUCKET=$ASSETS_BUCKET \
-      REGION=$region RESTIC_PASSWORD=$ASSETS_RESTIC_PASSWORD ASSETS_READ_ONLY=1 RESTIC_CACHE_DIR=/tmp/restic "$@"
+      REGION=$region RESTIC_PASSWORD=$ASSETS_RESTIC_PASSWORD ASSETS_READ_ONLY=1 RESTIC_CACHE_DIR=$shared/.restic "$@"
   }
   pinned=${ASSETS_RELEASE:-$image/assets-release.json}
   release=$(mktemp)

@@ -21,6 +21,7 @@ The image holds paid plugins, so its package stays private.
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
 | `/opt/bpvp/models.json`, `worlds.json`, `role-assets.sh` | The models and the worlds each role loads, and the script that picks them out of a release |
 | `/opt/bpvp/used-models.sh` | The script that adds the models placed in a server's worlds and structures |
+| `/opt/bpvp/assets-tool.sh` | The script that downloads the `assets` tool, once for each machine |
 | `/opt/bpvp/pull-assets.sh` | The script that downloads those assets, or copies them from the folder the machine's servers share |
 | `/opt/bpvp/default-worlds.json`, `default-world.sh` | The world each role starts on, and the script that sets it up |
 | `/opt/bpvp/assets`, `assets-release.json` | The `assets` tool and the build asset versions this image pins, when the build could read the build-assets bucket |
@@ -61,7 +62,7 @@ Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health 
 | `ASSETS_BUCKET`, `ASSETS_REGION` | | The build-assets bucket. Unset, no assets are pulled |
 | `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | | Read-only credentials for it |
 | `ASSETS_RELEASE` | the image's pinned release | A release manifest path, or `latest` for the newest assets |
-| `ASSETS_CACHE` | | A folder the machine's servers share, so each asset version is downloaded once. Unset, or when the server can't write to it, every start downloads its assets |
+| `ASSETS_CACHE` | | A folder the machine's servers share, so each asset version, the `assets` tool and the list of versions are downloaded once. Unset, or when the server can't write to it, every start downloads its assets |
 | `JAVA_OPTS` | `-XX:MaxRAMPercentage=75 -XX:+UseG1GC` | |
 | `SERVER_ARGS` | | More Paper arguments |
 
@@ -94,6 +95,7 @@ A server's folder is empty every time one starts, and its worlds can be hundreds
 - A download that is cut off is started again by the next server.
 - A server that can't use the folder for an asset downloads that asset for itself.
 - Servers never run on the shared files, because Paper changes a world while it runs.
+- `.assets-<version>` in it is the `assets` tool, and `.restic` is restic's cache. restic keeps the record of every published version there, so a start only downloads the ones it hasn't seen.
 - Deleting the folder is safe. The next server downloads what it needs.
 - `golem-website` in it is Golem's own. It holds the mobs and models that Golem's website gave last, and a server that starts while that website is down takes them from there.
 

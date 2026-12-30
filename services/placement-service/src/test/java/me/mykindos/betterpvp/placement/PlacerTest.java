@@ -316,8 +316,8 @@ class PlacerTest {
         assertEquals(PlacementMessages.UNAVAILABLE, starting.getOutcome());
 
         pool.nextAllocation = "camp-new";
-        assertTrue(placer.place("camp", 43, true).isStarting(), "the answer stands for a second");
-        now.addAndGet(1000);
+        assertTrue(placer.place("camp", 43, true).isStarting(), "the answer stands for a moment");
+        now.addAndGet(PlacementMessages.STARTING_RETRY_MILLIS);
         assertEquals("camp-new", placer.place("camp", 43, true).getServer());
 
         pool.nextAllocation = null;

@@ -22,7 +22,7 @@ public class FirstServers {
     private final Duration limit;
 
     public FirstServers(ProxyBus bus, Logger logger) {
-        this(bus, logger, Duration.ofSeconds(PlacementMessages.STARTING_RETRY_SECONDS),
+        this(bus, logger, Duration.ofMillis(PlacementMessages.STARTING_RETRY_MILLIS),
                 Duration.ofSeconds(PlacementMessages.STARTING_LIMIT_SECONDS));
     }
 

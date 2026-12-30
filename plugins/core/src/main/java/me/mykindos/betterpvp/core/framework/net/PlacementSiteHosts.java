@@ -28,7 +28,7 @@ public class PlacementSiteHosts implements SiteHosts {
     private final Duration limit;
 
     public PlacementSiteHosts(@NotNull MessageBus bus) {
-        this(bus, Duration.ofSeconds(PlacementMessages.STARTING_RETRY_SECONDS),
+        this(bus, Duration.ofMillis(PlacementMessages.STARTING_RETRY_MILLIS),
                 Duration.ofSeconds(PlacementMessages.STARTING_LIMIT_SECONDS));
     }
 

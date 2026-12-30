@@ -45,6 +45,14 @@ class RoleJarsTest {
     }
 
     @Test
+    @DisplayName("only the build server and role all, which runs everything, have VoxelSniper")
+    void voxelSniper() throws IOException {
+        for (String role : roles().keySet()) {
+            assertEquals(role.equals("build") || role.equals("all"), jarsOf(role).contains("fastasyncvoxelsniper"), role);
+        }
+    }
+
+    @Test
     @DisplayName("every role runs Golem")
     void golemRunsEverywhere() throws IOException {
         for (String role : roles().keySet()) {

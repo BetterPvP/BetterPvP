@@ -23,6 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
 
 import java.io.ByteArrayInputStream;
 import java.util.EnumMap;
@@ -59,7 +60,14 @@ class MinecraftCraftingRecipeAdapterTest {
 
     @BeforeEach
     void setUp() {
-        MockBukkit.mock();
+        MockBukkit.mock(new ServerMock() {
+            /** The mock's own version stops after the first recipe it removes. */
+            @Override
+            public boolean removeRecipes(Iterable<NamespacedKey> keys) {
+                keys.forEach(key -> super.removeRecipes(List.of(key)));
+                return true;
+            }
+        });
         when(factory.getFallbackItem(any(ItemStack.class)))
                 .thenAnswer(invocation -> item(((ItemStack) invocation.getArgument(0)).getType()));
         when(factory.fromItemStack(any(ItemStack.class))).thenAnswer(invocation -> {
@@ -139,7 +147,7 @@ class MinecraftCraftingRecipeAdapterTest {
         assertTrue(defaults.keySet().containsAll(Set.of(PICKAXE, MIX)));
         assertFalse(defaults.containsKey(new NamespacedKey("test", "glass")));
 
-        adapter.disableRecipesFor(Material.IRON_PICKAXE);
+        adapter.disableRecipesFor(Set.of(Material.IRON_PICKAXE));
 
         verify(registry).clearRecipe(PICKAXE);
         assertNull(Bukkit.getRecipe(PICKAXE));
@@ -151,6 +159,9 @@ class MinecraftCraftingRecipeAdapterTest {
     @DisplayName("the recipes config switches recipes off by material and by key, skipping names it can't read")
     void configSwitchesRecipesOff() {
         addPickaxe();
+        final ShapelessRecipe mix = new ShapelessRecipe(MIX, new ItemStack(Material.MUSHROOM_STEW));
+        mix.addIngredient(Material.BOWL);
+        Bukkit.addRecipe(mix);
         final ExtendedYamlConfiguration config = new ExtendedYamlConfiguration();
         config.set("disabled.materials", List.of("iron_pickaxe", "not_a_material"));
         config.set("disabled.keys", List.of("test:mix", "Not A Key!"));
@@ -165,6 +176,7 @@ class MinecraftCraftingRecipeAdapterTest {
         verify(registry).clearRecipe(MIX);
         verify(plugin).saveConfig();
         assertNull(Bukkit.getRecipe(PICKAXE));
+        assertNull(Bukkit.getRecipe(MIX));
     }
 
     @Test

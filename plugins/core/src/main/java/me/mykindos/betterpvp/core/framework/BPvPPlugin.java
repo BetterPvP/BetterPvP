@@ -63,6 +63,10 @@ public abstract class BPvPPlugin extends JavaPlugin {
 
     private FeatureRegistry featureRegistry;
 
+    /** Hundreds of features save the config for their defaults, and each save writes every file, so they share one. */
+    private boolean enablingFeatures;
+    private boolean saveAfterEnabling;
+
     protected BPvPPlugin() {
         this.listeners = new ArrayList<>();
         this.reloadables = new ArrayList<>();
@@ -135,6 +139,10 @@ public abstract class BPvPPlugin extends JavaPlugin {
 
     @Override
     public void saveConfig() {
+        if (enablingFeatures) {
+            saveAfterEnabling = true;
+            return;
+        }
         configs.forEach((key, value) -> {
             try {
                 value.save(new File(getDataFolder(), key + ".yml"));
@@ -215,7 +223,15 @@ public abstract class BPvPPlugin extends JavaPlugin {
                                   @NotNull Map<Class<?>, Provider<Feature>> features) {
         commandLoader = commands;
         featureRegistry = new FeatureRegistry(this, commands, services);
-        featureRegistry.enable(features);
+        enablingFeatures = true;
+        try {
+            featureRegistry.enable(features);
+        } finally {
+            enablingFeatures = false;
+            if (saveAfterEnabling) {
+                saveConfig();
+            }
+        }
     }
 
     /** Disables what {@link #enableFeatures} enabled. Does nothing if the plugin stopped before it got that far. */

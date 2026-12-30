@@ -1,6 +1,10 @@
 package me.mykindos.betterpvp.core.framework;
 
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.command.loader.CommandLoader;
+import me.mykindos.betterpvp.core.framework.feature.CoreServices;
+import me.mykindos.betterpvp.core.framework.feature.Feature;
+import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,6 +16,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -20,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * How a plugin keeps its config files: one cached copy per file, written back on save, and re-read on reload only when
@@ -83,6 +90,29 @@ class BPvPPluginTest {
         assertEquals(5, reread("settings").getInt("added"));
         assertEquals(3, reread("settings").getInt("speed"));
         assertEquals("blue", reread("other").getString("colour"));
+    }
+
+    @Test
+    @DisplayName("Defaults that features save while they enable are written once, when all of them have")
+    void featuresShareOneSave() throws IOException {
+        write("settings", "speed: 3\n");
+        final CoreServices services = mock(CoreServices.class);
+        when(services.updateEventExecutor()).thenReturn(mock(UpdateEventExecutor.class));
+        final Feature feature = new Feature() {
+            @Override
+            public void enable() {
+                plugin.getConfig("settings").set("added", 5);
+                plugin.saveConfig();
+                assertFalse(reread("settings").contains("added"));
+            }
+        };
+
+        plugin.enableFeatures(services, mock(CommandLoader.class), Map.of(feature.getClass(), () -> feature));
+
+        assertEquals(5, reread("settings").getInt("added"));
+        plugin.getConfig("settings").set("later", 1);
+        plugin.saveConfig();
+        assertEquals(1, reread("settings").getInt("later"));
     }
 
     @Test

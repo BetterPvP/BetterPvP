@@ -9,6 +9,8 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Registers items with the item registry. Features' items come through {@link #load(BPvPPlugin, Collection)} on the
@@ -32,6 +34,7 @@ public final class ItemLoader {
      * {@code plugin}'s recipe disables.
      */
     public void load(BPvPPlugin plugin, Collection<BaseItem> items) {
+        final Set<Material> replaced = new HashSet<>();
         for (BaseItem item : items) {
             final Class<?> itemClazz = item.getClass();
             final ItemKey itemKey = itemClazz.getAnnotation(ItemKey.class);
@@ -42,17 +45,18 @@ public final class ItemLoader {
             }
 
             if (itemClazz.isAnnotationPresent(FallbackItem.class)) {
-                registerFallbackItem(namespacedKey, item, itemClazz.getAnnotation(FallbackItem.class));
+                final FallbackItem fallback = itemClazz.getAnnotation(FallbackItem.class);
+                itemRegistry.registerFallbackItem(namespacedKey, fallback.value(), item);
+                if (!fallback.keepRecipes()) {
+                    replaced.add(fallback.value());
+                }
             } else {
                 itemRegistry.registerItem(namespacedKey, item);
             }
         }
 
+        adapter.disableRecipesFor(replaced);
         adapter.disableRecipesFromConfig(plugin);
-    }
-
-    private void registerFallbackItem(NamespacedKey namespacedKey, BaseItem item, FallbackItem annotation) {
-        registerFallbackItem(namespacedKey, item, annotation.value(), annotation.keepRecipes());
     }
 
     public void registerFallbackItem(NamespacedKey namespacedKey, BaseItem baseItem, Material material, boolean keepRecipe) {
@@ -61,7 +65,7 @@ public final class ItemLoader {
         // will convert this material's recipes against the final fallback registry, which is what we want.
         // keepRecipe=false: mark the recipes as disabled so the ServerLoad pass skips them.
         if (!keepRecipe) {
-            adapter.disableRecipesFor(material);
+            adapter.disableRecipesFor(Set.of(material));
         }
     }
 

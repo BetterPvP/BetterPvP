@@ -17,9 +17,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.RecipeChoice;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -81,21 +81,29 @@ public class MinecraftCraftingRecipeAdapter {
     }
 
     /**
-     * Marks every vanilla recipe that produces {@code material} as disabled, so the next
+     * Marks every vanilla recipe that produces one of {@code materials} as disabled, so the next
      * {@link #registerDefaults} pass on {@link org.bukkit.event.server.ServerLoadEvent} skips
      * them. Also clears any matching entries already in the registry (no-op on first boot,
-     * relevant on {@code /reload}).
+     * relevant on {@code /reload}). Call it once with every material, because going through the recipes and removing
+     * some are both slow.
      */
-    public void disableRecipesFor(Material material) {
-        final List<Recipe> mcRecipes = Bukkit.getRecipesFor(new ItemStack(material));
-        final CraftingRecipeRegistry recipeRegistry = registry.get();
-        for (Recipe recipe : mcRecipes) {
-            if (recipe instanceof org.bukkit.inventory.CraftingRecipe craftingRecipe) {
-                disabledRecipeKeys.add(craftingRecipe.getKey());
-                recipeRegistry.clearRecipe(craftingRecipe.getKey());
-                Bukkit.removeRecipe(craftingRecipe.getKey());
-            }
+    public void disableRecipesFor(Set<Material> materials) {
+        if (materials.isEmpty()) {
+            return;
         }
+        final List<NamespacedKey> keys = new ArrayList<>();
+        Bukkit.recipeIterator().forEachRemaining(recipe -> {
+            if (recipe instanceof org.bukkit.inventory.CraftingRecipe craftingRecipe
+                    && materials.contains(recipe.getResult().getType())) {
+                keys.add(craftingRecipe.getKey());
+            }
+        });
+        final CraftingRecipeRegistry recipeRegistry = registry.get();
+        for (NamespacedKey key : keys) {
+            disabledRecipeKeys.add(key);
+            recipeRegistry.clearRecipe(key);
+        }
+        Bukkit.removeRecipes(keys);
     }
     
     /**
@@ -186,7 +194,7 @@ public class MinecraftCraftingRecipeAdapter {
      * listed there.  Two sections are supported:
      * <ul>
      *   <li>{@code disabled.materials} – list of {@link Material} enum names; every vanilla recipe
-     *       that produces the material is disabled via {@link #disableRecipesFor(Material)}.</li>
+     *       that produces the material is disabled via {@link #disableRecipesFor(Set)}.</li>
      *   <li>{@code disabled.keys} – list of full {@link NamespacedKey} strings (e.g.
      *       {@code minecraft:oak_boat}); each recipe is removed directly from the registry.</li>
      * </ul>
@@ -205,17 +213,20 @@ public class MinecraftCraftingRecipeAdapter {
 
         // --- material-based disabling ---
         List<String> materials = config.getStringList("disabled.materials");
+        final Set<Material> disabled = new HashSet<>();
         for (String materialName : materials) {
             Material material = Material.matchMaterial(materialName);
             if (material == null) {
                 log.warn("items/recipes.yml [{}]: unknown material '{}', skipping", plugin.getName(), materialName).submit();
                 continue;
             }
-            disableRecipesFor(material);
+            disabled.add(material);
         }
+        disableRecipesFor(disabled);
 
         // --- key-based disabling ---
         List<String> keys = config.getStringList("disabled.keys");
+        final List<NamespacedKey> removed = new ArrayList<>();
         for (String keyStr : keys) {
             NamespacedKey key = NamespacedKey.fromString(keyStr);
             if (key == null) {
@@ -223,8 +234,9 @@ public class MinecraftCraftingRecipeAdapter {
                 continue;
             }
             recipeRegistry.clearRecipe(key);
-            Bukkit.removeRecipe(key);
+            removed.add(key);
         }
+        Bukkit.removeRecipes(removed);
 
         plugin.saveConfig();
     }

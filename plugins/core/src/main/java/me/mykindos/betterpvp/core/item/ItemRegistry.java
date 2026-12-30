@@ -12,7 +12,9 @@ import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -35,6 +37,8 @@ public class ItemRegistry {
     private static final String REGISTRATION_LOG_FORMAT = "Registered item: {}";
 
     private final Map<NamespacedKey, BaseItem> items = new ConcurrentHashMap<>();
+    /** The keys of registered items, without the vanilla ones. */
+    private final Map<BaseItem, NamespacedKey> keys = Collections.synchronizedMap(new IdentityHashMap<>());
     private final Map<Material, BaseItem> fallbackItems = new ConcurrentHashMap<>();
     /** Old keys of items that were renamed, so items saved under them still load. */
     private final Map<NamespacedKey, NamespacedKey> aliases = new ConcurrentHashMap<>();
@@ -70,6 +74,10 @@ public class ItemRegistry {
         Preconditions.checkArgument(type.isItem() && !type.isAir(), "Item must be an item");
 
         BaseItem prev = items.put(key, item);
+        if (prev != null) {
+            keys.remove(prev);
+        }
+        keys.put(item, key);
         sortedItems.put(key, item); // keep sorted copy in sync
 
         if (prev != null) {
@@ -172,6 +180,10 @@ public class ItemRegistry {
 
     @Nullable
     public NamespacedKey getKey(@NotNull BaseItem item) {
+        final NamespacedKey registered = keys.get(item);
+        if (registered != null) {
+            return registered;
+        }
         for (Map.Entry<NamespacedKey, BaseItem> entry : items.entrySet()) {
             if (entry.getValue().equals(item)) {
                 return entry.getKey();

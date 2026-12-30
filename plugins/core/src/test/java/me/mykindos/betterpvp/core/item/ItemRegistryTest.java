@@ -44,6 +44,25 @@ class ItemRegistryTest {
     }
 
     @Test
+    @DisplayName("an item that another one replaced under its key no longer has that key")
+    void aReplacedItemLosesItsKey() {
+        final BaseItem sword = item(Material.IRON_SWORD);
+        final BaseItem replacement = item(Material.GOLDEN_SWORD);
+
+        registry.registerItem(SWORD, sword);
+        registry.registerItem(SWORD, replacement);
+
+        assertEquals(SWORD, registry.getKey(replacement));
+        assertNull(registry.getKey(sword));
+    }
+
+    @Test
+    @DisplayName("a vanilla item has the key of its material")
+    void aVanillaItemHasItsMaterialsKey() {
+        assertEquals(Material.DIRT.getKey(), registry.getKey(registry.getFallbackItem(Material.DIRT)));
+    }
+
+    @Test
     @DisplayName("every vanilla item gets a fallback in the background")
     void everyVanillaItemGetsAFallback() {
         for (Material material : List.of(Material.IRON_SWORD, Material.FLINT, Material.DIRT, Material.STICK)) {

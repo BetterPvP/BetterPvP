@@ -5,6 +5,8 @@ import dev.brauw.golem.api.mob.Anima;
 import dev.brauw.golem.api.mob.Mob;
 import dev.brauw.golem.api.mob.Places;
 import dev.brauw.golem.api.mob.ReadyAction;
+import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.data.SoundProvider;
 import me.mykindos.betterpvp.core.combat.events.CustomKnockbackEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -12,13 +14,16 @@ import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.server.ServerLoadEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import java.util.Optional;
 
@@ -28,6 +33,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -37,6 +43,7 @@ class MobCombatTest {
 
     private static final ReadyAction.Hurt HIT = Actions.hurt(Places.here(), 3, 5);
 
+    private final Core core = mock(Core.class);
     private final Mobs mobs = mock(Mobs.class);
     private final Anima anima = mock(Anima.class);
     private final DamageSource source = mock(DamageSource.class);
@@ -45,7 +52,8 @@ class MobCombatTest {
     private final LivingEntity boss = mock(LivingEntity.class);
     private final Player player = mock(Player.class);
     private final DamageEvent event = mock(DamageEvent.class);
-    private final MobCombat combat = new MobCombat(mobs, () -> Optional.of(anima), mock(DamageEventProcessor.class));
+    private final VanillaDamageCause cause = mock(VanillaDamageCause.class);
+    private final MobCombat combat = new MobCombat(core, mobs, () -> Optional.of(anima), mock(DamageEventProcessor.class));
 
     @BeforeEach
     void setUp() {
@@ -54,6 +62,9 @@ class MobCombatTest {
         when(mob.getEntity()).thenReturn(entity);
         when(entity.hasLineOfSight(any(Player.class))).thenReturn(true);
         when(event.getBukkitCause()).thenReturn(DamageCause.ENTITY_ATTACK);
+        when(event.getCause()).thenReturn(cause);
+        when(cause.getBukkitCause()).thenReturn(DamageCause.ENTITY_ATTACK);
+        when(anima.weighDamage(any(), any(), any())).thenReturn(1.0);
     }
 
     private void hit(LivingEntity damager, LivingEntity damagee) {
@@ -167,8 +178,47 @@ class MobCombatTest {
         assertTrue(combat.processCustomDamageAdapter(event));
         combat.onDamage(event);
 
-        verify(anima).countDamage(boss, source, 7.0);
+        verify(anima).countDamage(boss, DamageCause.ENTITY_ATTACK, source, 7.0);
         verify(event).setSoundProvider(SoundProvider.NONE);
+    }
+
+    @Test
+    @DisplayName("Golem leaves the game's damage to Core, and is asked how much of each hit counts")
+    void share() {
+        combat.onServerLoad(mock(ServerLoadEvent.class));
+        verify(anima).replaceDamage(core);
+
+        hit(player, boss);
+        when(cause.getBukkitCause()).thenReturn(DamageCause.PROJECTILE);
+        when(anima.weighDamage(boss, DamageCause.PROJECTILE, source)).thenReturn(1.5);
+        when(event.getShare()).thenReturn(1.5);
+        assertTrue(combat.processPreCustomDamage(event));
+        verify(event).setShare(1.5);
+    }
+
+    @Test
+    @DisplayName("a hit that the mob blocks never becomes one")
+    void blocked() {
+        hit(player, boss);
+        when(anima.weighDamage(boss, DamageCause.ENTITY_ATTACK, source)).thenReturn(0.0);
+
+        assertFalse(combat.processPreCustomDamage(event));
+    }
+
+    @Test
+    @DisplayName("a hit that nobody did doesn't come from the mob itself")
+    void nobody() {
+        hit(null, boss);
+        when(source.getCausingEntity()).thenReturn(boss);
+        when(source.getDamageType()).thenReturn(DamageType.GENERIC);
+        final DamageSource.Builder builder = mock(DamageSource.Builder.class);
+        final DamageSource bare = mock(DamageSource.class);
+        when(builder.build()).thenReturn(bare);
+        try (MockedStatic<DamageSource> made = mockStatic(DamageSource.class)) {
+            made.when(() -> DamageSource.builder(any())).thenReturn(builder);
+            combat.processPreCustomDamage(event);
+        }
+        verify(anima).weighDamage(boss, DamageCause.ENTITY_ATTACK, bare);
     }
 
     @Test
@@ -179,7 +229,7 @@ class MobCombatTest {
 
         combat.processCustomDamageAdapter(event);
 
-        verify(anima).countDamage(player, source, 3.0);
+        verify(anima).countDamage(player, DamageCause.ENTITY_ATTACK, source, 3.0);
     }
 
     @Test

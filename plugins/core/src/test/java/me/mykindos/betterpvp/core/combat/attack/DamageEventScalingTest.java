@@ -62,6 +62,16 @@ class DamageEventScalingTest {
     }
 
     @Test
+    @DisplayName("The share of whoever is hit counts for all of it")
+    void shareCountsLast() {
+        final DamageEvent event = mixedEvent(6.0);
+        event.addModifier(new GenericModifier("Armour", DamageOperator.MULTIPLIER, 0.5).withType(ModifierType.ARMOR));
+        event.setShare(2);
+
+        assertEquals(16.5, event.getModifiedDamage(), DELTA);
+    }
+
+    @Test
     @DisplayName("A half charged swing shrinks weapon and rune damage but not ability damage")
     void halfChargeScalesPerBucket() {
         final DamageEvent event = mixedEvent(6.0);

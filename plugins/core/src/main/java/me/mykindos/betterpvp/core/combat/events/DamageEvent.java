@@ -93,6 +93,9 @@ public class DamageEvent extends CustomCancellableEvent {
      * Whether this hit is a critical hit, multiplying base damage by 1.5.
      */
     private boolean critical;
+
+    /** How much of the damage counts for whoever is hit, after all modifiers. More than 1 makes a weak spot. */
+    private double share = 1.0;
     
     // Effects and reasons
     @NotNull
@@ -449,7 +452,7 @@ public class DamageEvent extends CustomCancellableEvent {
             damage = damage * modifier.apply(this).getDamageOperand();
         }
 
-        return Math.max(0, damage);
+        return Math.max(0, damage) * share;
     }
 
 

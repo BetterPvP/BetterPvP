@@ -142,7 +142,7 @@ A jar that hard-depends on a dropped one goes too, or Paper refuses to load it.
 
 The `build` role is the server builders work on. It runs `buildserver.jar` and the building plugins, and none of our other jars. Every other role leaves out `buildserver.jar` and LuckPerms. Only `build` and `all` run VoxelSniper, and only `all` runs Apollo, ProtocolLib and Simple Voice Chat, since nothing of ours uses them. A new plugin in the image has to be added to the `build` list unless builders need it, and `RoleJarsTest` fails until that is decided. LuckPerms takes its database from `LUCKPERMS_STORAGE_METHOD`, `LUCKPERMS_DATA_ADDRESS`, `LUCKPERMS_DATA_DATABASE`, `LUCKPERMS_DATA_USERNAME` and `LUCKPERMS_DATA_PASSWORD`.
 
-A `camp` server sets its own player limit when it starts: `core.agones.campSlots` (6) times `clans.members.max` (8) plus `clans.camp.visitors` (4), which is 72. Every other role keeps the limit in `server.properties`.
+A `camp` server sets its own player limit when it starts: `core.agones.campSlots` (6) times `clans.members.max` (8) plus `clans.camp.visitors` (4), which is 72. Every other role keeps the limit in `server.properties`, which `maxPlayers` in `deploy/network/templates/servers.yaml` sets to 100.
 
 ## Changing a mob
 

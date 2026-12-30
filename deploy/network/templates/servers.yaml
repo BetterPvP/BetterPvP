@@ -17,6 +17,8 @@ spec:
         channel: Paper
         name: "26.3"
       config:
+        # Shulker allows 20 when this is missing. A camp server sets its own limit when it starts.
+        maxPlayers: 100
         # Core reports Ready, health and drain to Agones itself. A second Ready from Shulker's agent undoes allocations.
         skipAgentDownload: true
         # A new server.properties has white-list=true, which turns every player away.

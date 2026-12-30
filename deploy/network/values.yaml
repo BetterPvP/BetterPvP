@@ -7,6 +7,8 @@ image:
 
 # cluster runs CloudNativePG's Postgres. managed reads the postgres-managed secret (deploy/README.md).
 postgres: cluster
+# Memory held for the cluster's Postgres. With it, Postgres is the last to go when a node runs out. Empty holds none.
+postgresMemory: ""
 # approved gives players a 2 minute countdown before an outdated server moves them, instant moves them at once.
 rollout: instant
 

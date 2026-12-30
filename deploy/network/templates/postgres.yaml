@@ -9,6 +9,13 @@ metadata:
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
 spec:
   instances: 1
+  {{- with .Values.postgresMemory }}
+  # The kubelet never evicts this class, and the kernel kills it last
+  priorityClassName: system-node-critical
+  resources:
+    requests:
+      memory: {{ . }}
+  {{- end }}
   affinity:
     nodeSelector:
       betterpvp.net/core: "true"

@@ -87,6 +87,7 @@ Players join at `localhost:25565`, which is the only port open to other machines
 - It runs the images rolled out last. `deploy/local.sh use <commit>` runs those of another commit, and `use ci` goes back.
 - `up` reads the `ASSETS_` logins of the table above. Without them, servers start without worlds, structures and models.
 - The database stays through `down` and through a forced update or a disabled resource on Tilt's page. `k3d cluster delete bpvp-local` removes everything.
+- When memory runs out, a server or the monitoring stops and the database keeps running (`postgresMemory` in `deploy/local/values.yaml`).
 - `NODE_MEMORY` is the most memory the cluster may use. The first `up` sets it, to what Docker has less 1 GB, and at most 14 GB.
 - A role has one server at a time. Once that is full, nobody else gets in until it stops.
 - `deploy/local.sh times <role>` shows how long its newest server took to start, for Paper and each plugin, and keeps it in `deploy/local/start-times.tsv`.

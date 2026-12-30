@@ -92,10 +92,10 @@ docker/server/check.sh ghcr.io/betterpvp/server:local
 
 `practice.sh` starts a new image once as `all`, with a Postgres of its own, and builds the image that servers run from it. It adds two things:
 
-- The libraries plugins ask Paper for at a start, such as the ones `CoreLoader` names. A plugin that asks for another one still gets it from the internet.
+- The libraries plugins ask Paper for at a start, such as the ones `CoreLoader` names. A plugin that asks for another one still gets it from the internet, and so does LuckPerms on the build server, which downloads its libraries itself.
 - Java's startup cache: the classes of Paper and its libraries, already read and linked, and which methods are worth compiling. It covers no plugin, since plugins have class loaders of their own. New plugin jars from `deploy/dev.sh` therefore work with it.
 
-The script then starts the finished image with no internet and with a Java that stops when it can't use the cache. The image build fails when either start does. An image that skipped the script still works and starts more slowly.
+The script then starts the finished image with no internet and with a Java that stops when it can't use the cache. The image build fails when either start does, or when a plugin fails in it. An image that skipped the script still works and starts more slowly.
 
 The cache only fits the exact Java and Paper files it was made with, so it is never carried over to another image. The collector and the compact headers in `practice.sh` have to match `JAVA_OPTS` in `deploy/network/templates/servers.yaml`. Java starts without the cache when they don't.
 

@@ -2,7 +2,7 @@
 # Starts a server image once for practice and builds a second image that starts faster.
 #   docker/server/practice.sh <image> <new image>
 # The new image also holds the libraries plugins download at a start, and what Java learned about loading Paper. It is
-# then started with no internet, so a server never depends on a download.
+# then started with no internet, to show that nothing it needs is downloaded.
 set -euo pipefail
 usage='usage: practice.sh <image> <new image>'
 image=${1:?$usage}
@@ -26,15 +26,17 @@ start() {
     -e BPVP_DB_HOST="$name-db" -e BPVP_DB_NAME=postgres -e BPVP_DB_USER=postgres -e BPVP_DB_PASSWORD=practice \
     -e JAVA_OPTS="$java_opts $3" "$1" >/dev/null
   for _ in $(seq 150); do
-    if docker logs "$name" 2>&1 | grep -q 'Done ('; then
-      docker logs "$name" 2>&1 | grep -o 'Done ([^)]*)'
-      return
+    docker logs "$name" > "$work/start.log" 2>&1
+    if grep -o 'Done ([^)]*)' "$work/start.log"; then
+      # Paper goes on without a plugin that fails, for example over a library that didn't download
+      if ! grep -E "Could not load ('|plugin)|Error (loading|initializing) plugin|Error occurred while enabling" "$work/start.log"; then return; fi
+      break
     fi
     [[ $(docker inspect -f '{{.State.Running}}' "$name") == true ]] || break
     sleep 2
   done
-  docker logs --tail 80 "$name"
-  echo "$1 did not start" >&2
+  tail -80 "$work/start.log"
+  echo "$1 did not start with every plugin" >&2
   exit 1
 }
 

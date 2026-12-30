@@ -1,4 +1,4 @@
-package me.mykindos.betterpvp.clans.world.aldenmark;
+package me.mykindos.betterpvp.clans.world.veloran;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
@@ -16,13 +16,13 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * What stands on Aldenmark. Which world that is comes from the site catalogue, so the place and its contents are
+ * What stands on Veloran. Which world that is comes from the site catalogue, so the place and its contents are
  * configured in one file rather than two.
  */
 @Singleton
-public class Aldenmark {
+public class Veloran {
 
-    private static final String SITE = "aldenmark";
+    private static final String SITE = "veloran";
 
     private final Dock dock;
     private final WorldContentService contentService;
@@ -30,7 +30,7 @@ public class Aldenmark {
     private final WorldSites sites;
 
     @Inject
-    Aldenmark(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
+    Veloran(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
               @NotNull ClientManager clientManager,
               @NotNull Provider<Navigators> navigators) {
         this.dock = new Dock(clientManager, navigators);
@@ -40,7 +40,7 @@ public class Aldenmark {
     }
 
     /**
-     * Adds Aldenmark's dock to the content of its world.
+     * Adds Veloran's dock to the content of its world.
      */
     public void register() {
         contentService.register(clans, new WorldContentBinding(sites.selector(SITE), this::content).withRequiresModels(true));

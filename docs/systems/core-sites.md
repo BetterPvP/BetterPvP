@@ -13,7 +13,7 @@ for a party sent to it. A single `all` server keeps every site ready.
 | Which world does this group go to? | `SiteInstances.locate(SiteKey, Party)` |
 | How does a group form before it travels? | `crew/`, with `Crew` and `CrewService` |
 | May this party join that instance? Which of several? | `Admission`, `Selection` |
-| How is a world cloned, adopted, woken, deleted? | `SiteWorlds` |
+| How is a world cloned, adopted, made empty, woken, deleted? | `SiteWorlds` |
 | How is a world built in memory? | `SlimeWorlds` + `SlimeWorldLoader` (`PolarWorldLoader`) |
 | What survives a restart? | `SiteInstanceStore` (interface, `DatabaseSiteInstanceStore`) + `SiteRecovery` |
 | Where does a player appear on login? | `LoginArrivals` and `Arrivals`, then `Residency` for a player nobody sent |

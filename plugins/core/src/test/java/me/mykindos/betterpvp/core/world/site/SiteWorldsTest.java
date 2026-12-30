@@ -28,10 +28,18 @@ class SiteWorldsTest {
     @Test
     @DisplayName("an adopted site always resolves to the world it was given")
     void adoptedSitesKeepTheirWorld() {
-        final Site aldenmark = site("aldenmark", WorldSource.adopt("Aldenmark"));
+        final Site veloran = site("veloran", WorldSource.adopt("veloran"));
 
-        assertEquals("Aldenmark", worlds.worldNameFor(aldenmark, aldenmark.key(), INSTANCE));
-        assertEquals("Aldenmark", worlds.worldNameFor(aldenmark, aldenmark.key(), UUID.randomUUID()));
+        assertEquals("veloran", worlds.worldNameFor(veloran, veloran.key(), INSTANCE));
+        assertEquals("veloran", worlds.worldNameFor(veloran, veloran.key(), UUID.randomUUID()));
+    }
+
+    @Test
+    @DisplayName("an empty site always resolves to the world it was given")
+    void emptySitesKeepTheirWorld() {
+        final Site veloran = site("veloran", WorldSource.empty("veloran"));
+
+        assertEquals("veloran", worlds.worldNameFor(veloran, veloran.key(), INSTANCE));
     }
 
     @Test

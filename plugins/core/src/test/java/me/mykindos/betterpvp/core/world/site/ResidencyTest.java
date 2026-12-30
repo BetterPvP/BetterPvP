@@ -52,9 +52,9 @@ class ResidencyTest {
               anchorable: true
               rejoin: RESUME
               rejoin-at: SPAWN_POINT
-            aldenmark:
+            veloran:
               world:
-                adopt: "Aldenmark"
+                adopt: "veloran"
               lifecycle: PERMANENT
               anchorable: true
               rejoin: RESUME
@@ -187,9 +187,9 @@ class ResidencyTest {
     @Test
     @DisplayName("logging back into a live site that returns people to where they were lands on the exact spot")
     void loginResumesAtExactSpot() {
-        final World aldenmark = world("Aldenmark");
-        final SiteInstance instance = instanceOf("aldenmark", aldenmark);
-        final Location loggedOutAt = new Location(aldenmark, 40.0, 65.0, 12.0, 90.0f, 5.0f);
+        final World veloran = world("veloran");
+        final SiteInstance instance = instanceOf("veloran", veloran);
+        final Location loggedOutAt = new Location(veloran, 40.0, 65.0, 12.0, 90.0f, 5.0f);
         stored.put(ResidencyStore.Kind.RESIDENCE, residenceAt(instance, loggedOutAt));
 
         assertEquals(loggedOutAt, login(new Location(world("world"), 0.0, 0.0, 0.0)));

@@ -46,10 +46,10 @@ import static org.mockito.Mockito.when;
 class ShipDestinationsTest {
 
     private static final String CATALOGUE = """
-            aldenmark:
-              display-name: "Aldenmark"
+            veloran:
+              display-name: "Veloran"
               world:
-                adopt: "Aldenmark"
+                adopt: "veloran"
               lifecycle: PERMANENT
             spawn:
               display-name: "Spawn"
@@ -132,7 +132,7 @@ class ShipDestinationsTest {
     @DisplayName("Spawn and Veloran lead to their own sites")
     void singleSites() {
         assertEquals(Optional.of(SiteKey.of("spawn")), courseTo(MapPlace.SPAWN));
-        assertEquals(Optional.of(SiteKey.of("aldenmark")), courseTo(MapPlace.VELORAN));
+        assertEquals(Optional.of(SiteKey.of("veloran")), courseTo(MapPlace.VELORAN));
     }
 
     @Test

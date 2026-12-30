@@ -13,6 +13,8 @@ public class WorldSource {
     public enum Kind {
         /** An existing world on disk, used directly and never copied or deleted. */
         ADOPT,
+        /** A world the server makes itself, with nothing in it but a platform at its spawn. */
+        EMPTY,
         /** A template folder copied per instance and deleted when the instance is reaped. */
         CLONE,
         /** A folder under which each owner's world is kept, made once and never deleted. */
@@ -27,7 +29,7 @@ public class WorldSource {
 
     @NotNull Kind kind;
 
-    /** A world name for {@link Kind#ADOPT}, otherwise a folder path. */
+    /** A world name for {@link Kind#ADOPT} and {@link Kind#EMPTY}, otherwise a folder path. */
     @NotNull String value;
 
     /**
@@ -39,6 +41,10 @@ public class WorldSource {
 
     public static @NotNull WorldSource adopt(@NotNull String worldName) {
         return new WorldSource(Kind.ADOPT, worldName, null);
+    }
+
+    public static @NotNull WorldSource empty(@NotNull String worldName) {
+        return new WorldSource(Kind.EMPTY, worldName, null);
     }
 
     public static @NotNull WorldSource clone(@NotNull String templateFolder) {

@@ -34,8 +34,9 @@ public class SiteRecovery {
     /**
      * Reconciles the previous run against what is worth keeping. An instance whose world is a clone is thrown away,
      * since nobody is inside one after a restart and its contents are disposable. An instance whose world is adopted
-     * or owned comes back dormant, so a clan camp is still there tomorrow. Cloned folders on disk that no record
-     * claims are swept, which is what a crash mid-provision leaves behind.
+     * or owned comes back dormant, so a clan camp is still there tomorrow. An instance of a site that is no longer in the
+     * catalogue loses its record only. Cloned folders on disk that no record claims are swept, which is what a crash
+     * mid-provision leaves behind.
      *
      * @return the instances that survived, all of them dormant
      */
@@ -48,8 +49,9 @@ public class SiteRecovery {
         for (SiteInstanceStore.Record record : previous) {
             final Optional<Site> site = registry.get(record.getKey().getSiteId());
             if (site.isEmpty()) {
-                log.warn("Site instance {} refers to unknown site '{}' - discarding", record.getId(), record.getKey()).submit();
-                destroyed.add(discard(record));
+                log.warn("Site instance {} refers to unknown site '{}' - forgetting it", record.getId(), record.getKey()).submit();
+                // Its world may be a hand-built map. If it was a clone, the sweep below deletes it.
+                store.delete(record.getId());
                 continue;
             }
 

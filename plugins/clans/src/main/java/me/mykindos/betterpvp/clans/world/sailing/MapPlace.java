@@ -19,7 +19,7 @@ public enum MapPlace {
 
     CAMP(Camps.SITE_ID, 0),
     SPAWN("spawn", 0),
-    VELORAN("aldenmark", 0),
+    VELORAN("veloran", 0),
     NEAR(null, 1),
     FAR(null, 2),
     OUTER(null, 3);

@@ -288,6 +288,12 @@ class TwoProxiesTest {
         assertEquals(Optional.of("spawn-1"), patient.awaitServerFor(UUID.randomUUID(), known::contains, () -> true).join());
         assertEquals(3, asked.get());
 
+        asked.set(readyAt.get());
+        final AtomicInteger checks = new AtomicInteger();
+        final FirstServers steady = new FirstServers(proxy.bus, LOG, Duration.ofSeconds(1), Duration.ofSeconds(30));
+        steady.awaitServerFor(UUID.randomUUID(), name -> checks.incrementAndGet() == 3, () -> true).join();
+        assertEquals(readyAt.get() + 1, asked.get(), "Placement holds a slot for every ask, so it isn't asked for each check");
+
         readyAt.set(Integer.MAX_VALUE);
         asked.set(0);
         assertEquals(Optional.empty(), patient.awaitServerFor(UUID.randomUUID(), known::contains, () -> false).join());

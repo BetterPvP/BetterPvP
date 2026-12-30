@@ -12,7 +12,8 @@ if [[ ! -x $tool ]]; then
   curl -fsS --aws-sigv4 "aws:amz:$ASSETS_REGION:s3" --user "$ASSETS_AWS_ACCESS_KEY_ID:$ASSETS_AWS_SECRET_ACCESS_KEY" \
     -o "$download" "https://$ASSETS_BUCKET.s3.$ASSETS_REGION.amazonaws.com/tools/assets/$version/assets"
   chmod 755 "$download"
-  # Moved in whole, since another server on the machine may be about to run it
+  # Written out and moved in whole, so neither a power cut nor another server's start finds half of it
+  sync -f "$download"
   mv "$download" "$tool"
 fi
 echo "$tool"

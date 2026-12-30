@@ -112,7 +112,11 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
   shared=/tmp
   if [[ -n ${ASSETS_CACHE:-} && -w $ASSETS_CACHE ]]; then shared=$ASSETS_CACHE; fi
   tool=$image/assets
-  if [[ ! -x $tool ]]; then tool=$(ASSETS_REGION=$region "$image/assets-tool.sh" "$shared"); fi
+  if [[ ! -x $tool ]]; then
+    export ASSETS_REGION=$region
+    # A folder that is writable can still be full
+    tool=$("$image/assets-tool.sh" "$shared") || { shared=/tmp; tool=$("$image/assets-tool.sh" "$shared"); }
+  fi
   with_assets_login() {
     AWS_ACCESS_KEY_ID=$ASSETS_AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$ASSETS_AWS_SECRET_ACCESS_KEY BUCKET=$ASSETS_BUCKET \
       REGION=$region RESTIC_PASSWORD=$ASSETS_RESTIC_PASSWORD ASSETS_READ_ONLY=1 RESTIC_CACHE_DIR=$shared/.restic "$@"

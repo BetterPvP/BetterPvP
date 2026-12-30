@@ -1,5 +1,6 @@
-# Stops servers nobody has used for IDLE_SECONDS. A camp server counts its open camps, which close 5 minutes after their
-# last player. Deleting a server drains it first, as on every cluster. The build server counts nobody, and stops itself.
+# Stops servers nobody has used for IDLE_SECONDS, or for GRACE_SECONDS when another has no memory to start. A camp server
+# counts its open camps, which close 5 minutes after their last player. Deleting a server drains it first, as on every
+# cluster. The build server counts nobody, and stops itself.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -15,6 +16,9 @@ rules:
   - apiGroups: ["agones.dev"]
     resources: ["gameservers"]
     verbs: ["list", "delete", "get"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
   - apiGroups: ["agones.dev"]
     resources: ["fleets", "fleets/scale"]
     verbs: ["get", "patch", "update"]
@@ -56,30 +60,52 @@ spec:
           env:
             - name: IDLE_SECONDS
               value: "300"
+            # Long enough for a player to arrive on a Ready server that was just given out
+            - name: GRACE_SECONDS
+              value: "30"
           command:
             - bash
             - -c
             - |
               # Counted anew once Placement gives a Ready server out, since the player is still on the way then
               declare -A empty
+              stop() {
+                echo "stopping $1, empty for $((SECONDS - empty[$1 $3])) seconds"
+                # A fleet replaces a Ready server that is deleted, and never removes an Allocated one by itself
+                if [[ $3 == Ready ]]; then
+                  kubectl -n bpvp scale fleet "$2" --replicas 0 >/dev/null
+                else
+                  kubectl -n bpvp delete gameserver "$1" --wait=false >/dev/null
+                fi
+                unset "empty[$1 $3]"
+              }
               while sleep 15; do
+                servers=$(kubectl -n bpvp get gameservers -l 'betterpvp.net/role,betterpvp.net/role!=build' -o json) || continue
+                longest=() stopped=
                 while IFS=$'\t' read -r server role state used; do
                   [[ -n $server ]] || continue
                   if (( used > 0 )); then unset "empty[$server $state]"; continue; fi
                   : "${empty[$server $state]:=$SECONDS}"
-                  (( SECONDS - empty[$server $state] >= IDLE_SECONDS )) || continue
-                  echo "stopping $server, empty for $IDLE_SECONDS seconds"
-                  # A fleet replaces a Ready server that is deleted, and never removes an Allocated one by itself
-                  if [[ $state == Ready ]]; then
-                    kubectl -n bpvp scale fleet "$role" --replicas 0 >/dev/null
-                  else
-                    kubectl -n bpvp delete gameserver "$server" --wait=false >/dev/null
+                  if (( SECONDS - empty[$server $state] >= IDLE_SECONDS )); then
+                    stop "$server" "$role" "$state"
+                    stopped=1
+                  elif [[ -z ${longest[0]:-} ]] || (( empty[$server $state] < empty[${longest[0]} ${longest[2]}] )); then
+                    longest=("$server" "$role" "$state")
                   fi
-                  unset "empty[$server $state]"
-                done < <(kubectl -n bpvp get gameservers -l 'betterpvp.net/role,betterpvp.net/role!=build' -o json | jq -r '.items[]
+                done < <(jq -r '.items[]
                   | select(.metadata.deletionTimestamp == null and (.status.state | IN("Ready", "Allocated")))
                   | [.metadata.name, .metadata.labels["betterpvp.net/role"], .status.state,
-                     ([.status.counters // {} | .[].count // 0] | add // 0)] | @tsv')
+                     ([.status.counters // {} | .[].count // 0] | add // 0)] | @tsv' <<<"$servers")
+                [[ -z $stopped && -n ${longest[0]:-} ]] || continue
+                (( SECONDS - empty[${longest[0]} ${longest[2]}] >= GRACE_SECONDS )) || continue
+                # One that is still stopping may free enough
+                jq -e 'any(.items[]; .metadata.deletionTimestamp != null or .status.state == "Shutdown")' <<<"$servers" >/dev/null && continue
+                if kubectl -n bpvp get pods -l agones.dev/role=gameserver -o json | jq -e 'any(.items[]; .metadata.deletionTimestamp == null
+                    and any(.status.conditions[]?; .type == "PodScheduled" and .status == "False"
+                    and ((.message // "") | contains("Insufficient memory"))))' >/dev/null; then
+                  echo "another server has no memory to start"
+                  stop "${longest[@]}"
+                fi
               done
           resources:
             limits:

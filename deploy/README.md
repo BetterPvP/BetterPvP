@@ -83,7 +83,7 @@ deploy/local.sh down
 
 Players join at `localhost:25565`, which is the only port open to other machines. Tilt's page at `http://localhost:10360` has a row for each role, with its server's log and buttons to start and stop one. The log of `running` lists the servers as they start, fill and stop.
 
-- Servers start when Placement needs one and stop after 5 minutes without players or open camps (`deploy/local/idle.yaml`). Players who join wait on the loading screen until it has started, and those who travel wait where they are.
+- Servers start when Placement needs one and stop after 5 minutes without players or open camps (`deploy/local/idle.yaml`). When another server has no memory to start, the one that has been empty longest stops after 30 seconds instead. Players who join wait on the loading screen until it has started, and those who travel wait where they are.
 - It runs the images rolled out last. `deploy/local.sh use <commit>` runs those of another commit, and `use ci` goes back.
 - `up` reads the `ASSETS_` logins of the table above. Without them, servers start without worlds, structures and models.
 - The database stays through `down` and through a forced update or a disabled resource on Tilt's page. `k3d cluster delete bpvp-local` removes everything.

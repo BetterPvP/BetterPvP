@@ -1,8 +1,8 @@
 {
   "server": {
-    "file": "paper-26.3-bpvp.3.jar",
-    "url": "https://github.com/BetterPvP/Paper/releases/download/26.3-bpvp.3/paper-26.3-bpvp.3.jar",
-    "sha256": "97784e07a6721212fcde47e5d452b97f5a863766233432ef6530d08f676a7b9a"
+    "file": "paper-26.3-bpvp.4.jar",
+    "url": "https://github.com/BetterPvP/Paper/releases/download/26.3-bpvp.4/paper-26.3-bpvp.4.jar",
+    "sha256": "eea25b39430aa5ee916682a86d250d3b38b47728877684ebf2c803dfbe416301"
   },
   "remove": [
     "MetaBrushes*.jar"

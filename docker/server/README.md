@@ -42,7 +42,7 @@ The entrypoint prepares `/data` and starts Paper:
 7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. Then the models that are placed in those worlds and structures. Models go into `plugins/Golem/models`. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
 8. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
 9. Makes the world `default-worlds.json` names for the role the one Paper starts on.
-10. Copies the plugin libraries and starts Paper with `--world-container worlds` and the startup cache. Paper doesn't rewrite plugins that use an old API, since the image's are [prepared](#prepared-jars).
+10. Copies the plugin libraries and starts Paper with `--world-container worlds` and the startup cache. Paper doesn't rewrite plugins that use an old API, since the image's are [prepared](#prepared-jars). The console takes commands, but has no colours or tab completion.
 
 Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health every 5 seconds while Paper runs.
 
@@ -106,6 +106,7 @@ The cache only fits the exact Java and Paper files it was made with, so it is ne
 The image build runs `PrepareJars.java` over the jars, so no server repeats this work at every start:
 
 - Java's startup cache can't hold a class from before Java 6, nor a class that implements or extends one. `javax.inject.Provider` is that old, and thousands of our classes implement it. The old classes in Paper's libraries become Java 8 classes.
+- The cache can't hold a class from a signed jar either. The signatures of Paper and its libraries are removed.
 - Paper can rewrite each class of a plugin with a `plugin.yml` as it loads, for plugins that use an old API. The build does that with Paper's own code, and servers run with `-Dpaper.disableOldApiSupport=true`. A plugin that is added to a running server's folder by hand isn't rewritten.
 
 ## Java

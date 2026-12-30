@@ -111,6 +111,24 @@ public class Placer {
     }
 
     /**
+     * Starts a server for players who will ask for a place at {@code siteId} later. Gives out no slot and writes no
+     * lease, because the players can still turn back.
+     */
+    public void prepare(String siteId) {
+        final String role = roleOf.apply(siteId);
+        try {
+            // Giving a server out also puts its fleet back to zero, so a start in the middle of that would add a second
+            synchronized (choosing.computeIfAbsent(role, key -> new Object())) {
+                if (pool.startsOnDemand(role) && pool.servers(role).isEmpty()) {
+                    pool.start(role);
+                }
+            }
+        } catch (IOException exception) {
+            log.log(Level.WARNING, "Could not start a " + role + " server ahead of time", exception);
+        }
+    }
+
+    /**
      * Drops the lease on a site if it still names {@code server}, and gives that server nothing new while it drains.
      *
      * @return whether a lease naming {@code server} was dropped

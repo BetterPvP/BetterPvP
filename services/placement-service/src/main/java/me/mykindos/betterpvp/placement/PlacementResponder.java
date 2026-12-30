@@ -22,13 +22,14 @@ import java.util.logging.Level;
 
 /**
  * Answers {@link PlacementMessages#PLACE}, {@link PlacementMessages#RELEASE}, {@link PlacementMessages#ALLOCATE},
- * {@link PlacementMessages#PLACE_ROLE} and {@link PlacementMessages#JOIN} requests on the bus with what the {@link Placer} and {@link JoinRouter} decide.
+ * {@link PlacementMessages#PLACE_ROLE}, {@link PlacementMessages#PREPARE} and {@link PlacementMessages#JOIN} requests on
+ * the bus with what the {@link Placer} and {@link JoinRouter} decide.
  */
 @Log
 public class PlacementResponder implements AutoCloseable {
 
     private static final List<String> TOPICS = List.of(PlacementMessages.PLACE, PlacementMessages.RELEASE,
-            PlacementMessages.ALLOCATE, PlacementMessages.JOIN, PlacementMessages.PLACE_ROLE);
+            PlacementMessages.ALLOCATE, PlacementMessages.JOIN, PlacementMessages.PLACE_ROLE, PlacementMessages.PREPARE);
 
     private final EnvelopeCodec codec = new EnvelopeCodec();
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
@@ -126,6 +127,9 @@ public class PlacementResponder implements AutoCloseable {
         } else if (siteId == null) {
             reply.put(PlacementMessages.OUTCOME, PlacementMessages.UNAVAILABLE);
             reply.put(PlacementMessages.REASON, "no site was named");
+        } else if (PlacementMessages.PREPARE.equals(request.getTopic())) {
+            placer.prepare(siteId);
+            reply.put(PlacementMessages.OUTCOME, PlacementMessages.PREPARED);
         } else {
             describe(reply, placer.place(siteId,
                     Long.parseLong(asked.getOrDefault(PlacementMessages.OWNER, "0")),

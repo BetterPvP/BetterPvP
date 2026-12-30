@@ -35,6 +35,9 @@ A crossing takes the time in the destination's `voyage` block in `sites.yml`, or
 site the crew's ship left. The clock starts once the whole crew is aboard in the staging world, and arrival is rolled
 once a second from there.
 
+The destination's server is asked for as the crew leaves (`Landfall.prepare`), so one that has to start does so during the
+crossing. A crew that arrives before it is up waits in the staging world.
+
 `world/ship/` holds hulls, berths and helms. A click on the helm by a waiting crew's captain starts the voyage to the
 place the crew was mustered for, and the wheel glows for that captain alone (`ShipHelms`).
 

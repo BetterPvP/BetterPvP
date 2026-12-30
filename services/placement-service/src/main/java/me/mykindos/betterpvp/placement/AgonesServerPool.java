@@ -123,8 +123,7 @@ public class AgonesServerPool implements ServerPool {
         if (!"Allocated".equals(state)) {
             if (fleet.isScaleFromZero()) {
                 // Nothing is Ready, so start one. The ask after it boots gets it.
-                scale(fleet, 1);
-                log.info("Starting a " + role + " server in fleet " + fleet.getName());
+                start(role);
             } else {
                 log.warning("Agones could not allocate a " + role + " server from fleet " + fleet.getName() + ": " + state);
             }
@@ -136,6 +135,13 @@ public class AgonesServerPool implements ServerPool {
             scale(fleet, 0);
         }
         return Optional.of(answer.path("status").path("gameServerName").asText());
+    }
+
+    @Override
+    public void start(String role) throws IOException {
+        final Fleet fleet = fleet(role);
+        scale(fleet, 1);
+        log.info("Starting a " + role + " server in fleet " + fleet.getName());
     }
 
     @Override

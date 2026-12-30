@@ -29,6 +29,13 @@ public interface SiteHosts {
     }
 
     /**
+     * Has a server start for a site that travellers have set out for, so it is up when {@link #awaitHostFor} asks for
+     * one. Reserves nothing, because they can still turn back. Hosts that start no servers have nothing to do.
+     */
+    default void prepare(@NotNull String siteId) {
+    }
+
+    /**
      * Gives up an owned site this server held, once it has been saved, so it can open somewhere else straight away.
      * Called by a server that is draining, which is then given nothing new. Hosts that never give up an owned site
      * have nothing to release.

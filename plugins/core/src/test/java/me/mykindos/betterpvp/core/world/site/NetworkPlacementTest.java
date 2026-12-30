@@ -38,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @DisplayName("Finding a party an instance anywhere on the network")
@@ -122,6 +123,17 @@ class NetworkPlacementTest {
     private RemoteInstance advertised(String siteId, String server, int occupants) {
         return new RemoteInstance(UUID.randomUUID(), siteId, SiteKey.NO_OWNER, server,
                 "sites/" + siteId + "/" + server, true, occupants);
+    }
+
+    @Test
+    @DisplayName("getting ready for a party asks for the server only, and opens no instance")
+    void preparesTheServerOnly() {
+        final SiteHosts hosts = mock(SiteHosts.class);
+        new NetworkPlacement(registry, instances, directory, hosts, transfers, mock(LocalPlacement.class))
+                .prepare(SiteKey.of("hub"));
+
+        verify(hosts).prepare("hub");
+        verifyNoInteractions(instances);
     }
 
     @Test

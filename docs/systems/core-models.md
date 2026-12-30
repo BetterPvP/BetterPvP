@@ -32,7 +32,7 @@ after a restart.
 
 | Call | What it does |
 |---|---|
-| `mobs.spawn(name, location, level)` | Spawns one. With a loot table behind it, it also drops what that gives |
+| `mobs.spawn(name, location, level)` | Spawns one. With a loot table behind it, it also drops what that gives. The level is Golem's `Mob.LEVEL`, so a mob file can say what each level gives. Less than 1 is 1 |
 | `mobs.find(entity)` | The mob that an entity is, if any |
 | `mobs.is(entity, name)`, `mobs.all()` | Asks for one kind, or for all in loaded chunks |
 

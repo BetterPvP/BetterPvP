@@ -16,13 +16,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
-import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -43,8 +40,8 @@ import java.util.stream.Stream;
 @CustomLog
 public class Mobs {
 
-    /** What a mob was spawned with. One of a plugin has it from the moment it gets its parts, and one of a file right after. */
-    public static final Value<Integer> LEVEL = Value.number("core:level", 1).saved();
+    /** What a mob was spawned with. It's Golem's own, so a mob file can say what each level gives. */
+    public static final Value<Integer> LEVEL = Mob.LEVEL;
 
     private static final NamespacedKey RUN = new NamespacedKey("core", "run");
 
@@ -82,7 +79,7 @@ public class Mobs {
         }
     }
 
-    /** Spawns a mob of level 1 or more. When there is none with this name, the log says so once and nothing spawns. */
+    /** Spawns a mob. Less than level 1 is level 1. When there is none with this name, the log says so once and nothing spawns. */
     public Optional<Mob> spawn(@NotNull String name, @NotNull Location at, int level) {
         final Optional<MobType> type = type(name(name));
         if (type.isEmpty()) {
@@ -91,16 +88,9 @@ public class Mobs {
             }
             return Optional.empty();
         }
-        final Anima golem = anima.get().orElseThrow();
-        // A mob with saved data isn't new to Golem, and one of a file would skip what it does when it spawns
-        final boolean file = !isRegistered(name);
-        final Optional<Mob> mob = level > 1 && !file ? golem.spawn(type.get(), at, saved(at, level)) : golem.spawn(type.get(), at);
-        mob.ifPresent(spawned -> {
-            if (level > 1 && file) {
-                spawned.set(LEVEL, level);
-            }
-            spawned.getEntity().getPersistentDataContainer().set(RUN, PersistentDataType.STRING, run);
-        });
+        // The spawners of a dungeon take any number that someone types, and Golem has nothing below level 1
+        final Optional<Mob> mob = anima.get().orElseThrow().spawn(type.get(), at, Math.max(1, level));
+        mob.ifPresent(spawned -> spawned.getEntity().getPersistentDataContainer().set(RUN, PersistentDataType.STRING, run));
         return mob;
     }
 
@@ -163,16 +153,5 @@ public class Mobs {
 
     private static String name(String name) {
         return name.toLowerCase(Locale.ROOT);
-    }
-
-    /** What a mob that only remembers its level is saved as, so that its parts have that from the start. */
-    private static byte[] saved(Location at, int level) {
-        final PersistentDataContainer data = at.getWorld().getPersistentDataContainer().getAdapterContext().newPersistentDataContainer();
-        data.set(LEVEL.key(), PersistentDataType.INTEGER, level);
-        try {
-            return data.serializeToBytes();
-        } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
-        }
     }
 }

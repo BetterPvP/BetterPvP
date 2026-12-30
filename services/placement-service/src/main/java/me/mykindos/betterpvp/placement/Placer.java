@@ -35,8 +35,11 @@ import java.util.logging.Level;
 @Log
 public class Placer {
 
-    /** How long "it is starting" stands for everyone else asking, before Kubernetes is asked again. */
-    private static final long STARTING_ANSWER_MILLIS = 1000;
+    /**
+     * How long "it is starting" stands for everyone else asking, before Kubernetes is asked again. Under the time between
+     * one player's asks, so the first ask after a server is up finds it.
+     */
+    private static final long STARTING_ANSWER_MILLIS = 400;
 
     private final LeaseStore leases;
     private final ServerPool pool;

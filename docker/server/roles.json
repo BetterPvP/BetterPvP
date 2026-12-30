@@ -1,10 +1,10 @@
 {
   "all": ["buildserver.jar", "LuckPerms*.jar"],
-  "spawn": ["buildserver.jar", "LuckPerms*.jar", "dungeons.jar", "events.jar"],
-  "resource": ["buildserver.jar", "LuckPerms*.jar"],
-  "camp": ["buildserver.jar", "LuckPerms*.jar", "dungeons.jar", "events.jar", "store.jar"],
-  "dungeon": ["buildserver.jar", "LuckPerms*.jar", "events.jar"],
-  "event": ["buildserver.jar", "LuckPerms*.jar", "dungeons.jar"],
+  "spawn": ["buildserver.jar", "apollo*.jar", "fastasyncvoxelsniper*.jar", "ProtocolLib*.jar", "voicechat*.jar", "LuckPerms*.jar", "dungeons.jar", "events.jar"],
+  "resource": ["buildserver.jar", "apollo*.jar", "fastasyncvoxelsniper*.jar", "ProtocolLib*.jar", "voicechat*.jar", "LuckPerms*.jar"],
+  "camp": ["buildserver.jar", "apollo*.jar", "fastasyncvoxelsniper*.jar", "ProtocolLib*.jar", "voicechat*.jar", "LuckPerms*.jar", "dungeons.jar", "events.jar", "store.jar"],
+  "dungeon": ["buildserver.jar", "apollo*.jar", "fastasyncvoxelsniper*.jar", "ProtocolLib*.jar", "voicechat*.jar", "LuckPerms*.jar", "events.jar"],
+  "event": ["buildserver.jar", "apollo*.jar", "fastasyncvoxelsniper*.jar", "ProtocolLib*.jar", "voicechat*.jar", "LuckPerms*.jar", "dungeons.jar"],
   "build": [
     "core.jar", "clans.jar", "champions.jar", "progression.jar", "shops.jar", "dungeons.jar", "events.jar", "store.jar",
     "apollo*.jar", "LibsDisguises*.jar", "packetevents*.jar", "polarpaper*.jar",

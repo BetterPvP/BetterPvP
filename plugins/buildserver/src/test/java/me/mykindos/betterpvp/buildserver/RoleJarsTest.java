@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
@@ -40,6 +41,24 @@ class RoleJarsTest {
                 final Set<String> jars = jarsOf(role);
                 assertTrue(!jars.contains("buildserver") && !jars.contains("luckperms"), role + " runs " + jars);
                 assertTrue(jars.contains("core"), role + " runs " + jars);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("only the build server and role all, which runs everything, have VoxelSniper")
+    void voxelSniper() throws IOException {
+        for (String role : roles().keySet()) {
+            assertEquals(role.equals("build") || role.equals("all"), jarsOf(role).contains("fastasyncvoxelsniper"), role);
+        }
+    }
+
+    @Test
+    @DisplayName("only role all, which runs everything, has the plugins nothing of ours uses")
+    void unusedPlugins() throws IOException {
+        for (String role : roles().keySet()) {
+            for (String unused : List.of("apollo", "protocollib", "simplevoicechat")) {
+                assertEquals(role.equals("all"), jarsOf(role).contains(unused), role + " " + unused);
             }
         }
     }

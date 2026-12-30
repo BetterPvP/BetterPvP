@@ -12,9 +12,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /** Asks Placement which server a player joining the network lands on: their camp, or a Spawn server. */
 public class FirstServers {
+
+    /** Placement holds a slot for each ask it answers with a server, so a server this proxy lacks is asked for less often. */
+    private static final int CHECKS_PER_ASK = 4;
 
     private final ProxyBus bus;
     private final Logger logger;
@@ -22,7 +26,7 @@ public class FirstServers {
     private final Duration limit;
 
     public FirstServers(ProxyBus bus, Logger logger) {
-        this(bus, logger, Duration.ofSeconds(PlacementMessages.STARTING_RETRY_SECONDS),
+        this(bus, logger, Duration.ofMillis(PlacementMessages.STARTING_RETRY_MILLIS),
                 Duration.ofSeconds(PlacementMessages.STARTING_LIMIT_SECONDS));
     }
 
@@ -55,14 +59,33 @@ public class FirstServers {
         return ask(player).thenCompose(answer -> {
             final Optional<String> server = Optional.ofNullable(answer.get(PlacementMessages.SERVER));
             final boolean starting = answer.isEmpty() ? wasStarting : answer.containsKey(PlacementMessages.STARTING);
-            final boolean soon = server.map(name -> !known.test(name)).orElse(starting);
-            if (!soon || System.nanoTime() - deadline >= 0 || !waits.getAsBoolean()) {
+            if (server.isPresent()) {
+                return awaitKnown(server.get(), known, System.nanoTime() + retry.multipliedBy(CHECKS_PER_ASK).toNanos())
+                        .thenCompose(found -> found || System.nanoTime() - deadline >= 0 || !waits.getAsBoolean()
+                                ? CompletableFuture.completedFuture(server)
+                                : awaitServerFor(player, known, waits, true, deadline));
+            }
+            if (!starting || System.nanoTime() - deadline >= 0 || !waits.getAsBoolean()) {
                 return CompletableFuture.completedFuture(server);
             }
-            return CompletableFuture.supplyAsync(() -> awaitServerFor(player, known, waits, true, deadline),
-                    CompletableFuture.delayedExecutor(retry.toMillis(), TimeUnit.MILLISECONDS))
-                    .thenCompose(Function.identity());
+            return later(() -> awaitServerFor(player, known, waits, true, deadline));
         });
+    }
+
+    /** Whether this proxy learns of the server in time. */
+    private CompletableFuture<Boolean> awaitKnown(String server, Predicate<String> known, long deadline) {
+        if (known.test(server)) {
+            return CompletableFuture.completedFuture(true);
+        }
+        if (System.nanoTime() - deadline >= 0) {
+            return CompletableFuture.completedFuture(false);
+        }
+        return later(() -> awaitKnown(server, known, deadline));
+    }
+
+    private <T> CompletableFuture<T> later(Supplier<CompletableFuture<T>> next) {
+        return CompletableFuture.supplyAsync(next, CompletableFuture.delayedExecutor(retry.toMillis(), TimeUnit.MILLISECONDS))
+                .thenCompose(Function.identity());
     }
 
     /** Placement's answer, or an empty one when it could not be asked. */

@@ -167,8 +167,9 @@ fi
 cache=()
 if [[ -f $image/startup.aot && ${JAVA_OPTS:-} != *-XX:AOT* ]]; then cache=("-XX:AOTCache=$image/startup.aot"); fi
 
-# Without disableMigrationDelay, Paper waits 30 seconds before it converts a map.
+# Without disableMigrationDelay, Paper waits 30 seconds before it converts a map. PrepareJars.java already moved the
+# image's plugins to the current API.
 # shellcheck disable=SC2086
 exec java ${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+UseG1GC -XX:+UseCompactObjectHeaders} "${cache[@]}" \
-  -Dpaper.disableMigrationDelay=true -cp "$(< "$image/paper/classpath")" org.bukkit.craftbukkit.Main \
+  -Dpaper.disableMigrationDelay=true -Dpaper.disableOldApiSupport=true -cp "$(< "$image/paper/classpath")" org.bukkit.craftbukkit.Main \
   --nogui --world-container worlds ${SERVER_ARGS:-}

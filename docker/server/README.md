@@ -16,10 +16,11 @@ The image holds paid plugins and Minecraft's own server, which may not be shared
 
 | Path | What it is |
 |---|---|
+| `/opt/java/openjdk/` | Java, with [one change](#java) that lets the startup cache hold a whole server |
 | `/opt/bpvp/paper/` | The Paper that `docker/server/plugins.json` pins, already patched, with its libraries. `classpath` lists its files |
 | `/opt/bpvp/libraries/` | The libraries plugins ask Paper to download, from the [practice start](#the-practice-start) |
 | `/opt/bpvp/startup.aot` | What Java learned in the practice start |
-| `/opt/bpvp/plugins/` | The BetterPvP jars, and every other plugin `plugins.json` pins |
+| `/opt/bpvp/plugins/` | The BetterPvP jars, and every other plugin `plugins.json` pins, [prepared](#prepared-jars) |
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
 | `/opt/bpvp/models.json`, `worlds.json`, `role-assets.sh` | The models and the worlds each role loads, and the script that picks them out of a release |
 | `/opt/bpvp/used-models.sh` | The script that adds the models placed in a server's worlds and structures |
@@ -41,7 +42,7 @@ The entrypoint prepares `/data` and starts Paper:
 7. Pulls the build assets when `ASSETS_BUCKET` is set: every structure, and the models and worlds `models.json` and `worlds.json` list for the role. Then the models that are placed in those worlds and structures. Models go into `plugins/Golem/models`. With `ASSETS_CACHE` set, see [Shared downloads](#shared-downloads).
 8. Moves `worlds/templates` to `templates/`, so the server can copy templates but never lists or loads them.
 9. Makes the world `default-worlds.json` names for the role the one Paper starts on.
-10. Copies the plugin libraries and starts Paper with `--world-container worlds` and the startup cache.
+10. Copies the plugin libraries and starts Paper with `--world-container worlds` and the startup cache. Paper doesn't rewrite plugins that use an old API, since the image's are [prepared](#prepared-jars).
 
 Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health every 5 seconds while Paper runs.
 
@@ -94,11 +95,28 @@ docker/server/check.sh ghcr.io/betterpvp/server:local
 `practice.sh` starts a new image once as `all`, with a Postgres of its own, and builds the image that servers run from it. It adds two things:
 
 - The libraries plugins ask Paper for at a start, such as the ones `CoreLoader` names. A plugin that asks for another one still gets it from the internet, and so does LuckPerms on the build server, which downloads its libraries itself.
-- Java's startup cache: the classes of Paper and its libraries, already read and linked, and which methods are worth compiling. It covers no plugin, since plugins have class loaders of their own. New plugin jars from `deploy/dev.sh` therefore work with it.
+- Java's startup cache: the classes of Paper, its libraries and the plugins, already read, the lambdas of Paper and its libraries, and which methods are worth compiling. Java compares a plugin's class with the one in the cache and only uses it when they are the same, so new plugin jars from `deploy/dev.sh` work with it.
 
 The script then starts the finished image with no internet and with a Java that stops when it can't use the cache. The image build fails when either start does, or when a plugin fails in it. An image that skipped the script still works and starts more slowly.
 
 The cache only fits the exact Java and Paper files it was made with, so it is never carried over to another image. The collector and the compact headers in `practice.sh` have to match `JAVA_OPTS` in `deploy/network/templates/servers.yaml`. Java starts without the cache when they don't.
+
+## Prepared jars
+
+The image build runs `PrepareJars.java` over the jars, so no server repeats this work at every start:
+
+- Java's startup cache can't hold a class from before Java 6, nor a class that implements or extends one. `javax.inject.Provider` is that old, and thousands of our classes implement it. The old classes in Paper's libraries become Java 8 classes.
+- Paper can rewrite each class of a plugin with a `plugin.yml` as it loads, for plugins that use an old API. The build does that with Paper's own code, and servers run with `-Dpaper.disableOldApiSupport=true`. A plugin that is added to a running server's folder by hand isn't rewritten.
+
+## Java
+
+Java's startup cache can't hold an object over 256 KB. Java keeps all method types in one table, which grows to exactly that with the lambdas of a whole server, so no lambda could go in the cache. `java/` makes that table 16 small ones:
+
+- `ShardedMap.java` is the table.
+- `PatchMethodTypes.java` makes Java use it. It stops the build when the code it changes is no longer there.
+- `build.sh` puts the change in Java's modules file, the only file of the runtime that differs from Eclipse Temurin's.
+
+The Dockerfile pins the exact version of Java, and the jmods of that version with their checksum. Raise them together. If a new version of Java no longer needs the change, the `java` stage and that folder can go.
 
 ## Shared downloads
 

@@ -9,13 +9,17 @@ import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Properties;
+import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -27,6 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DefaultWorldTest {
 
     private static final Path IMAGE = Path.of("../../docker/server").toAbsolutePath().normalize();
+
+    private static final String VOID_SPAWN = "worlds/void/dimensions/minecraft/overworld/data/paper/level_overrides.dat";
 
     @TempDir
     Path folder;
@@ -119,6 +125,28 @@ class DefaultWorldTest {
         assertTrue(exists("worlds/bossworld/region/r.0.0.mca"));
         assertFalse(exists("worlds/spawn/datapacks"));
         assertTrue(exists("worlds/world/datapacks/own/pack.mcmeta"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"camp", "resource", "dungeon"})
+    @DisplayName("a new empty world comes with its spawn and nothing else, so its seed is its own")
+    void emptyWorldHasItsSpawn(String role) throws Exception {
+        assertEquals(0, run(role), errors());
+
+        try (Stream<Path> files = Files.walk(folder.resolve("worlds"))) {
+            assertEquals(List.of(folder.resolve(VOID_SPAWN)), files.filter(Files::isRegularFile).toList());
+        }
+        assertArrayEquals(Files.readAllBytes(IMAGE.resolve("void-spawn.dat")), Files.readAllBytes(folder.resolve(VOID_SPAWN)));
+    }
+
+    @Test
+    @DisplayName("an empty world that is already there keeps the spawn it has")
+    void emptyWorldIsKept() throws Exception {
+        write(VOID_SPAWN);
+
+        assertEquals(0, run("camp"), errors());
+
+        assertEquals("content", Files.readString(folder.resolve(VOID_SPAWN)));
     }
 
     private int run(String role) throws IOException, InterruptedException {

@@ -37,8 +37,16 @@ for role in $ROLES; do
           then .stdin = true | .ports = ((.ports // []) + [{name: "metrics", containerPort: 9464}] | unique_by(.name))
             | .volumeMounts += [$assetsMount] | .env += [{name: "ASSETS_CACHE", value: $assetsMount.mountPath}]
           else . end)
-      # The init container that Shulker adds has the image alpine:latest, which the kubelet would ask the registry for at every start
-      | .template.spec.template.spec.initContainers |= map(.imagePullPolicy = "IfNotPresent")
+      # Kubernetes takes about a second for every init container after the first. The server runs the script of the one
+      # that Shulker adds, which copies the config files Shulker wrote, before its own.
+      | (.template.spec.template.spec.initContainers[] | select(.name == "init-fs")) as $initFs
+      | .template.spec.template.spec.initContainers |= map(select(.name != "init-fs"))
+      | .template.spec.template.spec.containers |= map(if .name == "minecraft-server"
+          then .command = ["bash", "-c", "bash \"$0\" && exec bpvp-server", $initFs.command[-1]]
+            | (.env | map(.name)) as $names | .env = ($initFs.env | map(select(.name | IN($names[]) | not))) + .env
+            | (.volumeMounts | map(.mountPath)) as $paths
+            | .volumeMounts += ($initFs.volumeMounts | map(select(.mountPath | IN($paths[]) | not)))
+          else . end)
       # Every server on a node shares the assets it downloaded. The kubelet makes the folder as root, and servers run as
       # user 1000, so a container gives it to them first.
       | .template.spec.template.spec.volumes += [{name: $assetsMount.name,

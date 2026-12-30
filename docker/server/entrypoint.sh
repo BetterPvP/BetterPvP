@@ -95,6 +95,8 @@ esac
 if [[ -n ${GOLEM_WEBSITE_KEY:-} ]]; then
   set_yaml plugins/Golem/config.yml .website.address "${GOLEM_WEBSITE_ADDRESS:?is needed with GOLEM_WEBSITE_KEY}"
   set_yaml plugins/Golem/config.yml .website.key "$GOLEM_WEBSITE_KEY"
+  # The rules on that website say which mobs each group of servers gets.
+  set_yaml plugins/Golem/config.yml .website.group "$role"
 fi
 # What that website gave a server last, for one that starts while the website is down. Without a key Golem never uses the
 # folder.

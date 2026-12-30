@@ -66,8 +66,8 @@ public class MobCombat implements CustomDamageAdapter, Listener {
     }
 
     /**
-     * A mob says how much of a hit counts, and answers one that it blocks. That is before the event, since nothing that comes
-     * of a hit, such as life for whoever hit, may come of a blocked one.
+     * A mob says how much of a hit counts, and answers one that it blocks. That is before the event, since what listeners do
+     * for a hit, such as life for whoever hit, isn't for a blocked one. So a mob also blocks one that a listener would cancel.
      */
     private boolean weigh(DamageEvent event) {
         if (event.getLivingDamagee() == null || mobs.find(event.getDamagee()).isEmpty()) {

@@ -189,26 +189,10 @@ class MobCombatTest {
     }
 
     @Test
-    @DisplayName("Golem leaves the game's damage to Core, and is asked how much of each hit counts")
-    void share() {
+    @DisplayName("Golem leaves the game's damage to Core once both run")
+    void replaces() {
         combat.onServerLoad(mock(ServerLoadEvent.class));
         verify(anima).replaceDamage(core);
-
-        hit(player, boss);
-        when(cause.getBukkitCause()).thenReturn(DamageCause.PROJECTILE);
-        when(anima.weighDamage(boss, DamageCause.PROJECTILE, source)).thenReturn(1.5);
-        when(event.getShare()).thenReturn(1.5);
-        assertTrue(combat.processPreCustomDamage(event));
-        verify(event).setShare(1.5);
-    }
-
-    @Test
-    @DisplayName("a hit that the mob blocks never becomes one")
-    void blocked() {
-        hit(player, boss);
-        when(anima.weighDamage(boss, DamageCause.ENTITY_ATTACK, source)).thenReturn(0.0);
-
-        assertFalse(combat.processPreCustomDamage(event));
     }
 
     @Test

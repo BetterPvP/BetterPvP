@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.core.combat.listeners;
 
+import dev.brauw.golem.api.mob.Anima;
+import dev.brauw.golem.api.mob.Mob;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -27,6 +29,8 @@ import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import me.mykindos.betterpvp.core.framework.feature.ConstructorGraph;
 import me.mykindos.betterpvp.core.framework.feature.DamageEventHook;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.mob.MobCombat;
+import me.mykindos.betterpvp.core.mob.Mobs;
 import me.mykindos.betterpvp.core.utilities.search.SearchEngineBase;
 import me.mykindos.betterpvp.core.world.site.Presence;
 import net.kyori.adventure.text.Component;
@@ -38,6 +42,8 @@ import org.bukkit.Material;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityCombustByEntityEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -196,6 +202,33 @@ class DamagePipelineTest {
         when(adapter.ignoresDelay(any())).thenReturn(false);
         hit(attacker, victim, 2.0);
         assertEquals(13.0, victim.getHealth(), DELTA);
+    }
+
+    @Test
+    @DisplayName("Of a hit on a mob counts what Golem says, and a blocked one never becomes a damage event or a delay")
+    void aMobSaysHowMuchCounts() {
+        final Mobs mobs = mock(Mobs.class);
+        when(mobs.find(victim)).thenReturn(Optional.of(mock(Mob.class)));
+        final Anima anima = mock(Anima.class);
+        new ConstructorGraph(Map.of(Core.class, mock(Core.class), Mobs.class, mobs, Optional.class, Optional.of(anima), DamageEventProcessor.class, processor)).get(MobCombat.class);
+        final List<DamageEvent> events = new ArrayList<>();
+        server.getPluginManager().registerEvent(DamageEvent.class, mock(Listener.class), EventPriority.NORMAL,
+                (listener, event) -> {
+                    // All events of our own share one list of listeners
+                    if (event instanceof DamageEvent damage) {
+                        events.add(damage);
+                    }
+                }, plugin);
+
+        hit(attacker, victim, 4.0);
+        assertEquals(20.0, victim.getHealth(), DELTA);
+        assertEquals(List.of(), events);
+
+        when(anima.weighDamage(eq(victim), eq(EntityDamageEvent.DamageCause.ENTITY_ATTACK), any())).thenReturn(1.5);
+        hit(attacker, victim, 4.0);
+        assertEquals(14.0, victim.getHealth(), DELTA);
+        assertEquals(1, events.size());
+        verify(anima).countDamage(eq(victim), eq(EntityDamageEvent.DamageCause.ENTITY_ATTACK), any(), eq(6.0));
     }
 
     @Test

@@ -42,8 +42,9 @@ poison becomes Core's, by `MobPoison`, since only that hurts and shows in the he
 `Hits` holds what can be said about all hits of a mob: they leave no immunity, don't knock back, or spare players who block.
 How much of a hit on a mob counts is what Golem says, from the parts `takes` and `blocks` of its file. `MobCombat` puts
 that on the event as `share`, which comes after all modifiers, so the damage indicator shows what really counted. A hit of
-which nothing counts never becomes a `DamageEvent`, so nothing comes of it and no number
-shows. Golem leaves the game's own damage event alone for that.
+which nothing counts never becomes a `DamageEvent`, so it does no damage and no number shows. What a skill does besides
+its damage, such as slowing, still happens unless the skill looks at whether its hit counted. Golem leaves the game's own
+damage event alone.
 A hit doesn't reach a player whom the mob can't see, unless it is an arrow or a shot of Golem, or a state of `Hits` says that it does.
 `MobArrows` shoots an arrow that points where it flies and is aimed for the distance.
 Knockback resistance is the game's attribute.

@@ -6,6 +6,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
+import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -13,14 +14,12 @@ import org.bukkit.event.Listener;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import java.lang.ref.WeakReference;
 import java.util.Optional;
 
 /** Has the poison of a mob's hit be Core's own, since the game's does no damage here and doesn't show in the health bar. */
 @Singleton
 public class MobPoison implements Listener {
-
-    private static final String NAME = "Mob poison";
-    private static final long TICK = 50;
 
     private final EffectManager effects;
 
@@ -37,14 +36,29 @@ public class MobPoison implements Listener {
         }
         event.setCancelled(true);
         final LivingEntity target = event.getTarget();
+        final LivingEntity mob = event.getMob().getEntity();
         final int level = potion.getAmplifier() + 1;
-        final long length = potion.getDuration() * TICK;
-        final Optional<Effect> before = effects.getEffect(target, EffectTypes.POISON, NAME).filter(poison -> poison.getAmplifier() >= level);
-        if (before.isPresent()) {
-            // Getting it anew would put off its next damage each time
-            before.get().setLength(Math.max(length, before.get().getRemainingDuration()));
-        } else {
-            effects.addEffect(target, event.getMob().getEntity(), EffectTypes.POISON, NAME, level, length, true, false, potion.hasParticles(), null);
+        final long length = potion.getDuration() * 50L;
+        if (current(target).filter(poison -> holds(poison, level, length)).isPresent()) {
+            return;
         }
+        final EffectReceiveEvent given = effects.addEffect(target, mob, EffectTypes.POISON, "Mob poison", level, length, true, false, potion.hasParticles(), null);
+        if (!given.isCancelled()) {
+            // One that was there keeps who gave it
+            current(target).ifPresent(poison -> poison.setApplier(new WeakReference<>(mob)));
+        }
+    }
+
+    private Optional<Effect> current(LivingEntity target) {
+        return effects.getEffect(target, EffectTypes.POISON, "Mob poison");
+    }
+
+    /** Whether the poison that somebody has stays as it is. Getting it anew puts off its next damage, so that has to come first. */
+    private static boolean holds(Effect poison, int level, long length) {
+        if (poison.getAmplifier() != level) {
+            return poison.getAmplifier() > level;
+        }
+        final long left = poison.getRemainingDuration();
+        return left >= length || poison.getRawLength() - left < EffectTypes.POISON.getInterval(level) * 1000;
     }
 }

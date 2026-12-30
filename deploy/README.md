@@ -470,7 +470,7 @@ GOLEM_WEBSITE_ADDRESS=https://<the website> GOLEM_WEBSITE_KEY=golem_<the rest> d
 
 `up.sh` keeps both in the secret `golem-website`, and servers that start after that use them. Whoever has the key can read all mobs of the network and send others, so save it with the team's secrets and never put it in git. Removing the key on that page cuts off the servers at once.
 
-A server tells the website its role as its group. The owner of our network sets there, by the tags of mobs, what each group gets. Without rules every server gets all mobs.
+A server tells the website its role as its group. On a website with Golem 0.7.0 or newer, the owner of our network sets what each group gets, by the tags of mobs. Without rules every server gets all mobs.
 
 ## Look around
 

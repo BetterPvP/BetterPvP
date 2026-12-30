@@ -6,6 +6,7 @@ import dev.brauw.golem.api.mob.ReadyAction;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.adapters.CustomDamageAdapter;
 import me.mykindos.betterpvp.core.combat.data.SoundProvider;
 import me.mykindos.betterpvp.core.combat.events.CustomKnockbackEvent;
@@ -23,6 +24,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.server.ServerLoadEvent;
 
 import java.util.Optional;
 
@@ -30,11 +32,13 @@ import java.util.Optional;
 @Singleton
 public class MobCombat implements CustomDamageAdapter, Listener {
 
+    private final Core core;
     private final Mobs mobs;
     private final Provider<Optional<Anima>> anima;
 
     @Inject
-    MobCombat(Mobs mobs, Provider<Optional<Anima>> anima, DamageEventProcessor processor) {
+    MobCombat(Core core, Mobs mobs, Provider<Optional<Anima>> anima, DamageEventProcessor processor) {
+        this.core = core;
         this.mobs = mobs;
         this.anima = anima;
         processor.registerCustomDamageAdapter(this);
@@ -55,27 +59,45 @@ public class MobCombat implements CustomDamageAdapter, Listener {
     @Override
     public boolean processPreCustomDamage(DamageEvent event) {
         final Mob mob = damager(event);
-        if (mob == null) {
+        if (mob != null && !shape(event, mob)) {
+            return false;
+        }
+        return weigh(event);
+    }
+
+    /**
+     * A mob says how much of a hit counts, and answers one that it blocks. That is before the event, since what listeners do
+     * for a hit, such as life for whoever hit, isn't for a blocked one. So a mob also blocks one that a listener would cancel.
+     */
+    private boolean weigh(DamageEvent event) {
+        if (event.getLivingDamagee() == null || mobs.find(event.getDamagee()).isEmpty()) {
             return true;
         }
+        event.setShare(anima.get().orElseThrow().weighDamage(event.getLivingDamagee(), event.getCause().getBukkitCause(), source(event)));
+        return event.getShare() > 0;
+    }
+
+    /** What the hit of a mob has of its own. False when it doesn't get to whom it is on. */
+    private static boolean shape(DamageEvent event, Mob mob) {
         if (mob.is(Hits.SPARE_BLOCKING) && event.getDamagee() instanceof Player player && player.isBlocking()) {
             return false;
         }
         if (isBehindWall(event, mob)) {
             return false;
         }
-        shape(event, mob);
+        follow(event, mob);
         return true;
     }
 
     /**
      * An attack that began in the open can end when its target is already around a corner. Fire that it lit goes on, and the
-     * game stops explosions by itself.
+     * game stops explosions by itself. A shot of the mob goes where it was sent, wherever the mob is by then.
      */
     private static boolean isBehindWall(DamageEvent event, Mob mob) {
         return event.getDamagee() instanceof Player player && event.getProjectile() == null
                 && event.getBukkitCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
-                && !mob.is(Hits.REACH_UNSEEN) && !mob.getEntity().hasLineOfSight(player);
+                && !mob.is(Hits.REACH_UNSEEN) && hit(event, mob).filter(ReadyAction.Hurt::isShot).isEmpty()
+                && !mob.getEntity().hasLineOfSight(player);
     }
 
     private Mob damager(DamageEvent event) {
@@ -87,7 +109,7 @@ public class MobCombat implements CustomDamageAdapter, Listener {
         return event.getLivingDamagee() == null || event.getBukkitCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK ? Optional.empty() : mob.getHit(event.getLivingDamagee());
     }
 
-    private static void shape(DamageEvent event, Mob mob) {
+    private static void follow(DamageEvent event, Mob mob) {
         hit(event, mob).ifPresent(hit -> {
             if (hit.isPiercing()) {
                 event.excludeArmorReduction();
@@ -117,7 +139,7 @@ public class MobCombat implements CustomDamageAdapter, Listener {
     public boolean processCustomDamageAdapter(DamageEvent event) {
         if (event.getLivingDamagee() != null) {
             // Golem only sees the game's own damage, which Core takes the place of
-            anima.get().ifPresent(golem -> golem.countDamage(event.getLivingDamagee(), source(event), Math.max(0, event.getModifiedDamage())));
+            anima.get().ifPresent(golem -> golem.countDamage(event.getLivingDamagee(), event.getCause().getBukkitCause(), source(event), Math.max(0, event.getModifiedDamage())));
         }
         if (mobs.find(event.getDamagee()).isEmpty()) {
             return false;
@@ -131,6 +153,10 @@ public class MobCombat implements CustomDamageAdapter, Listener {
     /** The source of an event names whoever did it only when the game made it, and listeners can change who that is. */
     private static DamageSource source(DamageEvent event) {
         final LivingEntity damager = event.getDamager();
+        // One that nobody did names whoever is hit, who would then seem to have done it from right there
+        if (damager == null && event.getDamagee().equals(event.getDamageSource().getCausingEntity())) {
+            return DamageSource.builder(event.getDamageSource().getDamageType()).build();
+        }
         if (damager == null || damager.equals(event.getDamageSource().getCausingEntity())) {
             return event.getDamageSource();
         }
@@ -138,6 +164,12 @@ public class MobCombat implements CustomDamageAdapter, Listener {
                 .withCausingEntity(damager)
                 .withDirectEntity(event.getDirectEntity() == null ? damager : event.getDirectEntity())
                 .build();
+    }
+
+    /** Golem only starts after Core. From then on it leaves the game's damage as it is, since what a mob takes would count twice. */
+    @EventHandler
+    void onServerLoad(ServerLoadEvent event) {
+        anima.get().ifPresent(golem -> golem.replaceDamage(core));
     }
 
     /** Mobs make sounds of their own when they are hurt. */

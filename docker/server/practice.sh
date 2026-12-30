@@ -54,10 +54,9 @@ docker stop -t 180 "$name" >/dev/null
 docker cp -q "$name:/data/libraries" "$work/libraries"
 docker rm "$name" >/dev/null
 
-# One of Paper's linked call sites makes an object too large to store, so those are left out
 docker run --rm -v "$name:/practice" --entrypoint bash "$image" -c "java $java_opts -XX:AOTMode=create \
   -XX:AOTConfiguration=/practice/startup.config -XX:AOTCache=/practice/startup.aot \
-  -XX:+UnlockDiagnosticVMOptions -XX:-AOTInvokeDynamicLinking -cp \"\$(< /opt/bpvp/paper/classpath)\"" > "$work/create.log" 2>&1 ||
+  -cp \"\$(< /opt/bpvp/paper/classpath)\"" > "$work/create.log" 2>&1 ||
   { tail -40 "$work/create.log"; echo "Java could not make the startup cache" >&2; exit 1; }
 docker create --name "$name" -v "$name:/practice" "$image" >/dev/null
 docker cp -q "$name:/practice/startup.aot" "$work/startup.aot"

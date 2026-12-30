@@ -56,7 +56,7 @@ FROM java AS jars
 COPY --from=paper /opt/bpvp/paper /opt/bpvp/paper
 COPY bpvp/ /out/
 COPY PrepareJars.java /build/
-RUN java -cp "$(cat /opt/bpvp/paper/classpath)" /build/PrepareJars.java /opt/bpvp/paper/libraries /out/plugins
+RUN java -cp "$(cat /opt/bpvp/paper/classpath)" /build/PrepareJars.java /opt/bpvp/paper /out/plugins
 
 # Some jars are paid and Minecraft's may not be shared, so these layers must stay out of the Actions cache, which pull
 # requests can read.

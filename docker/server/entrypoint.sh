@@ -17,17 +17,18 @@ if [[ -f .bpvp-jars ]]; then
   while IFS= read -r jar; do rm -f "plugins/$jar"; done < .bpvp-jars
 fi
 : > .bpvp-jars
+mapfile -t dropped < <(jq -r --arg r "$role" '.[$r][]' "$image/roles.json")
+jars=()
 for jar in "$image"/plugins/*.jar; do
-  name=$(basename "$jar")
-  dropped=false
-  while IFS= read -r glob; do
+  name=${jar##*/}
+  for glob in "${dropped[@]}"; do
     # shellcheck disable=SC2053
-    [[ ${name,,} == ${glob,,} ]] && dropped=true
-  done < <(jq -r --arg r "$role" '.[$r][]' "$image/roles.json")
-  $dropped && continue
-  cp "$jar" plugins/
+    [[ ${name,,} == ${glob,,} ]] && continue 2
+  done
+  jars+=("$jar")
   echo "$name" >> .bpvp-jars
 done
+cp "${jars[@]}" plugins/
 # The libraries plugins ask Paper for. It downloads the ones that aren't here.
 if [[ -d $image/libraries ]]; then cp -r "$image/libraries" .; fi
 echo "eula=true" > eula.txt
@@ -52,12 +53,25 @@ if ! grep -q '^white-list=' server.properties 2>/dev/null; then
   echo "white-list=false" >> server.properties
 fi
 
-# Sets <path> in a YAML file to the string or number in <value>, making the file when it is missing.
-set_yaml() {
-  local file=$1 path=$2
-  mkdir -p "$(dirname "$file")"
-  [[ -f $file ]] || : > "$file"
-  VALUE=$3 yq -i "$path = (strenv(VALUE) | from_yaml)" "$file"
+# Sets <path> in a YAML file to the string or number in <value>, making the file when it is missing. write_yaml does all of
+# them at once, since starting yq takes far longer than an edit.
+declare -A yaml_edits=()
+yaml_values=0
+set_yaml() { queue_yaml "$1" "$2" "$3" ' | from_yaml'; }
+set_yaml_text() { queue_yaml "$1" "$2" "$3" ''; }
+queue_yaml() {
+  export "YAML_$yaml_values=$3"
+  yaml_edits[$1]+="${yaml_edits[$1]:+ | }$2 = (strenv(YAML_$yaml_values)$4)"
+  yaml_values=$((yaml_values + 1))
+}
+write_yaml() {
+  local file
+  for file in "${!yaml_edits[@]}"; do
+    mkdir -p "$(dirname "$file")"
+    [[ -f $file ]] || : > "$file"
+    yq -i "${yaml_edits[$file]}" "$file"
+  done
+  for ((; yaml_values > 0; yaml_values--)); do unset "YAML_$((yaml_values - 1))"; done
 }
 
 core=plugins/Core/config.yml
@@ -69,9 +83,9 @@ if [[ -n ${BPVP_DB_HOST:-} ]]; then
   set_yaml "$core" .core.database.global.ip "$BPVP_DB_HOST${BPVP_DB_PORT:+:$BPVP_DB_PORT}"
   set_yaml "$core" .core.database.global.databaseName "${BPVP_DB_NAME:-betterpvp}"
   set_yaml "$core" .core.database.global.username "${BPVP_DB_USER:-betterpvp}"
-  VALUE=$password yq -i '.core.database.global.password = strenv(VALUE)' "$core"
+  set_yaml_text "$core" .core.database.global.password "$password"
   set_yaml "$core" .core.database.global.maxPoolSize "${BPVP_DB_POOL:-10}"
-  VALUE=${BPVP_DB_PARAMS:-} yq -i '.core.database.global.parameters = strenv(VALUE)' "$core"
+  set_yaml_text "$core" .core.database.global.parameters "${BPVP_DB_PARAMS:-}"
 fi
 
 # No place in the game is in the nether or the end. Paper ignores allow-nether in server.properties.
@@ -103,6 +117,7 @@ fi
 if [[ -n ${ASSETS_CACHE:-} ]]; then
   set_yaml plugins/Golem/config.yml .website.copies "$ASSETS_CACHE/golem-website"
 fi
+write_yaml
 
 # Build assets: structures into plugins/Core/schematics, the worlds worlds.json lists for the role into worlds/<name>, and
 # the models models.json lists for it into plugins/Golem/models, with those that are placed in its worlds and
@@ -168,8 +183,8 @@ cache=()
 if [[ -f $image/startup.aot && ${JAVA_OPTS:-} != *-XX:AOT* ]]; then cache=("-XX:AOTCache=$image/startup.aot"); fi
 
 # Without disableMigrationDelay, Paper waits 30 seconds before it converts a map. PrepareJars.java already moved the
-# image's plugins to the current API.
+# image's plugins to the current API. The console reads plain lines, since setting up its line editor takes time.
 # shellcheck disable=SC2086
 exec java ${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+UseG1GC -XX:+UseCompactObjectHeaders} "${cache[@]}" \
-  -Dpaper.disableMigrationDelay=true -Dpaper.disableOldApiSupport=true -cp "$(< "$image/paper/classpath")" org.bukkit.craftbukkit.Main \
+  -Dterminal.jline=false -Dpaper.disableMigrationDelay=true -Dpaper.disableOldApiSupport=true -cp "$(< "$image/paper/classpath")" org.bukkit.craftbukkit.Main \
   --nogui --world-container worlds ${SERVER_ARGS:-}

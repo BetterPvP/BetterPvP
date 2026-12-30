@@ -1,3 +1,5 @@
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URL;
@@ -14,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.UnaryOperator;
+import java.util.jar.JarFile;
+import java.util.jar.Manifest;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -31,11 +35,12 @@ import org.objectweb.asm.commons.JSRInlinerAdapter;
 
 /**
  * Does work on the image's jars that a server would otherwise do at every start.
- * <pre>java -cp &lt;Paper's classpath&gt; PrepareJars.java &lt;libraries folder&gt; &lt;plugins folder&gt;</pre>
+ * <pre>java -cp &lt;Paper's classpath&gt; PrepareJars.java &lt;Paper folder&gt; &lt;plugins folder&gt;</pre>
  *
  * <ul>
  *     <li>Java's startup cache can't hold a class from before Java 6, nor any class that builds on one. Such classes in
  *     Paper's libraries become Java 8 classes.</li>
+ *     <li>Nor can it hold a class from a signed jar, so the signatures go.</li>
  *     <li>Paper rewrites every class of a Bukkit plugin that uses an old API, each time it loads. That is done here, and
  *     servers run with {@code paper.disableOldApiSupport}.</li>
  * </ul>
@@ -43,11 +48,12 @@ import org.objectweb.asm.commons.JSRInlinerAdapter;
 public final class PrepareJars {
 
     private static final Pattern NAME = Pattern.compile("(?m)^name: *['\"]?([\\w.-]+)");
+    private static final Pattern SIGNATURE = Pattern.compile("META-INF/[^/]+\\.(SF|RSA|DSA|EC)");
     private static final Pattern API_VERSION = Pattern.compile("(?m)^api-version: *['\"]?([0-9.]+)");
 
     public static void main(String[] args) throws IOException {
         for (Path jar : jarsIn(Path.of(args[0]))) {
-            raiseOldClasses(jar);
+            prepareLibrary(jar);
         }
         for (Path jar : jarsIn(Path.of(args[1]))) {
             preparePlugin(jar);
@@ -60,8 +66,33 @@ public final class PrepareJars {
         }
     }
 
-    private static void raiseOldClasses(Path jar) throws IOException {
+    private static void prepareLibrary(Path jar) throws IOException {
         final Map<String, byte[]> entries = read(jar);
+        final int raised = raiseOldClasses(jar, entries);
+        final boolean signed = removeSignature(entries);
+        if (raised > 0 || signed) {
+            write(jar, entries);
+            System.out.println(jar.getFileName() + ": " + raised + " old classes raised to Java 8" + (signed ? ", signature removed" : ""));
+        }
+    }
+
+    private static boolean removeSignature(Map<String, byte[]> entries) throws IOException {
+        if (!entries.keySet().removeIf(name -> SIGNATURE.matcher(name).matches())) {
+            return false;
+        }
+        // Java takes a class for signed when the manifest has a digest of it
+        final Manifest manifest = new Manifest(new ByteArrayInputStream(entries.get(JarFile.MANIFEST_NAME)));
+        manifest.getEntries().values().removeIf(attributes -> {
+            attributes.keySet().removeIf(name -> name.toString().endsWith("-Digest"));
+            return attributes.isEmpty();
+        });
+        final ByteArrayOutputStream written = new ByteArrayOutputStream();
+        manifest.write(written);
+        entries.put(JarFile.MANIFEST_NAME, written.toByteArray());
+        return true;
+    }
+
+    private static int raiseOldClasses(Path jar, Map<String, byte[]> entries) throws IOException {
         int raised = 0;
         try (URLClassLoader loader = new URLClassLoader(new URL[]{jar.toUri().toURL()}, PrepareJars.class.getClassLoader())) {
             for (Map.Entry<String, byte[]> entry : entries.entrySet()) {
@@ -71,10 +102,7 @@ public final class PrepareJars {
                 }
             }
         }
-        if (raised > 0) {
-            write(jar, entries);
-            System.out.println(jar.getFileName() + ": " + raised + " old classes raised to Java 8");
-        }
+        return raised;
     }
 
     private static byte[] toJava8(byte[] original, ClassLoader loader) {

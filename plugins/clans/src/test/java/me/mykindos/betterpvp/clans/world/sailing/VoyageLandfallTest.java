@@ -19,10 +19,13 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.longThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -141,5 +144,27 @@ class VoyageLandfallTest {
 
         service.releaseEmptied(System.currentTimeMillis() + 120_000);
         verify(ocean).release(OCEAN);
+    }
+
+    @Test
+    @DisplayName("the clock counts on while the destination starts, until the crew has left the staging world")
+    void theClockCountsUntilTheCrewIsAshore() {
+        final CompletableFuture<List<Player>> ashore = new CompletableFuture<>();
+        when(destination.setAshore(any())).thenReturn(ashore);
+        voyage.castOff(System.currentTimeMillis() - 45_000);
+
+        service.makeLandfall(voyage);
+        service.showVoyageClock();
+        verify(cues).clock(eq(sailor), any(), longThat(seconds -> seconds >= 45));
+
+        ashore.complete(List.of());
+        service.showVoyageClock();
+        verify(cues, times(2)).clock(eq(sailor), any(), anyLong());
+
+        when(sailor.isOnline()).thenReturn(false);
+        when(sailors.stillIn(any(), anyString())).thenReturn(List.of());
+        service.releaseEmptied(System.currentTimeMillis());
+        service.showVoyageClock();
+        verify(cues, times(2)).clock(any(), any(), anyLong());
     }
 }

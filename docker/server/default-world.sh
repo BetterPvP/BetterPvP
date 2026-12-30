@@ -30,6 +30,13 @@ if [[ $level != world ]]; then
   rm -rf "$map/datapacks"
 fi
 
+# Paper loads the chunks around the middle of a new world to pick its spawn, about half a second. This file already holds
+# the spawn it picks in the void. Paper makes the rest of the world, so every server still gets a seed of its own.
+if [[ $level == void && ! -e $map ]]; then
+  mkdir -p "$map/dimensions/minecraft/overworld/data/paper"
+  cp "$(dirname "$0")/void-spawn.dat" "$map/dimensions/minecraft/overworld/data/paper/level_overrides.dat"
+fi
+
 # A map in the older folder layout has its region folder at the top, and Paper converts it on the first start. It leaves
 # files behind that are not Minecraft's own, such as its datapoints, so those are copied to where the converted map
 # will be. The old region folder is still there after a conversion that was cut short, which then starts over.

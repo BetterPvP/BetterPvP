@@ -21,7 +21,8 @@ rm -rf "$out"
 mkdir -p "$out/bpvp/plugins"
 cp -r "$here/Dockerfile" "$here/entrypoint.sh" "$here/PrepareJars.java" "$here/java" "$out/"
 cp "$here/roles.json" "$here/models.json" "$here/worlds.json" "$here/role-assets.sh" "$here/pull-assets.sh" "$here/used-models.sh" \
-  "$here/default-worlds.json" "$here/default-world.sh" "$here/assets-tool.sh" "$out/bpvp/"
+  "$here/default-worlds.json" "$here/default-world.sh" "$here/void-spawn.dat" \
+  "$here/assets-tool.sh" "$out/bpvp/"
 
 found=0
 for jar in "$jars"/*.jar; do

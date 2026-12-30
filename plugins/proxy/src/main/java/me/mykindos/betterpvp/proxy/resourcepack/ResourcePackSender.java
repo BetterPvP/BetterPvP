@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.proxy.resourcepack;
 import com.velocitypowered.api.event.EventTask;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
+import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent;
 import com.velocitypowered.api.event.player.PlayerResourcePackStatusEvent;
 import com.velocitypowered.api.event.player.configuration.PlayerConfigurationEvent;
 import com.velocitypowered.api.proxy.Player;
@@ -25,10 +26,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Sends the release's packs the first time a player configures through the proxy, so they stay loaded across
- * server switches, and turns the player away when a pack is declined or fails. The player is held in configuration
- * until the packs load, because the client closes the pack prompt when it enters a world. A new release reaches online
- * players without a rejoin.
+ * Sends the release's packs as soon as a player joins the proxy, so they stay loaded across server switches, and turns
+ * the player away when a pack is declined or fails. A player whose server is ready is held in configuration until the
+ * packs load, because the client closes the pack prompt when it enters a world. A new release reaches online players
+ * without a rejoin.
  */
 public final class ResourcePackSender {
 
@@ -53,23 +54,37 @@ public final class ResourcePackSender {
         this.longestHold = longestHold;
     }
 
+    /** Before Placement is asked for a server, so the packs load while the player waits for one to start. */
+    @Subscribe(priority = Short.MAX_VALUE)
+    public void onChooseInitialServer(PlayerChooseInitialServerEvent event) {
+        send(event.getPlayer());
+    }
+
     @Subscribe
     public EventTask onConfiguration(PlayerConfigurationEvent event) {
         final Player player = event.player();
+        send(player);
+        final PackLoad load = loads.get(player);
+        if (load == null || load.loaded.isDone()) {
+            return null;
+        }
+        CompletableFuture.delayedExecutor(longestHold.toMillis(), TimeUnit.MILLISECONDS)
+                .execute(() -> endHold(player, load));
+        return EventTask.resumeWhenComplete(load.loaded);
+    }
+
+    private void send(Player player) {
         final PackRelease release = feed.current().orElse(null);
         if (release == null || loads.containsKey(player)) {
-            return null;
+            return;
         }
         final PackLoad load = new PackLoad(release.getPacks());
         loads.put(player, load);
         if (release.getPacks().isEmpty()) {
             load.loaded.complete(null);
-            return null;
+        } else {
+            player.sendResourcePacks(request(release.getPacks(), true));
         }
-        player.sendResourcePacks(request(release.getPacks(), true));
-        CompletableFuture.delayedExecutor(longestHold.toMillis(), TimeUnit.MILLISECONDS)
-                .execute(() -> endHold(player, load));
-        return EventTask.resumeWhenComplete(load.loaded);
     }
 
     /** Lets a player who is still downloading in, and turns away one who never answered the prompt. */

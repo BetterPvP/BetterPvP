@@ -139,6 +139,17 @@ public class AgonesServerPool implements ServerPool {
     }
 
     @Override
+    public void start(String role) throws IOException {
+        final Fleet fleet = fleet(role);
+        // One is starting or Ready already, and in a rollout setting it to one could stop the new version's server
+        if (send(request(fleetPath(fleet.getName())).GET().build()).path("spec").path("replicas").asInt() > 0) {
+            return;
+        }
+        scale(fleet, 1);
+        log.info("Starting a " + role + " server in fleet " + fleet.getName() + " ahead of time");
+    }
+
+    @Override
     public boolean startsOnDemand(String role) throws IOException {
         return fleet(role).isScaleFromZero();
     }

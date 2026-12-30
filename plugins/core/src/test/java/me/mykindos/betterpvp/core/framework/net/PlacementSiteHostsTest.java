@@ -85,6 +85,16 @@ class PlacementSiteHostsTest {
     }
 
     @Test
+    @DisplayName("getting ready for travellers names the site and asks once")
+    void prepareNamesTheSite() {
+        hosts.prepare("mining");
+
+        assertEquals(1, bus.requested.size());
+        assertEquals(PlacementMessages.PREPARE, bus.requested.get(0).getTopic());
+        assertEquals(Map.of(PlacementMessages.SITE, "mining"), bus.requested.get(0).getPayload());
+    }
+
+    @Test
     @DisplayName("asking where a player belongs asks as a join does")
     void homeAsksAsAJoin() {
         final UUID player = UUID.randomUUID();

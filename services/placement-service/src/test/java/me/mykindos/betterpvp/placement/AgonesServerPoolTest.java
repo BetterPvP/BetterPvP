@@ -101,6 +101,20 @@ class AgonesServerPoolTest {
     }
 
     @Test
+    @DisplayName("starting ahead of time leaves a fleet alone that is starting a server or replacing an old one")
+    void startsAheadOfTimeOnlyFromZero() throws IOException {
+        final AgonesServerPool events = poolOf("event", true, null);
+        kubernetes.addFleet("event", 0, "new");
+        events.start("event");
+        assertEquals(List.of("event {\"spec\":{\"replicas\":1}}"), kubernetes.fleetPatches);
+
+        kubernetes.fleets.clear();
+        kubernetes.addSurgedFleet("event", 2, "new", "0");
+        events.start("event");
+        assertEquals(1, kubernetes.fleetPatches.size());
+    }
+
+    @Test
     @DisplayName("a server that was started goes again once nobody has asked for it for a while")
     void stopsWhatNobodyWants() throws IOException {
         final AgonesServerPool builds = poolOf("build", false, Duration.ofMinutes(5));

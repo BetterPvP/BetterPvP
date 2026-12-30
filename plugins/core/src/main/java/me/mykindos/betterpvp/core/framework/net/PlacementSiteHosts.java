@@ -62,6 +62,12 @@ public class PlacementSiteHosts implements SiteHosts {
                 PlacementMessages.ASKER, asker));
     }
 
+    /** A lost ask costs only the head start, since {@link #awaitHostFor} starts a server too. */
+    @Override
+    public void prepare(@NotNull String siteId) {
+        bus.ask(BusMessage.of(PlacementMessages.PREPARE, Map.of(PlacementMessages.SITE, siteId)), Duration.ofSeconds(5));
+    }
+
     @Override
     public @NotNull CompletableFuture<Void> release(@NotNull String siteId, long ownerId, @NotNull String server) {
         final BusMessage ask = BusMessage.of(PlacementMessages.RELEASE, Map.of(

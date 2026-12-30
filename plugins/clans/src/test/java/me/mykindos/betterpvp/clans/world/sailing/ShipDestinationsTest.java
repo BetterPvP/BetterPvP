@@ -38,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -143,6 +144,14 @@ class ShipDestinationsTest {
         owners.register("camp", who -> OptionalLong.empty());
 
         assertEquals(Optional.empty(), courseTo(MapPlace.CAMP));
+    }
+
+    @Test
+    @DisplayName("setting off has the server of the chosen site get ready")
+    void preparesTheChosenSite() {
+        destinations.courseTo(player, MapPlace.CAMP).orElseThrow().prepare();
+
+        verify(placement).prepare(SiteKey.of("camp", 7L));
     }
 
     @Test

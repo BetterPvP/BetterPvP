@@ -92,6 +92,11 @@ public class NetworkPlacement implements Placement {
     }
 
     @Override
+    public void prepare(@NotNull SiteKey key) {
+        hosts.prepare(key.getSiteId());
+    }
+
+    @Override
     public @NotNull CompletableFuture<Boolean> sendAll(@NotNull Collection<Player> travellers,
                                                         @NotNull SiteHandle handle, @Nullable String landing) {
         if (travellers.isEmpty()) {

@@ -89,6 +89,7 @@ public class VoyageService implements Listener {
 
         // Before the wait, so nobody joins, leaves or changes the course of a crew that is casting off
         crewService.depart(crew);
+        destination.prepare();
         return ocean.claim().thenApply(water -> {
             final Voyage voyage = new Voyage(crew, destination,
                     destination.timingFrom(originOf(crew)), water.getName());

@@ -23,6 +23,10 @@ package me.mykindos.betterpvp.network.protocol;
  * who are in no site it can hand on. Placement answers as for {@link #PLACE} with a server of that role other than the
  * asker.
  * <p>
+ * A request on topic {@link #PREPARE} carries {@link #SITE}, sent when players set out for a site they will ask to be
+ * placed at later. Placement starts a server for it where servers start on demand and none runs, and answers with
+ * outcome {@link #PREPARED} either way. Nothing is reserved.
+ * <p>
  * A request on topic {@link #ALLOCATE} carries {@link #SERVER} and {@link #ASKER}, sent when staff go to that server.
  * Placement allocates it, so it is never scaled down while they are on it, and answers with outcome
  * {@link #ALLOCATED} and the {@link #SERVER}, or {@link #UNAVAILABLE} and a {@link #REASON}.
@@ -39,6 +43,7 @@ public final class PlacementMessages {
     public static final String JOIN = "placement.join";
     public static final String ALLOCATE = "placement.allocate";
     public static final String PLACE_ROLE = "placement.role";
+    public static final String PREPARE = "placement.prepare";
 
     public static final String SITE = "site";
     public static final String OWNER = "owner";
@@ -70,6 +75,8 @@ public final class PlacementMessages {
     public static final String ALLOCATED = "allocated";
     /** The lease was dropped, or named another server and was left alone. */
     public static final String RELEASED = "released";
+    /** Whatever could be started ahead of time has been. */
+    public static final String PREPARED = "prepared";
     /** Nowhere could take it. */
     public static final String UNAVAILABLE = "unavailable";
 

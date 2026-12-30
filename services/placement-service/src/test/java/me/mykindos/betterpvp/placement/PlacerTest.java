@@ -95,6 +95,7 @@ class PlacerTest {
         final List<String> allocations = new CopyOnWriteArrayList<>();
         String nextAllocation = "camp-new";
         boolean startsOnDemand;
+        int started;
         /** How long reading the servers takes, as a call to Kubernetes does. */
         long readMillis;
         IOException failure;
@@ -126,6 +127,11 @@ class PlacerTest {
         @Override
         public boolean startsOnDemand(String role) {
             return startsOnDemand;
+        }
+
+        @Override
+        public void start(String role) {
+            started++;
         }
 
         @Override
@@ -323,6 +329,67 @@ class PlacerTest {
         pool.nextAllocation = null;
         pool.servers = List.of(new ServerPool.Slots("camp-a", 0));
         assertFalse(placer.place("camp", 42, true).isStarting(), "the one server is full, and no other is started");
+    }
+
+    @Test
+    @DisplayName("getting ready starts a server only from nothing, and holds no lease or slot")
+    void preparesByStartingFromNothing() {
+        placer.prepare("camp");
+        assertEquals(0, pool.started, "a fleet that keeps servers ready needs no start");
+
+        pool.startsOnDemand = true;
+        placer.prepare("camp");
+        assertEquals(1, pool.started);
+        assertTrue(pool.allocations.isEmpty());
+        assertTrue(leases.stored.isEmpty());
+
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 1));
+        placer.prepare("camp");
+        assertEquals(1, pool.started, "one is running already");
+        assertEquals("camp-a", placer.place("camp", 42, true).getServer(), "its last slot is still free");
+
+        pool.failure = new IOException("Kubernetes is down");
+        placer.prepare("camp");
+        assertEquals(1, pool.started);
+    }
+
+    @Test
+    @DisplayName("getting ready while a server is being given out never starts a second one")
+    void preparesAfterAnAllocationInProgress() throws Exception {
+        final CountDownLatch allocating = new CountDownLatch(1);
+        final CountDownLatch finish = new CountDownLatch(1);
+        final List<ServerPool.Slots> running = new CopyOnWriteArrayList<>();
+        final FakePool handingOut = new FakePool() {
+            @Override
+            public List<Slots> servers(String role) {
+                return running;
+            }
+
+            @Override
+            public Optional<String> allocate(String role) {
+                allocating.countDown();
+                try {
+                    finish.await();
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+                running.add(new Slots("camp-new", 5));
+                return Optional.of("camp-new");
+            }
+        };
+        handingOut.startsOnDemand = true;
+        final Placer busy = new Placer(leases, handingOut, server -> Fullness.OPEN, site -> "camp", Duration.ofSeconds(60), now::get);
+
+        try (ExecutorService threads = Executors.newFixedThreadPool(2)) {
+            final Future<?> placing = threads.submit(() -> busy.place("camp", 42, true));
+            allocating.await();
+            final Future<?> preparing = threads.submit(() -> busy.prepare("camp"));
+            Thread.sleep(50);
+            finish.countDown();
+            placing.get();
+            preparing.get();
+        }
+        assertEquals(0, handingOut.started);
     }
 
     @Test

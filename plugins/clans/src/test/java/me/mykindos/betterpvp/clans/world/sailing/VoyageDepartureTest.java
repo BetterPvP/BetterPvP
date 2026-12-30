@@ -29,6 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -118,6 +119,17 @@ class VoyageDepartureTest {
         service.begin(crew, destination);
 
         verify(crews).depart(crew);
+    }
+
+    @Test
+    @DisplayName("the destination starts getting ready at the click, once, even if the captain clicks again")
+    void preparesTheDestinationAsTheCrewLeaves() {
+        when(ocean.claim()).thenReturn(new CompletableFuture<>());
+        service.begin(crew, destination);
+        service.begin(crew, destination);
+
+        verify(destination).prepare();
+        verify(destination, never()).setAshore(any());
     }
 
     @Test

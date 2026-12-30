@@ -31,6 +31,9 @@ public interface Landfall {
      */
     @NotNull TransitTiming timingFrom(@Nullable String originId);
 
+    /** Called once as the crew leaves, to start whatever takes long to start before they arrive. */
+    void prepare();
+
     /**
      * Places the crew at the destination, provisioning it first if it does not exist yet. Called once on arrival, with
      * the players still in the staging world.

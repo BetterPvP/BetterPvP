@@ -149,6 +149,12 @@ class MobCombatTest {
         assertTrue(combat.processPreCustomDamage(event));
 
         when(mob.is(Hits.REACH_UNSEEN)).thenReturn(false);
+        when(mob.getHit(player)).thenReturn(Optional.of(Actions.hurt(Places.here(), 3, 5)));
+        assertFalse(combat.processPreCustomDamage(event));
+        when(mob.getHit(player)).thenReturn(Optional.of(Actions.hurt(Places.here(), 3, 5).ofShot()));
+        assertTrue(combat.processPreCustomDamage(event));
+
+        when(mob.getHit(player)).thenReturn(Optional.empty());
         when(event.getBukkitCause()).thenReturn(DamageCause.FIRE_TICK);
         assertTrue(combat.processPreCustomDamage(event));
 

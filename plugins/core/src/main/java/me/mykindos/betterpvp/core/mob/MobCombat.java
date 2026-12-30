@@ -91,12 +91,13 @@ public class MobCombat implements CustomDamageAdapter, Listener {
 
     /**
      * An attack that began in the open can end when its target is already around a corner. Fire that it lit goes on, and the
-     * game stops explosions by itself.
+     * game stops explosions by itself. A shot of the mob goes where it was sent, wherever the mob is by then.
      */
     private static boolean isBehindWall(DamageEvent event, Mob mob) {
         return event.getDamagee() instanceof Player player && event.getProjectile() == null
                 && event.getBukkitCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK
-                && !mob.is(Hits.REACH_UNSEEN) && !mob.getEntity().hasLineOfSight(player);
+                && !mob.is(Hits.REACH_UNSEEN) && hit(event, mob).filter(ReadyAction.Hurt::isShot).isEmpty()
+                && !mob.getEntity().hasLineOfSight(player);
     }
 
     private Mob damager(DamageEvent event) {

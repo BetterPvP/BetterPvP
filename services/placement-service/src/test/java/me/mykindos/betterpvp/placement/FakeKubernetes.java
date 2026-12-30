@@ -42,7 +42,7 @@ class FakeKubernetes implements AutoCloseable {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/apis/agones.dev/v1/namespaces/games/gameservers", this::list);
         server.createContext("/apis/allocation.agones.dev/v1/namespaces/games/gameserverallocations", this::allocate);
-        server.createContext("/apis/agones.dev/v1/namespaces/games/fleets/", this::patchFleet);
+        server.createContext("/apis/agones.dev/v1/namespaces/games/fleets/", this::fleet);
         server.createContext("/apis/agones.dev/v1/namespaces/games/fleets",
                 exchange -> respond(exchange, Map.of("items", fleets)));
         server.createContext("/apis/autoscaling.agones.dev/v1/namespaces/games/fleetautoscalers", exchange -> {
@@ -187,8 +187,12 @@ class FakeKubernetes implements AutoCloseable {
         return (String) ((Map<String, Object>) gameServer.get("metadata")).get("name");
     }
 
-    private void patchFleet(HttpExchange exchange) throws IOException {
+    private void fleet(HttpExchange exchange) throws IOException {
         final String path = exchange.getRequestURI().getPath();
+        if ("GET".equals(exchange.getRequestMethod())) {
+            respond(exchange, fleets.stream().filter(fleet -> path.endsWith("/" + nameOf(fleet))).findFirst().orElseThrow());
+            return;
+        }
         fleetPatches.add(path.substring(path.lastIndexOf('/') + 1) + " "
                 + new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
         respond(exchange, Map.of());

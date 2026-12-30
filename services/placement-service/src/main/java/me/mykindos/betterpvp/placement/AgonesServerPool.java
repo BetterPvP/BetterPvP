@@ -123,7 +123,8 @@ public class AgonesServerPool implements ServerPool {
         if (!"Allocated".equals(state)) {
             if (fleet.isScaleFromZero()) {
                 // Nothing is Ready, so start one. The ask after it boots gets it.
-                start(role);
+                scale(fleet, 1);
+                log.info("Starting a " + role + " server in fleet " + fleet.getName());
             } else {
                 log.warning("Agones could not allocate a " + role + " server from fleet " + fleet.getName() + ": " + state);
             }
@@ -140,8 +141,12 @@ public class AgonesServerPool implements ServerPool {
     @Override
     public void start(String role) throws IOException {
         final Fleet fleet = fleet(role);
+        // One is starting or Ready already, and in a rollout setting it to one could stop the new version's server
+        if (send(request(fleetPath(fleet.getName())).GET().build()).path("spec").path("replicas").asInt() > 0) {
+            return;
+        }
         scale(fleet, 1);
-        log.info("Starting a " + role + " server in fleet " + fleet.getName());
+        log.info("Starting a " + role + " server in fleet " + fleet.getName() + " ahead of time");
     }
 
     @Override

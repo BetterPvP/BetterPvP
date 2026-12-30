@@ -179,12 +179,14 @@ if [[ -n ${AGONES_SDK_HTTP_PORT:-} ]]; then
 fi
 
 # What Java learned in practice.sh. Java ignores a cache that doesn't fit its options and starts without it.
+# Java maps it at the address it was made for, so servers on one machine share it. Moved, each holds a copy of most of it.
 cache=()
-if [[ -f $image/startup.aot && ${JAVA_OPTS:-} != *-XX:AOT* ]]; then cache=("-XX:AOTCache=$image/startup.aot"); fi
+if [[ -f $image/startup.aot && ${JAVA_OPTS:-} != *-XX:AOT* ]]; then cache=("-XX:AOTCache=$image/startup.aot" -XX:+UnlockDiagnosticVMOptions -XX:ArchiveRelocationMode=0); fi
 
 # Without disableMigrationDelay, Paper waits 30 seconds before it converts a map. PrepareJars.java already moved the
 # image's plugins to the current API. The console reads plain lines, since setting up its line editor takes time.
+# spark records only when asked, since its recording all day takes a fifth of an idle server's processor time.
 # shellcheck disable=SC2086
 exec java ${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+UseG1GC -XX:+UseCompactObjectHeaders} "${cache[@]}" \
-  -Dterminal.jline=false -Dpaper.disableMigrationDelay=true -Dpaper.disableOldApiSupport=true -cp "$(< "$image/paper/classpath")" org.bukkit.craftbukkit.Main \
+  -Dterminal.jline=false -Dspark.backgroundProfiler=false -Dpaper.disableMigrationDelay=true -Dpaper.disableOldApiSupport=true -cp "$(< "$image/paper/classpath")" org.bukkit.craftbukkit.Main \
   --nogui --world-container worlds ${SERVER_ARGS:-}

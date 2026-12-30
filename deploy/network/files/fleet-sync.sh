@@ -37,6 +37,8 @@ for role in $ROLES; do
           then .stdin = true | .ports = ((.ports // []) + [{name: "metrics", containerPort: 9464}] | unique_by(.name))
             | .volumeMounts += [$assetsMount] | .env += [{name: "ASSETS_CACHE", value: $assetsMount.mountPath}]
           else . end)
+      # The init container that Shulker adds has the image alpine:latest, which the kubelet would ask the registry for at every start
+      | .template.spec.template.spec.initContainers |= map(.imagePullPolicy = "IfNotPresent")
       # Every server on a node shares the assets it downloaded. The kubelet makes the folder as root, and servers run as
       # user 1000, so a container gives it to them first.
       | .template.spec.template.spec.volumes += [{name: $assetsMount.name,

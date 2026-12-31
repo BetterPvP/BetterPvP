@@ -44,6 +44,8 @@ crossing. A crew that arrives before it is up waits in the staging world.
 
 `world/ship/` holds hulls, berths and helms. A click on the helm by a waiting crew's captain starts the voyage to the
 place the crew was mustered for, and the wheel glows for that captain alone (`ShipHelms`).
+A berth holds the ship its `structure:` tag names, else the one assigned at runtime (`Ocean`), else the one
+`ShipService.fill` gives the empty berths of its world, which is how every camp has a ship.
 
 `ship/crew/` is who sails with whom. The roster rules are core's (`core/world/site/crew/`).
 

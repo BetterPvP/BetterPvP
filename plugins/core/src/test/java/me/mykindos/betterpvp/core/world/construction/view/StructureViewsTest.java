@@ -1,6 +1,9 @@
 package me.mykindos.betterpvp.core.world.construction.view;
 
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
+import me.mykindos.betterpvp.core.sound.SoundManager;
+import me.mykindos.betterpvp.core.sound.model.SoundCategory;
+import me.mykindos.betterpvp.core.sound.model.SoundDefinition;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.world.construction.ComponentKeys;
 import me.mykindos.betterpvp.core.world.construction.ConstructionResult;
@@ -51,6 +54,7 @@ import org.bukkit.block.DoubleChest;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Interaction;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Marker;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
@@ -69,6 +73,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -100,6 +105,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -126,6 +132,7 @@ class StructureViewsTest {
     private final Player player = mock(Player.class);
     private final SceneObjectRegistry registry = mock(SceneObjectRegistry.class);
     private final SiteInstances instances = mock(SiteInstances.class);
+    private final SoundManager sounds = mock(SoundManager.class);
     private final List<SceneSpawn> spawns = new ArrayList<>();
     private final List<Interaction> hitboxParts = new ArrayList<>();
     private final Map<UUID, RenderedBuild> builds = new HashMap<>();
@@ -140,6 +147,9 @@ class StructureViewsTest {
     private final Schematic storeSchematic = new Schematic(2, 1, 1, List.of(
             new Schematic.PlacedBlock(0, 0, 0, data(Material.CHEST)),
             new Schematic.PlacedBlock(1, 0, 0, data(Material.CHEST))));
+
+    /** Whether everything from y 64 up is open, so hoist towers fit around a build. */
+    private boolean openGround;
 
     private MockedStatic<Bukkit> bukkit;
     private StructureViews views;
@@ -189,10 +199,21 @@ class StructureViewsTest {
         when(tracker.now()).thenAnswer(invocation -> now.get());
         when(sites.worksite(world)).thenReturn(Optional.of(
                 new Worksite(CAMP, site, holding, world)));
-        doAnswer(invocation -> spawns.add(invocation.getArgument(0))).when(scope).add(any(SceneSpawn.class));
+        doAnswer(invocation -> {
+            final SceneSpawn spawn = invocation.getArgument(0);
+            spawns.add(spawn);
+            if (spawn.getObject() instanceof HoistPiece piece) {
+                final ItemDisplay display = mock(ItemDisplay.class);
+                when(display.getPersistentDataContainer()).thenReturn(mock(PersistentDataContainer.class));
+                try (MockedConstruction<ItemStack> items = Mockito.mockConstruction(ItemStack.class)) {
+                    piece.init(display);
+                }
+            }
+            return null;
+        }).when(scope).add(any(SceneSpawn.class));
 
         views = new StructureViews(service, sites, tracker, catalogue, instances, shapes, renderer,
-                registry, mock(ConstructionPropFactory.class));
+                registry, mock(ConstructionPropFactory.class), sounds);
     }
 
     @AfterEach
@@ -252,6 +273,100 @@ class StructureViewsTest {
         load();
 
         assertEquals(point, spawns.getFirst().getAnchor());
+    }
+
+    @Test
+    void workIsHeardAtTheMiddleOfABuildEveryFewSecondsWhileItGoesOn() {
+        final PlacedStructure hall = building("hall");
+        load();
+
+        views.tick();
+        now.addAndGet(1_000);
+        views.tick();
+        verifyWorkSounds(1);
+
+        now.addAndGet(4_000);
+        views.tick();
+        verifyWorkSounds(2);
+
+        hall.getJob().hold("siege", now.get());
+        now.addAndGet(5_000);
+        views.tick();
+        verifyWorkSounds(2);
+    }
+
+    @Test
+    void aBuildWaitingToBeClaimedMakesNoWorkSounds() {
+        building("hall");
+        now.addAndGet(10 * MINUTE);
+        load();
+        views.tick();
+        verifyWorkSounds(0);
+    }
+
+    @Test
+    void hoistTowersStandAroundABuildWhileItIsBeingBuiltAndRiseWithIt() {
+        openGround = true;
+        final PlacedStructure hall = building("hall");
+        load();
+        final int first = hoistPieces();
+        assertTrue(first > 0, "a first storey before the first layer");
+
+        now.addAndGet(9 * MINUTE);
+        views.tick();
+        final int raised = hoistPieces();
+        assertTrue(raised > first, "another storey once the walls pass the first");
+
+        hall.getJob().hold("siege", now.get());
+        views.tick();
+        assertEquals(raised, hoistPieces(), "they wait with paused work");
+
+        hall.getJob().release("siege", now.get());
+        now.addAndGet(MINUTE);
+        views.tick();
+        assertEquals(0, hoistPieces(), "gone once it is ready");
+    }
+
+    @Test
+    void hoistTowersGoWithACancelledBuildAndNeverStandAroundAMove() {
+        when(instances.forKey(CAMP)).thenReturn(List.of(
+                new SiteInstance(UUID.randomUUID(), CAMP, "camp_7", SiteInstance.State.READY)));
+        openGround = true;
+        withJob(active("hall"), JobKind.MOVE);
+        load();
+        assertEquals(0, hoistPieces());
+
+        final PlacedStructure hall = building("hall");
+        views.tick();
+        assertTrue(hoistPieces() > 0);
+
+        views.onRemoved(new StructureRemovedEvent(CAMP, hall, false));
+        assertEquals(0, hoistPieces());
+    }
+
+    @Test
+    void hoistTowersGoWithTheWorld() {
+        openGround = true;
+        building("hall");
+        load();
+        assertTrue(hoistPieces() > 0);
+        final ArgumentCaptor<Runnable> release = ArgumentCaptor.forClass(Runnable.class);
+        verify(scope).onRelease(release.capture());
+
+        release.getValue().run();
+
+        assertEquals(0, hoistPieces());
+    }
+
+    /** How many models of hoist towers stand in the world. */
+    private int hoistPieces() {
+        return (int) spawns.stream().map(SceneSpawn::getObject)
+                .filter(piece -> piece instanceof HoistPiece && piece.isMaterialized()).count();
+    }
+
+    private void verifyWorkSounds(int count) {
+        verify(sounds, times(count)).playAt(eq(new Location(world, 104.5, 66.5, 100.5)), any(SoundDefinition.class),
+                eq(SoundCategory.AMBIENT));
     }
 
     @Test
@@ -772,6 +887,7 @@ class StructureViewsTest {
             when(block.getX()).thenReturn(x);
             when(block.getY()).thenReturn(y);
             when(block.getZ()).thenReturn(z);
+            when(block.isPassable()).thenAnswer(call -> openGround && y >= 64);
             final boolean chest = (x == 102 && y == 65 && z == 100) || (y == 64 && z == 200 && (x == 200 || x == 201));
             when(block.getType()).thenReturn(chest ? Material.CHEST : Material.STONE);
             if (chest) {

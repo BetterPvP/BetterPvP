@@ -20,7 +20,8 @@ clan id, so the site framework works in numbers throughout.
   default rank permissions.
 - `resource/`: `CampResources` (the ledger), `ResourceChests` (points named `resource_chest` in a structure's
   build), `ResourceChestDeposit` (right-click a resource chest to deposit everything it takes, refused whole if over
-  capacity) and `ResourceOverflow`.
+  capacity), `ResourceOverflow` and `CampResourcesCommand` (`/campresources <wood|stone|iron|all> <amount>`, for staff
+  standing in a camp, with no check against its capacity).
 - `structure/`: `CampStructures` registers every camp structure (code: id, requirements, flags) as a
   `CampStructure` whose numbers (its build with cost, time and Workers, move, repair, demolish refund, icon) come from
   `camps.yml` `structures.<id>`. Everything from the Carpenter on is a stand-in: it is placed, built, moved and demolished

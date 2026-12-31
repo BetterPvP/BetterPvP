@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
@@ -123,7 +122,7 @@ public class ResourceChestDeposit implements Listener {
 
         taken.forEach(slot -> inventory.setItem(slot, null));
         resources.add(clanId, camp, amounts);
-        message(player, Translations.component("clans.camp.deposit.done", describe(amounts).color(NamedTextColor.WHITE),
+        message(player, Translations.component("clans.camp.deposit.done", ResourceKind.describe(amounts).color(NamedTextColor.WHITE),
                 Component.text(held + adding, NamedTextColor.WHITE), Component.text(capacity, NamedTextColor.WHITE))
                 .color(NamedTextColor.GREEN));
     }
@@ -134,13 +133,6 @@ public class ResourceChestDeposit implements Listener {
                 .map(instance -> itemRegistry.getKey(instance.getBaseItem()))
                 .map(NamespacedKey::toString)
                 .orElseGet(() -> NamespacedKey.minecraft(stack.getType().name().toLowerCase(Locale.ROOT)).toString());
-    }
-
-    private static @NotNull Component describe(@NotNull Map<ResourceKind, Integer> amounts) {
-        final List<Component> parts = new ArrayList<>();
-        amounts.forEach((kind, amount) ->
-                parts.add(Translations.component("clans.camp.resource.amount", Component.text(amount), kind.displayName())));
-        return Component.join(JoinConfiguration.commas(true), parts);
     }
 
     private static void message(@NotNull Player player, @NotNull Component message) {

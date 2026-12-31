@@ -61,6 +61,12 @@ public class CampResources implements ResourceLedger {
         store.changed(clanId);
     }
 
+    /** Sets the camp's balance of each resource in {@code amounts}, with no checks. */
+    public void set(long clanId, @NotNull Camp camp, @NotNull Map<ResourceKind, Integer> amounts) {
+        amounts.forEach((kind, amount) -> camp.getResources().put(kind.id(), amount));
+        store.changed(clanId);
+    }
+
     private void change(@NotNull SiteKey site, @NotNull ResourceCost cost, int sign) {
         store.cached(site.getOwnerId()).ifPresent(camp -> {
             cost.getAmounts().forEach((resource, amount) ->

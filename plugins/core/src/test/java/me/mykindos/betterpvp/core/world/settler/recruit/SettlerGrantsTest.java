@@ -133,7 +133,7 @@ class SettlerGrantsTest {
 
         @Override
         public SettlerLook look(SiteKey site, Settler settler) {
-            return new SettlerLook("model", null, "idle", "walk", "work", 1);
+            return new SettlerLook("model", null, "idle", "walk", "work", 1, List.of());
         }
 
         @Override

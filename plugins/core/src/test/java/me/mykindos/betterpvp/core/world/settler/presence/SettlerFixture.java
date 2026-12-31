@@ -71,7 +71,7 @@ final class SettlerFixture implements AutoCloseable {
     final Map<String, List<Location>> ways = new HashMap<>();
     final SettlerPresence presence;
 
-    SettlerLook look = new SettlerLook(MODEL, null, "idle", "walk", "work", 1.2);
+    SettlerLook look = new SettlerLook(MODEL, null, "idle", "walk", "work", 1.2, List.of());
 
     SettlerFixture() {
         service.register("camp", site);

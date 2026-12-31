@@ -29,7 +29,8 @@ Root package, the model and the service:
 | `SettlerTable` | What new settlers are rolled from: name lists and history lines per source |
 | `SettlerTemplate` | What a new settler must be: rarity, kind, source and history arguments |
 | `SettlerGenerator` | Rolls a `Settler` from a template and a table |
-| `SettlerLook` | Model, optional skin, idle, walk and work clips, and size |
+| `SettlerLook` | Model, optional skin, idle, walk and work clips, size, and the tools it works with |
+| `SettlerTool` | An item model for the hand and the clip played while working with it |
 
 Events: `SettlerJoinedEvent`, `SettlerLeftEvent` and `SettlerAssignedEvent` (with the previous
 assignment).
@@ -52,6 +53,7 @@ assignment).
 - `SettlerNPC`: one settler's body, a mob of Golem (see `core-models.md`). It gives the body its moves.
 - `SettlerBody`: one spawned mob and the clip its model plays, which the moves steer. Golem ends the moves of a mob only
   after that is gone, so each spawn has its own.
+- `ToolHand`: the right hand of a settler with tools. It pulls one out of the pocket and puts it away again.
 - `SettlerFactory`: the scene factory that spawns settler bodies as the mob `core:settler`. They are never spawned by command.
 - `SettlerRelations`: makes settlers everyone's friends, so abilities against enemies pass them.
 - `Attending`, `Gathering`, `Working`, `Wandering`: the moves, in the order in which they come first.
@@ -156,6 +158,11 @@ The module binds `SettlerPresence.content()` to its site's worlds. On install, a
   tries again.
 - All moves need the state `WATCHED`, which the body has while a player is within 32 blocks. The server stops ticking
   animals further out, so it stands still before that. It looks for players once a second.
+- A look with tools works with one of them. At its post the settler pulls one out, which grows to full size in its hand,
+  and plays that tool's clip in place of the look's work clip. Whatever ends the work, such as a player talking to it,
+  puts the tool away. With several tools it switches every 20 to 40 seconds.
+- The tools' clips and the bone that holds them are in `constructor_tools.bbmodel`, which has no cubes. Core ships it and
+  copies it to Golem's models each time it enables, before Golem reads them. When Golem lacks it, settlers play the look's work clip.
 - The look's clips play through `SettlerBody`, and the model's own ones for standing and walking are off.
 - Bodies are for show. Jobs run on the roster and the clock, and never read where a body is.
 - An assignment change replans a spawned body. A right-click attends the player, then calls
@@ -180,6 +187,14 @@ A construction site with crews:
 3. Return the `CrewRule` from the `ConstructionSite`'s `jobRules`.
 
 Give a site a settler from content with `SettlerGrants.grant`.
+
+A tool for settlers, in `settlers.yml`:
+
+1. Give the resource pack an item model that sits in the hand by its `thirdperson_righthand` display.
+2. Add a repeating clip to `constructor_tools.bbmodel` that moves `ir_tool`, the arms and the body, and
+   keeps `ir_tool` at scale 1, since the tool is hidden in the pocket without that. A new tool grows during its
+   first 1.1 seconds, so start with a calm moment and no sounds.
+3. List both under the look's `tools`.
 
 ## Gotchas
 

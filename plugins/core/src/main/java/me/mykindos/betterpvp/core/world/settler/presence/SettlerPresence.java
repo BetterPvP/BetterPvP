@@ -24,6 +24,7 @@ import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.settler.SettlerSite;
 import me.mykindos.betterpvp.core.world.settler.SettlerState;
+import me.mykindos.betterpvp.core.world.settler.SettlerTool;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -191,7 +192,7 @@ public class SettlerPresence implements Listener {
 
         final ShownModel model = model(npc, look);
         if (model != null) {
-            npc.dress(model, look);
+            npc.dress(model, look, hand(model, look));
             BoneTagAnchor.addNameplate(npc, model, "head", name, kind);
             npc.addBehavior(scriptEffects.on(npc, model));
         } else {
@@ -226,6 +227,26 @@ public class SettlerPresence implements Listener {
             }
         }
         return model;
+    }
+
+    /** The hand for the look's tools, or null when it has none that work. */
+    private @Nullable ToolHand hand(@NotNull ShownModel model, @NotNull SettlerLook look) {
+        final List<SettlerTool> tools = new ArrayList<>();
+        for (SettlerTool tool : look.getTools()) {
+            if (factory.getModels().hasClip(model, tool.getWorkAnimation())) {
+                tools.add(tool);
+            } else {
+                warnOnce("There is no clip '" + tool.getWorkAnimation() + "', so settlers never pull out '" + tool.getItem() + "'");
+            }
+        }
+        if (tools.isEmpty()) {
+            return null;
+        }
+        final ToolHand hand = ToolHand.on(model, tools).orElse(null);
+        if (hand == null) {
+            warnOnce("Settler model '" + look.getModel() + "' can't hold tools, so settlers using it work without");
+        }
+        return hand;
     }
 
     /** Every settler shares its look with others, so what a look lacks is reported the first time only. */

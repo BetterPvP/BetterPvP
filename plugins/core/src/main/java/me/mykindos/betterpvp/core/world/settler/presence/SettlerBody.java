@@ -25,20 +25,27 @@ final class SettlerBody {
     @Getter private final Mob mob;
     @Nullable private ShownModel model;
     @Nullable private SettlerLook look;
+    /** Null without tools. */
+    @Nullable private ToolHand hand;
     /** The one that plays now, or null without a model. */
     @Nullable private String clip;
 
     /** Stands with the look's idle clip in its model, whose own clips for standing and walking would play along. */
-    void dress(@NotNull ShownModel model, @NotNull SettlerLook look) {
+    void dress(@NotNull ShownModel model, @NotNull SettlerLook look, @Nullable ToolHand hand) {
         this.model = model;
         this.look = look;
+        this.hand = hand;
         model.setAct(Act.IDLE, null);
         model.setAct(Act.WALK, null);
         play(look.getIdleAnimation());
     }
 
+    /** Stops what it does and puts its tool away. */
     void stand() {
         stopWalking();
+        if (hand != null) {
+            hand.putAway();
+        }
         if (look != null) {
             play(look.getIdleAnimation());
         }
@@ -54,10 +61,18 @@ final class SettlerBody {
         }
     }
 
+    /** Pulls out one of its tools and works with that. */
     void playWork() {
-        if (look != null) {
+        if (hand != null) {
+            play(hand.pullOut().getWorkAnimation());
+        } else if (look != null) {
             play(look.getWorkAnimation());
         }
+    }
+
+    /** Whether it has another tool to work with. */
+    boolean canSwitchTools() {
+        return hand != null && hand.hasSeveral();
     }
 
     /** Clips that repeat would play on top of each other, so the one before has to stop. */

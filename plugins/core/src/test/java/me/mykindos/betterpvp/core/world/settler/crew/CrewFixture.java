@@ -200,7 +200,7 @@ final class CrewFixture implements AutoCloseable {
 
         @Override
         public @NotNull SettlerLook look(@NotNull SiteKey site, @NotNull Settler settler) {
-            return new SettlerLook("model", null, "idle", "walk", "work", 1);
+            return new SettlerLook("model", null, "idle", "walk", "work", 1, List.of());
         }
 
         /** On the staff of an unfinished job on the structure it is assigned to, and that job is not held. */

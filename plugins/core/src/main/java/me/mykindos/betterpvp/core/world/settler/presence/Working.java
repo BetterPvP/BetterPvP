@@ -8,6 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
 
@@ -15,7 +16,7 @@ import java.util.function.LongSupplier;
  * Walks to the settler's post and works there, facing the way the post faces. The way is a list of points to pass, and the
  * last one is the post. It is asked for only when the settler decides where to go: at first, after a rest, after
  * {@link #replan} and after something interrupted it. A settler that gets lost rests before it asks again, and so does one
- * without a post, which leaves the moves below this one free meanwhile.
+ * without a post, which leaves the moves below this one free meanwhile. One with several tools switches between them.
  */
 @RequiredArgsConstructor
 final class Working implements MobMove {
@@ -23,6 +24,8 @@ final class Working implements MobMove {
     private enum Phase { UNDECIDED, NO_POST, TRAVELLING, WORKING, RESTING }
 
     private static final double SPEED = 0.8;
+    /** In milliseconds, how long it stands between two tools. The first is back in the pocket by then. */
+    private static final long EMPTY_HANDED = 2_500;
 
     private final SettlerBody body;
     private final Function<Location, List<Location>> wayToWork;
@@ -33,6 +36,8 @@ final class Working implements MobMove {
     /** Null while it doesn't walk. */
     @Nullable private Trip trip;
     private long restUntil;
+    private boolean emptyHanded;
+    private long switchAt;
 
     /** Decides anew where to go. */
     void replan() {
@@ -62,7 +67,18 @@ final class Working implements MobMove {
     public void tick(Mob mob) {
         switch (phase) {
             case TRAVELLING -> travel();
-            case WORKING -> face(mob.getEntity(), points.getLast());
+            case WORKING -> {
+                face(mob.getEntity(), points.getLast());
+                if (body.canSwitchTools() && clock.getAsLong() >= switchAt) {
+                    if (emptyHanded) {
+                        work();
+                    } else {
+                        emptyHanded = true;
+                        switchAt = clock.getAsLong() + EMPTY_HANDED;
+                        body.stand();
+                    }
+                }
+            }
             default -> { }
         }
     }
@@ -77,7 +93,7 @@ final class Working implements MobMove {
                 if (++next == points.size()) {
                     phase = Phase.WORKING;
                     body.stopWalking();
-                    body.playWork();
+                    work();
                 }
             }
             case LOST -> {
@@ -88,6 +104,12 @@ final class Working implements MobMove {
             }
             case WALKING -> { }
         }
+    }
+
+    private void work() {
+        emptyHanded = false;
+        switchAt = clock.getAsLong() + ThreadLocalRandom.current().nextLong(20_000, 40_001);
+        body.playWork();
     }
 
     private static void face(@NotNull org.bukkit.entity.Mob mob, @NotNull Location post) {

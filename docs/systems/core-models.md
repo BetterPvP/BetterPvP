@@ -46,6 +46,7 @@ which nothing counts never becomes a `DamageEvent`, so it does no damage and no 
 its damage, such as slowing, still happens unless the skill looks at whether its hit counted. Golem leaves the game's own
 damage event alone.
 A hit doesn't reach a player whom the mob can't see, unless it is an arrow or a shot of Golem, or a state of `Hits` says that it does.
+A hit with `walls` in its file is left to Golem, which looks for walls from the place of the hit and not from the eyes of the mob.
 `MobArrows` shoots an arrow that points where it flies and is aimed for the distance.
 Knockback resistance is the game's attribute.
 

@@ -85,23 +85,35 @@ public class WorldSoundContent {
         };
     }
 
-    /** Waves and gulls from the middle of each dock, fading out with the distance to it. */
+    /** Waves from the water in the middle of each dock and gulls from the air around it, fading with the distance. */
     private final class DockSounds implements WorldContent {
 
         @Override
         public void install(@NotNull World world, @NotNull RegionIndex regions, @NotNull WorldContentScope scope) {
             for (CuboidRegion dock : regions.find("dock", CuboidRegion.class)) {
                 final Location middle = dock.getMin().add(dock.getMax()).multiply(0.5);
+                final Location water = middle.clone();
+                water.setY(dock.getMin().getY());
                 final float volume = reach(dock) / 16;
                 final SoundTrack waves = sounds.createTrack().loopSound("betterpvp:dock.waves", 19).volume(volume)
                         .category(SoundCategory.AMBIENT).build();
                 final AmbientSoundPool gulls = sounds.createAmbientPool().addSound("betterpvp:dock.gull", volume, 1)
-                        .interval(7, 18).build();
+                        .interval(60, 150).build();
+                final List<Location> gullSpots = gullSpots(dock, middle);
                 worldSounds.add(world, scope, player -> {
-                    waves.play(middle, player);
-                    gulls.start(middle, player);
+                    waves.play(water, player);
+                    gullSpots.forEach(spot -> gulls.start(spot, player));
                 });
             }
+        }
+
+        /** Four places in the air, halfway from the middle of a dock to its corners. */
+        private static @NotNull List<Location> gullSpots(@NotNull CuboidRegion dock, @NotNull Location middle) {
+            final Location size = dock.getMax().subtract(dock.getMin());
+            final double x = size.getX() / 4;
+            final double z = size.getZ() / 4;
+            return List.of(middle.clone().add(x, 0, z), middle.clone().add(-x, 0, z),
+                    middle.clone().add(x, 0, -z), middle.clone().add(-x, 0, -z));
         }
 
         /** How far a dock is heard from its middle, in blocks: 16 past its longest side. */

@@ -30,6 +30,8 @@ import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -106,17 +108,18 @@ class WorldSoundContentTest {
     }
 
     @Test
-    @DisplayName("any world with a dock plays water and gulls from the middle of it, 16 blocks past its longest side")
+    @DisplayName("any world with a dock plays water from its middle and gulls around it, 16 blocks past its longest side")
     void dock() {
         final World camp = server.addSimpleWorld("camp-7");
         enter(camp, List.of(new CuboidRegion("dock", new Location(camp, 0, 60, 0), new Location(camp, 64, 70, 20))));
 
-        final Location middle = new Location(camp, 32, 65, 10);
         assertEquals("betterpvp:dock.waves", tracks.getFirst().getTrack().getLoopSound());
-        assertEquals(middle, tracks.getFirst().getLocation());
+        assertEquals(new Location(camp, 32, 60, 10), tracks.getFirst().getLocation());
         assertEquals(3, tracks.getFirst().getTrack().getVolume());
         assertEquals("betterpvp:dock.gull", pools.getFirst().getPool().getSounds().getFirst().getSoundKey());
-        assertEquals(middle, pools.getFirst().getLocation());
+        assertEquals(Set.of(new Location(camp, 16, 65, 5), new Location(camp, 48, 65, 5),
+                        new Location(camp, 16, 65, 15), new Location(camp, 48, 65, 15)),
+                pools.stream().map(AmbientSoundInstance::getLocation).collect(Collectors.toSet()));
     }
 
     @Test

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The half of deploy/dev.sh that runs on the box. dev.sh copies it there for each command, so nothing is installed.
+# The half of deploy/dev.sh that runs on the box, or beside it for the network of deploy/local.sh. dev.sh copies it for
+# each command, so nothing is installed.
 #   box.sh digests <role> <jars>      what the role's newest server runs of <jars>, which the next command builds on
 #   box.sh push <role> <label>        runs the role on those jars brought up to date with cut/, and on hotswap-agent.jar
 #   box.sh swap <role>                swaps the changed classes of cut/ into the running server
@@ -10,12 +11,22 @@ here=$(cd "$(dirname "$0")" && pwd)
 ns=bpvp
 command=$1
 role=${2:-}
+if [[ $OSTYPE == @(msys|cygwin) ]]; then
+  # Git Bash would turn a path on the node into one of Windows, and jq ends its lines like Windows does
+  here=$(cygpath -m "$here")
+  export MSYS_NO_PATHCONV=1
+  jq() { command jq -b "$@"; }
+fi
 
 # Pushed jars live on the node itself, which only a k3d box has within reach. Production never runs unmerged jars.
-context=$(kubectl config current-context)
+context=${BPVP_CONTEXT:-$(command kubectl config current-context)}
+kubectl() { command kubectl --context "$context" "$@"; }
 [[ $context == k3d-* ]] || { echo "$context is not a k3d cluster, so nothing was changed" >&2; exit 1; }
 node=$(kubectl get nodes -l betterpvp.net/game=true -o jsonpath='{.items[*].metadata.name}')
 [[ $node != *" "* ]] || { echo "pushed jars need a cluster with one game node, this one has: $node" >&2; exit 1; }
+# deploy/local.sh's network starts servers on demand and has no memory for two of a role
+on_demand=
+[[ $context != k3d-bpvp-local ]] || on_demand=1
 # The agent dev.sh sends with each push watches this folder of the server
 agent=hotswap-agent.jar
 swaps=/tmp/bpvp-swap
@@ -25,7 +36,8 @@ if [[ -n $role ]]; then
     { echo "'$role' is not a server role that runs here" >&2; exit 1; }
 fi
 root=/var/lib/bpvp-dev/$role
-if [[ $command == push || $command == reset || $command == swap ]]; then
+# Git Bash has no flock
+if [[ $command == push || $command == reset || $command == swap ]] && command -v flock >/dev/null; then
   exec 9> "/tmp/bpvp-dev-$role.lock"
   flock -n 9 || { echo "someone else is changing $role, waiting for them" >&2; flock 9; }
 fi
@@ -60,6 +72,28 @@ in_pod() {
   local pod=$1
   shift
   kubectl -n "$ns" exec -i "$pod" -c minecraft-server -- "$@"
+}
+
+# Starts a pod that holds the jars the role's next server gets, for when none is up
+reader() {
+  local pod=bpvp-dev-$role
+  kubectl -n "$ns" get fleet "$role" -o json | jq --arg pod "$pod" '.spec.template.spec.template.spec as $spec
+    | ($spec.containers[] | select(.name == "minecraft-server")) as $server | {
+      apiVersion: "v1", kind: "Pod", metadata: {name: $pod},
+      spec: {restartPolicy: "Never", terminationGracePeriodSeconds: 0, imagePullSecrets: ($spec.imagePullSecrets // []),
+        volumes: [$spec.volumes[] | select(.name == "bpvp-dev")],
+        containers: [{name: $server.name, image: $server.image, command: ["sleep", "600"],
+          volumeMounts: [$server.volumeMounts[] | select(.name == "bpvp-dev")]}]}}' > "$here/reader.json"
+  kubectl -n "$ns" delete pod "$pod" --ignore-not-found >/dev/null
+  kubectl -n "$ns" create -f "$here/reader.json" >/dev/null
+  kubectl -n "$ns" wait pod "$pod" --for=condition=Ready --timeout=300s >/dev/null
+  echo "$pod"
+}
+
+# Stops the role's servers, which move their players and save first
+stop() {
+  kubectl -n "$ns" scale fleet "$role" --replicas 0 >/dev/null
+  kubectl -n "$ns" delete gameservers -l "betterpvp.net/role=$role" --timeout=200s >/dev/null
 }
 
 # The jars swapped into a server since it started, which it no longer runs as they are on disk
@@ -114,12 +148,22 @@ clean() {
 
 case $command in
   digests)
-    pods=$(up)
-    pod=$(tail -n 1 <<<"$pods")
+    if [[ -n $on_demand && $(servers) != *@(Ready|Allocated)* ]]; then
+      pods=
+      trap 'kubectl -n "$ns" delete pod "bpvp-dev-$role" --ignore-not-found --wait=false >/dev/null' EXIT
+      pod=$(reader)
+    else
+      pods=$(up)
+      pod=$(tail -n 1 <<<"$pods")
+    fi
     mkdir -p "$here/running"
-    ours=$(in_pod "$pod" cat /data/.bpvp-jars </dev/null | grep -xF "$(printf '%s\n' "${@:3}")")
+    # The image's jars without those its entrypoint leaves out for the role
+    # shellcheck disable=SC2016
+    ours=$(in_pod "$pod" bash -c 'cd /opt/bpvp/plugins && shopt -s nullglob nocaseglob &&
+      ls | grep -vxF "$(printf "%s\n" $(jq -r --arg r "$1" ".[\$r][]" ../roles.json))"' _ "$role" </dev/null |
+      grep -xF "$(printf '%s\n' "${@:3}")")
     # shellcheck disable=SC2086
-    in_pod "$pod" tar -C /data/plugins -cf - $ours </dev/null | tar -C "$here/running" -xf -
+    in_pod "$pod" tar -C /opt/bpvp/plugins -cf - $ours </dev/null | tar -C "$here/running" -xf -
     java "$here/JarSync.java" digest "$here/running"
     [[ -z $(mounted) ]] || echo "pushed"
     for pod in $pods; do swapped "$pod"; done
@@ -139,14 +183,16 @@ case $command in
     [[ -z $before ]] || docker exec "$node" cp -a "$before/." "$root/$stamp/"
     tar -C "$here/jars" --owner=0 --group=0 --mode=a+r -cf - . | docker exec -i "$node" tar -C "$root/$stamp" -xf -
     names=$(docker exec "$node" ls "$root/$stamp" | jq -Rnc --arg agent "$agent" '[inputs | select(endswith(".jar") and . != $agent)]')
-    # A changed template makes a new server set, so Placement moves players over once the new server is up. The mounts
-    # cover the image's jars one by one, and the entrypoint copies them as if they were its own.
+    # A changed template makes a new server set, so Placement moves players over once the new server is up. On demand,
+    # the old server stops first. The mounts cover the image's jars one by one, and the entrypoint copies them as if they
+    # were its own.
     kubectl -n "$ns" get fleet "$role" -o json > "$here/before.json"
+    [[ -z $on_demand ]] || stop
     jq -c --arg path "$root/$stamp" --arg label "$label" --argjson names "$names" \
-      --arg agent "$agent" --arg swaps "$swaps" '
+      --arg agent "$agent" --arg swaps "$swaps" --arg on_demand "$on_demand" '
       .spec.template.spec.template.spec as $pod | {
         metadata: {annotations: {"betterpvp.net/dev-push": $label}},
-        spec: {template: {spec: {template: {spec: {
+        spec: ((if $on_demand == "" then {} else {replicas: 1} end) + {template: {spec: {template: {spec: {
           volumes: ([$pod.volumes[] | select(.name != "bpvp-dev")] + [{name: "bpvp-dev", hostPath: {path: $path, type: "Directory"}}]),
           containers: ($pod.containers | map(if .name == "minecraft-server" then
             .volumeMounts = ([.volumeMounts[] | select(.name != "bpvp-dev")]
@@ -155,7 +201,7 @@ case $command in
             | .env |= map(if .name == "JAVA_OPTS" then
                 .value = ((.value | split(" -javaagent:")[0]) + " -javaagent:/opt/bpvp/\($agent)=\($swaps)") else . end)
             else . end))
-        }}}}}}' "$here/before.json" > "$here/patch.json"
+        }}}}})}' "$here/before.json" > "$here/patch.json"
     trap 'undo; rm -rf "$here"' EXIT
     kubectl -n "$ns" patch fleet "$role" --type merge --patch-file "$here/patch.json" >/dev/null
     echo "$role gets $(jq -r 'if . == [] then "no plugins" else join(", ") end' <<<"$names") from $label, waiting for its server" || true
@@ -167,7 +213,7 @@ case $command in
     pods=$(up)
     failed=
     for pod in $pods; do
-      in_pod "$pod" test -d "$swaps" </dev/null || { echo "$pod has no hot swap agent, run deploy/dev.sh push $role first" >&2; exit 1; }
+      in_pod "$pod" test -d "$swaps" </dev/null || { echo "$pod has no hot swap agent, push to $role first" >&2; exit 1; }
       in_pod "$pod" sh -c "[ ! -e $swaps/request ] && [ ! -e $swaps/working ]" </dev/null ||
         { echo "$pod is still busy with an earlier swap" >&2; exit 1; }
       rm -rf "$here/jars"
@@ -194,13 +240,18 @@ case $command in
       echo "$role already runs the jars of its image"
       exit 0
     fi
+    [[ -z $on_demand ]] || stop
     # fleet-sync applied the fleet as the chart has it. A running fleet keeps its replicas.
     kubectl -n "$ns" get fleet "$role" -o json | jq '.spec.replicas as $n
       | .metadata.annotations["kubectl.kubernetes.io/last-applied-configuration"] | fromjson | .spec.replicas = $n' > "$here/fleet.json"
     kubectl -n "$ns" apply -f "$here/fleet.json" >/dev/null
     kubectl -n "$ns" annotate fleet "$role" betterpvp.net/dev-push- >/dev/null
-    echo "$role goes back to its image, waiting for its server"
-    await
+    if [[ -n $on_demand ]]; then
+      echo "$role is back on its image and starts when it is needed"
+    else
+      echo "$role goes back to its image, waiting for its server"
+      await
+    fi
     clean
     ;;
   status)

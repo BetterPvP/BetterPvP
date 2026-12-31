@@ -134,7 +134,7 @@ Writing:
 - A merge only builds images. Nothing reaches the cluster until someone runs the "Roll out the network" action. The exception is a change to `deploy/` on its own, which applies as soon as it's merged.
 - Server roles are `spawn`, `resource`, `camp`, `dungeon`, `event` and `build`, set in `deploy/network/values.yaml`. Every server shares the `network` realm and the NATS prefix `bpvp`.
 - Don't run `kubectl`, `deploy/up.sh`, `deploy/down.sh` or the rollout action against a shared cluster unless you were asked to.
-- To try local plugin changes on one role of the test box without a CI image, run `deploy/dev.sh push <role>`, then `deploy/dev.sh swap <role>` for small edits, when you were asked to test there. See `deploy/README.md`.
+- To try local plugin changes on one role of the test box without a CI image, run `deploy/dev.sh push <role>`, then `deploy/dev.sh swap <role>` for small edits, when you were asked to test there. `deploy/local.sh push <role>` and `swap <role>` do the same on the local network. See `deploy/README.md`.
 - To check a commit on a box, pin the full SHA with `deploy/pin.sh <commit>`, never `BPVP_TAG` alone. `deploy/README.md` explains why, and `deploy/pin.sh ci` puts the box back.
 - To see what a menu, item or model looks like in a real client, start the `Smoke test` workflow on your branch with a scene and download its screenshots. It joins a server of its own, and it does not replace a playtest. See `tests/client-view/README.md`.
 - Playtesting is done by people, on the test box, from the pull request's own branch before it merges. CI builds no images for a pull request, so run the `Server image` and `Service images` workflows on the branch, then pin that commit. Agents don't join a server or run in-game tests.

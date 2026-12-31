@@ -74,7 +74,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 
 ## On your own PC
 
-`deploy/local.sh` runs a light version of the network in a k3d cluster, without Argo CD. [Tilt](https://tilt.dev) applies `deploy/network` there with `deploy/local/values.yaml` over its values. It needs `tilt` next to the tools above except `jq` and Python, and Docker with 12 GB or more. On Windows, run it in Git Bash.
+`deploy/local.sh` runs a light version of the network in a k3d cluster, without Argo CD. [Tilt](https://tilt.dev) applies `deploy/network` there with `deploy/local/values.yaml` over its values. It needs `tilt` next to the tools above except Python, and Docker with 12 GB or more. On Windows, run it in Git Bash.
 
 ```bash
 GHCR_USER=<github user> GHCR_TOKEN=<token with read:packages> deploy/local.sh up   # later runs need no login
@@ -85,6 +85,7 @@ Players join at `localhost:25565`, which is the only port open to other machines
 
 - Servers start when Placement needs one and stop after 5 minutes without players or open camps (`deploy/local/idle.yaml`). When another server has no memory to start, the one that has been empty longest stops after 30 seconds instead. Players who join wait on the loading screen until it has started, and those who travel wait where they are.
 - It runs the images rolled out last. `deploy/local.sh use <commit>` runs those of another commit, and `use ci` goes back.
+- `deploy/local.sh push <role>` tries uncommitted plugin changes on one role, `swap <role>` changes classes in the server a push started, and `reset <role>` goes back to the image. They work from any checkout, see [One role from your checkout](#one-role-from-your-checkout).
 - `up` reads the `ASSETS_` logins of the table above. Without them, servers start without worlds, structures and models.
 - The database stays through `down` and through a forced update or a disabled resource on Tilt's page. `k3d cluster delete bpvp-local` removes everything.
 - When memory runs out, a server or the monitoring stops and the database keeps running (`postgresMemory` in `deploy/local/values.yaml`).
@@ -183,14 +184,18 @@ deploy/dev.sh status        # what each role runs
 deploy/dev.sh reset camp    # back to the jars of the image
 ```
 
+The first push to a role also sends a few classes that the image build moved to the current API (`docker/server/PrepareJars.java`).
+
 `push` builds the plugin jars, where Gradle skips every module that did not change, and sends only the files that differ from what the role's server runs. It mounts the new jars over the image's in the role's fleet, so that role gets a new server the way a roll-out does and the other servers keep running. Later pushes add to earlier ones until `reset`. When a plugin fails to start, the role goes back to what it ran before, also when the push was interrupted.
 
 `swap` changes every server of the role that runs the last push, without a restart or anyone disconnected. Every push loads the agent in `libs/hotswap-agent`, which redefines the changed classes. The JVM only takes new method bodies and new classes in packages that are already loaded. An added or removed method, field, lambda, or nested or anonymous class is refused with the class's name and changes nothing, and needs a `push`. So does code that already ran, such as a constructor or `enable()`, and any file that is not a class, such as a translation.
 
+On your own PC's network, use `deploy/local.sh push <role>`, `swap <role>`, `reset <role>` and `status` instead. A `push` there stops the role's server first, because there is no memory for two, so its players move elsewhere. Leave Spawn or Resource before you push to it, or a second one may start for you while the first stops. A push works while no server of the role runs, and later starts keep the pushed plugins. `reset` starts no server.
+
 - Needs Java 25 on both machines and `private/` checked out for the private jars.
 - It leaves out services, the proxy, third-party plugins and `docker/server`. Those still need an image.
 - A new migration is refused, because every role shares the database and `reset` does not take it back. `ALLOW_MIGRATIONS=1` pushes it anyway.
-- Any sync of the `network` app, such as a pin or a roll-out, also puts the role back on its image.
+- Any sync of the `network` app, such as a pin or a roll-out, also puts the role back on its image. On your own PC that is `deploy/local.sh use`, turning the monitoring on or off, and any edit that changes what `deploy/network` renders.
 - It refuses to run on anything but a k3d cluster. Merges still go through CI.
 
 ### Managed Postgres

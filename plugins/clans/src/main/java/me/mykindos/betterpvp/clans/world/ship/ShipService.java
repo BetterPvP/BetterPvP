@@ -257,11 +257,11 @@ public class ShipService implements RegionContributor, Listener {
         berthsByWorld.remove(worldName);
     }
 
-    /** Forgets a world's ships with the world, since every camp that opens brings its own. */
+    /** Takes a world's ships out before it is saved and closed, and forgets them. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onUnload(@NotNull WorldUnloadEvent event) {
+        restore(event.getWorld());
         clearAssignments(event.getWorld().getName());
-        undo.remove(event.getWorld().getName());
     }
 
     private void cancelExpiry(@NotNull String key) {

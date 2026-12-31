@@ -33,6 +33,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import me.mykindos.betterpvp.core.utilities.model.SoundTakes;
 
 @Singleton
 @Getter
@@ -168,6 +169,9 @@ public class AuctionManager {
             switch (receipt.getStatus()) {
                 case POSTED -> move(auction, AuctionState.CLAIMED, AuctionState.PAID, () -> {
                     logPurchase(buyerId, auction);
+                    if (player != null) {
+                        SoundTakes.COINS.play(player);
+                    }
                     deliverToBuyer(auction);
                 });
                 case DUPLICATE -> {

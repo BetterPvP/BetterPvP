@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.recipe.menu.GuiRecipeViewer;
 import me.mykindos.betterpvp.core.recipe.smelting.Alloy;
 import me.mykindos.betterpvp.core.recipe.smelting.SmeltingRecipe;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.item.ClickActions;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import net.kyori.adventure.key.Key;
@@ -24,7 +23,6 @@ import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -160,9 +158,6 @@ public class AlloyButton extends ControlItem<Gui> {
             }
         }
 
-        for (Player viewer : getGui().findAllCurrentViewers()) {
-            new SoundEffect(Sound.ITEM_BOOK_PAGE_TURN).play(viewer);
-        }
         new GuiRecipeViewer(browsing, result, previous).show(player);
     }
 }

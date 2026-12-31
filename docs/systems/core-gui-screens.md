@@ -106,6 +106,9 @@ keeps the value's type. Translated text is `{"key": "...", "args": ["{coins}"]}`
 A Java handler returns an `ActionResult`: `update()` or `update(state -> ...)`, `open(screen, state)`, `back()`,
 `close()`, `error(translationKey)` (sets `error` in state and plays the error sound) or `none()`.
 
+A screen plays one sound for each click: `error`, `close` when it closes the screen, `open` when Java opens another with
+`screens.open`, and `click` for everything else, opening a screen on top included.
+
 ## Java
 
 Open a screen with its state and the actions it lists:

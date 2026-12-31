@@ -18,11 +18,9 @@ import me.mykindos.betterpvp.core.recipe.resolver.HasIngredientsParameter;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -43,7 +41,6 @@ public class GuiWorkbench extends AbstractTabGui implements Windowed {
     protected LinkedList<CraftingRecipe> quickCrafts = new LinkedList<>();
     protected final HasIngredientsParameter lookupParameter;
     private Window window;
-    private final WeakReference<Player> playerRef;
 
     public GuiWorkbench(Core plugin, Player player, CraftingManager craftingManager, ItemFactory itemFactory, ClientManager clientManager) {
         super(9, 6, 2, new Structure(
@@ -57,7 +54,6 @@ public class GuiWorkbench extends AbstractTabGui implements Windowed {
         this.plugin = plugin;
         this.clientManager = clientManager;
 
-        this.playerRef = new WeakReference<>(player);
         this.craftingManager = craftingManager;
         this.itemFactory = itemFactory;
         this.craftingGui = new GuiCraftingTableAdvanced(plugin, this, craftingManager, itemFactory, clientManager);
@@ -112,10 +108,7 @@ public class GuiWorkbench extends AbstractTabGui implements Windowed {
         super.setTab(tab);
         if (window != null) {
             window.changeTitle(getCurrentTitle());
-        }
-        final Player player = this.playerRef.get();
-        if (player != null) {
-            new SoundEffect(Sound.ITEM_BOOK_PAGE_TURN, 1f, 1f).play(player);
+            SoundEffect.MENU_CLICK.play(window.getViewer());
         }
     }
 

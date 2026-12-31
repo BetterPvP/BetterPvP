@@ -10,15 +10,10 @@ import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.controlitem.ScrollItem;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.Resources;
-import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
-import org.bukkit.Sound;
-import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -73,15 +68,6 @@ public class GuiSelectOne extends AbstractScrollGui<Item> implements Windowed {
                     .hideTooltip(true)
                     .build();
         }
-
-        @Override
-        public void handleClick(@NotNull ClickType clickType, @NotNull Player player, @NotNull InventoryClickEvent event) {
-            int currentLine = getGui().getCurrentLine();
-            super.handleClick(clickType, player, event);
-            if (currentLine != getGui().getCurrentLine()) {
-                new SoundEffect(Sound.UI_BUTTON_CLICK, 1.2f, 1.0f).play(player);
-            }
-        }
     }
 
     public static class ScrollRightItem extends ScrollItem {
@@ -96,15 +82,6 @@ public class GuiSelectOne extends AbstractScrollGui<Item> implements Windowed {
                     .itemModel(Resources.ItemModel.INVISIBLE)
                     .hideTooltip(true)
                     .build();
-        }
-
-        @Override
-        public void handleClick(@NotNull ClickType clickType, @NotNull Player player, @NotNull InventoryClickEvent event) {
-            int currentLine = getGui().getCurrentLine();
-            super.handleClick(clickType, player, event);
-            if (currentLine != getGui().getCurrentLine()) {
-                new SoundEffect(Sound.UI_BUTTON_CLICK, 1.2f, 1.0f).play(player);
-            }
         }
     }
 

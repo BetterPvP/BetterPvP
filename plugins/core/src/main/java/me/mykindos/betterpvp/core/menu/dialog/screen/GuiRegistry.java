@@ -53,9 +53,9 @@ public class GuiRegistry {
         elementType("core", "text_icons", new TextIconsElement());
         elementType("core", "portrait", new PortraitElement());
 
-        sound("core", "click", "minecraft:ui.button.click");
-        sound("core", "open", "minecraft:item.book.page_turn");
-        sound("core", "close", "minecraft:item.book.put");
+        sound("core", "click", "betterpvp:ui.menu.click");
+        sound("core", "open", "betterpvp:ui.menu.open");
+        sound("core", "close", "betterpvp:ui.menu.close");
         sound("core", "error", "minecraft:block.note_block.bass");
 
         formatters.put("upper", (value, args) -> Expressions.text(value).toUpperCase(Locale.ROOT));

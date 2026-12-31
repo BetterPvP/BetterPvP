@@ -13,7 +13,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -54,7 +53,7 @@ public class IncomingRequestButton extends AbstractItem {
     public void handleClick(@NotNull ClickType clickType, @NotNull Player player, @NotNull InventoryClickEvent event) {
         if (clickType.isRightClick()) {
             tradeManager.dismissRequest(viewer.getUniqueId(), requester.getUniqueId());
-            new SoundEffect(Sound.UI_BUTTON_CLICK, 0.8f, 1.0f).play(player);
+            SoundEffect.MENU_CLICK.play(player);
             return;
         }
 

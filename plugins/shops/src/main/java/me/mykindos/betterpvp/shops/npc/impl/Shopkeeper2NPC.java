@@ -7,11 +7,9 @@ import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
 import me.mykindos.betterpvp.core.utilities.model.Actor;
-import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.shops.shops.ShopManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 public class Shopkeeper2NPC extends ModeledNPC implements Actor {
@@ -51,8 +49,5 @@ public class Shopkeeper2NPC extends ModeledNPC implements Actor {
 
         // VFX
         this.model.getAnimations().play(Clips.of("vendor_table_2_interact", 0.2, 3, 1.0, false));
-
-        // SFX
-        new SoundEffect(Sound.ENTITY_VILLAGER_YES).play(runner);
     }
 }

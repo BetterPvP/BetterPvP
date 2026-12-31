@@ -34,3 +34,7 @@ update it in the same pull request when the code changes. `AGENTS.md` covers the
 - `WorldSounds.add` starts sounds for each player who enters a world. The client drops every sound on a world change, so
   it starts them again there. An ambience loop's file runs a second longer than the loop, fading in and out over
   that second.
+- An inventory menu plays the lute by itself when it opens or closes, and a click when it follows another menu. A button
+  that does something else plays `SoundEffect.MENU_CLICK`, and one that pays or is paid plays `SoundTakes.COINS`.
+- A `ModeledNPC` speaks when it's clicked, and now and then in the background. `NpcVoice` lists which skins have which
+  voice, so add a new skin there. One it doesn't list sounds like a townsman.

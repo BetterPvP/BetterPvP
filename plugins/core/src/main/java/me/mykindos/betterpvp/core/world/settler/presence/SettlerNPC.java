@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.List;
@@ -105,8 +106,8 @@ public class SettlerNPC extends ModeledNPC {
         working.replan();
     }
 
-    /** Puts its body in the look's clips. */
-    void dress(@NotNull ShownModel model, @NotNull SettlerLook look) {
-        body.dress(model, look);
+    /** Puts its body in the look's clips. {@code hand} is null without tools. */
+    void dress(@NotNull ShownModel model, @NotNull SettlerLook look, @Nullable ToolHand hand) {
+        body.dress(model, look, hand);
     }
 }

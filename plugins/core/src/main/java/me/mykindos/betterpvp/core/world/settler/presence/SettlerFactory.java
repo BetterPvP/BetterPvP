@@ -71,6 +71,11 @@ public class SettlerFactory extends SceneObjectFactory {
         return body;
     }
 
+    /** Gives Golem what settlers need to hold tools, which has to happen while Core enables. */
+    public void installTools() {
+        ToolHand.install(core.getDataFolder().toPath().resolveSibling("Golem"));
+    }
+
     @NotNull Mob mob(@NotNull Entity body) {
         return mobs.find(body).orElseThrow();
     }

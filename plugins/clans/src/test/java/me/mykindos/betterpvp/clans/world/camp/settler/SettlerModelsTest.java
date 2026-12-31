@@ -12,6 +12,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -23,8 +25,8 @@ import static org.mockito.Mockito.when;
 @DisplayName("Dressing a camp NPC like a settler")
 class SettlerModelsTest {
 
-    private static final SettlerLook WANTED = new SettlerLook("smith", "skin_smith", "stand", "walk", "forge", 2.0);
-    private static final SettlerLook DEFAULT = new SettlerLook("villager", null, "idle", "walk", "work", 1.0);
+    private static final SettlerLook WANTED = new SettlerLook("smith", "skin_smith", "stand", "walk", "forge", 2.0, List.of());
+    private static final SettlerLook DEFAULT = new SettlerLook("villager", null, "idle", "walk", "work", 1.0, List.of());
 
     private final SettlerConfig config = mock(SettlerConfig.class);
     private final Models models = mock(Models.class);

@@ -253,7 +253,7 @@ class SettlerPresenceTest {
     void ac4_wearsTheLooksSkin() {
         modelInstalled();
         when(fixture.model.setSkin("skin_rare")).thenReturn(true);
-        settlers.look = new SettlerLook(MODEL, "skin_rare", "idle", "walk", "work", 1.0);
+        settlers.look = new SettlerLook(MODEL, "skin_rare", "idle", "walk", "work", 1.0, List.of());
         final Settler settler = idle();
         install();
 
@@ -265,7 +265,7 @@ class SettlerPresenceTest {
     @Test
     void ac4_aSettlerWhoseSkinIsNotInstalledStillShowsItsModel() {
         modelInstalled();
-        settlers.look = new SettlerLook(MODEL, "skin_missing", "idle", "walk", "work", 1.0);
+        settlers.look = new SettlerLook(MODEL, "skin_missing", "idle", "walk", "work", 1.0, List.of());
         final Settler settler = idle();
         install();
 
@@ -288,7 +288,7 @@ class SettlerPresenceTest {
     @Test
     void ac5_theLooksClipsAreTheSettlersIdleWalkAndWorkClips() {
         modelInstalled();
-        settlers.look = new SettlerLook(MODEL, null, "farmer_idle", "farmer_walk", "farmer_hoe", 1.0);
+        settlers.look = new SettlerLook(MODEL, null, "farmer_idle", "farmer_walk", "farmer_hoe", 1.0, List.of());
         final Location farm = fixture.at(10, 64, 0);
         final Settler settler = working("farm", farm);
         install();

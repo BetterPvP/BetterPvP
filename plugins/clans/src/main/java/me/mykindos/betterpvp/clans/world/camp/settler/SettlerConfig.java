@@ -12,7 +12,9 @@ import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerTable;
+import me.mykindos.betterpvp.core.world.settler.SettlerTool;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewNumbers;
+import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
@@ -44,6 +46,7 @@ public class SettlerConfig implements Reloadable {
     @Getter
     private int workshopWorkers;
     private final Map<String, Map<String, Object>> looks = new HashMap<>();
+    private final Map<String, List<SettlerTool>> tools = new HashMap<>();
     private final Map<String, String> portraits = new HashMap<>();
     private final Map<SettlerRarity, Integer> prosperityValues = new EnumMap<>(SettlerRarity.class);
     @Getter
@@ -76,6 +79,7 @@ public class SettlerConfig implements Reloadable {
         workshopWorkers = config.getInt("population.workshop-workers", 1);
 
         looks.clear();
+        tools.clear();
         final ConfigurationSection lookSection = config.getConfigurationSection("looks");
         if (lookSection != null) {
             for (String kind : lookSection.getKeys(false)) {
@@ -83,13 +87,13 @@ public class SettlerConfig implements Reloadable {
                 if (look == null) {
                     continue;
                 }
-                looks.put(kind, values(look));
+                addLook(kind, look);
                 final ConfigurationSection rarityLooks = look.getConfigurationSection("rarities");
                 if (rarityLooks != null) {
                     for (String rarity : rarityLooks.getKeys(false)) {
                         final ConfigurationSection byRarity = rarityLooks.getConfigurationSection(rarity);
                         if (byRarity != null) {
-                            looks.put(kind + "." + rarity.toLowerCase(Locale.ROOT), values(byRarity));
+                            addLook(kind + "." + rarity.toLowerCase(Locale.ROOT), byRarity);
                         }
                     }
                 }
@@ -126,6 +130,13 @@ public class SettlerConfig implements Reloadable {
             }
         }
         startingSettlers = List.copyOf(starters);
+    }
+
+    private void addLook(@NotNull String id, @NotNull ConfigurationSection look) {
+        looks.put(id, values(look));
+        if (look.isList("tools")) {
+            tools.put(id, tools(look.getMapList("tools")));
+        }
     }
 
     private static @NotNull Map<String, Object> values(@NotNull ConfigurationSection section) {
@@ -167,7 +178,21 @@ public class SettlerConfig implements Reloadable {
                 String.valueOf(merged.getOrDefault("idle", "idle")),
                 String.valueOf(merged.getOrDefault("walk", "walk")),
                 String.valueOf(merged.getOrDefault("work", "idle")),
-                size instanceof Number number ? number.doubleValue() : 1.0);
+                size instanceof Number number ? number.doubleValue() : 1.0,
+                layers.reversed().stream().filter(tools::containsKey).findFirst().map(tools::get).orElseGet(List::of));
+    }
+
+    private static @NotNull List<SettlerTool> tools(@NotNull List<Map<?, ?>> configured) {
+        final List<SettlerTool> tools = new ArrayList<>();
+        for (Map<?, ?> tool : configured) {
+            if (tool.get("item") instanceof String item && NamespacedKey.fromString(item) instanceof NamespacedKey key
+                    && tool.get("work") instanceof String work) {
+                tools.add(new SettlerTool(key, work));
+            } else {
+                log.warn("A tool in settlers.yml looks needs an item and a work clip: {}", tool).submit();
+            }
+        }
+        return List.copyOf(tools);
     }
 
     /** The name of the portrait of skin {@code skin}, its own name unless settlers.yml has another. */

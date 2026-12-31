@@ -58,11 +58,18 @@ starting-settlers:
 # its 'rarities' section overrides that again for one rarity.
 # model: the model. skin: a model whose bones replace the model's. idle, walk and work: animations,
 # where work plays while the settler stands at its workplace. A clip of another model is 'model:clip'. size: how large it is shown.
+# tools: what it can pull out of its pocket at its workplace. item is an item model, and its own work clip plays in place
+# of the look's while it is out. The clips of constructor_tools ship with Core.
 looks:
   default: {model: scene_market_1, skin: skin_farmer, idle: vendor_stand_2, walk: customer_2_walk, work: vendor_table_1, size: 1.0}
   worker:
     skin: settler_builder
     work: 'scene_blacksmith_1:idle'
+    tools:
+      - {item: 'betterpvp:item/tool/hammer', work: 'constructor_tools:hammer'}
+      - {item: 'betterpvp:item/tool/handsaw', work: 'constructor_tools:saw'}
+      - {item: 'betterpvp:item/tool/brush', work: 'constructor_tools:brush'}
+      - {item: 'betterpvp:item/tool/shovel', work: 'constructor_tools:shovel'}
   resident:
     skin: settler_wanderer
   # The Steward who runs the Great Hall. Not a settler, but looks like one.

@@ -57,6 +57,9 @@ final class StructureView {
     private @Nullable RenderedBuild build;
     private @Nullable StructureProp prop;
     private @Nullable ClaimFlash flash;
+    /** The hoist towers around it while it is being built. */
+    private @Nullable List<HoistTower> hoists;
+    private int hoistedLayers;
     private @Nullable PlacedStructure structure;
     private List<StructureStorage.Slot> slots = List.of();
     private final Set<String> stocked = new HashSet<>();
@@ -88,6 +91,11 @@ final class StructureView {
         }
 
         show(target(structure, now));
+        if (isBuilding(structure) && status != StructureStatus.READY_TO_CLAIM) {
+            raiseHoists();
+        } else {
+            removeHoists();
+        }
 
         if (status == StructureStatus.READY_TO_CLAIM) {
             if (flash == null) {
@@ -120,6 +128,39 @@ final class StructureView {
         if (models != null) {
             models.forEach(SceneObject::remove);
             models = null;
+        }
+    }
+
+    private void raiseHoists() {
+        if (hoists == null) {
+            hoists = HoistSpot.around(placement).stream().map(spot -> new HoistTower(spot, scope::add)).toList();
+        } else if (hoistedLayers == build.getShown()) {
+            return;
+        }
+        hoistedLayers = build.getShown();
+        final int bottom = placement.getAnchor().getBlockY() - placement.getSchematic().getAnchorY();
+        int wallTop = placement.getAnchor().getBlockY();
+        for (int layer = 0; layer < build.getShown(); layer++) {
+            for (Schematic.PlacedBlock block : plan.layer(layer)) {
+                wallTop = Math.max(wallTop, bottom + block.getY() + 1);
+            }
+        }
+        for (HoistTower hoist : hoists) {
+            hoist.raise(wallTop);
+        }
+    }
+
+    private void removeHoists() {
+        if (hoists != null) {
+            hoists.forEach(HoistTower::remove);
+            hoists = null;
+        }
+    }
+
+    /** Keeps the loads of its hoist towers going up and down, once a second while the work goes on. */
+    void hoistLoads(long now) {
+        if (hoists != null && structure.status(now) == StructureStatus.UNDER_CONSTRUCTION) {
+            hoists.forEach(HoistTower::work);
         }
     }
 
@@ -168,6 +209,7 @@ final class StructureView {
         slots = List.of();
         stocked.clear();
         hideModels();
+        removeHoists();
         settled = false;
     }
 

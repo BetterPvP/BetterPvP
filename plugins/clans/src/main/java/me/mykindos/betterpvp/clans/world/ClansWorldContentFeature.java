@@ -17,8 +17,8 @@ import java.util.List;
 
 /**
  * What datapoints place in the worlds: Veloran, Spawn, camps, props, residents, resource nodes, ship helms,
- * clan region zones, text displays, sounds and the zones a terrain scan saved. Each registers with the world content
- * service, which loads it into every world it belongs in as that world loads.
+ * clan region zones, text displays, sounds, splashes and the zones a terrain scan saved. Each registers with the world
+ * content service, which loads it into every world it belongs in as that world loads.
  */
 public final class ClansWorldContentFeature extends BaseFeature {
 
@@ -28,10 +28,12 @@ public final class ClansWorldContentFeature extends BaseFeature {
     ClansWorldContentFeature(ClanRegionZoneContent clanZones, ClansTextDisplayContent textDisplays, Veloran veloran,
                              CampContent camps, WorldProps props, Residents residents,
                              ResourceNodeContent resourceNodes, ShipHelms shipHelms, Spawn spawn,
-                             TerrainZoneContent terrainZones, WorldSoundContent sounds) {
+                             TerrainZoneContent terrainZones, WorldSoundContent sounds,
+                             WaterSplashes splashes) {
         this.registrations = List.<Runnable>of(clanZones::register, textDisplays::register, veloran::register,
                 camps::register, props::register, residents::register, resourceNodes::register, shipHelms::register,
-                spawn::register, terrainZones::register, sounds::register);
+                spawn::register, terrainZones::register, sounds::register, splashes::register);
+        tick(splashes);
     }
 
     @Override

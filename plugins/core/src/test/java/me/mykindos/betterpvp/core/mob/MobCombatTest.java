@@ -139,7 +139,7 @@ class MobCombatTest {
     }
 
     @Test
-    @DisplayName("a wall stops a hit, but not an arrow, a fire or what the mob threw")
+    @DisplayName("a wall stops a hit, but not an arrow, a fire, what the mob threw or a hit that Golem checked for walls")
     void walls() {
         hit(boss, player);
         when(entity.hasLineOfSight(any(Player.class))).thenReturn(false);
@@ -152,6 +152,8 @@ class MobCombatTest {
         when(mob.getHit(player)).thenReturn(Optional.of(Actions.hurt(Places.here(), 3, 5)));
         assertFalse(combat.processPreCustomDamage(event));
         when(mob.getHit(player)).thenReturn(Optional.of(Actions.hurt(Places.here(), 3, 5).ofShot()));
+        assertTrue(combat.processPreCustomDamage(event));
+        when(mob.getHit(player)).thenReturn(Optional.of(Actions.hurt(Places.here(), 3, 5).walled()));
         assertTrue(combat.processPreCustomDamage(event));
 
         when(mob.getHit(player)).thenReturn(Optional.empty());

@@ -2,10 +2,14 @@ package me.mykindos.betterpvp.clans.world.camp.resource;
 
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.TextColor;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /** The resources a camp builds with. */
@@ -32,6 +36,14 @@ public enum ResourceKind {
     /** The RGB color this resource is shown in, matching its material. */
     public @NotNull TextColor color() {
         return color;
+    }
+
+    /** Each amount with its resource's name, in one line. */
+    static @NotNull Component describe(@NotNull Map<ResourceKind, Integer> amounts) {
+        final List<Component> parts = new ArrayList<>();
+        amounts.forEach((kind, amount) ->
+                parts.add(Translations.component("clans.camp.resource.amount", Component.text(amount), kind.displayName())));
+        return Component.join(JoinConfiguration.commas(true), parts);
     }
 
     public static @NotNull Optional<ResourceKind> byId(@NotNull String id) {

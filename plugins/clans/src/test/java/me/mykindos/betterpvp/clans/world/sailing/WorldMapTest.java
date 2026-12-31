@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.clans.world.ship.crew.Boarding;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.dialog.screen.ActionHandler;
 import me.mykindos.betterpvp.core.menu.dialog.screen.ActionResult;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -206,5 +208,41 @@ class WorldMapTest {
 
         assertTrue(tip(MapPlace.VELORAN).endsWith("\n5 seconds at sea"), tip(MapPlace.VELORAN));
         assertEquals("", state.get("here"));
+    }
+
+    @Test
+    void staffWithoutAShipGoStraightToAnyPlace() {
+        when(destinations.staffCourseTo(player, MapPlace.OUTER)).thenReturn(Optional.of(course));
+        when(course.displayName()).thenReturn(Component.text("Outer Isles"));
+        when(course.setAshore(List.of(player))).thenReturn(CompletableFuture.completedFuture(List.of()));
+        map.openForStaff(player, null);
+
+        assertEquals(true, state.get("watchtower"), "no clouds");
+        assertEquals("Outer Isles\nStraight there, without a ship", tip(MapPlace.OUTER));
+        assertEquals(ActionResult.Kind.CLOSE, click("sail", Map.of("place", "outer")).getKind());
+        verify(course).setAshore(List.of(player));
+        verify(boarding, never()).takeShip(any(), any(), any());
+    }
+
+    @Test
+    void staffWithAShipBoardItWhereItCanSailAndGoStraightToTheRest() {
+        when(destinations.courseTo(player, MapPlace.OUTER)).thenReturn(Optional.empty());
+        when(destinations.staffCourseTo(eq(player), any())).thenReturn(Optional.of(course));
+        when(course.displayName()).thenReturn(Component.text("Outer Isles"));
+        when(course.setAshore(List.of(player))).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("no room")));
+        map.openForStaff(player, BERTH);
+
+        click("sail", Map.of("place", "near"));
+        verify(boarding).takeShip(player, BERTH, MapPlace.NEAR);
+        verify(course, never()).setAshore(any());
+
+        click("sail", Map.of("place", "outer"));
+        harness.tick();
+        assertEquals("Travel> Taking you to Outer Isles.", said());
+        assertEquals("Travel> That destination is not available right now.", said());
+    }
+
+    private String said() {
+        return PlainTextComponentSerializer.plainText().serialize(Translations.render(player.nextComponentMessage(), player.locale()));
     }
 }

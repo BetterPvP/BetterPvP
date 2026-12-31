@@ -47,7 +47,12 @@ public class ShipDestinations {
 
     /** The course to a place, or empty when the player is there already, clouds cover it or no ship can reach it now. */
     public @NotNull Optional<ShipDestination> courseTo(@NotNull Player player, @NotNull MapPlace place) {
-        if (isClouded(player, place) || standingOn(player).filter(place::equals).isPresent()) {
+        return isClouded(player, place) ? Optional.empty() : staffCourseTo(player, place);
+    }
+
+    /** As {@link #courseTo}, clouds or not. */
+    public @NotNull Optional<ShipDestination> staffCourseTo(@NotNull Player player, @NotNull MapPlace place) {
+        if (standingOn(player).filter(place::equals).isPresent()) {
             return Optional.empty();
         }
         if (place.getTier() > 0) {

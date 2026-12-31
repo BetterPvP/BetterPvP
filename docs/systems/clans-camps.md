@@ -59,7 +59,10 @@ clan id, so the site framework works in numbers throughout.
   are marked in the published builds and read by nothing.
 - `storage/LockboxReturn` puts items saved in a Storehouse's lockbox into its chests when the camp opens, leaving out the
   resource chests. What does not fit stays saved for the next time, and drops if the Storehouse is demolished.
-- `CampContent`: `CampGrounds`, the dock, core's `BuildZones` (cuboids named `build_zone`), `StartingCamp`,
+- The ship: a camp map marks a `ship_berth`, and `ShipsFeature` moors `ship1` at every camp berth that names no
+  `structure:`. `CampNavigator` stands a navigator between the map's `ship_arrive` point and the berth, unless the map
+  places an `npc_navigator` of its own. The ship is there whatever state the Dock is in.
+- `CampContent`: `CampGrounds`, the dock, `CampNavigator`, core's `BuildZones` (cuboids named `build_zone`), `StartingCamp`,
   `StarterCrew`, core's `StructureViews`, `LockboxReturn`, core's `SettlerPresence`, the Steward and `DockArrivals`, in that order.
 
 **The world is derived, the record is not.** A camp is a `slime:` site, so with Polar installed its world is built in
@@ -84,7 +87,8 @@ Worker) and `RecruitConfig` (arrivals, the hiring board, milestones).
   - A Worker's job is running while it is on the crew and the job is neither finished nor held.
   - Permissions are `CampPermissions` per rank (`camps.yml` `permissions.settlers`). The leader may do everything and
     allies nothing. Clicking a settler opens its card.
-  - The look is `default`, overridden by the kind's, overridden by its rarity's. A
+  - The look is `default`, overridden by the kind's, overridden by its rarity's. Where `skin` is a list, a settler gets one
+    by its id, so nothing is saved, and a skin added to the list only changes the settlers who get that one. A
     look whose model is not installed falls back to `default`, and one whose skin is not wears the default skin.
 - `StarterCrew`: the first time the world opens with a standing Great Hall, the camp gets `starting-settlers` (one
   common Worker, enough to repair the Dock) and is marked.

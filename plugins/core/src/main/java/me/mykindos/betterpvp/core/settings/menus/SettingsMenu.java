@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.settings.menus.event.SettingsFetchEvent;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.description.Description;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
@@ -36,7 +35,6 @@ public class SettingsMenu extends AbstractGui implements Windowed {
                     func.accept(click);
                 }
                 category.show(click.getPlayer());
-                SoundEffect.HIGH_PITCH_PLING.play(click.getPlayer());
             }));
             index++;
         }

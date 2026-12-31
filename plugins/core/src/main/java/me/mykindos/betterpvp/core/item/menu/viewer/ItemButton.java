@@ -18,12 +18,10 @@ import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.menu.GuiRecipeViewer;
 import me.mykindos.betterpvp.core.recipe.resolver.ExactIngredientParameter;
 import me.mykindos.betterpvp.core.recipe.resolver.ExactResultParameter;
-import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.item.ClickActions;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -192,9 +190,6 @@ public class ItemButton extends ControlItem<AbstractGui> implements LoreRotation
             }
         }
 
-        for (Player viewer : getGui().findAllCurrentViewers()) {
-            new SoundEffect(Sound.ITEM_BOOK_PAGE_TURN).play(viewer);
-        }
         new GuiRecipeViewer(browsing, result, previous).show(player);
     }
 }

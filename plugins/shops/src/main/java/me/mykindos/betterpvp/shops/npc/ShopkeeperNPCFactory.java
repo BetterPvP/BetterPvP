@@ -64,7 +64,7 @@ public class ShopkeeperNPCFactory extends SceneObjectFactory {
     public NPC spawnDefault(@NotNull Location location, @NotNull String type) {
         return switch (type) {
             case "fisherman" ->
-                    spawn(new ShopkeeperFishermanNPC(this, shopManager, "Fisherman", "Gillbert", "skin_fisherman"), backingEntity(location));
+                    spawn(new ShopkeeperFishermanNPC(this, shopManager, "Fisherman", "Gillbert", "skin_dock_2_fisherman"), backingEntity(location));
             case "resource_merchant" -> {
                 List<ItemStack> items = List.of(
                         ItemStack.of(Material.DIAMOND),
@@ -73,21 +73,21 @@ public class ShopkeeperNPCFactory extends SceneObjectFactory {
                         ItemStack.of(Material.NETHERITE_INGOT),
                         ItemStack.of(Material.EMERALD)
                 );
-                yield spawn(new Shopkeeper1NPC(this, shopManager, "Resource Merchant", "Orelando", "skin_resource_merchant", items), backingEntity(location));
+                yield spawn(new Shopkeeper1NPC(this, shopManager, "Resource Merchant", "Orelando", "skin_merchant_1_gem_dealer", items), backingEntity(location));
             }
             case "blacksmith" ->
-                    spawn(new Shopkeeper2NPC(this, shopManager, "Blacksmith", "Garrick", "skin_blacksmith"), backingEntity(location));
+                    spawn(new Shopkeeper2NPC(this, shopManager, "Blacksmith", "Garrick", "skin_smith_1_blacksmith"), backingEntity(location));
             case "block_merchant" ->
-                    spawn(new Shopkeeper2NPC(this, shopManager, "Block Merchant", "Brock", "skin_block_merchant"), backingEntity(location));
+                    spawn(new Shopkeeper2NPC(this, shopManager, "Block Merchant", "Brock", "skin_merchant_2_block_seller"), backingEntity(location));
             case "farmer" ->
-                    spawn(new Shopkeeper3NPC(this, shopManager, "Farmer", "Wesley", "skin_farmer"), backingEntity(location));
+                    spawn(new Shopkeeper3NPC(this, shopManager, "Farmer", "Wesley", "skin_farmer_1_straw_hat"), backingEntity(location));
             case "lumberjack" ->
-                    spawn(new ShopkeeperSitNPC(this, shopManager, "Lumberjack", "Tim Burr", "skin_lumberjack"), backingEntity(location));
+                    spawn(new ShopkeeperSitNPC(this, shopManager, "Lumberjack", "Tim Burr", "skin_lumberjack_1_big_beard"), backingEntity(location));
             case "auctioneer" ->
-                    spawn(new AuctionHouseNPC(this, auctionManager, "Auctioneer", "Baxter", "skin_auctioneer"), backingEntity(location));
-            case "attuner" -> spawn(new AttunerNPC(plugin, this, dispatcher, runeDistributionRegistry, itemFactory, "Attuner", "Josh", "skin_attuner"), backingEntity(location));
+                    spawn(new AuctionHouseNPC(this, auctionManager, "Auctioneer", "Baxter", "skin_merchant_3_auctioneer"), backingEntity(location));
+            case "attuner" -> spawn(new AttunerNPC(plugin, this, dispatcher, runeDistributionRegistry, itemFactory, "Attuner", "Josh", "skin_scholar_1_attuner"), backingEntity(location));
             case "reforger" ->
-                    spawn(new ReforgerNPC(plugin, this, dispatcher, biasRegistry, itemFactory, "Reforger", "Ragnar", "skin_reforger"), backingEntity(location));
+                    spawn(new ReforgerNPC(plugin, this, dispatcher, biasRegistry, itemFactory, "Reforger", "Ragnar", "skin_smith_5_reforger"), backingEntity(location));
             default -> throw new IllegalArgumentException("Invalid shopkeeper type: " + type);
         };
     }

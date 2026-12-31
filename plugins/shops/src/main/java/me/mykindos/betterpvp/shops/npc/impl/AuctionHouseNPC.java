@@ -7,12 +7,10 @@ import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
 import me.mykindos.betterpvp.core.utilities.model.Actor;
-import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.shops.auctionhouse.AuctionManager;
 import me.mykindos.betterpvp.shops.auctionhouse.menu.AuctionHouseMenu;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 public class AuctionHouseNPC extends ModeledNPC implements Actor {
@@ -49,8 +47,5 @@ public class AuctionHouseNPC extends ModeledNPC implements Actor {
     public void act(Player runner) {
         // Open
         new AuctionHouseMenu(auctionManager).show(runner);
-
-        // SFX
-        new SoundEffect(Sound.ENTITY_VILLAGER_YES).play(runner);
     }
 }

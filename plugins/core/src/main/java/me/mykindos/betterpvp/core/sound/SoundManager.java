@@ -124,6 +124,13 @@ public class SoundManager {
     }
 
     /**
+     * Whether a player left a category of sounds switched on
+     */
+    public boolean hears(Player player, SoundCategory category) {
+        return soundPlayer.shouldPlaySound(player, category);
+    }
+
+    /**
      * Whether a music track plays for a player, who hasn't switched music off
      */
     public boolean hearsMusic(Player player) {

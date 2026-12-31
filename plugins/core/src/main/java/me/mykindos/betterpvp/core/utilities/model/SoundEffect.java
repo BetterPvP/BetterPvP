@@ -17,6 +17,9 @@ public class SoundEffect {
     public static final SoundEffect HIGH_PITCH_PLING = new SoundEffect(org.bukkit.Sound.BLOCK_NOTE_BLOCK_PLING, 1.6F);
     public static final SoundEffect LOW_PITCH_PLING = new SoundEffect(org.bukkit.Sound.BLOCK_NOTE_BLOCK_PLING, 0.6F);
     public static final SoundEffect WRONG_ACTION = new SoundEffect(org.bukkit.Sound.ENTITY_ITEM_BREAK, 0.6F);
+    public static final SoundEffect MENU_OPEN = new SoundEffect("betterpvp", "ui.menu.open");
+    public static final SoundEffect MENU_CLOSE = new SoundEffect("betterpvp", "ui.menu.close");
+    public static final SoundEffect MENU_CLICK = new SoundEffect("betterpvp", "ui.menu.click");
 
     private final Sound sound;
 

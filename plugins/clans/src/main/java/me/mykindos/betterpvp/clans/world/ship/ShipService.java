@@ -6,6 +6,7 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.world.content.RegionContributor;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
+import me.mykindos.betterpvp.core.world.content.WorldSelector;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.datapoint.RegionTags;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
@@ -18,6 +19,10 @@ import me.mykindos.betterpvp.structure.StructureAnchor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
@@ -26,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -47,7 +53,8 @@ import java.util.Set;
  * In the dock world, {@code ship_berth} (perspective):
  * <ul>
  *   <li>{@code id:} names this mooring, so a navigator can point at it</li>
- *   <li>{@code structure:} which {@code .structure} to moor here</li>
+ *   <li>{@code structure:} which {@code .structure} to moor here. A berth without it is empty, or holds the ship
+ *       {@link #fill} gives the empty berths of its world</li>
  * </ul>
  * The marker is matched against the structure's {@code structure_anchor}, so its position and facing decide where the
  * hull sits and which way it points. Put it one block above the water and the ship floats at the depth it was built
@@ -66,7 +73,7 @@ import java.util.Set;
  */
 @Singleton
 @CustomLog
-public class ShipService implements RegionContributor {
+public class ShipService implements RegionContributor, Listener {
 
     public static final String BERTH_POINT = "ship_berth";
 
@@ -103,6 +110,9 @@ public class ShipService implements RegionContributor {
      * emptying the berth again.
      */
     private final Map<String, String> assignments = new ConcurrentHashMap<>();
+
+    /** The ship at every berth that names none, for the worlds each selector matches. */
+    private final Map<WorldSelector, String> fillers = new LinkedHashMap<>();
 
     /** What each world held before its ships were pasted, so the blocks can be handed back. */
     private final Map<String, List<Schematic.PlacedBlock>> undo = new ConcurrentHashMap<>();
@@ -170,6 +180,11 @@ public class ShipService implements RegionContributor {
      */
     public void assign(@NotNull World world, @NotNull String berthId, @NotNull String structureName) {
         assignments.put(BerthKey.of(world.getName(), berthId), structureName);
+    }
+
+    /** Moors {@code structureName} at every berth that names no ship, in each of these worlds as it loads. */
+    public void fill(@NotNull WorldSelector worlds, @NotNull String structureName) {
+        fillers.put(worlds, structureName);
     }
 
     /**
@@ -242,6 +257,13 @@ public class ShipService implements RegionContributor {
         berthsByWorld.remove(worldName);
     }
 
+    /** Takes a world's ships out before it is saved and closed, and forgets them. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onUnload(@NotNull WorldUnloadEvent event) {
+        restore(event.getWorld());
+        clearAssignments(event.getWorld().getName());
+    }
+
     private void cancelExpiry(@NotNull String key) {
         final BukkitTask pending = expiries.remove(key);
         if (pending != null) {
@@ -306,7 +328,7 @@ public class ShipService implements RegionContributor {
 
         final Location anchor = marker.getLocation();
 
-        // No structure named, and none assigned: an empty mooring. The open sea is exactly this - somewhere a ship can
+        // No structure named, assigned or filled in: an empty mooring. The open sea is exactly this - somewhere a ship can
         // be put later, rather than somewhere a particular ship lives.
         final String structureName = vesselFor(world, id, tags);
         if (structureName.isEmpty()) {
@@ -347,7 +369,8 @@ public class ShipService implements RegionContributor {
 
 
     /**
-     * Which vessel belongs at this berth: the one the map names, or the one assigned at runtime.
+     * Which vessel belongs at this berth: the one the map names, the one assigned at runtime, or the one that fills the
+     * empty berths of this world.
      * <p>
      * The map wins, so a dock's ship cannot be swapped out from under it; only a berth left deliberately empty is
      * fillable. A disabled berth resolves to nothing at all, which the rest of the system already understands as an
@@ -362,7 +385,12 @@ public class ShipService implements RegionContributor {
         if (!authored.isEmpty()) {
             return authored;
         }
-        return assignments.getOrDefault(BerthKey.of(world.getName(), id), "");
+        final String assigned = assignments.get(BerthKey.of(world.getName(), id));
+        if (assigned != null) {
+            return assigned;
+        }
+        return fillers.entrySet().stream().filter(filler -> filler.getKey().matches(world))
+                .map(Map.Entry::getValue).findFirst().orElse("");
     }
 
     /**

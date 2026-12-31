@@ -347,8 +347,12 @@ public class GuiScreens implements Listener {
             }
             inputs.asMap().forEach(frame.state::set);
             frame.state.set("error", null);
-            playSound(player, frame.screen, "click");
-            apply(player, frame, run(player, frame, action, scope));
+            final ActionResult result = run(player, frame, action, scope);
+            apply(player, frame, result);
+            // An error and a menu that opened or closed have a sound of their own
+            if (result.getKind() != ActionResult.Kind.ERROR && stacks.get(player.getUniqueId()) == stack) {
+                playSound(player, frame.screen, "click");
+            }
         };
     }
 
@@ -423,7 +427,6 @@ public class GuiScreens implements Listener {
                     throw new IllegalStateException(frame.screen.key() + " opens " + key + ", which is not loaded");
                 }
                 stack.push(frame(forPlayer(next, player), result.getState(), frame.bindings));
-                playSound(player, next, "open");
                 render(player);
             }
             case BACK -> {

@@ -215,6 +215,9 @@ public class SettlerPresence implements Listener {
         model.setSize((float) look.getSize());
         model.setHitboxSize((float) (1.5 / look.getSize()));
         model.setHurtColour(null);
+        if (look.getSkin() != null) {
+            npc.speakAs(look.getSkin());
+        }
         if (look.getSkin() != null && !model.setSkin(look.getSkin())) {
             warnOnce("Settler skin '" + look.getSkin() + "' is not installed, so settlers using it keep their model's own");
         }

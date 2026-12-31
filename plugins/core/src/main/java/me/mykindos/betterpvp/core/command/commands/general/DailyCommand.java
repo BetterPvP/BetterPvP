@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import me.mykindos.betterpvp.core.utilities.model.SoundTakes;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.ledger.LedgerAccounts;
@@ -55,6 +56,7 @@ public class DailyCommand extends Command {
 
             ledger.move(LedgerParty.system(LedgerAccounts.DAILY), LedgerParty.of(gamer), coins, "daily").thenAccept(receipt -> {
                 if (receipt.isPosted()) {
+                    SoundTakes.COINS.play(player);
                     UtilMessage.message(player, COMMAND_PREFIX, "core.command.daily.claimed",
                             Component.text(UtilFormat.formatNumber(coins)).color(NamedTextColor.GREEN));
                 } else {

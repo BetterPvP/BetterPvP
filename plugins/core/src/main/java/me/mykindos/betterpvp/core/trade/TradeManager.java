@@ -258,7 +258,7 @@ public class TradeManager {
 
     public void accept(@NotNull TradeSession session, @NotNull UUID player) {
         session.accept(player);
-        forEachOnline(session, participant -> new SoundEffect(Sound.UI_BUTTON_CLICK, 1.2f, 1.0f).play(participant));
+        forEachOnline(session, SoundEffect.MENU_CLICK::play);
     }
 
     /**

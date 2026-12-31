@@ -82,7 +82,7 @@ public class CampContent {
     }
 
     private @NotNull List<WorldContent> content() {
-        return List.of(grounds, new Dock(clientManager, navigators, false), buildZones, startingCamp, starterCrew,
-                structures, lockboxReturn, settlers, steward, arrivals);
+        return List.of(grounds, new Dock(clientManager, navigators, false), new CampNavigator(navigators), buildZones,
+                startingCamp, starterCrew, structures, lockboxReturn, settlers, steward, arrivals);
     }
 }

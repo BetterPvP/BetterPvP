@@ -5,13 +5,11 @@ import me.mykindos.betterpvp.core.inventory.gui.Gui;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Windowed;
-import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -27,7 +25,6 @@ public class BackButton extends FlashingButton<Gui> {
     @Nullable
     @Setter
     private Runnable onBack;
-    protected SoundEffect soundEffect = new SoundEffect(Sound.BLOCK_NOTE_BLOCK_BASS, 1.4f, 0.6f);
 
     public BackButton(@Nullable Windowed previousMenu, @Nullable Key itemModel, @Nullable Runnable onBack) {
         this.previousMenu = previousMenu;
@@ -73,10 +70,6 @@ public class BackButton extends FlashingButton<Gui> {
         previousMenu.show(player);
         if (onBack != null) {
             onBack.run();
-        }
-
-        if (soundEffect != null) {
-            soundEffect.play(player);
         }
     }
 }

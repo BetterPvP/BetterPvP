@@ -23,13 +23,18 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import net.kyori.adventure.sound.Sound;
+import org.mockito.ArgumentCaptor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @DisplayName("GuiScreens")
@@ -249,6 +254,38 @@ class GuiScreensTest {
         sessionsClick("Return");
         assertNull(screens.state(player).get("from"));
         assertTrue(bodyShows("Go"));
+    }
+
+    @Test
+    @DisplayName("each click makes one sound: opening, closing and an error have their own, everything else is a click")
+    void oneSoundEach() {
+        final ScreenDefinition screen = ScreenDefinition.builder().namespace("golden").id("sounds").canvasWidth(200).canvasHeight(80)
+                .element(Node.Text.builder().text(TextSpec.of("Set")).onClick(new ActionSpec.Set(Map.of("a", "b"))).build())
+                .element(Node.Text.builder().text(TextSpec.of("Fail")).y(20).onClick(new ActionSpec.Call("fail", Map.of())).build())
+                .element(Node.Text.builder().text(TextSpec.of("Next")).y(40).onClick(new ActionSpec.Open("sounds", Map.of())).build())
+                .element(Node.Text.builder().text(TextSpec.of("Close")).y(60).onClick(new ActionSpec.Close()).build())
+                .build();
+        screens.register(screen);
+
+        screens.open(player, "golden:sounds", Map.of(), Map.of("fail", context -> ActionResult.error("core.dialog.test.name")));
+        assertSounds("betterpvp:ui.menu.open");
+        sessionsClick("Set");
+        assertSounds("betterpvp:ui.menu.click");
+        sessionsClick("Fail");
+        assertSounds("minecraft:block.note_block.bass");
+        sessionsClick("Next");
+        assertSounds("betterpvp:ui.menu.click");
+        sessionsClick("Close");
+        assertSounds("betterpvp:ui.menu.close");
+    }
+
+    private void assertSounds(String... expected) {
+        scheduled.forEach(Runnable::run);
+        scheduled.clear();
+        final ArgumentCaptor<Sound> played = ArgumentCaptor.forClass(Sound.class);
+        verify(player, times(expected.length)).playSound(played.capture());
+        assertEquals(List.of(expected), played.getAllValues().stream().map(sound -> sound.name().asString()).toList());
+        clearInvocations(player);
     }
 
     private void sessionsClick(String label) {

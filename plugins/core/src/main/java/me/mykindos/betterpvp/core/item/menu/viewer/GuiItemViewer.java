@@ -129,12 +129,6 @@ public class GuiItemViewer extends AbstractPagedGui<GuiItemViewer.CachedEntry> i
             return Menu.INVISIBLE_BACKGROUND_ITEM;
         }));
 
-        addPageChangeHandler((previousPage, nextPage) -> {
-            for (Player player : findAllCurrentViewers()) {
-                new SoundEffect(Sound.ITEM_BOOK_PAGE_TURN).play(player);
-            }
-        });
-
         this.itemFactory = browsing.getItemFactory();
         refresh();
     }

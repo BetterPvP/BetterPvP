@@ -49,7 +49,7 @@ public class NavigatorNPC extends ModeledNPC implements Actor {
     @Override
     protected void onInit() {
         super.onInit();
-        this.model = wear("scene_market_1", "skin_navigator");
+        this.model = wear("scene_market_1", "skin_dock_1_navigator");
         this.model.setHitboxSize(1.5f);
         this.model.setAct(Act.IDLE, Clips.loop("vendor_stand_2", 0));
 

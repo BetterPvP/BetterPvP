@@ -56,18 +56,60 @@ starting-settlers:
 # How settlers look. 'default' is used for anything a kind does not set, and for any model or skin that is not
 # installed yet, so settlers show up before their own models exist. A kind ('worker' or 'resident') overrides it, and
 # its 'rarities' section overrides that again for one rarity.
-# model: the model. skin: a model whose bones replace the model's. idle, walk and work: animations,
+# model: the model. skin: a model whose bones replace the model's, or a list of them. From a list each settler gets one by
+# its id and keeps it, and a skin added to the list only changes the settlers who get that one. idle, walk and work: animations,
 # where work plays while the settler stands at its workplace. A clip of another model is 'model:clip'. size: how large it is shown.
 looks:
   default: {model: scene_market_1, skin: skin_farmer, idle: vendor_stand_2, walk: customer_2_walk, work: vendor_table_1, size: 1.0}
   worker:
-    skin: settler_builder
+    skin:
+      - skin_builder_1_old_mason
+      - skin_builder_2_carpenter
+      - skin_builder_3_thatcher
+      - skin_builder_4_stone_hauler
+      - skin_builder_5_master_builder
+      - skin_builder_6_roofer
+      - skin_builder_7_plasterer
     work: 'scene_blacksmith_1:idle'
+  # People on the maps who name no skin of their own get one of these too.
   resident:
-    skin: settler_wanderer
-  # The Steward who runs the Great Hall. Not a settler, but looks like one.
+    skin:
+      - skin_dock_3_net_mender
+      - skin_dock_4_deckhand
+      - skin_dock_5_ferryman
+      - skin_dock_6_fishwife
+      - skin_farmer_2_harvest_hand
+      - skin_farmer_3_shepherd
+      - skin_farmer_4_orchard_keeper
+      - skin_farmer_5_ploughman
+      - skin_farmer_6_miller
+      - skin_farmer_7_dairymaid
+      - skin_lumberjack_2_forester
+      - skin_lumberjack_3_old_woodcutter
+      - skin_lumberjack_4_sawyer
+      - skin_merchant_4_spice_trader
+      - skin_merchant_5_cloth_seller
+      - skin_scholar_2_librarian
+      - skin_scholar_3_chronicler
+      - skin_smith_2_smith_with_a_braid
+      - skin_smith_3_old_armourer
+      - skin_smith_4_apprentice
+      - skin_townsfolk_1_wanderer
+      - skin_townsfolk_2_grandmother
+      - skin_townsfolk_3_baker
+      - skin_townsfolk_4_weaver
+      - skin_townsfolk_5_minstrel
+      - skin_townsfolk_6_pilgrim_monk
+      - skin_townsfolk_7_stable_hand
+      - skin_townsfolk_8_old_soldier
+      - skin_townsfolk_9_potter
+      - skin_townsfolk_10_flower_seller
+  # The Steward who runs the Great Hall. Not a settler, but looks like one. Each camp gets one of these.
   steward:
-    skin: settler_steward
+    skin:
+      - skin_steward_1_old_steward
+      - skin_steward_2_hall_stewardess
+      - skin_steward_3_young_clerk
 
 # The portrait menus draw for each skin above, a file in textures/entity/portrait of the resource pack. A skin not listed
 # here needs a portrait of its own name.

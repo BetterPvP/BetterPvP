@@ -7,6 +7,7 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
+import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
 import me.mykindos.betterpvp.core.models.Clips;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
@@ -58,7 +59,8 @@ import java.util.Map;
  * <h3>Data points</h3>
  * <ul>
  *   <li>{@code npc_resident} (perspective) - one villager. {@code id:} names it (only needed if it
- *       has wares), {@code skin:} picks the model its skin comes from, {@code name:}/{@code role:} the nameplate,
+ *       has wares), {@code skin:} picks the model its skin comes from (without it, one of the
+ *       townsfolk by where it stands), {@code name:}/{@code role:} the nameplate,
  *       {@code route:} makes it walk, and {@code speed:}/{@code mode:}/{@code dwell:}/{@code nav:}
  *       tune that. {@code interact:} names something for right-clicking to open - {@code interact:trade}
  *       makes this resident a broker.</li>
@@ -79,7 +81,6 @@ public class Residents implements WorldContent {
     static final String DISPLAY_POINT = "npc_display";
 
     private static final String DEFAULT_MODEL = "scene_market_1";
-    private static final String DEFAULT_SKIN = "skin_farmer";
     private static final String DEFAULT_IDLE = "vendor_stand_2";
     private static final String DEFAULT_WALK = "walk";
     private static final String DEFAULT_INTERACT = "vendor_stand_2_interact";
@@ -92,13 +93,15 @@ public class Residents implements WorldContent {
     private final WorldContentService contentService;
     private final Clans clans;
     private final ScriptEffects scriptEffects;
+    private final SettlerConfig settlerConfig;
 
 
     @Inject
     Residents(@NotNull ClansSceneObjectFactory objectFactory,
               @NotNull SceneInteractionRegistry sceneInteractions,
               @NotNull WorldContentService contentService, @NotNull Clans clans,
-              @NotNull ScriptEffects scriptEffects) {
+              @NotNull ScriptEffects scriptEffects, @NotNull SettlerConfig settlerConfig) {
+        this.settlerConfig = settlerConfig;
         this.scriptEffects = scriptEffects;
         this.objectFactory = objectFactory;
         this.sceneInteractions = sceneInteractions;
@@ -149,7 +152,7 @@ public class Residents implements WorldContent {
 
         final String id = tags.getString("id", "");
         final String modelId = tags.getString("model", DEFAULT_MODEL);
-        final String skinId = tags.getString("skin", DEFAULT_SKIN);
+        final String skinId = skin(tags, home);
         final String idleAnimation = tags.getString("idle", DEFAULT_IDLE);
         final String walkAnimation = tags.getString("walk", DEFAULT_WALK);
         final String displayName = tags.getString("name", "Villager");
@@ -199,6 +202,12 @@ public class Residents implements WorldContent {
         // route from the top, which for ambient townsfolk simply reads as going back to work.
         final Location anchor = route == null ? home : route.getFirst().getLocation();
         return new SceneSpawn(npc, anchor, objectFactory::backingEntity);
+    }
+
+    /** The skin a resident names, or one of the resident skins in settlers.yml, the same in every copy of a world. */
+    @NotNull String skin(@NotNull RegionTags tags, @NotNull Location home) {
+        final String place = home.getBlockX() + "," + home.getBlockY() + "," + home.getBlockZ();
+        return tags.getString("skin", settlerConfig.look("resident", place).getSkin());
     }
 
     private WaypointPatrolBehavior patrol(@NotNull ModeledNPC npc, @NotNull List<Waypoint> route,

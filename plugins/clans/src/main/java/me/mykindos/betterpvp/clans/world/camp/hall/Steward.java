@@ -141,7 +141,7 @@ public class Steward implements Listener {
             return;
         }
         final ModeledNPC npc = new ModeledNPC(factory);
-        npc.addDecorator(object -> dress(npc));
+        npc.addDecorator(object -> dress(npc, key));
         npc.setInteractionHandler(player -> menus.openHub(player, key));
         placed.scope.add(new SceneSpawn(npc, wanted, factory::backingEntity));
         placed.npc = npc;
@@ -161,8 +161,8 @@ public class Steward implements Listener {
                 .findFirst();
     }
 
-    private void dress(@NotNull ModeledNPC npc) {
-        models.dress(npc, config.look(LOOK),
+    private void dress(@NotNull ModeledNPC npc, @NotNull SiteKey key) {
+        models.dress(npc, config.look(LOOK, String.valueOf(key.getOwnerId())),
                 Translations.component("clans.camp.hall.steward").color(NamedTextColor.GOLD),
                 Translations.component("clans.camp.hall.steward_role").color(NamedTextColor.YELLOW));
     }

@@ -24,6 +24,9 @@ public class PlayerList {
     // Use a lock to synchronize access to the components PriorityQueue
     private final Object lock = new Object();
 
+    /** The last header and footer sent, their language and the entity id, which is new each time a player joins. */
+    private List<Object> sent;
+
     public List<DisplayObject<Component>> getHeader() {
         synchronized (lock) {
             return headers;
@@ -72,13 +75,16 @@ public class PlayerList {
             footer = getComponent(PlayerListType.FOOTER, gamer);
         }
 
-        // Send the tab list to the player, resolving any translatable header/footer into the player's locale.
+        // Send the tab list to the player if it changed, resolving any translatable header/footer into their locale.
         final Player player = Bukkit.getPlayer(UUID.fromString(gamer.getUuid()));
         if (player != null) {
             final Locale locale = player.locale();
-            player.sendPlayerListHeaderAndFooter(
-                    header == null ? EMPTY : Translations.render(header, locale),
-                    footer == null ? EMPTY : Translations.render(footer, locale));
+            final List<Object> next = List.of(header, footer, locale, player.getEntityId());
+            if (next.equals(sent)) {
+                return;
+            }
+            sent = next;
+            player.sendPlayerListHeaderAndFooter(Translations.render(header, locale), Translations.render(footer, locale));
         }
     }
 
@@ -108,7 +114,7 @@ public class PlayerList {
                 }
             } while (iterator.hasNext());
 
-            return advComponent;
+            return advComponent == null ? EMPTY : advComponent;
         }
     }
 

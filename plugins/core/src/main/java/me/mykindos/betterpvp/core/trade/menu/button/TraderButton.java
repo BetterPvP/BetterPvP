@@ -8,14 +8,12 @@ import me.mykindos.betterpvp.core.inventory.item.impl.AbstractItem;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.trade.TradeManager;
 import me.mykindos.betterpvp.core.trade.menu.TradeWaitingMenu;
-import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.item.ClickActions;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -61,7 +59,6 @@ public class TraderButton extends AbstractItem {
         }
 
         tradeManager.request(viewer, trader);
-        new SoundEffect(Sound.UI_BUTTON_CLICK, 1.2f, 1.0f).play(player);
         new TradeWaitingMenu(plugin, tradeManager, viewer, trader).show(viewer);
     }
 }

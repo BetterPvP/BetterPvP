@@ -8,6 +8,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
+import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 
 /**
  * Scrolls in a {@link AbstractScrollGui}
@@ -29,7 +30,9 @@ public abstract class ScrollItem extends ControlItem<ScrollGui<?>> {
     @Override
     public void handleClick(@NotNull ClickType clickType, @NotNull Player player, @NotNull InventoryClickEvent event) {
         if (scroll.containsKey(clickType)) {
+            final int line = getGui().getCurrentLine();
             getGui().scroll(scroll.get(clickType));
+            if (line != getGui().getCurrentLine()) SoundEffect.MENU_CLICK.play(player);
         }
     }
     

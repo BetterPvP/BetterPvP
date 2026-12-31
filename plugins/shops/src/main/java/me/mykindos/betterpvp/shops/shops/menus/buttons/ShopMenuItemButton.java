@@ -11,7 +11,7 @@ import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.controlitem.ControlItem;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
+import me.mykindos.betterpvp.core.utilities.model.SoundTakes;
 import me.mykindos.betterpvp.core.utilities.model.item.ClickActions;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import me.mykindos.betterpvp.shops.shops.menus.ShopItemMenu;
@@ -83,8 +83,7 @@ public class ShopMenuItemButton extends ControlItem<ShopMenu> {
         UtilServer.callEvent(buyEvent);
 
         if (!buyEvent.isCancelled()) {
-            new SoundEffect("betterpvp", "ui.shop.buy").play(player);
-            new SoundEffect("betterpvp", "game.domination.gem_pickup", 2, 0.05f).play(player);
+            SoundTakes.COINS.play(player);
         }
     }
 
@@ -97,8 +96,7 @@ public class ShopMenuItemButton extends ControlItem<ShopMenu> {
         UtilServer.callEvent(sellEvent);
 
         if (!sellEvent.isCancelled()) {
-            new SoundEffect("betterpvp", "ui.shop.sell").play(player);
-            new SoundEffect("betterpvp", "game.domination.gem_pickup", 2, 0.05f).play(player);
+            SoundTakes.COINS.play(player);
         }
     }
 }

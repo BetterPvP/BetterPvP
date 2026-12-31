@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import me.mykindos.betterpvp.core.utilities.model.item.banner.BannerColor;
 import me.mykindos.betterpvp.core.utilities.model.item.banner.BannerWrapper;
@@ -93,7 +92,6 @@ public class GuiSelectPattern extends AbstractGui implements Windowed {
             setItem(slot, new SimpleItem(item) {
                 @Override
                 public void handleClick(@NotNull ClickType clickType, @NotNull Player player, @NotNull InventoryClickEvent event) {
-                    SoundEffect.HIGH_PITCH_PLING.play(player);
                     new GuiSelectColor(Translations.component("core.menu.select-color.title.pattern"), dyeColor -> {
                         Pattern pattern = new Pattern(dyeColor, type);
                         callback.accept(pattern);

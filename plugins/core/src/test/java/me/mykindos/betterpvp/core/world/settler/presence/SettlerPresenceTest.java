@@ -32,6 +32,7 @@ import org.mockito.MockedStatic;
 
 import java.util.List;
 import java.util.Optional;
+import me.mykindos.betterpvp.core.scene.npc.NpcVoice;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -252,14 +253,15 @@ class SettlerPresenceTest {
     @Test
     void ac4_wearsTheLooksSkin() {
         modelInstalled();
-        when(fixture.model.setSkin("skin_rare")).thenReturn(true);
-        settlers.look = new SettlerLook(MODEL, "skin_rare", "idle", "walk", "work", 1.0);
+        when(fixture.model.setSkin("skin_lumberjack")).thenReturn(true);
+        settlers.look = new SettlerLook(MODEL, "skin_lumberjack", "idle", "walk", "work", 1.0);
         final Settler settler = idle();
         install();
 
         materialize(settler);
 
-        verify(fixture.model).setSkin("skin_rare");
+        verify(fixture.model).setSkin("skin_lumberjack");
+        assertEquals(NpcVoice.LABOURER, npc(settler).getVoice());
     }
 
     @Test

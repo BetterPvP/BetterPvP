@@ -178,7 +178,6 @@ public class SkillScreens {
             }
             buildManager.saveSoon(build);
         }
-        SoundEffect.HIGH_PITCH_PLING.play(player);
         final SkillType next = context.getState().get("single", false) ? null : nextEmpty(build, slot);
         if (next != null) {
             return turnTo(context, build, next);
@@ -231,7 +230,6 @@ public class SkillScreens {
         }
         build.setName(name);
         buildManager.saveSoon(build);
-        SoundEffect.HIGH_PITCH_PLING.play(context.getPlayer());
         openBuild(context.getPlayer(), visit, build);
         return ActionResult.none();
     }

@@ -16,7 +16,6 @@ import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.Resources;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import me.mykindos.betterpvp.shops.shops.menus.buttons.SellAllSlot;
 import me.mykindos.betterpvp.shops.shops.menus.buttons.SellStagedItemsButton;
@@ -35,6 +34,7 @@ import java.util.Map;
 
 import static me.mykindos.betterpvp.core.utilities.Resources.Font.GLYPH;
 import me.mykindos.betterpvp.core.resourcepack.Glyphs;
+import me.mykindos.betterpvp.core.utilities.model.SoundTakes;
 
 public class SellAllMenu extends AbstractGui implements Windowed {
 
@@ -120,8 +120,7 @@ public class SellAllMenu extends AbstractGui implements Windowed {
         }
 
         if (success) {
-            new SoundEffect("betterpvp", "ui.shop.sell").play(player);
-            new SoundEffect("betterpvp", "game.domination.gem_pickup", 2, 0.05f).play(player);
+            SoundTakes.COINS.play(player);
         }
     }
 

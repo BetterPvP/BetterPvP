@@ -54,6 +54,7 @@ public class SettlerModels {
         model.setAct(Act.IDLE, Clips.loop(look.getIdleAnimation(), 0));
         if (look.getSkin() != null) {
             model.setSkin(look.getSkin());
+            npc.speakAs(look.getSkin());
         }
         return model;
     }

@@ -45,6 +45,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.LongSupplier;
 import java.util.stream.Stream;
+import me.mykindos.betterpvp.core.utilities.model.SoundTakes;
 
 import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -250,6 +251,9 @@ public class CampRecruitment {
             now.getArrivals().removeIf(waiting -> waiting.getSettler().getId().equals(id));
             now.getHiringBoard().removeIf(waiting -> waiting.getSettler().getId().equals(id));
             store.changed(key.getOwnerId());
+            if (price > 0) {
+                SoundTakes.COINS.play(player);
+            }
             return result;
         });
     }
@@ -294,6 +298,7 @@ public class CampRecruitment {
                 return "core.settler.not_loaded";
             }
             rollBoard(key, camp, clock.getAsLong());
+            SoundTakes.COINS.play(player);
             return null;
         });
     }

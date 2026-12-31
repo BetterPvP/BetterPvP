@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.core.sound.playback;
 
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.sound.model.SoundCategory;
 import me.mykindos.betterpvp.core.sound.model.SoundTrack;
 import me.mykindos.betterpvp.core.sound.model.SoundTrackInstance;
 
@@ -128,7 +127,7 @@ public class TrackPlaybackHandler {
             soundKey,
             track.getVolume(),
             track.getPitch(),
-            SoundCategory.MUSIC,
+            track.getCategory(),
             instance.getLocation()
         );
     }

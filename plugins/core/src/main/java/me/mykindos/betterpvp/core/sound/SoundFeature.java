@@ -12,9 +12,9 @@ public final class SoundFeature extends BaseFeature {
     private final SoundManager soundManager;
 
     @Inject
-    SoundFeature(SoundManager soundManager, SoundPropertyListener propertyListener) {
+    SoundFeature(SoundManager soundManager, SoundPropertyListener propertyListener, WorldSounds worldSounds) {
         this.soundManager = soundManager;
-        listen(propertyListener);
+        listen(propertyListener, worldSounds);
     }
 
     @Override

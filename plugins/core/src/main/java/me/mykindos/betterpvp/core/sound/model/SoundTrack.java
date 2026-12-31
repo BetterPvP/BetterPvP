@@ -28,6 +28,7 @@ public class SoundTrack {
     private final boolean shouldLoop; // if false, plays once and stops
     private final float volume;
     private final float pitch;
+    private final SoundCategory category;
     private final SoundManager soundManager;
 
     private SoundTrack(Builder builder) {
@@ -40,6 +41,7 @@ public class SoundTrack {
         this.shouldLoop = builder.shouldLoop;
         this.volume = builder.volume;
         this.pitch = builder.pitch;
+        this.category = builder.category;
         this.soundManager = builder.soundManager;
     }
 
@@ -93,6 +95,7 @@ public class SoundTrack {
         private boolean shouldLoop = true; // default: loop forever
         private float volume = 1.0f;
         private float pitch = 1.0f;
+        private SoundCategory category = SoundCategory.MUSIC;
         private SoundManager soundManager;
 
         /**
@@ -226,6 +229,17 @@ public class SoundTrack {
          */
         public Builder pitch(float pitch) {
             this.pitch = pitch;
+            return this;
+        }
+
+        /**
+         * Sets which of the player's sound settings switches the track off. Music unless set.
+         *
+         * @param category The category
+         * @return This builder
+         */
+        public Builder category(SoundCategory category) {
+            this.category = category;
             return this;
         }
 

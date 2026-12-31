@@ -23,6 +23,8 @@ Places are core sites (`core/world/site/`). This package holds the navigators' m
 - `Sailors` resolves a crew to online players and performs the teleports, including the guard that tells them apart
   from player-triggered teleports.
 - `VoyageCues` shows titles, sounds, effects and messages during a voyage. It takes players and text, never a `Voyage`.
+- `WorldSoundContent` holds the sounds of the clans worlds: the ship's in every ocean world, the water and gulls at each
+  `dock` region, and Spawn's song.
 - `Ocean` is the staging world, cloned per voyage and deleted on arrival. It is not a site. It also returns players to
   the ship if they leave it. Spawn, resource and camp servers keep a spare one ready. Dungeon and event servers have no
   dock, so voyages don't run there and `docker/server/worlds.json` gives them no ocean template.

@@ -6,6 +6,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
+import me.mykindos.betterpvp.core.sound.SoundManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.construction.ConstructionResult;
 import me.mykindos.betterpvp.core.world.construction.ConstructionService;
@@ -76,6 +77,8 @@ public class StructureViews implements Listener {
     private final ConstructionPropFactory propFactory;
     @Getter(AccessLevel.PACKAGE)
     private final GhostShell shell = GhostShell.standard();
+    @Getter(AccessLevel.PACKAGE)
+    private final SoundManager sounds;
 
     private final Map<String, Loaded> worlds = new HashMap<>();
 
@@ -84,7 +87,7 @@ public class StructureViews implements Listener {
                    @NotNull StructureStatusTracker tracker, @NotNull StructureCatalogue catalogue,
                    @NotNull SiteInstances instances, @NotNull StructureShapes shapes,
                    @NotNull SchematicRenderer renderer, @NotNull SceneObjectRegistry registry,
-                   @NotNull ConstructionPropFactory propFactory) {
+                   @NotNull ConstructionPropFactory propFactory, @NotNull SoundManager sounds) {
         this.service = service;
         this.sites = sites;
         this.tracker = tracker;
@@ -94,6 +97,7 @@ public class StructureViews implements Listener {
         this.renderer = renderer;
         this.registry = registry;
         this.propFactory = propFactory;
+        this.sounds = sounds;
     }
 
     /** Content showing the structures of whatever holding a world belongs to. */
@@ -118,7 +122,10 @@ public class StructureViews implements Listener {
             final World world = Bukkit.getWorld(entry.getKey());
             if (world != null) {
                 refresh(world, entry.getValue());
-                entry.getValue().views.values().forEach(StructureView::blink);
+                entry.getValue().views.values().forEach(view -> {
+                    view.blink();
+                    view.soundWork(tracker.now());
+                });
             }
         }
     }

@@ -1,6 +1,9 @@
 package me.mykindos.betterpvp.core.world.construction.view;
 
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
+import me.mykindos.betterpvp.core.sound.SoundManager;
+import me.mykindos.betterpvp.core.sound.model.SoundCategory;
+import me.mykindos.betterpvp.core.sound.model.SoundDefinition;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.world.construction.ComponentKeys;
 import me.mykindos.betterpvp.core.world.construction.ConstructionResult;
@@ -100,6 +103,7 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -126,6 +130,7 @@ class StructureViewsTest {
     private final Player player = mock(Player.class);
     private final SceneObjectRegistry registry = mock(SceneObjectRegistry.class);
     private final SiteInstances instances = mock(SiteInstances.class);
+    private final SoundManager sounds = mock(SoundManager.class);
     private final List<SceneSpawn> spawns = new ArrayList<>();
     private final List<Interaction> hitboxParts = new ArrayList<>();
     private final Map<UUID, RenderedBuild> builds = new HashMap<>();
@@ -192,7 +197,7 @@ class StructureViewsTest {
         doAnswer(invocation -> spawns.add(invocation.getArgument(0))).when(scope).add(any(SceneSpawn.class));
 
         views = new StructureViews(service, sites, tracker, catalogue, instances, shapes, renderer,
-                registry, mock(ConstructionPropFactory.class));
+                registry, mock(ConstructionPropFactory.class), sounds);
     }
 
     @AfterEach
@@ -252,6 +257,40 @@ class StructureViewsTest {
         load();
 
         assertEquals(point, spawns.getFirst().getAnchor());
+    }
+
+    @Test
+    void workIsHeardAtTheMiddleOfABuildEveryFewSecondsWhileItGoesOn() {
+        final PlacedStructure hall = building("hall");
+        load();
+
+        views.tick();
+        now.addAndGet(1_000);
+        views.tick();
+        verifyWorkSounds(1);
+
+        now.addAndGet(4_000);
+        views.tick();
+        verifyWorkSounds(2);
+
+        hall.getJob().hold("siege", now.get());
+        now.addAndGet(5_000);
+        views.tick();
+        verifyWorkSounds(2);
+    }
+
+    @Test
+    void aBuildWaitingToBeClaimedMakesNoWorkSounds() {
+        building("hall");
+        now.addAndGet(10 * MINUTE);
+        load();
+        views.tick();
+        verifyWorkSounds(0);
+    }
+
+    private void verifyWorkSounds(int count) {
+        verify(sounds, times(count)).playAt(eq(new Location(world, 104.5, 66.5, 100.5)), any(SoundDefinition.class),
+                eq(SoundCategory.AMBIENT));
     }
 
     @Test

@@ -55,7 +55,7 @@ public class SoundPlayer {
                     if (location != null) {
                         player.playSound(sound, location.getX(), location.getY(), location.getZ());
                     } else {
-                        player.playSound(sound);
+                        player.playSound(sound, Sound.Emitter.self());
                     }
                 }
             }
@@ -80,7 +80,7 @@ public class SoundPlayer {
                     if (location != null) {
                         player.playSound(sound, location.getX(), location.getY(), location.getZ());
                     } else {
-                        player.playSound(sound);
+                        player.playSound(sound, Sound.Emitter.self());
                     }
                 }
             }
@@ -100,7 +100,7 @@ public class SoundPlayer {
     /**
      * Checks if a sound should be played for a player based on their preferences
      */
-    private boolean shouldPlaySound(Player player, SoundCategory category) {
+    public boolean shouldPlaySound(Player player, SoundCategory category) {
         Client client = clientManager.search().online(player);
 
         ClientProperty property = switch (category) {

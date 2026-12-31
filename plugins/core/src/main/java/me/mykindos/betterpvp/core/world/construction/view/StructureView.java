@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.core.world.construction.view;
 
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scene.SceneObject;
+import me.mykindos.betterpvp.core.sound.model.SoundCategory;
+import me.mykindos.betterpvp.core.sound.model.SoundDefinition;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.world.construction.Job;
 import me.mykindos.betterpvp.core.world.construction.JobKind;
@@ -31,6 +33,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * One structure as it appears in the world, kept in step with its status.
@@ -40,6 +43,9 @@ import java.util.Set;
  * one up.
  */
 final class StructureView {
+
+    /** Heard 32 blocks from the middle of the build, past the walls of the biggest ones. */
+    private static final float WORK_VOLUME = 2;
 
     private final StructureViews views;
     private final World world;
@@ -57,6 +63,7 @@ final class StructureView {
     /** The models that builders placed on it. Only a finished build has them. */
     private @Nullable List<SceneObject> models;
     private boolean settled;
+    private long nextWorkSound;
 
     StructureView(@NotNull StructureViews views, @NotNull World world, @NotNull WorldContentScope scope) {
         this.views = views;
@@ -120,6 +127,19 @@ final class StructureView {
         if (flash != null) {
             flash.blink();
         }
+    }
+
+    /** Lets whoever is near hear the work on it, every two to four seconds while it goes on. */
+    void soundWork(long now) {
+        if (structure == null || placement == null || now < nextWorkSound
+                || structure.status(now) != StructureStatus.UNDER_CONSTRUCTION) {
+            return;
+        }
+        nextWorkSound = now + ThreadLocalRandom.current().nextLong(2_000, 4_001);
+        final BoundingBox bounds = placement.blockBounds();
+        final double pitch = ThreadLocalRandom.current().nextDouble(0.92, 1.08);
+        views.getSounds().playAt(bounds.getCenter().toLocation(world),
+                new SoundDefinition("betterpvp:construction.work", WORK_VOLUME, (float) pitch), SoundCategory.AMBIENT);
     }
 
     /** Takes the structure out of the world entirely, blocks included. Its containers are written down first. */

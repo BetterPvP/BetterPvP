@@ -31,3 +31,6 @@ update it in the same pull request when the code changes. `AGENTS.md` covers the
 - A gamer's `BossBarOverlay` and `BossBarQueue` are cleared on quit, but the `Gamer` can outlive a quick rejoin. Re-add
   per-player overlays on `ClientJoinEvent`, not `AsyncClientLoadEvent`, and reuse one `DisplayObject` per feature
   (remove, then add) so a double join still leaves one.
+- `WorldSounds.add` starts sounds for each player who enters a world. The client drops every sound on a world change, so
+  it starts them again there. An ambience loop's file runs a second longer than the loop, fading in and out over
+  that second.

@@ -276,9 +276,7 @@ class SoundSystemTest {
 
         @BeforeEach
         void player() {
-            final Core core = mock(Core.class);
-            when(core.isEnabled()).thenReturn(true);
-            when(core.getName()).thenReturn("Core");
+            final Core core = coreStub();
             when(clients.search().online(listener)).thenReturn(client);
             when(client.getProperty(any(ClientProperty.class))).thenReturn(Optional.empty());
             real = new SoundPlayer(core, clients);
@@ -299,6 +297,23 @@ class SoundSystemTest {
             assertEquals(2, listener.getHeardSounds().size());
             assertEquals("bpvp:song", listener.getHeardSounds().get(0).getSound());
             assertEquals(7, listener.getHeardSounds().get(0).getLocation().getBlockX());
+        }
+
+        @Test
+        @DisplayName("a sound played at a place reaches only players near it, further the louder it is")
+        void playsAtAPlace() {
+            final SoundManager manager = new SoundManager(coreStub(), clients);
+            final Location site = listener.getLocation().add(24, 0, 0);
+
+            manager.playAt(site, new SoundDefinition("bpvp:hammer", 1, 1), SoundCategory.AMBIENT);
+            server.getScheduler().performOneTick();
+            assertTrue(listener.getHeardSounds().isEmpty());
+
+            manager.playAt(site, new SoundDefinition("bpvp:hammer", 2, 1), SoundCategory.AMBIENT);
+            server.getScheduler().performOneTick();
+            assertEquals(1, listener.getHeardSounds().size());
+            assertEquals(site.getBlockX(), listener.getHeardSounds().getFirst().getLocation().getBlockX());
+            manager.shutdown();
         }
 
         @Test
@@ -323,10 +338,7 @@ class SoundSystemTest {
 
         @BeforeEach
         void manager() {
-            final Core core = mock(Core.class);
-            when(core.isEnabled()).thenReturn(true);
-            when(core.getName()).thenReturn("Core");
-            manager = new SoundManager(core, mock(ClientManager.class, RETURNS_DEEP_STUBS));
+            manager = new SoundManager(coreStub(), mock(ClientManager.class, RETURNS_DEEP_STUBS));
         }
 
         @AfterEach
@@ -360,6 +372,7 @@ class SoundSystemTest {
             manager.createTrack().introSound("bpvp:intro", 60).loopSound("bpvp:loop", 60)
                     .finaleSound("bpvp:finale", 60).build().play(hearer);
             manager.createTrack().loopSound("bpvp:quiet", 60).build().play(hearer);
+            manager.createTrack().loopSound("bpvp:waves", 60).category(SoundCategory.AMBIENT).build().play(hearer);
             manager.createAmbientPool().addSound("bpvp:wind").addSound("bpvp:birds").interval(60, 60).build()
                     .start(hearer);
 
@@ -373,8 +386,15 @@ class SoundSystemTest {
             manager.stopSoundsForPlayer(listener, SoundCategory.MUSIC);
             manager.stopSoundsForPlayer(listener, SoundCategory.AMBIENT);
             server.getScheduler().performOneTick();
-            assertEquals(List.of("bpvp:wind", "bpvp:birds"), hearer.stopped);
+            assertEquals(List.of("bpvp:waves", "bpvp:wind", "bpvp:birds"), hearer.stopped);
         }
+    }
+
+    private static Core coreStub() {
+        final Core core = mock(Core.class);
+        when(core.isEnabled()).thenReturn(true);
+        when(core.getName()).thenReturn("Core");
+        return core;
     }
 
     /** A player who remembers which sounds they were told to stop. */

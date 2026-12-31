@@ -94,6 +94,7 @@ import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 import me.mykindos.betterpvp.core.sound.SoundManager;
+import me.mykindos.betterpvp.core.sound.WorldSounds;
 import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.supplycrate.item.CarePackageItem;
@@ -412,6 +413,8 @@ public interface CoreServices {
     WorldHandler worldHandler();
 
     WorldSites worldSites();
+
+    WorldSounds worldSounds();
 
     ZoneManager zoneManager();
 

@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.core.sound.model.SoundTrackInstance;
 import me.mykindos.betterpvp.core.sound.playback.AmbientPlaybackHandler;
 import me.mykindos.betterpvp.core.sound.playback.SoundPlayer;
 import me.mykindos.betterpvp.core.sound.playback.TrackPlaybackHandler;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.util.List;
@@ -33,6 +34,9 @@ import java.util.concurrent.TimeUnit;
 @Singleton
 @CustomLog
 public class SoundManager {
+
+    /** How far the client carries a sound at volume 1, in blocks. A louder one carries that many times further. */
+    private static final double HEARING_RANGE = 16;
 
     private final ScheduledExecutorService executorService;
 
@@ -95,21 +99,50 @@ public class SoundManager {
      * Called when player disables a sound category
      */
     public void stopSoundsForPlayer(Player player, SoundCategory category) {
-        if (category == SoundCategory.MUSIC) {
-            stopMusicForPlayer(player);
-        } else if (category == SoundCategory.AMBIENT) {
+        stopTracksForPlayer(player, category);
+        if (category == SoundCategory.AMBIENT) {
             stopAmbientForPlayer(player);
         }
     }
 
     /**
-     * Stops all music tracks for a player
+     * Ends everything that plays for a player, also what they hear right now
      */
-    private void stopMusicForPlayer(Player player) {
+    public void silence(Player player) {
+        stopSoundsForPlayer(player, SoundCategory.MUSIC);
+        stopSoundsForPlayer(player, SoundCategory.AMBIENT);
+        cleanupPlayer(player.getUniqueId());
+    }
+
+    /**
+     * Plays a sound once at a place, to the players near enough to hear it
+     */
+    public void playAt(Location location, SoundDefinition sound, SoundCategory category) {
+        final double range = HEARING_RANGE * Math.max(1, sound.getVolume());
+        final List<UUID> listeners = location.getNearbyPlayers(range).stream().map(Player::getUniqueId).toList();
+        soundPlayer.playSound(listeners, sound, category, location);
+    }
+
+    /**
+     * Whether a music track plays for a player, who hasn't switched music off
+     */
+    public boolean hearsMusic(Player player) {
+        return playerTracks.getOrDefault(player.getUniqueId(), List.of()).stream()
+                .anyMatch(track -> track.getTrack().getCategory() == SoundCategory.MUSIC)
+                && soundPlayer.shouldPlaySound(player, SoundCategory.MUSIC);
+    }
+
+    /**
+     * Stops all tracks of a category for a player
+     */
+    private void stopTracksForPlayer(Player player, SoundCategory category) {
         List<SoundTrackInstance> tracks = playerTracks.get(player.getUniqueId());
         if (tracks != null) {
             for (SoundTrackInstance track : tracks) {
                 SoundTrack soundTrack = track.getTrack();
+                if (soundTrack.getCategory() != category) {
+                    continue;
+                }
                 if (soundTrack.getIntroSound() != null) {
                     soundPlayer.stopSound(player, soundTrack.getIntroSound());
                 }

@@ -5,6 +5,9 @@
 #   deploy/local.sh status            one line for each server
 #   deploy/local.sh start <role>      starts a server of a role, as a player travelling there does
 #   deploy/local.sh stop <role>       stops the servers of a role
+#   deploy/local.sh push <role>       builds this checkout's plugins and starts the role's server with them
+#   deploy/local.sh swap <role>       builds and swaps changed classes into the server a push started, with no restart
+#   deploy/local.sh reset <role>      puts the role back on the plugins of its image
 #   deploy/local.sh log <role> [n]    the last n lines of its newest server that are warnings or worse, 20 by default
 #   deploy/local.sh times <role>      how long its newest server took to start: Paper and each plugin, slowest first
 #   deploy/local.sh run <role> <command>   types a command into its console
@@ -13,7 +16,7 @@
 # See deploy/README.md.
 set -euo pipefail
 cd "$(dirname "$0")"
-usage() { sed -n '3,12s/^#   //p' "$(basename "$0")" >&2; exit 1; }
+usage() { sed -n '3,15s/^#   //p' "$(basename "$0")" >&2; exit 1; }
 
 # A cluster of its own, so a box made by up.sh on the same PC is never touched
 cluster=bpvp-local
@@ -133,12 +136,17 @@ case ${1:-} in
     ;;
   status)
     k get gameservers -l betterpvp.net/role -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.status.state}{" players "}{.status.counters.players.count}{" camps "}{.status.counters.camp-slots.count}{"\n"}{end}' | grep . || echo "no server is running"
+    BPVP_BOX=local BPVP_CONTEXT=$context ./dev.sh status | grep ' with ' || true
     ;;
   start) role "${2:-}"; k scale fleet "$2" --replicas 1 ;;
   stop)
     role "${2:-}"
     k scale fleet "$2" --replicas 0 >/dev/null
     k delete gameservers -l "betterpvp.net/role=$2" --wait=false
+    ;;
+  push | swap | reset)
+    role "${2:-}"
+    BPVP_BOX=local BPVP_CONTEXT=$context ./dev.sh "$1" "$2"
     ;;
   log)
     role "${2:-}"

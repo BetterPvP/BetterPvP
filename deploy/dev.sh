@@ -4,7 +4,7 @@
 #   deploy/dev.sh swap <role>    builds and swaps the changed classes into the server a push started, with no restart
 #   deploy/dev.sh reset <role>   puts the role back on the jars of its image
 #   deploy/dev.sh status         what each role runs
-# BPVP_BOX is the box's ssh name (default: testbox). See deploy/README.md.
+# BPVP_BOX is the box's ssh name (default: testbox). deploy/local.sh sets it to local. See deploy/README.md.
 set -euo pipefail
 usage="usage: deploy/dev.sh push <role> | swap <role> | reset <role> | status"
 command=${1:?$usage}
@@ -15,11 +15,13 @@ cd "$(dirname "$0")/.."
 [[ $command == status || $role =~ ^[a-z]+$ ]] || { echo "$usage" >&2; exit 1; }
 
 work=$(mktemp -d)
-remote=$(ssh "$box" mktemp -d /tmp/bpvp-dev.XXXXXXXX)
-trap 'rm -rf "$work"; [[ -n ${handed_over:-} ]] || ssh "$box" rm -rf "$remote"' EXIT
-tar -C deploy/dev -cf - box.sh JarSync.java | ssh "$box" tar -C "$remote" -xf -
-# ssh hands its arguments to a shell on the box, so they are quoted for it
-on_box() { ssh "$box" "bash $(printf '%q ' "$remote/box.sh" "$@")"; }
+# Runs a command in a shell on the box
+on() { if [[ $box == local ]]; then bash -c "$*"; else ssh "$box" "$@"; fi; }
+remote=$(on mktemp -d /tmp/bpvp-dev.XXXXXXXX)
+trap 'rm -rf "$work"; [[ -n ${handed_over:-} ]] || on rm -rf "$remote"' EXIT
+tar -C deploy/dev -cf - box.sh JarSync.java | on tar -C "$remote" -xf -
+# The box's shell splits its arguments again, so they are quoted for it
+on_box() { on "bash $(printf '%q ' "$remote/box.sh" "$@")"; }
 
 if [[ $command == reset || $command == status ]]; then
   on_box "$command" ${role:+"$role"}
@@ -52,7 +54,7 @@ changes=$(git status --porcelain)
 [[ -z $changes ]] || label+=+changes
 echo "sending $(wc -l < "$work/changed") changed files, in: $(echo ${changed:-no plugins}) ($(( SECONDS - started ))s)"
 [[ $command == swap ]] || cp build/hotswap-agent.jar "$work/"
-tar -C "$work" -czf - --exclude=running --exclude=changed . | ssh "$box" tar -C "$remote" -xzf -
+tar -C "$work" -czf - --exclude=running --exclude=changed . | on tar -C "$remote" -xzf -
 if [[ $command == swap ]]; then
   on_box swap "$role"
   echo "done in $(( SECONDS - started ))s. A restart runs the jars of the last push again."
@@ -60,5 +62,5 @@ else
   # A push finishes or rolls back on the box even when this ends early, and removes the folder itself
   handed_over=1
   on_box push "$role" "$label"
-  echo "done in $(( SECONDS - started ))s. deploy/dev.sh reset $role goes back to the image."
+  echo "done in $(( SECONDS - started ))s. A reset of $role goes back to the image."
 fi

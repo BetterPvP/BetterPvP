@@ -57,7 +57,7 @@ platform() {
 }
 
 up() {
-  for tool in docker k3d kubectl helm tilt git; do
+  for tool in docker k3d kubectl helm tilt git jq; do
     command -v "$tool" >/dev/null || { echo "$tool is not installed" >&2; exit 1; }
   done
   docker info >/dev/null 2>&1 || { echo "Docker is not running, start Docker Desktop first" >&2; exit 1; }

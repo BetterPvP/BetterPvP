@@ -11,7 +11,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 ns=bpvp
 command=$1
 role=${2:-}
-if [[ $OSTYPE == msys ]]; then
+if [[ $OSTYPE == @(msys|cygwin) ]]; then
   # Git Bash would turn a path on the node into one of Windows, and jq ends its lines like Windows does
   here=$(cygpath -m "$here")
   export MSYS_NO_PATHCONV=1

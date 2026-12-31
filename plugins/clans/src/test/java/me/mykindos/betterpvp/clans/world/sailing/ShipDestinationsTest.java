@@ -192,6 +192,7 @@ class ShipDestinationsTest {
         assertTrue(destinations.isClouded(player, MapPlace.OUTER));
         assertFalse(destinations.isClouded(player, MapPlace.NEAR));
         assertTrue(courseTo(MapPlace.NEAR).isPresent());
+        assertTrue(destinations.staffCourseTo(player, MapPlace.FAR).isPresent());
 
         when(holding.hasBuilt(CampStructures.WATCHTOWER)).thenReturn(true);
         assertTrue(courseTo(MapPlace.FAR).isPresent());

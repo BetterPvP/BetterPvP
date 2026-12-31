@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.clans.world.sailing;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import lombok.CustomLog;
+import lombok.Value;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.ship.crew.Boarding;
@@ -16,6 +18,7 @@ import me.mykindos.betterpvp.core.menu.dialog.screen.ActionResult;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiRegistry;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.menu.dialog.screen.ScreenState;
+import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.site.TransitTiming;
 import net.kyori.adventure.text.Component;
@@ -42,6 +45,7 @@ import java.util.stream.Stream;
  * navigator's ship as captain, and a click on a captain's head puts them in that crew.
  */
 @Singleton
+@CustomLog
 public class WorldMap {
 
     private static final String PAINTED = "painted";
@@ -87,23 +91,35 @@ public class WorldMap {
 
     /** Opens the map at once, for the ship at a berth. */
     public void open(@NotNull Player player, @NotNull String berthId) {
-        show(player, berthId, NOWHERE);
+        open(player, new Access(berthId, false));
+    }
+
+    /**
+     * Opens the map for staff, with no clouds. A place the ship at {@code berthId} can't sail to, or any place when
+     * there is no ship, takes them straight there.
+     */
+    public void openForStaff(@NotNull Player player, @Nullable String berthId) {
+        open(player, new Access(berthId, true));
+    }
+
+    private void open(@NotNull Player player, @NotNull Access access) {
+        show(player, access, NOWHERE);
         final ScreenState opened = screens.state(player);
         // The clan's camp may be on another server, so its record is read again. Clouds that turn out to be gone, or
         // back, are drawn when it's here. A record that can't be read leaves them as this server last knew them.
         final boolean cleared = destinations.hasWatchtower(player);
         destinations.campOf(player).ifPresent(camp -> camps.load(camp.getOwnerId()).thenRun(() -> UtilServer.runTask(clans, () -> {
             if (screens.state(player) == opened && destinations.hasWatchtower(player) != cleared) {
-                show(player, berthId, NOWHERE);
+                show(player, access, NOWHERE);
             }
         })));
     }
 
-    private void show(@NotNull Player player, @NotNull String berthId, @NotNull String fan) {
-        screens.open(player, "clans:map_" + look(player), state(player, fan), Map.of(
-                "sail", context -> sail(context.getPlayer(), berthId, context),
-                "crew", context -> crew(context.getPlayer(), context),
-                "switch", context -> switchLook(context.getPlayer(), berthId, context)));
+    private void show(@NotNull Player player, @NotNull Access access, @NotNull String fan) {
+        screens.open(player, "clans:map_" + look(player), state(player, access, fan), Map.of(
+                "sail", context -> sail(context.getPlayer(), access, context),
+                "crew", context -> crew(context.getPlayer(), access, context),
+                "switch", context -> switchLook(context.getPlayer(), access, context)));
     }
 
     private @NotNull String look(@NotNull Player player) {
@@ -114,28 +130,51 @@ public class WorldMap {
         return clientManager.search().online(player);
     }
 
-    private @NotNull ActionResult switchLook(@NotNull Player player, @NotNull String berthId, @NotNull ActionHandler.Context context) {
+    private @NotNull ActionResult switchLook(@NotNull Player player, @NotNull Access access, @NotNull ActionHandler.Context context) {
         client(player).saveProperty(ClientProperty.NAVIGATION_MAP, look(player).equals(PAINTED) ? CHART : PAINTED);
-        show(player, berthId, fan(context));
+        show(player, access, fan(context));
         return ActionResult.none();
     }
 
-    private @NotNull ActionResult sail(@NotNull Player player, @NotNull String berthId, @NotNull ActionHandler.Context context) {
+    private @NotNull ActionResult sail(@NotNull Player player, @NotNull Access access, @NotNull ActionHandler.Context context) {
         final MapPlace place = MapPlace.byId(String.valueOf(context.arg("place")));
-        if (destinations.courseTo(player, place).isEmpty()) {
-            // The place's tooltip says why it can't be reached, and that may have changed since the map was drawn
-            return refresh(player, fan(context));
+        if (access.getBerthId() != null && destinations.courseTo(player, place).isPresent()) {
+            boarding.takeShip(player, access.getBerthId(), place);
+            return ActionResult.close();
         }
-        boarding.takeShip(player, berthId, place);
+        final Optional<ShipDestination> direct = directTo(player, access, place);
+        if (direct.isEmpty()) {
+            // The place's tooltip says why it can't be reached, and that may have changed since the map was drawn
+            return refresh(player, access, fan(context));
+        }
+        travel(player, direct.get());
         return ActionResult.close();
     }
 
+    /** Where staff go without a ship. */
+    private @NotNull Optional<ShipDestination> directTo(@NotNull Player player, @NotNull Access access, @NotNull MapPlace place) {
+        return access.isStaff() ? destinations.staffCourseTo(player, place) : Optional.empty();
+    }
+
+    private void travel(@NotNull Player player, @NotNull ShipDestination destination) {
+        // The destination's server may have to start first
+        UtilMessage.message(player, "clans.prefix.travel", "clans.map.direct.leaving", destination.displayName());
+        destination.setAshore(List.of(player)).whenComplete((left, error) -> {
+            if (error != null) {
+                log.error("Could not take {} to {}", player.getName(), destination.getSiteKey(), error).submit();
+            }
+            if (error != null || !left.isEmpty()) {
+                UtilServer.runTask(clans, () -> UtilMessage.message(player, "clans.prefix.travel", "clans.travel.unavailable"));
+            }
+        });
+    }
+
     /** Joins the crew of the head that was clicked, or opens the box of a place with several. */
-    private @NotNull ActionResult crew(@NotNull Player player, @NotNull ActionHandler.Context context) {
+    private @NotNull ActionResult crew(@NotNull Player player, @NotNull Access access, @NotNull ActionHandler.Context context) {
         final String place = String.valueOf(context.arg("place"));
         final String captain = String.valueOf(context.arg("captain"));
         if (captain.isEmpty()) {
-            return refresh(player, place);
+            return refresh(player, access, place);
         }
         // Asked again, as the crew may have left, filled up or changed its course since the map was drawn
         final Optional<WaitingCrew> waiting = boarding.crewsFor(player).stream()
@@ -143,7 +182,7 @@ public class WorldMap {
                         && crew.getCaptain().getUniqueId().toString().equals(captain))
                 .findFirst();
         if (waiting.isEmpty()) {
-            return refresh(player, fan(context));
+            return refresh(player, access, fan(context));
         }
         boarding.join(player, waiting.get());
         return ActionResult.close();
@@ -153,12 +192,12 @@ public class WorldMap {
         return String.valueOf(context.getState().get("fan"));
     }
 
-    private @NotNull ActionResult refresh(@NotNull Player player, @NotNull String fan) {
-        return ActionResult.update(state -> state(player, fan).forEach(state::set));
+    private @NotNull ActionResult refresh(@NotNull Player player, @NotNull Access access, @NotNull String fan) {
+        return ActionResult.update(state -> state(player, access, fan).forEach(state::set));
     }
 
     /** @param fan the place whose crews are shown in a box, or nowhere */
-    private @NotNull Map<String, Object> state(@NotNull Player player, @NotNull String fan) {
+    private @NotNull Map<String, Object> state(@NotNull Player player, @NotNull Access access, @NotNull String fan) {
         final Locale locale = player.locale();
         final Optional<MapPlace> here = destinations.standingOn(player);
         final Map<MapPlace, List<WaitingCrew>> crews = boarding.crewsFor(player).stream()
@@ -166,7 +205,7 @@ public class WorldMap {
         final Map<String, Object> tips = new HashMap<>();
         final Map<String, Object> pins = new HashMap<>();
         for (MapPlace place : MapPlace.values()) {
-            tips.put(place.id(), Translations.render(tip(player, place, here.orElse(null)), locale));
+            tips.put(place.id(), Translations.render(tip(player, access, place, here.orElse(null)), locale));
         }
         crews.forEach((place, waiting) -> pins.put(place.id(),
                 waiting.size() == 1 ? head(player, waiting.getFirst()) : marker(player, place, waiting)));
@@ -174,7 +213,7 @@ public class WorldMap {
         final Map<String, Object> state = new HashMap<>();
         state.put("here", here.map(MapPlace::id).orElse(NOWHERE));
         state.put("has_camp", destinations.campOf(player).isPresent());
-        state.put("watchtower", destinations.hasWatchtower(player));
+        state.put("watchtower", access.isStaff() || destinations.hasWatchtower(player));
         state.put("lettered", Stream.of(MapPlace.values())
                 .map(place -> PlainTextComponentSerializer.plainText().serialize(Translations.render(place.displayName(), locale)))
                 .allMatch(MapNameElement::covers));
@@ -192,11 +231,15 @@ public class WorldMap {
     }
 
     /** What a place says under the mouse: how the player would get there, or why they can't. */
-    private @NotNull Component tip(@NotNull Player player, @NotNull MapPlace place, @Nullable MapPlace here) {
-        final Optional<ShipDestination> course = destinations.courseTo(player, place);
+    private @NotNull Component tip(@NotNull Player player, @NotNull Access access, @NotNull MapPlace place, @Nullable MapPlace here) {
+        final Optional<ShipDestination> course = access.getBerthId() == null ? Optional.empty()
+                : destinations.courseTo(player, place);
         if (course.isPresent()) {
             return tooltip(place.displayName(), Translations.component("clans.map.own-ship"),
                     crossing(course.get().timingFrom(destinations.siteOf(player).orElse(null))));
+        }
+        if (directTo(player, access, place).isPresent()) {
+            return tooltip(place.displayName(), Translations.component("clans.map.direct"));
         }
         return tooltip(place.displayName(), Translations.component(place == here ? "clans.map.here"
                 : place == MapPlace.CAMP && destinations.campOf(player).isEmpty() ? "clans.map.camp.none"
@@ -255,5 +298,13 @@ public class WorldMap {
             tooltip.appendNewline().append(line.color(NamedTextColor.GRAY));
         }
         return tooltip.build();
+    }
+
+    /** How the map was opened. */
+    @Value
+    private static class Access {
+        /** The mooring of the ship it boards players on, or null for none. */
+        @Nullable String berthId;
+        boolean staff;
     }
 }

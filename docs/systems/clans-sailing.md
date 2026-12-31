@@ -4,7 +4,9 @@ Places are core sites (`core/world/site/`). This package holds the navigators' m
 
 - `WorldMap` is the map a navigator opens: `gui/map_painted.json` or `gui/map_chart.json`, whichever the player used last
   (the `NAVIGATION_MAP` client property, painted by default). The button beside OK switches and saves it.
-  `/navigator` (`NavigatorCommand`) opens it for staff from anywhere in a world, for the ship nearest to them.
+  `/navigator` (`NavigatorCommand`) opens it for staff from anywhere, for the ship nearest
+  to them. Its map has no clouds, and a place that no ship can take them to, for lack of a ship or under clouds, takes
+  them straight there.
 - `MapPlace` is what a player can pick: Camps, Spawn, Veloran and three tiers of resource islands. A tier is one place
   on the map, and `ShipDestinations` picks one of its islands at random, among those with room. The `tiers` of a site
   in `sites.yml` say which tiers it belongs to. Tiers 2 and 3 are under clouds until the clan has a Watchtower, which

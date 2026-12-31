@@ -12,11 +12,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static me.mykindos.betterpvp.clans.testing.Messages.told;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class NavigatorCommandTest {
@@ -44,16 +41,15 @@ class NavigatorCommandTest {
 
         command.execute(player, null);
 
-        verify(map).open(player, "near");
+        verify(map).openForStaff(player, "near");
     }
 
     @Test
-    void aWorldWithoutAShipSaysSo() {
+    void aWorldWithoutAShipStillOpensTheMap() {
         when(ships.berths(world)).thenReturn(List.of(berth("empty", 10, false)));
 
         command.execute(player, null);
 
-        assertTrue(told(player, "clans.ship.none-moored"));
-        verifyNoInteractions(map);
+        verify(map).openForStaff(player, null);
     }
 }

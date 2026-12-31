@@ -7,13 +7,15 @@ import me.mykindos.betterpvp.clans.world.ship.Berth;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
 
-/** {@code /navigator}: opens a navigator's map from anywhere in the world, for the ship nearest to the player. */
+/**
+ * {@code /navigator}: opens a navigator's map from anywhere, for the ship nearest to the player. In a world with no ship
+ * the map takes them straight to the place they pick.
+ */
 @Singleton
 public class NavigatorCommand extends Command {
 
@@ -41,7 +43,7 @@ public class NavigatorCommand extends Command {
         ships.berths(player.getWorld()).stream()
                 .filter(Berth::isCrewable)
                 .min(Comparator.comparingDouble(berth -> berth.getBoard().distanceSquared(player.getLocation())))
-                .ifPresentOrElse(berth -> worldMap.open(player, berth.getId()),
-                        () -> UtilMessage.message(player, "clans.prefix.ship", "clans.ship.none-moored"));
+                .ifPresentOrElse(berth -> worldMap.openForStaff(player, berth.getId()),
+                        () -> worldMap.openForStaff(player, null));
     }
 }

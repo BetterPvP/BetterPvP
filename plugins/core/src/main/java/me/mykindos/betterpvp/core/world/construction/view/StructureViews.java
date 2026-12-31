@@ -124,6 +124,7 @@ public class StructureViews implements Listener {
                 refresh(world, entry.getValue());
                 entry.getValue().views.values().forEach(view -> {
                     view.blink();
+                    view.hoistLoads(tracker.now());
                     view.soundWork(tracker.now());
                 });
             }

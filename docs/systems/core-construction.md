@@ -62,6 +62,8 @@ Events: `StructurePlacedEvent`, `StructureRemovedEvent`, `StructureClaimedEvent`
 - `StructureView`: one structure's blocks, label, claim flash and containers. The models that builders placed
   on it (`StructureModels`) stand once its build is finished. While it is built or moved, it plays `construction.work`
   from the middle of the build every 2 to 4 seconds, for the players near it. Package-private.
+- `HoistSpot`: works out where hoist towers fit around a build, on all four sides. Package-private.
+- `HoistTower`: one tower, its crane and the load it lifts, made of `HoistPiece` models from the pack. Package-private.
 - `StructureProp`: the label, a two-line text display that carries a hitbox while it asks for an action. Package-private.
 - `ClaimFlash`: gold glowing block displays over a structure waiting to be claimed. Package-private.
 - `ConstructionPropFactory`: the scene factory that owns structure props. They are never spawned by command. Package-private.
@@ -141,6 +143,10 @@ loaded worksite each second and syncs a `StructureView` per structure. It also s
 takes a view down on `StructureRemovedEvent`.
 
 - A Build job raises the build layer by layer with its progress. Any other job leaves every layer standing.
+- Hoist towers stand around a build from its start until its job is done, one for about every six blocks of each side
+  and at least one a side. They stay a storey ahead of the walls. A spot is left out where a block is in the way or the
+  ground drops too far. Their loads go up and down while the job runs, and hang still while it is paused. A move has no
+  towers.
 - A claimed move takes the old build down and puts the new one up.
 - The label stands on the build's `label` point, or above the roof if it has none. Line one is the name. Line two is
   what is happening and the time left, Ready, Disabled or Needs repair. A running repair shows over Disabled

@@ -195,7 +195,7 @@ The workflow needs these in the repository settings. Save each key with the team
 | `PRIVATE_DEPLOY_KEY` | secret | A read-only deploy key for BetterPvP/BetterPvP-Private |
 | `PLUGIN_STORE_BUCKET` | variable | The playtest bucket holding the plugin store |
 | `PLUGIN_STORE_AWS_ACCESS_KEY_ID`, `PLUGIN_STORE_AWS_SECRET_ACCESS_KEY` | secret | A key that can read `plugins/` in it |
-| `ASSETS_BUCKET` | variable | Optional. The build-assets bucket, to pin assets in the image |
+| `ASSETS_BUCKET` | secret | Optional. The build-assets bucket, to pin assets in the image |
 | `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | secret | Optional. Its read-only key and repository password |
 
 ```bash

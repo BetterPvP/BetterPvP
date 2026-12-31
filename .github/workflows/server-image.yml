@@ -24,6 +24,9 @@ jobs:
     name: Build and push the server image
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      # A secret, so the bucket's name stays out of the logs. A step's condition can't read secrets, only this
+      ASSETS_BUCKET: ${{ secrets.ASSETS_BUCKET }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,7 +76,7 @@ jobs:
         run: ./gradlew clansJars --console=plain
 
       - name: Install restic
-        if: vars.ASSETS_BUCKET != ''
+        if: env.ASSETS_BUCKET != ''
         run: |
           cd "$RUNNER_TEMP"
           curl -fsSLO "https://github.com/restic/restic/releases/download/v$RESTIC_VERSION/restic_${RESTIC_VERSION}_linux_amd64.bz2"
@@ -88,7 +91,6 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.PLUGIN_STORE_AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.PLUGIN_STORE_AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ vars.PLUGIN_STORE_REGION || 'us-east-2' }}
-          ASSETS_BUCKET: ${{ vars.ASSETS_BUCKET }}
           ASSETS_AWS_ACCESS_KEY_ID: ${{ secrets.ASSETS_AWS_ACCESS_KEY_ID }}
           ASSETS_AWS_SECRET_ACCESS_KEY: ${{ secrets.ASSETS_AWS_SECRET_ACCESS_KEY }}
           ASSETS_RESTIC_PASSWORD: ${{ secrets.ASSETS_RESTIC_PASSWORD }}

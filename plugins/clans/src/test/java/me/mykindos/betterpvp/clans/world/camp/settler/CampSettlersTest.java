@@ -264,14 +264,14 @@ class CampSettlersTest {
     @Test
     void ac44_aMissingModelMeansTheDefaultLookAndAMissingSkinTheDefaultSkin() {
         final Settler worker = settler(SettlerKind.WORKER);
-        final SettlerLook own = config.look(SettlerKind.WORKER, SettlerRarity.COMMON);
+        final SettlerLook own = config.look(worker);
         when(models.exists(anyString())).thenReturn(true);
         assertEquals(own, settlers.look(SITE, worker));
 
-        when(models.exists("settler_builder")).thenReturn(false);
+        when(models.exists(own.getSkin())).thenReturn(false);
         assertEquals(own.withSkin(config.defaultLook().getSkin()), settlers.look(SITE, worker), "skin missing");
 
-        when(models.exists("settler_builder")).thenReturn(true);
+        when(models.exists(own.getSkin())).thenReturn(true);
         when(models.exists("scene_market_1")).thenReturn(false);
         assertEquals(config.defaultLook(), settlers.look(SITE, worker), "model missing");
     }

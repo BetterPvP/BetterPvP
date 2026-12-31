@@ -120,7 +120,7 @@ public class CampSettlers implements SettlerSite {
     /** Its kind's look, in the default skin while its own is not installed, or the default look without its model. */
     @Override
     public @NotNull SettlerLook look(@NotNull SiteKey site, @NotNull Settler settler) {
-        final SettlerLook look = config.look(settler.getKind(), settler.getRarity());
+        final SettlerLook look = config.look(settler);
         if (!models.exists(look.getModel())) {
             return config.defaultLook();
         }

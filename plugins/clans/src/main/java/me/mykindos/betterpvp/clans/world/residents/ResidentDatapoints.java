@@ -19,7 +19,7 @@ public class ResidentDatapoints {
     public static final DatapointType NPC = DatapointType.builder().id("npc").person(true).name("NPC").group("General").icon("villager_spawn_egg")
             .shape(Shape.PERSPECTIVE).region(Residents.RESIDENT_POINT)
             .property(DatapointProperty.of("name", Kind.TEXT, "Name", "Name shown on the nameplate").require())
-            .property(DatapointProperty.of("skin", Kind.MODEL, "Skin", "Model its skin comes from. Without one it looks like a farmer"))
+            .property(DatapointProperty.of("skin", Kind.MODEL, "Skin", "Model its skin comes from. Without one it gets one of the townsfolk"))
             .property(DatapointProperty.of("interact", Kind.TEXT, "On click", "What right-clicking this NPC opens, such as trade"))
             .property(DatapointProperty.of("role", Kind.TEXT, "Role", "Role shown above the name"))
             .property(DatapointProperty.id("Names this NPC, so shown items can point at it"))

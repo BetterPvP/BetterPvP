@@ -87,7 +87,8 @@ Worker) and `RecruitConfig` (arrivals, the hiring board, milestones).
   - A Worker's job is running while it is on the crew and the job is neither finished nor held.
   - Permissions are `CampPermissions` per rank (`camps.yml` `permissions.settlers`). The leader may do everything and
     allies nothing. Clicking a settler opens its card.
-  - The look is `default`, overridden by the kind's, overridden by its rarity's. A
+  - The look is `default`, overridden by the kind's, overridden by its rarity's. Where `skin` is a list, a settler gets one
+    by its id, so nothing is saved, and a skin added to the list only changes the settlers who get that one. A
     look whose model is not installed falls back to `default`, and one whose skin is not wears the default skin.
 - `StarterCrew`: the first time the world opens with a standing Great Hall, the camp gets `starting-settlers` (one
   common Worker, enough to repair the Dock) and is marked.

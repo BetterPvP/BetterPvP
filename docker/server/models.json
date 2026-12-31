@@ -2,14 +2,14 @@
   "shared": ["builders_box", "cannon", "katana", "props/generic", "props/pirate", "supply_crates"],
   "spawn": [
     "dreadbeard", "kur", "mounts", "nocsy_cats", "nogs_menagerie", "nogs_menagerie/dogs", "npcs/librarian",
-    "scenes/blacksmiths", "scenes/guards", "scenes/market", "scenes/skins", "undeadcity", "v1enchantedforest",
+    "scenes/blacksmiths", "scenes/guards", "scenes/market", "scenes/people", "scenes/skins", "undeadcity", "v1enchantedforest",
     "wendigo", "witherton", "xiddri"
   ],
   "resource": [
     "altar", "dreadbeard", "dungeon_dweller", "kur", "mounts", "nocsy_cats", "nogs_menagerie", "nogs_menagerie/dogs",
-    "portals", "scenes/market", "scenes/skins", "undeadcity", "v1enchantedforest", "wendigo", "witherton", "xiddri"
+    "portals", "scenes/market", "scenes/people", "scenes/skins", "undeadcity", "v1enchantedforest", "wendigo", "witherton", "xiddri"
   ],
-  "camp": ["scenes/blacksmiths", "scenes/market", "scenes/skins"],
+  "camp": ["scenes/blacksmiths", "scenes/market", "scenes/people", "scenes/skins"],
   "dungeon": [
     "altar", "bandit", "defender", "devastator", "dreadbeard", "dungeon_dweller", "fallenhero_shared", "fheroesv1",
     "fheroesv4", "forgottenterrors", "fsoldier", "goblinsv2", "herobrine", "kur", "loot_chest", "mounts",

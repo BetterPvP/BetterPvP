@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
+import com.google.common.hash.Hashing;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -8,6 +9,7 @@ import lombok.Value;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
+import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerKind;
 import me.mykindos.betterpvp.core.world.settler.SettlerLook;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
@@ -15,8 +17,11 @@ import me.mykindos.betterpvp.core.world.settler.SettlerTable;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewNumbers;
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -140,34 +145,45 @@ public class SettlerConfig implements Reloadable {
 
     /** The default look. */
     public @NotNull SettlerLook defaultLook() {
-        return look(List.of("default"));
+        return look(List.of("default"), "");
+    }
+
+    /** The look of {@code settler}: the default, overridden by its kind's, overridden by that kind's for its rarity. */
+    public @NotNull SettlerLook look(@NotNull Settler settler) {
+        final String kind = settler.getKind().name().toLowerCase(Locale.ROOT);
+        return look(List.of("default", kind, kind + "." + settler.getRarity().name().toLowerCase(Locale.ROOT)),
+                settler.getId().toString());
     }
 
     /**
-     * The look for a settler of {@code kind} and {@code rarity}: the default, overridden by the kind's, overridden by
-     * that kind's for the rarity.
+     * A look named in settlers.yml, such as the Steward's, over the default.
+     *
+     * @param wearer who wears it. The same one always gets the same skin
      */
-    public @NotNull SettlerLook look(@NotNull SettlerKind kind, @NotNull SettlerRarity rarity) {
-        final String id = kind.name().toLowerCase(Locale.ROOT);
-        return look(List.of("default", id, id + "." + rarity.name().toLowerCase(Locale.ROOT)));
+    public @NotNull SettlerLook look(@NotNull String id, @NotNull String wearer) {
+        return look(List.of("default", id), wearer);
     }
 
-    /** A look named in settlers.yml, such as the Steward's, over the default. */
-    public @NotNull SettlerLook look(@NotNull String id) {
-        return look(List.of("default", id));
-    }
-
-    private @NotNull SettlerLook look(@NotNull List<String> layers) {
+    private @NotNull SettlerLook look(@NotNull List<String> layers, @NotNull String wearer) {
         final Map<String, Object> merged = new HashMap<>();
         layers.forEach(layer -> merged.putAll(looks.getOrDefault(layer, Map.of())));
         final Object size = merged.get("size");
         final Object skin = merged.get("skin");
         return new SettlerLook(String.valueOf(merged.getOrDefault("model", "scene_market_1")),
-                skin == null ? null : skin.toString(),
+                skin instanceof List<?> skins ? pick(skins, wearer) : (String) skin,
                 String.valueOf(merged.getOrDefault("idle", "idle")),
                 String.valueOf(merged.getOrDefault("walk", "walk")),
                 String.valueOf(merged.getOrDefault("work", "idle")),
                 size instanceof Number number ? number.doubleValue() : 1.0);
+    }
+
+    /** Each skin draws a number for the wearer and the highest wins, so a new skin only takes over those it wins. */
+    private static @Nullable String pick(@NotNull List<?> skins, @NotNull String wearer) {
+        return skins.stream()
+                .map(String::valueOf)
+                .max(Comparator.comparingLong(skin ->
+                        Hashing.murmur3_128().hashString(wearer + skin, StandardCharsets.UTF_8).asLong()))
+                .orElse(null);
     }
 
     /** The name of the portrait of skin {@code skin}, its own name unless settlers.yml has another. */

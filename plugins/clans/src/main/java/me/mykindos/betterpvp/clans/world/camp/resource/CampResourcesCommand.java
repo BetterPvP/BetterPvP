@@ -33,8 +33,8 @@ public class CampResourcesCommand extends Command {
 
     private static final String PREFIX = "clans.prefix.camp";
     private static final String ALL = "all";
-    /** Low enough that the resources of a camp still add up to an int. */
-    static final int MAX = 1_000_000;
+    /** Demolishing drops all a camp holds past its capacity as items at once, so more than this could stall the server. */
+    static final int MAX = 10_000;
 
     private final Camps camps;
     private final CampStore store;

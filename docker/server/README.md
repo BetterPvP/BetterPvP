@@ -26,7 +26,7 @@ The image holds paid plugins and Minecraft's own server, which may not be shared
 | `/opt/bpvp/used-models.sh` | The script that adds the models placed in a server's worlds and structures |
 | `/opt/bpvp/assets-tool.sh` | The script that downloads the `assets` tool, once for each machine |
 | `/opt/bpvp/pull-assets.sh` | The script that downloads those assets, or copies them from the folder the machine's servers share |
-| `/opt/bpvp/default-worlds.json`, `default-world.sh` | The world each role starts on, and the script that sets it up |
+| `/opt/bpvp/default-worlds.json`, `default-world.sh`, `void-spawn.dat` | The world each role starts on, the script that sets it up, and the spawn of the empty world |
 | `/opt/bpvp/assets`, `assets-release.json` | The `assets` tool and the build asset versions this image pins, when the build could read the build-assets bucket |
 
 ## Starting
@@ -181,6 +181,8 @@ An image build that pins assets fails when `worlds.json` names a world that is n
 `default-worlds.json` names the world Paper starts on for each role, which is where players are while nothing else has placed them. It is always loaded and can't be unloaded, so a role that runs one map starts on that map: a spawn server on `spawn`, an event server on `bossworld`. The other roles open their worlds as they are needed and start on `void`, an empty world. Roles `all` and `build` start on `world`. A role that is not in the file does not start.
 
 `default-world.sh` writes the name to `level-name` in `server.properties`. A map in the older folder layout is converted by Paper on its first start, and the script first copies the files Paper would leave behind, such as `dataPoints.json`, to where the converted map is. It also removes the map's `datapacks` folder, since the game only loads datapacks from the world it starts on and an outdated one stops the server. Paper generates terrain for a map that is not there, so a role that starts on a published map needs it in `worlds.json` too.
+
+A new `void` gets `void-spawn.dat`, the `level_overrides.dat` that Paper writes for such a world. With it Paper doesn't look for a spawn, which takes about half a second. If a Minecraft update can no longer read the file, the server logs `Failed to parse saved data` and picks the spawn itself. Then start a camp server without the file, and copy its `worlds/void/dimensions/minecraft/overworld/data/paper/level_overrides.dat` here.
 
 A player who ends up in the void, because the world they were in closed, is sent to the spawn after 15 seconds.
 

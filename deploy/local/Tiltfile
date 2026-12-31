@@ -78,5 +78,5 @@ local_resource('monitoring', 'echo It is %s. Turning it on takes a few minutes a
                labels=['pages'])
 cmd_button('monitoring-switch', resource='monitoring', text='Turn off' if monitoring else 'Turn on',
            icon_name='power_settings_new', argv=['bash', 'local.sh', 'monitoring', 'off' if monitoring else 'on'], dir='..')
-for part in ['shulker-redis', 'fleet-sync', 'idle']:
+for part in ['shulker-redis', 'fleet-sync', 'assets-cache', 'idle']:
     k8s_resource(part, labels=['network'])

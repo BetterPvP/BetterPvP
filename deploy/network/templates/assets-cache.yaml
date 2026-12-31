@@ -1,0 +1,45 @@
+# Gives /var/lib/bpvp-assets on every game node to the user servers run as, since the kubelet makes the folder as root.
+# A container of each server that did this would hold up its start by a second. A server that starts on a new node before
+# this ran can't write to the folder, and downloads its assets for itself.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: assets-cache
+  namespace: bpvp
+spec:
+  selector:
+    matchLabels:
+      app: assets-cache
+  template:
+    metadata:
+      labels:
+        app: assets-cache
+    spec:
+      nodeSelector:
+        betterpvp.net/game: "true"
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 0
+      containers:
+        - name: assets-cache
+          image: alpine/k8s:1.34.13
+          command: ["sh", "-c", "chown 1000:1000 /assets-cache && exec sleep infinity"]
+          volumeMounts:
+            - name: assets-cache
+              mountPath: /assets-cache
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["CHOWN"]
+          resources:
+            requests:
+              memory: 4Mi
+            limits:
+              memory: 16Mi
+      volumes:
+        - name: assets-cache
+          hostPath:
+            path: /var/lib/bpvp-assets
+            type: DirectoryOrCreate

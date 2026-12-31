@@ -1,4 +1,8 @@
 agones:
+  # The sidecar holds back every change a server makes to its GameServer for this long, even a lone one. With the default
+  # of 500ms, a server that has started takes about half a second more to be Ready.
+  sdkServer:
+    requestsRateLimit: 50ms
   controller:
     replicas: 1
   extensions:

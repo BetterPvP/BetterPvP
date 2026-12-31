@@ -129,10 +129,10 @@ A server's folder is empty every time one starts, and its worlds can be hundreds
 - A server that can't use the folder for an asset downloads that asset for itself.
 - Servers never run on the shared files, because Paper changes a world while it runs.
 - `.assets-<version>` in it is the `assets` tool, and `.restic` is restic's cache. restic keeps the record of every published version there, so a start only downloads the ones it hasn't seen.
-- Deleting the folder is safe. The next server downloads what it needs.
+- Deleting what is in the folder is safe. The next server downloads what it needs.
 - `golem-website` in it is Golem's own. It holds the mobs and models that Golem's website gave last, and a server that starts while that website is down takes them from there.
 
-The folder has to be writable by user 1000. The network's servers get theirs from `deploy/network/files/fleet-sync.sh`.
+The folder has to be writable by user 1000. The network's servers get theirs from `deploy/network/files/fleet-sync.sh`, and `deploy/network/templates/assets-cache.yaml` makes it writable on every node.
 
 ## Changing what a role runs
 

@@ -21,7 +21,7 @@ for role in $ROLES; do
 
   # A running Fleet keeps its replicas, which its autoscaler, Placement or staff set.
   replicas=$(kubectl -n "$ns" get fleet "$role" -o jsonpath='{.spec.replicas}' 2>/dev/null || true)
-  jq --arg role "$role" --argjson f "$f" --arg replicas "$replicas" --arg image "$IMAGE" \
+  jq --arg role "$role" --argjson f "$f" --arg replicas "$replicas" \
     --argjson assetsMount '{"name": "assets-cache", "mountPath": "/assets-cache"}' '{
     apiVersion, kind,
     metadata: {name: $role, namespace: .metadata.namespace,
@@ -37,8 +37,8 @@ for role in $ROLES; do
           then .stdin = true | .ports = ((.ports // []) + [{name: "metrics", containerPort: 9464}] | unique_by(.name))
             | .volumeMounts += [$assetsMount] | .env += [{name: "ASSETS_CACHE", value: $assetsMount.mountPath}]
           else . end)
-      # Kubernetes takes about a second for every init container after the first. The server runs the script of the one
-      # that Shulker adds, which copies the config files Shulker wrote, before its own.
+      # Kubernetes takes about a second for every init container after the sidecar of Agones. The server runs the script
+      # of the one that Shulker adds, which copies the config files Shulker wrote, before its own.
       | (.template.spec.template.spec.initContainers[] | select(.name == "init-fs")) as $initFs
       | .template.spec.template.spec.initContainers |= map(select(.name != "init-fs"))
       | .template.spec.template.spec.containers |= map(if .name == "minecraft-server"
@@ -47,15 +47,9 @@ for role in $ROLES; do
             | (.volumeMounts | map(.mountPath)) as $paths
             | .volumeMounts += ($initFs.volumeMounts | map(select(.mountPath | IN($paths[]) | not)))
           else . end)
-      # Every server on a node shares the assets it downloaded. The kubelet makes the folder as root, and servers run as
-      # user 1000, so a container gives it to them first.
+      # Every server on a node shares the assets it downloaded. templates/assets-cache.yaml lets them write to the folder.
       | .template.spec.template.spec.volumes += [{name: $assetsMount.name,
-          hostPath: {path: "/var/lib/bpvp-assets", type: "DirectoryOrCreate"}}]
-      | .template.spec.template.spec.initContainers += [{
-          name: $assetsMount.name, image: $image, command: ["chown", "1000:1000", $assetsMount.mountPath],
-          volumeMounts: [$assetsMount],
-          securityContext: {runAsUser: 0, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true,
-            capabilities: {drop: ["ALL"], add: ["CHOWN"]}}}])
+          hostPath: {path: "/var/lib/bpvp-assets", type: "DirectoryOrCreate"}}])
   }' <<<"$template" | kubectl apply -f -
 
   # Argo CD leaves an autoscaler's most to this, since Placement raises it while a rollout waits for a new server.
